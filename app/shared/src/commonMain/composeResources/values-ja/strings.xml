@@ -201,8 +201,8 @@
 
     <!-- ウィンドウの下部 -->
     <string name="footer_demo_mode">デモモード</string>
-    <string name="footer_demo_mode_hint">ヘッドホンがなくてもRuruを試せる、QC Ultra Headphonesの模擬版です</string>
-    <string name="footer_version">Ruru %1$s。Boseとは関係ありません。</string>
+    <string name="footer_demo_mode_hint">ヘッドホンがなくてもRuruを試せる、%1$sの模擬版です</string>
+    <string name="footer_version">Ruru %1$s。Bose、Sony、Sennheiser、Anker（Soundcore）、Harman（JBL）、Skullcandy、Appleとは関係ありません。</string>
     <string name="footer_check_updates">アップデートを確認</string>
     <string name="update_checking">アップデートを確認しています</string>
     <string name="update_downloading">Ruru %1$s をダウンロード中 (%2$d%)</string>

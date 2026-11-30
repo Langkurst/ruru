@@ -3,6 +3,7 @@ package io.github.langkurst.ruru.vendors.bragi
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.Base64
 
 /**
@@ -94,6 +95,18 @@ class FileBragiTrustStore(private val file: File) : BragiTrustStore {
         if (identity != null) save()
     }
 
+    /** Takes over a pairing made elsewhere (the older settings-store copy): the identity and the trusted servers, saved at once. */
+    @Synchronized fun adopt(identity: BragiHandshake.EcKeyPair, servers: List<ByteArray>) {
+        load()
+        this.identity = identity
+        this.servers.clear()
+        servers.forEach { s -> if (this.servers.none { it.contentEquals(s) }) this.servers += s }
+        loaded = true
+        save()
+    }
+
+    @Synchronized fun exists(): Boolean = file.isFile
+
     private fun save() {
         val id = identity ?: return
         val enc = Base64.getEncoder()
@@ -102,12 +115,16 @@ class FileBragiTrustStore(private val file: File) : BragiTrustStore {
             append(PUBLIC).append('=').append(enc.encodeToString(id.publicPoint)).append('\n')
             for (s in servers) append(SERVER).append('=').append(enc.encodeToString(s)).append('\n')
         }
-        file.absoluteFile.parentFile?.mkdirs()
-        val temp = File(file.absoluteFile.parentFile, file.name + ".tmp")
+        val dir = file.absoluteFile.parentFile
+        dir?.mkdirs()
+        // Owner only: 700 on the folder and 600 on the file where the system has POSIX permissions (macOS, Linux, Android).
+        // Windows has none; there the folder lives in the person's own profile, whose ACL already keeps other accounts out.
+        if (dir != null) runCatching { Files.setPosixFilePermissions(dir.toPath(), PosixFilePermissions.fromString("rwx------")) }
+        val temp = File(dir, file.name + ".tmp")
         temp.writeText(text)
-        // Owner only, where the file system has such a thing (Windows keeps the user's profile folder private anyway).
         temp.setReadable(false, false); temp.setReadable(true, true)
         temp.setWritable(false, false); temp.setWritable(true, true)
+        runCatching { Files.setPosixFilePermissions(temp.toPath(), PosixFilePermissions.fromString("rw-------")) }
         Files.move(temp.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
     }
 

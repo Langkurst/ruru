@@ -203,8 +203,8 @@
 
     <!-- Bottom of the window -->
     <string name="footer_demo_mode">Demomodus</string>
-    <string name="footer_demo_mode_hint">Een gesimuleerde QC Ultra Headphones, om Ruru zonder koptelefoon uit te proberen</string>
-    <string name="footer_version">Ruru %1$s. Niet gelieerd aan Bose.</string>
+    <string name="footer_demo_mode_hint">Een gesimuleerde %1$s, om Ruru zonder koptelefoon uit te proberen</string>
+    <string name="footer_version">Ruru %1$s. Niet gelieerd aan Bose, Sony, Sennheiser, Anker (Soundcore), Harman (JBL), Skullcandy of Apple.</string>
     <string name="footer_check_updates">Op updates controleren</string>
     <string name="update_checking">Zoeken naar updates</string>
     <string name="update_downloading">Ruru %1$s downloaden (%2$d%)</string>

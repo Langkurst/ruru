@@ -203,8 +203,8 @@
 
     <!-- Bottom of the window -->
     <string name="footer_demo_mode">Demomodus</string>
-    <string name="footer_demo_mode_hint">Simulierte QC Ultra Headphones, um Ruru ohne Kopfhörer auszuprobieren</string>
-    <string name="footer_version">Ruru %1$s. Unabhängig von Bose.</string>
+    <string name="footer_demo_mode_hint">Simulierte %1$s, um Ruru ohne Kopfhörer auszuprobieren</string>
+    <string name="footer_version">Ruru %1$s. Unabhängig von Bose, Sony, Sennheiser, Anker (Soundcore), Harman (JBL), Skullcandy und Apple.</string>
     <string name="footer_check_updates">Nach Updates suchen</string>
     <string name="update_checking">Suche nach Updates</string>
     <string name="update_downloading">Ruru %1$s wird heruntergeladen (%2$d%)</string>

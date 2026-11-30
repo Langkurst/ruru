@@ -204,8 +204,8 @@
 
     <!-- Bottom of the window -->
     <string name="footer_demo_mode">Demo mode</string>
-    <string name="footer_demo_mode_hint">A simulated QC Ultra Headphones, for trying Ruru without headphones</string>
-    <string name="footer_version">Ruru %1$s. Not affiliated with Bose.</string>
+    <string name="footer_demo_mode_hint">A simulated %1$s, for trying Ruru without headphones</string>
+    <string name="footer_version">Ruru %1$s. Not affiliated with Bose, Sony, Sennheiser, Anker (Soundcore), Harman (JBL), Skullcandy or Apple.</string>
     <string name="footer_check_updates">Check for updates</string>
     <string name="update_checking">Checking for updates</string>
     <string name="update_downloading">Downloading Ruru %1$s (%2$d%)</string>

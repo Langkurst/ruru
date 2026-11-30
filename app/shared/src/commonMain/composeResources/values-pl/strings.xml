@@ -207,8 +207,8 @@
 
     <!-- Bottom of the window -->
     <string name="footer_demo_mode">Tryb demo</string>
-    <string name="footer_demo_mode_hint">Symulowane słuchawki QC Ultra Headphones do wypróbowania Ruru bez prawdziwych słuchawek</string>
-    <string name="footer_version">Ruru %1$s. Bez związku z firmą Bose.</string>
+    <string name="footer_demo_mode_hint">Symulowane %1$s do wypróbowania Ruru bez prawdziwych słuchawek</string>
+    <string name="footer_version">Ruru %1$s. Bez związku z firmami Bose, Sony, Sennheiser, Anker (Soundcore), Harman (JBL), Skullcandy ani Apple.</string>
     <string name="footer_check_updates">Sprawdź aktualizacje</string>
     <string name="update_checking">Sprawdzanie aktualizacji</string>
     <string name="update_downloading">Pobieranie Ruru %1$s (%2$d%)</string>

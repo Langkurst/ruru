@@ -201,8 +201,8 @@
 
     <!-- 창 아래쪽 -->
     <string name="footer_demo_mode">데모 모드</string>
-    <string name="footer_demo_mode_hint">헤드폰 없이 Ruru를 체험할 수 있는 가상의 QC Ultra Headphones</string>
-    <string name="footer_version">Ruru %1$s. Bose와 관련이 없어요.</string>
+    <string name="footer_demo_mode_hint">헤드폰 없이 Ruru를 체험할 수 있는 가상의 %1$s</string>
+    <string name="footer_version">Ruru %1$s. Bose, Sony, Sennheiser, Anker(Soundcore), Harman(JBL), Skullcandy, Apple과 관련이 없어요.</string>
     <string name="footer_check_updates">업데이트 확인</string>
     <string name="update_checking">업데이트를 확인하고 있어요</string>
     <string name="update_downloading">Ruru %1$s 다운로드 중 (%2$d%)</string>
