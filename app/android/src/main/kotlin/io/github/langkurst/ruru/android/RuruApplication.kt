@@ -5,6 +5,13 @@ import io.github.langkurst.ruru.android.eq.AndroidEqBackend
 import io.github.langkurst.ruru.android.eq.AndroidOutputRoute
 import io.github.langkurst.ruru.android.eq.SessionRegistry
 import io.github.langkurst.ruru.android.service.RuruService
+import io.github.langkurst.ruru.android.sleep.AndroidSleepEngine
+import io.github.langkurst.ruru.android.sleep.NightDriver
+import io.github.langkurst.ruru.android.sleep.SleepRuntime
+import io.github.langkurst.ruru.app.night.NightRunner
+import io.github.langkurst.ruru.app.sleep.SleepModel
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import io.github.langkurst.ruru.android.service.ServiceNeeds
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.DemoHeadsets
@@ -34,6 +41,7 @@ class RuruApplication : Application() {
         BragiSecurity.trustStore = BragiTrustFiles.open(java.io.File(filesDir, "trust"), SettingsBragiStorage(createSettingsStore()))
         BragiSecurity.pairingPrompt = PairingPrompt { code, digits -> PairingRequests.shared.ask(code, digits) }
         // RuruService runs while any feature needs it (the equaliser now, the night schedule later) and not otherwise.
+        startSleep()
         scope.launch {
             serviceNeeds.needs.map { it.isNotEmpty() }.distinctUntilChanged().collect { wanted ->
                 if (wanted) RuruService.start(this@RuruApplication) else RuruService.stop(this@RuruApplication)
@@ -41,9 +49,28 @@ class RuruApplication : Application() {
         }
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private fun startSleep() {
+        // Every restart of Ruru's process (a reboot, an alarm going off, an update) sets the alarms and the night schedule again.
+        sleepModel.armAlarms()
+        nightDriver.start()
+        // Settings a night changed are put back when the headphones are next connected and read.
+        scope.launch { model.controller.flatMapLatest { it.state }.collect { sleepRuntime.restoreWhenReady() } }
+    }
+
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val platform: AndroidHeadsetPlatform by lazy { AndroidHeadsetPlatform(this) }
     val model: AppModel by lazy { AppModel(platform, scope, demoFamily = DemoHeadsets.familyOf(createSettingsStore().getString(DemoHeadsets.SETTING_KEY))) }
+
+    /** What the Sleep tab, the sleep service and the receivers share: the machine, the sounds, the alarm setter. */
+    val sleepRuntime: SleepRuntime by lazy { SleepRuntime(this, createSettingsStore(), { model }) }
+
+    /** The Sleep tab's model. */
+    val sleepModel: SleepModel by lazy { SleepModel(createSettingsStore(), AndroidSleepEngine(this, sleepRuntime)) }
+
+    /** The night schedule's runner: the same one the desktop uses, kept running by [nightDriver]. */
+    val night: NightRunner by lazy { NightRunner(createSettingsStore(), scope, model.nightHeadset()) }
+    val nightDriver: NightDriver by lazy { NightDriver(scope, night, serviceNeeds, sleepRuntime.armer) { model.start() } }
 
     /** The reasons the foreground service should run. Features add theirs; the notification's Stop tells them to let go. */
     val serviceNeeds = ServiceNeeds()

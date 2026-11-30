@@ -11,7 +11,7 @@ class PageAvailabilityTest {
 
     @Test
     fun `this build ships the Equaliser, Night, Devices and Tools, the Equaliser listed only where a Pro EQ backend exists`() {
-        assertEquals(setOf(DeskPage.Equaliser, DeskPage.Night, DeskPage.Devices, DeskPage.Tools), PageAvailability.ShippedPages, "a feature that ships a page updates this test with it")
+        assertEquals(setOf(DeskPage.Equaliser, DeskPage.Night, DeskPage.Devices, DeskPage.Tools, DeskPage.Sleep), PageAvailability.ShippedPages, "a feature that ships a page updates this test with it")
         val windows = PageAvailability(system = SystemKind.Windows)
         assertEquals(
             listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools),

@@ -233,7 +233,7 @@ jobs:
             cp app/android/build/outputs/apk/release/*.apk "out/ruru-$version-unsigned.apk"
           fi
       - name: Size budget (the APK can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 6000000 out/*.apk # 0.3 plan: other brands (~1 MB) and sleep sounds (~2 MB) come in; 0.2 was 2.74 MB
+        run: bash .github/size-budget.sh 7000000 out/*.apk # 0.3: other brands (~1 MB) and sleep sounds at 64 kbps for quality (~2.6 MB) come in; 0.2 was 2.74 MB
       - name: Let the emulator use hardware acceleration
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
@@ -252,9 +252,16 @@ jobs:
             adb install -r out/ruru-*.apk
             adb shell pm grant io.github.langkurst.ruru android.permission.BLUETOOTH_CONNECT
             adb shell pm grant io.github.langkurst.ruru android.permission.BLUETOOTH_SCAN
-            adb shell am start -W -n io.github.langkurst.ruru/io.github.langkurst.ruru.android.MainActivity --ez demo true
+            adb shell pm grant io.github.langkurst.ruru android.permission.POST_NOTIFICATIONS
+            adb shell am start -W -n io.github.langkurst.ruru/io.github.langkurst.ruru.android.MainActivity --ez demo true --ei sleepDemoSeconds 60
             sleep 15
             adb exec-out screencap -p > out/android-demo.png
+            adb shell pidof io.github.langkurst.ruru
+            # The one-minute demo night: its service and notification are there while it runs, and gone when it ends.
+            adb shell dumpsys activity services io.github.langkurst.ruru | grep -q SleepService
+            adb shell dumpsys notification --noredact | grep -q "io.github.langkurst.ruru"
+            sleep 60
+            if adb shell dumpsys activity services io.github.langkurst.ruru | grep -q SleepService; then echo "the sleep service is still running after the demo night"; exit 1; fi
             adb shell pidof io.github.langkurst.ruru
       - uses: actions/upload-artifact@v7
         with: { name: android, path: out/*.apk }
