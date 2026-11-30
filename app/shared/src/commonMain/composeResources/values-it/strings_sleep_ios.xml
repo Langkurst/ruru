@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep on iPhone: alarm and night reminder notifications, and the notes the Sleep tab shows. -->
+    <string name="sleep_ios_alarm_title">Sveglia</string>
+    <string name="sleep_ios_alarm_body">È ora di svegliarsi.</string>
+    <string name="sleep_ios_night_title">È ora di dormire</string>
+    <string name="sleep_ios_night_body_quiet">Tocca per passare a Silenzio.</string>
+    <string name="sleep_ios_night_body_other">Tocca per portare le cuffie nella loro modalità notte.</string>
+    <string name="sleep_ios_alarm_note_system">Le sveglie suonano anche con il silenzioso o un Focus attivi.</string>
+    <string name="sleep_ios_alarm_note_notification">Su questo iPhone le sveglie sono notifiche con un suono di al massimo 30 secondi. Il silenzioso o un Focus possono disattivarle. Da iOS 26 suonano comunque.</string>
+    <string name="sleep_ios_alarm_denied">Le sveglie sono disattivate per Ruru. Attivale nelle Impostazioni dell’iPhone così Ruru può svegliarti.</string>
+    <string name="sleep_ios_night_note">Ruru cambia la modalità di ascolto all’ora di dormire solo mentre è aperta. Se è chiusa, ricevi un promemoria a quell’ora: toccalo per cambiare.</string>
+    <string name="sleep_ios_extras_note">Un iPhone non permette alle app di attivare Non disturbare né di limitare il volume, perciò queste due opzioni qui non ci sono.</string>
+</resources>

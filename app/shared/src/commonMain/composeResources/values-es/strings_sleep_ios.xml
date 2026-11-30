@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep on iPhone: alarm and night reminder notifications, and the notes the Sleep tab shows. -->
+    <string name="sleep_ios_alarm_title">Alarma</string>
+    <string name="sleep_ios_alarm_body">Es hora de despertar.</string>
+    <string name="sleep_ios_night_title">Hora de dormir</string>
+    <string name="sleep_ios_night_body_quiet">Toca para cambiar a Silencio.</string>
+    <string name="sleep_ios_night_body_other">Toca para pasar los auriculares a su modo nocturno.</string>
+    <string name="sleep_ios_alarm_note_system">Las alarmas suenan aunque el iPhone esté en silencio o con un modo de concentración.</string>
+    <string name="sleep_ios_alarm_note_notification">En este iPhone, las alarmas son notificaciones con un sonido de hasta 30 segundos. El modo silencio o un modo de concentración pueden silenciarlas. Con iOS 26 o posterior suenan igualmente.</string>
+    <string name="sleep_ios_alarm_denied">Las alarmas están desactivadas para Ruru. Actívalas en los Ajustes del iPhone para que Ruru pueda despertarte.</string>
+    <string name="sleep_ios_night_note">Ruru cambia el modo de escucha a la hora de dormir solo mientras está abierta. Si está cerrada, recibes un aviso a esa hora: tócalo para cambiar.</string>
+    <string name="sleep_ios_extras_note">Un iPhone no permite a las apps activar No molestar ni limitar el volumen, así que esas dos opciones no aparecen aquí.</string>
+</resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep on iPhone: alarm and night reminder notifications, and the notes the Sleep tab shows. -->
+    <string name="sleep_ios_alarm_title">闹钟</string>
+    <string name="sleep_ios_alarm_body">该起床了。</string>
+    <string name="sleep_ios_night_title">该睡觉了</string>
+    <string name="sleep_ios_night_body_quiet">轻点以切换到“安静”。</string>
+    <string name="sleep_ios_night_body_other">轻点以将耳机切换到夜间模式。</string>
+    <string name="sleep_ios_alarm_note_system">即使在静音模式或专注模式下，闹钟也会响。</string>
+    <string name="sleep_ios_alarm_note_notification">在这部 iPhone 上，闹钟是带有最长 30 秒声音的通知。静音模式或专注模式可能会让它无声。iOS 26 及更高版本则不受影响。</string>
+    <string name="sleep_ios_alarm_denied">Ruru 的闹钟已关闭。请在 iPhone 的“设置”中打开，Ruru 才能叫醒你。</string>
+    <string name="sleep_ios_night_note">只有 Ruru 打开时，才会在就寝时间切换聆听模式。关闭时，你会在就寝时间收到提醒，轻点即可切换。</string>
+    <string name="sleep_ios_extras_note">iPhone 不允许应用开启勿扰模式或限制音量，所以这里没有这两个选项。</string>
+</resources>
