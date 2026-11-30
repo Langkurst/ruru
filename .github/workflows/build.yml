@@ -157,7 +157,7 @@ jobs:
       - run: ./gradlew :app:desktop:packageReleaseDeb :app:desktop:packageReleaseRpm :app:desktop:createReleaseDistributable --console=plain
       - name: Size budget (the installers can shrink, not quietly grow)
         run: bash .github/size-budget.sh 112000000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm
-      - name: Library budget (at most 68 libraries ship; 58 on 11 November 2026, 0.3 B4 adds dbus-java and junixsocket: 5 jars)
+      - name: Library budget (at most 68 libraries ship; 58 on 11 November 2026, 0.3 B4 adds 5 jars for dbus-java and junixsocket)
         run: |
           n=$(find app/desktop/build/compose/binaries/main-release/app/Ruru/lib/app -maxdepth 1 -name '*.jar' | wc -l)
           echo "$n libraries in the app"
