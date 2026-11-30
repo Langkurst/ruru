@@ -20,6 +20,8 @@ Ruru stands on other people's careful work. Thank you.
 | [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform), [Kotlin](https://kotlinlang.org), [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines), [kotlinx-io](https://github.com/Kotlin/kotlinx-io) | The app framework and language. | Apache 2.0 |
 | [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime) | Time zones and daylight saving in the night schedule and alarms. | Apache 2.0 |
 | [JNA](https://github.com/java-native-access/jna) | Bluetooth sockets on Windows and Linux. | Apache 2.0 / LGPL 2.1 (Apache chosen) |
+| [dbus-java](https://github.com/hypfvieh/dbus-java) | Talking to BlueZ, Linux's Bluetooth service, over D-Bus (`platform/linux`). | MIT |
+| [junixsocket](https://github.com/kohlschutter/junixsocket) | The Unix socket that lets dbus-java hand Bluetooth connections to Ruru on Linux. | Apache 2.0 |
 
 The full licence text is in [LICENSE](LICENSE). Earshot's own copyright notice is kept there, as
 the MIT licence asks.
