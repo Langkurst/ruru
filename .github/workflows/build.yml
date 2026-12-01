@@ -359,6 +359,10 @@ jobs:
           app=build/Build/Products/Release-iphoneos/Ruru.app
           find "$app" -name 'monasans_regular.ttf' | grep -q . || { echo "The fonts are missing from the app"; exit 1; }
           test -f "$app/Assets.car" || { echo "The app icon is missing"; exit 1; }
+          # The alarm sound is IMA4 in CAF, written by our own encoder: Apple's decoder must read it, and it must ship.
+          test -f "$app/ruru-alarm.caf" || { echo "The alarm sound is missing from the app"; exit 1; }
+          afinfo "$app/ruru-alarm.caf" | grep -q 'ima4' || { echo "The alarm sound is not IMA4"; afinfo "$app/ruru-alarm.caf"; exit 1; }
+          afconvert -f WAVE -d LEI16 "$app/ruru-alarm.caf" "$RUNNER_TEMP/alarm.wav" || { echo "Apple's decoder cannot read the alarm sound"; exit 1; }
           version=$(grep '^ruru.version=' ../gradle.properties | cut -d= -f2)
           mkdir -p Payload out
           cp -R "$app" Payload/
