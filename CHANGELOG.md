@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (DATE)
+## 0.3.0 (1 December 2026)
 
 Ruru now opens headphones from other makers, adds a full equaliser on Windows, Linux and Android, adds
 sleep features, and shows more of the everyday settings. Every maker other than Bose is marked Experimental:
