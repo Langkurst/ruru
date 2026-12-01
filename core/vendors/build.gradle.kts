@@ -28,3 +28,10 @@ kotlin {
         }
     }
 }
+
+// The README's support table is checked against SupportMatrix: rerun that test when the README changes
+// or when the person asks it to rewrite the table (RURU_UPDATE_README=1).
+tasks.withType<Test>().configureEach {
+    inputs.file(rootProject.file("README.md")).withPropertyName("readme")
+    inputs.property("updateReadme", providers.environmentVariable("RURU_UPDATE_README").orElse(""))
+}
