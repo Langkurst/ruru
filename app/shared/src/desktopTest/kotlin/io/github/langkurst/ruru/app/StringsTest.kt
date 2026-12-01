@@ -294,7 +294,7 @@ class StringsTest {
 
     private fun kotlinSources(): List<Pair<File, String>> =
         root.walkTopDown()
-            .onEnter { it.name !in setOf("build", ".git", ".gradle", ".kotlin", "_private", "node_modules", "third_party") }
+            .onEnter { it.name !in setOf("build", ".git", ".gradle", ".kotlin", ".claude", ".cheapag", ".wrangler", "_private", "node_modules", "third_party") }
             .filter { it.isFile && it.extension == "kt" && "${File.separator}src${File.separator}" in it.path }
             .map { it to it.readText() }
             .toList()

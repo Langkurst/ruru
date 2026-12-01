@@ -18,7 +18,7 @@ class NetworkGuardTest {
         .first { File(it, "settings.gradle.kts").isFile }
 
     private fun sources(): List<File> = root.walkTopDown()
-        .onEnter { it.name !in setOf("build", ".git", ".gradle", ".kotlin", "_private", "node_modules", "third_party", "spikes", "tools") }
+        .onEnter { it.name !in setOf("build", ".git", ".gradle", ".kotlin", ".claude", ".cheapag", ".wrangler", "_private", "node_modules", "third_party", "spikes", "tools") }
         .filter { it.isFile && it.extension in setOf("kt", "swift", "java") && "${File.separator}src${File.separator}" in it.path }
         .filterNot { "${File.separator}test${File.separator}" in it.path || "Test${File.separator}" in it.path.substringAfter("src${File.separator}") }
         .toList()
