@@ -93,6 +93,7 @@ import io.github.langkurst.ruru.ui.pages.Columns
 import io.github.langkurst.ruru.ui.pages.DevicesPage
 import io.github.langkurst.ruru.ui.pages.EqualiserPage
 import io.github.langkurst.ruru.ui.pages.LocalAudioTools
+import io.github.langkurst.ruru.ui.pages.hasBackup
 import io.github.langkurst.ruru.ui.pages.NavIcon
 import io.github.langkurst.ruru.ui.pages.NavIconView
 import io.github.langkurst.ruru.ui.pages.NightPage
@@ -147,7 +148,7 @@ internal fun DeskLayout(
     // and a page whose feature is not built yet is not listed (see PageAvailability).
     val navPages = pages.deskPages(
         sound = connected && hasSound(h),
-        settings = (connected && (hasHeadphoneSettings(h) || hasShortcutChoices(h) || hasBrandSettings(h))) || extras.isNotEmpty(),
+        settings = (connected && (hasHeadphoneSettings(h) || hasShortcutChoices(h) || hasBrandSettings(h))) || extras.isNotEmpty() || hasBackup(),
         devices = connected && hasDevices(h),
         tools = hasTools(LocalAudioTools.current, connected, hasLab(h)),
     )

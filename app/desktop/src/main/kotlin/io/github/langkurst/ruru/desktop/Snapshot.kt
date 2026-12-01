@@ -23,6 +23,9 @@ import io.github.langkurst.ruru.app.eq.EqStatuses
 import io.github.langkurst.ruru.app.eq.FakeEqBackend
 import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.night.NightRunner
+import io.github.langkurst.ruru.app.eq.EqFiles
+import io.github.langkurst.ruru.app.eq.PickedText
+import io.github.langkurst.ruru.app.settings.BackupModel
 import io.github.langkurst.ruru.app.settings.MemorySettingsStore
 import io.github.langkurst.ruru.dsp.BuiltInPresets
 import io.github.langkurst.ruru.core.ModeMeaning
@@ -182,11 +185,16 @@ fun main(args: Array<String>) {
         "running" -> sleepEngine.start(sleep.plan.value)
         "ringing" -> sleepEngine.set(SleepSessionState.Ringing("a1", null, sleepClock, AlarmOutput.EARBUDS, snoozeMinutes = 10))
     }
+    // The Backup panel runs on in-memory settings and no file dialogs, so a snapshot never writes or reads a real file.
+    val backup = BackupModel(MemorySettingsStore(), object : EqFiles {
+        override suspend fun pickText(title: String): PickedText? = null
+        override suspend fun saveText(title: String, suggestedName: String, text: String) = false
+    }, scope, reload = {})
     val scene = ImageComposeScene(width = (widthDp * scale).toInt(), height = (heightDp * scale).toInt(), density = Density(scale)) {
         RuruTheme(dark = dark) {
             RuruWindowFrame(chrome) {
                 CompositionLocalProvider(LocalLabAutoStart provides ("--lab" in args)) {
-                    RuruScreen(model, RURU_VERSION, extras = extras, updates = update?.let(::StillUpdates), pages = pages, proEq = proEq, night = night, sleep = sleep)
+                    RuruScreen(model, RURU_VERSION, extras = extras, updates = update?.let(::StillUpdates), pages = pages, proEq = proEq, night = night, sleep = sleep, backup = backup)
                 }
             }
         }

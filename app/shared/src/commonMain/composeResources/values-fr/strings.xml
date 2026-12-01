@@ -254,6 +254,19 @@
     <string name="panel_headphones">Casque</string>
     <string name="panel_computer">Cet ordinateur</string>
 
+    <!-- Backup: save and restore the settings -->
+    <string name="panel_backup">Sauvegarde</string>
+    <string name="backup_hint">Gardez vos réglages d'égaliseur, de sommeil et de nuit dans un fichier, ou rechargez-les depuis un fichier.</string>
+    <string name="backup_save">Enregistrer une sauvegarde</string>
+    <string name="backup_restore">Restaurer une sauvegarde</string>
+    <string name="backup_saved">Sauvegarde enregistrée.</string>
+    <string name="backup_empty">Ce fichier ne contient aucun réglage que Ruru conserve. Rien n'a été modifié.</string>
+    <string name="backup_restored">Sauvegarde restaurée. Réglages remis en place : %1$d.</string>
+    <string name="backup_invalid">Ce fichier ne peut pas être restauré. Rien n'a été modifié.</string>
+    <string name="backup_preview">Réglages dans cette sauvegarde : %1$d. La restauration remplace les vôtres.</string>
+    <string name="backup_ignored">Non utilisés par cette version de Ruru : %1$s</string>
+    <string name="backup_apply">Restaurer</string>
+
     <!-- Desktop only: the switch, the tray icon and the notifications -->
     <string name="desktop_start_with_windows">Démarrer avec Windows</string>
     <string name="desktop_start_with_windows_hint">S'ouvre dans la zone de notification à l'ouverture de session</string>

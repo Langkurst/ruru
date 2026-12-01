@@ -39,6 +39,14 @@ class SleepModel(
     val alarms: StateFlow<List<SleepAlarm>> = alarmsFlow.asStateFlow()
     val mixes: StateFlow<List<SavedMix>> = mixesFlow.asStateFlow()
 
+    /** Reads the plan, alarms and mixes from the settings again (a restored backup) and hands the alarms to the engine. */
+    fun reloadFromStore() {
+        planFlow.value = SleepStorage.decodePlan(settings.getString(SleepStorage.SLEEP_PLAN_KEY))
+        mixesFlow.value = SleepStorage.decodeMixes(settings.getString(SleepStorage.SLEEP_MIXES_KEY))
+        alarmsFlow.value = SleepStorage.decodeAlarms(settings.getString(SleepStorage.SLEEP_ALARMS_KEY))
+        engine.alarmsChanged(alarmsFlow.value)
+    }
+
     fun nowMillis(): Long = now()
     fun timeZone(): TimeZone = zone()
 

@@ -88,8 +88,10 @@ import io.github.langkurst.ruru.protocol.bose.AutoOffOptions
 import io.github.langkurst.ruru.ui.res.*
 import io.github.langkurst.ruru.ui.pages.BottomBar
 import io.github.langkurst.ruru.app.eq.ProEqModel
+import io.github.langkurst.ruru.app.settings.BackupModel
 import io.github.langkurst.ruru.app.night.NightRunner
 import io.github.langkurst.ruru.app.sleep.SleepModel
+import io.github.langkurst.ruru.ui.pages.LocalBackup
 import io.github.langkurst.ruru.ui.pages.LocalNight
 import io.github.langkurst.ruru.ui.pages.LocalSleep
 import io.github.langkurst.ruru.ui.pages.EqNotPossibleNote
@@ -136,6 +138,8 @@ fun RuruScreen(
     night: NightRunner? = null,
     pairing: PairingRequests = PairingRequests.shared,
     sleep: SleepModel? = null,
+    /** Saves and restores the settings; left out where the system has no file dialogs (the iPhone), and the Backup panel is left out too. */
+    backup: BackupModel? = null,
 ) {
     val controller by model.controller.collectAsState()
     val system = SystemKind.of(model.platformName)
@@ -149,7 +153,7 @@ fun RuruScreen(
     val copyReport = { clipboard.setText(AnnotatedString(ConnectionReport.build(state, appVersion))) }
     // The page colour goes on before the caller's modifier, so it also fills the strips behind a
     // phone's status and navigation bars that the safe-area padding in [modifier] leaves.
-    CompositionLocalProvider(LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalSystemKind provides available.system) {
+    CompositionLocalProvider(LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night).then(modifier)) {
         if (maxWidth >= DeskMinWidth) {
             // A computer window: sidebar and pages, as in docs/DESIGN.md.

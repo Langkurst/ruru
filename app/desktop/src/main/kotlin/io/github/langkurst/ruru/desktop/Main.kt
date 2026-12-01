@@ -44,6 +44,7 @@ import io.github.langkurst.ruru.app.eq.DesktopEqFiles
 import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.settings.SettingsStore
 import io.github.langkurst.ruru.app.night.NightRunner
+import io.github.langkurst.ruru.app.settings.BackupModel
 import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.link.HeadsetPlatform
 import io.github.langkurst.ruru.link.Logging
@@ -150,8 +151,10 @@ fun main(args: Array<String>) {
         model.stop()
         exitProcess(0)
     }
+    // Saving and restoring the settings. A restored equaliser is read again at once (if its model exists; otherwise it reads the store when first made); the night runner watches the store.
+    val backup = BackupModel(createSettingsStore(), DesktopEqFiles(), scope, reload = { if (proEq.isInitialized()) proEq.value?.reloadFromStore() })
     var trayMenu: TrayMenu? = null
-    val window = WindowHost(model, updates, proEq, night, TrayPreference(), hasTray, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
+    val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
     show.set(window::open)
     macAppHooks(window::open)
 
@@ -188,6 +191,7 @@ private class WindowHost(
     private val updates: Updates,
     private val proEq: Lazy<ProEqModel?>,
     private val night: NightRunner,
+    private val backup: BackupModel,
     private val closing: TrayPreference,
     private val hasTray: Boolean,
     private val onQuit: () -> Unit,
@@ -339,7 +343,7 @@ private class WindowHost(
                     if (exitAfterFirstFrame) onQuit()
                 }
                 RuruTheme(dark = dark, reduceMotion = reduceMotion) {
-                    RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night) }
+                    RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup) }
                 }
             }
         }

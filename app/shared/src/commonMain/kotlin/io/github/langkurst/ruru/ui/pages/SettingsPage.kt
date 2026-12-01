@@ -41,6 +41,7 @@ internal fun SettingsPage(state: AppState, controller: HeadsetController, extras
                 if (right && connected) ShortcutPanel(h, controller)
                 if (connected) BrandControlsPanel(h, ControlCategory.CONTROLS, controller)
                 if (extras.isNotEmpty()) Panel(stringResource(Res.string.panel_computer)) { ExtraSwitches(extras) }
+                BackupPanel()
             }
         }
     }

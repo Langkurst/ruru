@@ -104,6 +104,18 @@ class ProEqModel(
         if (current.value.eq.enabled) scheduleApply(immediate = true)
     }
 
+    /**
+     * Read the saved equaliser state and presets again, as after a restored backup. Edits still waiting to be
+     * saved are dropped. In demo mode nothing changes now (the real values load when the demo ends).
+     */
+    fun reloadFromStore() {
+        saveJob?.cancel()
+        if (demo) return
+        val was = current.value.eq.enabled
+        current.update { load(settings, it.headphone) }
+        if (was || current.value.eq.enabled) scheduleApply(immediate = true)
+    }
+
     // ---------------------------------------------------------------- per-headphone presets
 
     /**

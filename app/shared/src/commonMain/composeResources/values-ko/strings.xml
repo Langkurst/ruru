@@ -250,6 +250,19 @@
     <string name="panel_headphones">헤드폰</string>
     <string name="panel_computer">이 컴퓨터</string>
 
+    <!-- Backup: save and restore the settings -->
+    <string name="panel_backup">백업</string>
+    <string name="backup_hint">이퀄라이저, 수면, 야간 설정을 파일로 저장하거나 파일에서 되돌립니다.</string>
+    <string name="backup_save">백업 저장</string>
+    <string name="backup_restore">백업 복원</string>
+    <string name="backup_saved">백업을 저장했습니다.</string>
+    <string name="backup_empty">이 파일에는 Ruru가 보관하는 설정이 없습니다. 아무것도 바꾸지 않았습니다.</string>
+    <string name="backup_restored">백업을 복원했습니다. 되돌린 설정: %1$d개</string>
+    <string name="backup_invalid">이 파일은 복원할 수 없습니다. 아무것도 바꾸지 않았습니다.</string>
+    <string name="backup_preview">이 백업의 설정: %1$d개. 복원하면 현재 설정이 바뀝니다.</string>
+    <string name="backup_ignored">이 버전의 Ruru에서 쓰지 않는 항목: %1$s</string>
+    <string name="backup_apply">복원</string>
+
     <!-- 데스크톱 전용: 스위치, 트레이 아이콘, 알림 -->
     <string name="desktop_start_with_windows">Windows 시작 시 실행</string>
     <string name="desktop_start_with_windows_hint">로그인하면 트레이에서 열려요</string>
