@@ -427,7 +427,9 @@ jobs:
     # A tag makes the draft release. A hand-started Apple run does everything except publish,
     # so the files a tag would release are checked before any tag exists.
     if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.apple)
-    needs: [test, windows, linux, android, macos, ios, ios-simulator]
+    # Two stages so the iPhone build (the slowest) doesn't hold back everyone else: this job releases the
+    # computer and Android files as soon as they pass, and release-ios adds the IPA once both iPhone jobs pass.
+    needs: [test, windows, linux, android, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -438,7 +440,7 @@ jobs:
         run: |
           # Installers only: the screenshot artifacts also hold pictures and the iPhone app's output.
           mkdir -p release
-          for ext in msi exe deb rpm apk dmg ipa; do
+          for ext in msi exe deb rpm apk dmg; do
             find dist -type f -name "*.$ext" -exec mv {} release/ \;
             if ! ls release/*."$ext" > /dev/null 2>&1; then
               echo "::error::No .$ext file to release"
@@ -451,3 +453,31 @@ jobs:
         with:
           draft: true
           files: release/*
+  release-ios:
+    # The second stage: once the IPA is built and the virtual iPhone check has passed, add the IPA to the
+    # release the first stage made, and its line to SHA256SUMS.txt. A hand-started run only checks the file.
+    if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.apple)
+    needs: [release, ios, ios-simulator]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { name: ios, path: ios }
+      - name: Add the IPA and its checksum to the release
+        run: |
+          ipa=$(ls ios/*.ipa | head -n 1)
+          test -n "$ipa" || { echo "::error::No .ipa file to release"; exit 1; }
+          if [[ "$GITHUB_REF" != refs/tags/* ]]; then ls -la ios; exit 0; fi
+          tag="${GITHUB_REF#refs/tags/}"
+          mkdir -p sums && cd sums
+          gh release download "$tag" -R "$GITHUB_REPOSITORY" -p SHA256SUMS.txt
+          cp "../$ipa" .
+          name=$(basename "$ipa")
+          grep -v "  $name\$" SHA256SUMS.txt > SHA256SUMS.new || true
+          sha256sum "$name" >> SHA256SUMS.new
+          mv SHA256SUMS.new SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release upload "$tag" -R "$GITHUB_REPOSITORY" "$name" SHA256SUMS.txt --clobber
