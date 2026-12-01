@@ -16,6 +16,8 @@
     <string name="support_legend_experimental">실험적: 공개된 연구 자료와 가상 헤드셋으로 만들었으며 실제 기기에서는 아직 써 보지 않았습니다.</string>
     <string name="support_why_service">불가능: iPhone은 이 헤드폰의 블루투스 서비스를 열 수 없습니다.</string>
     <string name="support_why_adverts">불가능: Apple은 Mac이나 iPhone 앱이 AirPods와 Beats를 읽지 못하게 합니다.</string>
+    <string name="support_why_usb_android">아직 불가능: Ruru는 Android에서 아직 USB 헤드셋에 연결할 수 없습니다.</string>
+    <string name="support_why_usb_iphone">불가능: iPhone 앱은 USB 헤드셋의 제어 기능에 접근할 수 없습니다.</string>
     <string name="tools_lab_title">랩</string>
     <string name="tools_lab_text">헤드폰이 알려 주는 내용을 항목별로 읽어 목록으로 보여 줍니다. 읽기만 하며 헤드폰은 바뀌지 않습니다.</string>
     <string name="tools_lab_note">목록에는 주소와 일련번호가 빠져 있습니다. 공유하기 전에 확인하세요.</string>

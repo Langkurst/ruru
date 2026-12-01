@@ -111,6 +111,8 @@ class AndroidHeadsetPlatform(private val context: Context) : HeadsetPlatform {
             is LinkRoute.RfcommService -> openService(device, candidate, route)
             is LinkRoute.Gatt -> openGatt(device, candidate, route.spec)
             is LinkRoute.BoseLe -> openBoseLe(device)
+            // USB headsets aren't reached on Android yet (never in [routes]).
+            is LinkRoute.UsbHid -> throw RouteNotOfferedException(name, route)
         }
     }
 

@@ -16,6 +16,8 @@
     <string name="support_legend_experimental">实验性:根据公开研究资料和虚拟耳机开发,尚未在真机上试过。</string>
     <string name="support_why_service">无法支持:iPhone 无法打开这款耳机使用的蓝牙服务。</string>
     <string name="support_why_adverts">无法支持:Apple 不允许 Mac 或 iPhone 应用读取 AirPods 或 Beats。</string>
+    <string name="support_why_usb_android">暂不支持: Ruru 在 Android 上还无法连接 USB 耳机。</string>
+    <string name="support_why_usb_iphone">无法支持: iPhone 应用无法访问 USB 耳机的控制。</string>
     <string name="tools_lab_title">实验室</string>
     <string name="tools_lab_text">逐项读取耳机报告的内容并列出来。只读取,不会更改耳机上的任何设置。</string>
     <string name="tools_lab_note">列表不含地址和序列号。分享前请先看一遍。</string>

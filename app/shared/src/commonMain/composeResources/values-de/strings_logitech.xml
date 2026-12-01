@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Logitech headsets: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the notes and the reasons a connection is refused. -->
+    <string name="vendor_logitech_sidetone">Mithören</string>
+    <string name="vendor_logitech_sidetone_hint">Wie viel Sie von Ihrer eigenen Stimme im Headset hören</string>
+    <string name="logitech_note_experimental">Experimentell: nach Logitechs veröffentlichten HID++-Dokumenten und einem virtuellen Headset gebaut, noch nicht an echter Hardware ausprobiert.</string>
+    <string name="logitech_note_unknown_model">Experimentell: Ruru kennt dieses Logitech-Modell noch nicht. Es zeigt, was das Headset meldet, und ändert nichts.</string>
+    <string name="logitech_note_headset_off">Der Empfänger ist eingesteckt, aber das Headset ist aus oder außer Reichweite.</string>
+    <string name="logitech_message_no_answer">Das Logitech-Headset hat nicht geantwortet. Schalten Sie es ein oder stecken Sie den Empfänger neu ein.</string>
+    <string name="logitech_message_old_protocol">Dieses Logitech-Gerät nutzt ein älteres Protokoll, das Ruru nicht steuert.</string>
+    <string name="logitech_message_no_features">Dieses Logitech-Headset hat seine Einstellungen nicht gemeldet, daher steuert Ruru es nicht.</string>
+    <string name="logitech_message_not_headset">Dieses Logitech-Gerät meldet, dass es kein Headset ist, daher lässt Ruru es in Ruhe.</string>
+    <string name="logitech_message_hidraw_permission">Linux hat Ruru das Headset nicht öffnen lassen. Installieren Sie Rurus udev-Regel für Logitech und stecken Sie den Empfänger neu ein.</string>
+</resources>

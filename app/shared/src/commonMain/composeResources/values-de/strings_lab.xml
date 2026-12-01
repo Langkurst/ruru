@@ -16,6 +16,8 @@
     <string name="support_legend_experimental">Experimentell: aus veröffentlichter Forschung und einem virtuellen Headset gebaut, noch nicht an echter Hardware getestet.</string>
     <string name="support_why_service">Nicht möglich: Ein iPhone kann den Bluetooth-Dienst dieser Kopfhörer nicht öffnen.</string>
     <string name="support_why_adverts">Nicht möglich: Apple lässt eine Mac- oder iPhone-App AirPods und Beats nicht auslesen.</string>
+    <string name="support_why_usb_android">Noch nicht möglich: Ruru erreicht unter Android noch keine USB-Headsets.</string>
+    <string name="support_why_usb_iphone">Nicht möglich: Eine iPhone-App kann die Steuerung eines USB-Headsets nicht erreichen.</string>
     <string name="tools_lab_title">Labor</string>
     <string name="tools_lab_text">Liest, was deine Kopfhörer melden, Eintrag für Eintrag, und listet es auf. Es wird nur gelesen: Nichts an den Kopfhörern ändert sich.</string>
     <string name="tools_lab_note">Die Liste lässt Adressen und Seriennummern weg. Sieh sie dir an, bevor du sie weitergibst.</string>

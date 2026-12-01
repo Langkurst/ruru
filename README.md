@@ -3,9 +3,9 @@
 Ruru is a free, open-source app for Bose headphones on Windows, macOS, Linux, Android and iPhone.
 It changes listening modes, noise cancelling, Wind Block, Immersive Audio, the equaliser,
 multipoint and other everyday settings. It also opens some headphones from Sony, Sennheiser,
-Soundcore, JBL and Skullcandy, and shows the battery of AirPods and Beats; those are Experimental
-(see the table below). There is no account, no cloud and no analytics, and the Android app has no
-internet permission at all.
+Soundcore, JBL and Skullcandy, Logitech gaming headsets plugged in over USB on a computer, and shows
+the battery of AirPods and Beats; those are Experimental (see the table below). There is no
+account, no cloud and no analytics, and the Android app has no internet permission at all.
 
 <p align="center">
   <img src="docs/screenshots/ruru-dark.png" width="760" height="497" alt="Ruru on a computer in the dark theme: a sidebar with the headphones and the pages, and the Sound page with listening modes, noise and the equaliser">
@@ -34,6 +34,10 @@ headphones.
 - Other makers (Experimental): the settings each headset reports. Sony, Sennheiser, Soundcore,
   JBL and Skullcandy each have their own controls on the Sound and Settings pages. AirPods and Beats
   show their battery only.
+- Logitech gaming headsets (Experimental, Windows, macOS and Linux): over the headset's LIGHTSPEED
+  receiver or USB cable, the battery and sidetone, and only what the headset itself reports. A model
+  Ruru doesn't know yet is read and never changed. On Linux a normal user needs a udev rule for the
+  receiver (see `packaging/linux/70-ruru-logitech.rules`).
 - Equaliser: a full equaliser (graphic or parametric, up to 20 bands, presets, AutoEq files) on
   Windows through Equalizer APO, on Linux through PipeWire and on Android through Android's own
   sound effect. A Mac and an iPhone do not let an app change other apps' sound, so they keep the
@@ -68,6 +72,7 @@ Ruru marks each maker on each system with one of four words:
 | JBL | Experimental | Experimental | Experimental | Experimental | Experimental |
 | Skullcandy | Experimental | Experimental | Experimental | Experimental | Not possible |
 | AirPods and Beats | Battery only | Not possible | Battery only | Battery only | Not possible |
+| Logitech | Experimental | Experimental | Experimental | Not possible | Not possible |
 <!-- support-table:end -->
 
 Not possible on an iPhone for Sony, Sennheiser, Soundcore and Skullcandy: an iPhone cannot open the
@@ -183,8 +188,8 @@ corrected for the QC Ultra Headphones (1st Gen). Earshot built on
 
 ## Not affiliated
 
-Ruru is not affiliated with, endorsed by or supported by Bose Corporation, Sony, Sennheiser, Anker Soundcore, JBL or Harman, Skullcandy, or Apple (including
-Beats). Bose, QuietComfort, Sony, Sennheiser, Soundcore, JBL, Harman, Skullcandy, Apple, AirPods and Beats are trademarks of
+Ruru is not affiliated with, endorsed by or supported by Bose Corporation, Sony, Sennheiser, Anker Soundcore, JBL or Harman, Skullcandy, Apple (including
+Beats), or Logitech. Bose, QuietComfort, Sony, Sennheiser, Soundcore, JBL, Harman, Skullcandy, Apple, AirPods, Beats, Logitech and LIGHTSPEED are trademarks of
 their owners. Ruru uses the names only to say which headphones it works with.
 
 ## Licence

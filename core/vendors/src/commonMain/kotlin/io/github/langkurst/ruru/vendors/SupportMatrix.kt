@@ -17,6 +17,8 @@ enum class SupportLevel { TESTED, EXPERIMENTAL, BATTERY_ONLY, NOT_POSSIBLE }
 enum class NotPossibleReason(val plain: String) {
     NO_SERVICE_LINK("An iPhone can't open the Bluetooth service these headphones use."),
     NO_ADVERTS("Apple doesn't let a Mac or an iPhone app read AirPods or Beats, so the battery can't be shown here."),
+    NO_USB_YET("Ruru can't reach USB headsets on Android yet."),
+    NO_USB_IPHONE("An iPhone app can't reach a USB headset's controls."),
 }
 
 /** One cell of the table. [why] is set exactly when [level] is [SupportLevel.NOT_POSSIBLE]. */
@@ -64,6 +66,17 @@ object SupportMatrix {
         SupportRow(
             DeviceFamily.APPLE_ADVERT, "AirPods and Beats",
             SupportSystem.entries.associateWith { if (it == SupportSystem.MACOS || it == SupportSystem.IPHONE) no(NotPossibleReason.NO_ADVERTS) else battery },
+        ),
+        // USB headsets (HID++ over a receiver or a cable): the computers only.
+        SupportRow(
+            DeviceFamily.LOGITECH, "Logitech",
+            SupportSystem.entries.associateWith {
+                when (it) {
+                    SupportSystem.ANDROID -> no(NotPossibleReason.NO_USB_YET)
+                    SupportSystem.IPHONE -> no(NotPossibleReason.NO_USB_IPHONE)
+                    else -> experimental
+                }
+            },
         ),
     )
 

@@ -23,6 +23,8 @@ import io.github.langkurst.ruru.app.settings.SettingsBragiStorage
 import io.github.langkurst.ruru.vendors.bragi.BragiSecurity
 import io.github.langkurst.ruru.vendors.bragi.PairingPrompt
 import io.github.langkurst.ruru.vendors.bragi.BragiTrustFiles
+import io.github.langkurst.ruru.link.HidHeadsetMatch
+import io.github.langkurst.ruru.vendors.logitech.LogitechVendor
 import io.github.langkurst.ruru.app.RURU_VERSION
 import io.github.langkurst.ruru.app.SingleInstance
 import io.github.langkurst.ruru.app.UnsupportedPlatform
@@ -410,9 +412,13 @@ private fun macTitleBar(window: Frame) {
 
 private fun platformForThisSystem(): HeadsetPlatform = when {
     // Bose over Bluetooth LE instead of RFCOMM: an internal setting, off by default (0.3 B2, not yet tried on hardware).
-    os.startsWith("Windows") -> WindowsHeadsetPlatform(boseOverLe = createSettingsStore().getBoolean("windows.boseOverLe", false))
-    os.startsWith("Linux") -> linuxPlatform()?.takeIf { it.supported } ?: UnsupportedPlatform("Linux without BlueZ")
-    os.startsWith("Mac") -> MacHeadsetPlatform().takeIf { it.supported } ?: UnsupportedPlatform("macOS")
+    // USB headsets: Logitech's rule decides which HID collections are listed (never a mouse or keyboard receiver).
+    os.startsWith("Windows") -> WindowsHeadsetPlatform(
+        boseOverLe = createSettingsStore().getBoolean("windows.boseOverLe", false),
+        hid = LogitechVendor.HID_MATCH,
+    )
+    os.startsWith("Linux") -> linuxPlatform(LogitechVendor.HID_MATCH)?.takeIf { it.supported } ?: UnsupportedPlatform("Linux without BlueZ")
+    os.startsWith("Mac") -> MacHeadsetPlatform(hid = LogitechVendor.HID_MATCH).takeIf { it.supported } ?: UnsupportedPlatform("macOS")
     else -> UnsupportedPlatform(os.ifBlank { "this system" })
 }
 
@@ -420,8 +426,9 @@ private fun platformForThisSystem(): HeadsetPlatform = when {
  * The Linux Bluetooth module (dbus-java, junixsocket) is only packed into Linux builds, so it is looked up by
  * name: Windows and macOS builds never load it, and a direct reference would not link there.
  */
-private fun linuxPlatform(): HeadsetPlatform? = try {
-    Class.forName("io.github.langkurst.ruru.platform.linux.LinuxHeadsetPlatform").getConstructor().newInstance() as HeadsetPlatform
+private fun linuxPlatform(hid: HidHeadsetMatch): HeadsetPlatform? = try {
+    // By name, so Windows and Mac builds need no Linux classes; the public constructor takes the USB rule.
+    Class.forName("io.github.langkurst.ruru.platform.linux.LinuxHeadsetPlatform").getConstructor(HidHeadsetMatch::class.java).newInstance(hid) as HeadsetPlatform
 } catch (_: ReflectiveOperationException) {
     null
 } catch (_: LinkageError) {

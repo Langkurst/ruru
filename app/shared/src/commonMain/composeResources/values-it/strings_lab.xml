@@ -16,6 +16,8 @@
     <string name="support_legend_experimental">Sperimentale: creato da ricerche pubblicate e da una cuffia virtuale, non ancora provato su hardware vero.</string>
     <string name="support_why_service">Non possibile: un iPhone non può aprire il servizio Bluetooth di queste cuffie.</string>
     <string name="support_why_adverts">Non possibile: Apple non lascia che un'app per Mac o iPhone legga AirPods o Beats.</string>
+    <string name="support_why_usb_android">Non ancora possibile: Ruru non raggiunge ancora le cuffie USB su Android.</string>
+    <string name="support_why_usb_iphone">Non possibile: un'app per iPhone non può raggiungere i comandi di cuffie USB.</string>
     <string name="tools_lab_title">Laboratorio</string>
     <string name="tools_lab_text">Legge ciò che le tue cuffie riportano, voce per voce, e lo elenca. Legge soltanto: sulle cuffie non cambia nulla.</string>
     <string name="tools_lab_note">L'elenco omette indirizzi e numeri di serie. Controllalo prima di condividerlo.</string>

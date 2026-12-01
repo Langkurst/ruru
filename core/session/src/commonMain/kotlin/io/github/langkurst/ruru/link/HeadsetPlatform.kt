@@ -61,8 +61,8 @@ interface HeadsetPlatform {
     val listensForAdverts: Boolean get() = false
 }
 
-/** How a headset is reachable: classic Bluetooth (RFCOMM) or Bluetooth LE only. */
-enum class HeadsetLink { CLASSIC, LE }
+/** How a headset is reachable: classic Bluetooth (RFCOMM), Bluetooth LE only, or a USB cable or receiver (HID). */
+enum class HeadsetLink { CLASSIC, LE, USB }
 
 /**
  * A headset the platform can see. [key] identifies it to the platform and is never shown or logged.
@@ -75,8 +75,10 @@ class HeadsetCandidate(
     val connected: Boolean,
     val uuids: List<String> = emptyList(),
     val link: HeadsetLink = HeadsetLink.CLASSIC,
+    /** The USB ids of a [HeadsetLink.USB] headset (or its wireless receiver); null over Bluetooth. */
+    val usb: UsbIds? = null,
 ) {
-    override fun toString(): String = "HeadsetCandidate($name, connected=$connected, ${uuids.size} uuids, $link)"
+    override fun toString(): String = "HeadsetCandidate($name, connected=$connected, ${uuids.size} uuids, $link${usb?.let { ", $it" } ?: ""})"
 }
 
 /**

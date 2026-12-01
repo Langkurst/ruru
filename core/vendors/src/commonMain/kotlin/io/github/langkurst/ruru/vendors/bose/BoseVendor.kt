@@ -48,7 +48,7 @@ object BoseVendor : Vendor {
 
     override fun virtual(): VirtualHeadset {
         val device = VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1)
-        return VirtualHeadset("Bose QC Ultra Headphones", VirtualTransport.factory(device))
+        return VirtualHeadset("Bose QC Ultra Headphones", open = VirtualTransport.factory(device))
     }
 
     /** The RFCOMM channels to try, in order: the model's own, then 2, 8 and 9. */

@@ -16,6 +16,8 @@
     <string name="support_legend_experimental">Experimenteel: gebouwd op gepubliceerd onderzoek en een virtuele headset, nog niet op echte hardware geprobeerd.</string>
     <string name="support_why_service">Niet mogelijk: een iPhone kan de Bluetooth-service van deze koptelefoon niet openen.</string>
     <string name="support_why_adverts">Niet mogelijk: Apple laat een Mac- of iPhone-app AirPods of Beats niet uitlezen.</string>
+    <string name="support_why_usb_android">Nog niet mogelijk: Ruru kan op Android nog geen USB-headsets bereiken.</string>
+    <string name="support_why_usb_iphone">Niet mogelijk: een iPhone-app kan de bediening van een USB-headset niet bereiken.</string>
     <string name="tools_lab_title">Lab</string>
     <string name="tools_lab_text">Leest wat je koptelefoon meldt, item voor item, en zet het in een lijst. Het leest alleen: er verandert niets aan de koptelefoon.</string>
     <string name="tools_lab_note">De lijst laat adressen en serienummers weg. Bekijk hem voordat je hem deelt.</string>

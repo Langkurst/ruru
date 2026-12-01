@@ -16,6 +16,8 @@
     <string name="support_legend_experimental">Experimental: creado a partir de investigación publicada y un auricular virtual, aún no probado en hardware real.</string>
     <string name="support_why_service">No es posible: un iPhone no puede abrir el servicio Bluetooth que usan estos auriculares.</string>
     <string name="support_why_adverts">No es posible: Apple no deja que una app de Mac o iPhone lea AirPods o Beats.</string>
+    <string name="support_why_usb_android">Aún no es posible: Ruru no llega a los auriculares USB en Android.</string>
+    <string name="support_why_usb_iphone">No es posible: una app de iPhone no puede llegar a los controles de unos auriculares USB.</string>
     <string name="tools_lab_title">Laboratorio</string>
     <string name="tools_lab_text">Lee lo que informan tus auriculares, un dato a la vez, y lo enumera. Solo lee: no cambia nada en los auriculares.</string>
     <string name="tools_lab_note">La lista omite direcciones y números de serie. Revísala antes de compartirla.</string>
