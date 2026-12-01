@@ -6,6 +6,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.HeadsetController
+import io.github.langkurst.ruru.core.ControlCategory
+import io.github.langkurst.ruru.ui.BrandControlsPanel
 import io.github.langkurst.ruru.ui.EqPanel
 import io.github.langkurst.ruru.ui.ModesPanel
 import io.github.langkurst.ruru.ui.NoisePanel
@@ -28,6 +30,7 @@ internal fun SoundPage(state: AppState, controller: HeadsetController) {
                 if (noise != null) NoisePanel(h, noise, controller, column())
             }
             h.eq?.let { EqPanel(it, h.eqRange ?: -10..10, controller) }
+            BrandControlsPanel(h, ControlCategory.SOUND, controller)
         }
     }
 }

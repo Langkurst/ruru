@@ -11,6 +11,7 @@ import io.github.langkurst.ruru.core.ListeningMode
 import io.github.langkurst.ruru.core.ModeMeaning
 import io.github.langkurst.ruru.core.NoiseSettings
 import io.github.langkurst.ruru.core.VendorControl
+import io.github.langkurst.ruru.core.categorised
 import io.github.langkurst.ruru.core.currentTimeMillis
 
 /**
@@ -87,7 +88,12 @@ object SennheiserStateMapping {
     }
 
     /** Everything this model lets you set, in the order a screen should show it; the noise ones also on Home. */
-    fun controls(s: SennheiserStatus, model: SennheiserModel?): List<VendorControl> = buildList {
+    fun controls(s: SennheiserStatus, model: SennheiserModel?): List<VendorControl> =
+        rawControls(s, model).categorised(sound = { it in SOUND_IDS })
+
+    private val SOUND_IDS = setOf(ADAPTIVE, ANTI_WIND, COMFORT, TRANSPARENCY_LEVEL, PAUSE_IN_TRANSPARENCY, BASS_BOOST)
+
+    private fun rawControls(s: SennheiserStatus, model: SennheiserModel?): List<VendorControl> = buildList {
         val settings = settings(model)
         val family = family(model)
         val headband = model?.earbuds != true

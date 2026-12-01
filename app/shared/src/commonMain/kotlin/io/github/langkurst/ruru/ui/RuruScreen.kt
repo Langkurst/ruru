@@ -75,6 +75,7 @@ import io.github.langkurst.ruru.app.SUPPORT_URL
 import io.github.langkurst.ruru.app.UpdateState
 import io.github.langkurst.ruru.app.Updates
 import io.github.langkurst.ruru.app.WebsiteUpdates
+import io.github.langkurst.ruru.core.ControlCategory
 import io.github.langkurst.ruru.core.HeadphoneEq
 import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.ListeningMode
@@ -337,6 +338,7 @@ private fun Connected(h: HeadphoneState, controller: HeadsetController) {
     if (caps.listeningModes && h.modes.isNotEmpty()) ModesPanel(h, controller)
     if (caps.noiseCancelling && h.noise != null) NoisePanel(h, h.noise!!, controller)
     h.eq?.let { EqPanel(it, h.eqRange ?: -10..10, controller) }
+    BrandControlsPanel(h, ControlCategory.SOUND, controller)
 }
 
 /** Whether the headphones offer more than one thing for the shortcut button to do. */
@@ -359,7 +361,7 @@ internal fun ShortcutPanel(h: HeadphoneState, controller: HeadsetController, mod
 /** Whether the Sound page has anything on it. */
 internal fun hasSound(h: HeadphoneState): Boolean {
     val caps = h.capabilities
-    return (caps.listeningModes && h.modes.isNotEmpty()) || (caps.noiseCancelling && h.noise != null) || h.eq != null || hasNowPlaying(h)
+    return (caps.listeningModes && h.modes.isNotEmpty()) || (caps.noiseCancelling && h.noise != null) || h.eq != null || hasNowPlaying(h) || hasBrandSound(h)
 }
 
 private fun ListeningMode.isEmptySlot() = !isPreset && (!isConfigured || name.isBlank())
@@ -624,7 +626,9 @@ internal fun hasHeadphoneSettings(h: HeadphoneState) = h.sidetone != null || h.m
 
 @Composable
 internal fun SettingsPanel(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier, title: String = stringResource(Res.string.panel_settings)) {
-    if (!hasHeadphoneSettings(h)) return
+    // The maker's own general settings (Sony, Soundcore...) go in the same panel, under the ones every maker has.
+    val brand = brandControls(h, ControlCategory.GENERAL)
+    if (!hasHeadphoneSettings(h) && brand.isEmpty()) return
     val c = Ruru.colors
     val selfVoice = stringResource(Res.string.setting_self_voice)
     val multipoint = stringResource(Res.string.setting_multipoint)
@@ -664,6 +668,10 @@ internal fun SettingsPanel(h: HeadphoneState, controller: HeadsetController, mod
         // Only headphones that answer the touch setting have the row; the 1st Gen answers "not supported", so it has none.
         h.touchControlsEnabled?.let { on ->
             SettingRow(touchControls, stringResource(Res.string.setting_touch_controls_hint)) { Toggle(on, controller::setTouchControls, touchControls) }
+        }
+        if (brand.isNotEmpty()) {
+            if (hasHeadphoneSettings(h)) Spacer(Modifier.height(4.dp))
+            BrandRows(brand, controller)
         }
     }
 }

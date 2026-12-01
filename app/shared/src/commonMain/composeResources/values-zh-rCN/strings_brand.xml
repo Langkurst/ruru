@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The panels and words of the settings that only one maker's headphones have (Sony, Sennheiser, Soundcore, JBL, Skullcandy). -->
+    <string name="panel_brand_sound">降噪与声音</string>
+    <string name="panel_brand_controls">按键与触控</string>
+    <string name="brand_not_reported">未获取</string>
+    <string name="brand_on">开</string>
+</resources>

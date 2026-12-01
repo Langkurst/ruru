@@ -4,6 +4,7 @@ import io.github.langkurst.ruru.core.BatteryDetail
 import io.github.langkurst.ruru.core.BatteryLevel
 import io.github.langkurst.ruru.core.DeviceInfo
 import io.github.langkurst.ruru.core.FormFactor
+import io.github.langkurst.ruru.core.categorised
 import io.github.langkurst.ruru.core.HeadphoneCapabilities
 import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.ListeningMode
@@ -281,7 +282,14 @@ object SonyStateMapping {
     private fun Boolean?.bit(): Int? = this?.let { if (it) 1 else 0 }
 
     /** Everything this headset announced that Ruru can set, Home's quick ones first. */
-    fun controls(s: SonySnapshot): List<VendorControl> = buildList {
+    fun controls(s: SonySnapshot): List<VendorControl> = rawControls(s)
+        .categorised(sound = { it in SOUND_IDS || it.startsWith(EQ_BAND_PREFIX) })
+        // Headphones that speak a protocol version Ruru doesn't know are only read.
+        .map { if (s.writable) it else it.copy(readOnly = true) }
+
+    private val SOUND_IDS = setOf(AMBIENT_LEVEL, FOCUS_ON_VOICE, AUTO_AMBIENT, AUTO_AMBIENT_SENSITIVITY, EQ_PRESET, DSEE)
+
+    private fun rawControls(s: SonySnapshot): List<VendorControl> = buildList {
         val nc = s.ncAsm
         if (nc != null && nc.hasLevel) add(
             VendorControl(

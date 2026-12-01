@@ -147,7 +147,7 @@ internal fun DeskLayout(
     // and a page whose feature is not built yet is not listed (see PageAvailability).
     val navPages = pages.deskPages(
         sound = connected && hasSound(h),
-        settings = (connected && (hasHeadphoneSettings(h) || hasShortcutChoices(h))) || extras.isNotEmpty(),
+        settings = (connected && (hasHeadphoneSettings(h) || hasShortcutChoices(h) || hasBrandSettings(h))) || extras.isNotEmpty(),
         devices = connected && hasDevices(h),
         tools = hasTools(LocalAudioTools.current, connected, hasLab(h)),
     )

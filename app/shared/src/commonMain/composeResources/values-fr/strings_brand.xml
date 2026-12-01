@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The panels and words of the settings that only one maker's headphones have (Sony, Sennheiser, Soundcore, JBL, Skullcandy). -->
+    <string name="panel_brand_sound">Bruit et son</string>
+    <string name="panel_brand_controls">Boutons et tactile</string>
+    <string name="brand_not_reported">Non signalé</string>
+    <string name="brand_on">Activé</string>
+</resources>

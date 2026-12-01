@@ -9,6 +9,7 @@ import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.ListeningMode
 import io.github.langkurst.ruru.core.ModeMeaning
 import io.github.langkurst.ruru.core.VendorControl
+import io.github.langkurst.ruru.core.categorised
 import io.github.langkurst.ruru.core.currentTimeMillis
 import io.github.langkurst.ruru.vendors.jbl.JblCommands as C
 
@@ -100,7 +101,10 @@ object JblStateMapping {
     // ---- Settings -----------------------------------------------------------------------------
 
     /** Everything this headset has told us it can change, in the order a screen should show it. */
-    fun controls(s: JblStatus, answered: Set<JblFeature>): List<VendorControl> = buildList {
+    fun controls(s: JblStatus, answered: Set<JblFeature>): List<VendorControl> =
+        rawControls(s, answered).categorised(sound = { it == ANC_LEVEL || it == EQ_PRESET })
+
+    private fun rawControls(s: JblStatus, answered: Set<JblFeature>): List<VendorControl> = buildList {
         if (JblFeature.LEVEL in answered) {
             add(
                 VendorControl(
