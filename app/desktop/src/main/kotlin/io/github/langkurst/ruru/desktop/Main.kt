@@ -48,7 +48,6 @@ import io.github.langkurst.ruru.app.settings.BackupModel
 import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.link.HeadsetPlatform
 import io.github.langkurst.ruru.link.Logging
-import io.github.langkurst.ruru.platform.linux.LinuxHeadsetPlatform
 import io.github.langkurst.ruru.platform.macos.MacHeadsetPlatform
 import io.github.langkurst.ruru.platform.windows.WinSystem
 import io.github.langkurst.ruru.platform.windows.WinWindowChrome
@@ -412,7 +411,19 @@ private fun macTitleBar(window: Frame) {
 private fun platformForThisSystem(): HeadsetPlatform = when {
     // Bose over Bluetooth LE instead of RFCOMM: an internal setting, off by default (0.3 B2, not yet tried on hardware).
     os.startsWith("Windows") -> WindowsHeadsetPlatform(boseOverLe = createSettingsStore().getBoolean("windows.boseOverLe", false))
-    os.startsWith("Linux") -> LinuxHeadsetPlatform().takeIf { it.supported } ?: UnsupportedPlatform("Linux without BlueZ")
+    os.startsWith("Linux") -> linuxPlatform()?.takeIf { it.supported } ?: UnsupportedPlatform("Linux without BlueZ")
     os.startsWith("Mac") -> MacHeadsetPlatform().takeIf { it.supported } ?: UnsupportedPlatform("macOS")
     else -> UnsupportedPlatform(os.ifBlank { "this system" })
+}
+
+/**
+ * The Linux Bluetooth module (dbus-java, junixsocket) is only packed into Linux builds, so it is looked up by
+ * name: Windows and macOS builds never load it, and a direct reference would not link there.
+ */
+private fun linuxPlatform(): HeadsetPlatform? = try {
+    Class.forName("io.github.langkurst.ruru.platform.linux.LinuxHeadsetPlatform").getConstructor().newInstance() as HeadsetPlatform
+} catch (_: ReflectiveOperationException) {
+    null
+} catch (_: LinkageError) {
+    null
 }

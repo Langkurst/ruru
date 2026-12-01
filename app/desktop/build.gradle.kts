@@ -20,7 +20,9 @@ kotlin {
 dependencies {
     implementation(project(":app:shared"))
     implementation(project(":platform:windows"))
-    implementation(project(":platform:linux"))
+    // dbus-java and junixsocket (5 jars) serve only the Linux Bluetooth module, so only Linux builds pack it (the
+    // Windows and macOS installers are built on their own hosts). Main.kt finds the class by name.
+    if (OperatingSystem.current().isLinux) implementation(project(":platform:linux"))
     implementation(project(":platform:macos"))
     implementation(compose.desktop.currentOs)
     implementation(libs.compose.resources)
