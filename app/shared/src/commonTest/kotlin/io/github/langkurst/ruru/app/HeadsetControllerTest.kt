@@ -185,6 +185,19 @@ class HeadsetControllerTest {
     }
 
     @Test
+    fun `stop leaves no battery poll running`() = virtualTime {
+        fun alive() = scope.coroutineContext[kotlinx.coroutines.Job]!!.children.filter { it.isActive }.toSet()
+        // The state flow and the loop run for the controller's life; anything the session starts must end with it.
+        val c = controller(FlakyPlatform(firstGen()))
+        val before = alive()
+        c.await { it.phase == Phase.Connected }
+        c.stop()
+        testScheduler.advanceTimeBy(1)
+        val leftOver = alive() - before
+        assertEquals(emptySet(), leftOver, "the session left coroutines running after stop()")
+    }
+
+    @Test
     fun `mode, noise and equaliser changes reach the headset`() = virtualTime {
         val c = controller(DemoPlatform(clock = { scheduler.currentTime }))
         c.await { it.phase == Phase.Connected }

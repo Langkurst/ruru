@@ -403,8 +403,8 @@ class HeadsetController(
                     }
                 }
             }
-            conn.awaitClosed()
-            poll.cancel()
+            // finally: stop() cancels the session here, and the poll must not outlive it.
+            try { conn.awaitClosed() } finally { poll.cancel() }
             return Attempt(null)
         } catch (e: CancellationException) {
             if (!currentCoroutineContext().isActive) throw e
