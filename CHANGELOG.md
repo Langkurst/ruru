@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+- Logitech: Ruru can now open Logitech wireless gaming headsets that plug in through a LIGHTSPEED USB
+  receiver or a USB cable, such as the G733, on Windows, macOS and Linux. It asks the headset which settings it
+  has and shows only those it can change. Today that is the battery and sidetone (how much of your own voice you
+  hear). A model that is not in Ruru's list is read but not changed. Ruru never opens a Logitech mouse or
+  keyboard receiver, and it never sends firmware, reset or pairing commands. Logitech is marked Experimental,
+  because it has not been tried with a real headset yet. The G435 is not supported, because reading its battery
+  stops its sound. No Logitech headset shows noise cancelling yet: the models that have it use a protocol
+  Logitech has not published.
+- Linux: Ruru opens a Logitech headset without administrator rights once a small udev rule is in place. The
+  rule is `packaging/linux/70-ruru-logitech.rules`, with the two commands to install it at the top. It covers
+  the known headsets only, never a mouse or keyboard.
+- The Windows and Mac downloads are smaller: the Windows installers by 3.3 MB and the Mac download by 1.5 MB.
+  The libraries for Linux Bluetooth now ship only in the Linux downloads.
+- iPhone: Stop in Sleep now fades the sound out over two seconds, as it does on Android.
+- iPhone: the alarm sound takes 212 KB instead of 800 KB, and two sounds loading at the same moment no longer
+  lose one of them.
+
 ## 0.3.0 (1 December 2026)
 
 Ruru now opens headphones from other makers, adds a full equaliser on Windows, Linux and Android, adds
