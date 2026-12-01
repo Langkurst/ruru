@@ -146,9 +146,9 @@ class WinGattTransportTest {
 
     @Test
     fun routesFollowTheHelper() {
-        assertEquals(setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE), WindowsHeadsetPlatform(ble = null).routes)
+        assertEquals(setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.USB_HID), WindowsHeadsetPlatform(ble = null).routes)
         assertEquals(
-            setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.BOSE_LE, RouteKind.GATT),
+            setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.BOSE_LE, RouteKind.GATT, RouteKind.USB_HID),
             WindowsHeadsetPlatform(ble = WinBleHelper(File("missing-helper.exe"))).routes,
         )
     }

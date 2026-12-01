@@ -17,6 +17,7 @@ kotlin {
 // (ruru-bt-mac, IOBluetooth and CoreBluetooth), built by CI and bundled with the app.
 dependencies {
     api(project(":core:session"))
+    implementation(libs.jna)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.junit)
 }
