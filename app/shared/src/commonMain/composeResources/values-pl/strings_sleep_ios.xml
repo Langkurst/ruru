@@ -7,7 +7,7 @@
     <string name="sleep_ios_night_body_quiet">Dotknij, aby przełączyć na Ciszę.</string>
     <string name="sleep_ios_night_body_other">Dotknij, aby przełączyć słuchawki na tryb nocny.</string>
     <string name="sleep_ios_alarm_note_system">Budziki dzwonią także w trybie cichym i przy włączonym trybie skupienia.</string>
-    <string name="sleep_ios_alarm_note_notification">Na tym iPhonie budziki to powiadomienia z dźwiękiem do 30 sekund. Tryb cichy lub tryb skupienia może je wyciszyć. Od iOS 26 dzwonią mimo to.</string>
+    <string name="sleep_ios_alarm_note_notification">Na tym iPhonie budziki to powiadomienia z dźwiękiem do 30 sekund. Tryb cichy lub tryb skupienia może je wyciszyć. Od iOS 26.1 dzwonią mimo to.</string>
     <string name="sleep_ios_alarm_denied">Budziki są wyłączone dla Ruru. Włącz je w Ustawieniach iPhone’a, aby Ruru mogło cię obudzić.</string>
     <string name="sleep_ios_night_note">Ruru przełącza tryb słuchania o porze snu tylko wtedy, gdy jest otwarte. Gdy jest zamknięte, o tej porze dostaniesz przypomnienie: dotknij go, aby przełączyć.</string>
     <string name="sleep_ios_extras_note">iPhone nie pozwala aplikacjom włączać trybu Nie przeszkadzać ani ograniczać głośności, dlatego tych dwóch opcji tu nie ma.</string>

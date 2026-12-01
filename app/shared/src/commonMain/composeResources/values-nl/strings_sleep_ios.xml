@@ -7,7 +7,7 @@
     <string name="sleep_ios_night_body_quiet">Tik om naar Stil te schakelen.</string>
     <string name="sleep_ios_night_body_other">Tik om de koptelefoon naar de nachtmodus te schakelen.</string>
     <string name="sleep_ios_alarm_note_system">Wekkers gaan ook af in de stille modus en met een focus aan.</string>
-    <string name="sleep_ios_alarm_note_notification">Op deze iPhone zijn wekkers meldingen met een geluid van maximaal 30 seconden. De stille modus of een focus kan ze dempen. Vanaf iOS 26 gaan ze toch af.</string>
+    <string name="sleep_ios_alarm_note_notification">Op deze iPhone zijn wekkers meldingen met een geluid van maximaal 30 seconden. De stille modus of een focus kan ze dempen. Vanaf iOS 26.1 gaan ze toch af.</string>
     <string name="sleep_ios_alarm_denied">Wekkers staan uit voor Ruru. Zet ze aan in de instellingen van de iPhone, zodat Ruru je kan wekken.</string>
     <string name="sleep_ios_night_note">Ruru wisselt de luistermodus op bedtijd alleen als de app open is. Is ze gesloten, dan krijg je op bedtijd een herinnering: tik erop om te wisselen.</string>
     <string name="sleep_ios_extras_note">Een iPhone laat apps geen Niet storen instellen of het volume beperken, dus die twee keuzes zijn hier niet te kiezen.</string>

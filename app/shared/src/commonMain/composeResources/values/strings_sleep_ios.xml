@@ -7,7 +7,7 @@
     <string name="sleep_ios_night_body_quiet">Tap to switch to Quiet.</string>
     <string name="sleep_ios_night_body_other">Tap to switch your headphones to their night mode.</string>
     <string name="sleep_ios_alarm_note_system">Alarms ring through Silent mode and Focus.</string>
-    <string name="sleep_ios_alarm_note_notification">On this iPhone, alarms are notifications with a sound of up to 30 seconds. Silent mode or a Focus can mute them. iOS 26 or later rings through both.</string>
+    <string name="sleep_ios_alarm_note_notification">On this iPhone, alarms are notifications with a sound of up to 30 seconds. Silent mode or a Focus can mute them. iOS 26.1 or later rings through both.</string>
     <string name="sleep_ios_alarm_denied">Alarms are off for Ruru. Turn them on in the iPhone's Settings so Ruru can wake you.</string>
     <string name="sleep_ios_night_note">Ruru switches your listening mode at bedtime only while it is open. When it is closed, you get a reminder at bedtime: tap it to switch.</string>
     <string name="sleep_ios_extras_note">An iPhone can't set Do Not Disturb or limit the volume for an app, so those two choices are not offered here.</string>

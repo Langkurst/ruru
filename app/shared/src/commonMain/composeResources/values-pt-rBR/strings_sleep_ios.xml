@@ -7,7 +7,7 @@
     <string name="sleep_ios_night_body_quiet">Toque para mudar para Silêncio.</string>
     <string name="sleep_ios_night_body_other">Toque para colocar o fone no modo noturno.</string>
     <string name="sleep_ios_alarm_note_system">Os despertadores tocam mesmo no modo silencioso ou com um Foco ativo.</string>
-    <string name="sleep_ios_alarm_note_notification">Neste iPhone, os despertadores são notificações com som de até 30 segundos. O modo silencioso ou um Foco pode silenciá-las. A partir do iOS 26, elas tocam mesmo assim.</string>
+    <string name="sleep_ios_alarm_note_notification">Neste iPhone, os despertadores são notificações com som de até 30 segundos. O modo silencioso ou um Foco pode silenciá-las. A partir do iOS 26.1, elas tocam mesmo assim.</string>
     <string name="sleep_ios_alarm_denied">Os despertadores estão desativados para o Ruru. Ative-os nos Ajustes do iPhone para o Ruru poder acordar você.</string>
     <string name="sleep_ios_night_note">O Ruru troca o modo de escuta na hora de dormir só enquanto está aberto. Se estiver fechado, você recebe um lembrete nessa hora: toque nele para trocar.</string>
     <string name="sleep_ios_extras_note">O iPhone não deixa os apps ativarem o Não Perturbe nem limitarem o volume, então essas duas opções não aparecem aqui.</string>

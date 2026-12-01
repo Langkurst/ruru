@@ -7,7 +7,7 @@
     <string name="sleep_ios_night_body_quiet">Tippen, um zu „Ruhe“ zu wechseln.</string>
     <string name="sleep_ios_night_body_other">Tippen, um die Kopfhörer in ihren Nachtmodus zu schalten.</string>
     <string name="sleep_ios_alarm_note_system">Wecker klingeln auch im Stummmodus und bei aktivem Fokus.</string>
-    <string name="sleep_ios_alarm_note_notification">Auf diesem iPhone sind Wecker Mitteilungen mit einem Ton von bis zu 30 Sekunden. Der Stummmodus oder ein Fokus kann sie stummschalten. Ab iOS 26 klingeln sie trotzdem.</string>
+    <string name="sleep_ios_alarm_note_notification">Auf diesem iPhone sind Wecker Mitteilungen mit einem Ton von bis zu 30 Sekunden. Der Stummmodus oder ein Fokus kann sie stummschalten. Ab iOS 26.1 klingeln sie trotzdem.</string>
     <string name="sleep_ios_alarm_denied">Wecker sind für Ruru ausgeschaltet. Schalte sie in den iPhone-Einstellungen ein, damit Ruru dich wecken kann.</string>
     <string name="sleep_ios_night_note">Ruru wechselt den Hörmodus zur Schlafenszeit nur, solange die App geöffnet ist. Ist sie geschlossen, erinnert dich eine Mitteilung: Tippe darauf, um zu wechseln.</string>
     <string name="sleep_ios_extras_note">Ein iPhone erlaubt Apps weder „Nicht stören“ noch eine Lautstärkegrenze, deshalb gibt es diese beiden Optionen hier nicht.</string>

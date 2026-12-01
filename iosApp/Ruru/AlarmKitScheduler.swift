@@ -6,13 +6,13 @@ import AlarmKit
 import SwiftUI
 
 /// Nothing extra is kept with an alarm.
-@available(iOS 26.0, *)
+@available(iOS 26.1, *)
 struct RuruAlarmMetadata: AlarmMetadata {}
 
-/// Wake alarms through the system's own alarm (AlarmKit, iOS 26 and later). They ring through
+/// Wake alarms through the system's own alarm (AlarmKit, iOS 26.1 and later). They ring through
 /// Silent mode and Focus, which a notification can't do. It implements the Kotlin
 /// `IosAlarmScheduler` (app/shared iosMain) and RuruApp installs it in `IosSleepHooks`.
-@available(iOS 26.0, *)
+@available(iOS 26.1, *)
 final class AlarmKitScheduler: NSObject, IosAlarmScheduler {
     func ringsThroughSilent() -> Bool { true }
 

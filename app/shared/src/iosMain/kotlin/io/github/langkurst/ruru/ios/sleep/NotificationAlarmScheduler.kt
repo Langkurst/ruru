@@ -25,7 +25,7 @@ import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.coroutines.resume
 
 /**
- * The alarm stand-in for an iPhone without AlarmKit (older than iOS 26, or before the person
+ * The alarm stand-in for an iPhone without AlarmKit (older than iOS 26.1, or before the person
  * allows alarms): local notifications with a bundled sound of at most 30 seconds, [PhoneAlarmPlanner.BURST]
  * of them 30 seconds apart. Silent mode or a Focus can mute a notification, and the Sleep tab says so.
  */

@@ -31,7 +31,7 @@ class IosAlarmRing(
 
 /**
  * What the iPhone's alarm scheduling looks like from Kotlin. The Swift AlarmKit bridge
- * (iosApp/Ruru/AlarmKitScheduler.swift) implements it on iOS 26 and later and installs itself in
+ * (iosApp/Ruru/AlarmKitScheduler.swift) implements it on iOS 26.1 and later and installs itself in
  * [IosSleepHooks]; on older systems the app uses [NotificationAlarmScheduler] instead.
  *
  * Callbacks may arrive on any thread.

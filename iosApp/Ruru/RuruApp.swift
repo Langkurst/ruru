@@ -9,9 +9,9 @@ struct RuruApp: App {
     init() {
         UNUserNotificationCenter.current().delegate = NotificationDelegate.shared
         #if canImport(AlarmKit)
-        // Wake alarms use the system's own alarm where it exists (iOS 26 and later); older
+        // Wake alarms use the system's own alarm where it exists (iOS 26.1 and later); older
         // systems get the notification stand-in the shared code provides.
-        if #available(iOS 26.0, *) {
+        if #available(iOS 26.1, *) {
             IosSleepHooks.shared.alarmScheduler = AlarmKitScheduler()
         }
         #endif
