@@ -13,10 +13,11 @@ import io.github.langkurst.ruru.virtual.VirtualProfile
 import io.github.langkurst.ruru.virtual.VirtualQcUltra2
 import io.github.langkurst.ruru.virtual.VirtualTransport
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,6 +27,11 @@ import kotlin.test.assertTrue
  * The same scripted session twice against the simulated 1st Gen: once with the calls Ruru 0.2's
  * controller made on QcUltra2Protocol, once through BoseSession. The frames on the wire must match
  * one for one. (The app's BoseFramesGoldenTest checks the whole controller against a recorded list.)
+ *
+ * Runs in virtual time: the simulated headset's reply delays, the connection's timeouts and quiet
+ * gaps, and every clock all follow the test scheduler, so a busy machine cannot make a reply late,
+ * cut a multi-frame dump short or add a retry. Only the frames the code itself decides to send can
+ * differ between the two runs.
  */
 class BoseSessionFramesTest {
     /** What a script step does with the state, given the old calls or the session. */
@@ -68,24 +74,25 @@ class BoseSessionFramesTest {
         d.battery(s)
     }
 
-    private fun record(drive: (BmapConnection) -> Driver): List<String> = runBlocking {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private suspend fun TestScope.record(drive: (BmapConnection, () -> Long) -> Driver): List<String> {
+        val clock = { testScheduler.currentTime }
+        val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
         try {
-            val device = VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1)
+            val device = VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1, clock = clock)
             device.powerOn()
             val transport = VirtualTransport(device, random = Random(3))
-            val conn = BmapConnection(transport, scope)
-            script(drive(conn))
+            val conn = BmapConnection(transport, scope, clock = clock)
+            script(drive(conn, clock))
             conn.close()
-            transport.sentRequests().map { p -> p.encode().joinToString("") { "%02x".format(it) } }
+            return transport.sentRequests().map { p -> p.encode().joinToString("") { "%02x".format(it) } }
         } finally {
             scope.cancel()
         }
     }
 
     /** Ruru 0.2's controller, call for call (HeadsetController before 0.3). */
-    private fun oldCalls(c: BmapConnection) = object : Driver {
-        val protocol = QcUltra2Protocol()
+    private fun oldCalls(c: BmapConnection, clock: () -> Long) = object : Driver {
+        val protocol = QcUltra2Protocol(clock = clock)
         override suspend fun readAddress() = protocol.readAddress(c)
         override suspend fun connect(s: HeadphoneState) = protocol.refresh(c, protocol.onConnected(c, s))
         override suspend fun battery(s: HeadphoneState) = protocol.pollBattery(c, s)
@@ -107,8 +114,8 @@ class BoseSessionFramesTest {
         }
     }
 
-    private fun session(c: BmapConnection) = object : Driver {
-        val session = BoseSession(c)
+    private fun session(c: BmapConnection, clock: () -> Long) = object : Driver {
+        val session = BoseSession(c, QcUltra2Protocol(clock = clock))
         override suspend fun readAddress() = session.readIdentityAddress()
         override suspend fun connect(s: HeadphoneState) = session.start(s)
         override suspend fun battery(s: HeadphoneState) = session.pollBattery(s)
@@ -116,7 +123,7 @@ class BoseSessionFramesTest {
     }
 
     @Test
-    fun `BoseSession sends exactly the frames Ruru 0_2's calls sent`() {
+    fun `BoseSession sends exactly the frames Ruru 0_2's calls sent`() = runTest {
         Logging.sink = { _, _, _, _ -> }
         val before = record(::oldCalls)
         val after = record(::session)

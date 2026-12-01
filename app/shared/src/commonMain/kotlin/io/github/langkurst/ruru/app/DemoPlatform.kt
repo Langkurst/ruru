@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.app
 
+import io.github.langkurst.ruru.core.currentTimeMillis
 import io.github.langkurst.ruru.link.ByteTransport
 import io.github.langkurst.ruru.link.HeadsetCandidate
 import io.github.langkurst.ruru.link.HeadsetLink
@@ -22,12 +23,18 @@ import io.github.langkurst.ruru.virtual.VirtualTransport
 /**
  * A simulated QC Ultra Headphones (1st Gen), built from what Ruru read on a real unit, so Ruru can
  * be tried without headphones. It runs the same session code as a real headset.
+ *
+ * [clock] is the simulated headset's millisecond clock (battery drain, when its pushes are due);
+ * tests that run in virtual time pass the test scheduler's. The app uses the wall clock.
  */
-class DemoPlatform(profile: VirtualProfile = PROFILE) : HeadsetPlatform {
+class DemoPlatform(
+    profile: VirtualProfile = PROFILE,
+    clock: () -> Long = ::currentTimeMillis,
+) : HeadsetPlatform {
     override val name: String = "Demo"
     override val supported: Boolean = true
     override val routes: Set<RouteKind> = setOf(RouteKind.BOSE_RFCOMM)
-    private val device = VirtualQcUltra2(profile = profile).also { d ->
+    private val device = VirtualQcUltra2(clock = clock, profile = profile).also { d ->
         // Two made-up paired devices, never anyone's real ones. The first is "this computer" (the one running the app).
         d.pairedDevices.clear()
         d.pairedDevices += VirtualQcUltra2.Peer("AA:BB:CC:00:00:01", "Laptop")
