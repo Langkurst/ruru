@@ -10,3 +10,4 @@ gradlew text eol=lf
 *.bmp binary
 *.icns binary
 *.wav binary
+*.caf binary

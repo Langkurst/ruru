@@ -75,7 +75,7 @@ class NotificationAlarmScheduler(private val scope: CoroutineScope) : IosAlarmSc
 
     companion object {
         /** The 25-second chime in the app bundle (tools/ios-alarm-sound makes it). */
-        const val ALARM_SOUND = "ruru-alarm.wav"
+        const val ALARM_SOUND = "ruru-alarm.caf"
     }
 }
 

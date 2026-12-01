@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.ios.sleep
 
+import io.github.langkurst.ruru.sleep.sound.AtomicMap
 import io.github.langkurst.ruru.sleep.sound.BundledRecordings
 import io.github.langkurst.ruru.sleep.sound.LoopCut
 import io.github.langkurst.ruru.sleep.sound.LoopMaker
@@ -26,8 +27,6 @@ import platform.Foundation.NSURL
 import platform.Foundation.create
 import platform.Foundation.writeToFile
 import kotlin.concurrent.AtomicInt
-import kotlin.concurrent.atomics.AtomicReference
-import kotlin.concurrent.atomics.ExperimentalAtomicApi
 
 /** A decoded sound: interleaved 16-bit PCM. */
 internal class DecodedAudio(val samples: ShortArray, val channels: Int, val rate: Int)
@@ -85,7 +84,6 @@ internal object IosAudioDecoder {
  * [ids] are the sound ids a file exists for (`SleepSound.storedId`, or `alarm_` plus an alarm tone's id);
  * [readBytes] gets a file's bytes by id and [readLengths] reads loops.txt (by default from the app's resources).
  */
-@OptIn(ExperimentalAtomicApi::class)
 class IosRecordingLibrary(
     override val ids: Set<String>,
     private val readBytes: suspend (String) -> ByteArray? = { id -> runCatching { Res.readBytes(BundledRecordings.path(id)) }.getOrNull() },
@@ -93,20 +91,20 @@ class IosRecordingLibrary(
         BundledRecordings.parseLengths(runCatching { Res.readBytes(BundledRecordings.LOOPS_PATH).decodeToString() }.getOrDefault(""))
     },
 ) : RecordingLibrary {
-    private val decoded = AtomicReference<Map<String, LoopPcm>>(emptyMap())
+    private val decoded = AtomicMap<LoopPcm>()
     private var lengths: Map<String, Int>? = null
 
-    override fun loop(id: String): LoopPcm? = decoded.load()[id]
+    override fun loop(id: String): LoopPcm? = decoded[id]
 
     /** Decodes the recordings among [wanted] that aren't decoded yet. Run it off the main thread (it is slow). */
     suspend fun prepare(wanted: Collection<String>) {
         for (id in wanted) {
-            if (id !in ids || decoded.load().containsKey(id)) continue
+            if (id !in ids || decoded.containsKey(id)) continue
             val sizes = lengths ?: readLengths().also { lengths = it }
             val frames = sizes[id] ?: continue
             val bytes = readBytes(id) ?: continue
             val loop = bundledLoop(bytes, frames) ?: continue
-            decoded.store(decoded.load() + (id to loop))
+            decoded.put(id, loop)
         }
     }
 
@@ -114,7 +112,7 @@ class IosRecordingLibrary(
     fun addCustom(id: String, bytes: ByteArray, extension: String): LoopPcm? {
         val audio = IosAudioDecoder.decode(bytes, extension, LoopMaker.framesNeeded(MAX_SOURCE_RATE)) ?: return null
         val loop = LoopMaker.make(audio.samples, audio.channels, audio.rate) ?: return null
-        decoded.store(decoded.load() + (id to loop))
+        decoded.put(id, loop)
         return loop
     }
 
