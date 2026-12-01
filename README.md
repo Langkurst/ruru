@@ -2,8 +2,10 @@
 
 Ruru is a free, open-source app for Bose headphones on Windows, macOS, Linux, Android and iPhone.
 It changes listening modes, noise cancelling, Wind Block, Immersive Audio, the equaliser,
-multipoint and other everyday settings. There is no account, no cloud and no analytics, and the
-Android app has no internet permission at all.
+multipoint and other everyday settings. It also opens some headphones from Sony, Sennheiser,
+Soundcore, JBL and Skullcandy, and shows the battery of AirPods and Beats; those are Experimental
+(see the table below). There is no account, no cloud and no analytics, and the Android app has no
+internet permission at all.
 
 <p align="center">
   <img src="docs/screenshots/ruru-dark.png" width="760" height="497" alt="Ruru on a computer in the dark theme: a sidebar with the headphones and the pages, and the Sound page with listening modes, noise and the equaliser">
@@ -17,13 +19,65 @@ Android app has no internet permission at all.
 | | Status |
 |---|---|
 | Windows 10 and 11 | Tested on Windows 11 with QC Ultra Headphones (1st Gen). Sits in the tray with the battery level and a quick mode switch. |
-| Android 9 and newer | Built from the same code and opened in demo mode on an emulator; not yet tested on a phone. 2.4 MB. |
+| Android 9 and newer | Built from the same code and opened in demo mode on an emulator; not yet tested on a phone. |
 | macOS 12 and newer, Apple silicon | Built and started on GitHub's Macs; not yet tested with headphones. |
-| Linux (BlueZ) | Built and opened in demo mode on GitHub's Linux machines; not yet tested with headphones. Uses `bluetoothctl` to find the headphones. |
+| Linux (BlueZ) | Built and opened in demo mode on GitHub's Linux machines; not yet tested with headphones. Talks to BlueZ over D-Bus. |
 | iPhone, iOS 16 and newer | Control over Bluetooth LE is built; not yet tried on a real iPhone (explained below). Demo mode works. |
 
 Every app has a demo mode that runs a simulated QC Ultra Headphones, so you can see it without
 headphones.
+
+## What Ruru does
+
+- Bose: listening modes and your own modes, noise cancelling level, Wind Block, Immersive Audio,
+  bass, mid and treble, the shortcut button, self voice, multipoint, auto-off and auto play/pause.
+- Other makers (Experimental): the settings each headset reports. Sony, Sennheiser, Soundcore,
+  JBL and Skullcandy each have their own controls on the Sound and Settings pages. AirPods and Beats
+  show their battery only.
+- Equaliser: a full equaliser (graphic or parametric, up to 20 bands, presets, AutoEq files) on
+  Windows through Equalizer APO, on Linux through PipeWire and on Android through Android's own
+  sound effect. A Mac and an iPhone do not let an app change other apps' sound, so they keep the
+  headphones' own three bands.
+- Sleep: on Android and iPhone, a timer with up to three sounds, saved mixes and alarms. On a
+  computer, a Night page that changes the listening mode at bedtime and in the morning. On an
+  iPhone the night schedule runs only while Ruru is open, and sends a reminder when it is closed.
+- Everyday: favourite modes, the time left on the battery, a Mic muted chip, what is playing with a
+  volume slider, a touch controls switch (on headphones that report it), a Devices page to move the
+  sound between paired devices, Find my headphones, a mic check, and a read-only Lab.
+- The Support chip shows Tested, Experimental or Battery only for the headphones you have connected.
+  There is no account, no analytics and no firmware updating.
+
+## Is my headphone supported?
+
+Ruru marks each maker on each system with one of four words:
+
+- **Tested**: tried on the real headphones, with each change checked on a fresh connection. This is
+  only the QC Ultra Headphones (1st Gen) on Windows.
+- **Experimental**: built from published research and a simulated headset, not yet tried on real
+  hardware. Something may be off.
+- **Battery only**: Ruru shows the battery and changes nothing.
+- **Not possible**: the system does not allow it.
+
+<!-- support-table:start -->
+| Maker | Windows | macOS | Linux | Android | iPhone |
+|---|---|---|---|---|---|
+| Bose | Tested | Experimental | Experimental | Experimental | Experimental |
+| Sony | Experimental | Experimental | Experimental | Experimental | Not possible |
+| Sennheiser | Experimental | Experimental | Experimental | Experimental | Not possible |
+| Soundcore | Experimental | Experimental | Experimental | Experimental | Not possible |
+| JBL | Experimental | Experimental | Experimental | Experimental | Experimental |
+| Skullcandy | Experimental | Experimental | Experimental | Experimental | Not possible |
+| AirPods and Beats | Battery only | Not possible | Battery only | Battery only | Not possible |
+<!-- support-table:end -->
+
+Not possible on an iPhone for Sony, Sennheiser, Soundcore and Skullcandy: an iPhone cannot open the
+Bluetooth service these headphones use. Not possible on a Mac and an iPhone for AirPods and Beats:
+Apple does not let an app there read their battery. The same table is in the app, under About.
+
+To regenerate this table after the support levels change, run
+`RURU_UPDATE_README=1 ./gradlew :core:vendors:jvmTest --tests "*ReadmeSupportTableTest"`
+(on Windows PowerShell: `$env:RURU_UPDATE_README=1; .\gradlew.bat :core:vendors:jvmTest --tests "*ReadmeSupportTableTest"`).
+The test fails when the table does not match the support levels in the code.
 
 ## Headphones
 
@@ -34,8 +88,9 @@ Expected to work, from Earshot's research and bosectl's captures: QC Ultra Headp
 QC Ultra Earbuds (1st and 2nd Gen), QC Headphones (1st and 2nd Gen), QC SC, QC45, QC SE,
 QC Earbuds II, QC Earbuds (2020), Ultra Open Earbuds and Noise Cancelling Headphones 700.
 
-If you have any of these, a report helps a lot: open an issue with the **Headphones report**
-form and paste the connection report from the bottom of the app.
+If you have any of these, or headphones from another maker in the table, a report helps a lot:
+open an issue with the **Headphones report** form and paste the connection report from the bottom
+of the app.
 
 ## Install
 
@@ -84,7 +139,8 @@ iOS doesn't let apps open a Bluetooth serial channel, which is how Ruru talks to
 everywhere else. It does allow Bluetooth LE, and the QC Ultra Headphones (1st Gen) answer Bose's
 protocol over LE when each message starts with a one-byte header (checked on a real pair from a
 Windows PC). Ruru's iPhone app uses this route from version 0.1.1, but it hasn't been tried on a
-real iPhone yet. If you try it, a Headphones report helps a lot.
+real iPhone yet. If you try it, a Headphones report helps a lot. Of the other makers, only JBL
+(also over Bluetooth LE) can be tried on an iPhone.
 
 ## Privacy
 
@@ -106,15 +162,15 @@ You need JDK 21.
 
 | What | Command |
 |---|---|
-| All tests | `./gradlew :core:protocol:jvmTest :core:dsp:jvmTest :core:session:jvmTest :core:vendors:jvmTest :app:shared:desktopTest` |
+| All tests | `./gradlew :core:protocol:jvmTest :core:dsp:jvmTest :core:session:jvmTest :core:vendors:jvmTest :core:sleep:jvmTest :app:shared:desktopTest` |
 | Desktop app | `./gradlew :app:desktop:run` (add `--args=--demo` for demo mode) |
 | Desktop installer | `./gradlew :app:desktop:packageMsi` (or `packageDmg`, `packageDeb`, `packageRpm`) |
 | Android | `./gradlew :app:android:assembleRelease` (Android SDK required) |
 | iPhone (on a Mac) | `./gradlew :app:shared:linkReleaseFrameworkIosArm64`, then `xcodegen` in `iosApp/` |
 
-The code is Kotlin Multiplatform with Compose Multiplatform. `core/` holds the Bose protocol and
-the session logic, shared by every app, and equaliser maths that no app uses yet; `platform/` has
-one small Bluetooth connection per system; `app/` has the screens and the apps. `tools/probe` checks a headset from a
+The code is Kotlin Multiplatform with Compose Multiplatform. `core/` holds the Bluetooth protocols
+for each maker, the session logic, the equaliser maths and the sleep sounds and schedule, shared by
+every app; `platform/` has one small Bluetooth connection per system; `app/` has the screens and the apps. `tools/probe` checks a headset from a
 Windows PC (read-only by default).
 
 ## Credits
@@ -127,8 +183,9 @@ corrected for the QC Ultra Headphones (1st Gen). Earshot built on
 
 ## Not affiliated
 
-Ruru is not affiliated with, endorsed by or supported by Bose Corporation. Bose and QuietComfort
-are trademarks of Bose Corporation.
+Ruru is not affiliated with, endorsed by or supported by Bose Corporation, Sony, Sennheiser, Anker Soundcore, JBL or Harman, Skullcandy, or Apple (including
+Beats). Bose, QuietComfort, Sony, Sennheiser, Soundcore, JBL, Harman, Skullcandy, Apple, AirPods and Beats are trademarks of
+their owners. Ruru uses the names only to say which headphones it works with.
 
 ## Licence
 

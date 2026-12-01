@@ -75,9 +75,19 @@ const pages = ['index.html', ...BUILT.map((c) => `${c}/index.html`)];
 for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
-  check(`${rel}: 2 feature panels with 14 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 14, `ticks ${ticks}`);
+  check(`${rel}: 2 feature panels with 23 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 23, `ticks ${ticks}`);
   check(`${rel}: screenshot has width, height, alt and a light source`, /<img [^>]*width="1100" height="720"[^>]*loading="lazy"[^>]*alt="[^"]+"/.test(html) && /media="\(prefers-color-scheme: light\)"/.test(html));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
+}
+// ---- the support table on the site is the README's table (which a Kotlin test holds to SupportMatrix)
+{
+  const readme = fs.readFileSync(path.join(here, '..', 'README.md'), 'utf8').replace(/\r\n/g, '\n');
+  const block = readme.split('<!-- support-table:start -->')[1].split('<!-- support-table:end -->')[0];
+  const fromReadme = block.split('\n').filter((l) => l.startsWith('|') && !l.startsWith('|---')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
+  const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+  const table = html.split('<div class="table-panel support">')[1].split('</table>')[0];
+  const fromSite = [...table.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map((c) => c[1].trim()));
+  check('the site support table is the README support table', JSON.stringify(fromSite) === JSON.stringify(fromReadme) && fromSite.length === 8, JSON.stringify({ fromSite, fromReadme }));
 }
 const css = fs.readFileSync(path.join(site, 'styles.css'), 'utf8');
 const hides = css.match(/[^{}]*\.sr[^{}]*\{[^}]*opacity:\s*0[^}]*\}/g) || [];

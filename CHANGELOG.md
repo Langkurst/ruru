@@ -1,13 +1,129 @@
 # Changelog
 
-## Unreleased
+## 0.3.0 (DATE)
+
+Ruru now opens headphones from other makers, adds a full equaliser on Windows, Linux and Android, adds
+sleep features, and shows more of the everyday settings. Every maker other than Bose is marked Experimental:
+it was built from published research and a simulated headset and has not been tried on real hardware. The
+only model marked Tested is the QC Ultra Headphones (1st Gen), on Windows.
+
+### Other makers
+
+- Ruru can now open headphones from Sony, Sennheiser, Soundcore, JBL and Skullcandy, and it shows the battery
+  of AirPods and Beats. Each is marked Experimental, and the new Support chip on the headphones panel says so.
+  Ruru shows only the settings a headset reports, so the list differs between models.
+- Each maker's connection has a list of what Ruru may send. Firmware updates, factory resets and unpairing are
+  on none of them.
+- Sony: headphones that use Sony's MDR v2 protocol, such as the WH-1000XM5, get the ambient sound level, Focus
+  on voice, the automatic ambient level, the headphones' own equaliser presets, Auto power off, Speak-to-chat,
+  Pause when taken off, DSEE, the Bluetooth connection priority and voice guidance. Older MDR v1 headphones
+  (WH-1000XM4 and earlier) are refused with a plain message. A model with a protocol version Ruru does not know
+  is read but not changed.
+- Sennheiser: headphones and earbuds that use the GAIA v3 protocol (the simulated headset follows the Momentum
+  4) get adaptive noise cancelling, Anti-wind, Comfort mode, the transparency level, Pause music in
+  transparency, on-head detection, Smart pause, Auto-answer calls, Sidetone, Auto power off and Bass boost. A
+  headset that does not list its features is not sent anything.
+- Soundcore: 35 models are known. Depending on the model, Ruru offers the noise cancelling and transparency
+  types and levels, the listening mode (including the sleep sounds the Sleep A30 earbuds play themselves), Wind
+  noise reduction, Multipoint, Gaming mode, Wear detection, Touch tone, 3D surround, Auto power-off and the
+  prompts. Ruru learns the model from the earbuds' serial number, and until then it only reads.
+- JBL: models from 2021 to 2024 that use Harman's Bluetooth LE service get listening modes, the noise
+  cancelling level (1 to 7), the EQ presets and Voice prompts. Newer models, and models that use Airoha's
+  protocol, are refused with a plain message. JBL is the only maker of these that can also be tried on an
+  iPhone.
+- Skullcandy: the Crusher 1080 ANC and the Method 360 and 540 earbuds get the Quiet and Aware modes, the noise
+  level and Sidetone where they offer it. The Crusher 1080 also gets Crusher bass with its intensity and feel.
+  When the headphones ask to pair with Ruru, Ruru shows a question (with a code to check, if they give one)
+  before you choose Pair. Ruru remembers the headphones by their key, never by their address.
+- AirPods and Beats: Ruru shows the battery of the left earbud, the right earbud and the case, and which parts
+  are charging, from the adverts the headphones send. It sends them nothing and cannot change their settings. This
+  works on Windows, Linux and Android. Apple does not let a Mac or iPhone app read these adverts.
+- Sony, Sennheiser, Soundcore and Skullcandy cannot work on an iPhone, because an iPhone cannot open the
+  Bluetooth service they use. The table in About, and the one in the README, shows every maker on every system.
+- Each maker's own settings appear on the Sound and Settings pages, under Noise and sound and Buttons and touch.
+  Ruru draws the switches, lists, sliders and read-only rows from what the headphones report.
+- Demo mode now has a simulated headset for each maker.
+
+### Pro equaliser
 
 - Windows: a new Equaliser page with a full equaliser, 10 sliders or a list of bands, presets (built in, your
   own, AutoEq files in and out) and an on/off switch. It works through Equalizer APO, a free program Ruru does not
   download for you; the page shows how to set it up. With your agreement Ruru saves one file next to APO's
   config.txt and adds one line to it, and switching off takes the line out again. Mac and iPhone cannot offer this,
   and the Sound page now says so under the headphones' own three bands.
+- Linux: the Equaliser page works through PipeWire. Ruru adds a sound output called Ruru EQ, which filters the
+  sound and passes it on to your headphones. A button makes Ruru EQ your output, and Ruru puts your old output
+  back when you switch the equaliser off or quit. It needs PipeWire with pw-dump and wpctl, and it installs
+  nothing.
+- Android: the Equaliser page filters the sound with Android's own sound effect (DynamicsProcessing), one for
+  each audio session. It works with music and video apps that tell Android about their sound, and only while the
+  sound goes to Bluetooth headphones. While it is on, Ruru keeps a small notification showing so Android does not
+  stop it. An experimental switch also tries the whole sound output, which most phones do not allow. A phone
+  without that sound effect says so.
+- The equaliser has a graphic editor and a parametric editor of up to 20 bands, a response curve, a preamp that
+  Ruru can set for you, a limiter, built-in presets, your own presets and AutoEq files in and out. Ruru
+  remembers the preset for each pair of headphones.
 - Settings longer than 8 KB (many saved equaliser presets) are now kept whole on the computer.
+
+### Sleep
+
+- Android: a new Sleep tab. It has a timer from 15 minutes to 6 hours and up to three sounds with a level each:
+  white, pink and brown noise, rain, heavy rain, ocean, stream, wind, fireplace and fan. You can save a mix and
+  bring it back with one tap. An alarm repeats on the days you pick, rings in the earbuds, on the phone or both,
+  and has a chime, birdsong, a classic beep or the phone's own sound, with snooze. If nobody stops an earbud
+  alarm within a minute, it rings on the phone as well. When the timer ends, the headphones can stay connected,
+  disconnect or switch off. Android asks for your OK before Ruru can ring an alarm at the right minute. The
+  sounds add about 2.6 MB to the app, and the app still has no internet permission.
+- iPhone: the same Sleep tab. Sounds keep playing while Ruru is in the background. Alarms use AlarmKit on iOS 26.1
+  or later, which rings through Silent mode and Focus. On earlier versions an alarm is a notification with a
+  sound of up to 30 seconds, which Silent mode or a Focus can mute, and the tab says so. An iPhone cannot set Do
+  Not Disturb or limit an app's volume, so those two choices are not offered there.
+- Computers: a new Night page. Set a bedtime and a wake time, pick the nights, and choose the mode for the night
+  and for the morning (noise cancelling, Aware, Off, or what it was before). Ruru switches the mode at those
+  times while it is running, and switches to the night mode when the headphones connect after bedtime. On macOS
+  and Linux, Ruru can now start when you sign in, without an admin password.
+- Android: the night schedule runs on the phone. An exact alarm wakes Ruru before each step.
+- iPhone: the night schedule switches the headphones only while Ruru is open. When Ruru is closed, you get a
+  reminder at bedtime, and tapping it switches the mode.
+
+### Everyday settings
+
+- Favourite modes: a star on each listening mode. Once you have starred some, the tray menu lists only those.
+- The time left on the battery shows in the sidebar and in the phone header, and a Mic muted chip shows while the
+  microphone is muted.
+- The Sound page and the Headphones tab show what is playing, with play, pause and skip buttons and a volume
+  slider.
+- Settings: a switch for touch controls, on headphones that report it. The QC Ultra Headphones (1st Gen) answer
+  that they do not have it, so Ruru does not show the switch for them.
+- A new Devices page lists the devices the headphones report as paired and shows which one is playing. Switch to
+  this moves the sound to that device while the other device is playing something. Ruru never removes or forgets
+  a device. The multipoint switch stays in Settings.
+- Tools: Find my headphones plays a rising tone, quiet at first, and stops by itself after 30 seconds. Take the
+  headphones off before you start. It is not offered on an iPhone yet.
+- Tools: Mic check records 5 seconds from the microphone and plays it back, so you hear what the other person
+  hears on a call. Nothing is saved. On Android, Ruru asks for the microphone permission when you start it. It is
+  not offered on an iPhone yet.
+- Tools: Lab reads what your headphones report, one item at a time, and lists it. It changes nothing on the
+  headphones, and the list leaves out addresses and serial numbers.
+- The Support chip says Tested, Experimental or Battery only for the headphones you have connected. Its Send a
+  report button copies a report and opens the page where you paste it. About now has a table of every maker on
+  every system.
+
+### Computers and phones
+
+- Linux: Ruru now talks to BlueZ directly over D-Bus and no longer runs bluetoothctl.
+- Windows: Ruru opens a headset by the Bluetooth service it lists, and a small helper (ruru-ble-win.exe, about 280
+  KB) opens Bluetooth LE headsets such as JBL. The helper never pairs, unpairs or bonds.
+- macOS: the Bluetooth helper opens other makers' headsets as well.
+- Android: Ruru asks for the Nearby devices permission in one dialog. It looks for AirPods and Beats adverts only
+  while Ruru is in front. It still has no internet permission.
+- Phones have a bottom bar with Headphones, Sound, Sleep and More. A computer's sidebar lists only the pages that
+  have something to show, and Ctrl+1 to Ctrl+6 switch between them.
+- The first window opens at 1100 by 720, or at 92% of the screen's work area if that is smaller, in the middle of
+  the screen.
+
+### Fixes
+
 - A big window now fills the screen. The pages grow with the window instead of stopping at 1000dp, and
   from a window about 1280dp wide the whole app (title bar, sidebar and pages) is drawn a little larger,
   up to a third larger on a 2560 pixel screen, so it no longer looks tiny. The equaliser sliders and the

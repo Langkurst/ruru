@@ -276,14 +276,15 @@ tbody td:nth-child(2) { color: var(--ink); }
 .feat li:nth-child(6) { --t: 5; }
 .feat li:nth-child(7) { --t: 6; }
 .feat li:nth-child(8) { --t: 7; }
+.feat li:nth-child(n+9) { --t: 8; }
 .after-feats { margin: 16px 0 0; }
 @media (max-width: 639px) { .feat { padding: 16px; } }
 
 /* Desktop app screenshot */
 #desktop { contain-intrinsic-size: auto 840px; }
 @media (max-width: 639px) { #desktop { contain-intrinsic-size: auto 560px; } }
-#features { contain-intrinsic-size: auto 560px; }
-@media (max-width: 759px) { #features { contain-intrinsic-size: auto 1080px; } }
+#features { contain-intrinsic-size: auto 700px; }
+@media (max-width: 759px) { #features { contain-intrinsic-size: auto 1500px; } }
 .shot { margin: 24px 0 0; max-width: 1000px; }
 .shot picture { display: block; }
 .shot img {
@@ -440,3 +441,17 @@ html:not(.js) .mode[aria-checked="true"] .a { color: var(--on-eye); }
 .other-line { margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
 .other-line a { text-decoration: underline; text-decoration-color: var(--ink-4); text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .other-line a:hover { text-decoration-color: var(--ink); }
+
+/* Support table: six columns, so the panel scrolls sideways on a narrow screen instead of squeezing the words. */
+.table-panel.support { max-width: 52rem; overflow-x: auto; }
+.support table { table-layout: auto; min-width: 34rem; }
+.support th, .support td { padding: 12px 14px; white-space: nowrap; }
+.support thead th:not(:first-child), .support tbody td { text-align: left; }
+.support tbody th { color: var(--ink); font-weight: 600; }
+.support .s-tested { color: var(--ink); font-weight: 600; }
+.support .s-no { color: var(--ink-3); }
+.legend { margin-top: 16px; }
+@media (max-width: 519px) {
+  .support th, .support td { padding: 10px 8px; }
+  .support th:first-child, .support td:first-child { padding-left: 12px; }
+}
