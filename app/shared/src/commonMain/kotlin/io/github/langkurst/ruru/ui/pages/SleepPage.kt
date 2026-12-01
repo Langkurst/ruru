@@ -326,14 +326,23 @@ private fun AlarmsPanel(sleep: SleepModel) {
     var editing by remember { mutableStateOf<String?>(null) }
     Panel(stringResource(Res.string.sleep_alarms_title)) {
         if (!allowed && alarms.any { it.enabled }) {
-            Txt(stringResource(Res.string.sleep_alarms_blocked), Ruru.type.small, c.ink2)
-            Spacer(Modifier.height(8.dp))
-            QuietButton(stringResource(Res.string.sleep_alarms_allow), sleep.engine::openAlarmAccess)
+            if (LocalSystemKind.current == SystemKind.IPhone) {
+                // There is no page of the app's own to send the person to: the iPhone's Settings holds the switch.
+                Txt(alarmDeniedNote(), Ruru.type.small, c.ink2)
+            } else {
+                Txt(stringResource(Res.string.sleep_alarms_blocked), Ruru.type.small, c.ink2)
+                Spacer(Modifier.height(8.dp))
+                QuietButton(stringResource(Res.string.sleep_alarms_allow), sleep.engine::openAlarmAccess)
+            }
             Spacer(Modifier.height(10.dp))
         }
         if (alarms.isEmpty()) Txt(stringResource(Res.string.sleep_alarms_empty), Ruru.type.body, c.ink3)
         for (alarm in alarms) {
             AlarmRow(sleep, alarm, open = editing == alarm.id, onToggleEdit = { editing = if (editing == alarm.id) null else alarm.id })
+        }
+        sleep.engine.alarmReliability?.let {
+            Spacer(Modifier.height(6.dp))
+            Txt(alarmReliabilityNote(it), Ruru.type.small, c.ink3)
         }
         Spacer(Modifier.height(8.dp))
         QuietButton(stringResource(Res.string.sleep_alarm_add), {
@@ -443,6 +452,10 @@ private fun EndPanel(sleep: SleepModel, abilities: HeadsetAbilities) {
         Spacer(Modifier.height(4.dp))
         ExtraRow(sleep, plan, NightExtra.TOUCH_LOCK, Res.string.sleep_extra_touch, Res.string.sleep_extra_touch_hint, abilities.touchLock.available)
         ExtraRow(sleep, plan, NightExtra.PROMPTS_OFF, Res.string.sleep_extra_prompts, Res.string.sleep_extra_prompts_hint, abilities.promptsOff.available)
+        if (LocalSystemKind.current == SystemKind.IPhone) {
+            Spacer(Modifier.height(6.dp))
+            Txt(unsupportedExtrasNote(), Ruru.type.small, c.ink3)
+        }
         if (plan.nightExtras.isNotEmpty() || plan.noiseOffAfterMinutes != null) {
             Spacer(Modifier.height(6.dp))
             Txt(stringResource(Res.string.sleep_extra_restored), Ruru.type.small, c.ink3)

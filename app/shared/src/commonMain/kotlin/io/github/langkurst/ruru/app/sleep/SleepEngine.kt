@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.app.sleep
 
+import io.github.langkurst.ruru.sleep.AlarmReliability
 import io.github.langkurst.ruru.sleep.SleepAlarm
 import io.github.langkurst.ruru.sleep.SleepNote
 import io.github.langkurst.ruru.sleep.SleepPlan
@@ -26,6 +27,9 @@ interface SleepEngine {
      * and older, or after the person took it away): an alarm that is switched on then waits, and the tab says so.
      */
     val alarmsAllowed: StateFlow<Boolean>
+
+    /** How firmly the wake alarms ring where that depends on the system (an iPhone: through Silent mode or not); null where it does not. */
+    val alarmReliability: AlarmReliability? get() = null
 
     /** Starts a night with [plan]. Does nothing while one is running. */
     fun start(plan: SleepPlan)

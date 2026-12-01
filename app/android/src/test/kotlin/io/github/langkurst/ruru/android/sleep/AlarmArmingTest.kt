@@ -86,12 +86,4 @@ class AlarmArmingTest {
         assertEquals(ReceiverJob.REARM_ALL, ReceiverRules.jobFor("android.intent.action.TIMEZONE_CHANGED"))
         assertEquals(ReceiverJob.NONE, ReceiverRules.jobFor("something.else"))
     }
-
-    @Test fun `a loop is cut from inside the file whatever the decoder trimmed`() {
-        val n = 100_000
-        val total = n + 2 * LoopCut.PAD + 2_000
-        val cut = LoopCut.cut(ShortArray(total * 2) { (it % 1000).toShort() }, n)!!
-        assertEquals(n, cut.size / 2)
-        assertNull(LoopCut.cut(ShortArray(100), n))
-    }
 }

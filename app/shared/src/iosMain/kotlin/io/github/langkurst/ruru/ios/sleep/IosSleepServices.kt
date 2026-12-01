@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.ios.sleep
 
+import io.github.langkurst.ruru.sleep.sound.BundledRecordings
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -14,10 +15,10 @@ class IosSleepServices(scope: CoroutineScope) {
 
     companion object {
         /**
-         * The sounds that have a bundled recording (`files/<id>.m4a`): nature and home sounds, and
+         * The sounds that have a bundled recording (`files/sleep/<id>.m4a`): nature and home sounds, and
          * the birdsong alarm. The rest are synthesised. Matches tools/sleep-sounds/sources.json.
          */
-        val RECORDED_IDS = setOf("rain", "ocean", "stream", "fire", "alarm_birds")
+        val RECORDED_IDS: Set<String> = BundledRecordings.IDS
 
         var shared: IosSleepServices? = null
             private set
