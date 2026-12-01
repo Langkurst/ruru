@@ -82,6 +82,7 @@
   "feat.a8": "Wat er speelt, met afspelen, pauzeren, overslaan en een volumeschuif",
   "feat.a9": "Een schakelaar voor aanraakbediening en een pagina Apparaten om het geluid tussen gekoppelde apparaten te verplaatsen, bij koptelefoons die dat doorgeven",
   "feat.a10": "Instellingen voor koptelefoons van Sony, Sennheiser, Soundcore, JBL en Skullcandy (experimenteel) en de accu van AirPods en Beats",
+  "feat.a11": "Accu en meeluisteren voor Logitech-headsets zoals de G733 LIGHTSPEED, via de USB-ontvanger of kabel op Windows, Mac en Linux (experimenteel)",
   "feat.b1": "Werkt op Windows, Mac, Linux, Android en iPhone",
   "feat.b2": "Batterijniveau bij de klok op een computer",
   "feat.b3": "Een bureaubladvenster met een zijbalk en, op Windows, een eigen titelbalk",
@@ -135,7 +136,7 @@
   "sup.l1": "Getest: op de echte koptelefoon uitgeprobeerd. Alleen de QC Ultra Headphones (1st Gen) op Windows.",
   "sup.l2": "Experimenteel: gebouwd op gepubliceerd onderzoek en een virtuele headset, nog niet op echte hardware geprobeerd. Er kan iets mis zijn.",
   "sup.l3": "Alleen accu: Ruru toont de accu en verandert niets.",
-  "sup.l4": "Niet mogelijk: een iPhone kan de Bluetooth-service van koptelefoons van Sony, Sennheiser, Soundcore en Skullcandy niet openen, en Apple laat een Mac- of iPhone-app de accu van AirPods of Beats niet uitlezen.",
+  "sup.l4": "Niet mogelijk: een iPhone kan de Bluetooth-service van koptelefoons van Sony, Sennheiser, Soundcore en Skullcandy niet openen, en Apple laat een Mac- of iPhone-app de accu van AirPods of Beats niet uitlezen. Logitech-headsets zijn nog niet mogelijk op Android en iPhone, omdat Ruru ze via USB vanaf een computer bereikt.",
 
   "hp.title": "Koptelefoons",
   "hp.tested": "Ruru is getest met de QC Ultra Headphones (1st Gen).",
@@ -157,7 +158,7 @@
   "support.title": "Steun",
   "support.p1": "Ruru is gratis. Vind je het fijn, dan kun je <a>een kop koffie voor me kopen op Ko-fi</a>.",
 
-  "footer.notBose": "Ruru is niet gemaakt door Bose, Sony, Sennheiser, Anker Soundcore, JBL of Harman, Skullcandy of Apple (Beats inbegrepen) en is er niet mee verbonden. Hun namen zijn merken van hun eigenaren.",
+  "footer.notBose": "Ruru is niet gemaakt door Bose, Sony, Sennheiser, Anker Soundcore, JBL of Harman, Skullcandy, Logitech of Apple (Beats inbegrepen) en is er niet mee verbonden. Hun namen zijn merken van hun eigenaren.",
   "footer.other": "Andere projecten",
   "footer.keaclip": "<a>KeaClip</a>, een gratis Windows-app om videoclips op te slaan, bij te knippen en te delen.",
   "footer.source": "Broncode",

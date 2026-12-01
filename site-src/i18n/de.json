@@ -82,6 +82,7 @@
   "feat.a8": "Was gerade läuft, mit Wiedergabe, Pause, Überspringen und einem Lautstärkeregler",
   "feat.a9": "Ein Schalter für die Touch-Steuerung und eine Seite „Geräte“, um den Ton zwischen gekoppelten Geräten zu wechseln, bei Kopfhörern, die das melden",
   "feat.a10": "Einstellungen für Kopfhörer von Sony, Sennheiser, Soundcore, JBL und Skullcandy (experimentell) und der Akkustand von AirPods und Beats",
+  "feat.a11": "Akkustand und Mithören für Logitech-Headsets wie das G733 LIGHTSPEED, über den USB-Empfänger oder das Kabel unter Windows, Mac und Linux (experimentell)",
   "feat.b1": "Läuft unter Windows, Mac, Linux, Android und iPhone",
   "feat.b2": "Akkustand neben der Uhr auf dem Computer",
   "feat.b3": "Ein Desktop-Fenster mit Seitenleiste und, unter Windows, mit eigener Titelleiste",
@@ -135,7 +136,7 @@
   "sup.l1": "Getestet: mit den echten Kopfhörern ausprobiert. Nur die QC Ultra Headphones (1st Gen) unter Windows.",
   "sup.l2": "Experimentell: aus veröffentlichter Forschung und einem virtuellen Headset gebaut, noch nicht an echter Hardware getestet. Es kann etwas nicht stimmen.",
   "sup.l3": "Nur Akku: Ruru zeigt den Akkustand und ändert nichts.",
-  "sup.l4": "Nicht möglich: Ein iPhone kann den Bluetooth-Dienst der Kopfhörer von Sony, Sennheiser, Soundcore und Skullcandy nicht öffnen, und Apple lässt eine Mac- oder iPhone-App den Akkustand von AirPods und Beats nicht auslesen.",
+  "sup.l4": "Nicht möglich: Ein iPhone kann den Bluetooth-Dienst der Kopfhörer von Sony, Sennheiser, Soundcore und Skullcandy nicht öffnen, und Apple lässt eine Mac- oder iPhone-App den Akkustand von AirPods und Beats nicht auslesen. Logitech-Headsets sind auf Android und iPhone noch nicht möglich, weil Ruru sie über USB von einem Computer aus erreicht.",
 
   "hp.title": "Kopfhörer",
   "hp.tested": "Ruru wurde mit den QC Ultra Headphones (1st Gen) getestet.",
@@ -157,7 +158,7 @@
   "support.title": "Unterstützen",
   "support.p1": "Ruru ist kostenlos. Wenn es dir gefällt, kannst du mir <a>auf Ko-fi einen Kaffee spendieren</a>.",
 
-  "footer.notBose": "Ruru stammt nicht von Bose, Sony, Sennheiser, Anker Soundcore, JBL oder Harman, Skullcandy oder Apple (auch nicht von Beats) und ist nicht mit ihnen verbunden. Ihre Namen sind Marken ihrer jeweiligen Inhaber.",
+  "footer.notBose": "Ruru stammt nicht von Bose, Sony, Sennheiser, Anker Soundcore, JBL oder Harman, Skullcandy, Logitech oder Apple (auch nicht von Beats) und ist nicht mit ihnen verbunden. Ihre Namen sind Marken ihrer jeweiligen Inhaber.",
   "footer.other": "Weitere Projekte",
   "footer.keaclip": "<a>KeaClip</a>, eine kostenlose Windows-App zum Speichern, Kürzen und Teilen von Videoclips.",
   "footer.source": "Quellcode",

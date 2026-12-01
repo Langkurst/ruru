@@ -82,6 +82,7 @@
   "feat.a8": "Ce qui est en cours de lecture, avec lecture, pause, piste suivante et un curseur de volume",
   "feat.a9": "Un réglage des commandes tactiles et une page Appareils pour faire passer le son d’un appareil jumelé à l’autre, sur les casques qui les signalent",
   "feat.a10": "Réglages des casques Sony, Sennheiser, Soundcore, JBL et Skullcandy (expérimental) et batterie des AirPods et Beats",
+  "feat.a11": "Batterie et retour de voix pour les casques Logitech comme le G733 LIGHTSPEED, par le récepteur USB ou le câble sous Windows, Mac et Linux (expérimental)",
   "feat.b1": "Fonctionne sur Windows, Mac, Linux, Android et iPhone",
   "feat.b2": "Niveau de batterie près de l'horloge sur un ordinateur",
   "feat.b3": "Une fenêtre de bureau avec une barre latérale et, sous Windows, sa propre barre de titre",
@@ -135,7 +136,7 @@
   "sup.l1": "Testé : essayé sur le vrai casque. Seulement le QC Ultra Headphones (1st Gen) sous Windows.",
   "sup.l2": "Expérimental : conçu d’après des recherches publiées et un casque virtuel, pas encore essayé sur du vrai matériel. Quelque chose peut ne pas aller.",
   "sup.l3": "Batterie seule : Ruru affiche la batterie et ne change rien.",
-  "sup.l4": "Impossible : un iPhone ne peut pas ouvrir le service Bluetooth des casques Sony, Sennheiser, Soundcore et Skullcandy, et Apple ne laisse pas une app Mac ou iPhone lire la batterie des AirPods ou Beats.",
+  "sup.l4": "Impossible : un iPhone ne peut pas ouvrir le service Bluetooth des casques Sony, Sennheiser, Soundcore et Skullcandy, et Apple ne laisse pas une app Mac ou iPhone lire la batterie des AirPods ou Beats. Les casques Logitech ne sont pas encore possibles sur Android et iPhone, car Ruru y accède en USB depuis un ordinateur.",
 
   "hp.title": "Casques",
   "hp.tested": "Ruru a été testé avec QC Ultra Headphones (1st Gen).",
@@ -157,7 +158,7 @@
   "support.title": "Soutien",
   "support.p1": "Ruru est gratuit. Si vous l'aimez, vous pouvez <a>m'offrir un café sur Ko-fi</a>.",
 
-  "footer.notBose": "Ruru n’est pas fait par Bose, Sony, Sennheiser, Anker Soundcore, JBL ou Harman, Skullcandy ou Apple (Beats compris) et n’est pas affilié à ces marques. Leurs noms sont des marques de leurs propriétaires.",
+  "footer.notBose": "Ruru n’est pas fait par Bose, Sony, Sennheiser, Anker Soundcore, JBL ou Harman, Skullcandy, Logitech ou Apple (Beats compris) et n’est pas affilié à ces marques. Leurs noms sont des marques de leurs propriétaires.",
   "footer.other": "Autres projets",
   "footer.keaclip": "<a>KeaClip</a>, une app Windows gratuite pour enregistrer, couper et partager des clips vidéo.",
   "footer.source": "Code source",
