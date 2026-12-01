@@ -76,6 +76,8 @@
     <string name="sleep_snooze_minutes">%1$d min</string>
     <string name="sleep_alarms_blocked">Android doit d'abord donner son accord pour que Ruru fasse sonner un réveil à la minute près. D'ici là, vos réveils restent désactivés.</string>
     <string name="sleep_alarms_allow">Autoriser les réveils</string>
+    <string name="sleep_alarm_screen_blocked">Android ne laisse pas Ruru ouvrir son écran de réveil. Le réveil sonne quand même, mais Arrêter et Répétition peuvent manquer sur un téléphone verrouillé.</string>
+    <string name="sleep_alarm_screen_allow">Autoriser l'écran de réveil</string>
     <string name="sleep_end_title">Quand la minuterie se termine</string>
     <string name="sleep_end_action">Casque</string>
     <string name="sleep_end_action_stop">Arrêter seulement les sons</string>

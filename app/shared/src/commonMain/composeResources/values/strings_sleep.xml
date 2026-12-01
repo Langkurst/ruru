@@ -81,6 +81,8 @@
     <string name="sleep_snooze_minutes">%1$d min</string>
     <string name="sleep_alarms_blocked">Android needs your OK before Ruru can ring an alarm at the right minute. Until then your alarms stay switched off.</string>
     <string name="sleep_alarms_allow">Allow alarms</string>
+    <string name="sleep_alarm_screen_blocked">Android is not letting Ruru open its alarm screen. An alarm still rings, but Stop and Snooze may be missing on a locked phone.</string>
+    <string name="sleep_alarm_screen_allow">Allow the alarm screen</string>
 
     <string name="sleep_end_title">When the timer ends</string>
     <string name="sleep_end_action">Headphones</string>

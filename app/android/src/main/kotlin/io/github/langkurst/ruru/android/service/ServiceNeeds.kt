@@ -29,8 +29,16 @@ class ServiceNeeds {
 
     private val handlers = CopyOnWriteArrayList<() -> Unit>()
 
+    /** Needs the person stopped from the notification. They stay off while their feature still asks (the night driver asks every half minute) and are let go once it stops asking. */
+    private val stopped = MutableStateFlow<Set<ServiceNeed>>(emptySet())
+
     fun set(need: ServiceNeed, on: Boolean) {
-        current.update { if (on) it + need else it - need }
+        if (!on) {
+            stopped.update { it - need }
+            current.update { it - need }
+        } else if (need !in stopped.value) {
+            current.update { it + need }
+        }
     }
 
     /** Called when the person presses Stop in the notification, before the needs are cleared: each feature switches itself off. */
@@ -38,9 +46,14 @@ class ServiceNeeds {
         handlers += handler
     }
 
-    /** Stop pressed: every feature is told, then nothing is needed any more. */
+    /**
+     * Stop pressed: every feature is told, then nothing is needed any more. It sticks: a feature that goes on asking
+     * for the service (the night schedule's step is still due) is ignored until it first stops asking, which is when
+     * that step is over, so the next night or the next start of Ruru runs as usual.
+     */
     fun requestStop() {
         for (handler in handlers) runCatching { handler() }
+        stopped.update { it + current.value }
         current.value = emptySet()
     }
 }

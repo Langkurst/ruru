@@ -76,6 +76,8 @@
     <string name="sleep_snooze_minutes">%1$d分</string>
     <string name="sleep_alarms_blocked">Ruruが決まった時刻にアラームを鳴らすには、Androidの許可が必要です。許可するまでアラームはオフのままです。</string>
     <string name="sleep_alarms_allow">アラームを許可</string>
+    <string name="sleep_alarm_screen_blocked">AndroidがRuruのアラーム画面の表示を止めています。アラームは鳴りますが、ロック中は停止とスヌーズが出ないことがあります。</string>
+    <string name="sleep_alarm_screen_allow">アラーム画面を許可</string>
     <string name="sleep_end_title">タイマーが終わったとき</string>
     <string name="sleep_end_action">ヘッドホン</string>
     <string name="sleep_end_action_stop">音を止めるだけ</string>

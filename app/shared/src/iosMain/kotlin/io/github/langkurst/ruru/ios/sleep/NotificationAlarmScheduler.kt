@@ -45,11 +45,13 @@ class NotificationAlarmScheduler(private val scope: CoroutineScope) : IosAlarmSc
                 val alarms = rings.map { r ->
                     SleepAlarm(id = r.id, hour = r.hour, minute = r.minute, days = r.isoDays.toSet(), label = r.title)
                 }
-                val slots = PhoneAlarmPlanner.slots(alarms, nowMillis(), TimeZone.currentSystemDefault())
+                val plan = PhoneAlarmPlanner.plan(alarms, nowMillis(), TimeZone.currentSystemDefault())
+                val slots = plan.slots
                 val byId = alarms.associateBy { it.id }
                 val fallbackTitle = getString(Res.string.sleep_ios_alarm_title)
                 val body = getString(Res.string.sleep_ios_alarm_body)
-                var all = true
+                // An alarm that did not fit in the system's limit of pending notifications is not reported as set.
+                var all = plan.leftOut.isEmpty()
                 for (slot in slots) {
                     val title = PhoneAlarmPlanner.alarmTitle(byId[slot.alarmId], fallbackTitle)
                     if (!Notifications.add(slot, title, body, ALARM_SOUND)) all = false

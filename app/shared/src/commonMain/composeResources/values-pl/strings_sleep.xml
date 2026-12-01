@@ -76,6 +76,8 @@
     <string name="sleep_snooze_minutes">%1$d min</string>
     <string name="sleep_alarms_blocked">Android musi zezwolić, aby Ruru mogło uruchomić budzik co do minuty. Do tego czasu budziki pozostają wyłączone.</string>
     <string name="sleep_alarms_allow">Zezwól na budziki</string>
+    <string name="sleep_alarm_screen_blocked">Android nie pozwala Ruru otworzyć ekranu budzika. Budzik nadal dzwoni, ale na zablokowanym telefonie może brakować Stop i Drzemki.</string>
+    <string name="sleep_alarm_screen_allow">Zezwól na ekran budzika</string>
     <string name="sleep_end_title">Gdy timer się skończy</string>
     <string name="sleep_end_action">Słuchawki</string>
     <string name="sleep_end_action_stop">Tylko zatrzymaj dźwięki</string>

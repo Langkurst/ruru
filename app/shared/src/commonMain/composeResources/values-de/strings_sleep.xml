@@ -76,6 +76,8 @@
     <string name="sleep_snooze_minutes">%1$d Min</string>
     <string name="sleep_alarms_blocked">Android braucht dein OK, damit Ruru einen Wecker auf die Minute genau klingeln lassen kann. Bis dahin bleiben deine Wecker aus.</string>
     <string name="sleep_alarms_allow">Wecker erlauben</string>
+    <string name="sleep_alarm_screen_blocked">Android lässt Ruru den Weckerbildschirm nicht öffnen. Der Wecker klingelt trotzdem, aber Stopp und Schlummern fehlen auf einem gesperrten Handy womöglich.</string>
+    <string name="sleep_alarm_screen_allow">Weckerbildschirm erlauben</string>
     <string name="sleep_end_title">Wenn der Timer endet</string>
     <string name="sleep_end_action">Kopfhörer</string>
     <string name="sleep_end_action_stop">Nur die Klänge stoppen</string>

@@ -63,9 +63,9 @@ class PhoneAlarmPlannerTest {
     fun `the budget keeps whole alarms and drops later ones`() {
         val many = (0 until 10).map { alarm("a$it", 6, it, setOf(1, 2, 3, 4, 5, 6, 7)) }
         val slots = PhoneAlarmPlanner.slots(many, now, zone)
-        // 21 notifications per daily alarm: two fit in 48, a third would not.
+        // Daily alarms are 21 notifications each with three to a burst, so the bursts shrink to one (7 each): six fit in 48, a seventh would not.
         assertEquals(42, slots.size)
-        assertEquals(2, slots.map { it.alarmId }.distinct().size)
+        assertEquals(6, slots.map { it.alarmId }.distinct().size)
         assertTrue(slots.size <= PhoneAlarmPlanner.ALARM_BUDGET)
         assertTrue(PhoneAlarmPlanner.ALARM_BUDGET < PhoneAlarmPlanner.MAX_PENDING)
     }

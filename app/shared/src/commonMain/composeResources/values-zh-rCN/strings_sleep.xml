@@ -76,6 +76,8 @@
     <string name="sleep_snooze_minutes">%1$d 分钟</string>
     <string name="sleep_alarms_blocked">Android 需要你的许可，Ruru 才能准点响起闹钟。在此之前，你的闹钟会保持关闭。</string>
     <string name="sleep_alarms_allow">允许闹钟</string>
+    <string name="sleep_alarm_screen_blocked">Android 不允许 Ruru 打开闹钟界面。闹钟仍会响，但手机锁屏时可能没有停止和贪睡按钮。</string>
+    <string name="sleep_alarm_screen_allow">允许闹钟界面</string>
     <string name="sleep_end_title">定时器结束时</string>
     <string name="sleep_end_action">耳机</string>
     <string name="sleep_end_action_stop">只停止声音</string>

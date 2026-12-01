@@ -66,3 +66,26 @@ object AlarmArming {
     /** The least wait for an alarm set because a step is already due. */
     const val SOON_MS = 5_000L
 }
+
+/**
+ * What this process has already handed to AlarmManager, so a look that changes nothing (the night driver looks every
+ * half minute) makes no AlarmManager calls. It is only a memory of this run: after a restart it is empty, so every
+ * alarm is set again then, which is what Ruru wants (a reboot or an update drops the system's alarms). Not thread-safe;
+ * [AlarmArmer] uses it under its lock.
+ */
+class ArmLedger {
+    private val stamps = HashMap<String, String>()
+
+    private fun stamp(alarm: ArmedAlarm, exact: Boolean) = "${alarm.atMillis}/$exact"
+
+    /** True when [alarm] (at its time, with exact alarms [exact] or not) is not what was last set under its id. */
+    fun needsSetting(alarm: ArmedAlarm, exact: Boolean): Boolean = stamps[alarm.id] != stamp(alarm, exact)
+
+    fun markSet(alarm: ArmedAlarm, exact: Boolean) {
+        stamps[alarm.id] = stamp(alarm, exact)
+    }
+
+    fun forget(id: String) {
+        stamps.remove(id)
+    }
+}

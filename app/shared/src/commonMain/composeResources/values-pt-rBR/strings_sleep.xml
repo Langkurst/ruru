@@ -76,6 +76,8 @@
     <string name="sleep_snooze_minutes">%1$d min</string>
     <string name="sleep_alarms_blocked">O Android precisa da sua permissão para o Ruru tocar um alarme no minuto certo. Até lá, seus alarmes ficam desligados.</string>
     <string name="sleep_alarms_allow">Permitir alarmes</string>
+    <string name="sleep_alarm_screen_blocked">O Android não deixa o Ruru abrir a tela do alarme. O alarme ainda toca, mas Parar e Soneca podem faltar com o celular bloqueado.</string>
+    <string name="sleep_alarm_screen_allow">Permitir a tela do alarme</string>
     <string name="sleep_end_title">Quando o timer termina</string>
     <string name="sleep_end_action">Fones</string>
     <string name="sleep_end_action_stop">Só parar os sons</string>

@@ -1,8 +1,10 @@
 package io.github.langkurst.ruru.android.sleep
 
+import android.app.NotificationManager
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.Settings
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.settings.SettingsStore
@@ -77,9 +79,35 @@ class AndroidSleepEngine(private val context: Context, private val runtime: Slee
     override fun snoozeAlarm() = SleepService.send(context, SleepService.ACTION_SNOOZE)
     override fun alarmsChanged(alarms: List<SleepAlarm>) = runtime.rearmWake()
 
+    // The alarm screen opens over a locked phone through a full-screen notification: it needs notifications on, and on Android 14 and newer the "full-screen alerts" switch.
+    private val screenBlocked = MutableStateFlow(false)
+    override val alarmScreenBlocked: StateFlow<Boolean> = screenBlocked.asStateFlow()
+
+    /** Looks again (the person may have changed the setting in Android's page); called when the app comes to the front. */
+    fun refreshAlarmScreenAccess() {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val fullScreen = Build.VERSION.SDK_INT < 34 || runCatching { manager.canUseFullScreenIntent() }.getOrDefault(true)
+        screenBlocked.value = AlarmScreenAccess.blocked(notificationsOn = manager.areNotificationsEnabled(), fullScreenAllowed = fullScreen)
+    }
+
+    override fun openAlarmScreenAccess() {
+        val manager = context.getSystemService(NotificationManager::class.java)
+        val intent = if (!manager.areNotificationsEnabled() || Build.VERSION.SDK_INT < 34) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        } else {
+            Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + context.packageName))
+        }
+        runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
     override fun openAlarmAccess() {
         runCatching {
             context.startActivity(Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + context.packageName)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }
     }
+}
+
+/** When the alarm screen cannot open over a locked phone. Pure, so the rule is tested. */
+object AlarmScreenAccess {
+    fun blocked(notificationsOn: Boolean, fullScreenAllowed: Boolean): Boolean = !notificationsOn || !fullScreenAllowed
 }

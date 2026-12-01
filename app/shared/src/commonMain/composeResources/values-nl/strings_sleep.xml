@@ -76,6 +76,8 @@
     <string name="sleep_snooze_minutes">%1$d min</string>
     <string name="sleep_alarms_blocked">Android moet eerst toestemming geven zodat Ruru een wekker op de minuut af kan laten gaan. Tot die tijd blijven je wekkers uit.</string>
     <string name="sleep_alarms_allow">Wekkers toestaan</string>
+    <string name="sleep_alarm_screen_blocked">Android laat Ruru het wekkerscherm niet openen. De wekker gaat nog steeds af, maar Stop en Snoozen ontbreken mogelijk op een vergrendelde telefoon.</string>
+    <string name="sleep_alarm_screen_allow">Wekkerscherm toestaan</string>
     <string name="sleep_end_title">Als de timer eindigt</string>
     <string name="sleep_end_action">Koptelefoon</string>
     <string name="sleep_end_action_stop">Alleen de geluiden stoppen</string>

@@ -56,26 +56,33 @@ object PhoneAlarmPlanner {
     /**
      * The notifications that stand in for [alarms]: for each enabled alarm, [BURST] notifications
      * [SOUND_SECONDS] apart starting at its time, repeating weekly on its days (or once at its next
-     * time). Alarms are kept whole and in ring order; one that would push the total past [budget] is left out.
+     * time). Alarms are kept whole and in ring order. When the burst of three would push the total past
+     * [budget], every alarm gets a shorter burst (two, then one) so that all of them still ring; only
+     * when even one notification each does not fit is an alarm left out ([plan] says which).
      */
-    fun slots(alarms: List<SleepAlarm>, nowMillis: Long, zone: TimeZone, budget: Int = ALARM_BUDGET): List<NotificationSlot> {
-        val groups = alarms.mapNotNull { alarm ->
-            val next = SleepPlanner.nextRing(alarm, nowMillis, zone) ?: return@mapNotNull null
-            next to alarmSlots(alarm, next, zone)
-        }.sortedBy { it.first }
+    fun slots(alarms: List<SleepAlarm>, nowMillis: Long, zone: TimeZone, budget: Int = ALARM_BUDGET): List<NotificationSlot> =
+        plan(alarms, nowMillis, zone, budget).slots
+
+    /** What [plan] decided: the notifications, how many are in each burst, and the alarms that did not fit at all. */
+    data class SlotPlan(val slots: List<NotificationSlot>, val burst: Int, val leftOut: List<String>)
+
+    fun plan(alarms: List<SleepAlarm>, nowMillis: Long, zone: TimeZone, budget: Int = ALARM_BUDGET): SlotPlan {
+        val live = alarms.mapNotNull { alarm -> SleepPlanner.nextRing(alarm, nowMillis, zone)?.let { alarm to it } }.sortedBy { it.second }
+        val burst = (BURST downTo 1).firstOrNull { b -> live.sumOf { (alarm, next) -> alarmSlots(alarm, next, zone, b).size } <= budget } ?: 1
         val out = ArrayList<NotificationSlot>()
-        for ((_, group) in groups) {
-            if (out.size + group.size > budget) continue
-            out += group
+        val leftOut = ArrayList<String>()
+        for ((alarm, next) in live) {
+            val group = alarmSlots(alarm, next, zone, burst)
+            if (out.size + group.size > budget) leftOut += alarm.id else out += group
         }
-        return out
+        return SlotPlan(out, burst, leftOut)
     }
 
-    private fun alarmSlots(alarm: SleepAlarm, firstRing: Long, zone: TimeZone): List<NotificationSlot> {
+    private fun alarmSlots(alarm: SleepAlarm, firstRing: Long, zone: TimeZone, bursts: Int): List<NotificationSlot> {
         val days = alarm.days.filter { it in 1..7 }.distinct().sorted()
         val base = alarm.hour.coerceIn(0, 23) * 3600 + alarm.minute.coerceIn(0, 59) * 60
         val out = ArrayList<NotificationSlot>()
-        for (burst in 0 until BURST) {
+        for (burst in 0 until bursts) {
             val offset = burst * SOUND_SECONDS
             val seconds = base + offset
             val wraps = seconds >= 86_400
