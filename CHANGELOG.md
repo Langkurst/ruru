@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.1 (1 December 2026)
 
 - Logitech: Ruru can now open Logitech wireless gaming headsets that plug in through a LIGHTSPEED USB
   receiver or a USB cable, such as the G733, on Windows, macOS and Linux. It asks the headset which settings it
