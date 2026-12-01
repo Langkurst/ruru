@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep on iPhone: alarm and night reminder notifications, and the notes the Sleep tab shows. -->
+    <string name="sleep_ios_alarm_title">Réveil</string>
+    <string name="sleep_ios_alarm_body">C’est l’heure de se lever.</string>
+    <string name="sleep_ios_night_title">C’est l’heure de dormir</string>
+    <string name="sleep_ios_night_body_quiet">Touchez pour passer en mode Silence.</string>
+    <string name="sleep_ios_night_body_other">Touchez pour passer le casque en mode nuit.</string>
+    <string name="sleep_ios_alarm_note_system">Les réveils sonnent même en mode silencieux ou avec un Concentration actif.</string>
+    <string name="sleep_ios_alarm_note_notification">Sur cet iPhone, les réveils sont des notifications avec un son de 30 secondes au plus. Le mode silencieux ou un mode de concentration peut les couper. À partir d’iOS 26.1, ils sonnent quand même.</string>
+    <string name="sleep_ios_alarm_denied">Les réveils sont désactivés pour Ruru. Activez-les dans les Réglages de l’iPhone pour que Ruru puisse vous réveiller.</string>
+    <string name="sleep_ios_night_note">Ruru change le mode d’écoute à l’heure du coucher seulement tant qu’elle est ouverte. Sinon, vous recevez un rappel à cette heure : touchez-le pour changer.</string>
+    <string name="sleep_ios_extras_note">Un iPhone ne permet pas à une app d’activer Ne pas déranger ni de limiter le volume : ces deux choix ne sont donc pas proposés ici.</string>
+</resources>

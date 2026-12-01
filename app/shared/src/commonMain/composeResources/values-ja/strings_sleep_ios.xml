@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Sleep on iPhone: alarm and night reminder notifications, and the notes the Sleep tab shows. -->
+    <string name="sleep_ios_alarm_title">アラーム</string>
+    <string name="sleep_ios_alarm_body">起きる時間です。</string>
+    <string name="sleep_ios_night_title">おやすみの時間です</string>
+    <string name="sleep_ios_night_body_quiet">タップして「静か」に切り替えます。</string>
+    <string name="sleep_ios_night_body_other">タップしてヘッドホンを夜のモードに切り替えます。</string>
+    <string name="sleep_ios_alarm_note_system">アラームは、サイレントモードや集中モードでも鳴ります。</string>
+    <string name="sleep_ios_alarm_note_notification">このiPhoneでは、アラームは30秒までの音が付いた通知です。サイレントモードや集中モードでは鳴らないことがあります。iOS 26.1以降ではどちらでも鳴ります。</string>
+    <string name="sleep_ios_alarm_denied">Ruruのアラームがオフになっています。起こせるように、iPhoneの設定でオンにしてください。</string>
+    <string name="sleep_ios_night_note">就寝時の再生モードの切り替えは、Ruruを開いている間だけ行います。閉じているときは就寝時刻に通知が届くので、タップして切り替えてください。</string>
+    <string name="sleep_ios_extras_note">iPhoneではアプリからおやすみモードの設定や音量の制限ができないため、この2つは選べません。</string>
+</resources>

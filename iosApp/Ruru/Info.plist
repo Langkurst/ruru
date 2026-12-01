@@ -28,5 +28,14 @@
     <true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
     <string>Ruru talks to your Bose headphones over Bluetooth to show and change their settings.</string>
+    <!-- Sleep: the sounds keep playing with the screen locked (audio), and the headphones stay
+         connected through the night (bluetooth-central). -->
+    <key>UIBackgroundModes</key>
+    <array>
+        <string>audio</string>
+        <string>bluetooth-central</string>
+    </array>
+    <key>NSAlarmKitUsageDescription</key>
+    <string>Ruru uses the iPhone's alarm so your wake-up alarm rings even when the phone is on Silent.</string>
 </dict>
 </plist>
