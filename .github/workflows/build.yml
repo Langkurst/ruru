@@ -42,7 +42,11 @@ jobs:
         with: { distribution: temurin, java-version: "21" }
       - uses: gradle/actions/setup-gradle@v6
       - name: Tests (protocol, EQ, session, app controller)
-        run: ./gradlew :core:protocol:jvmTest :core:dsp:jvmTest :core:session:jvmTest :core:vendors:jvmTest :core:sleep:jvmTest :platform:windows:test :app:shared:desktopTest --console=plain
+        run: ./gradlew :core:protocol:jvmTest :core:dsp:jvmTest :core:session:jvmTest :core:vendors:jvmTest :core:sleep:jvmTest :platform:windows:test :platform:linux:test :platform:macos:test :app:shared:desktopTest --console=plain
+      - name: Website checks (the built site matches its source, and its support table is the README's)
+        run: |
+          node site-src/test.mjs
+          node site-src/build.mjs --check
 
   windows:
     needs: test
