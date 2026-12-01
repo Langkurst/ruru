@@ -252,6 +252,19 @@
     <string name="panel_headphones">Koptelefoon</string>
     <string name="panel_computer">Deze computer</string>
 
+    <!-- Backup: save and restore the settings -->
+    <string name="panel_backup">Back-up</string>
+    <string name="backup_hint">Bewaar je instellingen voor equalizer, slaap en nacht in een bestand, of zet ze terug vanuit een bestand.</string>
+    <string name="backup_save">Back-up opslaan</string>
+    <string name="backup_restore">Back-up terugzetten</string>
+    <string name="backup_saved">Back-up opgeslagen.</string>
+    <string name="backup_empty">Dit bestand bevat geen instellingen die Ruru bewaart. Er is niets gewijzigd.</string>
+    <string name="backup_restored">Back-up teruggezet. Teruggezette instellingen: %1$d.</string>
+    <string name="backup_invalid">Dit bestand kan niet worden teruggezet. Er is niets gewijzigd.</string>
+    <string name="backup_preview">Instellingen in deze back-up: %1$d. Terugzetten vervangt je huidige instellingen.</string>
+    <string name="backup_ignored">Niet gebruikt door deze versie van Ruru: %1$s</string>
+    <string name="backup_apply">Terugzetten</string>
+
     <!-- Desktop only: the switch, the tray icon and the notifications -->
     <string name="desktop_start_with_windows">Starten met Windows</string>
     <string name="desktop_start_with_windows_hint">Opent in het systeemvak als je inlogt</string>

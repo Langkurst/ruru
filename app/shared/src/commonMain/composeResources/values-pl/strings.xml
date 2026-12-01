@@ -256,6 +256,19 @@
     <string name="panel_headphones">Słuchawki</string>
     <string name="panel_computer">Ten komputer</string>
 
+    <!-- Backup: save and restore the settings -->
+    <string name="panel_backup">Kopia zapasowa</string>
+    <string name="backup_hint">Zapisz ustawienia korektora, snu i nocy w pliku albo przywróć je z pliku.</string>
+    <string name="backup_save">Zapisz kopię zapasową</string>
+    <string name="backup_restore">Przywróć kopię zapasową</string>
+    <string name="backup_saved">Kopia zapasowa zapisana.</string>
+    <string name="backup_empty">Ten plik nie zawiera ustawień przechowywanych przez Ruru. Nic nie zostało zmienione.</string>
+    <string name="backup_restored">Kopia przywrócona. Przywrócone ustawienia: %1$d.</string>
+    <string name="backup_invalid">Tego pliku nie można przywrócić. Nic nie zostało zmienione.</string>
+    <string name="backup_preview">Ustawienia w tej kopii: %1$d. Przywrócenie zastąpi obecne.</string>
+    <string name="backup_ignored">Nieużywane przez tę wersję Ruru: %1$s</string>
+    <string name="backup_apply">Przywróć</string>
+
     <!-- Desktop only: the switch, the tray icon and the notifications -->
     <string name="desktop_start_with_windows">Uruchamiaj z Windows</string>
     <string name="desktop_start_with_windows_hint">Otwiera się w zasobniku po zalogowaniu</string>

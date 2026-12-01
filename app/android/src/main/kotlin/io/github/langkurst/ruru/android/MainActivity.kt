@@ -38,6 +38,10 @@ class MainActivity : ComponentActivity() {
     // Android 13 and newer: the notification that keeps Ruru running is asked for when the equaliser is first switched on.
     private val askNotifications = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
 
+    // Backup: the system's "Save as" and "Open" screens, for the files the person picks (no storage permission needed).
+    private val createBackup = registerForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { app.backupFiles.deliver(it) }
+    private val openBackup = registerForActivityResult(ActivityResultContracts.OpenDocument()) { app.backupFiles.deliver(it) }
+
     private val app get() = application as RuruApplication
 
     /** The notification permission is asked for once per run. */
@@ -49,6 +53,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        app.backupFiles.launchCreate = { name -> createBackup.launch(name) }
+        app.backupFiles.launchOpen = { openBackup.launch(arrayOf("application/json", "text/plain")) }
         AndroidAudio.requestMicPermission = { askMicrophone.launch(Manifest.permission.RECORD_AUDIO) }
         // Android 12 and newer: "Nearby devices" covers connecting and scanning, so one dialog asks for both.
         // The scan is only ever used to hear AirPods and Beats battery adverts and to find a headset's LE address.
@@ -108,7 +114,7 @@ class MainActivity : ComponentActivity() {
         val reduceMotion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         setContent {
             RuruTheme(reduceMotion = reduceMotion) {
-                RuruScreen(app.model, RURU_VERSION, Modifier.windowInsetsPadding(WindowInsets.safeDrawing), extras = extras, proEq = app.proEq, night = app.night, sleep = app.sleepModel)
+                RuruScreen(app.model, RURU_VERSION, Modifier.windowInsetsPadding(WindowInsets.safeDrawing), extras = extras, proEq = app.proEq, night = app.night, sleep = app.sleepModel, backup = app.backup)
             }
         }
     }

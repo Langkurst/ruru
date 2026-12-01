@@ -254,6 +254,19 @@
     <string name="panel_headphones">Auriculares</string>
     <string name="panel_computer">Este equipo</string>
 
+    <!-- Backup: save and restore the settings -->
+    <string name="panel_backup">Copia de seguridad</string>
+    <string name="backup_hint">Guarda tus ajustes de ecualizador, sueño y noche en un archivo, o recupéralos desde uno.</string>
+    <string name="backup_save">Guardar copia</string>
+    <string name="backup_restore">Restaurar copia</string>
+    <string name="backup_saved">Copia guardada.</string>
+    <string name="backup_empty">Este archivo no tiene ajustes que Ruru conserve. No se cambió nada.</string>
+    <string name="backup_restored">Copia restaurada. Ajustes recuperados: %1$d.</string>
+    <string name="backup_invalid">No se puede restaurar este archivo. No se cambió nada.</string>
+    <string name="backup_preview">Ajustes en esta copia: %1$d. Al restaurar se reemplazan los actuales.</string>
+    <string name="backup_ignored">Esta versión de Ruru no usa: %1$s</string>
+    <string name="backup_apply">Restaurar</string>
+
     <!-- Desktop only: the switch, the tray icon and the notifications -->
     <string name="desktop_start_with_windows">Iniciar con Windows</string>
     <string name="desktop_start_with_windows_hint">Se abre en la bandeja al iniciar sesión</string>

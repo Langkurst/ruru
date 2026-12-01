@@ -250,6 +250,19 @@
     <string name="panel_headphones">ヘッドホン</string>
     <string name="panel_computer">このコンピューター</string>
 
+    <!-- Backup: save and restore the settings -->
+    <string name="panel_backup">バックアップ</string>
+    <string name="backup_hint">イコライザー、睡眠、夜の設定をファイルに保存したり、ファイルから戻したりできます。</string>
+    <string name="backup_save">バックアップを保存</string>
+    <string name="backup_restore">バックアップを復元</string>
+    <string name="backup_saved">バックアップを保存しました。</string>
+    <string name="backup_empty">このファイルには、Ruruが保存する設定がありません。何も変更していません。</string>
+    <string name="backup_restored">バックアップを復元しました。戻した設定: %1$d 件</string>
+    <string name="backup_invalid">このファイルは復元できません。何も変更していません。</string>
+    <string name="backup_preview">このバックアップの設定: %1$d 件。復元すると、現在の設定が置き換わります。</string>
+    <string name="backup_ignored">このバージョンのRuruでは使わない項目: %1$s</string>
+    <string name="backup_apply">復元</string>
+
     <!-- デスクトップ専用：スイッチ、トレイアイコン、通知 -->
     <string name="desktop_start_with_windows">Windows起動時に開く</string>
     <string name="desktop_start_with_windows_hint">サインインすると、トレイで開きます</string>

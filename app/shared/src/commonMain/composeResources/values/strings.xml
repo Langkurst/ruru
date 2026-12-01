@@ -253,6 +253,19 @@
     <string name="panel_headphones">Headphones</string>
     <string name="panel_computer">This computer</string>
 
+    <!-- Backup: save and restore the settings -->
+    <string name="panel_backup">Backup</string>
+    <string name="backup_hint">Keep your equaliser, sleep and night settings in a file, or put them back from one.</string>
+    <string name="backup_save">Save a backup</string>
+    <string name="backup_restore">Restore a backup</string>
+    <string name="backup_saved">Backup saved.</string>
+    <string name="backup_empty">This file has none of the settings Ruru keeps. Nothing was changed.</string>
+    <string name="backup_restored">Backup restored. Settings put back: %1$d.</string>
+    <string name="backup_invalid">This file cannot be restored. Nothing was changed.</string>
+    <string name="backup_preview">Settings in this backup: %1$d. Restoring replaces the ones you have now.</string>
+    <string name="backup_ignored">Not used by this version of Ruru: %1$s</string>
+    <string name="backup_apply">Restore</string>
+
     <!-- Desktop only: the switch, the tray icon and the notifications -->
     <string name="desktop_start_with_windows">Start with Windows</string>
     <string name="desktop_start_with_windows_hint">Opens in the tray when you sign in</string>

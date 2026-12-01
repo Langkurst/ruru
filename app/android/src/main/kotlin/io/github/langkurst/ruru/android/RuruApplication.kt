@@ -22,6 +22,8 @@ import io.github.langkurst.ruru.vendors.bragi.PairingPrompt
 import io.github.langkurst.ruru.vendors.bragi.BragiTrustFiles
 import io.github.langkurst.ruru.app.eq.FakeEqBackend
 import io.github.langkurst.ruru.app.eq.ProEqModel
+import io.github.langkurst.ruru.android.settings.AndroidBackupFiles
+import io.github.langkurst.ruru.app.settings.BackupModel
 import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.link.Words
 import kotlinx.coroutines.CoroutineScope
@@ -71,6 +73,17 @@ class RuruApplication : Application() {
     /** The night schedule's runner: the same one the desktop uses, kept running by [nightDriver]. */
     val night: NightRunner by lazy { NightRunner(createSettingsStore(), scope, model.nightHeadset()) }
     val nightDriver: NightDriver by lazy { NightDriver(scope, night, serviceNeeds, sleepRuntime.armer) { model.start() } }
+
+    /** The system's file screens for the backup; the activity wires its launchers to this. */
+    val backupFiles: AndroidBackupFiles by lazy { AndroidBackupFiles(this) }
+
+    /** Saving and restoring the settings (More tab). After a restore the equaliser and the sleep tab read their settings again; the night schedule watches the store itself. */
+    val backup: BackupModel by lazy {
+        BackupModel(createSettingsStore(), backupFiles, scope, reload = {
+            proEq.reloadFromStore()
+            sleepModel.reloadFromStore()
+        })
+    }
 
     /** The reasons the foreground service should run. Features add theirs; the notification's Stop tells them to let go. */
     val serviceNeeds = ServiceNeeds()

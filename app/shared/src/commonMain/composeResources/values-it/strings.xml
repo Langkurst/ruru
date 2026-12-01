@@ -254,6 +254,19 @@
     <string name="panel_headphones">Cuffie</string>
     <string name="panel_computer">Questo computer</string>
 
+    <!-- Backup: save and restore the settings -->
+    <string name="panel_backup">Backup</string>
+    <string name="backup_hint">Salva in un file le impostazioni di equalizzatore, sonno e notte, oppure ripristinale da un file.</string>
+    <string name="backup_save">Salva un backup</string>
+    <string name="backup_restore">Ripristina un backup</string>
+    <string name="backup_saved">Backup salvato.</string>
+    <string name="backup_empty">Questo file non contiene impostazioni usate da Ruru. Non è cambiato nulla.</string>
+    <string name="backup_restored">Backup ripristinato. Impostazioni ripristinate: %1$d.</string>
+    <string name="backup_invalid">Questo file non può essere ripristinato. Non è cambiato nulla.</string>
+    <string name="backup_preview">Impostazioni in questo backup: %1$d. Il ripristino sostituisce quelle attuali.</string>
+    <string name="backup_ignored">Non usate da questa versione di Ruru: %1$s</string>
+    <string name="backup_apply">Ripristina</string>
+
     <!-- Desktop only: the switch, the tray icon and the notifications -->
     <string name="desktop_start_with_windows">Avvia con Windows</string>
     <string name="desktop_start_with_windows_hint">Si apre nell'area di notifica quando accedi</string>

@@ -1,20 +1,28 @@
 package io.github.langkurst.ruru.app.settings
 
 import io.github.langkurst.ruru.app.RURU_VERSION
+import io.github.langkurst.ruru.app.eq.ProEqModel
+import io.github.langkurst.ruru.sleep.SleepStorage
 
 enum class SettingType { STRING, INT, BOOLEAN, FLOAT, STRING_LIST }
 
 class BackupKey(val key: String, val type: SettingType)
 
-/** The only settings a backup carries. Never add addresses, serial numbers or window bounds. */
+/**
+ * The only settings a backup carries: the person's own equaliser, sleep and night choices. Each key is the
+ * constant the app writes it under (so a rename cannot leave this list behind; BackupKeysTest checks that
+ * the app really writes every one). Never add addresses, serial numbers, window bounds, Bragi trust keys,
+ * the consent to write system files, or what a night in progress keeps (sleep.restore, night.progress, sleep.armed).
+ * The headphones' own favourite modes live on the headphones, not here.
+ */
 object BackupKeys {
     val all: List<BackupKey> = listOf(
-        BackupKey("eq.presets", SettingType.STRING_LIST),
-        BackupKey("modes.favourites", SettingType.STRING_LIST),
-        BackupKey("night.schedule", SettingType.STRING),
-        BackupKey("sleep.plan", SettingType.STRING),
-        BackupKey("sleep.alarms", SettingType.STRING),
-        BackupKey("sleep.mixes", SettingType.STRING),
+        BackupKey(ProEqModel.KEY_STATE, SettingType.STRING),
+        BackupKey(ProEqModel.KEY_PRESETS, SettingType.STRING_LIST),
+        BackupKey(SleepStorage.NIGHT_SCHEDULE_KEY, SettingType.STRING),
+        BackupKey(SleepStorage.SLEEP_PLAN_KEY, SettingType.STRING),
+        BackupKey(SleepStorage.SLEEP_ALARMS_KEY, SettingType.STRING),
+        BackupKey(SleepStorage.SLEEP_MIXES_KEY, SettingType.STRING),
     )
 }
 
