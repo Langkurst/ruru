@@ -71,3 +71,7 @@ compose.resources {
     publicResClass = true
     packageOfResClass = "io.github.langkurst.ruru.ui.res"
 }
+
+// Only phones play the sleep recordings (Android and iPhone Sleep). Leaving them out of the desktop jar keeps
+// 2.7 MB out of every Windows, Mac and Linux installer.
+tasks.named<Jar>("desktopJar") { exclude("**/files/sleep/*.m4a") }
