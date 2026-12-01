@@ -55,6 +55,11 @@ class HardwareCheckPlanTest {
     @Test fun `only night runs the night step alone`() =
         assertEquals(setOf(Step.NIGHT), chooseSteps(listOf("--only=night", "--all")).steps)
 
+    @Test fun `only latency runs the speed check alone, and all does not include it`() {
+        assertEquals(setOf(Step.LATENCY), chooseSteps(listOf("--only=latency")).steps)
+        assertTrue(Step.LATENCY !in chooseSteps(listOf("--all")).steps)
+    }
+
     @Test fun `the night schedule begins at the next whole minute at least twenty seconds away and lasts two minutes`() {
         val zone = TimeZone.of("Pacific/Auckland")
         fun ms(h: Int, m: Int, s: Int) = LocalDateTime(2026, 10, 30, h, m, s).toInstant(zone).toEpochMilliseconds()

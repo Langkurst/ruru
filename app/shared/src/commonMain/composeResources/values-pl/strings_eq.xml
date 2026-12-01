@@ -74,6 +74,7 @@
     <string name="eq_apo_fail_offline">Nie udało się pobrać Equalizer APO. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="eq_apo_fail_cancelled">Pobieranie zostało anulowane.</string>
     <string name="eq_apo_fail_hash">Pobrany plik nie zgadzał się z sumą kontrolną, więc Ruru go usunął i nie otworzył. Spróbuj ponownie za jakiś czas.</string>
-    <string name="eq_apo_fail_launch">Windows nie uruchomił instalatora. Naciśnij Spróbuj ponownie i wybierz Tak, gdy Windows poprosi o zgodę.</string>
+    <string name="eq_apo_fail_declined">Wybrano Nie. Naciśnij Spróbuj ponownie, aby zapytać jeszcze raz.</string>
+    <string name="eq_apo_fail_launch_code">Windows nie uruchomił instalatora (błąd %1$s). Naciśnij Spróbuj ponownie i wybierz Tak, gdy Windows poprosi o zgodę.</string>
     <string name="eq_apo_fail_save">Ruru nie mógł zapisać pobranego pliku. Zwolnij trochę miejsca na dysku i spróbuj ponownie.</string>
 </resources>

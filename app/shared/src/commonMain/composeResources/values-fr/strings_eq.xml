@@ -74,6 +74,7 @@
     <string name="eq_apo_fail_offline">Impossible de télécharger Equalizer APO. Vérifiez votre connexion internet et réessayez.</string>
     <string name="eq_apo_fail_cancelled">Le téléchargement a été annulé.</string>
     <string name="eq_apo_fail_hash">Le téléchargement ne correspondait pas à sa somme de contrôle, donc Ruru l'a supprimé sans l'ouvrir. Réessayez dans un moment.</string>
-    <string name="eq_apo_fail_launch">Windows n'a pas lancé le programme d'installation. Appuyez sur Réessayer, puis choisissez Oui quand Windows demande l'autorisation.</string>
+    <string name="eq_apo_fail_declined">Vous avez choisi Non. Appuyez sur Réessayer pour demander de nouveau.</string>
+    <string name="eq_apo_fail_launch_code">Windows n'a pas lancé le programme d'installation (erreur %1$s). Appuyez sur Réessayer, puis choisissez Oui quand Windows demande l'autorisation.</string>
     <string name="eq_apo_fail_save">Ruru n'a pas pu enregistrer le téléchargement. Libérez de l'espace disque et réessayez.</string>
 </resources>

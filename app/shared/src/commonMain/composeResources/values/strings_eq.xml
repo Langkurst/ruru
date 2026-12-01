@@ -74,6 +74,7 @@
     <string name="eq_apo_fail_offline">Couldn't download Equalizer APO. Check your internet connection and try again.</string>
     <string name="eq_apo_fail_cancelled">The download was cancelled.</string>
     <string name="eq_apo_fail_hash">The download didn't match its checksum, so Ruru deleted it and didn't open it. Try again in a little while.</string>
-    <string name="eq_apo_fail_launch">Windows didn't start the installer. Press Try again, and choose Yes when Windows asks for permission.</string>
+    <string name="eq_apo_fail_declined">You chose No. Press Try again to ask again.</string>
+    <string name="eq_apo_fail_launch_code">Windows didn't start the installer (error %1$s). Press Try again, and choose Yes when Windows asks for permission.</string>
     <string name="eq_apo_fail_save">Ruru couldn't save the download. Free up some disk space and try again.</string>
 </resources>

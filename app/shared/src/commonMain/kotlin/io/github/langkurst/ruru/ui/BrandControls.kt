@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -221,13 +222,13 @@ private fun SliderRow(c: VendorControl, controller: HeadsetController) {
     val range = c.range ?: return
     val title = controlTitle(c)
     val hint = hintOf(c)
-    val shown = shownLevel(c)
+    val shown = shownLevel(c, controller)
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
         Txt(title, Ruru.type.body, if (c.enabled) Ruru.colors.ink else Ruru.colors.ink3)
         if (hint != null) Txt(hint, Ruru.type.small, Ruru.colors.ink3, Modifier.widthIn(max = HintMaxWidth))
         Row(Modifier.widthIn(max = ControlMaxWidth).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) {
-                LevelSlider(shown.level ?: range.first, range, shown.commit(controller), title, enabled = usable(c), onPreview = shown.preview)
+                LevelSlider(shown.level ?: range.first, range, shown.commit(controller), title, enabled = usable(c), onPreview = shown.preview, live = true, holdWhile = shown.writing)
             }
             Txt(levelText(shown.level, range, c.unit), Ruru.type.figureMedium, Ruru.colors.ink, Modifier.width(LevelSlot), align = TextAlign.End, maxLines = 1)
         }
@@ -243,11 +244,11 @@ private fun BandRows(controls: List<VendorControl>, controller: HeadsetControlle
         controls.forEach { c ->
             val range = c.range ?: return@forEach
             val title = controlTitle(c)
-            val shown = shownLevel(c)
+            val shown = shownLevel(c, controller)
             Row(Modifier.fillMaxWidth().heightIn(min = 32.dp).testTag(tagOf(c.id)), verticalAlignment = Alignment.CenterVertically) {
                 Txt(title, Ruru.type.body, if (c.enabled) Ruru.colors.ink2 else Ruru.colors.ink3, Modifier.width(BandNameSlot), maxLines = 1)
                 Box(Modifier.weight(1f)) {
-                    LevelSlider(shown.level ?: range.first, range, shown.commit(controller), title, enabled = usable(c), onPreview = shown.preview)
+                    LevelSlider(shown.level ?: range.first, range, shown.commit(controller), title, enabled = usable(c), onPreview = shown.preview, live = true, holdWhile = shown.writing)
                 }
                 Txt(levelText(shown.level, range, c.unit), Ruru.type.figureMedium, Ruru.colors.ink, Modifier.width(LevelSlot), align = TextAlign.End, maxLines = 1)
             }
@@ -286,12 +287,14 @@ private val ControlMaxWidth = 480.dp
 /**
  * What a slider shows while a change is on its way: the value the person just chose, until the
  * headset's own value (read back into [VendorControl.value]) arrives, and for no longer than a moment
- * if it never does. Each change is sent after a short pause, so a held arrow key sends one write.
+ * if it never does. While a slider is dragged each change goes to the latest-wins sender (one write at a
+ * time, the last value always sent); [writing] keeps the dragged value up until the last write is done.
  */
-private class ShownLevel(val level: Int?, val commit: (HeadsetController) -> (Int) -> Unit, val preview: (Int) -> Unit)
+private class ShownLevel(val level: Int?, val commit: (HeadsetController) -> (Int) -> Unit, val preview: (Int) -> Unit, val writing: Boolean)
 
 @Composable
-private fun shownLevel(c: VendorControl): ShownLevel {
+private fun shownLevel(c: VendorControl, controller: HeadsetController): ShownLevel {
+    val writing by controller.writes.collectAsState()
     var pending by remember(c.id, c.value) { mutableStateOf<Int?>(null) }
     var previewing by remember(c.id, c.value) { mutableStateOf<Int?>(null) }
     LaunchedEffect(pending) {
@@ -301,6 +304,7 @@ private fun shownLevel(c: VendorControl): ShownLevel {
         }
     }
     return ShownLevel(
+        writing = writing > 0,
         level = previewing ?: pending ?: c.value,
         commit = { controller -> { v -> pending = v; previewing = null; controller.setVendorControl(c.id, v, debounce = true) } },
         preview = { previewing = it },

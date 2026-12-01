@@ -61,8 +61,8 @@ class ApoInstaller(
     private val scope: CoroutineScope,
     private val http: () -> UpdateHttp,
     private val workDir: Path,
-    /** Asks Windows to run the installer; throws [IOException] if it will not (for example the person said No to the prompt). */
-    private val launch: (Path) -> Unit,
+    /** Asks Windows to run the installer with its administrator prompt; says whether that started, was declined or failed. */
+    private val launcher: InstallerLauncher,
     private val release: ApoRelease = ApoRelease.PINNED,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val log: (String) -> Unit = {},
@@ -108,6 +108,18 @@ class ApoInstaller(
             }
             current.value = EqInstallState.Idle
         }
+        // Equalizer APO is there: the installer file is no longer needed (one still running keeps it locked and is removed when it ends).
+        scope.launch(io) { removeDownloads() }
+    }
+
+    /** Deletes whatever an earlier Ruru left in [workDir] (an installer from an older version, a partial download). */
+    fun cleanLeftovers() {
+        // Under the same lock as start(), and only while nothing is happening, so it never deletes a download that has just begun.
+        scope.launch(io) { synchronized(this) { if (current.value is EqInstallState.Idle) removeDownloads() } }
+    }
+
+    private fun removeDownloads() {
+        if (Files.isDirectory(workDir)) tidy(keep = "")
     }
 
     private fun execute(token: DownloadCancel) {
@@ -147,17 +159,30 @@ class ApoInstaller(
                 fail("eq_apo_fail_hash")
                 return
             }
-            try {
-                launch(target)
-            } catch (e: Exception) {
-                log("Windows did not start the installer: ${e.message}")
-                fail("eq_apo_fail_launch")
-                return
+            // A refusal or an error keeps the checked file, so Try again asks Windows again without downloading.
+            when (val outcome = launcher.launch(target)) {
+                is LaunchOutcome.Declined -> {
+                    log("The person chose No on the Windows prompt; the checked installer is kept for Try again")
+                    fail("eq_apo_fail_declined")
+                    return
+                }
+                is LaunchOutcome.Error -> {
+                    log("Windows did not start the installer (error ${outcome.code})")
+                    current.value = EqInstallState.Failed(Words("eq_apo_fail_launch_code", outcome.code))
+                    return
+                }
+                is LaunchOutcome.Started -> {
+                    log("The installer was started")
+                    if (!quiet) current.value = EqInstallState.InstallerOpen(release.version)
+                    // The file is of no use once the installer has run: Ruru deletes it as soon as that process ends.
+                    outcome.waitForExit()
+                    log("The installer has ended")
+                    removeDownloads()
+                }
             }
-            log("The installer was started")
-            if (!quiet) current.value = EqInstallState.InstallerOpen(release.version)
         } catch (e: DownloadCancelled) {
             runCatching { Files.deleteIfExists(part) }
+            runCatching { Files.deleteIfExists(target) }
             log("The download was cancelled")
             if (!quiet) fail("eq_apo_fail_cancelled")
         } catch (e: FileSystemException) {
@@ -207,18 +232,13 @@ class ApoInstaller(
     }
 
     companion object {
-        /** The installer for this system: the JDK's HTTP client, and Windows' own "open" for the file (which shows its administrator prompt). */
+        /** The installer for this system: the JDK's HTTP client, and Windows' "runas" so it shows its administrator prompt. Leftovers of older versions are deleted. */
         fun forThisSystem(scope: CoroutineScope, userAgent: String, log: (String) -> Unit = {}): ApoInstaller = ApoInstaller(
             scope = scope,
             http = { JdkUpdateHttp(userAgent) },
             workDir = Paths.get(System.getProperty("java.io.tmpdir"), "ruru-apo"),
-            launch = ::openWithWindows,
+            launcher = RunAsLauncher(),
             log = log,
-        )
-
-        private fun openWithWindows(file: Path) {
-            if (!java.awt.Desktop.isDesktopSupported()) throw IOException("This system can't open files from a program")
-            java.awt.Desktop.getDesktop().open(file.toFile())
-        }
+        ).also { it.cleanLeftovers() }
     }
 }

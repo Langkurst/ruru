@@ -74,6 +74,7 @@
     <string name="eq_apo_fail_offline">无法下载 Equalizer APO。请检查网络连接后重试。</string>
     <string name="eq_apo_fail_cancelled">下载已取消。</string>
     <string name="eq_apo_fail_hash">下载的文件与校验和不符，所以 Ruru 已将它删除，没有打开。请稍后再试。</string>
-    <string name="eq_apo_fail_launch">Windows 没有启动安装程序。请点击“重试”，并在 Windows 请求许可时选择“是”。</string>
+    <string name="eq_apo_fail_declined">你选择了“否”。点击“重试”可再次询问。</string>
+    <string name="eq_apo_fail_launch_code">Windows 没有启动安装程序（错误 %1$s）。请点击“重试”，并在 Windows 请求许可时选择“是”。</string>
     <string name="eq_apo_fail_save">Ruru 无法保存下载的文件。请腾出一些磁盘空间后重试。</string>
 </resources>

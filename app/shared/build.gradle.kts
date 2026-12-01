@@ -39,7 +39,10 @@ kotlin {
         }
         // Reads pw-dump's JSON for the Linux equaliser (a library the app already ships).
         val desktopMain by getting {
-            dependencies { implementation(libs.kotlinx.serialization.json) }
+            dependencies {
+                implementation(libs.kotlinx.serialization.json)
+                implementation(libs.jna) // the administrator prompt for the Equalizer APO installer (ShellExecuteEx)
+            }
         }
         commonTest.dependencies {
             implementation(libs.kotlin.test)

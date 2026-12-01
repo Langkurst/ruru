@@ -24,6 +24,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -219,9 +220,11 @@ private fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifier
     val reported = h.volume ?: return
     // What the person just chose is shown at once; the headphones' own figure takes over a moment later.
     var chosen by remember { mutableStateOf<Int?>(null) }
-    LaunchedEffect(chosen) {
+    val writing by controller.writes.collectAsState()
+    LaunchedEffect(chosen, writing) {
         if (chosen != null) {
-            delay(1_500)
+            // The chosen figure stays until the last write is done, then the headphones' own figure is shown.
+            delay(if (writing > 0) 3_000 else 150)
             chosen = null
         }
     }
@@ -238,6 +241,8 @@ private fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifier
                     chosen = it
                     controller.setVolume(it)
                 },
+                live = true,
+                holdWhile = writing > 0,
                 label = label,
             )
         }
