@@ -4,6 +4,8 @@ import android.media.MediaCodec
 import android.media.MediaDataSource
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import io.github.langkurst.ruru.sleep.sound.BundledRecordings
+import io.github.langkurst.ruru.sleep.sound.LoopCut
 import io.github.langkurst.ruru.sleep.sound.LoopPcm
 import io.github.langkurst.ruru.sleep.sound.RecordingLibrary
 import io.github.langkurst.ruru.sleep.sound.SleepSounds
@@ -12,29 +14,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.nio.ByteOrder
 import java.util.concurrent.ConcurrentHashMap
-
-/**
- * Cuts the loop out of a decoded file. Each bundled .m4a holds one second of the loop's own end, then the loop,
- * then one second of its own start (tools/sleep-sounds/make_loops.py), because AAC adds a little start-up and
- * tail and Android may or may not remove them. The file is therefore periodic inside, and any [frames] frames
- * taken from well inside it are a seamless loop, whatever the decoder trimmed. Pure, so it is tested on the JVM.
- */
-object LoopCut {
-    /** The padding the script puts on each side, in frames at 48 kHz. */
-    const val PAD = 48_000
-
-    /** Frames to keep clear of the file's start (the start-up) and end (the tail). */
-    private const val SAFE = 4_096
-
-    /** [decoded] is interleaved stereo; returns [frames] frames from inside it, or null when the file is too short to hold the loop. */
-    fun cut(decoded: ShortArray, frames: Int): ShortArray? {
-        val total = decoded.size / 2
-        if (frames <= 0 || total < frames + 2 * SAFE) return null
-        // Half a second in: far from the start-up, far from the tail, whichever way the decoder trimmed.
-        val start = (PAD / 2).coerceAtMost(total - frames - SAFE).coerceAtLeast(SAFE)
-        return decoded.copyOfRange(start * 2, (start + frames) * 2)
-    }
-}
 
 /** Turns a bundled .m4a into 16-bit stereo samples with Android's own decoder. */
 internal object RecordingDecoder {
@@ -155,7 +134,7 @@ class AndroidRecordings {
             val sizes = lengths ?: readLengths().also { lengths = it }
             for (id in wanted) {
                 val frames = sizes[id] ?: continue
-                val bytes = runCatching { Res.readBytes("files/sleep/$id.m4a") }.getOrNull() ?: continue
+                val bytes = runCatching { Res.readBytes(BundledRecordings.path(id)) }.getOrNull() ?: continue
                 val decoded = RecordingDecoder.decode(bytes) ?: continue
                 if (decoded.sampleRate != SleepSounds.SAMPLE_RATE) continue
                 val cut = LoopCut.cut(decoded.samples, frames) ?: continue
@@ -170,13 +149,10 @@ class AndroidRecordings {
     }
 
     private suspend fun readLengths(): Map<String, Int> =
-        runCatching { Res.readBytes("files/sleep/loops.txt").decodeToString() }.getOrDefault("").lineSequence()
-            .mapNotNull { line -> line.trim().split(' ').takeIf { it.size == 2 }?.let { it[0] to it[1].toIntOrNull() } }
-            .mapNotNull { (id, n) -> n?.let { id to it } }
-            .toMap()
+        BundledRecordings.parseLengths(runCatching { Res.readBytes(BundledRecordings.LOOPS_PATH).decodeToString() }.getOrDefault(""))
 
     companion object {
-        /** The sound ids with a file: the four recorded sounds and the birdsong alarm ([RecordingLibrary.ALARM_PREFIX] + "birds"). */
-        val BUNDLED: Set<String> = setOf("rain", "ocean", "stream", "fire", RecordingLibrary.ALARM_PREFIX + "birds")
+        /** The sound ids with a file. */
+        val BUNDLED: Set<String> = BundledRecordings.IDS
     }
 }

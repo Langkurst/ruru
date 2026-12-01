@@ -77,7 +77,9 @@ only model marked Tested is the QC Ultra Headphones (1st Gen), on Windows.
 - iPhone: the same Sleep tab. Sounds keep playing while Ruru is in the background. Alarms use AlarmKit on iOS 26.1
   or later, which rings through Silent mode and Focus. On earlier versions an alarm is a notification with a
   sound of up to 30 seconds, which Silent mode or a Focus can mute, and the tab says so. An iPhone cannot set Do
-  Not Disturb or limit an app's volume, so those two choices are not offered there.
+  Not Disturb or limit an app's volume, so those two choices are not offered there. The headphone steps of a
+  night (noise cancelling off, touch lock, prompts off, and putting them back) run while Ruru is running. When
+  you pick no sound, iOS may pause Ruru once the screen is off, and those steps then wait until you open it.
 - Computers: a new Night page. Set a bedtime and a wake time, pick the nights, and choose the mode for the night
   and for the morning (noise cancelling, Aware, Off, or what it was before). Ruru switches the mode at those
   times while it is running, and switches to the night mode when the headphones connect after bedtime. On macOS
