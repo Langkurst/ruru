@@ -79,6 +79,7 @@ class DesktopUpdatesTest {
         sumsLine: Boolean = true,
         withSums: Boolean = true,
         apiFails: Boolean = false,
+        launchFails: Throwable? = null,
     ) {
         val work: Path = Files.createTempDirectory("ruru-updater-test").also { cleanup.add(it) }
         val launched = mutableListOf<List<String>>()
@@ -103,7 +104,7 @@ class DesktopUpdatesTest {
                 kind = kind,
                 http = { http },
                 openWebsite = { opened += it; true },
-                launch = { launched += it },
+                launch = { launchFails?.let { e -> throw e }; launched += it },
                 quit = { quits++ },
                 workDir = work,
                 io = Dispatchers.Unconfined, // the whole check runs inside check()
@@ -268,6 +269,15 @@ class DesktopUpdatesTest {
         val file = r.work.resolve("Ruru-0.2.1-setup.exe").toString()
         assertEquals(listOf(listOf(file, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/RELAUNCH")), r.launched)
         assertEquals(1, r.quits)
+    }
+
+    @Test
+    fun `a runtime that lacks a class cannot leave the card on Installing`() {
+        val r = Rig(inno, current = "0.1.3", launchFails = NoClassDefFoundError("java/net/http/HttpClient"))
+        r.updates.check()
+        r.updates.installAndRestart()
+        assertEquals(UpdateState.Failed(Words("update_failed_install")), r.state)
+        assertEquals(0, r.quits)
     }
 
     @Test

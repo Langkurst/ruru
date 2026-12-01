@@ -45,6 +45,27 @@ internal object WinHidLayout {
 }
 
 /**
+ * What each HID interface turned out to be, kept by device path so a search that repeats every few seconds
+ * opens only interfaces it has not seen. A path that could not be read is remembered too (a keyboard that
+ * refuses is not asked again). [retainOnly] forgets paths Windows no longer lists, so a device that is
+ * unplugged and plugged back in is read afresh.
+ */
+internal class HidDescriptionCache(private val describe: (String) -> WinHidCollection?) {
+    private val known = HashMap<String, WinHidCollection?>()
+
+    @Synchronized
+    fun get(path: String): WinHidCollection? {
+        if (known.containsKey(path)) return known[path]
+        return describe(path).also { known[path] = it }
+    }
+
+    @Synchronized
+    fun retainOnly(paths: Set<String>) {
+        known.keys.retainAll(paths)
+    }
+}
+
+/**
  * USB HID headsets on Windows, through SetupAPI and the HID class driver's own user-mode API
  * (hid.dll). Listing opens each interface with zero access (it reads attributes and strings and
  * sends nothing, and works on keyboards and mice too); only a collection the maker's match has
@@ -68,6 +89,8 @@ object WinHid {
     private const val STRING_BYTES = 256L
     private val PTR = Native.POINTER_SIZE
 
+    private val descriptions = HidDescriptionCache(::describe)
+
     private fun isInvalid(h: Pointer?): Boolean = h == null || Pointer.nativeValue(h) == -1L
 
     /** Every HID collection Windows lists right now. Throws only if SetupAPI itself fails; a path that can't be read is skipped. */
@@ -80,6 +103,7 @@ object WinHid {
         if (isInvalid(rawSet)) throw IOException("Windows would not list its HID devices")
         val set: Pointer = rawSet!!
         val out = ArrayList<WinHidCollection>()
+        val seen = HashSet<String>()
         try {
             val data = Memory(WinHidLayout.interfaceDataSize(PTR).toLong())
             var index = 0
@@ -92,8 +116,10 @@ object WinHid {
                 }
                 index++
                 val path = interfacePath(set, data) ?: continue
-                describe(path)?.let { out += it }
+                seen += path
+                descriptions.get(path)?.let { out += it }
             }
+            descriptions.retainOnly(seen)
         } finally {
             setup.SetupDiDestroyDeviceInfoList(set)
         }

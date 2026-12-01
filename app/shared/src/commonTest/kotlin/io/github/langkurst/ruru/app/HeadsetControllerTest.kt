@@ -263,6 +263,88 @@ class HeadsetControllerTest {
     }
 
     @Test
+    fun `an Error from the Bluetooth library shows a failure and later recovers`() = virtualTime {
+        // JNA blocked by a security program: UnsatisfiedLinkError is an Error, not an Exception.
+        class BlockedThenFine(val device: VirtualQcUltra2) : HeadsetPlatform {
+            override val name = "Test"
+            override val supported = true
+            override val routes = setOf(RouteKind.BOSE_RFCOMM)
+            var calls = 0
+            override suspend fun headsets(): List<HeadsetCandidate> {
+                if (++calls <= 2) throw UnsatisfiedLinkError("blocked")
+                return listOf(HeadsetCandidate("t", "Test QC Ultra", true))
+            }
+            override suspend fun open(candidate: HeadsetCandidate, route: LinkRoute): ByteTransport {
+                device.powerOn()
+                return VirtualTransport(device)
+            }
+        }
+        val platform = BlockedThenFine(firstGen())
+        val c = controller(platform)
+        val failed = c.await { it.phase is Phase.Failed }
+        assertIs<Phase.Failed>(failed.phase)
+        c.await { it.phase == Phase.Connected }
+        assertTrue(platform.calls >= 3)
+        c.stop()
+    }
+
+    @Test
+    fun `an Error while opening shows a failure instead of ending the loop`() = virtualTime {
+        class OpenBlocked(val device: VirtualQcUltra2) : HeadsetPlatform {
+            override val name = "Test"
+            override val supported = true
+            override val routes = setOf(RouteKind.BOSE_RFCOMM)
+            var opens = 0
+            override suspend fun headsets() = listOf(HeadsetCandidate("t", "Test QC Ultra", true))
+            override suspend fun open(candidate: HeadsetCandidate, route: LinkRoute): ByteTransport {
+                if (++opens == 1) throw NoClassDefFoundError("com/sun/jna/Native")
+                device.powerOn()
+                return VirtualTransport(device)
+            }
+        }
+        val platform = OpenBlocked(firstGen())
+        val c = controller(platform)
+        c.await { it.phase is Phase.Failed }
+        c.await { it.phase == Phase.Connected }
+        assertEquals(2, platform.opens)
+        c.stop()
+    }
+
+    @Test
+    fun `with no headset and the window hidden the search slows to 15 seconds after a minute`() = virtualTime {
+        val times = mutableListOf<Long>()
+        val platform = object : HeadsetPlatform {
+            override val name = "Test"
+            override val supported = true
+            override val routes = setOf(RouteKind.BOSE_RFCOMM)
+            override suspend fun headsets(): List<HeadsetCandidate> { times += scheduler.currentTime; return emptyList() }
+            override suspend fun open(candidate: HeadsetCandidate, route: LinkRoute): ByteTransport = error("never opened")
+        }
+        val c = HeadsetController(platform, scope, nowMs = { scheduler.currentTime })
+        c.setWindowVisible(false)
+        c.start()
+        testScheduler.advanceTimeBy(130_000)
+        testScheduler.runCurrent()
+        val gaps = times.zipWithNext { a, b -> b - a }
+        assertEquals(List(15) { 4_000L }, gaps.take(15), "the first minute searches every 4 s")
+        assertTrue(gaps.drop(15).isNotEmpty() && gaps.drop(15).all { it == 15_000L }, "then every 15 s: $gaps")
+        // Showing the window searches at once and goes back to 4 s.
+        val before = times.size
+        c.setWindowVisible(true)
+        testScheduler.advanceTimeBy(1)
+        testScheduler.runCurrent()
+        assertEquals(before + 1, times.size)
+        c.stop()
+    }
+
+    @Test
+    fun `the search schedule keeps 4 seconds while the window is visible`() {
+        assertEquals(4_000L, SearchSchedule.delayMs(10 * 60_000L, windowVisible = true))
+        assertEquals(4_000L, SearchSchedule.delayMs(59_999L, windowVisible = false))
+        assertEquals(15_000L, SearchSchedule.delayMs(60_000L, windowVisible = false))
+    }
+
+    @Test
     fun `saving and removing a custom mode`() = virtualTime {
         val c = controller(DemoPlatform(clock = { scheduler.currentTime }))
         c.await { it.phase == Phase.Connected }

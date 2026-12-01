@@ -28,6 +28,7 @@ import io.github.langkurst.ruru.vendors.VendorRegistry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -43,6 +44,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.concurrent.Volatile
+import kotlin.time.TimeSource
 
 /** Where the app is with the headset. */
 sealed interface Phase {
@@ -78,6 +80,8 @@ class HeadsetController(
     val demo: Boolean = false,
     /** The wait between two listening windows for a headset read from adverts alone (tests make it short). */
     private val advertPauseMs: Long = ADVERT_PAUSE_MS,
+    /** Milliseconds on a steady clock; tests pass the virtual clock. Used to see how long no headset has been there. */
+    private val nowMs: () -> Long = MonotonicMs,
 ) {
     private val headset = MutableStateFlow(HeadphoneState())
     private val phase = MutableStateFlow<Phase>(Phase.Starting)
@@ -94,6 +98,11 @@ class HeadsetController(
     private var volumeJob: Job? = null
     private val vendorJobs = HashMap<String, Job>()
 
+    /** False while the window is closed (Ruru sitting in the tray): an empty search then slows down, see [SearchSchedule]. */
+    @Volatile private var windowVisible = true
+    /** When the search first found no headset in this run of empty searches; null while one is connected or being tried. */
+    private var noHeadsetSince: Long? = null
+
     private val commands = StateCommands<HeadsetSession, Any>(
         state = headset,
         mutex = mutex,
@@ -102,9 +111,12 @@ class HeadsetController(
         onPush = { push, current -> pushTarget?.onPush(push, current) },
     )
 
+    /** Owns the [state] sharing, so a replaced controller (demo mode switched) stops it with [dispose]. */
+    private val stateJob = SupervisorJob(scope.coroutineContext[Job])
+
     val state: StateFlow<AppState> = combine(phase, headset, message) { p, h, m ->
         AppState(phase = p, headset = h, message = m, platformName = platform.name, demo = demo)
-    }.stateIn(scope, SharingStarted.Eagerly, AppState(platformName = platform.name, demo = demo))
+    }.stateIn(CoroutineScope(scope.coroutineContext + stateJob), SharingStarted.Eagerly, AppState(platformName = platform.name, demo = demo))
 
     fun start() {
         if (loopJob == null) loopJob = scope.launch { loop() }
@@ -114,6 +126,20 @@ class HeadsetController(
         loopJob?.cancel()
         loopJob = null
         session?.close()
+    }
+
+    /** Ends the sharing of [state] for good; call after [stop] when this controller is replaced. */
+    fun dispose() {
+        stateJob.cancel()
+    }
+
+    /**
+     * Tell the controller whether the window is on screen. Showing it searches again at once, so the page
+     * is current when it appears; hiding it lets an empty search slow down after a minute.
+     */
+    fun setWindowVisible(visible: Boolean) {
+        windowVisible = visible
+        if (visible) retryNow()
     }
 
     /** Look again now instead of waiting for the next try. */
@@ -236,24 +262,37 @@ class HeadsetController(
                 phase.value = Phase.Unsupported
                 return
             }
-            val seen = try {
+            val listed = try {
                 platform.headsets()
             } catch (e: CancellationException) {
                 if (!currentCoroutineContext().isActive) throw e
                 log.w("listing headsets failed", e)
                 emptyList()
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // An Error too (UnsatisfiedLinkError, NoClassDefFoundError: a security program blocking the
+                // Bluetooth library): say so on screen and keep trying, never leave the app on Starting.
+                // (A VirtualMachineError cannot be named in common code; retrying with a back-off is harmless.)
                 log.w("listing headsets failed", e)
-                emptyList()
+                null
             }
+            if (listed == null) {
+                failures++
+                noHeadsetSince = null
+                phase.value = Phase.Failed(platform.name, LISTING_FAILED)
+                waitOrRetry(backoff(failures))
+                continue
+            }
+            val seen = listed
             // A connected headset Ruru can drive comes first; one it can't is still reported.
             val target = seen.firstOrNull { it.connected && drivable(it) } ?: seen.firstOrNull { it.connected }
             if (target == null) {
                 phase.value = Phase.NoHeadset(seen.firstOrNull()?.name, platform.blocked)
                 failures = 0
-                waitOrRetry(SEARCH_MS)
+                val since = noHeadsetSince ?: nowMs().also { noHeadsetSince = it }
+                waitOrRetry(SearchSchedule.delayMs(nowMs() - since, windowVisible))
                 continue
             }
+            noHeadsetSince = null
             phase.value = Phase.Connecting(target.name)
             val attempt = advertVendor(target)?.let { advertSession(target, it) } ?: session(target)
             if (attempt.problem == null) {
@@ -263,10 +302,12 @@ class HeadsetController(
                 failures++
                 phase.value = Phase.Failed(target.name, attempt.problem)
                 if (attempt.waitForRetry) awaitRetry()
-                else waitOrRetry(minOf(MAX_BACKOFF_MS, FIRST_BACKOFF_MS shl (failures - 1).coerceAtMost(4)))
+                else waitOrRetry(backoff(failures))
             }
         }
     }
+
+    private fun backoff(failures: Int) = minOf(MAX_BACKOFF_MS, FIRST_BACKOFF_MS shl (failures - 1).coerceAtMost(4))
 
     private suspend fun waitOrRetry(ms: Long) {
         withTimeoutOrNull(ms) { poke.receive() }
@@ -362,6 +403,10 @@ class HeadsetController(
         } catch (e: Exception) {
             log.w("open failed for ${target.name}", e)
             return Attempt(openProblem(target.name, e), waitForRetry = e is ExplainedConnectException && !e.retry)
+        } catch (e: Throwable) {
+            // A blocked or missing native library: an Error, not an Exception. Show the usual "could not open" words and retry.
+            log.w("open failed for ${target.name}", e)
+            return Attempt(genericOpenProblem(target.name))
         }
         val conn = try {
             vendor.session(transport, scope, target)
@@ -413,6 +458,9 @@ class HeadsetController(
         } catch (e: Exception) {
             log.w("session with ${target.name} ended", e)
             return sessionEnded(target.name, e, connected)
+        } catch (e: Throwable) {
+            log.w("session with ${target.name} ended", e)
+            return if (connected) Attempt(null) else Attempt(Words("problem_stopped_answering", target.name))
         } finally {
             session = null
             pushes.cancel()
@@ -486,7 +534,13 @@ class HeadsetController(
         )
 
         const val NOT_CONNECTED = "The headphones are not connected"
-        private const val SEARCH_MS = 4_000L
+        /** Shown (in English, as the verbatim words are) when the system's Bluetooth library cannot be used at all. */
+        private val LISTING_FAILED = Words(
+            "message_verbatim",
+            "Ruru could not use Bluetooth on this computer. A security program may be blocking it. Ruru will keep trying.",
+        )
+        private val monotonicOrigin = TimeSource.Monotonic.markNow()
+        private val MonotonicMs: () -> Long = { monotonicOrigin.elapsedNow().inWholeMilliseconds }
         private const val AFTER_DROP_MS = 1_500L
         private const val FIRST_BACKOFF_MS = 2_000L
         private const val MAX_BACKOFF_MS = 30_000L
@@ -496,4 +550,18 @@ class HeadsetController(
         private const val LIVE_POLL_MS = 300_000L
         private const val ADVERT_PAUSE_MS = 20_000L
     }
+}
+
+/**
+ * How long to wait between two searches when no headset is connected. Every 4 seconds while the window
+ * is on screen or for the first minute; after that, with the window hidden in the tray, every 15 seconds
+ * (on Windows each search opens every HID device, which a tray app should not do four times a minute).
+ */
+object SearchSchedule {
+    const val ACTIVE_MS = 4_000L
+    const val IDLE_MS = 15_000L
+    const val QUIET_AFTER_MS = 60_000L
+
+    fun delayMs(emptyForMs: Long, windowVisible: Boolean): Long =
+        if (windowVisible || emptyForMs < QUIET_AFTER_MS) ACTIVE_MS else IDLE_MS
 }

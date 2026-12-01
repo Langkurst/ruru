@@ -23,10 +23,14 @@ class DesktopEqFiles : EqFiles {
 
     private fun choose(title: String, mode: Int, name: String?): File? {
         val dialog = FileDialog(null as Frame?, title, mode)
-        if (name != null) dialog.file = name
-        dialog.isVisible = true
-        val file = dialog.file ?: return null
-        return File(dialog.directory ?: "", file)
+        try {
+            if (name != null) dialog.file = name
+            dialog.isVisible = true
+            val file = dialog.file ?: return null
+            return File(dialog.directory ?: "", file)
+        } finally {
+            dialog.dispose() // otherwise the native window's resources stay until exit
+        }
     }
 
     private companion object {

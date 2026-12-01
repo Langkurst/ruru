@@ -1,10 +1,10 @@
 package io.github.langkurst.ruru.desktop
 
+import io.github.langkurst.ruru.app.eq.ChildProcess
 import io.github.langkurst.ruru.ui.PlatformSwitch
 import io.github.langkurst.ruru.ui.res.Res
 import io.github.langkurst.ruru.ui.res.desktop_start_with_windows
 import io.github.langkurst.ruru.ui.res.desktop_start_with_windows_hint
-import java.util.concurrent.TimeUnit
 
 /**
  * "Start with Windows": a value under the current user's Run key that starts Ruru hidden in the
@@ -26,12 +26,10 @@ internal object StartWithWindows {
                 else reg("delete", KEY, "/v", VALUE, "/f")
             },
             id = PlatformSwitch.START_AT_SIGN_IN,
+            slow = true,
         )
     }
 
-    private fun reg(vararg args: String): Boolean = runCatching {
-        val p = ProcessBuilder(listOf("reg") + args).redirectErrorStream(true).start()
-        p.inputStream.readAllBytes()
-        p.waitFor(5, TimeUnit.SECONDS) && p.exitValue() == 0
-    }.getOrDefault(false)
+    // The output is read on its own thread with a real timeout: a reg.exe that hangs cannot hold the caller.
+    private fun reg(vararg args: String): Boolean = ChildProcess.run(listOf("reg") + args, timeoutMs = 5_000)?.exitCode == 0
 }

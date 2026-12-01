@@ -91,12 +91,23 @@ class SingleInstance(private val dir: Path) {
         private const val REQUEST = "show-"
 
         /**
-         * A folder only this person's copies use. The temporary folder is already per person on
-         * Windows and macOS; on Linux it is shared, so the folder carries their sign-in name.
+         * A folder only this person's copies use, one that nothing cleans up while Ruru runs (the
+         * temporary folder is emptied by macOS and by Linux's tmpfiles, which would let a second copy
+         * start beside the first and fight it for the headset): Windows `%LOCALAPPDATA%\Ruru`, macOS
+         * `~/Library/Application Support/Ruru`, Linux `$XDG_RUNTIME_DIR/ruru` or `~/.local/state/ruru`.
          */
-        fun defaultDir(): Path {
-            val who = System.getProperty("user.name").orEmpty().filter { it.isLetterOrDigit() }.ifEmpty { "user" }
-            return Path.of(System.getProperty("java.io.tmpdir"), "ruru-$who")
+        fun defaultDir(): Path = defaultDir(System.getProperty("os.name").orEmpty(), System.getProperty("user.home").orEmpty(), System::getenv)
+
+        internal fun defaultDir(os: String, home: String, env: (String) -> String?): Path {
+            fun set(name: String) = env(name)?.takeIf { it.isNotBlank() }
+            val userHome = home.ifBlank { System.getProperty("java.io.tmpdir") }
+            return when {
+                os.startsWith("Windows") -> Path.of(set("LOCALAPPDATA") ?: Path.of(userHome, "AppData", "Local").toString(), "Ruru")
+                os.startsWith("Mac") -> Path.of(userHome, "Library", "Application Support", "Ruru")
+                else -> set("XDG_RUNTIME_DIR")?.let { Path.of(it, "ruru") }
+                    ?: set("XDG_STATE_HOME")?.let { Path.of(it, "ruru") }
+                    ?: Path.of(userHome, ".local", "state", "ruru")
+            }
         }
     }
 }
