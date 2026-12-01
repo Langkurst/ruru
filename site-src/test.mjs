@@ -75,7 +75,7 @@ const pages = ['index.html', ...BUILT.map((c) => `${c}/index.html`)];
 for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
-  check(`${rel}: 2 feature panels with 23 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 23, `ticks ${ticks}`);
+  check(`${rel}: 2 feature panels with 24 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 24, `ticks ${ticks}`);
   check(`${rel}: screenshot has width, height, alt and a light source`, /<img [^>]*width="1100" height="720"[^>]*loading="lazy"[^>]*alt="[^"]+"/.test(html) && /media="\(prefers-color-scheme: light\)"/.test(html));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }
