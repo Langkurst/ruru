@@ -63,6 +63,7 @@ class LinuxHeadsetPlatform internal constructor(
             is LinkRoute.RfcommService -> rfcomm.open(candidate.key, route)
             is LinkRoute.Gatt -> gatt.open(candidate.key, route, route.spec).also { it.start() }
             is LinkRoute.BoseLe -> gatt.boseLeOver(gatt.open(candidate.key, route, BOSE_LE_SPEC))
+            is LinkRoute.UsbHid -> throw RouteNotOfferedException(name, route)
         }
     }
 

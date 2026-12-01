@@ -3,7 +3,7 @@ package io.github.langkurst.ruru.link
 import kotlinx.io.IOException
 
 /** The kinds of [LinkRoute], for [HeadsetPlatform.routes]. */
-enum class RouteKind { BOSE_RFCOMM, RFCOMM_SERVICE, GATT, BOSE_LE }
+enum class RouteKind { BOSE_RFCOMM, RFCOMM_SERVICE, GATT, BOSE_LE, USB_HID }
 
 /**
  * Where a headset's control link lives, as its maker's vendor code decides (`:core:vendors`). The
@@ -44,7 +44,20 @@ sealed class LinkRoute {
         override val kind: RouteKind get() = RouteKind.BOSE_LE
     }
 
+    /**
+     * A USB headset's vendor-defined HID collection (Logitech's HID++): the one the platform's
+     * [HidHeadsetMatch] chose for the candidate, named by the candidate's key; [ids] must still match
+     * when it is opened. Never a keyboard, mouse or consumer-control collection, which the system holds
+     * for itself. Each chunk of the transport is one whole report, the report id first, both ways.
+     */
+    data class UsbHid(val ids: UsbIds) : LinkRoute() {
+        override val kind: RouteKind get() = RouteKind.USB_HID
+    }
+
     companion object {
+        /** HID's vendor-defined usage pages (HID Usage Tables §3): the only collections a [UsbHid] route may name. */
+        val VENDOR_USAGE_PAGES: IntRange = 0xFF00..0xFFFF
+
         internal val UUID_TEXT = Regex("""[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}""")
     }
 }

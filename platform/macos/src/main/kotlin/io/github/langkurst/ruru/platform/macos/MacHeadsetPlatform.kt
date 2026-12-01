@@ -71,6 +71,7 @@ class MacHeadsetPlatform(helper: File? = MacBtHelper.locate()) : HeadsetPlatform
                 val helper = bt ?: throw RouteNotOfferedException(name, route)
                 helper.openGatt(candidate.key, route.spec).also { it.start() }
             }
+            is LinkRoute.UsbHid -> throw RouteNotOfferedException(name, route)
         }
     }
 
