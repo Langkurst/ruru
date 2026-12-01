@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.3.2 (1 December 2026)
 
 - Equaliser: a Reset button returns the curve to flat (every gain and the preamp at 0 dB, and the parametric
   bands to their default set). An Undo stays beside it for four seconds. Saved presets are not touched.
