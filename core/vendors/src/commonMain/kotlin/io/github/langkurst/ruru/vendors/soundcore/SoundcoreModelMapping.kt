@@ -9,6 +9,7 @@ import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.ListeningMode
 import io.github.langkurst.ruru.core.ModeMeaning
 import io.github.langkurst.ruru.core.VendorControl
+import io.github.langkurst.ruru.core.categorised
 import io.github.langkurst.ruru.core.currentTimeMillis
 
 /**
@@ -60,7 +61,15 @@ object SoundcoreModelMapping {
         else -> "$minutes min"
     }
 
-    fun controls(s: SoundcoreState): List<VendorControl> {
+    fun controls(s: SoundcoreState): List<VendorControl> =
+        rawControls(s).categorised(sound = { it in SOUND_IDS }, controls = { it == SoundcoreSettings.TOUCH_TONE })
+
+    private val SOUND_IDS = setOf(
+        SoundcoreWrites.NC_TYPE, SoundcoreWrites.NC_LEVEL, SoundcoreWrites.TRANSPARENCY_TYPE, SoundcoreWrites.WIND,
+        SoundcoreSettings.LEAK_COMPENSATION, SoundcoreSettings.SURROUND,
+    )
+
+    private fun rawControls(s: SoundcoreState): List<VendorControl> {
         val layout = s.model.layout ?: return emptyList()
         if (!layout.writable) return emptyList()
         val codec = s.modes?.codec ?: layout.codec

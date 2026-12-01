@@ -6,7 +6,9 @@ import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.app.Updates
+import io.github.langkurst.ruru.core.ControlCategory
 import io.github.langkurst.ruru.ui.AboutPanel
+import io.github.langkurst.ruru.ui.BrandControlsPanel
 import io.github.langkurst.ruru.ui.Footer
 import io.github.langkurst.ruru.ui.PlatformSwitch
 import io.github.langkurst.ruru.ui.SettingsPanel
@@ -35,6 +37,7 @@ internal fun MorePage(
         if (state.phase == Phase.Connected) {
             ShortcutPanel(state.headset, controller)
             SettingsPanel(state.headset, controller)
+            BrandControlsPanel(state.headset, ControlCategory.CONTROLS, controller)
             if (hasDevices(state.headset)) DevicesPanel(state.headset, controller)
             AboutPanel(state.headset)
         }

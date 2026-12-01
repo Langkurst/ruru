@@ -9,6 +9,7 @@ import io.github.langkurst.ruru.core.NoiseSettings
 import io.github.langkurst.ruru.core.Sidetone
 import io.github.langkurst.ruru.core.SpatialAudio
 import io.github.langkurst.ruru.core.VendorControl
+import io.github.langkurst.ruru.core.categorised
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -105,7 +106,9 @@ object BragiStateMapping {
      * headphones ignore intensity writes: the dial on the ear cup sets it) and the feel. Empty when
      * the product has none.
      */
-    fun controls(crusher: CrusherBass?): List<VendorControl> {
+    fun controls(crusher: CrusherBass?): List<VendorControl> = rawControls(crusher).categorised(sound = { true })
+
+    private fun rawControls(crusher: CrusherBass?): List<VendorControl> {
         crusher ?: return emptyList()
         return buildList {
             add(VendorControl(CRUSHER, "Crusher bass", "Feel the bass through the ear cups", value = if (crusher.active) 1 else 0, onHome = true))

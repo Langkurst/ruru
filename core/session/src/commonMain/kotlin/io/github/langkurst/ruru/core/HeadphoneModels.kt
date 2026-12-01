@@ -424,7 +424,30 @@ data class VendorControl(
     val range: IntRange? = null,
     /** Shown after a [range] value ("dB"); null for a plain number. */
     val unit: String? = null,
+    /** Which page and panel draw it: the Sound page's panel or the Settings page's. */
+    val category: ControlCategory = ControlCategory.GENERAL,
+    /** False draws the row greyed out, with [disabledReason] under it when there is one. */
+    val enabled: Boolean = true,
+    val disabledReason: String? = null,
+    /** Shown as a plain value, not a control: the headset reports it but Ruru must not write it. */
+    val readOnly: Boolean = false,
 )
+
+/** The same controls with their [VendorControl.category] set: [sound] and [controls] say which ids belong to those, the rest are general. */
+fun List<VendorControl>.categorised(sound: (String) -> Boolean, controls: (String) -> Boolean = { false }): List<VendorControl> =
+    map { it.copy(category = if (sound(it.id)) ControlCategory.SOUND else if (controls(it.id)) ControlCategory.CONTROLS else ControlCategory.GENERAL) }
+
+/** Where a [VendorControl] is drawn. Bose's own settings have their own panels and never use this. */
+enum class ControlCategory {
+    /** Noise, ambient sound, equaliser and spatial: the Sound page. */
+    SOUND,
+
+    /** Buttons and touch: the Settings page. */
+    CONTROLS,
+
+    /** Everything else: the Settings page. */
+    GENERAL,
+}
 
 data class HeadphoneState(
     val connection: ConnectionState = ConnectionState(),

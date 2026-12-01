@@ -9,6 +9,7 @@ import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.ListeningMode
 import io.github.langkurst.ruru.core.ModeMeaning
 import io.github.langkurst.ruru.core.VendorControl
+import io.github.langkurst.ruru.core.categorised
 import io.github.langkurst.ruru.core.currentTimeMillis
 
 /**
@@ -43,7 +44,9 @@ object SoundcoreStateMapping {
     private val LISTENING_OPTIONS = listOf("Bluetooth", "Local sounds")
 
     /** Everything the Sleep A30 lets you set, in the order a screen should show it. */
-    fun controls(d: D1301State): List<VendorControl> = listOf(
+    fun controls(d: D1301State): List<VendorControl> = rawControls(d).categorised(sound = { it == ANC || it == LISTENING })
+
+    private fun rawControls(d: D1301State): List<VendorControl> = listOf(
         VendorControl(ANC, "Noise cancelling", value = d.ancOn.bit(), onHome = true),
         VendorControl(
             LISTENING, "Listening mode", "Local sounds: the earbuds play their own sleep sounds, no phone needed",

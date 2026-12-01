@@ -92,6 +92,7 @@ class HeadsetController(
     @Volatile private var pushTarget: HeadsetSession? = null
     private var loopJob: Job? = null
     private var volumeJob: Job? = null
+    private val vendorJobs = HashMap<String, Job>()
 
     private val commands = StateCommands<HeadsetSession, Any>(
         state = headset,
@@ -169,6 +170,20 @@ class HeadsetController(
         volumeJob = scope.launch {
             delay(VOLUME_DEBOUNCE_MS)
             command("volume", HeadsetCommand.SetVolume(level))
+        }
+    }
+
+    /**
+     * Change one of the maker's own settings ([io.github.langkurst.ruru.core.HeadphoneState.vendorControls]):
+     * a switch (0 or 1), the index of a choice, or a level. A [debounce]d change (a slider, a held arrow
+     * key) writes only the last value of that setting still unchanged after [VENDOR_DEBOUNCE_MS].
+     */
+    fun setVendorControl(id: String, value: Int, debounce: Boolean = false) {
+        vendorJobs.remove(id)?.cancel()
+        if (!debounce) return command("setting", HeadsetCommand.SetVendorControl(id, value))
+        vendorJobs[id] = scope.launch {
+            delay(VENDOR_DEBOUNCE_MS)
+            command("setting", HeadsetCommand.SetVendorControl(id, value))
         }
     }
 
@@ -476,6 +491,7 @@ class HeadsetController(
         private const val FIRST_BACKOFF_MS = 2_000L
         private const val MAX_BACKOFF_MS = 30_000L
         private const val VOLUME_DEBOUNCE_MS = 250L
+        private const val VENDOR_DEBOUNCE_MS = 250L
         private const val POLL_MS = 60_000L
         private const val LIVE_POLL_MS = 300_000L
         private const val ADVERT_PAUSE_MS = 20_000L
