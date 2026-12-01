@@ -224,6 +224,8 @@
     <string name="footer_report_copied">복사했어요</string>
     <string name="footer_support_hint">Ruru는 무료예요. 도움이 됐다면 Ko-fi에서 개발자에게 커피 한 잔을 선물할 수 있어요.</string>
     <string name="footer_support">Ruru 후원하기</string>
+    <string name="footer_feedback">건의 및 버그</string>
+    <string name="footer_feedback_hint">버그나 아이디어가 있나요? 브라우저에서 GitHub가 열립니다.</string>
     <string name="page_sound">사운드</string>
     <string name="page_sound_lead">청취 모드를 고르고, 소음을 얼마나 막을지 정하고, 소리를 다듬어 보세요.</string>
     <string name="page_settings_lead">헤드폰이 동작하는 방식과 Ruru가 실행되는 방식을 정해요.</string>

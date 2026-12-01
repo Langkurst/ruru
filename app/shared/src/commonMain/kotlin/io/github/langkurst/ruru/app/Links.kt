@@ -16,3 +16,9 @@ const val WEBSITE_URL = "https://ruru-app.pages.dev"
  * themselves and pastes it; Ruru never connects to it and puts nothing in the address.
  */
 const val ISSUES_URL = "https://github.com/Langkurst/ruru/issues/new"
+
+/**
+ * The Suggestions and bugs link: GitHub's page that offers the forms for a bug, an idea, a headphones
+ * report and so on. It opens in the browser; Ruru never connects to it and puts nothing in the address.
+ */
+const val FEEDBACK_URL = "https://github.com/Langkurst/ruru/issues/new/choose"

@@ -9,6 +9,7 @@
   "nav.download": "Descargar",
   "nav.compare": "Comparar",
   "nav.privacy": "Privacidad",
+  "nav.feedback": "Sugerencias y errores",
   "lang.label": "Idioma",
 
   "intro.p1": "Ruru cambia los ajustes de tus auriculares Bose y de algunos auriculares de otros fabricantes. Funciona en tu computadora y en tu teléfono.",
@@ -163,7 +164,7 @@
   "footer.keaclip": "<a>KeaClip</a>, una app gratuita para Windows para guardar, recortar y compartir clips de video.",
   "footer.source": "Código fuente",
   "footer.changelog": "Registro de cambios",
-  "footer.report": "Informar un problema",
+  "footer.report": "Sugerencias y errores",
 
   "js.locale": "es",
   "js.hero.windows": "Descargar para Windows",

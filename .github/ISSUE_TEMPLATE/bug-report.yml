@@ -1,0 +1,47 @@
+name: Bug report
+description: Something in Ruru doesn't work the way it should
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't paste Bluetooth addresses or serial numbers. Ruru's connection report leaves them out.
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it
+      placeholder: 1. Open Ruru. 2. Go to Sound. 3. ...
+  - type: input
+    id: version
+    attributes:
+      label: Ruru version
+      description: It's at the bottom of Ruru's window, for example 0.3.1.
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows
+        - macOS
+        - Linux
+        - Android
+        - iPhone
+    validations:
+      required: true
+  - type: input
+    id: headphones
+    attributes:
+      label: Headphones
+      placeholder: QC Ultra Headphones (2nd Gen)

@@ -224,6 +224,8 @@
     <string name="footer_report_copied">コピーしました</string>
     <string name="footer_support_hint">Ruruは無料です。気に入ったら、Ko-fiで開発者にコーヒーをごちそうできます。</string>
     <string name="footer_support">Ruruを応援</string>
+    <string name="footer_feedback">要望と不具合</string>
+    <string name="footer_feedback_hint">不具合やご要望はこちら。ブラウザで GitHub が開きます。</string>
     <string name="page_sound">サウンド</string>
     <string name="page_sound_lead">リスニングモードを選び、ノイズをどれだけ抑えるかを設定して、音を整えます。</string>
     <string name="page_settings_lead">ヘッドホンの動作とRuruの動き方を設定します。</string>

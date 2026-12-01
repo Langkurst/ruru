@@ -9,6 +9,7 @@
   "nav.download": "Scarica",
   "nav.compare": "Confronta",
   "nav.privacy": "Privacy",
+  "nav.feedback": "Suggerimenti e bug",
   "lang.label": "Lingua",
 
   "intro.p1": "Ruru cambia le impostazioni delle tue cuffie Bose e di alcune cuffie di altri produttori. Funziona sul computer e sul telefono.",
@@ -163,7 +164,7 @@
   "footer.keaclip": "<a>KeaClip</a>, un'app gratuita per Windows per salvare, tagliare e condividere clip video.",
   "footer.source": "Codice sorgente",
   "footer.changelog": "Cronologia delle versioni",
-  "footer.report": "Segnala un problema",
+  "footer.report": "Suggerimenti e bug",
 
   "js.locale": "it",
   "js.hero.windows": "Scarica per Windows",

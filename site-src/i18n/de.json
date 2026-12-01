@@ -9,6 +9,7 @@
   "nav.download": "Download",
   "nav.compare": "Vergleich",
   "nav.privacy": "Datenschutz",
+  "nav.feedback": "Vorschläge und Fehler",
   "lang.label": "Sprache",
 
   "intro.p1": "Ruru ändert die Einstellungen deiner Bose-Kopfhörer und mancher Kopfhörer anderer Hersteller. Es läuft auf deinem Computer und auf deinem Handy.",
@@ -163,7 +164,7 @@
   "footer.keaclip": "<a>KeaClip</a>, eine kostenlose Windows-App zum Speichern, Kürzen und Teilen von Videoclips.",
   "footer.source": "Quellcode",
   "footer.changelog": "Änderungsprotokoll",
-  "footer.report": "Problem melden",
+  "footer.report": "Vorschläge und Fehler",
 
   "js.locale": "de",
   "js.hero.windows": "Für Windows herunterladen",
