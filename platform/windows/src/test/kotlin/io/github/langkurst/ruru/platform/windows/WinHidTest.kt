@@ -102,3 +102,29 @@ class WinHidTest {
         assertEquals(listOf(vendor.path), rig.opened)
     }
 }
+
+class HidDescriptionCacheTest {
+    private val ids = UsbIds(0x046D, 0x0AB5)
+    private fun collection(path: String) = WinHidCollection(path, HidCollection(ids, "G733", 0xFF43, 0x0202, "Logitech"), 20, 20)
+
+    @Test
+    fun `an interface seen before is not opened again, and a refusal is remembered too`() {
+        val opened = mutableListOf<String>()
+        val cache = HidDescriptionCache { path -> opened += path; if (path == "keyboard") null else collection(path) }
+        repeat(3) {
+            cache.get("headset")
+            cache.get("keyboard")
+        }
+        assertEquals(listOf("headset", "keyboard"), opened)
+    }
+
+    @Test
+    fun `a device that went away is read afresh when it comes back`() {
+        val opened = mutableListOf<String>()
+        val cache = HidDescriptionCache { path -> opened += path; collection(path) }
+        cache.get("headset")
+        cache.retainOnly(emptySet()) // unplugged
+        cache.get("headset")
+        assertEquals(listOf("headset", "headset"), opened)
+    }
+}

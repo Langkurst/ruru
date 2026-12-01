@@ -80,6 +80,10 @@ class DesktopUpdates(
             } catch (e: Exception) {
                 log("Could not start the installer: ${e.message}")
                 _state.value = UpdateState.Failed(Words("update_failed_install"))
+            } catch (e: LinkageError) {
+                // A class the runtime lacks (as in the check): never leave the card on Installing.
+                log("Could not start the installer: ${e.javaClass.simpleName}: ${e.message}")
+                _state.value = UpdateState.Failed(Words("update_failed_install"))
             }
         }
     }

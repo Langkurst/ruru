@@ -13,6 +13,8 @@ import java.security.MessageDigest
 import java.time.Duration
 import java.util.Timer
 import java.util.TimerTask
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.util.concurrent.atomic.AtomicLong
 
 /** Thrown by a download that [DownloadCancel] stopped. */
@@ -96,9 +98,7 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
         val response = send(url)
         response.body().use { body ->
             if (response.statusCode() != 200) throw IOException("HTTP ${response.statusCode()} for $url")
-            val bytes = body.readNBytes(MAX_TEXT_BYTES + 1)
-            if (bytes.size > MAX_TEXT_BYTES) throw IOException("The reply from $url is too large")
-            return String(bytes, Charsets.UTF_8)
+            return String(readCapped(body, MAX_TEXT_BYTES, STALL, url), Charsets.UTF_8)
         }
     }
 
@@ -114,17 +114,11 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
         }
         val total = response.headers().firstValueAsLong("content-length").orElse(-1L)
         val digest = MessageDigest.getInstance("SHA-256")
-        val lastRead = AtomicLong(System.nanoTime())
         val input = response.body()
         cancel.onCancel { input.close() }
         // The request timeout covers only the wait for the first reply. If the connection then
         // goes quiet, a read would wait for ever, so a watchdog closes the stream after a stall.
-        val watchdog = Timer("ruru-update-watchdog", true)
-        watchdog.schedule(object : TimerTask() {
-            override fun run() {
-                if (System.nanoTime() - lastRead.get() > STALL.toNanos()) runCatching { input.close() }
-            }
-        }, STALL.toMillis() / 4, STALL.toMillis() / 4)
+        val watchdog = StallWatchdog(input, STALL)
         try {
             DigestInputStream(input, digest).use { stream ->
                 Files.newOutputStream(to, StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE).use { out ->
@@ -133,7 +127,7 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
                     while (true) {
                         val n = stream.read(buffer)
                         if (n < 0) break
-                        lastRead.set(System.nanoTime())
+                        watchdog.touch()
                         out.write(buffer, 0, n)
                         done += n
                         cancel.throwIfCancelled()
@@ -148,7 +142,7 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
             if (cancel.isCancelled && e !is DownloadCancelled) throw DownloadCancelled()
             throw e
         } finally {
-            watchdog.cancel()
+            watchdog.close()
         }
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
@@ -178,5 +172,56 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
         const val MAX_TEXT_BYTES = 4 * 1024 * 1024
         const val MAX_REDIRECTS = 6
         val REDIRECTS = setOf(301, 302, 303, 307, 308)
+    }
+}
+
+/**
+ * Closes [input] when no byte has arrived for [stall], so a read that would wait for ever ends with an
+ * [IOException] instead. Call [touch] after each read; [close] when finished.
+ */
+internal class StallWatchdog(private val input: InputStream, private val stall: Duration) : AutoCloseable {
+    private val lastRead = AtomicLong(System.nanoTime())
+    private val timer = Timer("ruru-update-watchdog", true)
+
+    @Volatile
+    var stalled = false
+        private set
+
+    init {
+        val every = (stall.toMillis() / 4).coerceAtLeast(1)
+        timer.schedule(object : TimerTask() {
+            override fun run() {
+                if (System.nanoTime() - lastRead.get() > stall.toNanos()) {
+                    stalled = true
+                    runCatching { input.close() }
+                }
+            }
+        }, every, every)
+    }
+
+    fun touch() = lastRead.set(System.nanoTime())
+
+    override fun close() = timer.cancel()
+}
+
+/** Reads all of [input] (at most [max] bytes) with a stall watchdog; a dead connection ends with an [IOException] saying so. */
+internal fun readCapped(input: InputStream, max: Int, stall: Duration, url: String): ByteArray {
+    val watchdog = StallWatchdog(input, stall)
+    try {
+        val out = ByteArrayOutputStream()
+        val buffer = ByteArray(8 * 1024)
+        while (true) {
+            val n = input.read(buffer)
+            if (n < 0) break
+            watchdog.touch()
+            out.write(buffer, 0, n)
+            if (out.size() > max) throw IOException("The reply from $url is too large")
+        }
+        return out.toByteArray()
+    } catch (e: IOException) {
+        if (watchdog.stalled) throw IOException("The connection to $url stopped answering", e)
+        throw e
+    } finally {
+        watchdog.close()
     }
 }

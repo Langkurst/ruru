@@ -1,6 +1,7 @@
 package io.github.langkurst.ruru.app
 
 import java.nio.file.Files
+import java.nio.file.Path
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.io.path.listDirectoryEntries
@@ -79,5 +80,17 @@ class SingleInstanceTest {
         } finally {
             first.release()
         }
+    }
+
+    @Test
+    fun `the lock folder is a per-user folder that is not the temporary folder`() {
+        val none: (String) -> String? = { null }
+        assertEquals(Path.of("C:/Users/a/AppData/Local", "Ruru"), SingleInstance.defaultDir("Windows 11", "C:/Users/a") { if (it == "LOCALAPPDATA") "C:/Users/a/AppData/Local" else null })
+        assertEquals(Path.of("C:/Users/a", "AppData", "Local", "Ruru"), SingleInstance.defaultDir("Windows 11", "C:/Users/a", none))
+        assertEquals(Path.of("/Users/a", "Library", "Application Support", "Ruru"), SingleInstance.defaultDir("Mac OS X", "/Users/a", none))
+        assertEquals(Path.of("/run/user/1000", "ruru"), SingleInstance.defaultDir("Linux", "/home/a") { if (it == "XDG_RUNTIME_DIR") "/run/user/1000" else null })
+        assertEquals(Path.of("/home/a", ".local", "state", "ruru"), SingleInstance.defaultDir("Linux", "/home/a", none))
+        val tmp = System.getProperty("java.io.tmpdir")
+        assertFalse(SingleInstance.defaultDir().startsWith(Path.of(tmp)), "the lock must not live in the temporary folder")
     }
 }

@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
+import kotlin.concurrent.Volatile
 
 /**
  * The pages of the app, in sidebar order (docs/DESIGN.md, "Pages"). [Sleep] and [More] are the phone's
@@ -30,6 +31,8 @@ class AppModel(
     /** Which maker's simulated headset demo mode shows. Chosen by a hidden setting or the snapshot task, never in the UI. */
     private val demoFamily: DeviceFamily = DeviceFamily.BOSE,
 ) {
+    /** Whether the window is on screen; passed to each controller (it searches less often while hidden). */
+    @Volatile private var windowVisible = true
     private val current = MutableStateFlow(create(startInDemo))
     val controller: StateFlow<HeadsetController> = current
 
@@ -52,6 +55,13 @@ class AppModel(
         if (old.demo == on) return
         old.stop()
         current.value = create(on).also { it.start() }
+        old.dispose() // its state sharing would otherwise outlive it on the app's scope
+    }
+
+    /** The window opened or closed (desktop). A hidden window lets the search for a headset slow down. */
+    fun setWindowVisible(visible: Boolean) {
+        windowVisible = visible
+        current.value.setWindowVisible(visible)
     }
 
     fun stop() = current.value.stop()
@@ -66,5 +76,6 @@ class AppModel(
         override suspend fun send(command: HeadsetCommand): Boolean = current.value.send(command)
     }
 
-    private fun create(demo: Boolean) = HeadsetController(if (demo) DemoHeadsets.platform(demoFamily) else platform, scope, demo)
+    private fun create(demo: Boolean) =
+        HeadsetController(if (demo) DemoHeadsets.platform(demoFamily) else platform, scope, demo).also { it.setWindowVisible(windowVisible) }
 }

@@ -19,6 +19,9 @@ import androidx.compose.ui.window.rememberWindowState
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.DemoHeadsets
 import io.github.langkurst.ruru.app.PairingRequests
+import io.github.langkurst.ruru.app.eq.ChildProcess
+import io.github.langkurst.ruru.app.night.OsClock
+import io.github.langkurst.ruru.app.night.OsClockSource
 import io.github.langkurst.ruru.app.settings.SettingsBragiStorage
 import io.github.langkurst.ruru.vendors.bragi.BragiSecurity
 import io.github.langkurst.ruru.vendors.bragi.PairingPrompt
@@ -52,6 +55,7 @@ import io.github.langkurst.ruru.app.night.NightRunner
 import io.github.langkurst.ruru.app.settings.BackupModel
 import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.link.HeadsetPlatform
+import io.github.langkurst.ruru.link.LogRing
 import io.github.langkurst.ruru.link.Logging
 import io.github.langkurst.ruru.platform.macos.MacHeadsetPlatform
 import io.github.langkurst.ruru.platform.windows.WinSystem
@@ -83,6 +87,14 @@ import kotlin.system.exitProcess
 
 private val os: String = System.getProperty("os.name").orEmpty()
 
+/** [text] with this person's home folder and sign-in name taken out, for the log that goes into a bug report. */
+private fun scrubbed(text: String): String {
+    var out = text
+    System.getProperty("user.home")?.takeIf { it.length > 3 }?.let { out = out.replace(it, "~") }
+    System.getProperty("user.name")?.takeIf { it.length > 2 }?.let { out = out.replace(it, "user") }
+    return out
+}
+
 /**
  * Ruru on the desktop. The tray icon is plain AWT, so starting hidden (as "Start with Windows"
  * does) never loads the UI toolkit; the window is created when opened and fully released when
@@ -98,6 +110,17 @@ fun main(args: Array<String>) {
     // SOFTWARE_FAST, and the window failed to open there when this was set for every system.
     if (!os.startsWith("Mac") && System.getProperty("skiko.renderApi") == null) {
         System.setProperty("skiko.renderApi", "SOFTWARE_FAST")
+    }
+    // A crash on any thread goes into the connection report's log (and stderr, as before), so a bug report shows it.
+    val previousHandler = Thread.getDefaultUncaughtExceptionHandler()
+    Thread.setDefaultUncaughtExceptionHandler { thread, e ->
+        runCatching { LogRing.add('E', "Crash", scrubbed("${thread.name}: ${e.javaClass.name}: ${e.message}")) }
+        if (previousHandler != null) previousHandler.uncaughtException(thread, e) else e.printStackTrace()
+    }
+    // Windows says how the person writes the time; the packaged runtime cannot work it out (no locale data).
+    if (os.startsWith("Windows")) {
+        OsClockSource.read = { WinSystem.clockFormat()?.let { OsClock(it.pattern, it.am, it.pm) } }
+        ChildProcess.consoleCharset = WinSystem.oemCodePage()?.let { ChildProcess.charsetOfCodePage(it) }
     }
     if (System.getenv("RURU_DEBUG") == "1") {
         Logging.sink = { _, tag, msg, t -> System.err.println("$tag $msg${t?.let { " (${it.message})" } ?: ""}") }
@@ -120,6 +143,8 @@ fun main(args: Array<String>) {
     val demoArg = args.firstOrNull { it == "--demo" || it.startsWith("--demo=") }
     val demoFamily = DemoHeadsets.familyOf(demoArg?.substringAfter('=', "")?.ifBlank { null } ?: settings.getString(DemoHeadsets.SETTING_KEY))
     val model = AppModel(platformForThisSystem(), scope, startInDemo = demoArg != null, demoFamily = demoFamily)
+    // No window yet (or none when started hidden in the tray): searching for a headset may slow down until one opens.
+    model.setWindowVisible(false)
     model.start()
     // The night schedule: carried out here, in the tray process, for as long as Ruru runs. Idle (no timer
     // beyond a minute's wake) when the schedule is off.
@@ -136,7 +161,7 @@ fun main(args: Array<String>) {
             single.release() // so the copy the installer opens can start
             exitProcess(0)
         },
-        log = { if (debug) System.err.println("update $it") },
+        log = { if (debug) System.err.println("update $it"); LogRing.add('I', "Update", scrubbed(it)) },
     )
     // The Equaliser page's model, made when the window first needs it. Windows filters through Equalizer APO and
     // Linux through PipeWire; a Mac has no way to.
@@ -144,7 +169,7 @@ fun main(args: Array<String>) {
         val backend: ((SettingsStore) -> EqBackend)? = when {
             // Equalizer APO's installer is offered only on 64-bit Windows (the pinned file is the 64-bit one), and only a button starts it.
             os.startsWith("Windows") -> { s ->
-                val installer = if (ApoRelease.supportedHere()) ApoInstaller.forThisSystem(scope, "Ruru/$RURU_VERSION", log = { if (debug) System.err.println("apo $it") }) else null
+                val installer = if (ApoRelease.supportedHere()) ApoInstaller.forThisSystem(scope, "Ruru/$RURU_VERSION", log = { if (debug) System.err.println("apo $it"); LogRing.add('I', "Apo", scrubbed(it)) }) else null
                 ApoEqBackend(s, scope, installer = installer)
             }
             os.startsWith("Linux") -> { s -> LinuxPipeWireEqBackend(s, scope) }
@@ -246,7 +271,19 @@ private class WindowHost(
         }
     }
 
-    private fun openBlocking() = application(exitProcessOnExit = false) {
+    /** The window is on screen from here to the end of [body]; the headset search only slows down while it is not. */
+    private fun <T> shown(body: () -> T): T {
+        model.setWindowVisible(true)
+        try {
+            return body()
+        } finally {
+            model.setWindowVisible(false)
+        }
+    }
+
+    private fun openBlocking() = shown { openWindow() }
+
+    private fun openWindow() = application(exitProcessOnExit = false) {
         val saved = remember { memory.load() }
         // Where the next window opens: the remembered spot, or (after a fallback) where the last one was.
         val resume = remember { arrayOf(saved?.bounds) }

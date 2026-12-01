@@ -58,13 +58,9 @@ object RegistryApoLocator : ApoLocator {
             add("reg"); add("query"); add("HKLM\\SOFTWARE\\EqualizerAPO"); add("/v"); add("ConfigPath")
             if (view != null) add(view)
         }
-        val process = ProcessBuilder(command).redirectErrorStream(true).start()
-        val text = process.inputStream.bufferedReader().readText()
-        if (!process.waitFor(4, java.util.concurrent.TimeUnit.SECONDS)) {
-            process.destroyForcibly()
-            return@runCatching null
-        }
-        if (process.exitValue() == 0) text else null
+        // reg.exe writes in the console's (OEM) code page; ChildProcess reads on its own thread, so the timeout holds.
+        val out = ChildProcess.run(command, timeoutMs = 4_000) ?: return@runCatching null
+        if (out.exitCode == 0) out.text else null
     }.getOrNull()
 }
 

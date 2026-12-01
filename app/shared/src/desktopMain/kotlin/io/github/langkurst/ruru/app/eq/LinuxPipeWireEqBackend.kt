@@ -62,7 +62,9 @@ class LinuxPipeWireEqBackend(
     override fun setHeadphone(name: String?) {
         val changed = headphone != name
         headphone = name
-        if (changed && wanted?.enabled == true) schedule(wanted!!, restart = true)
+        // Read once: apply() or off() can change [wanted] on another thread between a check and a use.
+        val state = wanted
+        if (changed && state?.enabled == true) schedule(state, restart = true)
     }
 
     override suspend fun apply(state: ProEqState) {

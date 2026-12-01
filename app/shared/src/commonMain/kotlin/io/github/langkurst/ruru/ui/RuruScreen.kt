@@ -47,6 +47,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -117,6 +121,8 @@ class PlatformSwitch(
     val set: (Boolean) -> Unit,
     /** [START_AT_SIGN_IN] for the switch that starts Ruru when the person signs in; the Night page shows that one too. */
     val id: String? = null,
+    /** True when [isOn] or [set] starts a program (reg.exe): they are then run off the UI thread and the switch shows off until [isOn] answers. */
+    val slow: Boolean = false,
 ) {
     companion object {
         const val START_AT_SIGN_IN = "start-at-sign-in"
@@ -729,10 +735,21 @@ private fun InfoRow(label: String, value: String?) {
 @Composable
 internal fun ExtraSwitches(extras: List<PlatformSwitch>) {
     extras.forEach { extra ->
-        var on by remember(extra) { mutableStateOf(extra.isOn()) }
+        // Reading or writing the setting can start a program (reg.exe), so it never runs while drawing or on the UI thread.
+        var on by remember(extra) { mutableStateOf(if (extra.slow) false else extra.isOn()) }
+        val scope = rememberCoroutineScope()
+        if (extra.slow) LaunchedEffect(extra) { on = withContext(Dispatchers.Default) { extra.isOn() } }
         val extraLabel = stringResource(extra.label)
         SettingRow(extraLabel, extra.hint?.let { stringResource(it) }) {
-            Toggle(on, { extra.set(it); on = extra.isOn() }, extraLabel)
+            Toggle(on, { wanted ->
+                if (!extra.slow) {
+                    extra.set(wanted)
+                    on = extra.isOn()
+                } else {
+                    on = wanted
+                    scope.launch { on = withContext(Dispatchers.Default) { extra.set(wanted); extra.isOn() } }
+                }
+            }, extraLabel)
         }
     }
 }
