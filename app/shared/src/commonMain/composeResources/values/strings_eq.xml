@@ -8,7 +8,7 @@
     <string name="eq_status_unavailable">Not available</string>
     <string name="eq_unavailable_here">This system can't filter the sound yet.</string>
     <string name="eq_apo_checking">Looking for Equalizer APO.</string>
-    <string name="eq_apo_not_installed">Equalizer APO isn't installed. It's a free program that does the filtering on Windows. Ruru doesn't download anything: the button opens its website in your browser.</string>
+    <string name="eq_apo_not_installed">Equalizer APO isn't installed. It's a free program that does the filtering on Windows.</string>
     <string name="eq_apo_get">Get Equalizer APO</string>
     <string name="eq_apo_consent">To switch the equaliser on, Ruru will save a file called ruru.txt in %1$s and add one line, Include: ruru.txt, to config.txt there. Switching it off takes that line out again. Nothing else in config.txt changes.</string>
     <string name="eq_apo_allow">Allow</string>
@@ -64,4 +64,16 @@
     <string name="eq_pw_use_output_button">Use as the output</string>
     <string name="eq_pw_note">Ruru adds a sound output called Ruru EQ. It filters the sound and passes it on to your headphones. Nothing is installed or downloaded.</string>
     <string name="eq_status_not_routed">On, but your sound doesn't go through it yet</string>
+    <string name="eq_pro_reset_done">Equaliser reset</string>
+    <string name="eq_undo">Undo</string>
+    <string name="eq_apo_install">Download and install Equalizer APO</string>
+    <string name="eq_apo_install_note">Ruru goes online only when you press the button. It checks the file before it opens it, and Windows asks your permission before anything is installed.</string>
+    <string name="eq_apo_open_site">Open its website</string>
+    <string name="eq_apo_downloading">Downloading Equalizer APO %1$s</string>
+    <string name="eq_apo_installer_open">The Equalizer APO installer is open. When its Configurator asks which device to use, tick your headphones, then come back here. Ruru carries on by itself.</string>
+    <string name="eq_apo_fail_offline">Couldn't download Equalizer APO. Check your internet connection and try again.</string>
+    <string name="eq_apo_fail_cancelled">The download was cancelled.</string>
+    <string name="eq_apo_fail_hash">The download didn't match its checksum, so Ruru deleted it and didn't open it. Try again in a little while.</string>
+    <string name="eq_apo_fail_launch">Windows didn't start the installer. Press Try again, and choose Yes when Windows asks for permission.</string>
+    <string name="eq_apo_fail_save">Ruru couldn't save the download. Free up some disk space and try again.</string>
 </resources>

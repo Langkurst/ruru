@@ -288,4 +288,7 @@
     <string name="notice_low_title">Akku schwach</string>
     <string name="notice_low_text">%1$s: noch %2$d%.</string>
     <string name="notice_default_name">Deine Kopfhörer</string>
+    <string name="transfer_of">%1$s von %2$s %3$s</string>
+    <string name="transfer_decimal">,</string>
+    <string name="transfer_left_seconds">noch etwa %1$d Sek.</string>
 </resources>

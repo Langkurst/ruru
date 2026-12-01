@@ -19,6 +19,8 @@ import io.github.langkurst.ruru.app.UnsupportedPlatform
 import io.github.langkurst.ruru.app.UpdateState
 import io.github.langkurst.ruru.app.Updates
 import io.github.langkurst.ruru.app.eq.EqBackendStatus
+import io.github.langkurst.ruru.app.eq.EqInstallState
+import io.github.langkurst.ruru.app.eq.FakeEqInstaller
 import io.github.langkurst.ruru.app.eq.EqStatuses
 import io.github.langkurst.ruru.app.eq.FakeEqBackend
 import io.github.langkurst.ruru.app.eq.ProEqModel
@@ -65,7 +67,7 @@ import kotlin.system.exitProcess
 
 /**
  * Renders the real app off-screen to a PNG, for checking the design and for README screenshots.
- * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
+ * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
  * headphones like the app does and waits for them.
  */
 fun main(args: Array<String>) {
@@ -137,7 +139,22 @@ fun main(args: Array<String>) {
     // The Equaliser page runs on a stand-in backend and in-memory settings, so a snapshot never touches the real system.
     // --eq=notinstalled|off|on (default on) picks its state, --eq-view=graphic|parametric (default graphic) its editor.
     val eqState = args.firstOrNull { it.startsWith("--eq=") }?.substringAfter('=') ?: "on"
-    val fake = FakeEqBackend(initial = if (eqState == "notinstalled") EqStatuses.apoNotInstalled() else EqBackendStatus.Ready)
+    // notinstalled shows the "Download and install Equalizer APO" button; downloading runs a fake download (nothing goes online) for
+    // a few seconds before the picture is taken; installer and failed show the two cards that come after it.
+    val installerShown = eqState in setOf("notinstalled", "downloading", "installer", "failed")
+    val fakeInstaller = FakeEqInstaller(
+        scope,
+        initial = when (eqState) {
+            "installer" -> EqInstallState.InstallerOpen("1.4.2")
+            "failed" -> EqInstallState.Failed(Words("eq_apo_fail_hash"))
+            else -> EqInstallState.Idle
+        },
+        bytesPerSecond = 1_600_000,
+    )
+    val fake = FakeEqBackend(
+        initial = if (installerShown) EqStatuses.apoNotInstalled(canInstall = true) else EqBackendStatus.Ready,
+        installer = if (installerShown) fakeInstaller else null,
+    )
     val proEq = ProEqModel(MemorySettingsStore(), scope, real = fake, demoBackend = { fake }, saveMs = 0, debounceMs = 0)
     if (demo) proEq.setDemo(true)
     if (args.firstOrNull { it.startsWith("--eq-view=") }?.substringAfter('=') == "parametric") {
@@ -199,8 +216,10 @@ fun main(args: Array<String>) {
             }
         }
     }
+    if (eqState == "downloading") fakeInstaller.start()
     var image = scene.render(0)
-    for (i in 1..12) {
+    // A fake download needs a few seconds to show a bar part way with a speed and a time left.
+    for (i in 1..(if (eqState == "downloading") 45 else 12)) {
         Thread.sleep(80)
         image = scene.render(i * 80_000_000L)
     }

@@ -237,4 +237,121 @@ class ProEqModelTest {
         second.settle()
         assertTrue(be.applied.single().enabled)
     }
+
+    // ---- reset to flat, and undo
+
+    private fun bent(m: ProEqModel) {
+        for (i in 0 until 10) m.setGraphicGain(i, if (i % 2 == 0) 5.0 else -4.0)
+        m.setPreampDb(-7.0)
+    }
+
+    @Test
+    fun `reset brings every gain and the preamp back to flat, keeps the switch, and leaves saved presets alone`() = runBlocking {
+        val m = model()
+        m.setEnabled(true)
+        bent(m)
+        m.saveAs("Mine")
+        m.setGraphicGain(3, 9.0)
+        val savedBefore = m.ui.value.presets
+        m.resetToFlat()
+        m.settle()
+        val eq = m.ui.value.eq
+        assertEquals(List(10) { 0.0 }, eq.graphicGainsDb)
+        assertEquals(0.0, eq.preampDb)
+        assertTrue(eq.isFlat() && eq.enabled)
+        assertNull(m.ui.value.activePreset, "it is Custom again")
+        assertEquals(savedBefore, m.ui.value.presets, "saved presets are not touched")
+        assertEquals(List(10) { 0.0 }, backend.applied.last().graphicGainsDb, "the backend runs the flat sound")
+        assertEquals(5.0, m.ui.value.presets.saved.single().graphicGainsDb[0], "the saved preset is still there with its own gains")
+    }
+
+    @Test
+    fun `reset puts the parametric list back to its default bands`() {
+        val m = model()
+        m.setMode(ProEqMode.PARAMETRIC)
+        m.addBand()
+        m.setBand(0, m.ui.value.eq.bands[0].copy(gainDb = 6.0))
+        m.resetToFlat()
+        val eq = m.ui.value.eq
+        assertEquals(ProEqMode.PARAMETRIC, eq.mode, "it stays in the editor it was in")
+        assertEquals(ProEq.bandsFromGraphic(List(10) { 0.0 }), eq.bands)
+        assertTrue(eq.isFlat())
+    }
+
+    @Test
+    fun `undo brings the sound back exactly, and only for a few seconds`() = runBlocking {
+        val m = ProEqModel(settings, scope, backend, demoBackend = { FakeEqBackend() }, debounceMs = 0, saveMs = 0, undoMs = 150)
+        m.setEnabled(true)
+        bent(m)
+        val before = m.ui.value.eq
+        m.resetToFlat()
+        assertEquals(before, m.ui.value.undoReset, "the old sound is kept for Undo")
+        m.undoReset()
+        assertEquals(before, m.ui.value.eq)
+        assertNull(m.ui.value.undoReset)
+        m.settle()
+        assertEquals(before.graphicGainsDb, backend.applied.last().graphicGainsDb, "the backend gets it back too")
+
+        m.resetToFlat()
+        assertNotNull(m.ui.value.undoReset)
+        kotlinx.coroutines.delay(400)
+        assertNull(m.ui.value.undoReset, "the Undo bar goes by itself")
+        m.undoReset()
+        assertTrue(m.ui.value.eq.isFlat(), "too late to undo: nothing changes")
+    }
+
+    @Test
+    fun `any other edit takes the Undo away, and reset on a flat sound does nothing`() {
+        val m = model()
+        m.resetToFlat()
+        assertNull(m.ui.value.undoReset, "already flat: nothing to undo")
+        bent(m)
+        m.resetToFlat()
+        assertNotNull(m.ui.value.undoReset)
+        m.setGraphicGain(0, 3.0)
+        assertNull(m.ui.value.undoReset, "undoing now would throw that edit away")
+        bent(m)
+        m.resetToFlat()
+        m.dismissUndo()
+        assertNull(m.ui.value.undoReset)
+        assertTrue(m.ui.value.eq.isFlat())
+    }
+
+    @Test
+    fun `switching the equaliser on or off does not take the Undo away, and undo keeps the switch where it is now`() = runBlocking {
+        val m = model()
+        bent(m)
+        val before = m.ui.value.eq
+        m.resetToFlat()
+        m.setEnabled(true)
+        assertNotNull(m.ui.value.undoReset, "the switch is not an edit of the curve")
+        m.undoReset()
+        assertEquals(before.copy(enabled = true), m.ui.value.eq)
+    }
+
+    // ---- download and install of the filtering program
+
+    @Test
+    fun `the install buttons reach the backend's installer, and its state shows on the page`() {
+        val installer = FakeEqInstaller()
+        val be = FakeEqBackend(EqStatuses.apoNotInstalled(canInstall = true), installer = installer)
+        val m = model(be = be)
+        val action = (m.ui.value.status as EqBackendStatus.NeedsSetup).action
+        assertEquals(EqSetupKind.INSTALL, action.kind)
+        assertEquals(EqStatuses.APO_URL, action.url, "its website stays one press away")
+        assertEquals(0, installer.starts, "nothing started by itself")
+        m.startInstall()
+        assertEquals(1, installer.starts)
+        m.cancelInstall()
+        assertEquals(1, installer.cancels)
+        installer.set(EqInstallState.Downloading("1.4.2", 5_000_000, 11_980_366))
+        runBlocking { kotlinx.coroutines.delay(100) }
+        assertEquals(EqInstallState.Downloading("1.4.2", 5_000_000, 11_980_366), m.ui.value.install)
+        m.dismissInstall()
+        assertEquals(1, installer.cancels)
+        // A backend with no installer: the buttons do nothing and the state stays Idle.
+        val none = model(be = FakeEqBackend())
+        none.startInstall()
+        assertEquals(EqInstallState.Idle, none.ui.value.install)
+    }
 }

@@ -286,4 +286,7 @@
     <string name="notice_low_title">배터리 부족</string>
     <string name="notice_low_text">%1$s의 배터리가 %2$d%예요.</string>
     <string name="notice_default_name">내 헤드폰</string>
+    <string name="transfer_of">%1$s / %2$s %3$s</string>
+    <string name="transfer_decimal">.</string>
+    <string name="transfer_left_seconds">약 %1$d초 남음</string>
 </resources>

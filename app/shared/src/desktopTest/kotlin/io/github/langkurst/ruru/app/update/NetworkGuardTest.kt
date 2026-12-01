@@ -9,9 +9,11 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Ruru reaches the internet only through the Check for updates button. These checks keep it that way:
- * the network code lives in one file, the apps never call it at start-up, and the Android app still
- * has no internet permission.
+ * Ruru reaches the internet only when the person presses one of two buttons: Check for updates, and, on the
+ * Equaliser page on Windows, Download and install Equalizer APO. These checks keep it that way: the network code
+ * lives in one file (UpdateHttp.kt, which both buttons use, so the second button adds no second place that can
+ * open a connection and the file keeps refusing anything that is not https), the apps never call either at
+ * start-up, and the Android app still has no internet permission.
  */
 class NetworkGuardTest {
     private val root: File = generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
@@ -38,6 +40,28 @@ class NetworkGuardTest {
         // Only the screen's button calls check().
         val callers = sources().filter { Regex("""\.check\(\)|::check\b""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("Desk.kt", "RuruScreen.kt", "UpdateCard.kt", "UpdateCheck.kt"), callers)
+    }
+
+    @Test
+    fun `the Equalizer APO download starts only from its button, never at start-up`() {
+        // Only the model (for the page's button) starts an installer, and only the page presses the model.
+        val starters = sources().filter { Regex("""installer\?\.start\(\)|installer!!\.start\(\)""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("ProEqModel.kt"), starters)
+        val pressers = sources().filter { Regex("""startInstall""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("EqualiserPage.kt", "ProEqModel.kt"), pressers)
+        val main = sources().single { it.name == "Main.kt" && "desktop" in it.path }.readText()
+        assertTrue(!Regex("""startInstall|\.start\(\)\s*//\s*apo""").containsMatchIn(main), "Main.kt builds the installer but never starts it")
+        assertTrue("ApoInstaller.forThisSystem" in main)
+        // The installer is built with the updater's HTTP file and no network code of its own.
+        val installer = sources().single { it.name == "ApoInstaller.kt" }.readText()
+        assertTrue("JdkUpdateHttp" in installer && "java.net" !in installer)
+    }
+
+    @Test
+    fun `the downloader only follows https and the Equalizer APO address is https on SourceForge`() {
+        val http = sources().single { it.name == "UpdateHttp.kt" }.readText()
+        assertTrue("Redirect.NEVER" in http && "Only https addresses are used" in http, "redirects are followed by hand, each hop https")
+        assertTrue(io.github.langkurst.ruru.app.eq.ApoRelease.PINNED.url.startsWith("https://sourceforge.net/projects/equalizerapo/"))
     }
 
     @Test

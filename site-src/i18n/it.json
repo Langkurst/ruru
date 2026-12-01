@@ -13,7 +13,7 @@
   "lang.label": "Lingua",
 
   "intro.p1": "Ruru cambia le impostazioni delle tue cuffie Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy e Logitech. Funziona sul computer e sul telefono.",
-  "intro.p2": "È gratuito e open source. Non serve un account e usa internet solo quando cerchi aggiornamenti.",
+  "intro.p2": "È gratuito e open source. Non serve un account e va online solo quando lo chiedi tu: per cercare aggiornamenti o per scaricare Equalizer APO.",
   "intro.download": "Scarica",
   "intro.other": "Altri sistemi",
   "version.link": "<a>L'ultima versione è su GitHub.</a>",
@@ -112,7 +112,7 @@
   "cmp.account.ruru": "Non serve",
   "cmp.account.bose": "Facoltativo",
   "cmp.internet": "Internet",
-  "cmp.internet.ruru": "Solo per gli aggiornamenti",
+  "cmp.internet.ruru": "Solo su richiesta: aggiornamenti, Equalizer APO",
   "cmp.internet.bose": "Usato",
   "cmp.size": "Dimensione su iPhone",
   "cmp.size.ruru": "12 MB",
@@ -152,7 +152,7 @@
   "hp.report": "Hai provato Ruru con una di queste? <a>Dimmelo su GitHub</a>. Usa il modulo di segnalazione Headphones e incolla il rapporto che trovi in fondo all'app.",
 
   "priv.title": "Privacy",
-  "priv.p1": "Ruru parla con le tue cuffie. Usa internet solo quando fai clic su Cerca aggiornamenti: a quel punto chiede a GitHub qual è la versione più recente e la scarica.",
+  "priv.p1": "Ruru parla con le tue cuffie. Usa internet solo quando premi un pulsante. Cerca aggiornamenti chiede a GitHub qual è la versione più recente e la scarica. Su Windows, Scarica e installa Equalizer APO prende quell'unico programma da SourceForge e lo controlla prima di aprirlo.",
   "priv.p2": "Nessun account, nessun tracciamento e nessun rapporto sugli arresti anomali. L'app Android non può usare internet in nessun modo.",
   "priv.p3": "Questo sito non ha cookie né tracciamento. Chiede a GitHub qual è la versione più recente.",
 

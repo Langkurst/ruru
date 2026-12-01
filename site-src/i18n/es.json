@@ -13,7 +13,7 @@
   "lang.label": "Idioma",
 
   "intro.p1": "Ruru cambia los ajustes de tus auriculares de Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy y Logitech. Funciona en tu computadora y en tu teléfono.",
-  "intro.p2": "Es gratis y de código abierto. No necesitas una cuenta y solo usa internet cuando buscas actualizaciones.",
+  "intro.p2": "Es gratis y de código abierto. No necesitas una cuenta y solo se conecta a internet cuando tú lo pides: para buscar actualizaciones o para descargar Equalizer APO.",
   "intro.download": "Descargar",
   "intro.other": "Otros sistemas",
   "version.link": "<a>La última versión está en GitHub.</a>",
@@ -112,7 +112,7 @@
   "cmp.account.ruru": "No hace falta",
   "cmp.account.bose": "Opcional",
   "cmp.internet": "Internet",
-  "cmp.internet.ruru": "Solo para buscar actualizaciones",
+  "cmp.internet.ruru": "Solo si lo pides: actualizaciones, Equalizer APO",
   "cmp.internet.bose": "Se usa",
   "cmp.size": "Tamaño en iPhone",
   "cmp.size.ruru": "12 MB",
@@ -152,7 +152,7 @@
   "hp.report": "¿Has probado Ruru con alguno de estos? <a>Cuéntamelo en GitHub</a>. Usa el formulario Headphones report y pega el informe que aparece al final de la app.",
 
   "priv.title": "Privacidad",
-  "priv.p1": "Ruru se comunica con tus auriculares. Solo usa internet cuando haces clic en Buscar actualizaciones: entonces le pregunta a GitHub cuál es la versión más reciente y la descarga.",
+  "priv.p1": "Ruru se comunica con tus auriculares. Solo usa internet cuando pulsas un botón. Buscar actualizaciones le pregunta a GitHub cuál es la versión más reciente y la descarga. En Windows, Descargar e instalar Equalizer APO trae ese único programa de SourceForge y lo comprueba antes de abrirlo.",
   "priv.p2": "No hay cuenta, ni seguimiento, ni informes de fallos. La app de Android no puede usar internet en absoluto.",
   "priv.p3": "Este sitio web no tiene cookies ni seguimiento. Solo le pregunta a GitHub cuál es la versión más reciente.",
 

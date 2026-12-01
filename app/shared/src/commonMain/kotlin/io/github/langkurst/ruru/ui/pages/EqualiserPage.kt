@@ -67,9 +67,11 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
@@ -82,6 +84,8 @@ import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.app.eq.EqBackendStatus
+import io.github.langkurst.ruru.app.eq.EqInstallState
+import io.github.langkurst.ruru.app.eq.EqSetupAction
 import io.github.langkurst.ruru.app.eq.EqSetupKind
 import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.eq.ProEqUi
@@ -103,6 +107,7 @@ import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.Segmented
 import io.github.langkurst.ruru.ui.SettingRow
 import io.github.langkurst.ruru.ui.Toggle
+import io.github.langkurst.ruru.ui.TransferProgress
 import io.github.langkurst.ruru.ui.Txt
 import io.github.langkurst.ruru.ui.deviceName
 import io.github.langkurst.ruru.ui.focusRing
@@ -206,12 +211,16 @@ private fun StatusPanel(ui: ProEqUi, model: ProEqModel) {
             is EqBackendStatus.NeedsSetup -> {
                 val action = status.action
                 Spacer(Modifier.height(6.dp))
-                Txt(action.message.text(), Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth))
-                Spacer(Modifier.height(10.dp))
-                ButtonRow {
-                    PrimaryButton(action.button.text(), {
-                        if (action.kind == EqSetupKind.OPEN_WEBSITE) action.url?.let { runCatching { uri.openUri(it) } } else model.perform(action)
-                    })
+                if (action.kind == EqSetupKind.INSTALL) {
+                    InstallBlock(action, ui.install, model)
+                } else {
+                    Txt(action.message.text(), Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth))
+                    Spacer(Modifier.height(10.dp))
+                    ButtonRow {
+                        PrimaryButton(action.button.text(), {
+                            if (action.kind == EqSetupKind.OPEN_WEBSITE) action.url?.let { runCatching { uri.openUri(it) } } else model.perform(action)
+                        })
+                    }
                 }
             }
             is EqBackendStatus.Unavailable -> {
@@ -223,6 +232,58 @@ private fun StatusPanel(ui: ProEqUi, model: ProEqModel) {
         ui.setupNote?.let {
             Spacer(Modifier.height(10.dp))
             Txt(it.text(), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
+        }
+    }
+}
+
+/**
+ * "Download and install" for the filtering program: first the sentence and the button (Ruru goes online only when it is
+ * pressed), then a card for each step after it: the download with its bar, the installer being open, or one sentence
+ * about what went wrong with Try again.
+ */
+@Composable
+private fun InstallBlock(action: EqSetupAction, install: EqInstallState, model: ProEqModel) {
+    val c = Ruru.colors
+    val uri = LocalUriHandler.current
+    val shape = RoundedCornerShape(11.dp)
+    val card = Modifier
+        .fillMaxWidth()
+        .widthIn(max = 520.dp)
+        .clip(shape)
+        .background(c.bark)
+        .border(1.dp, if (install is EqInstallState.Failed) c.alarm.copy(alpha = 0.5f) else c.line, shape)
+        .padding(12.dp)
+        // Each new step is announced, but not every step of the download.
+        .semantics { if (install !is EqInstallState.Downloading) liveRegion = LiveRegionMode.Polite }
+    when (install) {
+        EqInstallState.Idle -> Column {
+            Txt(action.message.text(), Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth))
+            Spacer(Modifier.height(6.dp))
+            Txt(stringResource(Res.string.eq_apo_install_note), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
+            Spacer(Modifier.height(10.dp))
+            ButtonRow {
+                PrimaryButton(action.button.text(), model::startInstall)
+                QuietButton(stringResource(Res.string.eq_apo_open_site), { action.url?.let { runCatching { uri.openUri(it) } } })
+            }
+        }
+        is EqInstallState.Downloading -> Column(card, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Txt(stringResource(Res.string.eq_apo_downloading, install.version), Ruru.type.bodyMedium, c.ink)
+            TransferProgress(install.doneBytes, install.totalBytes, install.fraction)
+            ButtonRow { QuietButton(stringResource(Res.string.action_cancel), model::cancelInstall) }
+        }
+        is EqInstallState.InstallerOpen -> Column(card, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Txt(stringResource(Res.string.eq_apo_installer_open), Ruru.type.body, c.ink, Modifier.widthIn(max = HintMaxWidth))
+            ButtonRow {
+                QuietButton(stringResource(Res.string.eq_check_again), model::refresh)
+                QuietButton(stringResource(Res.string.action_ok), model::dismissInstall)
+            }
+        }
+        is EqInstallState.Failed -> Column(card, verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Txt(install.reason.text(), Ruru.type.body, c.ink, Modifier.widthIn(max = HintMaxWidth))
+            ButtonRow {
+                PrimaryButton(stringResource(Res.string.action_try_again), model::startInstall)
+                QuietButton(stringResource(Res.string.action_ok), model::dismissInstall)
+            }
         }
     }
 }
@@ -243,7 +304,19 @@ private fun EditorPanel(ui: ProEqUi, model: ProEqModel) {
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             PresetSection(ui, model)
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Txt(stringResource(Res.string.eq_mode_label), Ruru.type.section, c.ink2)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Txt(stringResource(Res.string.eq_mode_label), Ruru.type.section, c.ink2, Modifier.weight(1f))
+                    if (ui.undoReset != null) {
+                        // In the place of the button, so nothing below it moves; it goes by itself after a few seconds.
+                        Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+                            Txt(stringResource(Res.string.eq_pro_reset_done), Ruru.type.small, c.ink2)
+                            Spacer(Modifier.width(8.dp))
+                            QuietButton(stringResource(Res.string.eq_undo), model::undoReset)
+                        }
+                    } else {
+                        QuietButton(stringResource(Res.string.eq_reset), model::resetToFlat, enabled = !eq.isFlat())
+                    }
+                }
                 Box(Modifier.widthIn(max = 320.dp)) {
                     Segmented(
                         listOf(

@@ -149,9 +149,11 @@ real iPhone yet. If you try it, a Headphones report helps a lot. Of the other ma
 
 ## Privacy
 
-Ruru talks to your headphones. It uses the internet only when you click Check for updates on a
-computer: then it asks GitHub for the newest version, downloads it and checks it before offering to
-install it. Nothing else is ever sent: no account, no analytics, no crash reporting, no background
+Ruru talks to your headphones. It uses the internet only when you press one of two buttons on a
+computer. Check for updates asks GitHub for the newest version, downloads it and checks it before
+offering to install it. On 64-bit Windows, Download and install Equalizer APO on the Equaliser page
+fetches one pinned version of that program from SourceForge and checks its SHA-256 before it runs.
+Nothing else is ever sent: no account, no analytics, no crash reporting, no background
 update checks. The Android app can't use the internet at all, and on phones Check for updates opens
 this website instead. The connection report is text you copy yourself; it masks Bluetooth addresses
 and leaves out the names of your other devices. See [PRIVACY.md](PRIVACY.md).

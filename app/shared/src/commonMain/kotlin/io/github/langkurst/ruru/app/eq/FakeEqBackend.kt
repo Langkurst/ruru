@@ -14,6 +14,7 @@ class FakeEqBackend(
     initial: EqBackendStatus = EqBackendStatus.Ready,
     override val hasLimiter: Boolean = false,
     override val setupNote: Words? = Words("eq_apo_note"),
+    override val installer: EqInstaller? = null,
 ) : EqBackend {
     private val current = MutableStateFlow(initial)
     override val status: StateFlow<EqBackendStatus> = current
@@ -56,5 +57,18 @@ class FakeEqBackend(
     /** Test control: move to any status. */
     fun setStatus(status: EqBackendStatus) {
         current.value = status
+    }
+
+    companion object {
+        /**
+         * What demo mode shows on Windows: Equalizer APO not installed, and a button that makes a fake download
+         * (a few seconds, nothing goes online) and then looks installed. It lets the whole first run be tried safely.
+         */
+        fun demoWithInstall(scope: kotlinx.coroutines.CoroutineScope): FakeEqBackend {
+            lateinit var backend: FakeEqBackend
+            val installer = FakeEqInstaller(scope, onOpened = { backend.setStatus(EqBackendStatus.Ready) })
+            backend = FakeEqBackend(initial = EqStatuses.apoNotInstalled(canInstall = true), installer = installer)
+            return backend
+        }
     }
 }

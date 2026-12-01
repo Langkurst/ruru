@@ -122,14 +122,11 @@ class DesktopUpdates(
                 log("$name is already downloaded and matches its checksum")
             } else {
                 val part = workDir.resolve("$name.part")
-                var shown = -1
                 val actual = try {
                     client.download(asset.url, part) { done, total ->
-                        val percent = if (total > 0) (done * 100 / total).toInt().coerceIn(0, 100) else 0
-                        if (percent != shown) {
-                            shown = percent
-                            _state.value = UpdateState.Downloading(release.version, percent / 100f)
-                        }
+                        // Every chunk is published; the card reads the latest on each screen frame and eases toward it.
+                        val fraction = if (total > 0) (done.toFloat() / total).coerceIn(0f, 1f) else 0f
+                        _state.value = UpdateState.Downloading(release.version, fraction, done, total)
                     }
                 } catch (e: Exception) {
                     Files.deleteIfExists(part)

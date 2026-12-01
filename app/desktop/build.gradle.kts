@@ -122,7 +122,7 @@ compose.desktop {
 }
 
 // Renders the real app to a PNG: ./gradlew :app:desktop:snapshot -Pout=shots/home.png -Pdemo[=sony|sennheiser|soundcore|jbl|skullcandy|airpods] -Plight
-// Wide layout: add -Pwidth=1100 -Pheight=720 -Pframe (and -Ppage=settings, -Pscale=1). Narrow: -Ptab=more. Pages not built yet: -PallPages [-Psystem=android]. Sleep tab: -Ptab=sleep -Psystem=android [-Psleep=idle|empty|running|ringing|blocked]. Equaliser page: -Ppage=equaliser [-Peq=notinstalled|off|on] [-PeqView=graphic|parametric]
+// Wide layout: add -Pwidth=1100 -Pheight=720 -Pframe (and -Ppage=settings, -Pscale=1). Narrow: -Ptab=more. Pages not built yet: -PallPages [-Psystem=android]. Sleep tab: -Ptab=sleep -Psystem=android [-Psleep=idle|empty|running|ringing|blocked]. Equaliser page: -Ppage=equaliser [-Peq=notinstalled|downloading|installer|failed|off|on] [-PeqView=graphic|parametric]
 tasks.register<JavaExec>("snapshot") {
     group = "ruru"
     description = "Render the app off-screen to a PNG"

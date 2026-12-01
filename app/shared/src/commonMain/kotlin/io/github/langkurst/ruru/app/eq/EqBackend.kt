@@ -40,6 +40,9 @@ enum class EqSetupKind {
 
     /** Look again: the person has done what the message asks. */
     CHECK_AGAIN,
+
+    /** Download and install the program from inside Ruru (the backend's [EqBackend.installer]); [EqSetupAction.url] stays its website. */
+    INSTALL,
 }
 
 /** The one thing the person can do about a [EqBackendStatus.NeedsSetup]: a sentence and a button. */
@@ -79,14 +82,22 @@ interface EqBackend {
 
     /** Look again at the system (the person may have installed or fixed something). */
     fun refresh()
+
+    /** What downloads and installs the program this backend needs, or null when Ruru does not do that here. */
+    val installer: EqInstaller? get() = null
 }
 
 /** The statuses more than one backend uses. */
 object EqStatuses {
     const val APO_URL = "https://equalizerapo.com/"
 
-    /** Equalizer APO is not installed. The button opens its website; Ruru downloads nothing. */
-    fun apoNotInstalled(): EqBackendStatus = EqBackendStatus.NeedsSetup(
-        EqSetupAction(EqSetupKind.OPEN_WEBSITE, Words("eq_apo_not_installed"), Words("eq_apo_get"), APO_URL),
+    /**
+     * Equalizer APO is not installed. With an installer ([canInstall]) the button downloads and installs it
+     * (the person presses it; Ruru goes online for nothing else), and its website stays a second button.
+     * Without one the button just opens the website.
+     */
+    fun apoNotInstalled(canInstall: Boolean = false): EqBackendStatus = EqBackendStatus.NeedsSetup(
+        if (canInstall) EqSetupAction(EqSetupKind.INSTALL, Words("eq_apo_not_installed"), Words("eq_apo_install"), APO_URL)
+        else EqSetupAction(EqSetupKind.OPEN_WEBSITE, Words("eq_apo_not_installed"), Words("eq_apo_get"), APO_URL),
     )
 }

@@ -290,4 +290,7 @@
     <string name="notice_low_title">Batterie faible</string>
     <string name="notice_low_text">%1$s : batterie à %2$d%.</string>
     <string name="notice_default_name">Votre casque</string>
+    <string name="transfer_of">%1$s sur %2$s %3$s</string>
+    <string name="transfer_decimal">,</string>
+    <string name="transfer_left_seconds">environ %1$d s restantes</string>
 </resources>
