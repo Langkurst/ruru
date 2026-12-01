@@ -71,7 +71,9 @@ class IosSleepEngine(
             var byPerson = true
             try {
                 headset.clearNotes()
-                headset.begin(running.plan)
+                // Not cancellable: a Stop mid-step would skip saving what to put back, and the headphones would stay changed.
+                // Not cancellable: a Stop mid-step would skip saving what to put back, and the headphones would stay changed.
+                withContext(NonCancellable) { headset.begin(running.plan) }
                 coroutineScope {
                     // The runner returns at the timeline's end (or at once when no sound is chosen); the loop keeps the timer going either way.
                     launch { SleepAudioRunner(services.audio, now).run(running.plan, ::timeline, seed = now()) }
@@ -79,7 +81,7 @@ class IosSleepEngine(
                         val s = sessionFlow.value
                         if (SleepSessions.noiseOffDue(s, now())) {
                             sessionFlow.value = SleepSessions.noiseOffHappened(s)
-                            headset.noiseOffNow()
+                            withContext(NonCancellable) { headset.noiseOffNow() }
                         }
                         delay(TICK_MS)
                     }
