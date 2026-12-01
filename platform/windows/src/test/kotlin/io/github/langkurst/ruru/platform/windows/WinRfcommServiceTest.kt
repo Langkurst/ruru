@@ -92,7 +92,7 @@ class WinRfcommServiceTest {
         assertTrue(RouteKind.RFCOMM_SERVICE in without && RouteKind.BOSE_RFCOMM in without)
         assertFalse(RouteKind.GATT in without || RouteKind.BOSE_LE in without)
         val with = WindowsHeadsetPlatform(ble = WinBleHelper(File("ruru-ble-win.exe"))).routes
-        assertEquals(setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.BOSE_LE, RouteKind.GATT), with)
+        assertEquals(setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.BOSE_LE, RouteKind.GATT, RouteKind.USB_HID), with)
     }
 
     private fun routeFor(name: String, uuids: List<String>, routes: Set<RouteKind>): LinkRoute? {

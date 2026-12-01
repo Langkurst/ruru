@@ -4,6 +4,9 @@ import io.github.langkurst.ruru.link.ByteTransport
 import io.github.langkurst.ruru.link.HeadsetCandidate
 import io.github.langkurst.ruru.link.HeadsetLink
 import io.github.langkurst.ruru.link.HeadsetPlatform
+import io.github.langkurst.ruru.link.HidDevice
+import io.github.langkurst.ruru.link.HidHeadsetMatch
+import io.github.langkurst.ruru.link.HidReportTransport
 import io.github.langkurst.ruru.link.LeTransport
 import io.github.langkurst.ruru.link.LinkRoute
 import io.github.langkurst.ruru.link.RouteKind
@@ -28,7 +31,15 @@ import java.io.IOException
  * stays empty and [listensForAdverts] false. Devices are named by the helper's opaque keys; no
  * Bluetooth address ever reaches this code. Not yet tested on real hardware.
  */
-class MacHeadsetPlatform(helper: File? = MacBtHelper.locate()) : HeadsetPlatform {
+class MacHeadsetPlatform(
+    helper: File? = MacBtHelper.locate(),
+    /** Which USB HID devices are listed and may be opened; the default lists none. */
+    private val hid: HidHeadsetMatch = HidHeadsetMatch.NONE,
+    /** Lists the HID collections (a seam for tests; IOKit's own list by default). */
+    private val hidList: () -> List<MacHidCollection> = MacHid::list,
+    /** Opens the IOHIDDevice with this key (a seam for tests). */
+    private val hidOpen: (String) -> HidDevice = MacHid::open,
+) : HeadsetPlatform {
     private val bt: MacBtHelper? = helper?.let { MacBtHelper(it) }
 
     override val name: String = "macOS"
@@ -36,14 +47,35 @@ class MacHeadsetPlatform(helper: File? = MacBtHelper.locate()) : HeadsetPlatform
         System.getProperty("os.name").orEmpty().startsWith("Mac") && helper?.canExecute() == true
 
     override val routes: Set<RouteKind> =
-        setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.GATT, RouteKind.BOSE_LE)
+        setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.GATT, RouteKind.BOSE_LE, RouteKind.USB_HID)
 
     override suspend fun headsets(): List<HeadsetCandidate> = withContext(Dispatchers.IO) {
-        val helper = bt ?: return@withContext emptyList()
-        helper.list()
+        val bluetooth = bt?.list().orEmpty()
             .filter { offers(it.name, it.classOfDevice) }
             .sortedByDescending { it.connected }
             .map { HeadsetCandidate(key = it.key, name = it.name.removePrefix("LE-"), connected = it.connected, uuids = it.uuids, link = it.link) }
+        bluetooth + usbHeadsets()
+    }
+
+    /** USB headsets from IOKit's device list. Never throws: a HID problem leaves the Bluetooth list alone. */
+    private fun usbHeadsets(): List<HeadsetCandidate> {
+        if (hid === HidHeadsetMatch.NONE) return emptyList()
+        return try {
+            val found = hidList()
+            val keyOf = found.associate { it.collection to it.key }
+            hid.candidates(found.map { it.collection }) { keyOf.getValue(it) }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun openUsb(candidate: HeadsetCandidate, route: LinkRoute.UsbHid): ByteTransport {
+        if (!candidate.key.startsWith("mac:")) throw IOException("${candidate.name} is not a USB headset")
+        val device = hidList().filter { it.key == candidate.key }
+        if (device.isEmpty()) throw IOException("${candidate.name} is no longer plugged in")
+        if (device.any { it.collection.ids != route.ids }) throw IOException("${candidate.name} is not the USB headset this link was made for")
+        if (device.none { hid.offers(it.collection) }) throw IOException("${candidate.name} is not a USB headset Ruru drives")
+        return HidReportTransport(hidOpen(candidate.key))
     }
 
     override suspend fun open(candidate: HeadsetCandidate, route: LinkRoute): ByteTransport = withContext(Dispatchers.IO) {
@@ -71,7 +103,7 @@ class MacHeadsetPlatform(helper: File? = MacBtHelper.locate()) : HeadsetPlatform
                 val helper = bt ?: throw RouteNotOfferedException(name, route)
                 helper.openGatt(candidate.key, route.spec).also { it.start() }
             }
-            is LinkRoute.UsbHid -> throw RouteNotOfferedException(name, route)
+            is LinkRoute.UsbHid -> openUsb(candidate, route)
         }
     }
 

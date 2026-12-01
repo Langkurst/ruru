@@ -5,6 +5,9 @@ import io.github.langkurst.ruru.link.HeadsetAdvert
 import io.github.langkurst.ruru.link.HeadsetCandidate
 import io.github.langkurst.ruru.link.HeadsetLink
 import io.github.langkurst.ruru.link.HeadsetPlatform
+import io.github.langkurst.ruru.link.HidDevice
+import io.github.langkurst.ruru.link.HidHeadsetMatch
+import io.github.langkurst.ruru.link.HidReportTransport
 import io.github.langkurst.ruru.link.LeTransport
 import io.github.langkurst.ruru.link.LogRing
 import io.github.langkurst.ruru.link.LinkRoute
@@ -32,6 +35,12 @@ class WindowsHeadsetPlatform(
     private val boseOverLe: Boolean = false,
     /** Null when the helper is missing from this build: then only RFCOMM. */
     val ble: WinBleHelper? = WinBleHelper.find(),
+    /** Which USB HID collections are listed and may be opened; the default lists none. */
+    private val hid: HidHeadsetMatch = HidHeadsetMatch.NONE,
+    /** Lists the HID collections (a seam for tests; Windows' own list by default). */
+    private val hidList: () -> List<WinHidCollection> = WinHid::list,
+    /** Opens one listed collection (a seam for tests). */
+    private val hidOpen: (WinHidCollection) -> HidDevice = WinHid::open,
 ) : HeadsetPlatform {
     override val name: String = "Windows"
 
@@ -39,17 +48,39 @@ class WindowsHeadsetPlatform(
 
     /** Bose over the Serial Port service and the other makers' services by UUID; GATT and Bose LE through the helper. */
     override val routes: Set<RouteKind> =
-        if (ble != null) setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.BOSE_LE, RouteKind.GATT)
-        else setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE)
+        if (ble != null) setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.BOSE_LE, RouteKind.GATT, RouteKind.USB_HID)
+        else setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.USB_HID)
 
     private val leRetry = LeOpenRetry(log = { LogRing.add('I', "Win-LE", it) })
 
     override suspend fun headsets(): List<HeadsetCandidate> = withContext(Dispatchers.IO) {
         if (boseOverLe) return@withContext leHeadsets()
-        WinBluetooth.pairedDevices()
+        val bluetooth = WinBluetooth.pairedDevices()
             .filter { offers(it.name, it.classOfDevice) }
             .sortedByDescending { it.connected }
             .map { HeadsetCandidate(key = it.address.toString(16), name = it.name, connected = it.connected, uuids = WinBluetooth.cachedServices(it)) }
+        bluetooth + usbHeadsets()
+    }
+
+    /** USB headsets from Windows' HID list. Never throws: a HID problem leaves the Bluetooth list alone. */
+    private fun usbHeadsets(): List<HeadsetCandidate> {
+        if (hid === HidHeadsetMatch.NONE) return emptyList()
+        return try {
+            val found = hidList()
+            val pathOf = found.associate { it.collection to it.path }
+            hid.candidates(found.map { it.collection }) { "hid:" + pathOf.getValue(it) }
+        } catch (e: Exception) {
+            emptyList()
+        }
+    }
+
+    private fun openUsb(candidate: HeadsetCandidate, route: LinkRoute.UsbHid): ByteTransport {
+        if (!candidate.key.startsWith("hid:")) throw IOException("${candidate.name} is not a USB headset")
+        val path = candidate.key.removePrefix("hid:")
+        val found = hidList().firstOrNull { it.path == path } ?: throw IOException("${candidate.name} is no longer plugged in")
+        if (found.collection.ids != route.ids) throw IOException("${candidate.name} is not the USB headset this link was made for")
+        if (!hid.offers(found.collection)) throw IOException("${candidate.name} is not a USB headset Ruru drives")
+        return HidReportTransport(hidOpen(found))
     }
 
     /** Bose devices paired with Windows over Bluetooth LE, connected first, the plain name before its "LE-" twin. */
@@ -85,7 +116,7 @@ class WindowsHeadsetPlatform(
                 val helper = helperFor(route)
                 helper.openGatt(gattKey(helper, candidate), route.spec).also { it.start() }
             }
-            else -> throw RouteNotOfferedException(name, route)
+            is LinkRoute.UsbHid -> openUsb(candidate, route)
         }
     }
 

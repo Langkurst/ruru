@@ -30,7 +30,7 @@ class LinuxHeadsetPlatformTest {
     @Test
     fun offersEveryRoute() {
         assertEquals(
-            setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.GATT, RouteKind.BOSE_LE),
+            setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.GATT, RouteKind.BOSE_LE, RouteKind.USB_HID),
             LinuxHeadsetPlatform({ FakeBluez() }, true).routes,
         )
     }

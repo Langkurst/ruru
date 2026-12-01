@@ -142,7 +142,7 @@ class MacBtProtocolTest {
     @Test
     fun routesAndRefusalsBeforeAnyHelperStarts(): Unit = runBlocking {
         val platform = MacHeadsetPlatform(helper = null)
-        assertEquals(setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.GATT, RouteKind.BOSE_LE), platform.routes)
+        assertEquals(setOf(RouteKind.BOSE_RFCOMM, RouteKind.RFCOMM_SERVICE, RouteKind.GATT, RouteKind.BOSE_LE, RouteKind.USB_HID), platform.routes)
         assertFalse(platform.supported)
         assertFalse(platform.listensForAdverts, "macOS hides Apple's adverts")
         assertEquals(emptyList(), platform.adverts())
