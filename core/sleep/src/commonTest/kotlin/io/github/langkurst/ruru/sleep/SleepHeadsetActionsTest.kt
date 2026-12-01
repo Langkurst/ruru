@@ -7,6 +7,8 @@ import io.github.langkurst.ruru.core.HeadphoneCapabilities
 import io.github.langkurst.ruru.core.HeadphoneCommandException
 import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.ListeningMode
+import io.github.langkurst.ruru.core.ModeMeaning
+import io.github.langkurst.ruru.core.ModeRef
 import io.github.langkurst.ruru.core.NoiseSettings
 import io.github.langkurst.ruru.core.VendorControl
 import io.github.langkurst.ruru.core.VoicePrompts
@@ -151,15 +153,59 @@ class SleepHeadsetActionsTest {
     }
 
     @Test
-    fun `a refused step is a problem note, never an exception, and is not recorded for restore`() = runTest {
+    fun `a refused step is a problem note, never an exception, and its before value is kept`() = runTest {
         val refusing = object : HeadsetCommandRunner {
             override suspend fun run(command: HeadsetCommand) { throw HeadphoneCommandException("No") }
         }
         val notes = mutableListOf<StepNote>()
         val record = SleepHeadsetActions(refusing, TestLink())
             .applyNightExtras(SleepPlan(nightExtras = setOf(NightExtra.TOUCH_LOCK)), boseLike, RestoreRecord(), notes)
-        assertNull(record.touchControlsEnabled)
+        // A refusal can't be told apart from a change that went through and then failed its read-back, so the
+        // before value is kept: putting back a value that is already there is harmless.
+        assertEquals(true, record.touchControlsEnabled)
         assertEquals(StepNote(SleepNoteCode.TOUCH_FAILED, isProblem = true), notes.single())
+    }
+
+    /** Applies each command, then fails, as Sony's write does when its read-back after the SET times out. */
+    private class AppliesThenFails(val hp: TestHeadset) : HeadsetCommandRunner {
+        override suspend fun run(command: HeadsetCommand) {
+            hp.run(command)
+            throw HeadphoneCommandException("The read-back timed out")
+        }
+    }
+
+    @Test
+    fun `a change that went through but then failed is still put back in the morning`() = runTest {
+        val bose = TestHeadset(boseLike)
+        val boseNight = SleepHeadsetActions(AppliesThenFails(bose), TestLink())
+        val notes = mutableListOf<StepNote>()
+        var r = boseNight.applyNightExtras(
+            SleepPlan(nightExtras = setOf(NightExtra.TOUCH_LOCK, NightExtra.PROMPTS_OFF)), bose.state, RestoreRecord(), notes,
+        )
+        r = boseNight.noiseOff(bose.state, r, notes)
+        assertEquals(false, bose.state.touchControlsEnabled, "the changes went through")
+        assertEquals(false, bose.state.noise?.ancEnabled)
+        assertEquals(true, r.touchControlsEnabled)
+        assertEquals(true, r.voicePromptsEnabled)
+        assertEquals(true, r.ancEnabled)
+
+        val a30 = TestHeadset(a30Like)
+        val a30Night = SleepHeadsetActions(AppliesThenFails(a30), TestLink())
+        var r2 = a30Night.applyNightExtras(SleepPlan(nightExtras = setOf(NightExtra.PROMPTS_OFF)), a30.state, RestoreRecord(), notes)
+        r2 = a30Night.noiseOff(a30.state, r2, notes)
+        assertEquals(1, a30.state.currentModeIndex, "Off went on")
+        assertEquals("noise cancelling", r2.mode?.name?.lowercase())
+        assertEquals(mapOf("prompt_low_battery" to 1), r2.vendorPrompts)
+    }
+
+    @Test
+    fun `a value kept from an earlier night is not replaced by tonight's`() = runTest {
+        val hp = TestHeadset(a30Like.copy(currentModeIndex = 0))
+        val earlier = RestoreRecord(address = "00:11:22:33:44:55", mode = ModeRef(ModeMeaning.AWARE), vendorPrompts = mapOf("prompt_low_battery" to 2))
+        var r = SleepHeadsetActions(hp, TestLink()).applyNightExtras(SleepPlan(nightExtras = setOf(NightExtra.PROMPTS_OFF)), hp.state, earlier, mutableListOf())
+        r = SleepHeadsetActions(hp, TestLink()).noiseOff(hp.state, r, mutableListOf())
+        assertEquals(ModeRef(ModeMeaning.AWARE), r.mode)
+        assertEquals(mapOf("prompt_low_battery" to 2), r.vendorPrompts)
     }
 
     @Test

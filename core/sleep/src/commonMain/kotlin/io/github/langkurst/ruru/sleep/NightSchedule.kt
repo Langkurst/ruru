@@ -70,6 +70,13 @@ data class NightProgress(
     val dayApplied: Boolean = false,
     /** The mode before the night mode went on, for [DayMode.WhatItWas]; null once restored. */
     val whatItWas: ModeRef? = null,
+    /**
+     * The mode before the night that starts at [heldForNight], kept before its night mode is sent
+     * ([NightApplication.beforeSend]). A change can go through and still be reported as failed; the retry
+     * then finds the night mode already on and would otherwise take it for what the person had.
+     */
+    val heldWhatItWas: ModeRef? = null,
+    val heldForNight: Long? = null,
 ) {
     /** A night mode is on and its day mode is still to come. */
     val dayPending: Boolean get() = nightStartMillis != null && !dayApplied
@@ -96,8 +103,16 @@ enum class NightNote {
     NOT_READY,
 }
 
-/** The result of [NightScheduler.apply]: the one command to run (if any), the progress to store, and the note. */
-data class NightApplication(val command: HeadsetCommand?, val progress: NightProgress, val note: NightNote)
+/**
+ * The result of [NightScheduler.apply]: the one command to run (if any), the progress to store once it worked,
+ * and the note. [beforeSend], when set, is stored before the command is sent, so a retry keeps "what it was".
+ */
+data class NightApplication(
+    val command: HeadsetCommand?,
+    val progress: NightProgress,
+    val note: NightNote,
+    val beforeSend: NightProgress? = null,
+)
 
 /**
  * The night schedule's rules as pure functions of the schedule, what has been done so far, the
@@ -182,14 +197,22 @@ object NightScheduler {
             is NightAction.ApplyNight -> {
                 // A day mode still pending from an earlier night keeps its "what it was": the night mode on
                 // the headset now is not what the person had.
-                val before = if (progress.dayPending) progress.whatItWas
-                else s.currentMode?.let { ModeResolver.refFor(it, address) }
+                // A retry of this night keeps the mode kept before the first try was sent.
+                val held = progress.heldWhatItWas?.takeIf { progress.heldForNight == action.window.startMillis }
+                val before = when {
+                    progress.dayPending -> progress.whatItWas
+                    held != null -> held
+                    else -> s.currentMode?.let { ModeResolver.refFor(it, address) }
+                }
                 val slot = ModeResolver.slotFor(schedule.nightMode, s)
                 val next = NightProgress(action.window.startMillis, action.window.endMillis, dayApplied = false, whatItWas = before)
                 when {
                     slot == null -> NightApplication(null, next, NightNote.NIGHT_MODE_MISSING)
                     slot == s.currentModeIndex -> NightApplication(null, next, NightNote.NIGHT_ALREADY_SET)
-                    else -> NightApplication(HeadsetCommand.SetMode(slot), next, NightNote.NIGHT_APPLIED)
+                    else -> NightApplication(
+                        HeadsetCommand.SetMode(slot), next, NightNote.NIGHT_APPLIED,
+                        beforeSend = progress.copy(heldWhatItWas = before, heldForNight = action.window.startMillis),
+                    )
                 }
             }
             is NightAction.ApplyDay -> {
@@ -198,6 +221,8 @@ object NightScheduler {
                     nightEndMillis = action.window.endMillis,
                     dayApplied = true,
                     whatItWas = null,
+                    heldWhatItWas = null,
+                    heldForNight = null,
                 )
                 val target = when (val d = schedule.dayMode) {
                     is DayMode.Mode -> d.ref

@@ -38,9 +38,13 @@ class WriteGuardTest {
         for ((block, function) in listOf(3 to 1, 18 to 1, 4 to 3, 4 to 7, 7 to 5)) {
             assertNull(WriteGuard.refusalReason(packet(block, function, BmapOperator.GET)))
         }
-        // Switching devices, power off, a mode and the EQ stay allowed.
-        for ((block, function) in listOf(4 to 1, 7 to 4, 31 to 3, 1 to 7)) {
-            assertNull(WriteGuard.refusalReason(packet(block, function, BmapOperator.SET_GET)), "[$block.$function]")
+        // Switching devices, power off, a mode and the EQ stay allowed, each with the operator Ruru sends it with
+        // (the guard is an allow-list of exact block, function and operator).
+        for ((block, function, op) in listOf(
+            Triple(4, 12, BmapOperator.START), Triple(7, 4, BmapOperator.START),
+            Triple(31, 3, BmapOperator.START), Triple(1, 7, BmapOperator.SET_GET),
+        )) {
+            assertNull(WriteGuard.refusalReason(packet(block, function, op)), "[$block.$function] ${op.name}")
         }
     }
 }

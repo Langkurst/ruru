@@ -91,6 +91,27 @@ class JblWireTest {
         assertNull(s.ancLevel, "the Wave Buds 2 never answered the level read")
     }
 
+    @Test fun `a damaged long length is skipped and the next frame still decodes`() {
+        // A device-info header whose two-byte length was hit (0xFFFF): without a cap the buffer would wait
+        // for 64 KB and swallow every frame after it.
+        val damaged = hex("aa 06 ff ff 02 00 01 10")
+        for (chunk in listOf(1, 3, 64)) {
+            var junk = 0
+            val buffer = JblFrameBuffer { junk += it }
+            val frames = (damaged + hex(rxModes)).toList().chunked(chunk).flatMap { buffer.feed(it.toByteArray()) }
+                .filterNot { it.truncated }
+            assertEquals(listOf(C.LISTENING), frames.map { it.command }, "chunks of $chunk")
+            assertTrue(junk > 0)
+        }
+    }
+
+    @Test fun `the longest real frame, one 512-byte notification, still decodes`() {
+        val payload = " 00".repeat(512 - 4)
+        val frame = JblFrameBuffer().feed(hex("aa a2 fc 01$payload")).single()
+        assertEquals(C.EQ, frame.command)
+        assertEquals(508, frame.size)
+    }
+
     @Test fun `frames split, joined and cut`() {
         val buffer = JblFrameBuffer()
         val bytes = hex(rxModes)

@@ -82,6 +82,7 @@ import io.github.langkurst.ruru.protocol.bose.Volume
 import io.github.langkurst.ruru.protocol.bose.OperationMode as OperationModeCodec
 import io.github.langkurst.ruru.protocol.bose.Sidetone as SidetoneCodec
 import io.github.langkurst.ruru.protocol.bose.VoicePrompts as VoicePromptsCodec
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
 /**
@@ -1126,7 +1127,13 @@ class QcUltra2Protocol(
         }
         val echo = c.setGet(QcUltra2.LATENCY, payload)
         val level = parsed(QcUltra2.LATENCY) { Latency.parse(echo.payload) }
-            ?: runCatching { Latency.parse(c.get(QcUltra2.LATENCY).payload) }.getOrNull()
+            ?: try {
+                Latency.parse(c.get(QcUltra2.LATENCY).payload)
+            } catch (e: CancellationException) {
+                throw e // never swallowed: a cancelled caller must stop here
+            } catch (e: Exception) {
+                null
+            }
         if (level != null && level.current != ms) ProtocolLog.i("[5.7] headphones report ${level.current} ms after asking for $ms")
         return if (level != null) current.withLatency(level) else current.copy(latencyMs = ms)
     }

@@ -4,6 +4,7 @@ import io.github.langkurst.ruru.core.HeadphoneCommandException
 import io.github.langkurst.ruru.link.ByteTransport
 import io.github.langkurst.ruru.link.ManagedLink
 import io.github.langkurst.ruru.link.UnresponsiveLinkException
+import io.github.langkurst.ruru.link.writeBounded
 import io.github.langkurst.ruru.vendors.gaia.GaiaCommand
 import io.github.langkurst.ruru.vendors.gaia.GaiaError
 import io.github.langkurst.ruru.vendors.gaia.GaiaFrame
@@ -59,7 +60,8 @@ class SennheiserConnection(
     var features: Map<Int, Int>? = null
 
     private val queue = GaiaRequestQueue(
-        send = { bytes -> transport.write(bytes) },
+        // Bounded: the queue sends under its lock, so a write that never finishes closes the link instead.
+        send = { bytes -> transport.writeBounded(bytes, scope) { finish(it) } },
         policy = SennheiserWriteGuard { features },
     )
 

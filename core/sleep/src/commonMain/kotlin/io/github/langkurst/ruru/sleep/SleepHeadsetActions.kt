@@ -162,9 +162,14 @@ class SleepHeadsetActions(
         var r = record.copy(address = record.address ?: s.connection.deviceAddress)
         if (NightExtra.TOUCH_LOCK in plan.nightExtras) {
             when {
-                s.touchControlsEnabled == true -> step(notes, SleepNoteCode.TOUCH_LOCKED, SleepNoteCode.TOUCH_FAILED) {
-                    runner.run(HeadsetCommand.SetTouchControls(false))
-                    r = r.copy(touchControlsEnabled = true)
+                s.touchControlsEnabled == true -> {
+                    // The "before" value is kept before the command goes: a session can apply a change and then
+                    // fail its read-back (Sony), and an unrecorded change is never put back. Putting back a
+                    // change that did not happen sets what is already there, which is harmless.
+                    r = r.copy(touchControlsEnabled = r.touchControlsEnabled ?: true)
+                    step(notes, SleepNoteCode.TOUCH_LOCKED, SleepNoteCode.TOUCH_FAILED) {
+                        runner.run(HeadsetCommand.SetTouchControls(false))
+                    }
                 }
                 s.touchControlsEnabled == false -> Unit // already off: nothing to restore
                 else -> notes += StepNote(abilities(s).touchLock.why ?: SleepNoteCode.TOUCH_NONE, isProblem = true)
@@ -176,17 +181,20 @@ class SleepHeadsetActions(
             if (prompts == null && promptControls(s).isEmpty()) {
                 notes += StepNote(abilities(s).promptsOff.why ?: SleepNoteCode.PROMPTS_NONE, isProblem = true)
             }
-            if (prompts?.enabled == true) step(notes, SleepNoteCode.PROMPTS_OFF, SleepNoteCode.PROMPTS_FAILED) {
-                runner.run(HeadsetCommand.SetVoicePrompts(false))
-                r = r.copy(voicePromptsEnabled = true)
+            if (prompts?.enabled == true) {
+                r = r.copy(voicePromptsEnabled = r.voicePromptsEnabled ?: true)
+                step(notes, SleepNoteCode.PROMPTS_OFF, SleepNoteCode.PROMPTS_FAILED) {
+                    runner.run(HeadsetCommand.SetVoicePrompts(false))
+                }
             }
             if (vendor.isNotEmpty()) {
-                val turnedOff = HashMap<String, Int>()
+                // Each value is kept before its command goes (see the touch lock); an earlier night's value wins.
+                r = r.copy(vendorPrompts = vendor.associate { it.id to (it.value ?: 1) } + r.vendorPrompts)
+                val turnedOff = HashSet<String>()
                 for (control in vendor) {
-                    if (attempt { runner.run(HeadsetCommand.SetVendorControl(control.id, 0)) }) turnedOff[control.id] = control.value ?: 1
+                    if (attempt { runner.run(HeadsetCommand.SetVendorControl(control.id, 0)) }) turnedOff += control.id
                 }
                 if (turnedOff.isNotEmpty()) {
-                    r = r.copy(vendorPrompts = r.vendorPrompts + turnedOff)
                     if (prompts?.enabled != true) notes += StepNote(SleepNoteCode.PROMPTS_OFF)
                 }
                 if (turnedOff.size < vendor.size) notes += StepNote(SleepNoteCode.PROMPTS_FAILED, isProblem = true)
@@ -207,13 +215,14 @@ class SleepHeadsetActions(
             NoiseOffPlan.AlreadyOff -> notes += StepNote(SleepNoteCode.NOISE_ALREADY_OFF)
             is NoiseOffPlan.Mode -> step(notes, SleepNoteCode.NOISE_OFF, SleepNoteCode.NOISE_FAILED) {
                 // Remember the mode by meaning, never a bare slot, so the morning picks it again.
+                // Kept before the command goes, as for the touch lock; an earlier "before" wins.
                 val before = s.currentMode?.let { ModeResolver.refFor(it, s.connection.deviceAddress) }
-                runner.run(HeadsetCommand.SetMode(plan.slot))
                 if (r.mode == null) r = r.copy(mode = before)
+                runner.run(HeadsetCommand.SetMode(plan.slot))
             }
             NoiseOffPlan.AncSwitch -> step(notes, SleepNoteCode.NOISE_OFF, SleepNoteCode.NOISE_FAILED) {
-                runner.run(HeadsetCommand.SetNoise(s.noise!!.copy(ancEnabled = false)))
                 if (r.ancEnabled == null) r = r.copy(ancEnabled = true)
+                runner.run(HeadsetCommand.SetNoise(s.noise!!.copy(ancEnabled = false)))
             }
         }
         return r

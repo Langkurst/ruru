@@ -144,7 +144,7 @@ class BragiSecureSession(
         val accepted = prompt.confirm(passcode, passcodeDigits)
         if (!accepted) {
             serverConfirmation.cancel()
-            runCatching { c.call(BragiServices.AUTH_TRUST_ABORT, AuthMessages.trustAbort(AuthMessages.Error.PASSCODE_REJECTED)) }
+            sendAbort(c, AuthMessages.Error.PASSCODE_REJECTED)
             return@coroutineScope Pairing.Declined
         }
         c.call(BragiServices.AUTH_TRUST_CONFIRM, AuthMessages.confirmation(BragiHandshake.confirmation(dhKey, nonceClient, nonceServer)))
@@ -156,8 +156,19 @@ class BragiSecureSession(
     }
 
     private suspend fun abort(c: BragiRequester, reason: Int, message: String): Pairing {
-        runCatching { c.call(BragiServices.AUTH_TRUST_ABORT, AuthMessages.trustAbort(reason)) }
+        sendAbort(c, reason)
         return Pairing.Failed(message)
+    }
+
+    /** Best effort: the headphones may already have given up. Cancellation is never swallowed. */
+    private suspend fun sendAbort(c: BragiRequester, reason: Int) {
+        try {
+            c.call(BragiServices.AUTH_TRUST_ABORT, AuthMessages.trustAbort(reason))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Nothing to do: the pairing is over either way.
+        }
     }
 
     // ── Session ──────────────────────────────────────────────────────────────────────────
