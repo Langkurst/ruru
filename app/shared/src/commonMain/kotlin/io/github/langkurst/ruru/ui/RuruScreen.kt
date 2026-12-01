@@ -87,6 +87,8 @@ import io.github.langkurst.ruru.app.supportNoteKey
 import io.github.langkurst.ruru.link.Words
 import io.github.langkurst.ruru.protocol.bose.AutoOffOptions
 import io.github.langkurst.ruru.ui.res.*
+import io.github.langkurst.ruru.ui.pages.NavIcon
+import io.github.langkurst.ruru.ui.pages.NavIconView
 import io.github.langkurst.ruru.ui.pages.BottomBar
 import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.settings.BackupModel
@@ -772,12 +774,12 @@ internal fun Footer(state: AppState, model: AppModel, appVersion: String, extras
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Txt(stringResource(Res.string.footer_support_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
             // Opens the page in the browser. With no browser to hand, the button does nothing.
-            QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } })
+            QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } }, leading = { NavIconView(NavIcon.Coffee, it, 16.dp) })
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Txt(stringResource(Res.string.footer_feedback_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
-            QuietButton(stringResource(Res.string.footer_feedback), { runCatching { browser.openUri(FEEDBACK_URL) } })
+            QuietButton(stringResource(Res.string.footer_feedback), { runCatching { browser.openUri(FEEDBACK_URL) } }, leading = { NavIconView(NavIcon.Bug, it, 16.dp) })
         }
         // The sleep sounds are recordings by people who gave them away; phones have them, so phones say who made them.
         if (LocalSleep.current != null && LocalSystemKind.current.phone) {

@@ -414,7 +414,15 @@ fun <T> ChoiceRow(
 }
 
 @Composable
-fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, danger: Boolean = false) {
+fun QuietButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    danger: Boolean = false,
+    /** A small icon before the text, drawn in the text's colour. */
+    leading: (@Composable (Color) -> Unit)? = null,
+) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
@@ -432,7 +440,14 @@ fun QuietButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier
             .padding(horizontal = 12.dp, vertical = 6.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Txt(text, Ruru.type.bodyMedium, if (!enabled) c.ink3 else if (danger) c.alarm else c.ink, maxLines = 1)
+        val ink = if (!enabled) c.ink3 else if (danger) c.alarm else c.ink
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (leading != null) {
+                leading(ink)
+                Spacer(Modifier.width(6.dp))
+            }
+            Txt(text, Ruru.type.bodyMedium, ink, maxLines = 1)
+        }
     }
 }
 

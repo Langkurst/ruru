@@ -300,11 +300,11 @@ private fun Sidebar(
             Spacer(Modifier.width(10.dp))
             LinkText(stringResource(Res.string.footer_about)) { model.page.value = DeskPage.About }
             Spacer(Modifier.width(10.dp))
-            LinkText(stringResource(Res.string.footer_support)) { runCatching { browser.openUri(SUPPORT_URL) } }
+            LinkText(stringResource(Res.string.footer_support), NavIcon.Coffee) { runCatching { browser.openUri(SUPPORT_URL) } }
         }
         Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            LinkText(stringResource(Res.string.footer_feedback)) { runCatching { browser.openUri(FEEDBACK_URL) } }
+            LinkText(stringResource(Res.string.footer_feedback), NavIcon.Bug) { runCatching { browser.openUri(FEEDBACK_URL) } }
         }
     }
 }
@@ -352,31 +352,34 @@ private fun ReadyCard(state: UpdateState.Ready, updates: Updates) {
         Spacer(Modifier.height(10.dp))
         PrimaryButton(stringResource(Res.string.update_install), updates::installAndRestart, Modifier.fillMaxWidth().heightIn(min = 34.dp))
         Box(Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
-            LinkText(stringResource(Res.string.update_later), updates::dismiss)
+            LinkText(stringResource(Res.string.update_later), onClick = updates::dismiss)
         }
     }
 }
 
 /** Small text that does something when pressed: ink-3, ink on hover, a ring on keyboard focus. */
 @Composable
-private fun LinkText(text: String, onClick: () -> Unit) {
+private fun LinkText(text: String, icon: NavIcon? = null, onClick: () -> Unit) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val colour by animateColorAsState(if (hovered) c.ink else c.ink3, hoverSpec())
     val shape = RoundedCornerShape(4.dp)
-    Txt(
-        text,
-        Ruru.type.small,
-        colour,
+    Row(
         Modifier
             .focusRing(interaction, shape)
             .clip(shape)
             .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
             .padding(horizontal = 2.dp, vertical = 4.dp),
-        maxLines = 1,
-    )
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (icon != null) {
+            NavIconView(icon, colour, 14.dp)
+            Spacer(Modifier.width(5.dp))
+        }
+        Txt(text, Ruru.type.small, colour, maxLines = 1)
+    }
 }
 
 // ---------------------------------------------------------------- navigation rows and icons
@@ -444,12 +447,12 @@ private fun AboutPage(model: AppModel, state: AppState, appVersion: String, upda
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Txt(stringResource(Res.string.footer_support_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
-                    QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } })
+                    QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } }, leading = { NavIconView(NavIcon.Coffee, it, 16.dp) })
                 }
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Txt(stringResource(Res.string.footer_feedback_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
-                    QuietButton(stringResource(Res.string.footer_feedback), { runCatching { browser.openUri(FEEDBACK_URL) } })
+                    QuietButton(stringResource(Res.string.footer_feedback), { runCatching { browser.openUri(FEEDBACK_URL) } }, leading = { NavIconView(NavIcon.Bug, it, 16.dp) })
                 }
             }
             if (headphones) AboutPanel(state.headset, column())

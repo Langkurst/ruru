@@ -20,7 +20,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** The line icons of the sidebar and the bottom bar, drawn here so no icon font or image is needed. */
-internal enum class NavIcon { Headphones, Gear, Refresh, Sliders, Moon, Devices, Tools, Speaker, More }
+internal enum class NavIcon { Headphones, Gear, Refresh, Sliders, Moon, Devices, Tools, Speaker, More, Bug, Coffee }
 
 @Composable
 internal fun NavIconView(icon: NavIcon, colour: Color, size: Dp, modifier: Modifier = Modifier) {
@@ -106,5 +106,29 @@ internal fun DrawScope.drawNavIcon(icon: NavIcon, colour: Color) {
             }
         }
         NavIcon.More -> for (x in listOf(5f, 12f, 19f)) drawCircle(colour, 1.7f * s, Offset(x * s, 12f * s))
+        NavIcon.Bug -> {
+            // A beetle seen from above: head, antennae, an oval body split down the middle, three legs a side.
+            drawCircle(colour, 2.4f * s, Offset(12f * s, 6.6f * s), style = stroke)
+            line(10.6f, 4.8f, 9f, 2.6f); line(13.4f, 4.8f, 15f, 2.6f)
+            drawRoundRect(colour, Offset(7.5f * s, 9f * s), Size(9f * s, 11.5f * s), CornerRadius(4.5f * s), style = stroke)
+            line(12f, 11f, 12f, 20f)
+            line(7.5f, 12.5f, 4f, 11f); line(16.5f, 12.5f, 20f, 11f)
+            line(7.5f, 15.5f, 3.5f, 15.5f); line(16.5f, 15.5f, 20.5f, 15.5f)
+            line(8.3f, 18.6f, 5f, 20.8f); line(15.7f, 18.6f, 19f, 20.8f)
+        }
+        NavIcon.Coffee -> {
+            // A cup with a rounded bottom, its handle on the right and two lines of steam.
+            val cup = Path().apply {
+                moveTo(4f * s, 9.5f * s); lineTo(16.5f * s, 9.5f * s); lineTo(16.5f * s, 15f * s)
+                cubicTo(16.5f * s, 17.6f * s, 14.6f * s, 19.5f * s, 12f * s, 19.5f * s)
+                lineTo(8.5f * s, 19.5f * s)
+                cubicTo(5.9f * s, 19.5f * s, 4f * s, 17.6f * s, 4f * s, 15f * s)
+                close()
+            }
+            drawPath(cup, colour, style = stroke)
+            val handle = Path().apply { arcTo(Rect(14.5f * s, 10.75f * s, 20.5f * s, 16.75f * s), -90f, 180f, true) }
+            drawPath(handle, colour, style = stroke)
+            line(8.5f, 3.5f, 8.5f, 6.5f); line(12.5f, 3.5f, 12.5f, 6.5f)
+        }
     }
 }
