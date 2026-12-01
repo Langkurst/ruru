@@ -233,7 +233,7 @@ jobs:
             cp app/android/build/outputs/apk/release/*.apk "out/ruru-$version-unsigned.apk"
           fi
       - name: Size budget (the APK can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 7000000 out/*.apk # 0.3: other brands (~1 MB) and sleep sounds at 64 kbps for quality (~2.6 MB) come in; 0.2 was 2.74 MB
+        run: bash .github/size-budget.sh 7300000 out/*.apk # 0.3.1: 7.04 MB (Logitech code and strings +62 KB); 0.3.0 was 6.98 MB with other brands and the sleep sounds; 0.2 was 2.74 MB
       - name: Let the emulator use hardware acceleration
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
