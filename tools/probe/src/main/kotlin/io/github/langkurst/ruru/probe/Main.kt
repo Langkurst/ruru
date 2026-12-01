@@ -38,6 +38,13 @@ fun main(args: Array<String>) {
     val started = System.nanoTime()
     fun ms() = (System.nanoTime() - started) / 1_000_000
 
+    // --logitech: a Logitech USB headset's HID++ features, battery and sidetone, read only.
+    // --logitech --sidetone-test: changes the sidetone level by 10, checks it on a new connection, puts it back.
+    if ("--logitech" in args) {
+        LogitechProbe.run(args)
+        return
+    }
+
     // --try-uuid=<uuid>: opens that RFCOMM service by UUID and sends nothing (hardware check H2).
     val tryUuid = try {
         TryUuid.parse(args)

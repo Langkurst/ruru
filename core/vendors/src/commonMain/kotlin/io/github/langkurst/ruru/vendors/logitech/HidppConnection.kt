@@ -64,6 +64,14 @@ class HidppConnection(
     @Volatile
     private var waiting: Pair<HidppRequest, CompletableDeferred<HidppReport>>? = null
 
+    private var lastSoftwareId = Hidpp.SOFTWARE_IDS.first
+
+    /** The next software id in [Hidpp.SOFTWARE_IDS], one per send (attempts included). Called under the request lock. */
+    private fun nextSoftwareId(): Int {
+        lastSoftwareId = if (lastSoftwareId >= Hidpp.SOFTWARE_IDS.last) Hidpp.SOFTWARE_IDS.first else lastSoftwareId + 1
+        return lastSoftwareId
+    }
+
     @Volatile
     override var isOpen: Boolean = true
         private set
@@ -113,12 +121,14 @@ class HidppConnection(
             var tries = 0
             while (tries < attempts) {
                 if (!isOpen) throw HeadphoneCommandException(NOT_CONNECTED)
+                val sent = request.withSoftwareId(nextSoftwareId())
+                if (!guard.isAllowed(sent)) throw HeadphoneCommandException("Ruru doesn't send that command to Logitech headsets ($request)")
                 val answer = CompletableDeferred<HidppReport>()
-                waiting = request to answer
+                waiting = sent to answer
                 try {
-                    LogitechLog.d("-> $request")
+                    LogitechLog.d("-> $sent")
                     try {
-                        transport.write(request.encode())
+                        transport.write(sent.encode())
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

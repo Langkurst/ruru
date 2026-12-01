@@ -18,6 +18,7 @@ dependencies {
     implementation(project(":core:protocol"))
     implementation(project(":platform:windows"))
     implementation(project(":core:session"))
+    implementation(project(":core:vendors"))
     implementation(libs.kotlinx.coroutines.core)
     testImplementation(libs.kotlin.test)
     testImplementation(libs.junit)

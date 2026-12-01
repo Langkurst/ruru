@@ -231,7 +231,13 @@ object WinHid {
             if (done.value != padded.size) throw IOException("the headset did not take the whole report")
         }
 
+        private val closing = java.util.concurrent.atomic.AtomicBoolean(false)
+
         override fun close() {
+            // One closer only, and the cancel comes before the locks: a write stalled inside GetOverlappedResult
+            // holds writeLock until its I/O ends, so cancelling first is what lets it (and close) finish.
+            if (!closing.compareAndSet(false, true)) return
+            k.CancelIoEx(handle, null)
             synchronized(readLock) {
                 synchronized(writeLock) {
                     if (!open) return

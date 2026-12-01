@@ -72,6 +72,7 @@ Ruru marks each maker on each system with one of four words:
 | JBL | Experimental | Experimental | Experimental | Experimental | Experimental |
 | Skullcandy | Experimental | Experimental | Experimental | Experimental | Not possible |
 | AirPods and Beats | Battery only | Not possible | Battery only | Battery only | Not possible |
+| Logitech | Experimental | Experimental | Experimental | Not possible | Not possible |
 <!-- support-table:end -->
 
 Not possible on an iPhone for Sony, Sennheiser, Soundcore and Skullcandy: an iPhone cannot open the

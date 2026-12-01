@@ -205,11 +205,22 @@ object MacHid {
                 thread.join(2_000)
                 throw IOException("macOS was slow to start the headset's control channel")
             }
+            if (gone) throw IOException("macOS couldn't start the headset's control channel")
         }
 
         private fun runLoop() {
-            val mode = NativeLibrary.getInstance("CoreFoundation").getGlobalVariableAddress("kCFRunLoopDefaultMode").getPointer(0)
-            val loop = cf.CFRunLoopGetCurrent()
+            val mode: Pointer
+            val loop: Pointer
+            try {
+                mode = NativeLibrary.getInstance("CoreFoundation").getGlobalVariableAddress("kCFRunLoopDefaultMode").getPointer(0)
+                loop = cf.CFRunLoopGetCurrent()
+            } catch (e: Throwable) {
+                // Nothing was scheduled: close the device here, and let init's wait end now rather than time out.
+                io.IOHIDDeviceClose(device, 0)
+                gone = true
+                ready.countDown()
+                return
+            }
             try {
                 io.IOHIDDeviceRegisterInputReportCallback(device, buffer, MAX_REPORT.toLong(), inputCallback, null)
                 io.IOHIDDeviceRegisterRemovalCallback(device, removalCallback, null)

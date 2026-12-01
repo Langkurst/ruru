@@ -108,6 +108,8 @@ class LabAndDemoTest {
         assertEquals(DeviceFamily.SOUNDCORE, DemoHeadsets.familyOf("soundcore"))
         assertEquals(DeviceFamily.JBL, DemoHeadsets.familyOf("jbl"))
         assertEquals(DeviceFamily.BRAGI, DemoHeadsets.familyOf("skullcandy"))
+        assertEquals(DeviceFamily.LOGITECH, DemoHeadsets.familyOf("logitech"))
+        assertEquals("Logitech G733 Gaming Headset", DemoHeadsets.nameOf(DeviceFamily.LOGITECH))
         assertEquals(DeviceFamily.APPLE_ADVERT, DemoHeadsets.familyOf("airpods"))
         assertEquals(DeviceFamily.BOSE, DemoHeadsets.familyOf("bose"))
         assertEquals(DeviceFamily.BOSE, DemoHeadsets.familyOf(null))

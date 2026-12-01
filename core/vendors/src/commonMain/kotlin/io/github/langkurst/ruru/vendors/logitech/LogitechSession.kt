@@ -230,6 +230,13 @@ class LogitechSession(
         if (!writes) throw HeadphoneCommandException(LogitechStateMapping.READ_ONLY_REASON)
         if (value !in C.SIDETONE_RANGE) throw HeadphoneCommandException("Sidetone goes from 0 to 100")
         val index = _status.value.indexOf(HidppFeatures.SIDETONE)!!
+        // Before the one write: IRoot must still put sidetone where the table says, so a table read wrong
+        // (or a device that changed under Ruru) can never send this write to another feature.
+        val check = ok(conn.request(C.featureIndex(device, HidppFeatures.SIDETONE), attempts = 2))
+        if (check?.param(0) != index) {
+            LogitechLog.w("sidetone: IRoot says index ${check?.param(0)}, the table says $index; not written")
+            throw HeadphoneCommandException("The headphones didn't confirm where their sidetone setting is; reconnect and try again")
+        }
         LogitechLog.i("sidetone = $value")
         val reply = conn.request(C.sidetoneSet(device, index, value))
             ?: throw HeadphoneCommandException("The headphones didn't confirm the change")
@@ -276,7 +283,7 @@ object LogitechReport {
     fun lines(s: LogitechStatus, model: LogitechModel?, productId: Int?): List<String> = buildList {
         add("Model: ${model?.fullName ?: "not in Ruru's table (read only)"}${productId?.let { " (USB product ${hex4(it)})" } ?: ""}")
         add("HID++ ${s.protocol ?: "?"} on device ${s.device?.let(::hex) ?: "?"}")
-        s.deviceType?.let { add("Device type: $it${if (it == LogitechCommands.TYPE_HEADSET) " (headset)" else ""}") }
+        s.deviceType?.let { add("Device type: $it${if (it == C.TYPE_HEADSET) " (headset)" else ""}") }
         s.name?.let { add("Name: $it") }
         add("Features (${s.features.size}):")
         for (f in s.features) {

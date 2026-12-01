@@ -23,6 +23,7 @@ import io.github.langkurst.ruru.app.settings.SettingsBragiStorage
 import io.github.langkurst.ruru.vendors.bragi.BragiSecurity
 import io.github.langkurst.ruru.vendors.bragi.PairingPrompt
 import io.github.langkurst.ruru.vendors.bragi.BragiTrustFiles
+import io.github.langkurst.ruru.vendors.logitech.LogitechVendor
 import io.github.langkurst.ruru.app.RURU_VERSION
 import io.github.langkurst.ruru.app.SingleInstance
 import io.github.langkurst.ruru.app.UnsupportedPlatform
@@ -411,8 +412,12 @@ private fun macTitleBar(window: Frame) {
 
 private fun platformForThisSystem(): HeadsetPlatform = when {
     // Bose over Bluetooth LE instead of RFCOMM: an internal setting, off by default (0.3 B2, not yet tried on hardware).
-    os.startsWith("Windows") -> WindowsHeadsetPlatform(boseOverLe = createSettingsStore().getBoolean("windows.boseOverLe", false))
-    os.startsWith("Linux") -> LinuxHeadsetPlatform().takeIf { it.supported } ?: UnsupportedPlatform("Linux without BlueZ")
-    os.startsWith("Mac") -> MacHeadsetPlatform().takeIf { it.supported } ?: UnsupportedPlatform("macOS")
+    // USB headsets: Logitech's rule decides which HID collections are listed (never a mouse or keyboard receiver).
+    os.startsWith("Windows") -> WindowsHeadsetPlatform(
+        boseOverLe = createSettingsStore().getBoolean("windows.boseOverLe", false),
+        hid = LogitechVendor.HID_MATCH,
+    )
+    os.startsWith("Linux") -> LinuxHeadsetPlatform(hid = LogitechVendor.HID_MATCH).takeIf { it.supported } ?: UnsupportedPlatform("Linux without BlueZ")
+    os.startsWith("Mac") -> MacHeadsetPlatform(hid = LogitechVendor.HID_MATCH).takeIf { it.supported } ?: UnsupportedPlatform("macOS")
     else -> UnsupportedPlatform(os.ifBlank { "this system" })
 }

@@ -19,6 +19,11 @@ import io.github.langkurst.ruru.vendors.jbl.JblSession
 import io.github.langkurst.ruru.vendors.jbl.JblWriteGuard
 import io.github.langkurst.ruru.vendors.jbl.VirtualJbl
 import io.github.langkurst.ruru.vendors.jbl.VirtualJblTransport
+import io.github.langkurst.ruru.vendors.logitech.HidppConnection
+import io.github.langkurst.ruru.vendors.logitech.HidppRequest
+import io.github.langkurst.ruru.vendors.logitech.LogitechSession
+import io.github.langkurst.ruru.vendors.logitech.VirtualLogitech
+import io.github.langkurst.ruru.vendors.logitech.VirtualLogitechTransport
 import io.github.langkurst.ruru.vendors.sennheiser.SennheiserConnection
 import io.github.langkurst.ruru.vendors.sennheiser.SennheiserReads
 import io.github.langkurst.ruru.vendors.sennheiser.SennheiserSession
@@ -139,9 +144,30 @@ class LabReadOnlyTest {
         }
     }
 
+    @Test fun `Logitech Lab sends only reads the write guard allows`() = runTest {
+        val unit = VirtualLogitech(VirtualLogitech.Profile.G733)
+        val sent = mutableListOf<ByteArray>()
+        val inner = VirtualLogitechTransport(unit)
+        val transport = object : io.github.langkurst.ruru.link.ByteTransport by inner {
+            override suspend fun write(bytes: ByteArray) { sent += bytes; inner.write(bytes) }
+        }
+        val session = LogitechSession(HidppConnection(transport, backgroundScope), productId = unit.usb.productId)
+        session.start(HeadphoneState())
+        sent.clear()
+        scan(session)
+        assertTrue(sent.isNotEmpty(), "Logitech: nothing was sent")
+        for (b in sent) {
+            val r = HidppRequest(b[1].toInt() and 0xFF, b[2].toInt() and 0xFF, (b[3].toInt() and 0xFF) shr 4, b.copyOfRange(4, b.size), b[3].toInt() and 0x0F)
+            assertTrue(session.conn.guard.isRead(r), "Logitech request $r is not a read")
+        }
+    }
+
     @Test fun `every maker that has a session has a Lab test here`() {
         // A maker added to the registry with a session must be covered above: a new family fails this until its Lab test is written.
-        val covered = setOf(DeviceFamily.BOSE, DeviceFamily.SONY, DeviceFamily.SENNHEISER, DeviceFamily.SOUNDCORE, DeviceFamily.JBL, DeviceFamily.BRAGI)
+        val covered = setOf(
+            DeviceFamily.BOSE, DeviceFamily.SONY, DeviceFamily.SENNHEISER, DeviceFamily.SOUNDCORE, DeviceFamily.JBL, DeviceFamily.BRAGI,
+            DeviceFamily.LOGITECH,
+        )
         val driven = VendorRegistry.vendors.filter { it !is AdvertVendor }.map { it.family }.toSet()
         assertEquals(covered, driven)
     }

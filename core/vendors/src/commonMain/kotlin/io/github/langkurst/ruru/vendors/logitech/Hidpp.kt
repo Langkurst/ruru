@@ -33,10 +33,17 @@ object Hidpp {
     val DEVICE_INDEXES: List<Int> = listOf(DIRECT, FIRST_SLOT)
 
     /**
-     * Ruru's software id, in every request's low nibble. 0 is reserved for the device's own
+     * The software id a request is built with, in its low nibble. 0 is reserved for the device's own
      * notifications, so a reply (which echoes it) can never be mistaken for one.
      */
     const val SOFTWARE_ID = 0x0A
+
+    /**
+     * The software ids Ruru sends with: [HidppConnection] gives each request the next one in turn, so a
+     * reply that arrives after its request timed out carries another id than the request now waiting
+     * and is never taken for its answer (two reads of the feature table look alike otherwise).
+     */
+    val SOFTWARE_IDS: IntRange = 0x08..0x0F
 
     /** HID++ 2.0 error codes, from the draft's table. */
     fun errorName(code: Int): String = when (code) {
@@ -82,6 +89,9 @@ class HidppRequest(
 
     /** Unsigned parameter [i], 0 past the end. */
     fun param(i: Int): Int = if (i < params.size) params[i].toInt() and 0xFF else 0
+
+    /** The same request with another software id. */
+    fun withSoftwareId(id: Int): HidppRequest = HidppRequest(device, featureIndex, function, params, id)
 
     override fun toString(): String = "dev ${hex(device)} feature ${hex(featureIndex)} fn $function"
 }

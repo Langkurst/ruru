@@ -1,7 +1,5 @@
 package io.github.langkurst.ruru.vendors.logitech
 
-import io.github.langkurst.ruru.vendors.logitech.HidppFeatures as F
-
 /**
  * Every HID++ request Ruru builds, and nothing else: reads, plus one write (the sidetone level).
  * [LogitechWriteGuard] lets out exactly these shapes. Function numbers from Logitech's drafts
@@ -54,7 +52,7 @@ object LogitechCommands {
     const val TYPE_HEADSET = 8
 
     /** The ids [LogitechWriteGuard] lets IRoot look up: the features Ruru uses. */
-    val LOOKUPS: Set<Int> = F.USED
+    val LOOKUPS: Set<Int> = HidppFeatures.USED
 
     private fun bytes(vararg v: Int) = ByteArray(v.size) { v[it].toByte() }
 }
@@ -104,7 +102,7 @@ class LogitechWriteGuard(
             zeroFrom(r, 1) && writesAllowed()
     }
 
-    private fun fromRuru(r: HidppRequest) = r.device in Hidpp.DEVICE_INDEXES && r.softwareId == Hidpp.SOFTWARE_ID
+    private fun fromRuru(r: HidppRequest) = r.device in Hidpp.DEVICE_INDEXES && r.softwareId in Hidpp.SOFTWARE_IDS
 
     private fun zeroFrom(r: HidppRequest, i: Int) = (i until r.params.size).all { r.params[it].toInt() == 0 }
 }

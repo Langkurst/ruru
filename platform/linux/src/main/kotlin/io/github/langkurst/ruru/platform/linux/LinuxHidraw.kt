@@ -12,6 +12,7 @@ import io.github.langkurst.ruru.link.UsbIds
 import io.github.langkurst.ruru.link.Words
 import java.io.File
 import java.io.IOException
+import kotlin.concurrent.withLock
 
 /**
  * USB HID headsets on Linux: the list comes from sysfs (`/sys/class/hidraw`), which names each
@@ -67,11 +68,16 @@ internal object LinuxHidraw {
         @Volatile private var open = true
         private val lock = Any()
 
+        // Reads and writes share the descriptor; close waits for both, so a write never lands on a closed (and reused) fd.
+        private val fdUse = java.util.concurrent.locks.ReentrantReadWriteLock()
+
         // struct pollfd { int fd; short events; short revents; }
         private val pollfd = Memory(8)
         private val buf = Memory(MAX_REPORT.toLong())
 
-        override fun read(timeoutMs: Int): ByteArray? {
+        override fun read(timeoutMs: Int): ByteArray? = fdUse.readLock().withLock { readLocked(timeoutMs) }
+
+        private fun readLocked(timeoutMs: Int): ByteArray? {
             synchronized(lock) {
                 if (!open) throw IOException("the USB headset is closed")
                 pollfd.setInt(0, fd)
@@ -92,7 +98,9 @@ internal object LinuxHidraw {
             }
         }
 
-        override fun write(report: ByteArray) {
+        override fun write(report: ByteArray) = fdUse.readLock().withLock { writeLocked(report) }
+
+        private fun writeLocked(report: ByteArray) {
             if (!open) throw IOException("the USB headset is closed")
             val mem = Memory(report.size.toLong()).apply { write(0, report, 0, report.size) }
             val n = LibC.INSTANCE.write(fd, mem, report.size.toLong())
@@ -100,12 +108,17 @@ internal object LinuxHidraw {
         }
 
         override fun close() {
-            synchronized(lock) {
-                if (!open) return
-                open = false
-                LibC.INSTANCE.close(fd)
+            open = false // a read in poll() returns within its timeout and sees this
+            fdUse.writeLock().withLock {
+                synchronized(lock) {
+                    if (fdClosed) return
+                    fdClosed = true
+                    LibC.INSTANCE.close(fd)
+                }
             }
         }
+
+        private var fdClosed = false
     }
 
     @Suppress("FunctionName")
