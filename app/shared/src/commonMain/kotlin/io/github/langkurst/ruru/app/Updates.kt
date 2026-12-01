@@ -14,8 +14,8 @@ sealed interface UpdateState {
 
     data object UpToDate : UpdateState
 
-    /** [fraction] runs from 0 to 1. */
-    data class Downloading(val version: String, val fraction: Float) : UpdateState
+    /** [fraction] runs from 0 to 1; [doneBytes] and [totalBytes] (-1 when not known) let the card show sizes, speed and time left. */
+    data class Downloading(val version: String, val fraction: Float, val doneBytes: Long = -1, val totalBytes: Long = -1) : UpdateState
 
     /** Downloaded and checked; waiting for the person to choose Install and restart. */
     data class Ready(val version: String) : UpdateState

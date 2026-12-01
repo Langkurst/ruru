@@ -84,7 +84,7 @@ class LinuxPipeWireEqBackend(
         when (action.kind) {
             EqSetupKind.ALLOW -> scope.launch(io) { lock.withLock { useAsOutput() } }
             EqSetupKind.CHECK_AGAIN -> refresh()
-            EqSetupKind.OPEN_WEBSITE -> Unit
+            EqSetupKind.OPEN_WEBSITE, EqSetupKind.INSTALL -> Unit
         }
     }
 

@@ -393,4 +393,28 @@ class ProEqTest {
         assertTrue(abs(s.response(1000.0)) < 1e-9)
         assertEquals(EqGolden.apoFlat, ApoConfigWriter.write(s))
     }
+
+    @Test
+    fun `flattened gives back a flat sound in either editor and keeps on, mode and limiter`() {
+        val bent = ProEqState(
+            enabled = true, mode = ProEqMode.GRAPHIC10, graphicGainsDb = List(10) { if (it % 2 == 0) 4.0 else -3.5 },
+            preampDb = -6.0, autoPreamp = false, limiterEnabled = false, activePresetId = "user-1",
+        )
+        val g = bent.flattened()
+        assertTrue(g.isFlat())
+        assertEquals(List(10) { 0.0 }, g.graphicGainsDb)
+        assertEquals(0.0, g.preampDb, 0.0)
+        assertTrue(g.enabled && !g.limiterEnabled && !g.autoPreamp)
+        assertEquals(ProEqMode.GRAPHIC10, g.mode)
+        assertEquals(null, g.activePresetId)
+        assertTrue(abs(g.response(1000.0)) < 1e-9 && abs(g.response(80.0)) < 1e-9)
+
+        val parametric = bent.toParametric().copy(bands = bent.toParametric().bands + ParametricBand(3000.0, 5.0, 2.0, FilterType.HIGH_SHELF))
+        val p = parametric.flattened()
+        assertEquals(ProEqMode.PARAMETRIC, p.mode)
+        assertEquals(ProEq.bandsFromGraphic(List(10) { 0.0 }), p.bands)
+        assertTrue(p.isFlat() && abs(p.response(3000.0)) < 1e-9)
+        assertTrue(!bent.isFlat() && !parametric.isFlat())
+        assertTrue(ProEqState().isFlat())
+    }
 }

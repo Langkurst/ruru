@@ -15,6 +15,7 @@ separate grey).
   not one of the faces that now read as AI defaults.
 - Sizes (desktop and phone alike, sp): device name 18 / 600; section title 13 / 600 in ink-2,
   sentence case; body 14 / 400, line height 20, tracking +0.2sp (0.014em); small 12 / 400 in ink-3.
+- Download progress (the update card and the Equalizer APO card) sets its sizes, speed and time left in Mona Sans' tabular figures, so the digits do not shift as they change.
 - Figures use Mona Sans' normal digits. Its tabular set looks like a code font; changing values
   (levels, EQ) sit in fixed-width, end-aligned slots instead so nothing jumps.
 - No headline over 20sp anywhere. No mono, no uppercase labels, no italics.

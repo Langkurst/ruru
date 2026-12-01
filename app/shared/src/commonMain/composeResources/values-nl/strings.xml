@@ -288,4 +288,7 @@
     <string name="notice_low_title">Batterij bijna leeg</string>
     <string name="notice_low_text">%1$s: nog %2$d%.</string>
     <string name="notice_default_name">Je koptelefoon</string>
+    <string name="transfer_of">%1$s van %2$s %3$s</string>
+    <string name="transfer_decimal">,</string>
+    <string name="transfer_left_seconds">nog ongeveer %1$d sec</string>
 </resources>

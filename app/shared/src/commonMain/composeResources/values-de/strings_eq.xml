@@ -8,7 +8,7 @@
     <string name="eq_status_unavailable">Nicht verfügbar</string>
     <string name="eq_unavailable_here">Dieses System kann den Klang noch nicht filtern.</string>
     <string name="eq_apo_checking">Equalizer APO wird gesucht.</string>
-    <string name="eq_apo_not_installed">Equalizer APO ist nicht installiert. Es ist ein kostenloses Programm, das unter Windows das Filtern übernimmt. Ruru lädt nichts herunter: Die Schaltfläche öffnet die Website im Browser.</string>
+    <string name="eq_apo_not_installed">Equalizer APO ist nicht installiert. Es ist ein kostenloses Programm, das unter Windows das Filtern übernimmt.</string>
     <string name="eq_apo_get">Equalizer APO holen</string>
     <string name="eq_apo_consent">Zum Einschalten speichert Ruru eine Datei namens ruru.txt in %1$s und fügt dort in config.txt eine Zeile hinzu: Include: ruru.txt. Beim Ausschalten wird die Zeile wieder entfernt. Sonst ändert sich in config.txt nichts.</string>
     <string name="eq_apo_allow">Erlauben</string>
@@ -64,4 +64,16 @@
     <string name="eq_pw_use_output_button">Als Ausgang verwenden</string>
     <string name="eq_pw_note">Ruru fügt einen Klangausgang namens Ruru EQ hinzu. Er filtert den Ton und gibt ihn an deine Kopfhörer weiter. Es wird nichts installiert oder heruntergeladen.</string>
     <string name="eq_status_not_routed">An, aber dein Ton läuft noch nicht darüber</string>
+    <string name="eq_pro_reset_done">Equalizer zurückgesetzt</string>
+    <string name="eq_undo">Rückgängig</string>
+    <string name="eq_apo_install">Equalizer APO herunterladen und installieren</string>
+    <string name="eq_apo_install_note">Ruru geht nur online, wenn du die Schaltfläche drückst. Es prüft die Datei, bevor es sie öffnet, und Windows fragt um Erlaubnis, bevor etwas installiert wird.</string>
+    <string name="eq_apo_open_site">Website öffnen</string>
+    <string name="eq_apo_downloading">Equalizer APO %1$s wird heruntergeladen</string>
+    <string name="eq_apo_installer_open">Das Installationsprogramm von Equalizer APO ist geöffnet. Wenn der Configurator fragt, welches Gerät er verwenden soll, setze ein Häkchen bei deinen Kopfhörern und komm dann hierher zurück. Ruru macht von selbst weiter.</string>
+    <string name="eq_apo_fail_offline">Equalizer APO konnte nicht heruntergeladen werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
+    <string name="eq_apo_fail_cancelled">Der Download wurde abgebrochen.</string>
+    <string name="eq_apo_fail_hash">Der Download stimmte nicht mit seiner Prüfsumme überein. Ruru hat ihn gelöscht und nicht geöffnet. Versuche es in einer Weile erneut.</string>
+    <string name="eq_apo_fail_launch">Windows hat das Installationsprogramm nicht gestartet. Drücke Erneut versuchen und wähle Ja, wenn Windows um Erlaubnis fragt.</string>
+    <string name="eq_apo_fail_save">Ruru konnte den Download nicht speichern. Schaffe etwas Speicherplatz und versuche es erneut.</string>
 </resources>

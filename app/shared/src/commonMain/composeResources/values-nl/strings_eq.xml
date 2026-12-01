@@ -8,7 +8,7 @@
     <string name="eq_status_unavailable">Niet beschikbaar</string>
     <string name="eq_unavailable_here">Dit systeem kan het geluid nog niet filteren.</string>
     <string name="eq_apo_checking">Equalizer APO wordt gezocht.</string>
-    <string name="eq_apo_not_installed">Equalizer APO is niet geïnstalleerd. Het is een gratis programma dat onder Windows het filteren doet. Ruru downloadt niets: de knop opent de website in je browser.</string>
+    <string name="eq_apo_not_installed">Equalizer APO is niet geïnstalleerd. Het is een gratis programma dat onder Windows het filteren doet.</string>
     <string name="eq_apo_get">Equalizer APO downloaden</string>
     <string name="eq_apo_consent">Om de equalizer aan te zetten, slaat Ruru een bestand ruru.txt op in %1$s en voegt daar één regel toe aan config.txt: Include: ruru.txt. Bij uitzetten gaat die regel er weer uit. Verder verandert er niets in config.txt.</string>
     <string name="eq_apo_allow">Toestaan</string>
@@ -64,4 +64,16 @@
     <string name="eq_pw_use_output_button">Gebruiken als uitgang</string>
     <string name="eq_pw_note">Ruru voegt een geluidsuitgang toe die Ruru EQ heet. Die filtert het geluid en geeft het door aan je koptelefoon. Er wordt niets geïnstalleerd of gedownload.</string>
     <string name="eq_status_not_routed">Aan, maar je geluid loopt er nog niet via</string>
+    <string name="eq_pro_reset_done">Equalizer teruggezet</string>
+    <string name="eq_undo">Ongedaan maken</string>
+    <string name="eq_apo_install">Equalizer APO downloaden en installeren</string>
+    <string name="eq_apo_install_note">Ruru gaat alleen online als je op de knop drukt. Het controleert het bestand voordat het wordt geopend, en Windows vraagt om toestemming voordat er iets wordt geïnstalleerd.</string>
+    <string name="eq_apo_open_site">Website openen</string>
+    <string name="eq_apo_downloading">Equalizer APO %1$s downloaden</string>
+    <string name="eq_apo_installer_open">Het installatieprogramma van Equalizer APO is geopend. Als de Configurator vraagt welk apparaat hij moet gebruiken, vink dan je koptelefoon aan en kom hier terug. Ruru gaat zelf verder.</string>
+    <string name="eq_apo_fail_offline">Equalizer APO kon niet worden gedownload. Controleer je internetverbinding en probeer het opnieuw.</string>
+    <string name="eq_apo_fail_cancelled">De download is geannuleerd.</string>
+    <string name="eq_apo_fail_hash">De download kwam niet overeen met zijn controlesom, dus Ruru heeft hem verwijderd en niet geopend. Probeer het over een poosje opnieuw.</string>
+    <string name="eq_apo_fail_launch">Windows heeft het installatieprogramma niet gestart. Druk op Opnieuw proberen en kies Ja als Windows om toestemming vraagt.</string>
+    <string name="eq_apo_fail_save">Ruru kon de download niet opslaan. Maak wat schijfruimte vrij en probeer het opnieuw.</string>
 </resources>

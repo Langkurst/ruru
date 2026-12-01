@@ -45,8 +45,8 @@ fun UpdateCard(state: UpdateState, updates: Updates, modifier: Modifier = Modifi
             .background(fill ?: c.night)
             .border(1.dp, if (state is UpdateState.Failed) c.alarm.copy(alpha = 0.5f) else c.line, shape)
             .padding(12.dp)
-            // Screen readers announce each change of state as it happens.
-            .semantics { liveRegion = LiveRegionMode.Polite },
+            // Screen readers announce each change of state as it happens, but not every step of a download.
+            .semantics { if (state !is UpdateState.Downloading) liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.Top,
     ) {
         OwlMark(28.dp)
@@ -58,7 +58,7 @@ fun UpdateCard(state: UpdateState, updates: Updates, modifier: Modifier = Modifi
                 is UpdateState.Downloading -> {
                     val percent = (state.fraction * 100).toInt().coerceIn(0, 100)
                     Title(stringResource(Res.string.update_downloading, state.version, percent))
-                    ProgressBar(state.fraction)
+                    TransferProgress(state.doneBytes, state.totalBytes, state.fraction)
                 }
                 is UpdateState.Ready -> {
                     Title(stringResource(Res.string.update_ready_title, state.version))
@@ -97,13 +97,3 @@ fun UpdateCard(state: UpdateState, updates: Updates, modifier: Modifier = Modifi
 
 @Composable
 private fun Title(text: String) = Txt(text, Ruru.type.bodyMedium, Ruru.colors.ink)
-
-/** A 4 dp track in ink: the same bar the battery uses, a little wider. */
-@Composable
-private fun ProgressBar(fraction: Float) {
-    val c = Ruru.colors
-    val shape = RoundedCornerShape(2.dp)
-    Box(Modifier.fillMaxWidth().height(4.dp).clip(shape).background(c.ink4.copy(alpha = 0.4f))) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).height(4.dp).clip(shape).background(c.ink))
-    }
-}

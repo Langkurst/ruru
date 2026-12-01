@@ -40,6 +40,9 @@ import io.github.langkurst.ruru.desktop.chrome.WindowChromeState
 import io.github.langkurst.ruru.app.Updates
 import io.github.langkurst.ruru.app.update.DesktopUpdates
 import io.github.langkurst.ruru.app.eq.ApoEqBackend
+import io.github.langkurst.ruru.app.eq.ApoInstaller
+import io.github.langkurst.ruru.app.eq.ApoRelease
+import io.github.langkurst.ruru.app.eq.FakeEqBackend
 import io.github.langkurst.ruru.app.eq.EqBackend
 import io.github.langkurst.ruru.app.eq.LinuxPipeWireEqBackend
 import io.github.langkurst.ruru.app.eq.DesktopEqFiles
@@ -123,7 +126,8 @@ fun main(args: Array<String>) {
     val night = NightRunner(createSettingsStore(), scope, model.nightHeadset()).also { it.start() }
     StartTiming.mark("model started")
     val hasTray = runCatching { SystemTray.isSupported() }.getOrDefault(false)
-    // The only way Ruru reaches the internet: the Check for updates button. Nothing runs until it is pressed.
+    // The only ways Ruru reaches the internet: the Check for updates button, and the Equaliser page's Download and install
+    // Equalizer APO button (built below). Nothing runs until one of them is pressed.
     val debug = System.getenv("RURU_DEBUG") == "1"
     val updates = DesktopUpdates.forThisSystem(
         scope,
@@ -138,13 +142,19 @@ fun main(args: Array<String>) {
     // Linux through PipeWire; a Mac has no way to.
     val proEq = lazy {
         val backend: ((SettingsStore) -> EqBackend)? = when {
-            os.startsWith("Windows") -> { s -> ApoEqBackend(s, scope) }
+            // Equalizer APO's installer is offered only on 64-bit Windows (the pinned file is the 64-bit one), and only a button starts it.
+            os.startsWith("Windows") -> { s ->
+                val installer = if (ApoRelease.supportedHere()) ApoInstaller.forThisSystem(scope, "Ruru/$RURU_VERSION", log = { if (debug) System.err.println("apo $it") }) else null
+                ApoEqBackend(s, scope, installer = installer)
+            }
             os.startsWith("Linux") -> { s -> LinuxPipeWireEqBackend(s, scope) }
             else -> null
         }
         backend?.let {
             val settings = createSettingsStore()
-            ProEqModel(settings, scope, it(settings), files = DesktopEqFiles())
+            // Demo mode on Windows shows the first run with a fake download, so nothing real is installed or fetched.
+            val demo: () -> EqBackend = if (os.startsWith("Windows")) { { FakeEqBackend.demoWithInstall(scope) } } else { { FakeEqBackend() } }
+            ProEqModel(settings, scope, it(settings), demoBackend = demo, files = DesktopEqFiles())
         }
     }
     val quit = {

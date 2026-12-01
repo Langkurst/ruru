@@ -8,7 +8,7 @@
     <string name="eq_status_unavailable">利用できません</string>
     <string name="eq_unavailable_here">このシステムでは、まだ音をフィルターできません。</string>
     <string name="eq_apo_checking">Equalizer APO を探しています。</string>
-    <string name="eq_apo_not_installed">Equalizer APO がインストールされていません。Windows で音のフィルターを行う無料のプログラムです。Ruru は何もダウンロードしません。ボタンを押すと、ブラウザーでそのサイトが開きます。</string>
+    <string name="eq_apo_not_installed">Equalizer APO がインストールされていません。Windows で音のフィルターを行う無料のプログラムです。</string>
     <string name="eq_apo_get">Equalizer APO を入手</string>
     <string name="eq_apo_consent">イコライザーをオンにするため、Ruru は %1$s に ruru.txt というファイルを保存し、config.txt に「Include: ruru.txt」の1行を追加します。オフにするとその行は削除されます。config.txt のほかの部分は変わりません。</string>
     <string name="eq_apo_allow">許可</string>
@@ -64,4 +64,16 @@
     <string name="eq_pw_use_output_button">出力として使う</string>
     <string name="eq_pw_note">Ruru は「Ruru EQ」という音声出力を追加します。音をフィルターしてヘッドホンへ渡します。何もインストールやダウンロードはしません。</string>
     <string name="eq_status_not_routed">オン。ただし音はまだ通っていません</string>
+    <string name="eq_pro_reset_done">イコライザーをリセットしました</string>
+    <string name="eq_undo">元に戻す</string>
+    <string name="eq_apo_install">Equalizer APO をダウンロードしてインストール</string>
+    <string name="eq_apo_install_note">Ruru がインターネットに接続するのは、このボタンを押したときだけです。ファイルは開く前に確認され、インストールの前に Windows が許可を求めます。</string>
+    <string name="eq_apo_open_site">サイトを開く</string>
+    <string name="eq_apo_downloading">Equalizer APO %1$s をダウンロード中</string>
+    <string name="eq_apo_installer_open">Equalizer APO のインストーラーが開いています。Configurator がどのデバイスを使うか尋ねたら、お使いのヘッドホンにチェックを入れて、ここに戻ってください。Ruru は自動で続けます。</string>
+    <string name="eq_apo_fail_offline">Equalizer APO をダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。</string>
+    <string name="eq_apo_fail_cancelled">ダウンロードをキャンセルしました。</string>
+    <string name="eq_apo_fail_hash">ダウンロードしたファイルがチェックサムと一致しなかったため、Ruru は削除し、開いていません。しばらくしてからもう一度お試しください。</string>
+    <string name="eq_apo_fail_launch">Windows がインストーラーを起動しませんでした。「もう一度試す」を押し、Windows が許可を求めたら「はい」を選んでください。</string>
+    <string name="eq_apo_fail_save">Ruru はダウンロードを保存できませんでした。ディスクの空き容量を増やして、もう一度お試しください。</string>
 </resources>

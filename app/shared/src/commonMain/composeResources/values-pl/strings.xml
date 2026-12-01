@@ -292,4 +292,7 @@
     <string name="notice_low_title">Niski poziom baterii</string>
     <string name="notice_low_text">%1$s: poziom baterii to %2$d%.</string>
     <string name="notice_default_name">Twoje słuchawki</string>
+    <string name="transfer_of">%1$s z %2$s %3$s</string>
+    <string name="transfer_decimal">,</string>
+    <string name="transfer_left_seconds">jeszcze ok. %1$d s</string>
 </resources>

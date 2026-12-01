@@ -70,7 +70,7 @@ object RegistryApoLocator : ApoLocator {
 
 /**
  * Pro EQ on Windows through Equalizer APO (https://equalizerapo.com), which filters the sound of an output
- * device system-wide. Ruru never downloads or installs APO. With the person's consent (asked on the first
+ * device system-wide. Ruru downloads and installs APO only when the person presses the button for it (see [ApoInstaller]). With the person's consent (asked on the first
  * switch-on) it writes `ruru.txt` in APO's config folder and adds one `Include: ruru.txt` line to `config.txt`;
  * switching off takes that line out and removes `ruru.txt`. APO has no limiter, so the file carries the headroom preamp.
  *
@@ -82,6 +82,8 @@ class ApoEqBackend(
     private val scope: CoroutineScope,
     private val locator: ApoLocator = RegistryApoLocator,
     private val io: CoroutineDispatcher = Dispatchers.IO,
+    /** Downloads and installs APO when the person asks; null where Ruru only opens APO's website. */
+    override val installer: EqInstaller? = null,
 ) : EqBackend {
     private val current = MutableStateFlow<EqBackendStatus>(EqBackendStatus.Unavailable(Words("eq_apo_checking")))
     override val status: StateFlow<EqBackendStatus> = current
@@ -109,7 +111,7 @@ class ApoEqBackend(
                 scope.launch(io) { wanted?.let { apply(it) } ?: detect() }
             }
             EqSetupKind.CHECK_AGAIN -> refresh()
-            EqSetupKind.OPEN_WEBSITE -> Unit
+            EqSetupKind.OPEN_WEBSITE, EqSetupKind.INSTALL -> Unit
         }
     }
 
@@ -178,7 +180,9 @@ class ApoEqBackend(
     }
 
     private fun probe(): Probe {
-        val dir = locator.configDir()?.takeIf { it.isDirectory } ?: return Probe.Bad(EqStatuses.apoNotInstalled())
+        val dir = locator.configDir()?.takeIf { it.isDirectory } ?: return Probe.Bad(EqStatuses.apoNotInstalled(canInstall = installer != null))
+        // APO is there now, so the download card has nothing left to say and the page moves on to the consent step.
+        installer?.finished()
         val config = File(dir, "config.txt")
         if (!config.isFile) {
             return Probe.Bad(

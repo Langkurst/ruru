@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased
+
+- Equaliser: a Reset button returns the curve to flat (every gain and the preamp at 0 dB, and the parametric
+  bands to their default set). An Undo stays beside it for four seconds. Saved presets are not touched.
+- Windows: the Equaliser page can now download and install Equalizer APO for you. Press Download and install
+  Equalizer APO and a card shows the progress, the speed and the time left, with Cancel. Ruru downloads one
+  pinned version (1.4.2, 64-bit) over https from SourceForge, checks its SHA-256 and only then asks Windows to
+  run it. A file that does not match is deleted and never run. When Equalizer APO is installed, Ruru moves on
+  to its usual permission step by itself. Equalizer APO is not bundled with Ruru. It is the second thing, after
+  Check for updates, that makes Ruru go online, and only when you press the button.
+- Downloads: one smoother progress bar for Ruru's own update and for Equalizer APO. It moves every frame, never
+  jumps or goes backwards, and shows "12.3 of 22.0 MB", the speed and the time left, changing at most four times
+  a second. With reduced motion it shows the real fraction as it is.
+
 ## 0.3.1 (1 December 2026)
 
 - Logitech: Ruru can now open Logitech wireless gaming headsets that plug in through a LIGHTSPEED USB

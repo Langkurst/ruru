@@ -286,4 +286,7 @@
     <string name="notice_low_title">バッテリー残量が少なくなっています</string>
     <string name="notice_low_text">%1$sのバッテリーは%2$d%です。</string>
     <string name="notice_default_name">お使いのヘッドホン</string>
+    <string name="transfer_of">%1$s / %2$s %3$s</string>
+    <string name="transfer_decimal">.</string>
+    <string name="transfer_left_seconds">残り約%1$d秒</string>
 </resources>

@@ -159,6 +159,26 @@ data class ProEqState(
         if (mode == ProEqMode.PARAMETRIC) this
         else copy(mode = ProEqMode.PARAMETRIC, bands = ProEq.bandsFromGraphic(graphicGainsDb))
 
+    /** Whether the sound is already flat: every graphic gain, every band gain and the preamp are 0 dB. */
+    fun isFlat(): Boolean =
+        graphicGainsDb.all { it == 0.0 } && bands.all { it.gainDb == 0.0 } && preampDb == 0.0
+
+    /**
+     * The same state with the curve back to flat: all ten graphic gains 0 dB, the preamp 0 dB, the parametric
+     * list back to its default band set (the ten graphic bands at 0 dB, which is what switching to the
+     * parametric editor gives a flat sound; the graphic editor keeps no list). It stays on or off, in the same
+     * editor and with the same limiter choice, and the preset name goes ("Custom"). Saved presets are not touched here.
+     */
+    fun flattened(): ProEqState {
+        val zeros = List(ProEq.GRAPHIC_BAND_COUNT) { 0.0 }
+        return copy(
+            graphicGainsDb = zeros,
+            bands = if (mode == ProEqMode.PARAMETRIC) ProEq.bandsFromGraphic(zeros) else emptyList(),
+            preampDb = 0.0,
+            activePresetId = null,
+        )
+    }
+
     /** Move one graphic slider. The preset no longer matches, so [activePresetId] is cleared. */
     fun withGraphicGain(index: Int, gainDb: Double): ProEqState {
         require(index in 0 until ProEq.GRAPHIC_BAND_COUNT) { "slider $index out of range" }

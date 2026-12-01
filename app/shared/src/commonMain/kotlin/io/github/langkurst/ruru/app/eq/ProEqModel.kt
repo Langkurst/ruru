@@ -32,6 +32,10 @@ data class ProEqUi(
     /** A sentence about something that did not work (an unreadable preset file), until dismissed. */
     val notice: Words? = null,
     val canImportExport: Boolean = false,
+    /** Where "Download and install" the filtering program has got to (always Idle where there is no installer). */
+    val install: EqInstallState = EqInstallState.Idle,
+    /** The sound as it was before the last Reset, for [UNDO_MS] after the press; null when there is nothing to undo. */
+    val undoReset: ProEqState? = null,
 ) {
     /** The preset the sound currently is, or null for "Custom". */
     val activePreset: ProEqPreset? get() = presets.byId(eq.activePresetId)
@@ -61,6 +65,7 @@ class ProEqModel(
     val files: EqFiles? = null,
     private val debounceMs: Long = 150,
     private val saveMs: Long = 250,
+    private val undoMs: Long = UNDO_MS,
 ) {
     private val realStore: SettingsStore = realSettings
     private var settings: SettingsStore = realStore
@@ -69,6 +74,8 @@ class ProEqModel(
     private var statusJob: Job? = null
     private var applyJob: Job? = null
     private var saveJob: Job? = null
+    private var installJob: Job? = null
+    private var undoJob: Job? = null
 
     private val current = MutableStateFlow(load(settings, null))
     val ui: StateFlow<ProEqUi> = current
@@ -114,6 +121,56 @@ class ProEqModel(
         val was = current.value.eq.enabled
         current.update { load(settings, it.headphone) }
         if (was || current.value.eq.enabled) scheduleApply(immediate = true)
+    }
+
+    // ---------------------------------------------------------------- reset
+
+    /**
+     * Put the curve back to flat: every gain and the preamp at 0 dB, the parametric list back to its default
+     * bands (see [ProEqState.flattened]). Saved presets and the on/off switch are left alone. [ProEqUi.undoReset]
+     * holds the sound as it was for [undoMs]; [undoReset] brings it back. Does nothing when it is flat already.
+     */
+    fun resetToFlat() {
+        val before = current.value.eq
+        if (before.isFlat()) return
+        edit { it.flattened() }
+        undoJob?.cancel()
+        current.update { it.copy(undoReset = before) }
+        undoJob = scope.launch {
+            delay(undoMs)
+            current.update { it.copy(undoReset = null) }
+        }
+    }
+
+    /** Bring back the sound from before the last Reset, if its time has not run out. The switch stays as it is now. */
+    fun undoReset() {
+        val before = current.value.undoReset ?: return
+        undoJob?.cancel()
+        edit(keepPreset = true) { before.copy(enabled = it.enabled) }
+        current.update { it.copy(undoReset = null) }
+    }
+
+    /** Hide the Undo bar without undoing. */
+    fun dismissUndo() {
+        undoJob?.cancel()
+        current.update { it.copy(undoReset = null) }
+    }
+
+    // ---------------------------------------------------------------- download and install of the filtering program
+
+    /** The person pressed Download and install Equalizer APO (or Try again). Does nothing where there is no installer. */
+    fun startInstall() {
+        backend?.installer?.start()
+    }
+
+    /** The person pressed Cancel on the download. */
+    fun cancelInstall() {
+        backend?.installer?.cancel()
+    }
+
+    /** The person pressed OK on an error or on the "installer is open" note. */
+    fun dismissInstall() {
+        backend?.installer?.dismiss()
     }
 
     // ---------------------------------------------------------------- per-headphone presets
@@ -244,11 +301,14 @@ class ProEqModel(
         flushSave()
         statusJob?.cancel()
         applyJob?.cancel()
+        installJob?.cancel()
+        undoJob?.cancel()
     }
 
     private fun attach(next: EqBackend?) {
         statusJob?.cancel()
         applyJob?.cancel()
+        installJob?.cancel()
         backend = next
         current.update {
             it.copy(
@@ -259,6 +319,8 @@ class ProEqModel(
             )
         }
         statusJob = next?.let { b -> scope.launch { b.status.collect { s -> current.update { it.copy(status = s) } } } }
+        current.update { it.copy(install = next?.installer?.state?.value ?: EqInstallState.Idle) }
+        installJob = next?.installer?.let { i -> scope.launch { i.state.collect { s -> current.update { it.copy(install = s) } } } }
     }
 
     /**
@@ -276,7 +338,10 @@ class ProEqModel(
             var presets = ui.presets
             val id = after.activePresetId
             if (remember && id != null && id != before.activePresetId && ui.headphone != null) presets = presets.withPresetFor(ui.headphone, id)
-            ui.copy(eq = after, presets = presets)
+            // A later edit of the curve means the sound before Reset is no longer what Undo should bring back
+            // (the on/off switch is not an edit of the curve).
+            val onlySwitched = after.copy(enabled = before.enabled) == before
+            ui.copy(eq = after, presets = presets, undoReset = if (onlySwitched) ui.undoReset else null)
         }
         if (changed) {
             scheduleSave()
@@ -314,6 +379,9 @@ class ProEqModel(
         const val KEY_STATE = "eq.state"
         const val KEY_PRESETS = "eq.presets"
         const val KEY_HEADPHONE = "eq.headphone"
+
+        /** How long the Undo bar after a Reset stays. */
+        const val UNDO_MS = 4_000L
 
         private fun load(settings: SettingsStore, headphone: String?): ProEqUi = ProEqUi(
             eq = ProEqState.decode(settings.getString(KEY_STATE)),
