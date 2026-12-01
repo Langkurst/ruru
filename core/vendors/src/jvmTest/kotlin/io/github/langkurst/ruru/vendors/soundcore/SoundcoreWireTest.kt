@@ -31,6 +31,19 @@ class SoundcoreWireTest {
         assertContentEquals(hex("08 EE 00 00 00 06 87 0B 00 01 8F"), SoundcorePacket(SoundcoreCommands.SET_ANC_D1301, byteArrayOf(1)).encode())
     }
 
+    @Test fun `a damaged length byte costs only its own frame, never the next one`() {
+        val ack = hex("09 FF 00 00 01 06 81 0A 00 9A")
+        val state = SoundcorePacket(SoundcoreCommands.REQUEST_STATE, ByteArray(20), inbound = true).encode()
+        // The ack's length says 14 instead of 10: its claimed frame runs 4 bytes into the state frame.
+        val damaged = ack.copyOf().also { it[7] = 14 }
+        for (chunk in listOf(1, 7, 64)) {
+            val buffer = SoundcoreFrameBuffer()
+            val packets = (damaged + state).toList().chunked(chunk).flatMap { buffer.feed(it.toByteArray()) }
+            assertEquals(listOf(0x0101), packets.map { it.command }, "chunks of $chunk")
+            assertEquals(20, packets.single().body.size)
+        }
+    }
+
     @Test fun `inbound frames decode across arbitrary chunking, junk and a bad checksum`() {
         val ack = hex("09 FF 00 00 01 06 81 0A 00 9A")
         val state = SoundcorePacket(SoundcoreCommands.REQUEST_STATE, ByteArray(150), inbound = true).encode()

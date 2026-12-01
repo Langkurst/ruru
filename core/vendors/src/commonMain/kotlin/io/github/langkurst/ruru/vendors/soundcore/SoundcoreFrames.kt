@@ -58,7 +58,8 @@ class SoundcorePacket(
 /**
  * Turns the RFCOMM byte stream back into frames. Chunks arrive split and merged arbitrarily; a
  * frame whose checksum fails, or bytes that don't start a frame, are skipped up to the next
- * prefix, so one corrupt read never wedges the link.
+ * prefix (a failed frame by one byte only), so one corrupt read never wedges the link or takes
+ * the next frame with it.
  */
 class SoundcoreFrameBuffer(private val onJunk: (Int) -> Unit = {}) {
     private var buf = ByteArray(0)
@@ -88,11 +89,14 @@ class SoundcoreFrameBuffer(private val onJunk: (Int) -> Unit = {}) {
             }
             if (buf.size < total) return out
             val frame = buf.copyOfRange(0, total)
-            buf = buf.copyOfRange(total, buf.size)
             if (SoundcorePacket.checksum(frame, total - 1) != (frame[total - 1].toInt() and 0xFF)) {
-                onJunk(total)
+                // Skip one byte and look for the next prefix, as GAIA does: a damaged length byte makes
+                // the claimed frame overlap the next real one, and dropping all of it would lose that too.
+                onJunk(1)
+                buf = buf.copyOfRange(1, buf.size)
                 continue
             }
+            buf = buf.copyOfRange(total, buf.size)
             val inbound = frame.copyOfRange(0, 5).contentEquals(SoundcorePacket.IN_PREFIX)
             val command = ((frame[5].toInt() and 0xFF) shl 8) or (frame[6].toInt() and 0xFF)
             out += SoundcorePacket(command, frame.copyOfRange(9, total - 1), inbound)

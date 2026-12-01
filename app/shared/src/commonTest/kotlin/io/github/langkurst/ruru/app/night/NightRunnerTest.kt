@@ -54,11 +54,17 @@ class NightRunnerTest {
         val state = MutableStateFlow(headset(current, connected))
         val sent = mutableListOf<HeadsetCommand>()
         var accept = true
+        /** The change goes through but the headphones' answer is lost, so the send is reported as failed. */
+        var appliesButFails = false
         override val headset: Flow<HeadphoneState> = state
 
         override suspend fun send(command: HeadsetCommand): Boolean {
             sent += command
             if (!accept) return false
+            if (appliesButFails && command is HeadsetCommand.SetMode) {
+                state.update { it.copy(currentModeIndex = command.index) }
+                return false
+            }
             if (command is HeadsetCommand.SetMode) state.update { it.copy(currentModeIndex = command.index) }
             return true
         }
@@ -232,6 +238,22 @@ class NightRunnerTest {
         val tries = fake.sent.size
         advanceTimeBy(10 * minute)
         assertEquals(tries, fake.sent.size, "once it took, it stops trying")
+    }
+
+    @Test
+    fun `a night mode that went through but was reported failed still brings back what it was`() = runTest {
+        val fake = FakeHeadset(current = 1, connected = true).also { it.appliesButFails = true }
+        val r = runner(at(auckland, 30, 22, 29), fake)
+        advanceTimeBy(2 * minute)
+        runCurrent()
+        assertEquals(0, fake.state.value.currentModeIndex, "Quiet went on")
+        fake.appliesButFails = false
+        advanceTimeBy(NightRunner.RETRY_MS + 1)
+        runCurrent()
+        assertEquals(NightNote.NIGHT_ALREADY_SET, r.lastTry.value?.note)
+        advanceTimeBy(9 * hour)
+        runCurrent()
+        assertEquals(1, fake.state.value.currentModeIndex, "Aware, what it was before the night, comes back")
     }
 
     @Test

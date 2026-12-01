@@ -6,6 +6,7 @@ import io.github.langkurst.ruru.link.LogLevel
 import io.github.langkurst.ruru.link.LogRing
 import io.github.langkurst.ruru.link.Logging
 import io.github.langkurst.ruru.link.ManagedLink
+import io.github.langkurst.ruru.link.writeBounded
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -128,7 +129,8 @@ class HidppConnection(
                 try {
                     LogitechLog.d("-> $sent")
                     try {
-                        transport.write(sent.encode())
+                        // Bounded: a write that never finishes closes the link instead of pinning the request lock.
+                        transport.writeBounded(sent.encode(), scope) { finish(it) }
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {

@@ -103,6 +103,13 @@ class JblFrameBuffer(private val onJunk: (Int) -> Unit = {}) {
                 buf = buf.copyOfRange(start, buf.size)
             }
             val need = need(buf) ?: break
+            if (need > MAX_FRAME) {
+                // Not a real frame start (a damaged or stray AA): skip it and look for the next one,
+                // rather than wait for up to 64 KB that would swallow every frame after it.
+                onJunk(1)
+                buf = buf.copyOfRange(1, buf.size)
+                continue
+            }
             if (buf.size < need) break
             frames += make(buf.copyOfRange(0, need), truncated = false)
             buf = buf.copyOfRange(need, buf.size)
@@ -126,6 +133,15 @@ class JblFrameBuffer(private val onJunk: (Int) -> Unit = {}) {
             return 4 + ((b[2].toInt() and 0xFF) or ((b[3].toInt() and 0xFF) shl 8))
         }
         return 3 + (b[2].toInt() and 0xFF)
+    }
+
+    private companion object {
+        /**
+         * The longest frame: one GATT attribute value (512 bytes, the ATT limit and the MTU the app asks
+         * for). A frame never continues into the next notification (a long one is cut instead), so a
+         * length claiming more than this is damage.
+         */
+        const val MAX_FRAME = 512
     }
 
     private fun make(raw: ByteArray, truncated: Boolean): JblFrame {

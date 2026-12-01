@@ -138,6 +138,23 @@ class NightScheduleTest {
     }
 
     @Test
+    fun `a night mode that went through but was reported failed keeps what it was on the retry`() {
+        val w = NightScheduler.windowFor(everyNight, LocalDate(2026, 10, 30), london)!!
+        val action = NightAction.ApplyNight(w.startMillis, w)
+        val first = NightScheduler.apply(action, everyNight, NightProgress(), headset(current = 1))
+        assertEquals(HeadsetCommand.SetMode(0), first.command)
+        val held = assertNotNull(first.beforeSend, "what it was is kept before the change is sent")
+        // The change went through but the runner was told it failed: it keeps beforeSend and tries again.
+        val retry = NightScheduler.apply(action, everyNight, held, headset(current = 0))
+        assertEquals(NightNote.NIGHT_ALREADY_SET, retry.note)
+        assertEquals("aware", retry.progress.whatItWas?.name?.lowercase())
+        assertNull(retry.progress.heldWhatItWas)
+        // A held mode from another night is not used.
+        val later = NightScheduler.apply(action, everyNight, held.copy(heldForNight = w.startMillis - 1), headset(current = 0))
+        assertEquals("quiet", later.progress.whatItWas?.name?.lowercase())
+    }
+
+    @Test
     fun `the morning puts the headset back to what it was`() {
         val schedule = everyNight
         val night = NightScheduler.apply(

@@ -3,6 +3,7 @@ package io.github.langkurst.ruru.vendors.soundcore
 import io.github.langkurst.ruru.core.HeadphoneCommandException
 import io.github.langkurst.ruru.link.ByteTransport
 import io.github.langkurst.ruru.link.ManagedLink
+import io.github.langkurst.ruru.link.writeBounded
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -138,7 +139,8 @@ class SoundcoreConnection(
                 pending = slot
                 SoundcoreLog.d("-> ${SoundcorePacket.commandName(command)} (${body.size} bytes)")
                 try {
-                    transport.write(packet.encode())
+                    // Bounded: a write that never finishes closes the link instead of pinning the request lock.
+                    transport.writeBounded(packet.encode(), scope) { finish(it) }
                 } catch (e: CancellationException) {
                     pending = null
                     throw e

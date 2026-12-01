@@ -155,6 +155,11 @@ class NightRunner(
                 continue
             }
             val command = result.command
+            // What it was is stored before the change goes: a change can go through and still be reported failed.
+            result.beforeSend?.let { held ->
+                progress.value = held
+                settings.putString(SleepStorage.NIGHT_PROGRESS_KEY, SleepStorage.encodeProgress(held))
+            }
             if (command != null && !headset.send(command)) {
                 log.w("night schedule: the headphones did not take the change, trying again soon")
                 wait(RETRY_MS)

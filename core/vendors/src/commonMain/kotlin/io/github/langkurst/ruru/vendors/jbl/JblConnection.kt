@@ -4,6 +4,7 @@ import io.github.langkurst.ruru.core.HeadphoneCommandException
 import io.github.langkurst.ruru.core.currentTimeMillis
 import io.github.langkurst.ruru.link.ByteTransport
 import io.github.langkurst.ruru.link.ManagedLink
+import io.github.langkurst.ruru.link.writeBounded
 import io.github.langkurst.ruru.link.UnresponsiveLinkException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -137,7 +138,8 @@ class JblConnection(
             if (!isOpen) throw HeadphoneCommandException(NOT_CONNECTED)
             JblLog.d("-> ${frame.forLog()}")
             try {
-                transport.write(frame.encode())
+                // Bounded: a write that never finishes closes the link instead of pinning writeLock.
+                transport.writeBounded(frame.encode(), scope) { finish(it) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

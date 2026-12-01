@@ -66,11 +66,24 @@ class NightHeadset(
         val a = actions()
         val notes = mutableListOf<StepNote>()
         val s = controller().state.value.headset
-        var r = RestoreRecord(address = s.connection.deviceAddress)
+        var r = startRecord(s.connection.deviceAddress)
         if (plan.nightExtras.isNotEmpty()) r = a.applyNightExtras(plan, s, r, notes)
         if (plan.noiseOffAfterMinutes == 0) r = a.noiseOff(controller().state.value.headset, r, notes)
         save(r)
         notes.forEach(::note)
+    }
+
+    /**
+     * Tonight's record starts from one still waiting to be put back (last night's end action sent the headphones
+     * away and they have not connected since), so its "before" values are kept: starting empty would delete it,
+     * and the listening mode and touch controls would never come back. A record for other headphones is replaced,
+     * since its values can't be put back on these.
+     */
+    private fun startRecord(address: String?): RestoreRecord {
+        val pending = record()
+        val same = pending.address == null || address == null || pending.address.equals(address, ignoreCase = true)
+        return if (!pending.isEmpty && same) pending.copy(address = pending.address ?: address)
+        else RestoreRecord(address = address)
     }
 
     /** The plan's noise-cancelling moment has come. */

@@ -4,6 +4,7 @@ import io.github.langkurst.ruru.core.HeadphoneCommandException
 import io.github.langkurst.ruru.link.ByteTransport
 import io.github.langkurst.ruru.link.ManagedLink
 import io.github.langkurst.ruru.link.UnresponsiveLinkException
+import io.github.langkurst.ruru.link.writeBounded
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -137,7 +138,8 @@ class SonyConnection(
         if (!consumed) _unsolicited.tryEmit(message)
     }
 
-    private suspend fun writeRaw(bytes: ByteArray) = writeLock.withLock { transport.write(bytes) }
+    /** Bounded: a write that never finishes (the headset stopped reading) closes the link instead of pinning [writeLock]. */
+    private suspend fun writeRaw(bytes: ByteArray) = writeLock.withLock { transport.writeBounded(bytes, scope) { finish(it) } }
 
     /**
      * Send [message] and wait for the headset's ACK, resending as described above. Throws
