@@ -364,7 +364,7 @@ jobs:
           cp -R "$app" Payload/
           zip -qr "out/Ruru-$version.ipa" Payload
       - name: Size budget (the IPA can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 16500000 iosApp/out/*.ipa # 0.3 plan: other brands and sleep sounds; 0.2 was 13.3 MB
+        run: bash .github/size-budget.sh 20000000 iosApp/out/*.ipa # 0.3: other brands, sleep recordings 2.7 MB, alarm sound 0.8 MB; 18.4 MB before iPhone Sleep; 0.2 was 13.3 MB
       - name: Open it on a virtual iPhone in demo mode
         run: |
           cd iosApp

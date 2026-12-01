@@ -108,6 +108,11 @@ only model marked Tested is the QC Ultra Headphones (1st Gen), on Windows.
 - The Support chip says Tested, Experimental or Battery only for the headphones you have connected. Its Send a
   report button copies a report and opens the page where you paste it. About now has a table of every maker on
   every system.
+- Settings and the phone's More tab have a Backup panel. Save a backup writes your equaliser presets and curve,
+  sleep plan, alarms, saved mixes and night schedule to one file. Restore a backup shows how many settings the
+  file holds and asks before it changes anything. A file that is not a Ruru backup changes nothing. Addresses,
+  serial numbers and pairing keys are never in the file. It is on Windows, Mac, Linux and Android, not on an
+  iPhone yet.
 
 ### Computers and phones
 
