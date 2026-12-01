@@ -87,3 +87,31 @@ class AlarmArmingTest {
         assertEquals(ReceiverJob.NONE, ReceiverRules.jobFor("something.else"))
     }
 }
+
+class ArmLedgerTest {
+    private val ring = ArmedAlarm(ArmKind.WAKE, "a", 1_000L)
+
+    @Test fun `an alarm already set at the same time is not set again`() {
+        val ledger = ArmLedger()
+        assertTrue(ledger.needsSetting(ring, true), "nothing has been set in this run")
+        ledger.markSet(ring, true)
+        assertTrue(!ledger.needsSetting(ring, true))
+    }
+
+    @Test fun `a new time, a change of exact access and a cancelled alarm are set again`() {
+        val ledger = ArmLedger()
+        ledger.markSet(ring, true)
+        assertTrue(ledger.needsSetting(ring.copy(atMillis = 2_000L), true))
+        assertTrue(ledger.needsSetting(ring, false))
+        ledger.forget(ring.id)
+        assertTrue(ledger.needsSetting(ring, true))
+    }
+}
+
+class AlarmScreenAccessTest {
+    @Test fun `the alarm screen is blocked when notifications are off or full-screen alerts are not allowed`() {
+        assertTrue(!AlarmScreenAccess.blocked(notificationsOn = true, fullScreenAllowed = true))
+        assertTrue(AlarmScreenAccess.blocked(notificationsOn = false, fullScreenAllowed = true))
+        assertTrue(AlarmScreenAccess.blocked(notificationsOn = true, fullScreenAllowed = false))
+    }
+}

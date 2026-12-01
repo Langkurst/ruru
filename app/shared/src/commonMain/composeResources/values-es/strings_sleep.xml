@@ -76,6 +76,8 @@
     <string name="sleep_snooze_minutes">%1$d min</string>
     <string name="sleep_alarms_blocked">Android necesita tu permiso para que Ruru haga sonar una alarma en el minuto exacto. Hasta entonces tus alarmas siguen desactivadas.</string>
     <string name="sleep_alarms_allow">Permitir alarmas</string>
+    <string name="sleep_alarm_screen_blocked">Android no deja que Ruru abra su pantalla de alarma. La alarma sigue sonando, pero Detener y Posponer pueden faltar con el móvil bloqueado.</string>
+    <string name="sleep_alarm_screen_allow">Permitir la pantalla de alarma</string>
     <string name="sleep_end_title">Cuando termina el temporizador</string>
     <string name="sleep_end_action">Auriculares</string>
     <string name="sleep_end_action_stop">Solo detener los sonidos</string>

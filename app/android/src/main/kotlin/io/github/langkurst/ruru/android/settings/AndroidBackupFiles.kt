@@ -20,6 +20,12 @@ class AndroidBackupFiles(private val context: Context) : EqFiles {
     @Volatile var launchOpen: (() -> Unit)? = null
     @Volatile private var waiting: CompletableDeferred<Uri?>? = null
 
+    /** The activity that is going away lets go of its launchers, unless a newer activity has already put its own in their place. */
+    fun release(create: (String) -> Unit, open: () -> Unit) {
+        if (launchCreate === create) launchCreate = null
+        if (launchOpen === open) launchOpen = null
+    }
+
     /** The activity calls this with what the system screen answered (null when the person backed out). */
     fun deliver(uri: Uri?) {
         waiting?.complete(uri)

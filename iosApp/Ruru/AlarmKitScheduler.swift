@@ -23,8 +23,23 @@ final class AlarmKitScheduler: NSObject, IosAlarmScheduler {
         }
     }
 
+    /// The last change that was asked for. Every change waits for the one before it, so two changes in quick
+    /// succession (a launch and an edit) can never both be half-way through scheduling, which doubled alarms.
+    private var tail: Task<Void, Never>?
+    private let tailLock = NSLock()
+
+    private func enqueue(_ work: @escaping () async -> Void) {
+        tailLock.lock()
+        let previous = tail
+        tail = Task {
+            await previous?.value
+            await work()
+        }
+        tailLock.unlock()
+    }
+
     func replaceAll(rings: [IosAlarmRing], done: @escaping (KotlinBoolean) -> Void) {
-        Task {
+        enqueue { [self] in
             cancelAllNow()
             var allSet = true
             for ring in rings {
@@ -39,7 +54,9 @@ final class AlarmKitScheduler: NSObject, IosAlarmScheduler {
     }
 
     func cancelAll() {
-        cancelAllNow()
+        enqueue { [self] in
+            cancelAllNow()
+        }
     }
 
     private func cancelAllNow() {

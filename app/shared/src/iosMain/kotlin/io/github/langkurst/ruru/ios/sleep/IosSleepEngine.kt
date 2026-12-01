@@ -1,9 +1,11 @@
 package io.github.langkurst.ruru.ios.sleep
 
 import io.github.langkurst.ruru.app.HeadsetController
+import io.github.langkurst.ruru.app.settings.SettingsStore
 import io.github.langkurst.ruru.app.sleep.NightHeadset
 import io.github.langkurst.ruru.app.sleep.SleepEngine
 import io.github.langkurst.ruru.sleep.AlarmReliability
+import io.github.langkurst.ruru.sleep.OnceAlarmRules
 import io.github.langkurst.ruru.sleep.SleepAlarm
 import io.github.langkurst.ruru.sleep.SleepAudioEngine
 import io.github.langkurst.ruru.sleep.SleepAudioRunner
@@ -45,6 +47,7 @@ class IosSleepEngine(
     private val scope: CoroutineScope,
     private val services: IosSleepServices,
     private val headset: NightHeadset,
+    private val settings: SettingsStore,
     private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val zone: () -> TimeZone = { TimeZone.currentSystemDefault() },
 ) : SleepEngine {
@@ -58,6 +61,9 @@ class IosSleepEngine(
     override val alarmsAllowed: StateFlow<Boolean> = allowedFlow.asStateFlow()
 
     override val alarmReliability: AlarmReliability get() = services.alarms.reliability
+
+    /** Switches an alarm off in the saved list; the Sleep tab's model supplies it. A once-only alarm that has rung is switched off through it. */
+    var switchOff: (String) -> Unit = {}
 
     private var night: Job? = null
     private var generation = 0
@@ -152,8 +158,15 @@ class IosSleepEngine(
     override fun snoozeAlarm() = Unit
 
     override fun alarmsChanged(alarms: List<SleepAlarm>) {
-        val arm = { services.alarms.rearm(alarms, now(), zone(), done = { ok -> allowedFlow.value = ok }) }
-        if (asked || alarms.none { it.enabled }) {
+        // The system rang a once-only alarm while Ruru was closed: it is switched off, not armed for tomorrow.
+        val rung = OnceAlarmRules.expired(alarms, OnceAlarmRules.decode(settings.getString(OnceAlarmRules.KEY)), now())
+        val live = if (rung.isEmpty()) alarms else alarms.map { if (it.id in rung) it.copy(enabled = false) else it }
+        val arm = {
+            val armed = OnceAlarmRules.encode(OnceAlarmRules.armedNow(live, now(), zone()))
+            if (armed != settings.getString(OnceAlarmRules.KEY)) settings.putString(OnceAlarmRules.KEY, armed)
+            services.alarms.rearm(live, now(), zone(), done = { ok -> allowedFlow.value = ok })
+        }
+        if (asked || live.none { it.enabled }) {
             arm()
         } else {
             // The first enabled alarm asks for the system's permission (the system remembers the answer).
@@ -163,6 +176,7 @@ class IosSleepEngine(
                 if (granted) arm()
             }
         }
+        for (id in rung) switchOff(id)
     }
 
     override fun openAlarmAccess() = Unit

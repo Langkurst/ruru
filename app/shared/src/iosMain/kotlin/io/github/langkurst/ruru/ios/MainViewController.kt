@@ -38,8 +38,11 @@ private val sleepModel by lazy {
     val services = checkNotNull(IosSleepServices.shared) { "MainViewController creates the sleep services first" }
     val settings = createSettingsStore()
     val headset = NightHeadset(settings, { model.controller.value }, { Clock.System.now().toEpochMilliseconds() }, { TimeZone.currentSystemDefault() })
-    val engine = IosSleepEngine(scope, services, headset).also { it.restoreWhenConnected(model.controller) }
-    SleepModel(settings, engine).also { it.armAlarms() }
+    val engine = IosSleepEngine(scope, services, headset, settings).also { it.restoreWhenConnected(model.controller) }
+    SleepModel(settings, engine).also { sleep ->
+        engine.switchOff = { id -> sleep.setAlarmOn(id, false) }
+        sleep.armAlarms()
+    }
 }
 private val nightReminders by lazy { IosNightReminders(scope, nightRunner.currentSchedule).also { it.start() } }
 

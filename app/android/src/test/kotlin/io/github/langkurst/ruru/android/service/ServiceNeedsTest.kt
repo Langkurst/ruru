@@ -33,6 +33,28 @@ class ServiceNeedsTest {
     }
 
     @Test
+    fun `Stop sticks while the feature keeps asking, and the next night is not held back`() {
+        needs.set(ServiceNeed.NightSchedule, true)
+        needs.requestStop()
+        assertEquals(emptySet(), needs.needs.value)
+        // The night driver looks again half a minute later and still sees a step due.
+        needs.set(ServiceNeed.NightSchedule, true)
+        assertEquals(emptySet(), needs.needs.value, "Stop must not be undone by the next look")
+        // The step is over: the driver says it no longer needs the service, which lets go of the Stop.
+        needs.set(ServiceNeed.NightSchedule, false)
+        needs.set(ServiceNeed.NightSchedule, true)
+        assertEquals(setOf(ServiceNeed.NightSchedule), needs.needs.value)
+    }
+
+    @Test
+    fun `Stop on one need leaves another that was not running free to start`() {
+        needs.set(ServiceNeed.Eq, true)
+        needs.requestStop()
+        needs.set(ServiceNeed.NightSchedule, true)
+        assertEquals(setOf(ServiceNeed.NightSchedule), needs.needs.value)
+    }
+
+    @Test
     fun `the notification names the headphones only while they are connected`() {
         assertEquals(NotificationLine.Connected("Quiet Pair"), NotificationLine.of(Phase.Connected, "Quiet Pair"))
         assertEquals(NotificationLine.Waiting, NotificationLine.of(Phase.Connected, null))

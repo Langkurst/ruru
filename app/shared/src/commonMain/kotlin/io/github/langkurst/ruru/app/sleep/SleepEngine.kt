@@ -31,6 +31,13 @@ interface SleepEngine {
     /** How firmly the wake alarms ring where that depends on the system (an iPhone: through Silent mode or not); null where it does not. */
     val alarmReliability: AlarmReliability? get() = null
 
+    /**
+     * True when the phone is stopping the alarm screen from opening over a locked phone (notifications are off, or
+     * Android 14's full-screen alerts are not allowed). The alarm still rings; the tab says so and offers
+     * [openAlarmScreenAccess]. False where this does not apply.
+     */
+    val alarmScreenBlocked: StateFlow<Boolean> get() = NeverBlocked
+
     /** Starts a night with [plan]. Does nothing while one is running. */
     fun start(plan: SleepPlan)
 
@@ -51,7 +58,12 @@ interface SleepEngine {
 
     /** Opens the phone's own page where exact alarms are allowed; does nothing where there is none. */
     fun openAlarmAccess()
+
+    /** Opens the phone's own page where the alarm screen can be allowed; does nothing where there is none. */
+    fun openAlarmScreenAccess() {}
 }
+
+private val NeverBlocked: StateFlow<Boolean> = MutableStateFlow(false).asStateFlow()
 
 /**
  * An engine with nothing behind it: it keeps a session in memory and counts nothing. Demo mode, the

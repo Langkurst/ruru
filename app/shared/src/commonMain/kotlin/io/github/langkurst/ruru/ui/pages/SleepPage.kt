@@ -336,6 +336,13 @@ private fun AlarmsPanel(sleep: SleepModel) {
             }
             Spacer(Modifier.height(10.dp))
         }
+        val screenBlocked by sleep.engine.alarmScreenBlocked.collectAsState()
+        if (screenBlocked && alarms.any { it.enabled }) {
+            Txt(stringResource(Res.string.sleep_alarm_screen_blocked), Ruru.type.small, c.ink2)
+            Spacer(Modifier.height(8.dp))
+            QuietButton(stringResource(Res.string.sleep_alarm_screen_allow), sleep.engine::openAlarmScreenAccess)
+            Spacer(Modifier.height(10.dp))
+        }
         if (alarms.isEmpty()) Txt(stringResource(Res.string.sleep_alarms_empty), Ruru.type.body, c.ink3)
         for (alarm in alarms) {
             AlarmRow(sleep, alarm, open = editing == alarm.id, onToggleEdit = { editing = if (editing == alarm.id) null else alarm.id })

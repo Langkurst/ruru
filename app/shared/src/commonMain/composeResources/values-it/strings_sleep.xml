@@ -76,6 +76,8 @@
     <string name="sleep_snooze_minutes">%1$d min</string>
     <string name="sleep_alarms_blocked">Android deve dare il suo consenso perché Ruru faccia suonare una sveglia al minuto giusto. Fino ad allora le tue sveglie restano spente.</string>
     <string name="sleep_alarms_allow">Consenti sveglie</string>
+    <string name="sleep_alarm_screen_blocked">Android non lascia che Ruru apra la sua schermata della sveglia. La sveglia suona comunque, ma Ferma e Posticipa potrebbero mancare con il telefono bloccato.</string>
+    <string name="sleep_alarm_screen_allow">Consenti la schermata della sveglia</string>
     <string name="sleep_end_title">Quando finisce il timer</string>
     <string name="sleep_end_action">Cuffie</string>
     <string name="sleep_end_action_stop">Ferma solo i suoni</string>

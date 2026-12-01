@@ -2,6 +2,7 @@ package io.github.langkurst.ruru.android.sleep
 
 import android.content.Context
 import android.media.AudioAttributes
+import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFormat
 import android.media.AudioManager
@@ -9,6 +10,8 @@ import android.media.AudioTrack
 import android.media.Ringtone
 import android.media.RingtoneManager
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.os.Process
 import io.github.langkurst.ruru.sleep.AlarmOutput
 import io.github.langkurst.ruru.sleep.SleepAlarm
@@ -45,6 +48,25 @@ internal class SleepPlayer(private val context: Context) {
     /** True while the night's sounds are being played. */
     val nightPlaying: Boolean get() = night != null
 
+    /** True once earbuds have been the way out during this night: only then does losing them hold the sound. */
+    @Volatile private var nightHadEarbuds = false
+
+    /**
+     * The earbuds going away in the night (Bluetooth drops, a wire is pulled) must not move the sound to the phone's
+     * speaker: the night's track is held, and plays on from where the night has got to when the route returns.
+     */
+    private val routeCallback = object : AudioDeviceCallback() {
+        override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>?) = checkRoute()
+        override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>?) = checkRoute()
+    }
+    private var watchingRoute = false
+
+    private fun checkRoute() {
+        val reachable = earbudsReachable()
+        if (reachable) nightHadEarbuds = true
+        night?.held = nightHadEarbuds && !reachable
+    }
+
     fun startNight(plan: SleepPlan, timeline: SleepTimeline, seed: Long) {
         stopNight()
         this.timeline = timeline
@@ -67,6 +89,12 @@ internal class SleepPlayer(private val context: Context) {
                 mixer.render(out, frames)
             },
         ).also { it.start() }
+        nightHadEarbuds = earbudsReachable()
+        if (!watchingRoute) {
+            watchingRoute = true
+            runCatching { audio.registerAudioDeviceCallback(routeCallback, Handler(Looper.getMainLooper())) }
+        }
+        checkRoute()
     }
 
     /** "+N min": the fade moves later with the end. */
@@ -76,6 +104,10 @@ internal class SleepPlayer(private val context: Context) {
 
     /** Ends the night's sounds now. The caller has already faded them if it wanted a fade (the timer's own fade-out does). */
     fun stopNight() {
+        if (watchingRoute) {
+            watchingRoute = false
+            runCatching { audio.unregisterAudioDeviceCallback(routeCallback) }
+        }
         night?.finish()
         night = null
         timeline = null
@@ -161,6 +193,9 @@ internal class SleepPlayer(private val context: Context) {
         @Volatile private var running = true
         private var track: AudioTrack? = null
 
+        /** True while the sound is held (the earbuds have gone): the track is paused and nothing is written. */
+        @Volatile var held = false
+
         init {
             priority = MAX_PRIORITY
         }
@@ -196,7 +231,21 @@ internal class SleepPlayer(private val context: Context) {
             val buffer = FloatArray(CHUNK_FRAMES * 2)
             try {
                 t.play()
+                var paused = false
                 while (running) {
+                    if (held) {
+                        if (!paused) {
+                            runCatching { t.pause() }
+                            runCatching { t.flush() }
+                            paused = true
+                        }
+                        try { sleep(150) } catch (e: InterruptedException) { /* the loop checks running */ }
+                        continue
+                    }
+                    if (paused) {
+                        runCatching { t.play() }
+                        paused = false
+                    }
                     render(buffer, CHUNK_FRAMES, System.currentTimeMillis())
                     val written = t.write(buffer, 0, buffer.size, AudioTrack.WRITE_BLOCKING)
                     if (written < 0) break
