@@ -9,6 +9,7 @@
   "nav.download": "Downloaden",
   "nav.compare": "Vergelijken",
   "nav.privacy": "Privacy",
+  "nav.feedback": "Suggesties en bugs",
   "lang.label": "Taal",
 
   "intro.p1": "Ruru wijzigt de instellingen van je Bose-koptelefoon en van sommige koptelefoons van andere fabrikanten. Het werkt op je computer en op je telefoon.",
@@ -163,7 +164,7 @@
   "footer.keaclip": "<a>KeaClip</a>, een gratis Windows-app om videoclips op te slaan, bij te knippen en te delen.",
   "footer.source": "Broncode",
   "footer.changelog": "Wijzigingslogboek",
-  "footer.report": "Een probleem melden",
+  "footer.report": "Suggesties en bugs",
 
   "js.locale": "nl",
   "js.hero.windows": "Downloaden voor Windows",

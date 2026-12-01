@@ -227,6 +227,8 @@
     <string name="footer_report_copied">Copied</string>
     <string name="footer_support_hint">Ruru is free. If it helps you, you can shout the developer a coffee on Ko-fi.</string>
     <string name="footer_support">Support Ruru</string>
+    <string name="footer_feedback">Suggestions and bugs</string>
+    <string name="footer_feedback_hint">Found a bug or have an idea? This opens GitHub in your browser.</string>
     <string name="page_sound">Sound</string>
     <string name="page_sound_lead">Choose a listening mode, set how much noise is blocked and shape the sound.</string>
     <string name="page_settings_lead">Set how your headphones behave and how Ruru runs.</string>

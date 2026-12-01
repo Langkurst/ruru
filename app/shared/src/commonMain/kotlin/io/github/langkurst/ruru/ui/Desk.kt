@@ -85,6 +85,7 @@ import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.DeskPage
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
+import io.github.langkurst.ruru.app.FEEDBACK_URL
 import io.github.langkurst.ruru.app.SUPPORT_URL
 import io.github.langkurst.ruru.app.UpdateState
 import io.github.langkurst.ruru.app.Updates
@@ -301,6 +302,10 @@ private fun Sidebar(
             Spacer(Modifier.width(10.dp))
             LinkText(stringResource(Res.string.footer_support)) { runCatching { browser.openUri(SUPPORT_URL) } }
         }
+        Spacer(Modifier.height(4.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+            LinkText(stringResource(Res.string.footer_feedback)) { runCatching { browser.openUri(FEEDBACK_URL) } }
+        }
     }
 }
 
@@ -440,6 +445,11 @@ private fun AboutPage(model: AppModel, state: AppState, appVersion: String, upda
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Txt(stringResource(Res.string.footer_support_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
                     QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } })
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Txt(stringResource(Res.string.footer_feedback_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
+                    QuietButton(stringResource(Res.string.footer_feedback), { runCatching { browser.openUri(FEEDBACK_URL) } })
                 }
             }
             if (headphones) AboutPanel(state.headset, column())

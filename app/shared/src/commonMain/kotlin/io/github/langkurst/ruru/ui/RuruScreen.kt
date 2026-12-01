@@ -71,6 +71,7 @@ import io.github.langkurst.ruru.app.DeskPage
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.app.PhoneTab
+import io.github.langkurst.ruru.app.FEEDBACK_URL
 import io.github.langkurst.ruru.app.SUPPORT_URL
 import io.github.langkurst.ruru.app.UpdateState
 import io.github.langkurst.ruru.app.Updates
@@ -772,6 +773,11 @@ internal fun Footer(state: AppState, model: AppModel, appVersion: String, extras
             Txt(stringResource(Res.string.footer_support_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
             // Opens the page in the browser. With no browser to hand, the button does nothing.
             QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } })
+        }
+        Spacer(Modifier.height(8.dp))
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Txt(stringResource(Res.string.footer_feedback_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
+            QuietButton(stringResource(Res.string.footer_feedback), { runCatching { browser.openUri(FEEDBACK_URL) } })
         }
         // The sleep sounds are recordings by people who gave them away; phones have them, so phones say who made them.
         if (LocalSleep.current != null && LocalSystemKind.current.phone) {

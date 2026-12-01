@@ -9,6 +9,7 @@
   "nav.download": "下载",
   "nav.compare": "对比",
   "nav.privacy": "隐私",
+  "nav.feedback": "建议与问题反馈",
   "lang.label": "语言",
 
   "intro.p1": "Ruru 可以更改你的 Bose 耳机和部分其他厂商耳机的设置，电脑和手机上都能用。",
@@ -163,7 +164,7 @@
   "footer.keaclip": "<a>KeaClip</a>，一款免费的 Windows 应用，用来保存、剪辑和分享视频片段。",
   "footer.source": "源代码",
   "footer.changelog": "更新日志",
-  "footer.report": "报告问题",
+  "footer.report": "建议与问题反馈",
 
   "js.locale": "zh-CN",
   "js.hero.windows": "下载 Windows 版",

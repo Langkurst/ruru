@@ -9,6 +9,7 @@
   "nav.download": "Pobierz",
   "nav.compare": "Porównanie",
   "nav.privacy": "Prywatność",
+  "nav.feedback": "Sugestie i błędy",
   "lang.label": "Język",
 
   "intro.p1": "Ruru zmienia ustawienia twoich słuchawek Bose i niektórych słuchawek innych producentów. Działa na komputerze i na telefonie.",
@@ -163,7 +164,7 @@
   "footer.keaclip": "<a>KeaClip</a>, darmowa aplikacja na Windows do zapisywania, przycinania i udostępniania klipów wideo.",
   "footer.source": "Kod źródłowy",
   "footer.changelog": "Lista zmian",
-  "footer.report": "Zgłoś problem",
+  "footer.report": "Sugestie i błędy",
 
   "js.locale": "pl",
   "js.hero.windows": "Pobierz na Windowsa",

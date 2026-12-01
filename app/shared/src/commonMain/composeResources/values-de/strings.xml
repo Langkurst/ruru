@@ -226,6 +226,8 @@
     <string name="footer_report_copied">Kopiert</string>
     <string name="footer_support_hint">Ruru ist kostenlos. Wenn es dir hilft, kannst du dem Entwickler auf Ko-fi einen Kaffee spendieren.</string>
     <string name="footer_support">Ruru unterstützen</string>
+    <string name="footer_feedback">Vorschläge und Fehler</string>
+    <string name="footer_feedback_hint">Fehler gefunden oder eine Idee? Das öffnet GitHub im Browser.</string>
     <string name="page_sound">Klang</string>
     <string name="page_sound_lead">Wähle einen Hörmodus, stelle ein, wie viel Lärm blockiert wird, und passe den Klang an.</string>
     <string name="page_settings_lead">Lege fest, wie sich deine Kopfhörer verhalten und wie Ruru läuft.</string>

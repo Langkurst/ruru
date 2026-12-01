@@ -1,0 +1,23 @@
+name: Suggestion
+description: An idea for Ruru
+labels: ["suggestion"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't paste Bluetooth addresses or serial numbers.
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why it would help
+  - type: input
+    id: where
+    attributes:
+      label: Headphones or system it's for
+      placeholder: Any, or QC45 on Android

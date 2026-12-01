@@ -9,6 +9,7 @@
   "nav.download": "Télécharger",
   "nav.compare": "Comparer",
   "nav.privacy": "Confidentialité",
+  "nav.feedback": "Suggestions et bogues",
   "lang.label": "Langue",
 
   "intro.p1": "Ruru modifie les réglages de votre casque Bose et de certains casques d’autres fabricants. Il fonctionne sur votre ordinateur et sur votre téléphone.",
@@ -163,7 +164,7 @@
   "footer.keaclip": "<a>KeaClip</a>, une app Windows gratuite pour enregistrer, couper et partager des clips vidéo.",
   "footer.source": "Code source",
   "footer.changelog": "Historique des versions",
-  "footer.report": "Signaler un problème",
+  "footer.report": "Suggestions et bogues",
 
   "js.locale": "fr",
   "js.hero.windows": "Télécharger pour Windows",

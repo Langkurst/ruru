@@ -9,6 +9,7 @@
   "nav.download": "Baixar",
   "nav.compare": "Comparar",
   "nav.privacy": "Privacidade",
+  "nav.feedback": "Sugestões e bugs",
   "lang.label": "Idioma",
 
   "intro.p1": "Ruru muda os ajustes dos seus fones de ouvido Bose e de alguns fones de outros fabricantes. Funciona no computador e no celular.",
@@ -163,7 +164,7 @@
   "footer.keaclip": "<a>KeaClip</a>, um app gratuito para Windows para salvar, cortar e compartilhar clipes de vídeo.",
   "footer.source": "Código-fonte",
   "footer.changelog": "Histórico de alterações",
-  "footer.report": "Relatar um problema",
+  "footer.report": "Sugestões e bugs",
 
   "js.locale": "pt-BR",
   "js.hero.windows": "Baixar para Windows",

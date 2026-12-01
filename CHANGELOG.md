@@ -16,6 +16,8 @@
 - The Windows and Mac downloads are smaller: the Windows installers by 3.3 MB and the Mac download by 1.5 MB.
   The libraries for Linux Bluetooth now ship only in the Linux downloads.
 - iPhone: Stop in Sleep now fades the sound out over two seconds, as it does on Android.
+- Suggestions and bugs: every app and the website now have a Suggestions and bugs link that opens GitHub,
+  with one form for a bug and one for an idea.
 - iPhone: the alarm sound takes 212 KB instead of 800 KB, and two sounds loading at the same moment no longer
   lose one of them.
 

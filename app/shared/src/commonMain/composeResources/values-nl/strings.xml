@@ -226,6 +226,8 @@
     <string name="footer_report_copied">Gekopieerd</string>
     <string name="footer_support_hint">Ruru is gratis. Als het je helpt, kun je de ontwikkelaar op Ko-fi een kop koffie geven.</string>
     <string name="footer_support">Steun Ruru</string>
+    <string name="footer_feedback">Suggesties en bugs</string>
+    <string name="footer_feedback_hint">Een bug gevonden of een idee? Dit opent GitHub in je browser.</string>
     <string name="page_sound">Geluid</string>
     <string name="page_sound_lead">Kies een luistermodus, stel in hoeveel lawaai wordt geblokkeerd en geef het geluid vorm.</string>
     <string name="page_settings_lead">Stel in hoe je koptelefoon zich gedraagt en hoe Ruru werkt.</string>
