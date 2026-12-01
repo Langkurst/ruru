@@ -16,6 +16,8 @@
     <string name="support_legend_experimental">Experimental: built from published research and a virtual headset, not yet tried on real hardware.</string>
     <string name="support_why_service">Not possible: an iPhone can't open the Bluetooth service these headphones use.</string>
     <string name="support_why_adverts">Not possible: Apple doesn't let a Mac or an iPhone app read AirPods or Beats.</string>
+    <string name="support_why_usb_android">Not possible yet: Ruru can't reach USB headsets on Android.</string>
+    <string name="support_why_usb_iphone">Not possible: an iPhone app can't reach a USB headset's controls.</string>
     <string name="tools_lab_title">Lab</string>
     <string name="tools_lab_text">Reads what your headphones report, one item at a time, and lists it. It only reads: nothing on the headphones changes.</string>
     <string name="tools_lab_note">The list leaves out addresses and serial numbers. Look it over before you share it.</string>

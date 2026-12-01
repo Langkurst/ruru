@@ -77,7 +77,10 @@ class VendorDemoPlatform(
     override val name: String = "Demo"
     override val supported: Boolean = true
     override val routes: Set<RouteKind> = RouteKind.entries.toSet()
-    private val candidate = HeadsetCandidate(key = "demo", name = headset.name, connected = true, uuids = uuids, link = HeadsetLink.CLASSIC)
+    private val candidate = HeadsetCandidate(
+        key = "demo", name = headset.name, connected = true, uuids = uuids,
+        link = if (headset.usb != null) HeadsetLink.USB else HeadsetLink.CLASSIC, usb = headset.usb,
+    )
 
     override suspend fun headsets(): List<HeadsetCandidate> = listOf(candidate)
 

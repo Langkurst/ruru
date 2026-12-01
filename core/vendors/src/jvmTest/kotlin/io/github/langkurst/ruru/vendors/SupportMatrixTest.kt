@@ -23,7 +23,10 @@ class SupportMatrixTest {
 
     @Test fun `every maker has a cell for every system, and every driven maker has a row`() {
         assertEquals(
-            setOf(DeviceFamily.BOSE, DeviceFamily.SONY, DeviceFamily.SENNHEISER, DeviceFamily.SOUNDCORE, DeviceFamily.JBL, DeviceFamily.BRAGI, DeviceFamily.APPLE_ADVERT),
+            setOf(
+                DeviceFamily.BOSE, DeviceFamily.SONY, DeviceFamily.SENNHEISER, DeviceFamily.SOUNDCORE, DeviceFamily.JBL, DeviceFamily.BRAGI,
+                DeviceFamily.APPLE_ADVERT, DeviceFamily.LOGITECH,
+            ),
             SupportMatrix.rows.map { it.family }.toSet(),
         )
         assertEquals(VendorRegistry.vendors.map { it.family }.toSet(), SupportMatrix.rows.map { it.family }.toSet())
@@ -38,6 +41,14 @@ class SupportMatrixTest {
         assertEquals(SupportLevel.NOT_POSSIBLE, SupportMatrix.cell(DeviceFamily.APPLE_ADVERT, SupportSystem.MACOS)!!.level)
         assertEquals(SupportLevel.BATTERY_ONLY, SupportMatrix.cell(DeviceFamily.APPLE_ADVERT, SupportSystem.WINDOWS)!!.level)
         assertEquals(SupportLevel.EXPERIMENTAL, SupportMatrix.cell(DeviceFamily.JBL, SupportSystem.IPHONE)!!.level)
+    }
+
+    @Test fun `Logitech's USB headsets are Experimental on the computers and not possible on the phones, each with its own reason`() {
+        for (system in listOf(SupportSystem.WINDOWS, SupportSystem.MACOS, SupportSystem.LINUX)) {
+            assertEquals(SupportLevel.EXPERIMENTAL, SupportMatrix.cell(DeviceFamily.LOGITECH, system)!!.level, "$system")
+        }
+        assertEquals(NotPossibleReason.NO_USB_YET, SupportMatrix.cell(DeviceFamily.LOGITECH, SupportSystem.ANDROID)!!.why)
+        assertEquals(NotPossibleReason.NO_USB_IPHONE, SupportMatrix.cell(DeviceFamily.LOGITECH, SupportSystem.IPHONE)!!.why)
     }
 
     @Test fun `a maker that opens a Bluetooth service is not possible on an iPhone, and every other cell of those makers is Experimental`() {

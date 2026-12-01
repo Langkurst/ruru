@@ -16,6 +16,8 @@
     <string name="support_legend_experimental">Eksperymentalne: zbudowane z opublikowanych badań i wirtualnego zestawu, jeszcze niewypróbowane na prawdziwym sprzęcie.</string>
     <string name="support_why_service">Niemożliwe: iPhone nie otworzy usługi Bluetooth tych słuchawek.</string>
     <string name="support_why_adverts">Niemożliwe: Apple nie pozwala aplikacji na Maca ani iPhone'a odczytać AirPods ani Beats.</string>
+    <string name="support_why_usb_android">Jeszcze niemożliwe: Ruru nie obsługuje jeszcze zestawów USB na Androidzie.</string>
+    <string name="support_why_usb_iphone">Niemożliwe: aplikacja na iPhone'a nie ma dostępu do sterowania zestawem USB.</string>
     <string name="tools_lab_title">Laboratorium</string>
     <string name="tools_lab_text">Odczytuje to, co zgłaszają słuchawki, pozycja po pozycji, i wypisuje listę. Tylko czyta: nic w słuchawkach się nie zmienia.</string>
     <string name="tools_lab_note">Lista pomija adresy i numery seryjne. Przejrzyj ją, zanim ją udostępnisz.</string>

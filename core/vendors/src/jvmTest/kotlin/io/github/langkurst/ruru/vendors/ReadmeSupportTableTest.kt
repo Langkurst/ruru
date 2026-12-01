@@ -50,7 +50,7 @@ class ReadmeSupportTableTest {
     @Test fun `the README names every maker of the table in its affiliation line`() {
         val text = lf(readme().readText())
         val line = text.substringAfter("## Not affiliated").substringBefore("## Licence")
-        for (name in listOf("Bose", "Sony", "Sennheiser", "Soundcore", "JBL", "Harman", "Skullcandy", "Apple", "Beats")) {
+        for (name in listOf("Bose", "Sony", "Sennheiser", "Soundcore", "JBL", "Harman", "Skullcandy", "Apple", "Beats", "Logitech")) {
             assertTrue(line.contains(name), "the affiliation paragraph should name $name")
         }
         assertTrue(line.contains("trademarks of"), "it should say the names are trademarks of their owners")

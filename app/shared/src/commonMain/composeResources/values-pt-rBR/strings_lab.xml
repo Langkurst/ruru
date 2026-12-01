@@ -16,6 +16,8 @@
     <string name="support_legend_experimental">Experimental: feito a partir de pesquisa publicada e de um fone virtual, ainda não testado em hardware real.</string>
     <string name="support_why_service">Não é possível: um iPhone não consegue abrir o serviço Bluetooth deste fone.</string>
     <string name="support_why_adverts">Não é possível: a Apple não deixa um app de Mac ou iPhone ler AirPods ou Beats.</string>
+    <string name="support_why_usb_android">Ainda não é possível: o Ruru ainda não alcança headsets USB no Android.</string>
+    <string name="support_why_usb_iphone">Não é possível: um app de iPhone não alcança os controles de um headset USB.</string>
     <string name="tools_lab_title">Laboratório</string>
     <string name="tools_lab_text">Lê o que o seu fone informa, item por item, e lista tudo. Só lê: nada muda no fone.</string>
     <string name="tools_lab_note">A lista deixa de fora endereços e números de série. Confira antes de compartilhar.</string>

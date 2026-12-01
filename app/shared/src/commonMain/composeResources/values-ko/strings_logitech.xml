@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Logitech headsets: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the notes and the reasons a connection is refused. -->
+    <string name="vendor_logitech_sidetone">사이드톤</string>
+    <string name="vendor_logitech_sidetone_hint">헤드셋에서 내 목소리가 들리는 정도</string>
+    <string name="logitech_note_experimental">실험적: Logitech가 공개한 HID++ 문서와 가상 헤드셋으로 만들었으며, 아직 실제 기기에서 시험하지 않았습니다.</string>
+    <string name="logitech_note_unknown_model">실험적: Ruru가 아직 이 Logitech 모델을 모르기 때문에 헤드셋이 알려 주는 내용만 보여 주고 아무것도 바꾸지 않습니다.</string>
+    <string name="logitech_note_headset_off">수신기는 꽂혀 있지만 헤드셋이 꺼져 있거나 범위를 벗어났습니다.</string>
+    <string name="logitech_message_no_answer">Logitech 헤드셋이 응답하지 않습니다. 헤드셋을 켜거나 수신기를 다시 꽂으세요.</string>
+    <string name="logitech_message_old_protocol">이 Logitech 기기는 Ruru가 지원하지 않는 이전 프로토콜을 사용합니다.</string>
+    <string name="logitech_message_no_features">이 Logitech 헤드셋이 설정을 알려 주지 않아 Ruru가 제어하지 않습니다.</string>
+    <string name="logitech_message_not_headset">이 Logitech 기기는 헤드셋이 아니라고 알려 와서 Ruru가 건드리지 않습니다.</string>
+    <string name="logitech_message_hidraw_permission">Linux가 Ruru의 헤드셋 열기를 허용하지 않았습니다. Logitech용 Ruru udev 규칙을 설치한 뒤 수신기를 다시 꽂으세요.</string>
+</resources>

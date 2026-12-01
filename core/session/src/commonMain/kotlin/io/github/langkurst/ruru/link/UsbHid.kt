@@ -100,9 +100,12 @@ class HidHeadsetMatch(
     /** The collections that carry the maker's protocol, by (usage page, usage); tried in the order of [rank], lowest first. */
     val collection: (usagePage: Int, usage: Int) -> Boolean,
     val rank: (usagePage: Int, usage: Int) -> Int = { _, _ -> 0 },
+    /** Product ids never listed, whatever their name says (a headset that speaks another protocol on a look-alike page). */
+    val neverProductIds: Set<Int> = emptySet(),
 ) {
     fun offers(c: HidCollection): Boolean =
-        c.ids.vendorId in vendorIds && c.usagePage in LinkRoute.VENDOR_USAGE_PAGES && collection(c.usagePage, c.usage) &&
+        c.ids.vendorId in vendorIds && c.ids.productId !in neverProductIds &&
+            c.usagePage in LinkRoute.VENDOR_USAGE_PAGES && collection(c.usagePage, c.usage) &&
             (c.ids.productId in productIds || productWords.any { w -> c.product?.contains(w, ignoreCase = true) == true })
 
     /**

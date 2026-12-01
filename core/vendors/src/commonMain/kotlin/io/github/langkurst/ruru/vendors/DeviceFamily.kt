@@ -29,6 +29,9 @@ enum class DeviceFamily {
     /** AirPods and Beats: battery from their Bluetooth LE adverts only. Nothing is ever sent to them. */
     APPLE_ADVERT,
 
+    /** Logitech's gaming headsets: HID++ 2.0 over USB (a LIGHTSPEED receiver or a cable), never over Bluetooth. */
+    LOGITECH,
+
     /**
      * Any other headset. Ruru doesn't speak its control protocol, so it is never opened and never
      * sent a byte: other stacks have been seen to power off on a stray frame (Earshot's research).
@@ -40,7 +43,7 @@ enum class DeviceFamily {
         /**
          * By Bluetooth name alone, in Earshot's order: Bragi, Soundcore, Sennheiser (before Bose: a
          * Sennheiser must never get the BMAP channel walk), Sony, JBL, Bose (the QCY rule: "QC" must
-         * be followed by a model), then AirPods and Beats. An unknown name is [GENERIC].
+         * be followed by a model), then AirPods and Beats, then Logitech. An unknown name is [GENERIC].
          */
         fun forName(name: String?): DeviceFamily =
             VendorRegistry.vendors.firstOrNull { it.detect(name) }?.family ?: GENERIC

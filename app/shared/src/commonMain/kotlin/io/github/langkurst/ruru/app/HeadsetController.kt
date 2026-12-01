@@ -364,7 +364,7 @@ class HeadsetController(
             return Attempt(openProblem(target.name, e), waitForRetry = e is ExplainedConnectException && !e.retry)
         }
         val conn = try {
-            vendor.session(transport, scope)
+            vendor.session(transport, scope, target)
         } catch (e: CancellationException) {
             transport.close()
             throw e

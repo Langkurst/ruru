@@ -1,0 +1,9 @@
+# Lets the person signed in at this computer open Logitech USB HID devices (hidraw), so Ruru can read
+# and change a Logitech gaming headset's settings without root. systemd's "uaccess" tag gives the
+# active seat's user access and takes it away when they sign out; it must be applied before
+# 73-seat-late.rules, hence the 70- prefix.
+#
+# Install (then unplug and replug the headset's receiver or cable):
+#   sudo cp 70-ruru-logitech.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+KERNEL=="hidraw*", SUBSYSTEM=="hidraw", ATTRS{idVendor}=="046d", TAG+="uaccess"

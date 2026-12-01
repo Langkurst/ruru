@@ -152,6 +152,8 @@ private fun levelWord(level: SupportLevel): StringResource = when (level) {
 private fun reasonSentence(reason: NotPossibleReason): StringResource = when (reason) {
     NotPossibleReason.NO_SERVICE_LINK -> Res.string.support_why_service
     NotPossibleReason.NO_ADVERTS -> Res.string.support_why_adverts
+    NotPossibleReason.NO_USB_YET -> Res.string.support_why_usb_android
+    NotPossibleReason.NO_USB_IPHONE -> Res.string.support_why_usb_iphone
 }
 
 /**

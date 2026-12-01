@@ -16,6 +16,8 @@
     <string name="support_legend_experimental">Expérimental : conçu d'après des recherches publiées et un casque virtuel, pas encore essayé sur du vrai matériel.</string>
     <string name="support_why_service">Impossible : un iPhone ne peut pas ouvrir le service Bluetooth de ce casque.</string>
     <string name="support_why_adverts">Impossible : Apple ne laisse pas une app Mac ou iPhone lire les AirPods ou Beats.</string>
+    <string name="support_why_usb_android">Pas encore possible : Ruru n'atteint pas encore les casques USB sous Android.</string>
+    <string name="support_why_usb_iphone">Impossible : une app iPhone ne peut pas atteindre les commandes d'un casque USB.</string>
     <string name="tools_lab_title">Labo</string>
     <string name="tools_lab_text">Lit ce que votre casque indique, élément par élément, et en dresse la liste. Il ne fait que lire : rien ne change sur le casque.</string>
     <string name="tools_lab_note">La liste omet les adresses et les numéros de série. Relisez-la avant de la partager.</string>

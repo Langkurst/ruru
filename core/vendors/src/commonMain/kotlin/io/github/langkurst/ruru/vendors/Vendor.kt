@@ -4,6 +4,7 @@ import io.github.langkurst.ruru.link.ByteTransport
 import io.github.langkurst.ruru.link.HeadsetCandidate
 import io.github.langkurst.ruru.link.LinkRoute
 import io.github.langkurst.ruru.link.RouteKind
+import io.github.langkurst.ruru.link.UsbIds
 import kotlinx.coroutines.CoroutineScope
 
 /**
@@ -33,12 +34,22 @@ interface Vendor {
     /** The session over an open [transport]. Called only when [sessionReady]. */
     fun session(transport: ByteTransport, scope: CoroutineScope): HeadsetSession
 
+    /**
+     * The session for [candidate], for a maker that tells models apart by what the platform saw before
+     * opening (Logitech: the USB product id). The controller calls this one; most makers read the model
+     * from the headset itself and keep the default.
+     */
+    fun session(transport: ByteTransport, scope: CoroutineScope, candidate: HeadsetCandidate): HeadsetSession = session(transport, scope)
+
     /** A simulated headset of this maker for demo mode and tests, or null when there is none yet. */
     fun virtual(): VirtualHeadset? = null
 }
 
-/** A simulated headset: its Bluetooth [name] and a fresh byte pipe to it per connection ([open]). */
-class VirtualHeadset(val name: String, val open: () -> ByteTransport)
+/**
+ * A simulated headset: its [name] (Bluetooth, or the USB maker and product), a fresh byte pipe to it
+ * per connection ([open]), and its USB ids when it stands for a USB headset (null over Bluetooth).
+ */
+class VirtualHeadset(val name: String, val usb: UsbIds? = null, val open: () -> ByteTransport)
 
 /** For a vendor whose session isn't written yet (later milestones): fails loudly, sends nothing. */
 internal fun notYet(family: DeviceFamily): Nothing =

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Logitech headsets: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the notes and the reasons a connection is refused. -->
+    <string name="vendor_logitech_sidetone">Retorno de voz</string>
+    <string name="vendor_logitech_sidetone_hint">Cuánto de tu propia voz oyes en los auriculares</string>
+    <string name="logitech_note_experimental">Experimental: hecho a partir de los documentos HID++ publicados por Logitech y unos auriculares virtuales, aún no probado en hardware real.</string>
+    <string name="logitech_note_unknown_model">Experimental: Ruru aún no conoce este modelo de Logitech, así que muestra lo que informan los auriculares y no cambia nada.</string>
+    <string name="logitech_note_headset_off">El receptor está conectado, pero los auriculares están apagados o fuera de alcance.</string>
+    <string name="logitech_message_no_answer">Los auriculares Logitech no respondieron. Enciéndelos o vuelve a conectar su receptor.</string>
+    <string name="logitech_message_old_protocol">Este dispositivo Logitech usa un protocolo antiguo que Ruru no controla.</string>
+    <string name="logitech_message_no_features">Estos auriculares Logitech no informaron sus ajustes, así que Ruru no los controla.</string>
+    <string name="logitech_message_not_headset">Este dispositivo Logitech dice que no son auriculares, así que Ruru no lo toca.</string>
+    <string name="logitech_message_hidraw_permission">Linux no dejó que Ruru abriera los auriculares. Instala la regla udev de Ruru para Logitech y vuelve a conectar el receptor.</string>
+</resources>
