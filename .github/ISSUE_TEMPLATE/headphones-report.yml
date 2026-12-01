@@ -1,5 +1,5 @@
 name: Headphones report
-description: Tell us how Ruru works with your Bose headphones
+description: Tell us how Ruru works with your headphones
 labels: ["headphones report"]
 body:
   - type: markdown

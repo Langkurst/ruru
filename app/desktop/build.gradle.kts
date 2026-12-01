@@ -76,7 +76,7 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Ruru"
             packageVersion = ruruVersion
-            description = "Open-source app for Bose headphones"
+            description = "Open-source app for your headphones"
             vendor = "Langkurst"
             copyright = "Copyright (c) 2026 Langkurst and Earshot contributors. MIT licence."
             licenseFile.set(rootProject.file("LICENSE"))
@@ -105,7 +105,7 @@ compose.desktop {
                 infoPlist {
                     extraKeysRawXml = """
                         <key>NSBluetoothAlwaysUsageDescription</key>
-                        <string>Ruru talks to your Bose headphones over Bluetooth to show and change their settings.</string>
+                        <string>Ruru talks to your headphones over Bluetooth to show and change their settings.</string>
                     """.trimIndent()
                 }
             }

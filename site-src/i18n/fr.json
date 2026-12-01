@@ -3,8 +3,8 @@
   "_status": "done",
   "_htmlLang": "fr",
 
-  "meta.title": "Ruru, une app gratuite pour casques Bose",
-  "meta.description": "Ruru modifie les réglages de votre casque Bose et de certains casques d’autres fabricants. Il fonctionne sur votre ordinateur et sur votre téléphone.",
+  "meta.title": "Ruru, une app gratuite et open source pour votre casque",
+  "meta.description": "Ruru modifie les réglages de votre casque de Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy ou Logitech. Il fonctionne sur votre ordinateur et sur votre téléphone.",
 
   "nav.download": "Télécharger",
   "nav.compare": "Comparer",
@@ -12,8 +12,8 @@
   "nav.feedback": "Suggestions et bogues",
   "lang.label": "Langue",
 
-  "intro.p1": "Ruru modifie les réglages de votre casque Bose et de certains casques d’autres fabricants. Il fonctionne sur votre ordinateur et sur votre téléphone.",
-  "intro.p2": "Il est gratuit. Pas besoin de compte, et il n'utilise internet que lorsque vous recherchez des mises à jour.",
+  "intro.p1": "Ruru modifie les réglages de votre casque de Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy ou Logitech. Il fonctionne sur votre ordinateur et sur votre téléphone.",
+  "intro.p2": "Il est gratuit et open source. Pas besoin de compte, et il n'utilise internet que lorsque vous recherchez des mises à jour.",
   "intro.download": "Télécharger",
   "intro.other": "Autres systèmes",
   "version.link": "<a>La dernière version est sur GitHub.</a>",

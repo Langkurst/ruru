@@ -3,8 +3,8 @@
   "_status": "done",
   "_htmlLang": "pl",
 
-  "meta.title": "Ruru, darmowa aplikacja do słuchawek Bose",
-  "meta.description": "Ruru zmienia ustawienia twoich słuchawek Bose i niektórych słuchawek innych producentów. Działa na komputerze i na telefonie.",
+  "meta.title": "Ruru, darmowa aplikacja open source do twoich słuchawek",
+  "meta.description": "Ruru zmienia ustawienia twoich słuchawek Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy i Logitech. Działa na komputerze i na telefonie.",
 
   "nav.download": "Pobierz",
   "nav.compare": "Porównanie",
@@ -12,8 +12,8 @@
   "nav.feedback": "Sugestie i błędy",
   "lang.label": "Język",
 
-  "intro.p1": "Ruru zmienia ustawienia twoich słuchawek Bose i niektórych słuchawek innych producentów. Działa na komputerze i na telefonie.",
-  "intro.p2": "Aplikacja jest darmowa. Nie wymaga konta i łączy się z internetem tylko wtedy, gdy sprawdzasz aktualizacje.",
+  "intro.p1": "Ruru zmienia ustawienia twoich słuchawek Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy i Logitech. Działa na komputerze i na telefonie.",
+  "intro.p2": "Aplikacja jest darmowa i ma otwarty kod źródłowy. Nie wymaga konta i łączy się z internetem tylko wtedy, gdy sprawdzasz aktualizacje.",
   "intro.download": "Pobierz",
   "intro.other": "Inne systemy",
   "version.link": "<a>Najnowsza wersja jest w serwisie GitHub.</a>",

@@ -1,6 +1,6 @@
 # Privacy
 
-Ruru talks to your Bose headphones, over Bluetooth, on your own device. It uses the internet only
+Ruru talks to your headphones, over Bluetooth or USB, on your own device. It uses the internet only
 when you click Check for updates in the Windows, macOS or Linux app.
 
 - No account, no sign-in.

@@ -1,6 +1,6 @@
 # Ruru
 
-Ruru is a free, open-source app for Bose headphones on Windows, macOS, Linux, Android and iPhone.
+Ruru is a free, open-source app for your headphones on Windows, macOS, Linux, Android and iPhone. It works with Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy and Logitech headphones, and shows the battery of AirPods and Beats. The Bose QC Ultra Headphones (1st Gen) are tested; the other makers are Experimental.
 It changes listening modes, noise cancelling, Wind Block, Immersive Audio, the equaliser,
 multipoint and other everyday settings. It also opens some headphones from Sony, Sennheiser,
 Soundcore, JBL and Skullcandy, Logitech gaming headsets plugged in over USB on a computer, and shows

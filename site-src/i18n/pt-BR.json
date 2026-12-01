@@ -3,8 +3,8 @@
   "_status": "done",
   "_htmlLang": "pt-BR",
 
-  "meta.title": "Ruru, um app gratuito para fones de ouvido Bose",
-  "meta.description": "Ruru muda os ajustes dos seus fones de ouvido Bose e de alguns fones de outros fabricantes. Funciona no computador e no celular.",
+  "meta.title": "Ruru, um app gratuito e de código aberto para seus fones de ouvido",
+  "meta.description": "Ruru muda os ajustes dos seus fones de ouvido Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy e Logitech. Funciona no computador e no celular.",
 
   "nav.download": "Baixar",
   "nav.compare": "Comparar",
@@ -12,8 +12,8 @@
   "nav.feedback": "Sugestões e bugs",
   "lang.label": "Idioma",
 
-  "intro.p1": "Ruru muda os ajustes dos seus fones de ouvido Bose e de alguns fones de outros fabricantes. Funciona no computador e no celular.",
-  "intro.p2": "É gratuito. Você não precisa de conta e ele só usa a internet quando você verifica atualizações.",
+  "intro.p1": "Ruru muda os ajustes dos seus fones de ouvido Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy e Logitech. Funciona no computador e no celular.",
+  "intro.p2": "É gratuito e de código aberto. Você não precisa de conta e ele só usa a internet quando você verifica atualizações.",
   "intro.download": "Baixar",
   "intro.other": "Outros sistemas",
   "version.link": "<a>A versão mais recente está no GitHub.</a>",

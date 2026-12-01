@@ -27,7 +27,7 @@
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>Ruru talks to your Bose headphones over Bluetooth to show and change their settings.</string>
+    <string>Ruru talks to your headphones over Bluetooth to show and change their settings.</string>
     <!-- Sleep: the sounds keep playing with the screen locked (audio), and the headphones stay
          connected through the night (bluetooth-central). -->
     <key>UIBackgroundModes</key>

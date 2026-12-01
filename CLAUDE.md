@@ -1,6 +1,6 @@
 # Ruru: notes for coding sessions
 
-Ruru is a free, open-source app for Bose headphones (Windows, macOS, Linux, Android, iPhone),
+Ruru is a free, open-source app for headphones (Windows, macOS, Linux, Android, iPhone): Bose is tested, other makers are Experimental,
 built with Kotlin Multiplatform and Compose Multiplatform. Earshot (MIT) is the source of the
 Bose protocol code; see CREDITS.md.
 

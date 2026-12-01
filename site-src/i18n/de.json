@@ -3,8 +3,8 @@
   "_status": "done",
   "_htmlLang": "de",
 
-  "meta.title": "Ruru, eine kostenlose App für Bose-Kopfhörer",
-  "meta.description": "Ruru ändert die Einstellungen deiner Bose-Kopfhörer und mancher Kopfhörer anderer Hersteller. Es läuft auf deinem Computer und auf deinem Handy.",
+  "meta.title": "Ruru, eine kostenlose Open-Source-App für deine Kopfhörer",
+  "meta.description": "Ruru ändert die Einstellungen deiner Kopfhörer von Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy und Logitech. Es läuft auf deinem Computer und auf deinem Handy.",
 
   "nav.download": "Download",
   "nav.compare": "Vergleich",
@@ -12,8 +12,8 @@
   "nav.feedback": "Vorschläge und Fehler",
   "lang.label": "Sprache",
 
-  "intro.p1": "Ruru ändert die Einstellungen deiner Bose-Kopfhörer und mancher Kopfhörer anderer Hersteller. Es läuft auf deinem Computer und auf deinem Handy.",
-  "intro.p2": "Es ist kostenlos. Du brauchst kein Konto, und es nutzt das Internet nur, wenn du nach Updates suchst.",
+  "intro.p1": "Ruru ändert die Einstellungen deiner Kopfhörer von Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy und Logitech. Es läuft auf deinem Computer und auf deinem Handy.",
+  "intro.p2": "Es ist kostenlos und Open Source. Du brauchst kein Konto, und es nutzt das Internet nur, wenn du nach Updates suchst.",
   "intro.download": "Download",
   "intro.other": "Andere Systeme",
   "version.link": "<a>Die neueste Version gibt es auf GitHub.</a>",

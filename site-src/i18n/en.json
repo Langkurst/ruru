@@ -2,8 +2,8 @@
   "_name": "English",
   "_htmlLang": "en-NZ",
 
-  "meta.title": "Ruru, a free app for Bose headphones",
-  "meta.description": "Ruru changes the settings on your Bose headphones, and on some headphones from other makers. It works on your computer and on your phone.",
+  "meta.title": "Ruru, a free, open-source app for your headphones",
+  "meta.description": "Ruru changes the settings on your headphones from Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy and Logitech. It works on your computer and on your phone.",
 
   "nav.download": "Download",
   "nav.compare": "Compare",
@@ -11,8 +11,8 @@
   "nav.feedback": "Suggestions and bugs",
   "lang.label": "Language",
 
-  "intro.p1": "Ruru changes the settings on your Bose headphones, and on some headphones from other makers. It works on your computer and on your phone.",
-  "intro.p2": "It's free. You don't need an account, and it only uses the internet when you check for updates.",
+  "intro.p1": "Ruru changes the settings on your headphones from Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy and Logitech. It works on your computer and on your phone.",
+  "intro.p2": "It's free and open source. You don't need an account, and it only uses the internet when you check for updates.",
   "intro.download": "Download",
   "intro.other": "Other systems",
   "version.link": "<a>The latest version is on GitHub.</a>",

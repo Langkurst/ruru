@@ -3,8 +3,8 @@
   "_status": "done",
   "_htmlLang": "nl",
 
-  "meta.title": "Ruru, een gratis app voor Bose-koptelefoons",
-  "meta.description": "Ruru wijzigt de instellingen van je Bose-koptelefoon en van sommige koptelefoons van andere fabrikanten. Het werkt op je computer en op je telefoon.",
+  "meta.title": "Ruru, een gratis opensource-app voor je koptelefoon",
+  "meta.description": "Ruru wijzigt de instellingen van je koptelefoon van Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy en Logitech. Het werkt op je computer en op je telefoon.",
 
   "nav.download": "Downloaden",
   "nav.compare": "Vergelijken",
@@ -12,8 +12,8 @@
   "nav.feedback": "Suggesties en bugs",
   "lang.label": "Taal",
 
-  "intro.p1": "Ruru wijzigt de instellingen van je Bose-koptelefoon en van sommige koptelefoons van andere fabrikanten. Het werkt op je computer en op je telefoon.",
-  "intro.p2": "Het is gratis. Je hebt geen account nodig en het gebruikt het internet alleen als je op updates controleert.",
+  "intro.p1": "Ruru wijzigt de instellingen van je koptelefoon van Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy en Logitech. Het werkt op je computer en op je telefoon.",
+  "intro.p2": "Het is gratis en open source. Je hebt geen account nodig en het gebruikt het internet alleen als je op updates controleert.",
   "intro.download": "Downloaden",
   "intro.other": "Andere systemen",
   "version.link": "<a>De nieuwste versie staat op GitHub.</a>",

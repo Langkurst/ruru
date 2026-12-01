@@ -3,8 +3,8 @@
   "_status": "done",
   "_htmlLang": "zh-CN",
 
-  "meta.title": "Ruru，一款免费的 Bose 耳机应用",
-  "meta.description": "Ruru 可以更改你的 Bose 耳机和部分其他厂商耳机的设置，电脑和手机上都能用。",
+  "meta.title": "Ruru，一款免费开源的耳机应用",
+  "meta.description": "Ruru 可以更改 Bose、Sony、Sennheiser、Soundcore、JBL、Skullcandy 和 Logitech 耳机的设置，电脑和手机上都能用。",
 
   "nav.download": "下载",
   "nav.compare": "对比",
@@ -12,8 +12,8 @@
   "nav.feedback": "建议与问题反馈",
   "lang.label": "语言",
 
-  "intro.p1": "Ruru 可以更改你的 Bose 耳机和部分其他厂商耳机的设置，电脑和手机上都能用。",
-  "intro.p2": "它是免费的。不需要账号，只有在你检查更新时才会联网。",
+  "intro.p1": "Ruru 可以更改 Bose、Sony、Sennheiser、Soundcore、JBL、Skullcandy 和 Logitech 耳机的设置，电脑和手机上都能用。",
+  "intro.p2": "它是免费开源的。不需要账号，只有在你检查更新时才会联网。",
   "intro.download": "下载",
   "intro.other": "其他系统",
   "version.link": "<a>最新版本在 GitHub 上。</a>",

@@ -3,8 +3,8 @@
   "_status": "done",
   "_htmlLang": "es",
 
-  "meta.title": "Ruru, una app gratuita para auriculares Bose",
-  "meta.description": "Ruru cambia los ajustes de tus auriculares Bose y de algunos auriculares de otros fabricantes. Funciona en tu computadora y en tu teléfono.",
+  "meta.title": "Ruru, una app gratuita y de código abierto para tus auriculares",
+  "meta.description": "Ruru cambia los ajustes de tus auriculares de Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy y Logitech. Funciona en tu computadora y en tu teléfono.",
 
   "nav.download": "Descargar",
   "nav.compare": "Comparar",
@@ -12,8 +12,8 @@
   "nav.feedback": "Sugerencias y errores",
   "lang.label": "Idioma",
 
-  "intro.p1": "Ruru cambia los ajustes de tus auriculares Bose y de algunos auriculares de otros fabricantes. Funciona en tu computadora y en tu teléfono.",
-  "intro.p2": "Es gratis. No necesitas una cuenta y solo usa internet cuando buscas actualizaciones.",
+  "intro.p1": "Ruru cambia los ajustes de tus auriculares de Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy y Logitech. Funciona en tu computadora y en tu teléfono.",
+  "intro.p2": "Es gratis y de código abierto. No necesitas una cuenta y solo usa internet cuando buscas actualizaciones.",
   "intro.download": "Descargar",
   "intro.other": "Otros sistemas",
   "version.link": "<a>La última versión está en GitHub.</a>",
