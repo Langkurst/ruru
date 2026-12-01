@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 (2 December 2026)
+
+- Windows, Mac and Linux: Check for updates and the Equalizer APO download now work in the installed app. Since 0.2.0 the installed app was missing the part of Java that makes web requests, so Check for updates stayed on Checking and never finished. It worked when run from the source code, which is why the tests missed it. The build now refuses to make an app that leaves that part out. If you have 0.2.0 to 0.3.2, download 0.3.3 from the website once; after that, Check for updates works.
+
 ## 0.3.2 (1 December 2026)
 
 - Equaliser: a Reset button returns the curve to flat (every gain and the preamp at 0 dB, and the parametric

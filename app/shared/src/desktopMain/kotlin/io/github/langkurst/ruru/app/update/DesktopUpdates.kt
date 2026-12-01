@@ -150,6 +150,11 @@ class DesktopUpdates(
             log("Update failed: ${e.javaClass.simpleName}: ${e.message}")
             // With no installer of its own, the button still works the old way.
             if (kind == InstallKind.Other) showWebsite() else _state.value = UpdateState.Failed(step)
+        } catch (e: LinkageError) {
+            // A class the trimmed runtime lacks: say so instead of leaving the card on Checking for ever.
+            log("Update failed: ${e.javaClass.simpleName}: ${e.message}")
+            // With no installer of its own, the button still works the old way.
+            if (kind == InstallKind.Other) showWebsite() else _state.value = UpdateState.Failed(step)
         }
     }
 

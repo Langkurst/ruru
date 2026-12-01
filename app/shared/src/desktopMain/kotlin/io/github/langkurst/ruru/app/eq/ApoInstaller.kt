@@ -172,6 +172,11 @@ class ApoInstaller(
             runCatching { Files.deleteIfExists(part) }
             log("The download failed: ${e.javaClass.simpleName}: ${e.message}")
             if (!quiet) fail("eq_apo_fail_offline")
+        } catch (e: LinkageError) {
+            // A class the trimmed runtime lacks: show the error instead of a card that never moves.
+            runCatching { Files.deleteIfExists(part) }
+            log("The download failed: ${e.javaClass.simpleName}: ${e.message}")
+            if (!quiet) fail("eq_apo_fail_offline")
         }
     }
 

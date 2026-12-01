@@ -81,7 +81,9 @@ compose.desktop {
             copyright = "Copyright (c) 2026 Langkurst and Earshot contributors. MIT licence."
             licenseFile.set(rootProject.file("LICENSE"))
             // jdk.unsupported for JNA; java.xml and jdk.security.auth for dbus-java (Linux Bluetooth: its D-Bus introspection and the user id for D-Bus login).
-            modules("jdk.unsupported", "java.xml", "jdk.security.auth")
+            // java.net.http for Check for updates and the Equalizer APO download: without it the packaged app throws
+            // NoClassDefFoundError the moment either starts (0.2.0 to 0.3.2 shipped without it). The module check at the bottom of this file holds it.
+            modules("jdk.unsupported", "java.xml", "jdk.security.auth", "java.net.http")
             // OS-specific files bundled with the app (the macOS Bluetooth helper is built into resources/macos by CI).
             appResourcesRootDir.set(project.layout.projectDirectory.dir("resources"))
 
@@ -220,5 +222,21 @@ if (OperatingSystem.current().isWindows) {
             runRuru("--demo", "--warm-up", env = mapOf("RURU_INSTANCE_DIR" to scratch.path, "JAVA_TOOL_OPTIONS" to "-XX:+AutoCreateSharedArchive"))
             logger.lifecycle(if (jsa.isFile) "Class archive written: ${jsa.length() / 1024} KB" else "No app class archive was written (the app still runs)")
         }
+    }
+}
+// The packaged app runs on a trimmed Java runtime. Code that needs a module the runtime leaves out compiles and
+// passes every test on a full JDK, then fails only in the installed app (Check for updates hung for this reason).
+// So every packaged app's runtime is read after it is made, and the build stops if a needed module is missing.
+tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDistributable" }.configureEach {
+    doLast {
+        val requiredRuntimeModules = listOf("java.net.http", "jdk.crypto.ec", "jdk.unsupported")
+        val roots = outputs.files.files.filter { it.exists() }
+        val release = roots.asSequence().flatMap { it.walkTopDown() }
+            .firstOrNull { it.name == "release" && it.isFile && it.parentFile.name != "bin" && it.readText().contains("MODULES=") }
+            ?: error("No runtime 'release' file found under $roots")
+        val modules = release.readLines().first { it.startsWith("MODULES=") }.substringAfter('=').trim('"').split(' ').toSet()
+        val missing = requiredRuntimeModules.filterNot { it in modules }
+        check(missing.isEmpty()) { "The packaged Java runtime is missing $missing (${release.path})" }
+        logger.lifecycle("Runtime modules checked: ${requiredRuntimeModules.joinToString()} present")
     }
 }
