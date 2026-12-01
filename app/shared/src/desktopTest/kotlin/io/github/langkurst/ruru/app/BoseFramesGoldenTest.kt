@@ -14,12 +14,13 @@ import io.github.langkurst.ruru.virtual.VirtualProfile
 import io.github.langkurst.ruru.virtual.VirtualQcUltra2
 import io.github.langkurst.ruru.virtual.VirtualTransport
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import java.io.File
 import kotlin.random.Random
@@ -34,10 +35,16 @@ import kotlin.test.fail
  * vendor layer (0.3, milestone A2) was put under it. The list is the proof that moving the
  * controller onto `HeadsetSession` changed nothing on the wire: the same frames in the same order.
  *
+ * It runs in virtual time (the test scheduler drives the simulated headset's reply delays and
+ * pushes, the controller's timers, the connection's timeouts and every wait in the script), so a
+ * busy machine cannot delay a push into the next step, time a read out or cut a dump short. Only
+ * the frames the controller decides to send can change the list.
+ *
  * To record the list again (only when a change to the Bose frames is intended): delete
  * `bose-session-frames.txt` from the test resources and run this test once; it writes the file
  * under `build/` and fails, and the file then goes into the resources by hand.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class BoseFramesGoldenTest {
     private class RecordingPlatform(private val device: VirtualQcUltra2) : HeadsetPlatform {
         override val name = "Test"
@@ -54,11 +61,11 @@ class BoseFramesGoldenTest {
     }
 
     @Test
-    fun theControllerWritesTheSameFramesAsBeforeTheVendorLayer() = runBlocking {
+    fun theControllerWritesTheSameFramesAsBeforeTheVendorLayer() = runTest {
         Logging.sink = { _, _, _, _ -> }
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(testScheduler))
         try {
-            val platform = RecordingPlatform(VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1))
+            val platform = RecordingPlatform(VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1, clock = { testScheduler.currentTime }))
             val c = HeadsetController(platform, scope).also { it.start() }
             val start = c.awaitState { it.phase == Phase.Connected && it.headset.eq != null && !it.headset.isBusy }.headset
             settle()

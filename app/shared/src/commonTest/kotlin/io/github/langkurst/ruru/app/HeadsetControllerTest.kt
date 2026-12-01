@@ -18,13 +18,16 @@ import io.github.langkurst.ruru.virtual.VirtualQcUltra2
 import io.github.langkurst.ruru.virtual.VirtualTransport
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestCoroutineScheduler
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
 import kotlin.test.AfterTest
 import io.github.langkurst.ruru.vendors.AdvertVendor
@@ -41,7 +44,13 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
-/** The app's controller against the simulated 1st Gen, in real time (a few seconds in all). */
+/**
+ * The app's controller against the simulated 1st Gen, in virtual time: the test scheduler drives the
+ * controller's back-offs, the simulated headset's reply delays and pushes, the connection's
+ * timeouts and every wait below, so a slow or stalled machine cannot make a reply late, time a
+ * read out or push a reconnect past a wait. The whole class takes a fraction of a second.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
 class HeadsetControllerTest {
     private companion object {
         // Any key will do here: the controller passes a platform's words through without opening them.
@@ -49,12 +58,28 @@ class HeadsetControllerTest {
         val NOT_THESE = Words("problem_ios_other_set", "Test QC Ultra")
     }
 
+    private val scheduler = TestCoroutineScheduler()
     private lateinit var scope: CoroutineScope
+
+    /** The simulated 1st Gen, its clock the test scheduler's. */
+    private fun firstGen() = VirtualQcUltra2(clock = { scheduler.currentTime }, profile = VirtualProfile.QC_ULTRA_1)
+
+    /**
+     * Runs [body] in virtual time. The controller's scope is cancelled when the body ends, before
+     * runTest drains the scheduler: a poll or back-off timer left running would never let it go idle.
+     */
+    private fun virtualTime(body: suspend TestScope.() -> Unit) = runTest(StandardTestDispatcher(scheduler)) {
+        try {
+            body()
+        } finally {
+            scope.cancel()
+        }
+    }
 
     @BeforeTest
     fun setUp() {
         Logging.sink = { _, _, _, _ -> }
-        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(scheduler))
     }
 
     @AfterTest
@@ -149,8 +174,8 @@ class HeadsetControllerTest {
         withTimeout(timeoutMs) { state.first(predicate) }
 
     @Test
-    fun `connects to the demo headset and shows the 1st Gen as tested`() = runBlocking {
-        val c = controller(DemoPlatform())
+    fun `connects to the demo headset and shows the 1st Gen as tested`() = virtualTime {
+        val c = controller(DemoPlatform(clock = { scheduler.currentTime }))
         val s = c.await { it.phase == Phase.Connected }
         assertEquals("QuietComfort Ultra Headphones", s.headset.info?.modelName)
         assertFalse(s.headset.capabilities.liveNoiseControl)
@@ -160,8 +185,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `mode, noise and equaliser changes reach the headset`() = runBlocking {
-        val c = controller(DemoPlatform())
+    fun `mode, noise and equaliser changes reach the headset`() = virtualTime {
+        val c = controller(DemoPlatform(clock = { scheduler.currentTime }))
         c.await { it.phase == Phase.Connected }
         c.setMode(3) // Commute
         c.await { it.headset.currentModeIndex == 3 }
@@ -174,8 +199,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a built-in mode explains why its noise level cannot change`() = runBlocking {
-        val c = controller(DemoPlatform())
+    fun `a built-in mode explains why its noise level cannot change`() = virtualTime {
+        val c = controller(DemoPlatform(clock = { scheduler.currentTime }))
         c.await { it.phase == Phase.Connected && it.headset.currentModeIndex == 0 }
         c.setNoise(NoiseSettings(cancellingLevel = 3))
         val s = c.await { it.message != null }
@@ -209,7 +234,7 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a platform that shows nothing says why, instead of saying nothing is paired`() = runBlocking {
+    fun `a platform that shows nothing says why, instead of saying nothing is paired`() = virtualTime {
         val blocked = object : HeadsetPlatform {
             override val name = "Android"
             override val supported = true
@@ -225,8 +250,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `saving and removing a custom mode`() = runBlocking {
-        val c = controller(DemoPlatform())
+    fun `saving and removing a custom mode`() = virtualTime {
+        val c = controller(DemoPlatform(clock = { scheduler.currentTime }))
         c.await { it.phase == Phase.Connected }
         c.saveMode(5, "Gym", NoiseSettings(cancellingLevel = 6))
         val saved = c.await { s -> s.headset.modes.any { it.index == 5 && it.name == "Gym" } }
@@ -237,8 +262,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `reconnects by itself after the link drops`() = runBlocking {
-        val platform = FlakyPlatform(VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1))
+    fun `reconnects by itself after the link drops`() = virtualTime {
+        val platform = FlakyPlatform(firstGen())
         val c = controller(platform)
         c.await { it.phase == Phase.Connected }
         platform.last!!.close()
@@ -249,8 +274,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a timeout inside open is a failed attempt, not the end of the loop`() = runBlocking {
-        val device = VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1)
+    fun `a timeout inside open is a failed attempt, not the end of the loop`() = virtualTime {
+        val device = firstGen()
         val platform = object : HeadsetPlatform {
             override val name = "Test"
             override val supported = true
@@ -271,7 +296,7 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `stop still ends the loop`() = runBlocking {
+    fun `stop still ends the loop`() = virtualTime {
         val platform = object : HeadsetPlatform {
             override val name = "Test"
             override val supported = true
@@ -294,8 +319,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a pairing problem is shown as explained and waits for Try again`() = runBlocking {
-        val platform = ExplainedPlatform(VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1), PAIR_MESSAGE, retry = false)
+    fun `a pairing problem is shown as explained and waits for Try again`() = virtualTime {
+        val platform = ExplainedPlatform(firstGen(), PAIR_MESSAGE, retry = false)
         val c = controller(platform)
         val failed = c.await { it.phase is Phase.Failed }
         assertEquals(PAIR_MESSAGE, (failed.phase as Phase.Failed).reason)
@@ -308,8 +333,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a Try again tap made before a failure doesn't skip the wait`() = runBlocking {
-        val platform = HeldOpenPlatform(VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1), PAIR_MESSAGE)
+    fun `a Try again tap made before a failure doesn't skip the wait`() = virtualTime {
+        val platform = HeldOpenPlatform(firstGen(), PAIR_MESSAGE)
         val c = controller(platform)
         platform.holding.await()
         c.retryNow() // made while open() is still waiting, before the failure is known
@@ -325,8 +350,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `an explained retryable failure retries by itself`() = runBlocking {
-        val platform = ExplainedPlatform(VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1), PAIR_MESSAGE, retry = true)
+    fun `an explained retryable failure retries by itself`() = virtualTime {
+        val platform = ExplainedPlatform(firstGen(), PAIR_MESSAGE, retry = true)
         val c = controller(platform)
         c.await { it.phase == Phase.Connected }
         assertTrue(platform.opens >= 2)
@@ -334,8 +359,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a platform that asks for identity is only sent the address read before a mismatch ends the attempt`() = runBlocking {
-        val platform = IdentityPlatform(VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1), checks = true) { NOT_THESE }
+    fun `a platform that asks for identity is only sent the address read before a mismatch ends the attempt`() = virtualTime {
+        val platform = IdentityPlatform(firstGen(), checks = true) { NOT_THESE }
         val c = controller(platform)
         val failed = c.await { it.phase is Phase.Failed }
         assertEquals(NOT_THESE, (failed.phase as Phase.Failed).reason)
@@ -347,8 +372,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a platform that asks for identity connects when confirm accepts and gets the headphones' address`() = runBlocking {
-        val device = VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1)
+    fun `a platform that asks for identity connects when confirm accepts and gets the headphones' address`() = virtualTime {
+        val device = firstGen()
         val platform = IdentityPlatform(device, checks = true) { null }
         val c = controller(platform)
         c.await { it.phase == Phase.Connected }
@@ -358,8 +383,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a platform that does not ask for identity never has confirm called`() = runBlocking {
-        val platform = IdentityPlatform(VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1), checks = false) { NOT_THESE }
+    fun `a platform that does not ask for identity never has confirm called`() = virtualTime {
+        val platform = IdentityPlatform(firstGen(), checks = false) { NOT_THESE }
         val c = controller(platform)
         c.await { it.phase == Phase.Connected }
         assertEquals(0, platform.confirms)
@@ -367,8 +392,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `no connected headset is reported, then found when it connects`() = runBlocking {
-        val platform = FlakyPlatform(VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1)).apply { connected = false }
+    fun `no connected headset is reported, then found when it connects`() = virtualTime {
+        val platform = FlakyPlatform(firstGen()).apply { connected = false }
         val c = controller(platform)
         val none = c.await { it.phase is Phase.NoHeadset }
         assertIs<Phase.NoHeadset>(none.phase)
@@ -387,8 +412,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `connection report after connecting holds no address of the headphones in any form`() = runBlocking {
-        val device = VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1)
+    fun `connection report after connecting holds no address of the headphones in any form`() = virtualTime {
+        val device = firstGen()
         val c = controller(FlakyPlatform(device))
         val s = c.await { it.phase == Phase.Connected }
         val text = ConnectionReport.build(s, "0.0.0")
@@ -420,8 +445,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a headset of an unknown maker is never opened and never sent a byte`() = runBlocking {
-        val platform = CountingPlatform(listOf(HeadsetCandidate("g", "Pixel Buds Pro", true)), VirtualQcUltra2())
+    fun `a headset of an unknown maker is never opened and never sent a byte`() = virtualTime {
+        val platform = CountingPlatform(listOf(HeadsetCandidate("g", "Pixel Buds Pro", true)), VirtualQcUltra2(clock = { scheduler.currentTime }))
         val c = controller(platform)
         val failed = c.await { it.phase is Phase.Failed }
         assertEquals(Words("message_unsupported"), (failed.phase as Phase.Failed).reason)
@@ -432,7 +457,7 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `makers whose session is still a stub are never opened, whatever routes the system has`() = runBlocking {
+    fun `makers whose session is still a stub are never opened, whatever routes the system has`() = virtualTime {
         val soundcoreUuid = "0cf12d31-fac3-4553-bd80-d6832e7b3947"
         val names = listOf(
             HeadsetCandidate("1", "WH-1000XM5", true, uuids = listOf("956c7b26-d49a-4ba8-b03f-b17d393cb6e2")),
@@ -447,7 +472,7 @@ class HeadsetControllerTest {
             // A maker that has since got a real session is opened (its own end-to-end test covers it).
             val family = DeviceFamily.resolve(null, null, candidate.name, candidate.uuids)
             if (VendorRegistry.forFamily(family)?.sessionReady == true) continue
-            val platform = CountingPlatform(listOf(candidate), VirtualQcUltra2())
+            val platform = CountingPlatform(listOf(candidate), VirtualQcUltra2(clock = { scheduler.currentTime }))
             val c = controller(platform)
             val failed = c.await { it.phase is Phase.Failed }
             // AirPods and Beats are only listened to: a system that cannot hear their adverts says so.
@@ -459,8 +484,8 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a Bose headset is chosen over a connected headset Ruru can't drive`() = runBlocking {
-        val device = VirtualQcUltra2(profile = VirtualProfile.QC_ULTRA_1)
+    fun `a Bose headset is chosen over a connected headset Ruru can't drive`() = virtualTime {
+        val device = firstGen()
         val platform = CountingPlatform(
             listOf(HeadsetCandidate("s", "Pixel Buds Pro", true), HeadsetCandidate("b", "Bose QC Ultra Headphones", true)),
             device,
@@ -472,7 +497,7 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a Bose headset on a system without a Bose route is not opened`() = runBlocking {
+    fun `a Bose headset on a system without a Bose route is not opened`() = virtualTime {
         val platform = object : HeadsetPlatform {
             override val name = "Test"
             override val supported = true
@@ -491,7 +516,7 @@ class HeadsetControllerTest {
     }
 
     @Test
-    fun `a headset the maker's session refuses shows the session's own words and waits for Try again`() = runBlocking {
+    fun `a headset the maker's session refuses shows the session's own words and waits for Try again`() = virtualTime {
         // A JBL model of the newer protocol: the device info it sends by itself names it, and the session says why Ruru stops.
         val unit = VirtualJbl(name = "JBL Tour One M3", productId = 0x2160)
         val platform = object : HeadsetPlatform {
