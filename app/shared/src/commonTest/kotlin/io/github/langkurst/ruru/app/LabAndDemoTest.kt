@@ -59,7 +59,9 @@ class LabAndDemoTest {
         for (family in DeviceFamily.entries.filter { it != DeviceFamily.GENERIC && hasDemo(it) }) {
             val c = connect(family)
             try {
-                val state = runBlocking { withTimeout(30_000) { c.state.first { it.headset.info != null || family == DeviceFamily.APPLE_ADVERT } } }
+                // Wait until there is a tier to read. For AirPods "info == null" holds from the very first state, before
+                // the simulated advert arrives, so waiting on that read a tier of null on a slow machine (a CI flake).
+                val state = runBlocking { withTimeout(30_000) { c.state.first { SupportTier.of(it.headset) != null } } }
                 val expected = when (family) {
                     DeviceFamily.APPLE_ADVERT -> SupportTier.BATTERY_ONLY
                     else -> SupportTier.EXPERIMENTAL
