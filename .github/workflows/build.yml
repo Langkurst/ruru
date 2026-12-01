@@ -344,8 +344,9 @@ jobs:
         if: always()
         with: { name: mac-screenshot, path: "shots/*", if-no-files-found: ignore }
 
+  # The iPhone jobs are the slowest, so they start at once instead of after the test job, and the
+  # IPA and the virtual iPhone run side by side. The release still waits for the tests and both.
   ios:
-    needs: test
     if: github.event_name != 'workflow_dispatch' || inputs.apple
     runs-on: macos-latest
     steps:
@@ -353,6 +354,11 @@ jobs:
       - uses: actions/setup-java@v6
         with: { distribution: temurin, java-version: "21" }
       - uses: gradle/actions/setup-gradle@v6
+      - name: Kotlin/Native compiler and libraries (kept between runs)
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
       - run: brew install xcodegen
       - name: Unsigned IPA (sign it with your own sideloading tool)
         run: |
@@ -373,9 +379,27 @@ jobs:
           zip -qr "out/Ruru-$version.ipa" Payload
       - name: Size budget (the IPA can shrink, not quietly grow)
         run: bash .github/size-budget.sh 19500000 iosApp/out/*.ipa # 0.3.1: 18.8 MB (other brands, sleep recordings 2.7 MB, IMA4 alarm 0.2 MB); 0.2 was 13.3 MB
+      - uses: actions/upload-artifact@v7
+        with: { name: ios, path: iosApp/out/*.ipa }
+
+  ios-simulator:
+    if: github.event_name != 'workflow_dispatch' || inputs.apple
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "21" }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Kotlin/Native compiler and libraries (kept between runs)
+        uses: actions/cache@v4
+        with:
+          path: ~/.konan
+          key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
+      - run: brew install xcodegen
       - name: Open it on a virtual iPhone in demo mode
         run: |
           cd iosApp
+          xcodegen generate
           xcodebuild -project Ruru.xcodeproj -scheme Ruru -configuration Debug -sdk iphonesimulator \
             -derivedDataPath build-sim ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
           udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in sorted(d.items(), reverse=True) if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
@@ -396,8 +420,6 @@ jobs:
             exit 1
           fi
       - uses: actions/upload-artifact@v7
-        with: { name: ios, path: iosApp/out/*.ipa }
-      - uses: actions/upload-artifact@v7
         if: always()
         with: { name: ios-simulator-screenshot, path: "iosApp/shots/*", if-no-files-found: ignore }
 
@@ -405,7 +427,7 @@ jobs:
     # A tag makes the draft release. A hand-started Apple run does everything except publish,
     # so the files a tag would release are checked before any tag exists.
     if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.apple)
-    needs: [windows, linux, android, macos, ios]
+    needs: [test, windows, linux, android, macos, ios, ios-simulator]
     runs-on: ubuntu-latest
     permissions:
       contents: write
