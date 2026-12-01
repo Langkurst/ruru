@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Equaliser profiles: save, share, export and import a sound as a .ruru-eq file or a text code. %1$s is filled in by the app: keep it. -->
+    <string name="eq_profile_save">Zapisz jako profil</string>
+    <string name="eq_profile_import_file">Importuj plik</string>
+    <string name="eq_profile_paste">Wklej kod</string>
+    <string name="eq_profile_export">Eksportuj plik</string>
+    <string name="eq_profile_copy">Kopiuj kod</string>
+    <string name="eq_profile_code_copied">Skopiowano kod</string>
+    <string name="eq_profile_imported">Zaimportowano</string>
+    <string name="eq_profile_imported_named">Zaimportowano: %1$s</string>
+    <string name="eq_profile_made_on">Utworzono na %1$s</string>
+    <string name="eq_profile_bad">Ruru nie mogło tego odczytać. To musi być plik lub kod equalizera Ruru. Nic nie zmieniono.</string>
+    <string name="eq_profile_newer">Ten profil pochodzi z nowszej wersji Ruru. Zaktualizuj Ruru, aby go użyć. Nic nie zmieniono.</string>
+    <string name="eq_profile_big">To za duże jak na profil equalizera, więc Ruru tego nie ruszyło.</string>
+    <string name="eq_profile_bands">Ten profil ma więcej pasm, niż Ruru potrafi obsłużyć, więc nic nie zmieniono.</string>
+    <string name="eq_profile_range">Ten profil ma wartość spoza zakresu equalizera, więc nic nie zmieniono.</string>
+    <string name="eq_profile_clipboard_none">W schowku nie ma kodu Ruru. Najpierw go skopiuj, a potem spróbuj ponownie.</string>
+    <string name="eq_profile_device_hint">Skopiuj kod, aby udostępnić te trzy ustawienia, albo wklej kod, aby go użyć.</string>
+    <string name="eq_profile_device_matched">Ten profil powstał dla pełnego equalizera, więc Ruru dopasowało go do basu, środka i góry najlepiej, jak się dało.</string>
+    <string name="eq_profile_device_share">Udostępnij to brzmienie</string>
+</resources>

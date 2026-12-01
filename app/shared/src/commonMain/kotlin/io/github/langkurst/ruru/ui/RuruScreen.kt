@@ -102,6 +102,9 @@ import io.github.langkurst.ruru.ui.pages.LocalBackup
 import io.github.langkurst.ruru.ui.pages.LocalNight
 import io.github.langkurst.ruru.ui.pages.LocalSleep
 import io.github.langkurst.ruru.ui.pages.EqNotPossibleNote
+import io.github.langkurst.ruru.ui.pages.DeviceProfileRow
+import io.github.langkurst.ruru.ui.pages.ProfileIdentity
+import io.github.langkurst.ruru.ui.pages.profileIdentity
 import io.github.langkurst.ruru.ui.pages.EqualiserPage
 import io.github.langkurst.ruru.ui.pages.LocalProEq
 import io.github.langkurst.ruru.ui.pages.LocalSystemKind
@@ -353,7 +356,7 @@ private fun Connected(h: HeadphoneState, controller: HeadsetController) {
     NowPlayingPanel(h, controller)
     if (caps.listeningModes && h.modes.isNotEmpty()) ModesPanel(h, controller)
     if (caps.noiseCancelling && h.noise != null) NoisePanel(h, h.noise!!, controller)
-    h.eq?.let { EqPanel(it, h.eqRange ?: -10..10, controller) }
+    h.eq?.let { EqPanel(it, h.eqRange ?: -10..10, controller, identity = profileIdentity(h)) }
     BrandControlsPanel(h, ControlCategory.SOUND, controller)
 }
 
@@ -575,7 +578,7 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
 private val EqSlidersMaxWidth = 480.dp
 
 @Composable
-internal fun EqPanel(eq: HeadphoneEq, range: IntRange, controller: HeadsetController, modifier: Modifier = Modifier) {
+internal fun EqPanel(eq: HeadphoneEq, range: IntRange, controller: HeadsetController, modifier: Modifier = Modifier, identity: ProfileIdentity? = null) {
     Panel(stringResource(Res.string.panel_equaliser), modifier) {
         if (LocalDesk.current) {
             // Wide: the response curve and its reset on the left, the three sliders on the right.
@@ -601,6 +604,8 @@ internal fun EqPanel(eq: HeadphoneEq, range: IntRange, controller: HeadsetContro
             }
         }
         EqNotPossibleNote()
+        // Where there is no Pro EQ page (an iPhone, a Mac), the three values can still be shared as a code.
+        if (LocalProEq.current == null) DeviceProfileRow(eq, range, controller, identity)
     }
 }
 

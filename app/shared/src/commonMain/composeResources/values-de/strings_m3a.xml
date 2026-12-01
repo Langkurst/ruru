@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Equaliser profiles: save, share, export and import a sound as a .ruru-eq file or a text code. %1$s is filled in by the app: keep it. -->
+    <string name="eq_profile_save">Als Profil speichern</string>
+    <string name="eq_profile_import_file">Datei importieren</string>
+    <string name="eq_profile_paste">Code einfügen</string>
+    <string name="eq_profile_export">Datei exportieren</string>
+    <string name="eq_profile_copy">Code kopieren</string>
+    <string name="eq_profile_code_copied">Code kopiert</string>
+    <string name="eq_profile_imported">Importiert</string>
+    <string name="eq_profile_imported_named">Importiert: %1$s</string>
+    <string name="eq_profile_made_on">Erstellt mit %1$s</string>
+    <string name="eq_profile_bad">Ruru konnte das nicht lesen. Es muss eine Ruru-Equalizer-Datei oder ein Ruru-Code sein. Es wurde nichts geändert.</string>
+    <string name="eq_profile_newer">Dieses Profil stammt aus einer neueren Ruru-Version. Aktualisiere Ruru, um es zu nutzen. Es wurde nichts geändert.</string>
+    <string name="eq_profile_big">Das ist viel zu groß für ein Equalizer-Profil, deshalb hat Ruru es nicht angefasst.</string>
+    <string name="eq_profile_bands">Dieses Profil hat mehr Bänder, als Ruru verarbeiten kann. Es wurde nichts geändert.</string>
+    <string name="eq_profile_range">Dieses Profil enthält einen Wert außerhalb dessen, was der Equalizer erlaubt. Es wurde nichts geändert.</string>
+    <string name="eq_profile_clipboard_none">In der Zwischenablage ist kein Ruru-Code. Kopiere zuerst einen und versuche es dann noch einmal.</string>
+    <string name="eq_profile_device_hint">Kopiere einen Code, um diese drei Einstellungen zu teilen, oder füge einen ein, um ihn zu nutzen.</string>
+    <string name="eq_profile_device_matched">Dieses Profil wurde für den vollen Equalizer erstellt. Ruru hat es so gut wie möglich auf Bass, Mitten und Höhen übertragen.</string>
+    <string name="eq_profile_device_share">Diesen Klang teilen</string>
+</resources>

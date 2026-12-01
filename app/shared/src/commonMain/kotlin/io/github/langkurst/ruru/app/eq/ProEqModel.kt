@@ -2,8 +2,13 @@ package io.github.langkurst.ruru.app.eq
 
 import io.github.langkurst.ruru.app.settings.MemorySettingsStore
 import io.github.langkurst.ruru.app.settings.SettingsStore
+import io.github.langkurst.ruru.app.RURU_VERSION
 import io.github.langkurst.ruru.dsp.AutoEqParser
 import io.github.langkurst.ruru.dsp.EqPreset
+import io.github.langkurst.ruru.dsp.EqProfile
+import io.github.langkurst.ruru.dsp.EqProfileCodec
+import io.github.langkurst.ruru.dsp.EqProfileError
+import io.github.langkurst.ruru.dsp.EqProfileParse
 import io.github.langkurst.ruru.dsp.FilterType
 import io.github.langkurst.ruru.dsp.ParametricBand
 import io.github.langkurst.ruru.dsp.PresetStore
@@ -36,6 +41,10 @@ data class ProEqUi(
     val install: EqInstallState = EqInstallState.Idle,
     /** The sound as it was before the last Reset, for [UNDO_MS] after the press; null when there is nothing to undo. */
     val undoReset: ProEqState? = null,
+    /** The last import, so the page can ease the curve and sliders from [ImportAnim.from] to the new sound. */
+    val importAnim: ImportAnim? = null,
+    /** The small "Imported" message, until it has been shown for [ProEqModel.TOAST_MS]. */
+    val toast: ImportToast? = null,
 ) {
     /** The preset the sound currently is, or null for "Custom". */
     val activePreset: ProEqPreset? get() = presets.byId(eq.activePresetId)
@@ -43,6 +52,12 @@ data class ProEqUi(
     /** The preamp the backend really runs, which the page shows: the limiter's value, or the headroom-held one without a limiter. */
     val shownPreampDb: Double get() = if (hasLimiter) eq.effectivePreampDb() else eq.desktopPreampDb()
 }
+
+/** One import: [id] tells imports apart, [from] is the sound just before it (what the curve eases away from). */
+data class ImportAnim(val id: Long, val from: ProEqState)
+
+/** The "Imported" message: the profile name, and [madeOn] when it was made on different headphones than the connected ones. */
+data class ImportToast(val id: Long, val name: String?, val madeOn: String?)
 
 /**
  * The Pro EQ state, its presets and its backend, for the Equaliser page. Edits show at once, are
@@ -66,6 +81,8 @@ class ProEqModel(
     private val debounceMs: Long = 150,
     private val saveMs: Long = 250,
     private val undoMs: Long = UNDO_MS,
+    private val appVersion: String = RURU_VERSION,
+    private val toastMs: Long = TOAST_MS,
 ) {
     private val realStore: SettingsStore = realSettings
     private var settings: SettingsStore = realStore
@@ -76,6 +93,10 @@ class ProEqModel(
     private var saveJob: Job? = null
     private var installJob: Job? = null
     private var undoJob: Job? = null
+    private var toastJob: Job? = null
+    private var importCount = 0L
+    private var maker: String? = null
+    private var model: String? = null
 
     private val current = MutableStateFlow(load(settings, null))
     val ui: StateFlow<ProEqUi> = current
@@ -230,7 +251,7 @@ class ProEqModel(
 
     /** Save the sound as a new preset called [name] and make it the current one. */
     fun saveAs(name: String) {
-        val (store, preset) = current.value.presets.saveNew(name, current.value.eq)
+        val (store, preset) = current.value.presets.saveNew(name, current.value.eq, maker, model)
         current.update { it.copy(presets = store) }
         edit(keepPreset = true) { it.copy(activePresetId = preset.id) }
     }
@@ -255,8 +276,100 @@ class ProEqModel(
             current.update { it.copy(notice = Words("eq_import_failed")) }
             return
         }
-        current.update { it.copy(presets = imported.first, notice = null) }
-        edit(keepPreset = true) { imported.second.applyTo(it) }
+        applyImported(imported.first, imported.second, madeOn = null)
+    }
+
+    /**
+     * Import text from a file or the clipboard: a Ruru profile (a `.ruru-eq` file or a code) or, failing that, an AutoEq file.
+     * Anything that cannot be read changes nothing and gives a [ProEqUi.notice].
+     */
+    fun importText(fileName: String?, text: String) {
+        if (EqProfileCodec.looksLikeProfile(text)) importProfile(text) else importAutoEq(fileName ?: "", text)
+    }
+
+    /** Import what the person pasted (null or blank when the clipboard has no text). */
+    fun importClipboard(text: String?) {
+        if (text.isNullOrBlank() || !EqProfileCodec.looksLikeProfile(text)) {
+            current.update { it.copy(notice = Words("eq_profile_clipboard_none")) }
+            return
+        }
+        importProfile(text)
+    }
+
+    /** Import one profile (file text or code) as a new saved preset and play it. Refused text changes nothing. */
+    fun importProfile(text: String) {
+        when (val r = EqProfileCodec.parse(text)) {
+            is EqProfileParse.Refused -> current.update { it.copy(notice = Words(refusalKey(r.error))) }
+            is EqProfileParse.Ok -> {
+                val (store, preset) = current.value.presets.importProfile(r.profile)
+                val here = EqProfile.madeOnText(maker, model)
+                val there = r.profile.madeOn
+                val note = there?.takeIf { here == null || !it.equals(here, ignoreCase = true) }
+                applyImported(store, preset, note)
+            }
+        }
+    }
+
+    private fun applyImported(store: PresetStore, preset: ProEqPreset, madeOn: String?) {
+        val before = current.value.eq
+        current.update { it.copy(presets = store, notice = null) }
+        edit(keepPreset = true) { preset.applyTo(it) }
+        val id = ++importCount
+        current.update { it.copy(importAnim = ImportAnim(id, before), toast = ImportToast(id, preset.name, madeOn)) }
+        toastJob?.cancel()
+        toastJob = scope.launch {
+            // A note about other headphones needs a little longer to read.
+            delay(if (madeOn != null) toastMs * 2 else toastMs)
+            current.update { ui ->
+                if (ui.toast?.id == id) ui.copy(toast = null, importAnim = ui.importAnim?.takeIf { a -> a.id != id }) else ui
+            }
+        }
+    }
+
+    /** The page has finished easing import [id]; coming back to the page later must not play it again. */
+    fun animationDone(id: Long) = current.update { if (it.importAnim?.id == id) it.copy(importAnim = null) else it }
+
+    private fun refusalKey(e: EqProfileError): String = when (e) {
+        EqProfileError.NEWER_VERSION -> "eq_profile_newer"
+        EqProfileError.TOO_BIG -> "eq_profile_big"
+        EqProfileError.TOO_MANY_BANDS -> "eq_profile_bands"
+        EqProfileError.OUT_OF_RANGE -> "eq_profile_range"
+        EqProfileError.NOT_A_PROFILE, EqProfileError.DAMAGED -> "eq_profile_bad"
+    }
+
+    /** The headphones the person is using (their maker and model, never an address), kept in profiles made now. */
+    fun setHeadphoneIdentity(maker: String?, model: String?) {
+        this.maker = maker
+        this.model = model
+    }
+
+    /** The sound as a profile, named after the preset it is (or null for Custom). */
+    fun currentProfile(): EqProfile {
+        val ui = current.value
+        val preset = ui.activePreset
+        val here = EqProfile.madeOnText(maker, model)
+        // Made on the connected headphones; with none connected, on whatever the preset says.
+        return EqProfile.fromState(
+            ui.eq,
+            ui.shownPreampDb,
+            preset?.name,
+            appVersion,
+            if (here != null) maker else preset?.maker,
+            if (here != null) model else preset?.model,
+        )
+    }
+
+    /** The short text code of the sound, to copy. */
+    fun exportCode(): String = currentProfile().toCode()
+
+    /** Ask where to save the sound as a `.ruru-eq` file and write it. */
+    fun exportProfileToFile(title: String) {
+        val files = files ?: return
+        val profile = currentProfile()
+        val base = (profile.name ?: PresetStore.DEFAULT_NAME)
+            .map { if (it.isLetterOrDigit() || it == ' ' || it == '-' || it == '_') it else '_' }
+            .joinToString("").trim().ifEmpty { "profile" }
+        scope.launch { files.saveText(title, "$base.${EqProfileCodec.FILE_EXTENSION}", profile.toFileText()) }
     }
 
     /** Pick a file and import it. Does nothing where there are no file dialogs. */
@@ -264,7 +377,7 @@ class ProEqModel(
         val files = files ?: return
         scope.launch {
             val picked = files.pickText(title)
-            if (picked != null) importAutoEq(picked.fileName, picked.text)
+            if (picked != null) importText(picked.fileName, picked.text)
         }
     }
 
@@ -303,6 +416,7 @@ class ProEqModel(
         applyJob?.cancel()
         installJob?.cancel()
         undoJob?.cancel()
+        toastJob?.cancel()
     }
 
     private fun attach(next: EqBackend?) {
@@ -382,6 +496,9 @@ class ProEqModel(
 
         /** How long the Undo bar after a Reset stays. */
         const val UNDO_MS = 4_000L
+
+        /** How long the "Imported" message stays. */
+        const val TOAST_MS = 2_000L
 
         private fun load(settings: SettingsStore, headphone: String?): ProEqUi = ProEqUi(
             eq = ProEqState.decode(settings.getString(KEY_STATE)),

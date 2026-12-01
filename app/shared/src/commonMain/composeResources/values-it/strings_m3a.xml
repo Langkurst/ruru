@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Equaliser profiles: save, share, export and import a sound as a .ruru-eq file or a text code. %1$s is filled in by the app: keep it. -->
+    <string name="eq_profile_save">Salva come profilo</string>
+    <string name="eq_profile_import_file">Importa file</string>
+    <string name="eq_profile_paste">Incolla codice</string>
+    <string name="eq_profile_export">Esporta file</string>
+    <string name="eq_profile_copy">Copia codice</string>
+    <string name="eq_profile_code_copied">Codice copiato</string>
+    <string name="eq_profile_imported">Importato</string>
+    <string name="eq_profile_imported_named">Importato: %1$s</string>
+    <string name="eq_profile_made_on">Creato con %1$s</string>
+    <string name="eq_profile_bad">Ruru non è riuscito a leggerlo. Serve un file o un codice dell'equalizzatore Ruru. Non è stato cambiato nulla.</string>
+    <string name="eq_profile_newer">Questo profilo viene da una versione più recente di Ruru. Aggiorna Ruru per usarlo. Non è stato cambiato nulla.</string>
+    <string name="eq_profile_big">È troppo grande per essere un profilo dell'equalizzatore, quindi Ruru non l'ha toccato.</string>
+    <string name="eq_profile_bands">Questo profilo ha più bande di quelle che Ruru può usare, quindi non è stato cambiato nulla.</string>
+    <string name="eq_profile_range">Questo profilo ha un valore fuori da ciò che l'equalizzatore consente, quindi non è stato cambiato nulla.</string>
+    <string name="eq_profile_clipboard_none">Negli appunti non c'è nessun codice Ruru. Copiane uno e riprova.</string>
+    <string name="eq_profile_device_hint">Copia un codice per condividere queste tre impostazioni, oppure incollane uno per usarlo.</string>
+    <string name="eq_profile_device_matched">Questo profilo è stato fatto per l'equalizzatore completo, quindi Ruru l'ha adattato a Bassi, Medi e Alti il meglio possibile.</string>
+    <string name="eq_profile_device_share">Condividi questo suono</string>
+</resources>

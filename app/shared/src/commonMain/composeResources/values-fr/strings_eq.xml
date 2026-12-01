@@ -22,12 +22,9 @@
     <string name="eq_preset_custom">Personnalisé</string>
     <string name="eq_presets_builtin">Inclus</string>
     <string name="eq_presets_saved">Enregistrés</string>
-    <string name="eq_preset_save_as">Enregistrer sous</string>
     <string name="eq_preset_rename">Renommer</string>
     <string name="eq_preset_delete">Supprimer</string>
     <string name="eq_preset_delete_confirm">Supprimer « %1$s » ?</string>
-    <string name="eq_preset_import">Importer un fichier AutoEq</string>
-    <string name="eq_preset_export">Exporter</string>
     <string name="eq_preset_name_label">Nom du préréglage</string>
     <string name="eq_preset_name_placeholder">Nommez ce préréglage</string>
     <string name="eq_preset_remembered">Ruru retient ce préréglage pour %1$s.</string>

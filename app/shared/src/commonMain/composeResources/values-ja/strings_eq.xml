@@ -22,12 +22,9 @@
     <string name="eq_preset_custom">カスタム</string>
     <string name="eq_presets_builtin">内蔵</string>
     <string name="eq_presets_saved">保存済み</string>
-    <string name="eq_preset_save_as">名前を付けて保存</string>
     <string name="eq_preset_rename">名前を変更</string>
     <string name="eq_preset_delete">削除</string>
     <string name="eq_preset_delete_confirm">「%1$s」を削除しますか？</string>
-    <string name="eq_preset_import">AutoEq ファイルを読み込む</string>
-    <string name="eq_preset_export">書き出す</string>
     <string name="eq_preset_name_label">プリセット名</string>
     <string name="eq_preset_name_placeholder">プリセットに名前を付ける</string>
     <string name="eq_preset_remembered">Ruru は、このプリセットを %1$s 用に覚えています。</string>

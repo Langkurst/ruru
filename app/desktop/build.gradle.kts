@@ -150,6 +150,8 @@ tasks.register<JavaExec>("snapshot") {
             providers.gradleProperty("update").orNull?.let { "--update=$it" },
             providers.gradleProperty("eq").orNull?.let { "--eq=$it" },
             providers.gradleProperty("eqView").orNull?.let { "--eq-view=$it" },
+            // -PeqImport=mid draws the Equaliser page part way through importing a profile, -PeqImport=done just after it.
+            providers.gradleProperty("eqImport").orNull?.let { "--eq-import=$it" },
             providers.gradleProperty("night").orNull?.let { "--night=$it" },
             if (providers.gradleProperty("lab").isPresent) "--lab" else null,
             providers.gradleProperty("pairing").orNull?.let { if (it.isBlank() || it == "true") "--pairing" else "--pairing=$it" },

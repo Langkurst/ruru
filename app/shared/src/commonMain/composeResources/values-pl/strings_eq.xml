@@ -22,12 +22,9 @@
     <string name="eq_preset_custom">Własny</string>
     <string name="eq_presets_builtin">Wbudowane</string>
     <string name="eq_presets_saved">Zapisane</string>
-    <string name="eq_preset_save_as">Zapisz jako</string>
     <string name="eq_preset_rename">Zmień nazwę</string>
     <string name="eq_preset_delete">Usuń</string>
     <string name="eq_preset_delete_confirm">Usunąć „%1$s”?</string>
-    <string name="eq_preset_import">Importuj plik AutoEq</string>
-    <string name="eq_preset_export">Eksportuj</string>
     <string name="eq_preset_name_label">Nazwa presetu</string>
     <string name="eq_preset_name_placeholder">Nazwij ten preset</string>
     <string name="eq_preset_remembered">Ruru zapamiętuje ten preset dla %1$s.</string>

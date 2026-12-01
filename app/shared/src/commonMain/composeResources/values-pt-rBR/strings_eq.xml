@@ -22,12 +22,9 @@
     <string name="eq_preset_custom">Personalizada</string>
     <string name="eq_presets_builtin">Incluídas</string>
     <string name="eq_presets_saved">Salvas</string>
-    <string name="eq_preset_save_as">Salvar como</string>
     <string name="eq_preset_rename">Renomear</string>
     <string name="eq_preset_delete">Excluir</string>
     <string name="eq_preset_delete_confirm">Excluir “%1$s”?</string>
-    <string name="eq_preset_import">Importar arquivo do AutoEq</string>
-    <string name="eq_preset_export">Exportar</string>
     <string name="eq_preset_name_label">Nome da predefinição</string>
     <string name="eq_preset_name_placeholder">Dê um nome a esta predefinição</string>
     <string name="eq_preset_remembered">O Ruru lembra esta predefinição para %1$s.</string>

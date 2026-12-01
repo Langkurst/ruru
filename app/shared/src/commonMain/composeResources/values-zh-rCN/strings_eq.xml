@@ -22,12 +22,9 @@
     <string name="eq_preset_custom">自定义</string>
     <string name="eq_presets_builtin">内置</string>
     <string name="eq_presets_saved">已保存</string>
-    <string name="eq_preset_save_as">另存为</string>
     <string name="eq_preset_rename">重命名</string>
     <string name="eq_preset_delete">删除</string>
     <string name="eq_preset_delete_confirm">删除“%1$s”吗？</string>
-    <string name="eq_preset_import">导入 AutoEq 文件</string>
-    <string name="eq_preset_export">导出</string>
     <string name="eq_preset_name_label">预设名称</string>
     <string name="eq_preset_name_placeholder">给这个预设起个名字</string>
     <string name="eq_preset_remembered">Ruru 会为 %1$s 记住这个预设。</string>
