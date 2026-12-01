@@ -40,9 +40,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
@@ -82,6 +84,7 @@ import androidx.compose.ui.unit.dp
 import io.github.langkurst.ruru.ui.res.Res
 import io.github.langkurst.ruru.ui.res.choice_not_set
 import org.jetbrains.compose.resources.stringResource
+import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -197,7 +200,10 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
 
 /**
  * A level from [range]. Dragging shows the value through [onPreview] and sends it once, on
- * release, through [onCommit]; arrow keys step it. Ranges that cross zero fill from zero.
+ * release, through [onCommit]; arrow keys step it. With [live] the value is passed to [onCommit] on every
+ * change while dragging (the caller sends the latest and skips the rest, see LatestWinsSender), the thumb
+ * stays on the dragged value after release while [holdWhile] says a write is still on its way, and then
+ * shows [value], the headphones' own figure. Ranges that cross zero fill from zero.
  */
 @Composable
 fun LevelSlider(
@@ -208,10 +214,23 @@ fun LevelSlider(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     onPreview: (Int) -> Unit = {},
+    live: Boolean = false,
+    holdWhile: Boolean = false,
 ) {
     val c = Ruru.colors
     var dragging by remember { mutableStateOf<Int?>(null) }
-    val shown = dragging ?: value
+    var held by remember { mutableStateOf<Int?>(null) }
+    // The drag handlers below outlive a recomposition; they must call the newest callbacks, not the first ones.
+    val commit by rememberUpdatedState(onCommit)
+    val preview by rememberUpdatedState(onPreview)
+    LaunchedEffect(held, holdWhile) {
+        if (held != null) {
+            // Writes done: one beat for the headphones' own figure to reach the screen, then show it. A write that never ends is not waited for.
+            delay(if (holdWhile) HOLD_LIMIT_MS else HOLD_SETTLE_MS)
+            held = null
+        }
+    }
+    val shown = dragging ?: held ?: value
     val steps = (range.last - range.first).coerceAtLeast(1)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -251,18 +270,21 @@ fun LevelSlider(
                     if (!enabled) return@pointerInput
                     fun valueAt(x: Float) = sliderValueAt(x, size.width.toFloat(), thumbRadius, range, steps)
                     detectHorizontalDragGestures(
-                        onDragStart = { o -> dragging = valueAt(o.x).also(onPreview) },
-                        onDragEnd = { dragging?.let(onCommit); dragging = null },
-                        onDragCancel = { dragging = null },
+                        onDragStart = { o -> dragging = valueAt(o.x).also { preview(it); if (live) commit(it) } },
+                        onDragEnd = {
+                            if (live) held = dragging else dragging?.let(commit)
+                            dragging = null
+                        },
+                        onDragCancel = { if (live) held = dragging; dragging = null },
                         onHorizontalDrag = { change, _ ->
                             change.consume()
                             val v = valueAt(change.position.x)
-                            if (v != dragging) { dragging = v; onPreview(v) }
+                            if (v != dragging) { dragging = v; preview(v); if (live) commit(v) }
                         },
                     )
                 }
                 .pointerInput(enabled, range) {
-                    if (enabled) detectTapGestures { o -> onCommit(sliderValueAt(o.x, size.width.toFloat(), thumbRadius, range, steps)) }
+                    if (enabled) detectTapGestures { o -> commit(sliderValueAt(o.x, size.width.toFloat(), thumbRadius, range, steps)) }
                 },
         ) {
             val y = size.height / 2f
@@ -281,6 +303,9 @@ fun LevelSlider(
         }
     }
 }
+
+private const val HOLD_SETTLE_MS = 150L
+private const val HOLD_LIMIT_MS = 3_000L
 
 private fun sliderValueAt(x: Float, width: Float, thumbRadius: Float, range: IntRange, steps: Int): Int {
     val f = ((x - thumbRadius) / (width - 2 * thumbRadius)).coerceIn(0f, 1f)

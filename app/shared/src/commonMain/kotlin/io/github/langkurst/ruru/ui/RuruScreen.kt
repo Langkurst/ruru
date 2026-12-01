@@ -522,6 +522,7 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
     val active = h.modes.firstOrNull { it.index == h.currentModeIndex }
     val editable = caps.liveNoiseControl || (active != null && !active.isPreset && active.isEditable)
     var level by remember(noise.cancellingLevel) { mutableStateOf(noise.cancellingLevel) }
+    val writing by controller.writes.collectAsState()
     val levelLabel = stringResource(Res.string.noise_cancelling_level)
     val onLabel = stringResource(Res.string.noise_cancelling_on)
     val windLabel = stringResource(Res.string.noise_wind_block)
@@ -532,7 +533,9 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
             value = noise.cancellingLevel,
             range = 0..10,
             onPreview = { level = it },
-            onCommit = { controller.setNoise(noise.copy(cancellingLevel = it)) },
+            onCommit = { controller.setNoise(noise.copy(cancellingLevel = it), live = true) },
+            live = true,
+            holdWhile = writing > 0,
             label = levelLabel,
             enabled = editable && (noise.ancEnabled || !caps.ancToggle),
         )
@@ -608,6 +611,7 @@ internal fun EqPanel(eq: HeadphoneEq, range: IntRange, controller: HeadsetContro
 @Composable
 private fun EqBands(eq: HeadphoneEq, range: IntRange, controller: HeadsetController) {
     val c = Ruru.colors
+    val writing by controller.writes.collectAsState()
     val bands = listOf(
         stringResource(Res.string.eq_bass) to eq.bass,
         stringResource(Res.string.eq_mid) to eq.mid,
@@ -621,7 +625,9 @@ private fun EqBands(eq: HeadphoneEq, range: IntRange, controller: HeadsetControl
                 value = value,
                 range = range,
                 onPreview = { shown = it },
-                onCommit = { v -> controller.setEq(when (i) { 0 -> eq.copy(bass = v); 1 -> eq.copy(mid = v); else -> eq.copy(treble = v) }) },
+                onCommit = { v -> controller.setEq(when (i) { 0 -> eq.copy(bass = v); 1 -> eq.copy(mid = v); else -> eq.copy(treble = v) }, live = true) },
+                live = true,
+                holdWhile = writing > 0,
                 label = name,
                 modifier = Modifier.weight(1f),
             )

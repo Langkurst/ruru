@@ -74,6 +74,7 @@
     <string name="eq_apo_fail_offline">Não foi possível baixar o Equalizer APO. Verifique sua conexão com a internet e tente de novo.</string>
     <string name="eq_apo_fail_cancelled">O download foi cancelado.</string>
     <string name="eq_apo_fail_hash">O download não bateu com a soma de verificação, então o Ruru o apagou e não o abriu. Tente de novo daqui a pouco.</string>
-    <string name="eq_apo_fail_launch">O Windows não iniciou o instalador. Aperte Tentar de novo e escolha Sim quando o Windows pedir permissão.</string>
+    <string name="eq_apo_fail_declined">Você escolheu Não. Aperte Tentar de novo para perguntar outra vez.</string>
+    <string name="eq_apo_fail_launch_code">O Windows não iniciou o instalador (erro %1$s). Aperte Tentar de novo e escolha Sim quando o Windows pedir permissão.</string>
     <string name="eq_apo_fail_save">O Ruru não conseguiu salvar o download. Libere um pouco de espaço no disco e tente de novo.</string>
 </resources>

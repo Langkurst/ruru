@@ -18,6 +18,9 @@ internal enum class Step(val flag: String) {
 
     /** The night schedule, set to begin in about a minute, switches the mode and then puts it back. It takes about three minutes, so only `--only=night` runs it. */
     NIGHT("night"),
+
+    /** How fast the controls answer: ten volume writes and ten pause and play commands, timed. Not part of `--all`; only `--only=latency` runs it. */
+    LATENCY("latency"),
 }
 
 /**
@@ -33,7 +36,7 @@ internal fun chooseSteps(args: List<String>): StepChoice {
             ?: return StepChoice(emptySet(), "--only=$only is not a step (use ${Step.entries.joinToString("|") { it.flag }})")
         return StepChoice(setOf(step))
     }
-    return StepChoice(if ("--all" in args) Step.entries.toSet() - Step.NIGHT else setOf(Step.MODE, Step.BASS))
+    return StepChoice(if ("--all" in args) Step.entries.toSet() - Step.NIGHT - Step.LATENCY else setOf(Step.MODE, Step.BASS))
 }
 
 /** The night step's schedule: a two-minute window that begins at the next whole minute at least 20 s away, every night of the week. */

@@ -8,6 +8,7 @@ import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.ModeResolver
 import io.github.langkurst.ruru.core.PlaybackState
 import io.github.langkurst.ruru.core.TransportControl
+import io.github.langkurst.ruru.link.LogRing
 import io.github.langkurst.ruru.app.night.NightHeadset
 import io.github.langkurst.ruru.app.night.NightRunner
 import io.github.langkurst.ruru.app.settings.MemorySettingsStore
@@ -48,6 +49,10 @@ import kotlin.system.exitProcess
  * NightRunner, on a schedule held in memory (the real schedule is not touched) that begins in about a minute and
  * lasts two, must switch to a second mode (Aware) at bedtime and put the original mode back at the wake time.
  * The mode is then put back by hand if the schedule did not, as in the mode step. Keep the headphones worn all the time.
+ *
+ * `--only=latency` (not part of `--all`) times the controls: ten volume writes (one step up and back, ending at the starting value)
+ * and, when something is playing, ten pause and play commands (ending playing), each from the call to the headphones' own
+ * answer, and prints the median and the slowest in milliseconds. Everything is put back and confirmed, as in the other steps.
  *
  * `--le` (`./gradlew :app:desktop:hardwareCheck --args=--le`) runs over Bluetooth LE through
  * ruru-ble-win.exe instead of RFCOMM, and changes the bass only. The note is the same file, so a
@@ -109,7 +114,7 @@ fun main(args: Array<String>) {
                 check(putBack({ it.setVolume(volume) }) { it.volume == volume }, "volume put back to $volume, as it was before that check")
             }
             if (play) {
-                check(sendAndWatch({ it.transport(TransportControl.PLAY) }, PlaybackState.PLAYING), "playback resumed, as it was before that check")
+                check(sendAndWatch({ it.transport(TransportControl.PLAY, optimistic = false) }, PlaybackState.PLAYING), "playback resumed, as it was before that check")
             }
             if (failed) {
                 println("Keep the headphones on and run this check again.")
@@ -139,8 +144,8 @@ fun main(args: Array<String>) {
     } else null
     val nudged = if (Step.BASS in run) originalEq?.let { it.copy(bass = if (it.bass < 10) it.bass + 1 else it.bass - 1) } else null
     val favPlan = if (Step.FAVOURITES in run) planFavourites(start) else null
-    val volPlan = if (Step.VOLUME in run) planVolume(start) else null
-    val pausePlay = Step.VOLUME in run && canTestPlayback(start)
+    val volPlan = if (Step.VOLUME in run || Step.LATENCY in run) planVolume(start) else null
+    val pausePlay = (Step.VOLUME in run || Step.LATENCY in run) && canTestPlayback(start)
     // The note records every original before anything changes, so a cut-short run is undone first next time.
     PlannedChanges(
         originalMode, target?.index, originalEq, nudged,
@@ -243,15 +248,24 @@ fun main(args: Array<String>) {
             }
             if (allBack) {
                 if (pausePlay) {
-                    check(sendAndWatch({ it.transport(TransportControl.PAUSE) }, PlaybackState.PAUSED), "paused (status read as PAUSED)")
-                    val resumed = sendAndWatch({ it.transport(TransportControl.PLAY) }, PlaybackState.PLAYING)
-                        ?.let { sendAndWatch({ it.transport(TransportControl.PLAY) }, PlaybackState.PLAYING) }
+                    check(sendAndWatch({ it.transport(TransportControl.PAUSE, optimistic = false) }, PlaybackState.PAUSED), "paused (status read as PAUSED)")
+                    val resumed = sendAndWatch({ it.transport(TransportControl.PLAY, optimistic = false) }, PlaybackState.PLAYING)
+                        ?.let { sendAndWatch({ it.transport(TransportControl.PLAY, optimistic = false) }, PlaybackState.PLAYING) }
                     check(resumed, "playing again (status read as PLAYING)")
                     allBack = resumed == null
                 } else {
                     println("SKIP pause/play: nothing is playing, skipped pause/play (or pause and play are not both supported)")
                 }
             }
+        }
+    }
+
+    // Speed of the controls: ten volume writes and ten pause/play commands, each timed until the headphones answer.
+    if (Step.LATENCY in run) {
+        if (!allBack) {
+            println("SKIP latency: nothing else is changed while an earlier step is not confirmed back")
+        } else {
+            allBack = measureLatency(volPlan, pausePlay) { why, what -> check(why, what) }
         }
     }
 
@@ -357,4 +371,82 @@ private fun <T> withController(block: (HeadsetController, AppState) -> T): T? {
         // Over LE the helper switches notifications off and exits first, so the next link starts clean.
         Thread.sleep(if (overLe) 4_000 else 800)
     }
+}
+
+private const val LATENCY_WRITES = 10
+
+/** The times (milliseconds) a series took to be answered, and how many were not answered in time. */
+private class Timings(val millis: List<Long>, val missed: Int) {
+    fun text(): String = if (millis.isEmpty()) "no answers" else {
+        val sorted = millis.sorted()
+        val median = if (sorted.size % 2 == 1) sorted[sorted.size / 2].toDouble() else (sorted[sorted.size / 2 - 1] + sorted[sorted.size / 2]) / 2.0
+        "median ${median.toLong()} ms, max ${sorted.last()} ms, fastest ${sorted.first()} ms over ${sorted.size} answered"
+    }
+}
+
+/**
+ * `--only=latency`: with the headphones connected, times [LATENCY_WRITES] volume writes (one step up and back, ending at
+ * the starting value) and, when something is playing, [LATENCY_WRITES] pause and play commands (ending playing, as it began).
+ * Each is timed from the call to the headphones' own answer showing in the app's state; pause and play are sent
+ * without the guess on screen so the answer is the headphones' own. Everything is put back and confirmed, as in the
+ * other steps. Returns true when everything is back as it was.
+ */
+private fun measureLatency(volPlan: Pair<Int, Int>?, pausePlay: Boolean, check: (String?, String) -> Unit): Boolean {
+    var back = true
+    val ran = withController { controller, _ ->
+        fun timed(n: Int, send: (Int) -> Unit, reached: (HeadphoneState, Int) -> Boolean): Timings {
+            val times = ArrayList<Long>()
+            var missed = 0
+            for (i in 0 until n) {
+                val t0 = System.nanoTime()
+                send(i)
+                val ok = runBlocking { withTimeoutOrNull(8_000) { controller.state.first { reached(it.headset, i) } } } != null
+                if (!ok) { missed++; break } // the next ones would measure a different change
+                times += (System.nanoTime() - t0) / 1_000_000
+                Thread.sleep(300) // let the headphones settle between two changes
+            }
+            return Timings(times, missed)
+        }
+        if (volPlan == null) {
+            println("SKIP volume latency: the headphones do not report a volume and its top step")
+        } else {
+            val (original, changed) = volPlan
+            val t = timed(LATENCY_WRITES, { i -> controller.setVolume(if (i % 2 == 0) changed else original) }) { h, i -> h.volume == (if (i % 2 == 0) changed else original) }
+            println("volume write: ${t.text()}")
+            check(if (t.missed == 0) null else "${t.missed} write(s) got no answer in 8 s", "$LATENCY_WRITES volume writes answered")
+        }
+        if (pausePlay) {
+            val t = timed(
+                LATENCY_WRITES,
+                { i -> controller.transport(if (i % 2 == 0) TransportControl.PAUSE else TransportControl.PLAY, optimistic = false) },
+            ) { h, i -> h.playback?.state == (if (i % 2 == 0) PlaybackState.PAUSED else PlaybackState.PLAYING) }
+            println("pause and play: ${t.text()}")
+            check(if (t.missed == 0) null else "${t.missed} command(s) got no answer in 8 s", "$LATENCY_WRITES pause and play commands answered")
+        } else {
+            println("SKIP pause/play latency: nothing is playing, or pause and play are not both supported")
+        }
+        // What the app itself logged for each change: the wait for the link and the answer, split.
+        LogRing.tail(200).filter { " App " in it && ("volume:" in it || "playback:" in it) }.takeLast(8).forEach { println("  $it") }
+        true
+    }
+    if (ran == null) {
+        check("could not reach the headphones", "headphones connected for the latency check")
+        return false
+    }
+    // Everything ends as it began: the volume is read back on a new connection, and play is sent again if the last one was missed.
+    if (volPlan != null) {
+        val (original, _) = volPlan
+        val restored = putBack({ it.setVolume(original) }) { it.volume == original }
+        check(restored, "volume confirmed back at $original")
+        if (restored != null) back = false
+    }
+    if (pausePlay) {
+        val resumed = fresh()?.playback?.state?.let { it == PlaybackState.PLAYING } ?: false
+        if (!resumed) {
+            val sent = sendAndWatch({ it.transport(TransportControl.PLAY, optimistic = false) }, PlaybackState.PLAYING)
+            check(sent, "playing again, as it was before the check")
+            if (sent != null) back = false
+        } else check(null, "playing again, as it was before the check")
+    }
+    return back
 }

@@ -121,12 +121,13 @@ class QuickWinsTest {
     fun `play, pause and next reach the headset and the state follows`() = runBlocking {
         val (c, device) = connect()
         c.await { it.phase == Phase.Connected && it.headset.playback?.state == PlaybackState.PLAYING }
+        // The screen shows the new state at once; the headphones follow a moment later.
         c.transport(TransportControl.PAUSE)
         c.await { it.headset.playback?.state == PlaybackState.PAUSED }
-        assertEquals(PlaybackStatus.PAUSED, device.playback)
+        withTimeout(5_000) { while (device.playback != PlaybackStatus.PAUSED) kotlinx.coroutines.delay(10) }
         c.transport(TransportControl.PLAY)
         c.await { it.headset.playback?.state == PlaybackState.PLAYING }
-        assertEquals(PlaybackStatus.PLAYING, device.playback)
+        withTimeout(5_000) { while (device.playback != PlaybackStatus.PLAYING) kotlinx.coroutines.delay(10) }
         c.transport(TransportControl.NEXT)
         kotlinx.coroutines.delay(300)
         assertNull(c.state.value.message)
@@ -134,7 +135,7 @@ class QuickWinsTest {
     }
 
     @Test
-    fun `volume writes are debounced to the last value and read back`() = runBlocking {
+    fun `volume writes end on the last value and are read back`() = runBlocking {
         val (c, device) = connect()
         c.await { it.phase == Phase.Connected }
         for (v in listOf(5, 6, 7, 8)) c.setVolume(v)

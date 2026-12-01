@@ -74,6 +74,7 @@
     <string name="eq_apo_fail_offline">Equalizer APO kon niet worden gedownload. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="eq_apo_fail_cancelled">De download is geannuleerd.</string>
     <string name="eq_apo_fail_hash">De download kwam niet overeen met zijn controlesom, dus Ruru heeft hem verwijderd en niet geopend. Probeer het over een poosje opnieuw.</string>
-    <string name="eq_apo_fail_launch">Windows heeft het installatieprogramma niet gestart. Druk op Opnieuw proberen en kies Ja als Windows om toestemming vraagt.</string>
+    <string name="eq_apo_fail_declined">Je koos Nee. Druk op Opnieuw proberen om opnieuw te vragen.</string>
+    <string name="eq_apo_fail_launch_code">Windows heeft het installatieprogramma niet gestart (fout %1$s). Druk op Opnieuw proberen en kies Ja als Windows om toestemming vraagt.</string>
     <string name="eq_apo_fail_save">Ruru kon de download niet opslaan. Maak wat schijfruimte vrij en probeer het opnieuw.</string>
 </resources>

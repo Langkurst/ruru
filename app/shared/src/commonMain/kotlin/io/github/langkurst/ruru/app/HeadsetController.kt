@@ -7,6 +7,10 @@ import io.github.langkurst.ruru.core.HeadphoneCommandException
 import io.github.langkurst.ruru.core.HeadphoneEq
 import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.NoiseSettings
+import io.github.langkurst.ruru.core.Playback
+import io.github.langkurst.ruru.core.PlaybackState
+import io.github.langkurst.ruru.core.ConcurrentMap
+import io.github.langkurst.ruru.link.LogRing
 import io.github.langkurst.ruru.core.Sidetone
 import io.github.langkurst.ruru.core.TransportControl
 import io.github.langkurst.ruru.link.ExplainedConnectException
@@ -82,6 +86,8 @@ class HeadsetController(
     private val advertPauseMs: Long = ADVERT_PAUSE_MS,
     /** Milliseconds on a steady clock; tests pass the virtual clock. Used to see how long no headset has been there. */
     private val nowMs: () -> Long = MonotonicMs,
+    /** Milliseconds between two battery reads; null keeps the usual 1 or 5 minutes (tests make it short). */
+    private val batteryPollMs: Long? = null,
 ) {
     private val headset = MutableStateFlow(HeadphoneState())
     private val phase = MutableStateFlow<Phase>(Phase.Starting)
@@ -95,8 +101,13 @@ class HeadsetController(
     /** The latest session, kept after it ends (as 0.2 kept its protocol) so a late push is still read. */
     @Volatile private var pushTarget: HeadsetSession? = null
     private var loopJob: Job? = null
-    private var volumeJob: Job? = null
-    private val vendorJobs = HashMap<String, Job>()
+    /** One latest-wins sender per slider-driven setting ("volume", "noise", "equaliser", "vendor:<id>"). */
+    private val senders = ConcurrentMap<String, LatestWinsSender<HeadsetCommand>>()
+    private val writeCount = MutableStateFlow(0)
+    /** How many slider writes are running or waiting; a slider keeps showing the dragged value until this is 0. */
+    val writes: StateFlow<Int> = writeCount
+    /** The battery read in progress, so a change from the person can cut ahead of it. */
+    @Volatile private var pollAttempt: Job? = null
 
     /** False while the window is closed (Ruru sitting in the tray): an empty search then slows down, see [SearchSchedule]. */
     @Volatile private var windowVisible = true
@@ -185,32 +196,64 @@ class HeadsetController(
      */
     fun switchDevice(address: String) = command("switch device", HeadsetCommand.SwitchDevice(address))
 
-    fun transport(control: TransportControl) = command("playback", HeadsetCommand.Transport(control))
-
     /**
-     * Set the headphones' volume. A slider or key press can send many values in a row, so only the
-     * last one still unchanged after [VOLUME_DEBOUNCE_MS] is written.
+     * Play, pause, stop: the state on screen changes at once (unless [optimistic] is false, as the hardware check
+     * wants the headphones' own answer) and the command is sent without waiting;
+     * if the headphones refuse it or the link is down the old state comes back, and the headphones'
+     * own report ([5.4] push) always has the last word. Next and previous have no state to show.
      */
-    fun setVolume(level: Int) {
-        volumeJob?.cancel()
-        volumeJob = scope.launch {
-            delay(VOLUME_DEBOUNCE_MS)
-            command("volume", HeadsetCommand.SetVolume(level))
+    fun transport(control: TransportControl, optimistic: Boolean = true) {
+        val shown = if (!optimistic) null else when (control) {
+            TransportControl.PLAY -> PlaybackState.PLAYING
+            TransportControl.PAUSE -> PlaybackState.PAUSED
+            TransportControl.STOP -> PlaybackState.STOPPED
+            TransportControl.NEXT, TransportControl.PREVIOUS -> null
+        }
+        var before: Playback? = null
+        if (shown != null) headset.update { h -> before = h.playback; h.copy(playback = Playback(shown, h.playback?.trackPosition)) }
+        cutAheadOfBatteryRead()
+        scope.launch {
+            val taken = runCommand("playback", HeadsetCommand.Transport(control))
+            if (!taken && shown != null) {
+                // Put the old state back unless the headphones have said something newer since.
+                headset.update { h -> if (h.playback?.state == shown) h.copy(playback = before) else h }
+            }
         }
     }
 
     /**
+     * Set the headphones' volume. Dragging sends many values: the first goes out at once and later ones
+     * are held in one slot, so at most one write is in flight and the last value always arrives.
+     */
+    fun setVolume(level: Int) = latest("volume", "volume", HeadsetCommand.SetVolume(level))
+
+    /** The noise level slider: like [setVolume]; a switch uses [setNoise] with [live] false. */
+    fun setNoise(settings: NoiseSettings, live: Boolean) =
+        if (live) latest("noise", "noise", HeadsetCommand.SetNoise(settings)) else setNoise(settings)
+
+    /** The headphones' own equaliser sliders: like [setVolume]; a reset button uses [setEq] with [live] false. */
+    fun setEq(eq: HeadphoneEq, live: Boolean) =
+        if (live) latest("equaliser", "equaliser", HeadsetCommand.SetEq(eq)) else setEq(eq)
+
+    /**
      * Change one of the maker's own settings ([io.github.langkurst.ruru.core.HeadphoneState.vendorControls]):
      * a switch (0 or 1), the index of a choice, or a level. A [debounce]d change (a slider, a held arrow
-     * key) writes only the last value of that setting still unchanged after [VENDOR_DEBOUNCE_MS].
+     * key) goes through that setting's latest-wins sender, see [setVolume]; the name is kept from the
+     * time a pause was what it waited for.
      */
     fun setVendorControl(id: String, value: Int, debounce: Boolean = false) {
-        vendorJobs.remove(id)?.cancel()
-        if (!debounce) return command("setting", HeadsetCommand.SetVendorControl(id, value))
-        vendorJobs[id] = scope.launch {
-            delay(VENDOR_DEBOUNCE_MS)
-            command("setting", HeadsetCommand.SetVendorControl(id, value))
-        }
+        val command = HeadsetCommand.SetVendorControl(id, value)
+        if (debounce) latest("vendor:$id", "setting", command) else command("setting", command)
+    }
+
+    /** Hand [command] to the latest-wins sender called [key], made on first use. */
+    private fun latest(key: String, name: String, command: HeadsetCommand) {
+        val sender = senders[key] ?: LatestWinsSender<HeadsetCommand>(
+            scope = scope,
+            onBusyChange = { busy -> writeCount.update { it + if (busy) 1 else -1 } },
+        ) { runCommand(name, it) }.also { senders[key] = it }
+        cutAheadOfBatteryRead()
+        sender.submit(command)
     }
 
     /**
@@ -243,16 +286,37 @@ class HeadsetController(
     }
 
     private fun command(name: String, command: HeadsetCommand) {
-        scope.launch {
-            try {
-                commands.run(name) { s, state -> s.run(command, state) }
-                message.value = null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: HeadphoneCommandException) {
-                message.value = plainMessage(e.message)
+        scope.launch { runCommand(name, command) }
+    }
+
+    /**
+     * Runs one command and says whether the headphones took it; a refusal is shown as the message bar.
+     * The time it waited for the link and the time the headphones took to answer go to the connection
+     * report, so a slow change can be measured on real hardware instead of guessed at.
+     */
+    private suspend fun runCommand(name: String, command: HeadsetCommand): Boolean {
+        val asked = TimeSource.Monotonic.markNow()
+        var sentAt = asked
+        try {
+            commands.run(name) { s, state ->
+                sentAt = TimeSource.Monotonic.markNow()
+                s.run(command, state)
             }
+            message.value = null
+            if (name in TIMED) LogRing.add('I', "App", "$name: waited ${(sentAt - asked).inWholeMilliseconds} ms for the link, answered in ${sentAt.elapsedNow().inWholeMilliseconds} ms")
+            return true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: HeadphoneCommandException) {
+            message.value = plainMessage(e.message)
+            if (name in TIMED) LogRing.add('W', "App", "$name: refused after ${asked.elapsedNow().inWholeMilliseconds} ms (${e.message})")
+            return false
         }
+    }
+
+    /** A change from the person must not sit behind a battery read that is waiting on a slow answer. */
+    private fun cutAheadOfBatteryRead() {
+        pollAttempt?.cancel()
     }
 
     private suspend fun loop() {
@@ -438,14 +502,19 @@ class HeadsetController(
             phase.value = Phase.Connected
             val poll = scope.launch {
                 while (isActive) {
-                    delay(if (headset.value.livePushEnabled) LIVE_POLL_MS else POLL_MS)
-                    try {
-                        commands.run("battery", showBusy = false) { c, s -> c.pollBattery(s) }
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (e: HeadphoneCommandException) {
-                        // A dead link closes itself; the session then ends below.
+                    delay(batteryPollMs ?: if (headset.value.livePushEnabled) LIVE_POLL_MS else POLL_MS)
+                    // Its own job, so a change from the person can cancel this read alone (see cutAheadOfBatteryRead).
+                    val attempt = launch {
+                        try {
+                            commands.run("battery", showBusy = false) { c, s -> c.pollBattery(s) }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: HeadphoneCommandException) {
+                            // A dead link closes itself; the session then ends below.
+                        }
                     }
+                    pollAttempt = attempt
+                    attempt.join()
                 }
             }
             // finally: stop() cancels the session here, and the poll must not outlive it.
@@ -544,8 +613,8 @@ class HeadsetController(
         private const val AFTER_DROP_MS = 1_500L
         private const val FIRST_BACKOFF_MS = 2_000L
         private const val MAX_BACKOFF_MS = 30_000L
-        private const val VOLUME_DEBOUNCE_MS = 250L
-        private const val VENDOR_DEBOUNCE_MS = 250L
+        /** The changes whose round trip is written to the connection report. */
+        private val TIMED = setOf("volume", "playback", "noise", "equaliser", "setting")
         private const val POLL_MS = 60_000L
         private const val LIVE_POLL_MS = 300_000L
         private const val ADVERT_PAUSE_MS = 20_000L

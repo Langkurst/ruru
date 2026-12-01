@@ -74,6 +74,7 @@
     <string name="eq_apo_fail_offline">Equalizer APO をダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。</string>
     <string name="eq_apo_fail_cancelled">ダウンロードをキャンセルしました。</string>
     <string name="eq_apo_fail_hash">ダウンロードしたファイルがチェックサムと一致しなかったため、Ruru は削除し、開いていません。しばらくしてからもう一度お試しください。</string>
-    <string name="eq_apo_fail_launch">Windows がインストーラーを起動しませんでした。「もう一度試す」を押し、Windows が許可を求めたら「はい」を選んでください。</string>
+    <string name="eq_apo_fail_declined">「いいえ」を選びました。もう一度確認するには「もう一度試す」を押してください。</string>
+    <string name="eq_apo_fail_launch_code">Windows がインストーラーを起動しませんでした（エラー %1$s）。「もう一度試す」を押し、Windows が許可を求めたら「はい」を選んでください。</string>
     <string name="eq_apo_fail_save">Ruru はダウンロードを保存できませんでした。ディスクの空き容量を増やして、もう一度お試しください。</string>
 </resources>
