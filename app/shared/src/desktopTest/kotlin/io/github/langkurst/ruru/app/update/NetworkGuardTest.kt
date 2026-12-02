@@ -90,7 +90,11 @@ class NetworkGuardTest {
      */
     @Test
     fun `a built Android APK declares the internet permission and no other network one`() {
-        val apks = File(root, "app/android/build/outputs/apk").walkTopDown().filter { it.isFile && it.extension == "apk" }.toList()
+        // Only APKs built since the manifest last changed: an older build output left in the folder (say a
+        // release APK from weeks ago) describes an app that no longer exists and would fail for the wrong reason.
+        val manifest = File(root, "app/android/src/main/AndroidManifest.xml").lastModified()
+        val apks = File(root, "app/android/build/outputs/apk").walkTopDown()
+            .filter { it.isFile && it.extension == "apk" && it.lastModified() >= manifest }.toList()
         val sdk = listOfNotNull(System.getenv("ANDROID_HOME"), System.getenv("ANDROID_SDK_ROOT")).map(::File).firstOrNull { it.isDirectory }
         val tool = sdk?.let { File(it, "build-tools").listFiles()?.sortedDescending() }.orEmpty().asSequence()
             .flatMap { dir -> sequenceOf("aapt2.exe", "aapt2", "aapt.exe", "aapt").map { File(dir, it) } }
