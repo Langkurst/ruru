@@ -97,6 +97,8 @@ import io.github.langkurst.ruru.ui.pages.LocalAudioTools
 import io.github.langkurst.ruru.ui.pages.hasBackup
 import io.github.langkurst.ruru.ui.pages.NavIcon
 import io.github.langkurst.ruru.ui.pages.NavIconView
+import io.github.langkurst.ruru.ui.pages.LibraryPageHost
+import io.github.langkurst.ruru.ui.pages.LocalLibrary
 import io.github.langkurst.ruru.ui.pages.NightPage
 import io.github.langkurst.ruru.ui.pages.PageAvailability
 import io.github.langkurst.ruru.ui.pages.PageFrame
@@ -118,8 +120,8 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
-/** Ctrl+1 to Ctrl+6 (Command on a Mac): the keys for the first six pages of the sidebar. */
-private val pageKeys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six)
+/** Ctrl+1 to Ctrl+7 (Command on a Mac): the keys for the first seven pages of the sidebar. */
+private val pageKeys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven)
 
 /** From this window width the app draws the sidebar layout; below it, the single column. */
 internal val DeskMinWidth = 880.dp
@@ -145,6 +147,7 @@ internal fun DeskLayout(
     val requested by model.page.collectAsState()
     val h = state.headset
     val connected = state.phase == Phase.Connected
+    val hasLibrary = LocalLibrary.current != null
     // The pages in the sidebar. With no headphones there is nothing to tune, so only what belongs to the app,
     // and a page whose feature is not built yet is not listed (see PageAvailability).
     val navPages = pages.deskPages(
@@ -152,9 +155,12 @@ internal fun DeskLayout(
         settings = (connected && (hasHeadphoneSettings(h) || hasShortcutChoices(h) || hasBrandSettings(h))) || extras.isNotEmpty() || hasBackup(),
         devices = connected && hasDevices(h),
         tools = hasTools(LocalAudioTools.current, connected, hasLab(h)),
+        library = hasLibrary,
     )
     val shown = when {
         requested == DeskPage.About -> DeskPage.About
+        // The Library page is also reached from the Equaliser page's link on a system with no row for it (a Mac).
+        requested == DeskPage.Library && hasLibrary -> DeskPage.Library
         requested in navPages -> requested
         connected -> navPages.firstOrNull() ?: DeskPage.About
         else -> DeskPage.Status
@@ -200,6 +206,7 @@ internal fun DeskLayout(
                 when (page) {
                     DeskPage.Sound -> SoundPage(state, controller)
                     DeskPage.Equaliser -> EqualiserPage(state, controller)
+                    DeskPage.Library -> LibraryPageHost(state, controller)
                     DeskPage.Night -> NightPage(state, controller, extras)
                     DeskPage.Devices -> DevicesPage(state, controller)
                     DeskPage.Settings -> SettingsPage(state, controller, extras)
@@ -404,6 +411,7 @@ private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boole
         Modifier
             .fillMaxWidth()
             .height(36.dp)
+            .pressSpring(interaction, pressed = ROW_PRESS_SCALE)
             .focusRing(interaction, shape)
             .clip(shape)
             .fillBehind(fill)

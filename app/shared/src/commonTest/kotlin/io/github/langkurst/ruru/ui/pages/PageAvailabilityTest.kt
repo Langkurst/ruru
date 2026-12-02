@@ -10,11 +10,11 @@ class PageAvailabilityTest {
     private val everything = DeskPage.entries.toSet()
 
     @Test
-    fun `this build ships the Equaliser, Night, Devices and Tools, the Equaliser listed only where a Pro EQ backend exists`() {
-        assertEquals(setOf(DeskPage.Equaliser, DeskPage.Night, DeskPage.Devices, DeskPage.Tools, DeskPage.Sleep), PageAvailability.ShippedPages, "a feature that ships a page updates this test with it")
+    fun `this build ships the Equaliser, Library, Night, Devices and Tools, the Equaliser and Library listed only where a Pro EQ backend exists`() {
+        assertEquals(setOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Tools, DeskPage.Sleep), PageAvailability.ShippedPages, "a feature that ships a page updates this test with it")
         val windows = PageAvailability(system = SystemKind.Windows)
         assertEquals(
-            listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools),
+            listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools),
             windows.deskPages(sound = true, settings = true),
         )
         assertEquals(listOf(PhoneTab.Headphones, PhoneTab.Sound, PhoneTab.More), windows.phoneTabs())
@@ -29,26 +29,39 @@ class PageAvailabilityTest {
         val windows = PageAvailability(system = SystemKind.Windows)
         // No paired devices reported: no Devices page. No tool on this system: no Tools page.
         assertEquals(
-            listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Night, DeskPage.Settings),
+            listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Settings),
             windows.deskPages(sound = true, settings = true, devices = false, tools = false),
         )
-        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Night, DeskPage.Tools), windows.deskPages(sound = false, settings = false, devices = false, tools = true))
+        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Tools), windows.deskPages(sound = false, settings = false, devices = false, tools = true))
     }
 
     @Test
     fun `Sound and Settings follow what the headphones give`() {
         val none = PageAvailability(system = SystemKind.Windows)
-        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Night, DeskPage.Devices, DeskPage.Tools), none.deskPages(sound = false, settings = false))
-        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools), none.deskPages(sound = false, settings = true))
+        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Tools), none.deskPages(sound = false, settings = false))
+        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools), none.deskPages(sound = false, settings = true))
     }
 
     @Test
-    fun `with every feature ready the sidebar has six pages in order`() {
+    fun `with every feature ready the sidebar has seven pages in order, the Library right under the Equaliser`() {
         val all = PageAvailability(everything, SystemKind.Windows)
         assertEquals(
-            listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools),
+            listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools),
             all.deskPages(sound = true, settings = true),
         )
+    }
+
+    @Test
+    fun `the Library row is there only where the equaliser is and a library can be asked`() {
+        for (system in SystemKind.entries) {
+            val pages = PageAvailability(everything, system)
+            assertEquals(system != SystemKind.Mac && system != SystemKind.IPhone, pages.shows(DeskPage.Library), "$system")
+        }
+        val windows = PageAvailability(everything, SystemKind.Windows)
+        assertTrue(DeskPage.Library !in windows.deskPages(sound = true, settings = true, library = false), "no library in this build, no row")
+        assertTrue(DeskPage.Library !in PageAvailability(everything, SystemKind.Mac).deskPages(true, true))
+        // It is a step in from the Sound tab on a phone, so the bottom bar never lists it.
+        for (system in SystemKind.entries) assertTrue(PhoneTab.Library !in PageAvailability(everything, system).phoneTabs(), "$system")
     }
 
     @Test

@@ -222,11 +222,11 @@ object BrowseFilter {
     fun byVotes(list: List<LibraryProfile>): List<LibraryProfile> = list.sortedByDescending { it.votes }
 }
 
-/** What the Browse sheet draws. */
+/** What the Library page draws. */
 data class LibraryUi(
     val open: Boolean = false,
     val loading: Boolean = false,
-    /** True after a failed ask: the sheet shows one plain sentence and Try again. */
+    /** True after a failed ask: the page shows one plain sentence and Try again. */
     val failed: Boolean = false,
     val profiles: List<LibraryProfile> = emptyList(),
     val next: String? = null,
@@ -243,7 +243,7 @@ data class LibraryUi(
 )
 
 /**
- * The library's state and its asks. The library is asked only when the person opens the sheet ([open]), searches, switches
+ * The library's state and its asks. The library is asked only when the person opens the Library page ([open]), searches, switches
  * "All headphones", presses Try again or Load more, and a vote is sent only when Upvote is pressed. Nothing here runs at start-up.
  * [install] is a random id made once and kept in the settings: it only stops one install voting twice and is never tied to a person.
  */
@@ -270,7 +270,7 @@ class LibraryModel(
         current.update { it.copy(headphones = label) }
     }
 
-    /** The person pressed Browse: show the sheet and ask the library (the only way it is ever asked). */
+    /** The person opened the Library page: ask the library (the only way it is ever asked). */
     fun open() {
         val narrow = BrowseFilter.canNarrow(maker, model)
         current.update { it.copy(open = true, search = "", allHeadphones = !narrow, profiles = emptyList(), next = null, failed = false, answered = false) }
@@ -339,19 +339,26 @@ class LibraryModel(
         }
     }
 
-    /** Upvote [id] once from this install. The count on the row follows the library's answer. */
+    /**
+     * Upvote [id] once from this install. The row answers at once (voted, count one higher) and the request follows; the count
+     * then becomes the library's own figure. If the request fails the row goes back to how it was and says so ([LibraryUi.voteFailed]).
+     * Only a pressed Upvote button calls this.
+     */
     fun vote(id: String) {
         if (id in current.value.voted) return
-        current.update { it.copy(voteFailed = null) }
+        current.update { ui ->
+            ui.copy(voteFailed = null, voted = ui.voted + id, profiles = ui.profiles.map { if (it.id == id) it.copy(votes = it.votes + 1) else it })
+        }
         scope.launch {
             try {
                 val votes = api.vote(id, install())
-                val voted = current.value.voted + id
-                saveVoted(voted)
-                current.update { ui -> ui.copy(voted = voted, profiles = ui.profiles.map { if (it.id == id) it.copy(votes = votes) else it }) }
+                saveVoted(current.value.voted)
+                current.update { ui -> ui.copy(profiles = ui.profiles.map { if (it.id == id) it.copy(votes = votes) else it }) }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                current.update { it.copy(voteFailed = id) }
+                current.update { ui ->
+                    ui.copy(voteFailed = id, voted = ui.voted - id, profiles = ui.profiles.map { if (it.id == id) it.copy(votes = (it.votes - 1).coerceAtLeast(0)) else it })
+                }
             }
         }
     }

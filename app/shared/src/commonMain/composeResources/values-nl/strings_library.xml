@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
-    <string name="library_browse">Profielen bekijken</string>
     <string name="library_share">Delen</string>
-    <string name="library_sheet_title">Gedeelde profielen</string>
-    <string name="library_close">Sluiten</string>
     <string name="library_search_hint">Zoek op naam of koptelefoon</string>
     <string name="library_all_headphones">Alle koptelefoons</string>
     <string name="library_showing_for">Profielen voor %1$s</string>

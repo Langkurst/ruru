@@ -83,6 +83,7 @@ internal fun pageTitle(page: DeskPage): String = stringResource(
     when (page) {
         DeskPage.Sound -> Res.string.page_sound
         DeskPage.Equaliser -> Res.string.panel_equaliser
+        DeskPage.Library -> Res.string.page_library
         DeskPage.Night -> Res.string.page_night
         DeskPage.Devices -> Res.string.page_devices
         DeskPage.Settings -> Res.string.panel_settings
@@ -97,6 +98,7 @@ internal fun pageTitle(page: DeskPage): String = stringResource(
 internal fun pageIcon(page: DeskPage): NavIcon = when (page) {
     DeskPage.Sound -> NavIcon.Headphones
     DeskPage.Equaliser -> NavIcon.Sliders
+    DeskPage.Library -> NavIcon.Library
     DeskPage.Night, DeskPage.Sleep -> NavIcon.Moon
     DeskPage.Devices -> NavIcon.Devices
     DeskPage.Tools -> NavIcon.Tools

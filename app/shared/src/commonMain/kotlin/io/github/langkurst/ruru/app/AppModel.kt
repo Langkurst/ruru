@@ -18,10 +18,15 @@ import kotlin.concurrent.Volatile
  * The pages of the app, in sidebar order (docs/DESIGN.md, "Pages"). [Sleep] and [More] are the phone's
  * tabs of the same names. [Status] is the "no headphones" screen and is never remembered.
  */
-enum class DeskPage { Sound, Equaliser, Night, Devices, Settings, Tools, Sleep, More, About, Status }
+enum class DeskPage { Sound, Equaliser, Library, Night, Devices, Settings, Tools, Sleep, More, About, Status }
 
 /** The tabs of the bottom bar on a phone or a narrow window. */
-enum class PhoneTab { Headphones, Sound, Sleep, More }
+enum class PhoneTab {
+    Headphones, Sound, Sleep, More,
+
+    /** The shared library: opened from a card on the Sound tab, so it has no icon in the bar (the Sound tab stays lit). */
+    Library,
+}
 
 /** Holds the running controller and swaps it when the user turns demo mode on or off. */
 class AppModel(

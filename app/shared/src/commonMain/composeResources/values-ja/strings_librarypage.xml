@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library page: its sidebar row, its title and lead, the Sound-tab card on a phone, and the Equaliser page link to it. -->
+    <string name="page_library">ライブラリ</string>
+    <string name="page_library_lead">ほかの人やAutoEqが共有したイコライザーのプロファイルです。検索して、よいものに投票し、自分のリストに追加できます。</string>
+    <string name="library_back">戻る</string>
+    <string name="library_show_all">すべてのヘッドホンを表示</string>
+    <string name="library_clear_search">検索をクリア</string>
+    <string name="library_link_title">共有ライブラリ</string>
+    <string name="library_link_body">ほかの人があなたのヘッドホン向けに共有したプロファイルを、投票の多い順に表示します。</string>
+    <string name="library_browse_page">共有ライブラリを見る</string>
+</resources>

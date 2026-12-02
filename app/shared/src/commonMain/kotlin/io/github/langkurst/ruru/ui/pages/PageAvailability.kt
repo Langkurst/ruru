@@ -57,7 +57,7 @@ class PageAvailability(
 
     /** Whether [page] belongs on this system at all: the Equaliser needs a way to filter the sound, Sleep is for phones. */
     fun existsOn(page: DeskPage): Boolean = when (page) {
-        DeskPage.Equaliser -> system != SystemKind.Mac && system != SystemKind.IPhone && hasProEq
+        DeskPage.Equaliser, DeskPage.Library -> system != SystemKind.Mac && system != SystemKind.IPhone && hasProEq
         DeskPage.Sleep -> system.phone && hasSleep
         DeskPage.Night -> hasNightRunner
         else -> true
@@ -70,11 +70,12 @@ class PageAvailability(
      * The sidebar's pages, top to bottom (Ctrl+1 is the first). [sound] and [settings] say whether the
      * headphones give those pages anything; the rest wait for their feature. [devices] is whether the
      * headphones report paired devices and [tools] whether this system has a tool to show; both pages
-     * need their feature shipped as well.
+     * need their feature shipped as well. The Library page sits under Equaliser, where the equaliser exists, and only when this build
+     * has a [library] to ask.
      */
-    fun deskPages(sound: Boolean, settings: Boolean, devices: Boolean = true, tools: Boolean = true): List<DeskPage> = buildList {
+    fun deskPages(sound: Boolean, settings: Boolean, devices: Boolean = true, tools: Boolean = true, library: Boolean = true): List<DeskPage> = buildList {
         if (sound) add(DeskPage.Sound)
-        for (page in listOf(DeskPage.Equaliser, DeskPage.Night)) if (shows(page)) add(page)
+        for (page in listOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night)) if (shows(page) && (library || page != DeskPage.Library)) add(page)
         if (devices && shows(DeskPage.Devices)) add(DeskPage.Devices)
         if (settings) add(DeskPage.Settings)
         if (tools && shows(DeskPage.Tools)) add(DeskPage.Tools)
@@ -96,6 +97,6 @@ class PageAvailability(
          * The pages that have content in this build. A feature milestone adds its page here, which is
          * the only change outside its own page file.
          */
-        val ShippedPages: Set<DeskPage> = setOf(DeskPage.Equaliser, DeskPage.Night, DeskPage.Devices, DeskPage.Tools, DeskPage.Sleep)
+        val ShippedPages: Set<DeskPage> = setOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Tools, DeskPage.Sleep)
     }
 }

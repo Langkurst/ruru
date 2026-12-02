@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
-    <string name="library_browse">프로필 둘러보기</string>
     <string name="library_share">공유</string>
-    <string name="library_sheet_title">공유된 프로필</string>
-    <string name="library_close">닫기</string>
     <string name="library_search_hint">이름이나 헤드폰으로 검색</string>
     <string name="library_all_headphones">모든 헤드폰</string>
     <string name="library_showing_for">%1$s 프로필</string>

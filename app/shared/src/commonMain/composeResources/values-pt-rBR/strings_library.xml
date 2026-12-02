@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
-    <string name="library_browse">Explorar perfis</string>
     <string name="library_share">Compartilhar</string>
-    <string name="library_sheet_title">Perfis compartilhados</string>
-    <string name="library_close">Fechar</string>
     <string name="library_search_hint">Buscar por nome ou fone</string>
     <string name="library_all_headphones">Todos os fones</string>
     <string name="library_showing_for">Perfis para %1$s</string>
