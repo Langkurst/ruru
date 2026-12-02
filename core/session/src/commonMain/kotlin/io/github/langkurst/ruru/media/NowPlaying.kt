@@ -41,6 +41,8 @@ class NowPlayingInfo(
     val canPlayPause: Boolean = true,
     val canNext: Boolean = true,
     val canPrevious: Boolean = true,
+    /** True when the app takes a new position ([NowPlayingSource.seek]); the bar can then be dragged. Off unless the source says so. */
+    val canSeek: Boolean = false,
 ) {
     /** Same for the same song, whatever else changes (the position, play or pause, the picture arriving late). */
     val trackKey: String get() = "$app|$title|$artist|$album"
@@ -53,13 +55,13 @@ class NowPlayingInfo(
         stampedAtMs: Long = this.stampedAtMs,
         art: ByteArray? = this.art,
         artKey: String? = this.artKey,
-    ) = NowPlayingInfo(title, artist, album, art, artKey, status, positionMs, durationMs, rate, stampedAtMs, app, canPlayPause, canNext, canPrevious)
+    ) = NowPlayingInfo(title, artist, album, art, artKey, status, positionMs, durationMs, rate, stampedAtMs, app, canPlayPause, canNext, canPrevious, canSeek)
 
     /** True when the card would look the same: the same words, picture, state and buttons (the position is not looked at). */
     fun sameCard(other: NowPlayingInfo?): Boolean = other != null &&
         title == other.title && artist == other.artist && album == other.album && artKey == other.artKey &&
         status == other.status && durationMs == other.durationMs && rate == other.rate && app == other.app &&
-        canPlayPause == other.canPlayPause && canNext == other.canNext && canPrevious == other.canPrevious
+        canPlayPause == other.canPlayPause && canNext == other.canNext && canPrevious == other.canPrevious && canSeek == other.canSeek
 }
 
 /** Whether a source can show anything on this system, for the line the card shows when it cannot. */
@@ -95,6 +97,12 @@ interface NowPlayingSource {
      * to or it does not offer that button, and the caller uses the headphones' own buttons instead.
      */
     fun control(action: MediaAction): Boolean
+
+    /**
+     * Moves the playing app to [positionMs]. True when it was sent; false when there is no app, the app cannot seek
+     * ([NowPlayingInfo.canSeek]), or the source has no way to. Shows the new position at once; the app's own state confirms.
+     */
+    fun seek(positionMs: Long): Boolean = false
 
     /** Opens the system's page where the person can allow what [NowPlayingAvailability.NeedsAccess] waits for. */
     fun requestAccess() {}
@@ -154,6 +162,18 @@ class FakeNowPlaying(
                 stampedAtMs = at,
             )
         }
+        return true
+    }
+
+    /** The positions [seek] was asked for, in order. */
+    val seeks = ArrayList<Long>()
+
+    override fun seek(positionMs: Long): Boolean {
+        val now = infoFlow.value ?: return false
+        if (!accepts || !now.canSeek) return false
+        seeks += positionMs
+        val end = now.durationMs
+        infoFlow.value = now.copy(positionMs = if (end != null && end > 0L) positionMs.coerceIn(0L, end) else positionMs.coerceAtLeast(0L), stampedAtMs = NowPlayingClock.nowMs())
         return true
     }
 

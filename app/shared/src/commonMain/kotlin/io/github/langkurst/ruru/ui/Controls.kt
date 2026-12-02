@@ -2,15 +2,12 @@ package io.github.langkurst.ruru.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
-import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -28,7 +25,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -41,31 +37,34 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import kotlin.concurrent.Volatile
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.runtime.State
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
@@ -178,32 +177,50 @@ fun SettingRow(label: String, hint: String? = null, enabled: Boolean = true, tra
     }
 }
 
+/**
+ * A fill drawn in the draw step from a [State], so an animated colour (a hover tint) repaints the box without composing it
+ * again on every frame. Use it after the box's own clip; [shape] only matters when there is no clip.
+ */
+fun Modifier.fillBehind(colour: State<Color>, shape: Shape = RectangleShape): Modifier = drawBehind {
+    val fill = colour.value
+    if (fill.alpha > 0f) {
+        if (shape === RectangleShape) drawRect(fill) else drawOutline(shape.createOutline(size, layoutDirection, this), fill)
+    }
+}
+
 @Composable
 fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled: Boolean = true) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
-    val offset by animateDpAsState(if (checked) 16.dp else 0.dp, moveSpec())
-    val track by animateColorAsState(if (checked) c.ink else c.ink4, hoverSpec())
+    // Both are read while drawing (the thumb through a graphics layer), so a flip repaints the switch and composes nothing.
+    val slide = animateFloatAsState(if (checked) 1f else 0f, moveSpec())
+    val track = animateColorAsState(if (checked) c.ink else c.ink4, hoverSpec())
     Box(
         Modifier
             .size(width = 36.dp, height = 20.dp)
             .focusRing(interaction, CircleShape, outside = true)
             .clip(CircleShape)
-            .background(if (enabled) track else track.copy(alpha = track.alpha * 0.5f))
+            .drawBehind {
+                val t = track.value
+                drawRect(if (enabled) t else t.copy(alpha = t.alpha * 0.5f))
+            }
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, interactionSource = interaction, indication = null, onValueChange = onChange)
             .semantics { contentDescription = label }
             .padding(2.dp),
     ) {
-        Box(Modifier.offset(x = offset).size(16.dp).clip(CircleShape).background(if (checked) c.night else c.bough))
+        Box(Modifier.size(16.dp).graphicsLayer { translationX = 16.dp.toPx() * slide.value }.clip(CircleShape).background(if (checked) c.night else c.bough))
     }
 }
 
 /**
- * A level from [range]. Dragging shows the value through [onPreview] and sends it once, on
- * release, through [onCommit]; arrow keys step it. With [live] the value is passed to [onCommit] on every
- * change while dragging (the caller sends the latest and skips the rest, see LatestWinsSender), the thumb
- * stays on the dragged value after release while [holdWhile] says a write is still on its way, and then
- * shows [value], the headphones' own figure. Ranges that cross zero fill from zero.
+ * A level from [range]. The thumb goes under the finger the moment it is pressed and follows the pointer's exact
+ * position while it drags (see [Scrub]); the step it is nearest to is what is shown through [onPreview] and sent.
+ * Without [live] the step is sent once, on release, through [onCommit]; arrow keys step it. With [live] the value is passed to
+ * [onCommit] on every change of step while dragging (the caller sends the latest and skips the rest, see LatestWinsSender),
+ * the thumb stays on the dragged step after release while [holdWhile] says a write is still on its way, and then glides to
+ * [value], the headphones' own figure. Ranges that cross zero fill from zero.
+ *
+ * The thumb's place is read only while drawing, so a drag moves it every frame without composing this again.
  */
 @Composable
 fun LevelSlider(
@@ -218,11 +235,15 @@ fun LevelSlider(
     holdWhile: Boolean = false,
 ) {
     val c = Ruru.colors
-    var dragging by remember { mutableStateOf<Int?>(null) }
+    val reduceMotion = LocalReduceMotion.current
+    val scope = rememberCoroutineScope()
+    val steps = (range.last - range.first).coerceAtLeast(1)
+    fun fractionOf(v: Int) = ((v - range.first).toFloat() / steps).coerceIn(0f, 1f)
+    fun stepAt(f: Float) = range.first + (f * steps).roundToInt()
+    val scrub = remember { Scrub(fractionOf(value)) }
+    // Read only by the semantics, not by composition: the step under the finger while dragging.
+    val dragging = remember { mutableStateOf<Int?>(null) }
     var held by remember { mutableStateOf<Int?>(null) }
-    // The drag handlers below outlive a recomposition; they must call the newest callbacks, not the first ones.
-    val commit by rememberUpdatedState(onCommit)
-    val preview by rememberUpdatedState(onPreview)
     LaunchedEffect(held, holdWhile) {
         if (held != null) {
             // Writes done: one beat for the headphones' own figure to reach the screen, then show it. A write that never ends is not waited for.
@@ -230,8 +251,46 @@ fun LevelSlider(
             held = null
         }
     }
-    val shown = dragging ?: held ?: value
-    val steps = (range.last - range.first).coerceAtLeast(1)
+    // Whatever is not the person's own hand moving the thumb (the headphones' figure, a key, the held step settling) glides it there.
+    val goal = held ?: value
+    LaunchedEffect(goal, range, reduceMotion, enabled) { scrub.glide(scope, fractionOf(goal), reduceMotion, Scrub.GLIDE_STIFFNESS) }
+    // The callbacks the gesture uses are the newest ones, whenever the drag began.
+    scrub.onGrab = { f ->
+        val s = stepAt(f)
+        scrub.startMark = held ?: value
+        scrub.mark = s
+        dragging.value = s
+        onPreview(s)
+        if (live) onCommit(s)
+    }
+    scrub.onMove = { f ->
+        val s = stepAt(f)
+        if (s != scrub.mark) {
+            scrub.mark = s
+            dragging.value = s
+            onPreview(s)
+            if (live) onCommit(s)
+        }
+    }
+    scrub.onRelease = { f ->
+        val s = stepAt(f)
+        if (s != scrub.mark) onPreview(s)
+        if (!live || s != scrub.mark) onCommit(s)
+        scrub.mark = s
+        dragging.value = null
+        held = s
+        scrub.glide(scope, fractionOf(s), reduceMotion)
+    }
+    scrub.onAbort = {
+        // Let go without choosing (a page scroll took the touch): back to where it was.
+        val s = scrub.startMark
+        if (s != Int.MIN_VALUE) {
+            if (s != scrub.mark) { onPreview(s); if (live) onCommit(s) }
+            held = s
+            scrub.glide(scope, fractionOf(s), reduceMotion)
+        }
+        dragging.value = null
+    }
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
     val thumbRadius = with(LocalDensity.current) { 8.dp.toPx() }
@@ -249,6 +308,7 @@ fun LevelSlider(
             .height(28.dp)
             .semantics {
                 contentDescription = label
+                val shown = dragging.value ?: held ?: value
                 stateDescription = shown.toString() // read out as the number shown, not a percentage
                 progressBarRangeInfo = ProgressBarRangeInfo(shown.toFloat(), range.first.toFloat()..range.last.toFloat(), steps - 1)
                 if (enabled) setProgress { target -> onCommit(target.roundToInt().coerceIn(range)); true } else disabled()
@@ -266,32 +326,14 @@ fun LevelSlider(
         Canvas(
             Modifier
                 .fillMaxSize()
-                .pointerInput(enabled, range) {
-                    if (!enabled) return@pointerInput
-                    fun valueAt(x: Float) = sliderValueAt(x, size.width.toFloat(), thumbRadius, range, steps)
-                    detectHorizontalDragGestures(
-                        onDragStart = { o -> dragging = valueAt(o.x).also { preview(it); if (live) commit(it) } },
-                        onDragEnd = {
-                            if (live) held = dragging else dragging?.let(commit)
-                            dragging = null
-                        },
-                        onDragCancel = { if (live) held = dragging; dragging = null },
-                        onHorizontalDrag = { change, _ ->
-                            change.consume()
-                            val v = valueAt(change.position.x)
-                            if (v != dragging) { dragging = v; preview(v); if (live) commit(v) }
-                        },
-                    )
-                }
-                .pointerInput(enabled, range) {
-                    if (enabled) detectTapGestures { o -> commit(sliderValueAt(o.x, size.width.toFloat(), thumbRadius, range, steps)) }
-                },
+                .scrubInput(scrub, scope, enabled, vertical = false, inset = thumbRadius, label = label),
         ) {
             val y = size.height / 2f
             val start = thumbRadius
             val end = size.width - thumbRadius
             val track = 4.dp.toPx()
-            val x = start + (end - start) * (shown - range.first) / steps
+            // The only read of the thumb's place: this draw lambda, so a drag redraws and nothing else.
+            val x = start + (end - start) * scrub.fraction.floatValue
             val bipolar = range.first < 0 && range.last > 0
             val zero = if (bipolar) start + (end - start) * (0 - range.first) / steps else start
             drawRoundRect(inactive, Offset(start, y - track / 2), Size(end - start, track), CornerRadius(track / 2))
@@ -302,15 +344,20 @@ fun LevelSlider(
             if (focused) drawCircle(focusColour, thumbRadius + 4.dp.toPx(), Offset(x, y), style = Stroke(1.5.dp.toPx()))
         }
     }
+    if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.count++ }
+}
+
+/** Counts how often [LevelSlider] is composed again, for the test that a drag does not do it on every move. Off in the app. */
+internal object RecomposeProbe {
+    @Volatile
+    var enabled = false
+
+    @Volatile
+    var count = 0
 }
 
 private const val HOLD_SETTLE_MS = 150L
 private const val HOLD_LIMIT_MS = 3_000L
-
-private fun sliderValueAt(x: Float, width: Float, thumbRadius: Float, range: IntRange, steps: Int): Int {
-    val f = ((x - thumbRadius) / (width - 2 * thumbRadius)).coerceIn(0f, 1f)
-    return range.first + (f * steps).roundToInt()
-}
 
 /** Two to five choices side by side; the selected one sits on a raised block that slides. */
 @Composable
@@ -330,10 +377,10 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
             .selectableGroup()
             .semantics { contentDescription = label },
     ) {
-        // The raised block is one option wide; its horizontal bias (-1 at the first option, 1 at the last) slides it.
-        val bias by animateFloatAsState(if (options.size > 1) -1f + 2f * index.coerceAtLeast(0) / (options.size - 1) else 0f, moveSpec())
+        // The raised block is one option wide; it slides by whole block widths, in a graphics layer (nothing is composed or measured per frame).
+        val slot = animateFloatAsState(index.coerceAtLeast(0).toFloat(), moveSpec())
         if (index >= 0) {
-            Box(Modifier.align(BiasAlignment(bias, 0f)).fillMaxWidth(1f / options.size).fillMaxHeight().clip(inner).background(c.bark).border(1.dp, c.line, inner))
+            Box(Modifier.fillMaxWidth(1f / options.size).fillMaxHeight().graphicsLayer { translationX = size.width * slot.value }.clip(inner).background(c.bark).border(1.dp, c.line, inner))
         }
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { i, (value, text) ->
@@ -366,7 +413,7 @@ fun <T> ChoiceRow(
 ) {
     val c = Ruru.colors
     var open by remember { mutableStateOf(false) }
-    val turn by animateFloatAsState(if (open) 180f else 0f, moveSpec())
+    val turn = animateFloatAsState(if (open) 180f else 0f, moveSpec())
     val interaction = remember { MutableInteractionSource() }
     val current = options.firstOrNull { it.first == selected }?.second ?: stringResource(Res.string.choice_not_set)
     Column(Modifier.fillMaxWidth().animateContentSize(moveSpec())) {
@@ -387,7 +434,7 @@ fun <T> ChoiceRow(
             Txt(current, Ruru.type.body, c.ink2, maxLines = 1)
             Spacer(Modifier.width(8.dp))
             val chevron = c.ink3
-            Canvas(Modifier.size(12.dp).rotate(turn)) {
+            Canvas(Modifier.size(12.dp).graphicsLayer { rotationZ = turn.value }) {
                 val p = Path().apply {
                     moveTo(size.width * 0.2f, size.height * 0.38f)
                     lineTo(size.width * 0.5f, size.height * 0.66f)
@@ -403,14 +450,14 @@ fun <T> ChoiceRow(
                     val rowInteraction = remember { MutableInteractionSource() }
                     val hovered by rowInteraction.collectIsHoveredAsState()
                     val pressed by rowInteraction.collectIsPressedAsState()
-                    val tint by animateColorAsState(if (isSelected || hovered || pressed) c.bark else Color.Transparent, hoverSpec())
+                    val tint = animateColorAsState(if (isSelected || hovered || pressed) c.bark else Color.Transparent, hoverSpec())
                     Row(
                         Modifier
                             .fillMaxWidth()
                             .height(36.dp)
                             .focusRing(rowInteraction, RowShape)
                             .clip(RowShape)
-                            .background(tint)
+                            .fillBehind(tint)
                             .selectable(isSelected, enabled = enabled, role = Role.RadioButton, interactionSource = rowInteraction, indication = null) {
                                 onSelect(value)
                                 open = false
@@ -452,13 +499,13 @@ fun QuietButton(
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val bg by animateColorAsState(if ((hovered || pressed) && enabled) c.bark else Color.Transparent, hoverSpec())
+    val bg = animateColorAsState(if ((hovered || pressed) && enabled) c.bark else Color.Transparent, hoverSpec())
     Box(
         modifier
             .heightIn(min = 32.dp)
             .focusRing(interaction, RowShape)
             .clip(RowShape)
-            .background(bg)
+            .fillBehind(bg)
             .border(1.dp, if (danger) c.alarm.copy(alpha = 0.6f) else c.line, RowShape)
             .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
@@ -483,7 +530,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val fill by animateColorAsState(
+    val fill = animateColorAsState(
         if (!enabled) c.ink4 else if (pressed) c.ink.copy(alpha = 0.78f) else if (hovered) c.ink.copy(alpha = 0.88f) else c.ink,
         hoverSpec(),
     )
@@ -492,7 +539,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
             .heightIn(min = 32.dp)
             .focusRing(interaction, RowShape)
             .clip(RowShape)
-            .background(fill)
+            .fillBehind(fill)
             .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
             .padding(horizontal = 14.dp, vertical = 6.dp),

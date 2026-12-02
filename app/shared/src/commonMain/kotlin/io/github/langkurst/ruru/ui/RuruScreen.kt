@@ -1,7 +1,7 @@
 package io.github.langkurst.ruru.ui
 
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -56,6 +55,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
@@ -431,8 +431,9 @@ private fun ModeList(modes: List<ListeningMode>, current: Int?, onSelect: (Int) 
     val shape = RoundedCornerShape(7.dp)
     Box(Modifier.fillMaxWidth().selectableGroup()) {
         if (selectedRow >= 0) {
-            val y by animateDpAsState(rowHeight * selectedRow, moveSpec())
-            Box(Modifier.offset(y = y).fillMaxWidth().height(rowHeight).clip(shape).background(c.eye))
+            // One row high: it slides by whole rows in a graphics layer, so nothing is composed or measured per frame.
+            val row = animateFloatAsState(selectedRow.toFloat(), moveSpec())
+            Box(Modifier.fillMaxWidth().height(rowHeight).graphicsLayer { translationY = size.height * row.value }.clip(shape).background(c.eye))
         }
         Column {
             modes.forEachIndexed { i, mode ->
@@ -440,7 +441,7 @@ private fun ModeList(modes: List<ListeningMode>, current: Int?, onSelect: (Int) 
                 val interaction = remember { MutableInteractionSource() }
                 val hovered by interaction.collectIsHoveredAsState()
                 val pressed by interaction.collectIsPressedAsState() // a tap on a phone, where there is no hover
-                val tint by animateColorAsState(if ((hovered || pressed) && !selected) c.bark else Color.Transparent, hoverSpec())
+                val tint = animateColorAsState(if ((hovered || pressed) && !selected) c.bark else Color.Transparent, hoverSpec())
                 val ink by animateColorAsState(if (selected) c.onEye else c.ink, hoverSpec())
                 Row(
                     Modifier
@@ -449,7 +450,7 @@ private fun ModeList(modes: List<ListeningMode>, current: Int?, onSelect: (Int) 
                         // On the yellow marker the usual ring disappears; the marker's own ink shows.
                         .focusRing(interaction, shape, if (selected) c.onEye else null)
                         .clip(shape)
-                        .background(tint)
+                        .fillBehind(tint)
                         .selectable(selected, role = Role.RadioButton, interactionSource = interaction, indication = null) { onSelect(mode.index) }
                         .hoverable(interaction)
                         .padding(start = 12.dp, end = if (stars) 0.dp else 12.dp),

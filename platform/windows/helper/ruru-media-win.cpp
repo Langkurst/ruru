@@ -10,20 +10,20 @@
 //   once         -> one state line, then exits
 //   (none)       -> watches: a state line now and one each time something changes, until "close"
 //                   or the end of stdin. Never polls: Windows tells it when a session changes.
-//   on stdin while watching:  play | pause | next | previous | close
+//   on stdin while watching:  play | pause | next | previous | seek <milliseconds> | close
 //
 // One JSON object per line on stdout, always with "v":1 and "state":
 //   {"v":1,"state":"none"}                                   nothing is playing or paused
 //   {"v":1,"state":"playing"|"paused"|"stopped","app":"Spotify.exe","title":"..","artist":"..",
 //    "album":"..","art":"C:\\...\\ruru-media-art-1-2.img" | null,"rate":1.0,
-//    "canPlayPause":true,"canNext":true,"canPrev":true,"pos":12345,"dur":210000}
+//    "canPlayPause":true,"canNext":true,"canPrev":true,"canSeek":true,"pos":12345,"dur":210000}
 //   {"v":1,"state":"error","message":".."}
 // "pos" and "dur" are milliseconds (null when the app does not say); "pos" is the position at the moment
 // the line is written. "art" is a temporary file holding the cover as the app gave it; Ruru reads it
 // at once and the helper deletes older ones (and its own at exit).
 //
 // Safety (CLAUDE.md): this reads what Windows already shows in its media flyout, and sends play,
-// pause, next or previous to the app that is playing. No Bluetooth, no files but the cover pictures
+// pause, next, previous or a new position to the app that is playing. No Bluetooth, no files but the cover pictures
 // in the temp folder, no network.
 
 #include <windows.h>
@@ -131,9 +131,10 @@ std::optional<std::string> readLine() {
     }
 }
 
-enum class Cmd { None, Play, Pause, Next, Previous, Close };
+enum class Cmd { None, Play, Pause, Next, Previous, Seek, Close };
 
-Cmd parseCommand(const std::string& line) {
+// "seek 83500" asks for 83.5 seconds into the track; the number goes to [arg] (whole milliseconds, 0 to 100 hours).
+Cmd parseCommand(const std::string& line, int64_t* arg = nullptr) {
     std::string t;
     for (char c : line) {
         if (c != ' ' && c != '\t' && c != '\r') t += static_cast<char>(tolower(static_cast<unsigned char>(c)));
@@ -143,6 +144,16 @@ Cmd parseCommand(const std::string& line) {
     if (t == "next") return Cmd::Next;
     if (t == "previous" || t == "prev") return Cmd::Previous;
     if (t == "close") return Cmd::Close;
+    if (t.rfind("seek", 0) == 0 && t.size() > 4 && t.size() <= 4 + 12) {
+        int64_t ms = 0;
+        for (size_t i = 4; i < t.size(); i++) {
+            if (t[i] < '0' || t[i] > '9') return Cmd::None;
+            ms = ms * 10 + (t[i] - '0');
+        }
+        if (ms > 360000000LL) return Cmd::None; // 100 hours: no track is longer
+        if (arg) *arg = ms;
+        return Cmd::Seek;
+    }
     return Cmd::None;
 }
 
@@ -154,7 +165,7 @@ struct State {
     int64_t posMs = -1, durMs = -1;
     double rate = 1.0;
     std::string status = "stopped";
-    bool canPlayPause = false, canNext = false, canPrev = false;
+    bool canPlayPause = false, canNext = false, canPrev = false, canSeek = false;
 };
 
 std::mutex g_m;
@@ -263,6 +274,7 @@ State readState(GlobalSystemMediaTransportControlsSessionManager const& mgr, boo
     st.canPlayPause = controls.IsPlayEnabled() || controls.IsPauseEnabled() || controls.IsPlayPauseToggleEnabled();
     st.canNext = controls.IsNextEnabled();
     st.canPrev = controls.IsPreviousEnabled();
+    st.canSeek = controls.IsPlaybackPositionEnabled();
     if (auto r = pb.PlaybackRate()) st.rate = r.Value();
     st.app = to_string(pick.SourceAppUserModelId());
 
@@ -324,6 +336,7 @@ std::string bodyJson(const State& st) {
     o += std::string(",\"canPlayPause\":") + (st.canPlayPause ? "true" : "false");
     o += std::string(",\"canNext\":") + (st.canNext ? "true" : "false");
     o += std::string(",\"canPrev\":") + (st.canPrev ? "true" : "false");
+    o += std::string(",\"canSeek\":") + (st.canSeek ? "true" : "false");
     return o;
 }
 
@@ -386,7 +399,7 @@ void syncSubs(GlobalSystemMediaTransportControlsSessionManager const& mgr) {
     }
 }
 
-void doCommand(Cmd cmd) {
+void doCommand(Cmd cmd, int64_t arg) {
     GlobalSystemMediaTransportControlsSession s{nullptr};
     {
         std::lock_guard<std::mutex> lock(g_m);
@@ -399,6 +412,18 @@ void doCommand(Cmd cmd) {
             case Cmd::Pause: s.TryPauseAsync().get(); break;
             case Cmd::Next: s.TrySkipNextAsync().get(); break;
             case Cmd::Previous: s.TrySkipPreviousAsync().get(); break;
+            case Cmd::Seek: {
+                // The session's position is measured from its StartTime, which is usually zero but need not be.
+                // Ticks are 100 ns; the app is asked only when it says it takes a position (the same flag as "canSeek").
+                auto controls = s.GetPlaybackInfo().Controls();
+                if (!controls.IsPlaybackPositionEnabled()) break;
+                auto timeline = s.GetTimelineProperties();
+                int64_t start = spanToMs(timeline.StartTime());
+                int64_t end = spanToMs(timeline.EndTime());
+                int64_t target = std::clamp<int64_t>(arg, 0, end > start ? end - start : arg) + start;
+                s.TryChangePlaybackPositionAsync(target * 10000).get();
+                break;
+            }
             default: break;
         }
     } catch (hresult_error const& e) {
@@ -418,9 +443,10 @@ int cmdWatch(bool once) {
     mgr.CurrentSessionChanged([](auto&&, auto&&) { poke(true); });
     std::thread([] {
         while (auto line = readLine()) {
-            Cmd c = parseCommand(*line);
+            int64_t arg = 0;
+            Cmd c = parseCommand(*line, &arg);
             if (c == Cmd::Close) break;
-            if (c != Cmd::None) doCommand(c);
+            if (c != Cmd::None) doCommand(c, arg);
         }
         g_quit = true;
         g_cv.notify_all();
@@ -464,6 +490,11 @@ int selftest() {
     expect(jsonEscape("caf\xC3\xA9") == "caf\xC3\xA9", "UTF-8 passes through");
     expect(parseCommand("play") == Cmd::Play && parseCommand(" Pause \r") == Cmd::Pause, "play and pause");
     expect(parseCommand("next") == Cmd::Next && parseCommand("previous") == Cmd::Previous && parseCommand("prev") == Cmd::Previous, "skips");
+    int64_t seekMs = -1;
+    expect(parseCommand("seek 83500", &seekMs) == Cmd::Seek && seekMs == 83500, "seek takes whole milliseconds");
+    expect(parseCommand(" SEEK\t0 \r", &seekMs) == Cmd::Seek && seekMs == 0, "seek to the start");
+    expect(parseCommand("seek") == Cmd::None && parseCommand("seek -5") == Cmd::None && parseCommand("seek 12x") == Cmd::None, "seek needs a plain number");
+    expect(parseCommand("seek 999999999999") == Cmd::None && parseCommand("seek 360000001") == Cmd::None, "seek has a limit");
     expect(parseCommand("close") == Cmd::Close && parseCommand("format c:") == Cmd::None && parseCommand("") == Cmd::None, "close and unknown");
     State none;
     expect(bodyJson(none) == "{\"v\":1,\"state\":\"none\"", "empty state");
@@ -474,6 +505,9 @@ int selftest() {
     st.title = "T \"q\"";
     expect(bodyJson(st).find("\"title\":\"T \\\"q\\\"\"") != std::string::npos, "title is escaped");
     expect(bodyJson(st).find("\"art\":null") != std::string::npos, "no cover is null");
+    expect(bodyJson(st).find("\"canSeek\":false") != std::string::npos, "seek is off until the app says so");
+    st.canSeek = true;
+    expect(bodyJson(st).find("\"canSeek\":true") != std::string::npos, "seek can be on");
     if (failures == 0) outLine("selftest OK");
     return failures == 0 ? 0 : 1;
 }

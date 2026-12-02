@@ -83,6 +83,21 @@ class WindowsNowPlaying(private val exe: File) : NowPlayingSource {
         return sent
     }
 
+    override fun seek(positionMs: Long): Boolean {
+        val now = infoFlow.value ?: return false
+        if (!now.canSeek) return false
+        val end = now.durationMs ?: return false
+        val target = positionMs.coerceIn(0L, end)
+        val p = synchronized(lock) { process } ?: return false
+        val sent = runCatching {
+            p.outputStream.write((WinMediaProtocol.seekCommand(target) + "\n").toByteArray())
+            p.outputStream.flush()
+        }.isSuccess
+        // Show it at once; the helper's own line confirms a moment later.
+        if (sent) infoFlow.value = now.copy(positionMs = target, stampedAtMs = NowPlayingClock.nowMs())
+        return sent
+    }
+
     private fun run() {
         var failures = 0
         while (wanted) {

@@ -2,6 +2,17 @@
 
 ## 0.3.4 (2 December 2026)
 
+### Smoother sliders
+
+- Every slider now goes under your finger or pointer the moment you press it and follows it exactly, instead
+  of hopping between steps after a short delay. When you let go it settles on its step, and when the
+  headphones report a different figure the thumb glides there instead of jumping. Reduced motion skips the glide.
+- The Now Playing bar can be dragged (or tapped) to move the song on, where the playing app allows it: Spotify
+  and browsers on Windows, MPRIS players on Linux, and apps that offer seeking on Android. While you drag, the
+  times show where you are pointing.
+- Switches, the mode marker and the toasts move on the graphics card's layer rather than being laid out again
+  on every frame, and page changes are a little quicker (330 ms in all).
+
 ### Faster controls
 
 - The volume slider now changes the headphones while you drag, not when you let go. Ruru sends the newest
