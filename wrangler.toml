@@ -11,9 +11,9 @@ database_id = "f9537d65-e704-43c5-b6a4-5cbb9cdec51e"
 migrations_dir = "library/migrations"
 
 [vars]
-# The public Turnstile site key (it is meant to be visible). This is Cloudflare's test key, which always passes.
+# The public Turnstile site key (it is meant to be visible): the "Ruru EQ library" widget for ruru-app.pages.dev.
 # Replace it with the key of your own widget (see library/NOTES.md), then deploy again.
-TURNSTILE_SITEKEY = "1x00000000000000000000AA"
+TURNSTILE_SITEKEY = "0x4AAAAAAGcFs3cwSvDb_GEM"
 
 # Secrets are never written here. Set them once with:
 #   npx wrangler pages secret put LIBRARY_SECRET --project-name ruru-app
