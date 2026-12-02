@@ -53,6 +53,13 @@ import io.github.langkurst.ruru.app.eq.EqBackend
 import io.github.langkurst.ruru.app.eq.LinuxPipeWireEqBackend
 import io.github.langkurst.ruru.app.eq.DesktopEqFiles
 import io.github.langkurst.ruru.app.eq.ProEqModel
+import io.github.langkurst.ruru.app.eq.FileDropState
+import io.github.langkurst.ruru.app.eq.HttpLibraryApi
+import io.github.langkurst.ruru.app.eq.LibraryModel
+import io.github.langkurst.ruru.app.eq.OpenedProfiles
+import io.github.langkurst.ruru.app.eq.ProfilePrompter
+import io.github.langkurst.ruru.app.eq.WindowFileDrop
+import io.github.langkurst.ruru.app.update.JdkUpdateHttp
 import io.github.langkurst.ruru.app.settings.SettingsStore
 import io.github.langkurst.ruru.app.night.NightRunner
 import io.github.langkurst.ruru.app.settings.BackupModel
@@ -132,11 +139,15 @@ fun main(args: Array<String>) {
     // shows the running copy's window instead of starting a second copy beside it.
     val single = SingleInstance(System.getenv("RURU_INSTANCE_DIR")?.let { java.nio.file.Path.of(it) } ?: SingleInstance.defaultDir())
     val show = AtomicReference<() -> Unit> {}
-    val onlyCopy = runCatching { single.claim { show.get()() } }.getOrDefault(true)
+    // A profile the system opened Ruru with (a .ruru-eq file or a ruru:// link) is the words of the command line that are not switches.
+    val opened = args.filterNot { it.startsWith("--") }
+    // A later launch hands what it was opened with to this copy, which shows "Add this profile?" and brings its window forward.
+    val onlyCopy = runCatching { single.claimWithArguments { forwarded -> OpenedProfiles.handle(forwarded); show.get()() } }.getOrDefault(true)
     if (!onlyCopy) {
-        if ("--hidden" !in args) runCatching { single.askToShow() }
+        if ("--hidden" !in args || opened.isNotEmpty()) runCatching { single.askToShow(opened) }
         exitProcess(0)
     }
+    val openedProfile = OpenedProfiles.handle(opened) > 0
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     // Skullcandy pairing: the keys live in an owner-only file in the app-data folder (older ones are moved out of the settings), and a Crusher's request to pair is asked on screen.
     val settings = createSettingsStore()
@@ -196,13 +207,17 @@ fun main(args: Array<String>) {
     // Saving and restoring the settings. A restored equaliser is read again at once (if its model exists; otherwise it reads the store when first made); the night runner watches the store.
     val backup = BackupModel(createSettingsStore(), DesktopEqFiles(), scope, reload = { if (proEq.isInitialized()) proEq.value?.reloadFromStore() })
     var trayMenu: TrayMenu? = null
-    val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
+    // The profile library: asked for only when the person presses Browse (and an upvote sent only when they press Upvote), through the
+    // updater's one HTTP file. Making these opens no connection.
+    val library = LibraryModel(HttpLibraryApi(JdkUpdateHttp("Ruru/$RURU_VERSION")), createSettingsStore(), scope)
+    val drops = FileDropState()
+    val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, library, drops, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
     show.set(window::open)
     macAppHooks(window::open)
 
     if (hasTray) {
         trayMenu = TrayMenu(model, scope, onOpen = window::open, onQuit = quit).also { it.install() }
-        if ("--hidden" !in args) window.open()
+        if ("--hidden" !in args || openedProfile) window.open()
     } else {
         // No tray (some Linux desktops): the window is the app, and closing it quits.
         window.openAndWait()
@@ -218,6 +233,19 @@ fun main(args: Array<String>) {
 private fun macAppHooks(open: () -> Unit) {
     runCatching {
         val desktop = Desktop.getDesktop()
+        // A .ruru-eq file opened with Ruru, or a ruru:// link, shows "Add this profile?" in the window.
+        if (desktop.isSupported(Desktop.Action.APP_OPEN_FILE)) {
+            desktop.setOpenFileHandler { e ->
+                OpenedProfiles.handle(e.files.map { it.path })
+                open()
+            }
+        }
+        if (desktop.isSupported(Desktop.Action.APP_OPEN_URI)) {
+            desktop.setOpenURIHandler { e ->
+                OpenedProfiles.handle(listOf(e.uri.toString()))
+                open()
+            }
+        }
         if (desktop.isSupported(Desktop.Action.APP_EVENT_REOPENED)) {
             desktop.addAppEventListener(AppReopenedListener { open() })
         }
@@ -236,6 +264,8 @@ private class WindowHost(
     private val backup: BackupModel,
     private val closing: TrayPreference,
     private val hasTray: Boolean,
+    private val library: LibraryModel,
+    private val drops: FileDropState,
     private val onQuit: () -> Unit,
     private val onFirstTrayClose: () -> Unit,
     private val exitAfterFirstFrame: Boolean = false,
@@ -347,6 +377,9 @@ private class WindowHost(
                         override fun componentMoved(e: ComponentEvent) = note()
                     }
                     window.addComponentListener(track)
+                    // A .ruru-eq or AutoEq file dropped anywhere on the window goes to "Add this profile?"; dragging one over lights the drop zone.
+                    val dropper = WindowFileDrop(drops)
+                    dropper.attach(window.contentPane)
                     fun drawOwnTitleBar() {
                         if (kind != ChromeKind.Windows || chrome.native != null) return
                         val attached = WinWindowChrome.attach(window, WINDOW_GEOMETRY, chrome.listener)
@@ -380,6 +413,7 @@ private class WindowHost(
                     }
                     onDispose {
                         memory.save(normal, chrome.isMaximised, userResized)
+                        dropper.detach(window.contentPane)
                         window.removeWindowListener(opened)
                         window.removeComponentListener(track)
                         chrome.native = null
@@ -397,7 +431,7 @@ private class WindowHost(
                     if (exitAfterFirstFrame) onQuit()
                 }
                 RuruTheme(dark = dark, reduceMotion = reduceMotion) {
-                    RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup) }
+                    RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) }
                 }
             }
         }

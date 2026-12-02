@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
+    <string name="library_browse">浏览配置文件</string>
+    <string name="library_share">分享</string>
+    <string name="library_sheet_title">共享的配置文件</string>
+    <string name="library_close">关闭</string>
+    <string name="library_search_hint">按名称或耳机搜索</string>
+    <string name="library_all_headphones">所有耳机</string>
+    <string name="library_showing_for">%1$s 的配置文件</string>
+    <string name="library_loading">正在加载配置文件</string>
+    <string name="library_offline">Ruru 现在连不上资料库。请检查网络后重试。</string>
+    <string name="library_empty_for">这款耳机还没有配置文件。打开“所有耳机”可查看其他的。</string>
+    <string name="library_empty_search">没有符合搜索的配置文件。</string>
+    <string name="library_show_more">显示更多</string>
+    <string name="library_add">添加</string>
+    <string name="library_upvote">点赞</string>
+    <string name="library_upvoted">已点赞</string>
+    <string name="library_credit_autoeq">AutoEq</string>
+    <string name="library_credit_autoeq_by">AutoEq，测量者 %1$s</string>
+    <string name="library_credit_community">分享者 %1$s</string>
+    <string name="library_credit_community_anon">社区分享</string>
+    <string name="library_vote_failed">点赞没有发出去。请重试。</string>
+    <plurals name="library_votes">
+        <item quantity="other">%1$d 票</item>
+    </plurals>
+    <string name="library_curve_preview">%1$s 的曲线</string>
+    <string name="prompt_title">添加这个配置文件？</string>
+    <string name="prompt_source">来自 %1$s</string>
+    <string name="prompt_adjusted">为安全已作调整</string>
+    <string name="prompt_note_gain">超过 12 dB 的提升已限制为 12 dB。</string>
+    <string name="prompt_note_bands">只保留了前 20 个频段。</string>
+    <string name="prompt_note_preamp">前级增益设为 %1$s dB，使声音不会超过 0 dB。</string>
+    <string name="prompt_connect_first">请先连接耳机，然后再打开这个。</string>
+    <string name="prompt_cannot_title">Ruru 无法添加这个</string>
+    <string name="drop_ready">松开即可添加这个配置文件</string>
+    <string name="drop_other">Ruru 可以添加 .ruru-eq 和 AutoEq 文件</string>
+</resources>

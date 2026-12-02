@@ -36,6 +36,8 @@ kotlin {
             implementation(libs.compose.foundation)
             implementation(libs.compose.ui)
             implementation(libs.compose.resources)
+            // The library's answers (a list of shared equaliser profiles) are read as JSON.
+            implementation(libs.kotlinx.serialization.json)
         }
         // Reads pw-dump's JSON for the Linux equaliser (a library the app already ships).
         val desktopMain by getting {

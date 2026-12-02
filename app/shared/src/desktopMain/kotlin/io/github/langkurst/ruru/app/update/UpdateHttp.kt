@@ -49,13 +49,20 @@ class DownloadCancel {
 }
 
 /**
- * The network calls the updater makes, so tests can stand in for GitHub. Ruru's own update and the one-time
- * Equalizer APO download both go through here, which is why this is the only file that opens a connection.
+ * The network calls Ruru makes, so tests can stand in for the servers. Ruru's own update, the one-time Equalizer APO download
+ * and the equaliser profile library (asked for only when the person presses Browse, and an upvote only when they press Upvote)
+ * all go through here, which is why this is the only file that opens a connection.
  * Only HTTPS addresses are used, and a redirect to anything else is refused.
  */
 interface UpdateHttp {
     /** The body of [url] as text. Throws [IOException] on any failure, including a status other than 200. */
     fun getText(url: String): String
+
+    /**
+     * POSTs [json] to [url] and returns the answer as text. Used for one thing: sending an upvote to the profile library.
+     * Throws [IOException] on any failure, including a status other than 200. A stand-in that cannot send says so.
+     */
+    fun postJson(url: String, json: String): String = throw IOException("This connection cannot send")
 
     /**
      * Saves [url] to [to], calling [onProgress] with the bytes so far and the total (or -1 when not
@@ -90,7 +97,7 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
     private fun request(url: String): HttpRequest = HttpRequest.newBuilder(URI.create(url))
         .timeout(TIMEOUT)
         .header("User-Agent", userAgent)
-        .header("Accept", "application/vnd.github+json, application/octet-stream, text/plain")
+        .header("Accept", "application/vnd.github+json, application/json, application/octet-stream, text/plain")
         .GET()
         .build()
 
@@ -99,6 +106,29 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
         response.body().use { body ->
             if (response.statusCode() != 200) throw IOException("HTTP ${response.statusCode()} for $url")
             return String(readCapped(body, MAX_TEXT_BYTES, STALL, url), Charsets.UTF_8)
+        }
+    }
+
+    override fun postJson(url: String, json: String): String {
+        val target = URI.create(url)
+        if (!"https".equals(target.scheme, ignoreCase = true)) throw IOException("Only https addresses are used: $target")
+        val post = HttpRequest.newBuilder(target)
+            .timeout(TIMEOUT)
+            .header("User-Agent", userAgent)
+            .header("Accept", "application/json")
+            .header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(json, Charsets.UTF_8))
+            .build()
+        val response = try {
+            client.send(post, HttpResponse.BodyHandlers.ofInputStream())
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw IOException("Interrupted", e)
+        }
+        // A redirect is not followed for a POST: the answer is read as it comes, and anything other than 200 is a failure.
+        response.body().use { body ->
+            if (response.statusCode() != 200) throw IOException("HTTP ${response.statusCode()} for $url")
+            return String(readCapped(body, MAX_POST_REPLY_BYTES, STALL, url), Charsets.UTF_8)
         }
     }
 
@@ -170,6 +200,7 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
         val TIMEOUT: Duration = Duration.ofSeconds(10)
         val STALL: Duration = Duration.ofSeconds(20)
         const val MAX_TEXT_BYTES = 4 * 1024 * 1024
+        const val MAX_POST_REPLY_BYTES = 64 * 1024
         const val MAX_REDIRECTS = 6
         val REDIRECTS = setOf(301, 302, 303, 307, 308)
     }

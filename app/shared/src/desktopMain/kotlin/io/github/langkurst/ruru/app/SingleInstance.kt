@@ -17,6 +17,9 @@ import kotlin.io.path.listDirectoryEntries
  * One Ruru per person on a desktop. The first copy holds a lock file in [dir]. A later copy asks
  * the first to show its window by leaving a small file beside the lock, and then closes.
  *
+ * A later copy may also hand over what it was started with (a `.ruru-eq` file or a `ruru://` link the system opened it with):
+ * those words travel in the same small file, so the running copy can show "Add this profile?" instead of the second copy.
+ *
  * Files rather than a local network port, so nothing ever listens for connections. The system
  * drops the lock when the process ends, however it ends.
  */
@@ -29,7 +32,10 @@ class SingleInstance(private val dir: Path) {
      * True when this copy is the only one running. From then on [onShow] is called, on a
      * background thread, each time another copy is started.
      */
-    fun claim(onShow: () -> Unit): Boolean {
+    fun claim(onShow: () -> Unit): Boolean = claimWithArguments { onShow() }
+
+    /** The same, and [onShow] also gets what the other copies were started with (empty when nothing). */
+    fun claimWithArguments(onShow: (List<String>) -> Unit): Boolean {
         Files.createDirectories(dir)
         val opened = FileChannel.open(dir.resolve(LOCK), CREATE, WRITE)
         val held = try {
@@ -45,6 +51,7 @@ class SingleInstance(private val dir: Path) {
         lock = held
         // A request left by an earlier run is not for this copy.
         requests().forEach { it.deleteIfExists() }
+        runCatching { dir.listDirectoryEntries("$PENDING*") }.getOrDefault(emptyList()).forEach { it.deleteIfExists() }
         val service = dir.fileSystem.newWatchService()
         dir.register(service, ENTRY_CREATE)
         watch = service
@@ -52,10 +59,21 @@ class SingleInstance(private val dir: Path) {
         return true
     }
 
-    /** Asks the copy that holds the lock to show its window. */
-    fun askToShow() {
+    /**
+     * Asks the copy that holds the lock to show its window, and hands it [arguments] (at most [MAX_ARGUMENTS] lines of at most
+     * [MAX_ARGUMENT_LENGTH] characters; the rest is dropped). The request appears all at once, so the other copy never reads half of it.
+     */
+    fun askToShow(arguments: List<String> = emptyList()) {
         Files.createDirectories(dir)
-        Files.createFile(dir.resolve(REQUEST + System.nanoTime()))
+        val name = REQUEST + System.nanoTime()
+        val kept = arguments.filter { it.isNotBlank() && '\n' !in it && '\r' !in it }.take(MAX_ARGUMENTS).map { it.take(MAX_ARGUMENT_LENGTH) }
+        if (kept.isEmpty()) {
+            Files.createFile(dir.resolve(name))
+            return
+        }
+        val pending = dir.resolve(PENDING + name)
+        Files.writeString(pending, kept.joinToString("\n"), Charsets.UTF_8)
+        Files.move(pending, dir.resolve(name), java.nio.file.StandardCopyOption.ATOMIC_MOVE)
     }
 
     /** Gives the lock up, so another copy can start. */
@@ -68,13 +86,15 @@ class SingleInstance(private val dir: Path) {
         channel = null
     }
 
-    private fun listen(service: WatchService, onShow: () -> Unit) {
+    private fun listen(service: WatchService, onShow: (List<String>) -> Unit) {
         try {
             while (true) {
                 val key = service.take()
                 key.pollEvents()
-                val asked = requests().onEach { it.deleteIfExists() }.isNotEmpty()
-                if (asked) runCatching(onShow)
+                val found = requests().sortedBy { it.fileName.toString() }
+                val arguments = found.flatMap { readArguments(it) }.take(MAX_ARGUMENTS)
+                found.forEach { it.deleteIfExists() }
+                if (found.isNotEmpty()) runCatching { onShow(arguments) }
                 if (!key.reset()) return
             }
         } catch (_: ClosedWatchServiceException) {
@@ -84,11 +104,23 @@ class SingleInstance(private val dir: Path) {
         }
     }
 
+    /** The lines a request carries; an empty request, an unreadable one or one that is far too big gives none. */
+    private fun readArguments(request: Path): List<String> = runCatching {
+        if (Files.size(request) > MAX_REQUEST_BYTES) return@runCatching emptyList<String>()
+        Files.readString(request, Charsets.UTF_8).lines().filter { it.isNotBlank() }.take(MAX_ARGUMENTS).map { it.take(MAX_ARGUMENT_LENGTH) }
+    }.getOrDefault(emptyList())
+
     private fun requests(): List<Path> = runCatching { dir.listDirectoryEntries("$REQUEST*") }.getOrDefault(emptyList())
 
     companion object {
         private const val LOCK = "lock"
         private const val REQUEST = "show-"
+        private const val PENDING = "pending-"
+
+        /** A link (a profile code can be 22 thousand characters) or a path; nothing longer is a profile. */
+        const val MAX_ARGUMENT_LENGTH = 23_000
+        const val MAX_ARGUMENTS = 8
+        private const val MAX_REQUEST_BYTES = 8L * MAX_ARGUMENT_LENGTH * 4
 
         /**
          * A folder only this person's copies use, one that nothing cleans up while Ruru runs (the

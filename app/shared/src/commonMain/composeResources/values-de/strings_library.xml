@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
+    <string name="library_browse">Profile durchsuchen</string>
+    <string name="library_share">Teilen</string>
+    <string name="library_sheet_title">Geteilte Profile</string>
+    <string name="library_close">Schließen</string>
+    <string name="library_search_hint">Nach Name oder Kopfhörer suchen</string>
+    <string name="library_all_headphones">Alle Kopfhörer</string>
+    <string name="library_showing_for">Profile für %1$s</string>
+    <string name="library_loading">Profile werden geladen</string>
+    <string name="library_offline">Ruru erreicht die Bibliothek gerade nicht. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="library_empty_for">Für diese Kopfhörer gibt es noch keine Profile. Schalte „Alle Kopfhörer“ ein, um den Rest zu sehen.</string>
+    <string name="library_empty_search">Kein Profil passt zu dieser Suche.</string>
+    <string name="library_show_more">Mehr anzeigen</string>
+    <string name="library_add">Hinzufügen</string>
+    <string name="library_upvote">Positiv bewerten</string>
+    <string name="library_upvoted">Bewertet</string>
+    <string name="library_credit_autoeq">AutoEq</string>
+    <string name="library_credit_autoeq_by">AutoEq, gemessen von %1$s</string>
+    <string name="library_credit_community">Geteilt von %1$s</string>
+    <string name="library_credit_community_anon">Von der Community geteilt</string>
+    <string name="library_vote_failed">Die Bewertung ist nicht angekommen. Versuche es erneut.</string>
+    <plurals name="library_votes">
+        <item quantity="one">%1$d Stimme</item>
+        <item quantity="other">%1$d Stimmen</item>
+    </plurals>
+    <string name="library_curve_preview">Kurve von %1$s</string>
+    <string name="prompt_title">Dieses Profil hinzufügen?</string>
+    <string name="prompt_source">Von %1$s</string>
+    <string name="prompt_adjusted">Zur Sicherheit angepasst</string>
+    <string name="prompt_note_gain">Anhebungen über 12 dB wurden auf 12 dB begrenzt.</string>
+    <string name="prompt_note_bands">Nur die ersten 20 Bänder wurden übernommen.</string>
+    <string name="prompt_note_preamp">Der Vorverstärker steht auf %1$s dB, damit der Klang nie über 0 dB geht.</string>
+    <string name="prompt_connect_first">Verbinde zuerst deine Kopfhörer und öffne das dann erneut.</string>
+    <string name="prompt_cannot_title">Ruru kann das nicht hinzufügen</string>
+    <string name="drop_ready">Loslassen, um das Profil hinzuzufügen</string>
+    <string name="drop_other">.ruru-eq- und AutoEq-Dateien kann Ruru hinzufügen</string>
+</resources>

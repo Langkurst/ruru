@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
+    <string name="library_browse">Explorar perfis</string>
+    <string name="library_share">Compartilhar</string>
+    <string name="library_sheet_title">Perfis compartilhados</string>
+    <string name="library_close">Fechar</string>
+    <string name="library_search_hint">Buscar por nome ou fone</string>
+    <string name="library_all_headphones">Todos os fones</string>
+    <string name="library_showing_for">Perfis para %1$s</string>
+    <string name="library_loading">Carregando perfis</string>
+    <string name="library_offline">O Ruru não consegue acessar a biblioteca agora. Confira sua conexão e tente de novo.</string>
+    <string name="library_empty_for">Ainda não há perfis para este fone. Ative Todos os fones para ver o resto.</string>
+    <string name="library_empty_search">Nenhum perfil corresponde à busca.</string>
+    <string name="library_show_more">Mostrar mais</string>
+    <string name="library_add">Adicionar</string>
+    <string name="library_upvote">Votar</string>
+    <string name="library_upvoted">Votado</string>
+    <string name="library_credit_autoeq">AutoEq</string>
+    <string name="library_credit_autoeq_by">AutoEq, medido por %1$s</string>
+    <string name="library_credit_community">Compartilhado por %1$s</string>
+    <string name="library_credit_community_anon">Compartilhado pela comunidade</string>
+    <string name="library_vote_failed">O voto não foi enviado. Tente de novo.</string>
+    <plurals name="library_votes">
+        <item quantity="one">%1$d voto</item>
+        <item quantity="other">%1$d votos</item>
+    </plurals>
+    <string name="library_curve_preview">Curva de %1$s</string>
+    <string name="prompt_title">Adicionar este perfil?</string>
+    <string name="prompt_source">De %1$s</string>
+    <string name="prompt_adjusted">Ajustado por segurança</string>
+    <string name="prompt_note_gain">Reforços acima de 12 dB foram limitados a 12 dB.</string>
+    <string name="prompt_note_bands">Só as 20 primeiras bandas foram mantidas.</string>
+    <string name="prompt_note_preamp">O pré-amplificador está em %1$s dB para o som nunca passar de 0 dB.</string>
+    <string name="prompt_connect_first">Conecte o fone primeiro e abra isto de novo.</string>
+    <string name="prompt_cannot_title">O Ruru não pode adicionar isto</string>
+    <string name="drop_ready">Solte para adicionar este perfil</string>
+    <string name="drop_other">O Ruru adiciona arquivos .ruru-eq e AutoEq</string>
+</resources>

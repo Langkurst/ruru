@@ -5,6 +5,7 @@ import io.github.langkurst.ruru.app.settings.SettingsStore
 import io.github.langkurst.ruru.app.RURU_VERSION
 import io.github.langkurst.ruru.dsp.AutoEqParser
 import io.github.langkurst.ruru.dsp.EqPreset
+import io.github.langkurst.ruru.dsp.EqSafety
 import io.github.langkurst.ruru.dsp.EqProfile
 import io.github.langkurst.ruru.dsp.EqProfileCodec
 import io.github.langkurst.ruru.dsp.EqProfileError
@@ -271,12 +272,12 @@ class ProEqModel(
     /** Import AutoEq text as a new preset called after [fileName] and play it. A file that is not one gives a [ProEqUi.notice]. */
     fun importAutoEq(fileName: String, text: String) {
         val name = fileName.substringBeforeLast('.').removeSuffix("ParametricEQ").trim().ifEmpty { PresetStore.DEFAULT_NAME }
-        val imported = runCatching { current.value.presets.importAutoEq(text, name) }.getOrNull()
-        if (imported == null) {
+        val read = ProfileText.fromAutoEq(text, name)
+        if (read == null) {
             current.update { it.copy(notice = Words("eq_import_failed")) }
             return
         }
-        applyImported(imported.first, imported.second, madeOn = null)
+        addProfile(read.profile, read.gainsOutOfRange)
     }
 
     /**
@@ -300,14 +301,21 @@ class ProEqModel(
     fun importProfile(text: String) {
         when (val r = EqProfileCodec.parse(text)) {
             is EqProfileParse.Refused -> current.update { it.copy(notice = Words(refusalKey(r.error))) }
-            is EqProfileParse.Ok -> {
-                val (store, preset) = current.value.presets.importProfile(r.profile)
-                val here = EqProfile.madeOnText(maker, model)
-                val there = r.profile.madeOn
-                val note = there?.takeIf { here == null || !it.equals(here, ignoreCase = true) }
-                applyImported(store, preset, note)
-            }
+            is EqProfileParse.Ok -> addProfile(r.profile)
         }
+    }
+
+    /**
+     * Add [profile] as a new saved preset and play it, the way every import ends (a file, a code, a drop, a link, the library).
+     * It goes through [EqSafety] first, so no profile can lift the sound above 0 dB, push a band past 12 dB or bring more than 20 bands.
+     */
+    fun addProfile(profile: EqProfile, gainsWereOutOfRange: Boolean = false) {
+        val safe = EqSafety.check(profile, gainsWereOutOfRange)
+        val (store, preset) = current.value.presets.importProfile(safe.profile)
+        val here = EqProfile.madeOnText(maker, model)
+        val there = profile.madeOn
+        val note = there?.takeIf { here == null || !it.equals(here, ignoreCase = true) }
+        applyImported(store, preset, note)
     }
 
     private fun applyImported(store: PresetStore, preset: ProEqPreset, madeOn: String?) {
@@ -370,6 +378,15 @@ class ProEqModel(
             .map { if (it.isLetterOrDigit() || it == ' ' || it == '-' || it == '_') it else '_' }
             .joinToString("").trim().ifEmpty { "profile" }
         scope.launch { files.saveText(title, "$base.${EqProfileCodec.FILE_EXTENSION}", profile.toFileText()) }
+    }
+
+    /** Pick a profile file and hand its name and text to [onPicked] (the "Add this profile?" card). Does nothing where there are no file dialogs. */
+    fun pickProfile(title: String, onPicked: (fileName: String, text: String) -> Unit) {
+        val files = files ?: return
+        scope.launch {
+            val picked = files.pickText(title)
+            if (picked != null) onPicked(picked.fileName, picked.text)
+        }
     }
 
     /** Pick a file and import it. Does nothing where there are no file dialogs. */

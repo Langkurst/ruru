@@ -18,7 +18,7 @@ Bose protocol code; see CREDITS.md.
 
 - Tests: `gradlew :core:protocol:jvmTest :core:dsp:jvmTest :core:session:jvmTest :core:vendors:jvmTest :core:sleep:jvmTest :app:shared:desktopTest`
 - Desktop app: `gradlew :app:desktop:run` (`--args=--demo` for demo mode)
-- Screenshot of the real app: `gradlew :app:desktop:snapshot -Pout=<png> [-Pdemo] [-Plight] [-Pheight=1600]`
+- Screenshot of the real app: `gradlew :app:desktop:snapshot -Pout=<png> [-Pdemo] [-Plight] [-Pheight=1600]` (the Browse sheet: `-Ppage=equaliser -Pwidth=1100 -Pframe -Plibrary=fake|all|offline`; the drop zone: `-Pdrop=profile|other`; the Add card: `-Pprompt=1`)
 - Real headphones: `gradlew :app:desktop:hardwareCheck` changes the mode and bass through the
   app's controller, confirms each on a new connection, then puts both back. The headphones must
   be worn while it runs (they switch off when taken off); if a run is cut short, the next run

@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased
+
+### Shared equaliser profiles
+
+- Browse profiles on the Equaliser page opens the shared library: most upvoted first, narrowed to your
+  headphones until you turn on All headphones, with a search box. Each profile shows its curve, who made it
+  and its upvotes; Add and Upvote are one tap each. The library is only asked when you press Browse (on a
+  phone, which has no internet permission, Browse opens the library on the website).
+- Share opens the website's share page with your profile in the address, so nothing is sent until you press
+  Submit there.
+- Every way of adding a profile (a file, a pasted code, a drop, a link, the library) now shows the curve on
+  Add this profile? first, and sets the preamp so the loudest point stays at 0 dB, holds each boost to 12 dB
+  and keeps at most 20 bands. If it had to change anything, it says so.
+- Open a .ruru-eq file or a ruru:// link from outside Ruru: double-click on Windows, macOS and Linux (the
+  setup program registers both on Windows), a file or shared text on Android, the Files app or a link on
+  iPhone. If Ruru is already open it shows Add this profile? there.
+- Computers: drag a .ruru-eq or AutoEq file onto the window to add it. A drop zone fades in over the curve
+  while you drag.
+
 ## 0.3.4 (2 December 2026)
 
 ### Faster controls

@@ -1,0 +1,118 @@
+package io.github.langkurst.ruru.app.eq
+
+import io.github.langkurst.ruru.dsp.AutoEqParser
+import io.github.langkurst.ruru.dsp.EqLinks
+import io.github.langkurst.ruru.dsp.EqProfile
+import io.github.langkurst.ruru.dsp.EqProfileCodec
+import io.github.langkurst.ruru.dsp.EqProfileCurve
+import io.github.langkurst.ruru.dsp.EqProfileError
+import io.github.langkurst.ruru.dsp.EqProfileParse
+import io.github.langkurst.ruru.dsp.EqSafety
+import io.github.langkurst.ruru.dsp.PresetStore
+import io.github.langkurst.ruru.dsp.SafeEq
+import io.github.langkurst.ruru.link.Words
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
+import kotlin.math.abs
+
+/** An AutoEq file read as a profile, and whether any of its filters asked for more than the equaliser allows. */
+class AutoEqRead(val profile: EqProfile, val gainsOutOfRange: Boolean)
+
+/** Reading text that may hold a profile, whichever way it reached Ruru. */
+object ProfileText {
+    private val gainRegex = Regex("""Gain\s+([-+]?\d+(?:\.\d+)?)\s*dB""", RegexOption.IGNORE_CASE)
+
+    /** An AutoEq ParametricEQ file as a profile called [name], or null when it has no usable filter line. Never throws. */
+    fun fromAutoEq(text: String, name: String): AutoEqRead? {
+        val preset = runCatching { AutoEqParser.parse(text, id = "import", name = PresetStore.cleanName(name) ?: PresetStore.DEFAULT_NAME) }.getOrNull()
+            ?: return null
+        val outOfRange = text.lineSequence()
+            .filter { it.trimStart().startsWith("Filter", ignoreCase = true) }
+            .any { line -> gainRegex.find(line)?.groupValues?.get(1)?.toDoubleOrNull()?.let { abs(it) > 12.0 } == true }
+        val profile = EqProfile(preset.name, null, null, null, EqProfileCurve.Parametric(preset.preampDb, preset.bands))
+        return AutoEqRead(profile, outOfRange)
+    }
+}
+
+/** What the "Add this profile?" card is asking about, or why there is nothing to ask. */
+sealed interface ProfilePrompt {
+    val id: Long
+
+    /** A profile that was read and made safe: [safe] is what will be added; [source] says where it came from (a library credit, a file name). */
+    class Ready(override val id: Long, val safe: SafeEq, val original: EqProfile, val source: String?) : ProfilePrompt
+
+    /** Something was offered that Ruru cannot read; [words] is the plain sentence, and nothing was changed. */
+    class Unreadable(override val id: Long, val words: Words) : ProfilePrompt
+}
+
+/**
+ * The one place every way of adding a profile meets: opening a file, a code, a drop on the window, a link, a file or text from
+ * another app, the library. Each calls a `propose` function; the person sees the curve (and any adjustment) in "Add this profile?"
+ * and nothing changes until they press Add. One of these is shared by the whole app ([shared]), so a file opened before the
+ * window exists is waiting for it.
+ */
+class ProfilePrompter {
+    private val current = MutableStateFlow<ProfilePrompt?>(null)
+    val state: StateFlow<ProfilePrompt?> = current
+
+    private var count = 0L
+
+    /** A profile file's text or a code (or, failing that, an AutoEq file named [fileName]). */
+    fun proposeText(text: String, fileName: String? = null, source: String? = null) {
+        if (text.isBlank()) return unreadable("eq_profile_clipboard_none")
+        if (EqProfileCodec.looksLikeProfile(text)) {
+            when (val r = EqProfileCodec.parse(text)) {
+                is EqProfileParse.Refused -> unreadable(refusalKey(r.error))
+                is EqProfileParse.Ok -> show(r.profile, false, source ?: fileLabel(fileName))
+            }
+            return
+        }
+        val name = (fileName ?: "").substringBeforeLast('.').removeSuffix("ParametricEQ").trim().ifEmpty { PresetStore.DEFAULT_NAME }
+        val read = ProfileText.fromAutoEq(text, name)
+        if (read == null) unreadable("eq_import_failed") else show(read.profile, read.gainsOutOfRange, source ?: fileLabel(fileName))
+    }
+
+    /** An already-read profile. */
+    fun propose(profile: EqProfile, source: String? = null) = show(profile, false, source)
+
+    /** A `ruru://eq/import?code=...` link. Returns false (and does nothing) when [link] is anything else. */
+    fun proposeLink(link: String?): Boolean {
+        val code = EqLinks.parseImportLink(link) ?: return false
+        proposeText(code)
+        return true
+    }
+
+    /** Text shared from another app: the first Ruru code in it. Returns false when there is none. */
+    fun proposeShared(text: String?): Boolean {
+        val code = EqLinks.extractCode(text) ?: return false
+        proposeText(code)
+        return true
+    }
+
+    fun dismiss() = current.update { null }
+
+    private fun show(profile: EqProfile, gainsOutOfRange: Boolean, source: String?) {
+        val safe = EqSafety.check(profile, gainsOutOfRange)
+        current.value = ProfilePrompt.Ready(++count, safe, profile, source)
+    }
+
+    private fun unreadable(key: String) {
+        current.value = ProfilePrompt.Unreadable(++count, Words(key))
+    }
+
+    private fun fileLabel(name: String?): String? = name?.trim()?.takeIf { it.isNotEmpty() }
+
+    private fun refusalKey(e: EqProfileError): String = when (e) {
+        EqProfileError.NEWER_VERSION -> "eq_profile_newer"
+        EqProfileError.TOO_BIG -> "eq_profile_big"
+        EqProfileError.TOO_MANY_BANDS -> "eq_profile_bands"
+        EqProfileError.OUT_OF_RANGE -> "eq_profile_range"
+        EqProfileError.NOT_A_PROFILE, EqProfileError.DAMAGED -> "eq_profile_bad"
+    }
+
+    companion object {
+        /** The app's own. Platform entry points (a file opened from the desktop, an Android intent, an iPhone link) feed this one. */
+        val shared = ProfilePrompter()
+    }
+}

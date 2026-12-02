@@ -166,9 +166,17 @@ internal fun EqualiserPage(state: AppState, controller: HeadsetController) {
         Column(Modifier.widthIn(max = PageMaxWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             StatusPanel(ui, model)
             ui.notice?.let { MessageBar(it.text(), model::dismissNotice) }
-            Panel(stringResource(Res.string.eq_curve_label)) {
-                val response = remember(shown) { shown.responseFn() }
-                ProEqCurve(response, Modifier.fillMaxWidth().height(if (LocalDesk.current) 176.dp else 148.dp))
+            // A file dragged over the window fades a drop zone in over the curve (nothing is added until it is dropped).
+            Box {
+                Panel(stringResource(Res.string.eq_curve_label)) {
+                    val response = remember(shown) { shown.responseFn() }
+                    ProEqCurve(response, Modifier.fillMaxWidth().height(if (LocalDesk.current) 176.dp else 148.dp))
+                }
+                val drop = LocalFileDrop.current
+                if (drop != null) {
+                    val hover by drop.hover.collectAsState()
+                    DropZone(hover, Modifier.matchParentSize())
+                }
             }
             EditorPanel(ui.copy(eq = shown), model)
         }

@@ -152,6 +152,23 @@ On Windows the page is always listed, so people find out it exists. Without Equa
 setup state with a button that opens APO's website (Ruru downloads nothing). On a Mac and an iPhone there is no page: one
 sentence under the headphones' own 3-band equaliser says why.
 
+### Shared profiles: Browse, Share, Add this profile, the drop zone
+
+- The preset panel's buttons start with Browse profiles and end with Share. Browse opens a sheet (a 600dp card, centred, on a
+  computer window; a sheet from the bottom on a phone or narrow window) that fades and rises 16dp on the move curve: opacity and
+  translation only. It asks the library only when it opens. Title, Close, a search box, an All headphones switch (off, with
+  "Showing profiles for <maker model>", while headphones are connected), then one 11dp-radius row per profile: title, headphones,
+  credit (AutoEq or the person who shared it), a 112 x 40dp curve on a fixed 9 dB scale, upvotes, Upvote and Add. Offline or any
+  error is one plain sentence and Try again. A phone has no internet permission, so Browse opens the library on the website there.
+- Every way of adding a profile (a file, a pasted code, a drop, a link, the library) ends at one card, "Add this profile?",
+  drawn over the whole window: the name, where it was made, the curve exactly as it will play, and, if it had to change, a
+  short note (boosts held to 12 dB, the first 20 bands kept, the preamp lowered so the loudest point stays at 0 dB). Cancel
+  or Add; Escape and Enter work. Nothing changes until Add; then the curve eases to the new sound and says Imported.
+- Dragging a file over a computer window fades a drop zone in over the Equaliser page's curve: a flat veil, a 1.5dp ink ring
+  with two fainter rings round it, and "Drop to add this profile". Only opacity, scale (98.5 to 100%) and 6dp of lift move, on a
+  spring driven by the frame clock; with reduced motion it just appears. Any other file gets the same zone with no ring and the
+  sentence "Ruru can add .ruru-eq and AutoEq files".
+
 ## Favourite modes
 
 Each mode row ends with a 16dp star (drawn in the app, ink at 50% until it is a favourite or hovered, filled

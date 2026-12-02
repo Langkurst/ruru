@@ -9,11 +9,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Ruru reaches the internet only when the person presses one of two buttons: Check for updates, and, on the
- * Equaliser page on Windows, Download and install Equalizer APO. These checks keep it that way: the network code
- * lives in one file (UpdateHttp.kt, which both buttons use, so the second button adds no second place that can
- * open a connection and the file keeps refusing anything that is not https), the apps never call either at
- * start-up, and the Android app still has no internet permission.
+ * Ruru reaches the internet only when the person presses one of three buttons: Check for updates, on the Equaliser
+ * page on Windows, Download and install Equalizer APO, and Browse (the shared profile library, on a computer) with its
+ * Upvote. These checks keep it that way: the network code lives in one file (UpdateHttp.kt, which all of them use, so
+ * a new button adds no second place that can open a connection and the file keeps refusing anything that is not
+ * https), the apps never call any of them at start-up, the library is asked for at its two addresses only and
+ * only from its sheet, and the Android app (and the iPhone app) still have no internet: on a phone Browse opens
+ * the website instead.
  */
 class NetworkGuardTest {
     private val root: File = generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
@@ -107,5 +109,43 @@ class NetworkGuardTest {
         val none = WebsiteUpdates("0.1.3") { false }
         none.check()
         assertEquals(UpdateState.Idle, none.state.value)
+    }
+
+    @Test
+    fun `the library is asked only from Browse, at its two addresses, through the one HTTP file`() {
+        // The two addresses, both https on the project's own site.
+        assertEquals("https://ruru-app.pages.dev/api/library", io.github.langkurst.ruru.app.eq.LibraryClient.LIST_URL)
+        assertEquals("https://ruru-app.pages.dev/api/vote", io.github.langkurst.ruru.app.eq.LibraryClient.VOTE_URL)
+        // The client that makes the calls has no address of its own and opens no connection of its own: it goes through UpdateHttp.
+        val client = sources().single { it.name == "HttpLibraryApi.kt" }.readText()
+        assertTrue("UpdateHttp" in client && "http.getText(LibraryClient.listUrl(" in client && "http.postJson(LibraryClient.VOTE_URL" in client)
+        assertTrue("https://" !in client.lineSequence().filterNot { it.trim().startsWith("*") || it.trim().startsWith("//") }.joinToString("\n"), "no address written in the client")
+        // Only the library client sends anything (an upvote), and the sending itself is in the one HTTP file.
+        val senders = sources().filter { Regex("""\.postJson\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("HttpLibraryApi.kt"), senders)
+        assertTrue("fun postJson(" in sources().single { it.name == "UpdateHttp.kt" }.readText())
+        // Only the model asks the library, and only it is told to by the Browse button; nothing at start-up.
+        val askers = sources().filter { Regex("""\bapi\.(list|vote)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("Library.kt"), askers)
+        val openers = sources().filter { Regex("""\blibrary\.open\(\)""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("EqProfilesUi.kt"), openers, "only the Browse button opens the sheet, which is what asks")
+        val main = sources().single { it.name == "Main.kt" && "desktop" in it.path }.readText()
+        assertTrue(!Regex("""library\.(open|retry|vote|loadMore|setSearch)\(""").containsMatchIn(main), "Main.kt builds the library but never asks it")
+        assertTrue("LibraryModel(HttpLibraryApi(" in main)
+        // The model asks nothing until it is opened (also checked by running it, in LibraryTest).
+        val model = sources().single { it.name == "Library.kt" }.readText()
+        val initBlock = model.substringAfter("class LibraryModel(").substringBefore("fun setHeadphones")
+        assertTrue("scope.launch" !in initBlock && "api.list" !in initBlock, "making the model starts nothing")
+    }
+
+    @Test
+    fun `phones have no library client, so Browse opens the website there`() {
+        val phoneSources = sources().filter { "androidMain" in it.path || "iosMain" in it.path || "${File.separator}app${File.separator}android${File.separator}" in it.path }
+        assertTrue(phoneSources.isNotEmpty())
+        val offenders = phoneSources.filter { Regex("""HttpLibraryApi|LibraryModel\(|JdkUpdateHttp""").containsMatchIn(it.readText()) }.map { it.name }
+        assertEquals(emptyList(), offenders)
+        assertTrue(io.github.langkurst.ruru.dsp.EqLinks.LIBRARY_URL.startsWith("https://ruru-app.pages.dev/"))
+        // The share button puts the code after the # so nothing reaches the site until the person presses Submit there.
+        assertTrue('?' !in io.github.langkurst.ruru.dsp.EqLinks.shareUrl("RURU-EQ1:abc"))
     }
 }

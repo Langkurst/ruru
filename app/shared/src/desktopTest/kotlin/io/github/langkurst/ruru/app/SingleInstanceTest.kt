@@ -93,4 +93,38 @@ class SingleInstanceTest {
         val tmp = System.getProperty("java.io.tmpdir")
         assertFalse(SingleInstance.defaultDir().startsWith(Path.of(tmp)), "the lock must not live in the temporary folder")
     }
+
+    @Test
+    fun `a second launch hands what it was opened with to the first copy`() {
+        val first = SingleInstance(dir)
+        val got = java.util.concurrent.LinkedBlockingQueue<List<String>>()
+        try {
+            assertTrue(first.claimWithArguments { got.put(it) })
+            SingleInstance(dir).askToShow(listOf("C:\\Users\\x\\Warm.ruru-eq", "ruru://eq/import?code=RURU-EQ1:abc"))
+            assertEquals(listOf("C:\\Users\\x\\Warm.ruru-eq", "ruru://eq/import?code=RURU-EQ1:abc"), got.poll(15, TimeUnit.SECONDS))
+            // A plain launch still just asks to be shown, with nothing in hand.
+            SingleInstance(dir).askToShow()
+            assertEquals(emptyList(), got.poll(15, TimeUnit.SECONDS))
+        } finally {
+            first.release()
+        }
+    }
+
+    @Test
+    fun `what a launch hands over is kept short and to single lines`() {
+        val first = SingleInstance(dir)
+        val got = java.util.concurrent.LinkedBlockingQueue<List<String>>()
+        try {
+            assertTrue(first.claimWithArguments { got.put(it) })
+            val many = List(20) { "file$it.ruru-eq" }
+            SingleInstance(dir).askToShow(listOf("two\nlines", "", "  ", "x".repeat(SingleInstance.MAX_ARGUMENT_LENGTH + 500)) + many)
+            val received = got.poll(15, TimeUnit.SECONDS)!!
+            assertEquals(SingleInstance.MAX_ARGUMENTS, received.size)
+            assertEquals(SingleInstance.MAX_ARGUMENT_LENGTH, received[0].length, "a line that is too long is cut")
+            assertTrue(received.none { '\n' in it })
+            assertEquals(emptyList(), dir.toFile().listFiles { f -> f.name.startsWith("pending-") }!!.toList(), "no half-written request is left")
+        } finally {
+            first.release()
+        }
+    }
 }
