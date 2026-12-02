@@ -1,5 +1,32 @@
 # Changelog
 
+## 0.3.6 (3 December 2026)
+
+### Shared library
+
+- The shared library has its own Library page, under Equaliser on Windows and Linux, and as a Shared library card at
+  the top of the Sound tab on Android. Search, All headphones, the curve, who made it and the upvotes are all there.
+- An upvote shows straight away. If it doesn't go through, the count goes back and the row says so. Only upvotes the
+  library has accepted are remembered.
+- Buttons and rows give a short press, and Ruru the owl blinks when you upvote and hops when you add a profile.
+  Nothing moves with reduced motion on. Esc on a computer and Back on Android leave the Library page.
+
+### Equaliser on Windows
+
+- Equalizer APO's Device Selector shows many tick boxes. While its installer is open, Ruru now shows four plain
+  steps that name your headphones' output, for example Headphones (QC Ultra Headphones).
+- Ruru checks, read only, whether Equalizer APO is set up for your headphones. If it isn't, a card says so and
+  Open Device Selector opens it for you (Windows asks your permission first).
+- If you install Equalizer APO from Ruru's button, Ruru switches the equaliser on by itself afterwards, with no
+  second Allow.
+- A new Equalizer APO install turns everything down 6 dB and adds a sample bass boost. Ruru now turns those two
+  lines off while its own equaliser is on, and puts them back when you switch it off, so you hear only your curve.
+
+### Smaller and tidier
+
+- Windows: updating no longer leaves the old version's files behind (about 14 MB after a few updates).
+- The bundled Java runtime is about 19 MB smaller on disk.
+
 ## 0.3.5 (3 December 2026)
 
 ### Smoother and safer
