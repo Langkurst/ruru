@@ -32,13 +32,17 @@ class SetupScriptTest {
     @Test
     fun `the clean-up never reaches the folder itself or anything the person keeps`() {
         // Ruru's settings are in the registry and its other data in %LOCALAPPDATA%\Ruru; neither is inside {app}.
-        val names = section("InstallDelete").mapNotNull { Regex("""Name:\s*"([^"]+)"""").find(it)?.groupValues?.get(1) }
-        assertTrue(names.none { it == "{app}" || it.endsWith("\\*") || it.contains("{localappdata}") || it.contains("{userappdata}") }, "only {app}\\app and {app}\\runtime: $names")
+        val deletes = section("InstallDelete")
+        assertTrue(deletes.isNotEmpty(), "ruru.iss needs an [InstallDelete] section")
+        val names = deletes.map { Regex("""Name:\s*"([^"]+)"""").find(it)?.groupValues?.get(1) ?: "" }
+        assertEquals(setOf("{app}\\app", "{app}\\runtime"), names.toSet(), "only these two folders, nothing that is {app} itself or outside it: $names")
     }
 
     @Test
     fun `the install check plants stale files and requires them gone`() {
-        val check = File(root, "packaging/windows/check-setup.ps1").readText()
-        assertTrue("stale-old-version.jar" in check && "Test-Path \$staleJar" in check, "check-setup.ps1 must prove an update removes old jars")
+        val lines = File(root, "packaging/windows/check-setup.ps1").readLines().map { it.trim() }.filterNot { it.startsWith("#") }
+        fun has(text: String) = lines.any { text in it }
+        assertTrue(has("stale-old-version.jar") && has("Set-Content -Path \$staleJar") && has("if (Test-Path \$staleJar)"), "check-setup.ps1 must plant an old jar and fail when it is still there after the update")
+        assertTrue(has("if (Test-Path \$staleRuntime)"), "check-setup.ps1 must fail when an old runtime file is still there after the update")
     }
 }
