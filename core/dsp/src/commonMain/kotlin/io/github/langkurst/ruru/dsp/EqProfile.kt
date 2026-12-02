@@ -151,7 +151,7 @@ object EqProfileCodec {
         val colon = compact.indexOf(':')
         if (colon < 0) return refused(EqProfileError.NOT_A_PROFILE)
         val digits = compact.substring(CODE_STEM.length, colon)
-        if (digits.isEmpty() || digits.length > 6 || digits.any { !it.isDigit() }) return refused(EqProfileError.NOT_A_PROFILE)
+        if (digits.isEmpty() || digits.length > 6 || digits.any { it !in '0'..'9' }) return refused(EqProfileError.NOT_A_PROFILE)
         val version = digits.toInt()
         if (version != VERSION) return refused(if (version > VERSION) EqProfileError.NEWER_VERSION else EqProfileError.NOT_A_PROFILE)
         val body = compact.substring(colon + 1)
@@ -166,6 +166,9 @@ object EqProfileCodec {
     }
 
     private fun parseJson(json: String): EqProfileParse {
+        // Only plain JSON, read the same way as the website and the server (JSON.parse in eqcore.mjs): no control characters
+        // inside strings, at most MAX_DEPTH levels, and no bare words or Kotlin/Java-style numbers (0x10, .5, 5., 1_0, 5f).
+        if (!plainJsonShape(json)) return refused(EqProfileError.NOT_A_PROFILE)
         val root = runCatching { Json.parseToJsonElement(json) }.getOrNull() as? JsonObject ?: return refused(EqProfileError.NOT_A_PROFILE)
         if (str(root["format"]) != FORMAT) return refused(EqProfileError.NOT_A_PROFILE)
         val version = int(root["version"]) ?: return refused(EqProfileError.DAMAGED)
@@ -292,8 +295,56 @@ object EqProfileCodec {
     /** A JSON number (not a string, not null); null for anything else or a value that is not finite. */
     private fun number(e: JsonElement?): Double? {
         val p = e as? JsonPrimitive ?: return null
-        if (p is JsonNull || p.isString) return null
+        if (p is JsonNull || p.isString || !JSON_NUMBER.matches(p.content)) return null
         return p.content.toDoubleOrNull()?.takeIf { it.isFinite() }
+    }
+
+    /** Deepest nesting of arrays and objects a profile may have (it needs 3). The same in eqcore.mjs. */
+    const val MAX_DEPTH = 32
+
+    /** The number grammar of RFC 8259, nothing more. */
+    private val JSON_NUMBER = Regex("""-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?""")
+
+    /**
+     * What JSON.parse accepts and kotlinx alone would not refuse: no raw control character inside a string, no more than
+     * [MAX_DEPTH] levels of nesting, and every bare value (outside strings) true, false, null or a JSON number. kotlinx keeps any
+     * bare word as a literal (0x10, .5, 5., 1_0, 5f), even one a later duplicate key replaces. Never throws.
+     */
+    private fun plainJsonShape(json: String): Boolean {
+        var depth = 0
+        var inString = false
+        var escaped = false
+        var token = -1
+        fun tokenOk(end: Int): Boolean {
+            if (token < 0) return true
+            val t = json.substring(token, end)
+            token = -1
+            return t == "true" || t == "false" || t == "null" || JSON_NUMBER.matches(t)
+        }
+        for ((i, c) in json.withIndex()) {
+            if (inString) {
+                when {
+                    escaped -> escaped = false
+                    c == '\\' -> escaped = true
+                    c == '"' -> inString = false
+                    c < ' ' -> return false
+                }
+                continue
+            }
+            when (c) {
+                '"', '[', '{', ']', '}', ',', ':', ' ', '\t', '\n', '\r' -> {
+                    if (!tokenOk(i)) return false
+                    when (c) {
+                        '"' -> inString = true
+                        '[', '{' -> if (++depth > MAX_DEPTH) return false
+                        ']', '}' -> depth--
+                        else -> {}
+                    }
+                }
+                else -> if (token < 0) token = i
+            }
+        }
+        return tokenOk(json.length)
     }
 
     private class Text(val value: String?)

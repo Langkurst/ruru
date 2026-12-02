@@ -9,6 +9,9 @@ import kotlinx.cinterop.usePinned
 import platform.Foundation.NSData
 import platform.Foundation.NSHTTPURLResponse
 import platform.Foundation.NSMutableURLRequest
+import platform.Foundation.NSURLRequest
+import platform.Foundation.NSURLSessionTask
+import platform.Foundation.NSURLSessionTaskDelegateProtocol
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLRequestReloadIgnoringLocalCacheData
 import platform.Foundation.NSURLSession
@@ -19,6 +22,7 @@ import platform.Foundation.setHTTPBody
 import platform.Foundation.setHTTPMethod
 import platform.Foundation.setValue
 import platform.darwin.DISPATCH_TIME_NOW
+import platform.darwin.NSObject
 import platform.darwin.NSEC_PER_SEC
 import platform.darwin.dispatch_semaphore_create
 import platform.darwin.dispatch_semaphore_signal
@@ -55,7 +59,9 @@ private object IosLibraryTransport : LibraryTransport {
         val config = NSURLSessionConfiguration.ephemeralSessionConfiguration
         config.timeoutIntervalForRequest = TIMEOUT_S
         config.timeoutIntervalForResource = TIMEOUT_S * 2
-        val session = NSURLSession.sessionWithConfiguration(config)
+        // Redirects are refused before they are followed (a 307/308 would send the vote body on to the new address); the
+        // 3xx answer itself then fails the status check below.
+        val session = NSURLSession.sessionWithConfiguration(config, delegate = NoRedirects, delegateQueue = null)
         val done = dispatch_semaphore_create(0)
         var data: NSData? = null
         var status = -1L
@@ -81,6 +87,17 @@ private object IosLibraryTransport : LibraryTransport {
         val bytes = (data ?: throw LibraryException("No answer")).toByteArray()
         if (bytes.size > maxBytes) throw LibraryException("The library's answer is too large")
         return bytes.decodeToString()
+    }
+
+    /** Answers every redirect with "do not follow". */
+    private object NoRedirects : NSObject(), NSURLSessionTaskDelegateProtocol {
+        override fun URLSession(
+            session: NSURLSession,
+            task: NSURLSessionTask,
+            willPerformHTTPRedirection: NSHTTPURLResponse,
+            newRequest: NSURLRequest,
+            completionHandler: (NSURLRequest?) -> Unit,
+        ) = completionHandler(null)
     }
 
     private fun ByteArray.toNSData(): NSData = usePinned { NSData.create(bytes = it.addressOf(0), length = size.convert()) }

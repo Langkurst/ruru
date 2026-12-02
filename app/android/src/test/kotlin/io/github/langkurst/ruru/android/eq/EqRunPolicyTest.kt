@@ -2,6 +2,8 @@ package io.github.langkurst.ruru.android.eq
 
 import android.media.AudioDeviceInfo
 import android.os.Build
+import io.github.langkurst.ruru.dsp.EqSafety
+import io.github.langkurst.ruru.dsp.FilterType
 import io.github.langkurst.ruru.dsp.ParametricBand
 import io.github.langkurst.ruru.dsp.ProEqMode
 import io.github.langkurst.ruru.dsp.ProEqState
@@ -92,5 +94,24 @@ class EqRunPolicyTest {
         val near5k = plan.bands.minBy { kotlin.math.abs(it.cutoffHz - 5000.0) }
         assertTrue(near100.gainDb > 3.0, "bass boost reaches the bands, got ${near100.gainDb}")
         assertTrue(kotlin.math.abs(near5k.gainDb) < 1.0, "a disabled band is left out, got ${near5k.gainDb}")
+    }
+
+    @Test
+    fun `a pile of resonant cut shelves cannot drive the limiter hundreds of dB over (finding A1)`() {
+        // Twenty -12 dB, Q 10 low shelves peak near +350 dB; the -30 dB preamp left +320 dB going into the limiter.
+        val loud = ProEqState(
+            enabled = true,
+            mode = ProEqMode.PARAMETRIC,
+            bands = List(20) { ParametricBand(1000.0, -12.0, 10.0, FilterType.LOW_SHELF) },
+            preampDb = -30.0,
+            autoPreamp = false,
+            limiterEnabled = true,
+        )
+        for (limiter in listOf(true, false)) {
+            val plan = EqPlanner.planner(loud.copy(limiterEnabled = limiter), 48_000).plan(32)
+            val worst = plan.bands.maxOf { it.gainDb } + plan.inputGainDb
+            val ceiling = if (limiter) EqSafety.LIMITER_CEILING_DB else 0.0
+            assertTrue(worst <= ceiling + 0.05, "limiter $limiter: the loudest band runs at $worst dB")
+        }
     }
 }

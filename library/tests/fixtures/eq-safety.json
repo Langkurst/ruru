@@ -1,0 +1,5645 @@
+{
+ "about": "Shared by library/tests/safety.test.mjs and core/dsp EqSafetyFixturesTest.kt. Written with RURU_WRITE_FIXTURES=1.",
+ "slackDb": 0.05,
+ "cases": [
+  {
+   "name": "flat",
+   "preamp": 0,
+   "bands": [],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 0,
+    "asIs": true,
+    "preamp": 0,
+    "gains": [],
+    "gainsScaled": false,
+    "peakDb": 0,
+    "safe": true
+   }
+  },
+  {
+   "name": "typical AutoEq with its own preamp",
+   "preamp": -6.4,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 105,
+     "gain": 5,
+     "q": 0.7,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": -2,
+     "q": 1.41,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 3000,
+     "gain": 3,
+     "q": 2,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 10000,
+     "gain": 2,
+     "q": 0.7,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 4.988957,
+    "asIs": true,
+    "preamp": -6.4,
+    "gains": [
+     5,
+     -2,
+     3,
+     2
+    ],
+    "gainsScaled": false,
+    "peakDb": -1.411043,
+    "safe": true
+   }
+  },
+  {
+   "name": "typical AutoEq with no preamp",
+   "preamp": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 105,
+     "gain": 5,
+     "q": 0.7,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": -2,
+     "q": 1.41,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 3000,
+     "gain": 3,
+     "q": 2,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 10000,
+     "gain": 2,
+     "q": 0.7,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 4.988957,
+    "asIs": false,
+    "preamp": -5,
+    "gains": [
+     5,
+     -2,
+     3,
+     2
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.011043,
+    "safe": true
+   }
+  },
+  {
+   "name": "A1: twenty resonant -12 dB low shelves",
+   "preamp": -30,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 350.737505,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3,
+     -0.3
+    ],
+    "gainsScaled": true,
+    "peakDb": -3.108657,
+    "safe": true
+   }
+  },
+  {
+   "name": "one resonant -12 dB low shelf overshoots upwards",
+   "preamp": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 17.536875,
+    "asIs": false,
+    "preamp": -17.6,
+    "gains": [
+     -12
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.063125,
+    "safe": true
+   }
+  },
+  {
+   "name": "one resonant -12 dB high shelf",
+   "preamp": -3,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 4000,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 15.626183,
+    "asIs": false,
+    "preamp": -15.7,
+    "gains": [
+     -12
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.073817,
+    "safe": true
+   }
+  },
+  {
+   "name": "twenty +12 dB narrow peaks on one note",
+   "preamp": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 240,
+    "asIs": false,
+    "preamp": -28.1,
+    "gains": [
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.1,
+    "safe": true
+   }
+  },
+  {
+   "name": "twenty +12 dB wide peaks on one note",
+   "preamp": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 0.5,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 240,
+    "asIs": false,
+    "preamp": -28.1,
+    "gains": [
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4,
+     1.4
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.1,
+    "safe": true
+   }
+  },
+  {
+   "name": "resonant cut shelves mixed with boosts",
+   "preamp": -30,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 3000,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 3500,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4000,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4500,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 5000,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 5500,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6000,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6500,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 7000,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 7500,
+     "gain": -12,
+     "q": 8,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 200,
+     "gain": 12,
+     "q": 4,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 300,
+     "gain": 12,
+     "q": 4,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 400,
+     "gain": 12,
+     "q": 4,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 500,
+     "gain": 12,
+     "q": 4,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 600,
+     "gain": 12,
+     "q": 4,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 700,
+     "gain": 12,
+     "q": 4,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 800,
+     "gain": 12,
+     "q": 4,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 900,
+     "gain": 12,
+     "q": 4,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 4,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1100,
+     "gain": 12,
+     "q": 4,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 52.121138,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     -4.9,
+     -4.9,
+     -4.9,
+     -4.9,
+     -4.9,
+     -4.9,
+     -4.9,
+     -4.9,
+     -4.9,
+     -4.9,
+     4.9,
+     4.9,
+     4.9,
+     4.9,
+     4.9,
+     4.9,
+     4.9,
+     4.9,
+     4.9,
+     4.9
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.230474,
+    "safe": true
+   }
+  },
+  {
+   "name": "a narrow peak between two grid points",
+   "preamp": -1.3,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 1234.5,
+     "gain": 1.2,
+     "q": 10,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 1.2,
+    "asIs": true,
+    "preamp": -1.3,
+    "gains": [
+     1.2
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.1,
+    "safe": true
+   }
+  },
+  {
+   "name": "shelves at both ends of the range",
+   "preamp": -12,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 20,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 20000,
+     "gain": 12,
+     "q": 10,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 5.999998,
+    "asIs": true,
+    "preamp": -12,
+    "gains": [
+     12,
+     12
+    ],
+    "gainsScaled": false,
+    "peakDb": -6.000002,
+    "safe": true
+   }
+  },
+  {
+   "name": "a loud band switched off does not count",
+   "preamp": -1.1,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 1,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 200,
+     "gain": 1,
+     "q": 1.41,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 1,
+    "asIs": true,
+    "preamp": -1.1,
+    "gains": [
+     12,
+     1
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.1,
+    "safe": true
+   }
+  },
+  {
+   "name": "a preamp lower than needed is kept",
+   "preamp": -20,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 6,
+     "q": 1.41,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 6,
+    "asIs": true,
+    "preamp": -20,
+    "gains": [
+     6
+    ],
+    "gainsScaled": false,
+    "peakDb": -14,
+    "safe": true
+   }
+  },
+  {
+   "name": "just under the slack",
+   "preamp": -6,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 6.04,
+     "q": 1.41,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 6.04,
+    "asIs": true,
+    "preamp": -6,
+    "gains": [
+     6.04
+    ],
+    "gainsScaled": false,
+    "peakDb": 0.04,
+    "safe": true
+   }
+  },
+  {
+   "name": "just over the slack",
+   "preamp": -6,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 6.12,
+     "q": 1.41,
+     "on": true
+    }
+   ],
+   "ceiling": 0,
+   "expect": {
+    "bandsPeakDb": 6.12,
+    "asIs": false,
+    "preamp": -6.2,
+    "gains": [
+     6.12
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.08,
+    "safe": true
+   }
+  },
+  {
+   "name": "Android limiter on: +12 dB allowed",
+   "preamp": 0,
+   "ceiling": 12,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 1000,
+     "gain": 12,
+     "q": 1.41,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 12,
+    "asIs": true,
+    "preamp": 0,
+    "gains": [
+     12
+    ],
+    "gainsScaled": false,
+    "peakDb": 12,
+    "safe": true
+   }
+  },
+  {
+   "name": "Android limiter on: A1 scaled",
+   "preamp": -30,
+   "ceiling": 12,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1000,
+     "gain": -12,
+     "q": 10,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 350.737505,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4,
+     -0.4
+    ],
+    "gainsScaled": true,
+    "peakDb": 5.70698,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 0",
+   "preamp": -5.9,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 8406.1,
+     "gain": -10.8,
+     "q": 7.11,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 17701.9,
+     "gain": 1.8,
+     "q": 2.97,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 9124,
+     "gain": 9.1,
+     "q": 9.54,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 19762,
+     "gain": -4.6,
+     "q": 0.6,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 16327.7,
+     "gain": 7.1,
+     "q": 3.46,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 6.324125,
+    "asIs": false,
+    "preamp": -6.4,
+    "gains": [
+     -10.8,
+     1.8,
+     9.1,
+     -4.6,
+     7.1
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.075875,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 1",
+   "preamp": -26.8,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 15723.6,
+     "gain": -1.7,
+     "q": 8.14,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 13144.2,
+     "gain": -7.8,
+     "q": 7.88,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 18351.6,
+     "gain": 3.8,
+     "q": 8.95,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 9849.8,
+     "gain": 2.4,
+     "q": 9.12,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 13636.1,
+     "gain": -11.1,
+     "q": 5.21,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 16468.2,
+     "gain": -11.9,
+     "q": 3.61,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 3287.2,
+     "gain": -11,
+     "q": 2.89,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 8994.9,
+     "gain": -4.1,
+     "q": 0.15,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 3709.2,
+     "gain": -6.1,
+     "q": 6.68,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 7098.5,
+     "gain": 9.2,
+     "q": 7.81,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 4806.3,
+     "gain": -0.9,
+     "q": 6.42,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 19160.7,
+     "gain": -6.2,
+     "q": 6.74,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 8809.8,
+     "gain": 11.6,
+     "q": 7.38,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 11150.9,
+     "gain": -8.7,
+     "q": 7.08,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 9786.7,
+     "gain": 7.1,
+     "q": 9.6,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 18259.6,
+     "gain": -1.4,
+     "q": 1.93,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 17158.2,
+     "gain": -0.7,
+     "q": 0.38,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 2293.5,
+     "gain": 4.8,
+     "q": 0.15,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 40.448656,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     -1.1,
+     -5.2,
+     2.5,
+     1.6,
+     -7.4,
+     -8,
+     -7.4,
+     -2.7,
+     -4.1,
+     6.2,
+     -0.6,
+     -4.1,
+     7.8,
+     -5.8,
+     4.7,
+     -0.9,
+     -0.4,
+     3.2
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.019766,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 2",
+   "preamp": -0.7,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 8783.3,
+     "gain": 2.8,
+     "q": 1.83,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1177.1,
+     "gain": -11.9,
+     "q": 8.77,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 9141.3,
+     "gain": -7.7,
+     "q": 1.08,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 16.413764,
+    "asIs": false,
+    "preamp": -16.5,
+    "gains": [
+     2.8,
+     -11.9,
+     -7.7
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.086236,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 3",
+   "preamp": -9.5,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 5386.4,
+     "gain": 9.7,
+     "q": 1.37,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 8436.7,
+     "gain": -0.5,
+     "q": 9.02,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6354.5,
+     "gain": 6.1,
+     "q": 8.26,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 18436.8,
+     "gain": 11.4,
+     "q": 6.74,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 41.88415,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     6.3,
+     -0.3,
+     3.9,
+     7.4
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.039656,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 4",
+   "preamp": -4.4,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 335.1,
+     "gain": -5,
+     "q": 8.88,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 12317.9,
+     "gain": 4.9,
+     "q": 3.67,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 6235.8,
+     "gain": -1,
+     "q": 8.53,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 19865.9,
+     "gain": 4.5,
+     "q": 1.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 2347.1,
+     "gain": -3.2,
+     "q": 2.65,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 17821.2,
+     "gain": 8.6,
+     "q": 0.35,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 13511.4,
+     "gain": 5,
+     "q": 7.62,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 15103.3,
+     "gain": -5.1,
+     "q": 8.85,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 6046.8,
+     "gain": 7.2,
+     "q": 3.73,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 11003.1,
+     "gain": -10.3,
+     "q": 7.18,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 6491.7,
+     "gain": -3.5,
+     "q": 9.39,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 2403.7,
+     "gain": -5.7,
+     "q": 3.06,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 10827.6,
+     "gain": -0.3,
+     "q": 1.16,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1036.6,
+     "gain": 10.7,
+     "q": 6.21,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 18617.3,
+     "gain": -8.4,
+     "q": 3.59,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 3504.2,
+     "gain": -4,
+     "q": 4.35,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 14.248353,
+    "asIs": false,
+    "preamp": -14.3,
+    "gains": [
+     -5,
+     4.9,
+     -1,
+     4.5,
+     -3.2,
+     8.6,
+     5,
+     -5.1,
+     7.2,
+     -10.3,
+     -3.5,
+     -5.7,
+     -0.3,
+     10.7,
+     -8.4,
+     -4
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.051647,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 5",
+   "preamp": -25.9,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 5684.6,
+     "gain": 11.1,
+     "q": 5.26,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 7242.1,
+     "gain": -1.1,
+     "q": 6.37,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 543.1,
+     "gain": -3,
+     "q": 8.68,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 4170.4,
+     "gain": 1.7,
+     "q": 2.97,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 2295,
+     "gain": 8.1,
+     "q": 0.27,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11081.9,
+     "gain": 0.3,
+     "q": 4.56,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 4035,
+     "gain": -1.3,
+     "q": 7.91,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 13834.7,
+     "gain": -2.6,
+     "q": 0.99,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 5337,
+     "gain": 4.6,
+     "q": 9.06,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 7942.9,
+     "gain": -7.1,
+     "q": 8.51,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 996.1,
+     "gain": 1.6,
+     "q": 3.76,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11672.2,
+     "gain": -5.6,
+     "q": 9.42,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 14887.8,
+     "gain": 4.3,
+     "q": 3.22,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1041.3,
+     "gain": 5.7,
+     "q": 4.86,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6623.5,
+     "gain": -3.2,
+     "q": 5.51,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4550.6,
+     "gain": 8.2,
+     "q": 4.43,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11434.5,
+     "gain": 1.9,
+     "q": 3.96,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1334.3,
+     "gain": -11.1,
+     "q": 6.36,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 38.510482,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     8.1,
+     -0.8,
+     -2.1,
+     1.2,
+     5.9,
+     0.2,
+     -0.9,
+     -1.9,
+     3.3,
+     -5.1,
+     1.1,
+     -4,
+     3.1,
+     4.1,
+     -2.3,
+     5.9,
+     1.3,
+     -8.1
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.094422,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 6",
+   "preamp": -2.4,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 17938.7,
+     "gain": -9.1,
+     "q": 3.79,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 3875.4,
+     "gain": 5,
+     "q": 4.04,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 2487.5,
+     "gain": -11.6,
+     "q": 4.91,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 10890.9,
+     "gain": -5.5,
+     "q": 1.03,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 14545.8,
+     "gain": -6,
+     "q": 3.31,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 9729.2,
+     "gain": -2.4,
+     "q": 3,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 2038.8,
+     "gain": 10.8,
+     "q": 7.09,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 10852.9,
+     "gain": -6,
+     "q": 8.03,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 6.157904,
+    "asIs": false,
+    "preamp": -6.2,
+    "gains": [
+     -9.1,
+     5,
+     -11.6,
+     -5.5,
+     -6,
+     -2.4,
+     10.8,
+     -6
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.042096,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 7",
+   "preamp": -24.8,
+   "ceiling": 12,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 7039.2,
+     "gain": 9.2,
+     "q": 4.82,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 14036.8,
+     "gain": -11,
+     "q": 3.86,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11835.7,
+     "gain": -11.1,
+     "q": 5.1,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 19594,
+     "gain": 6.1,
+     "q": 2.29,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 10391.5,
+     "gain": 3.6,
+     "q": 0.46,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 12100.4,
+     "gain": 12,
+     "q": 8.98,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 14293.4,
+     "gain": 11.1,
+     "q": 7.93,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 11182.8,
+     "gain": 1.9,
+     "q": 8.57,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 13412.3,
+     "gain": -6.8,
+     "q": 2.93,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 7833.4,
+     "gain": -4.8,
+     "q": 8.8,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 18015.2,
+     "gain": 8.7,
+     "q": 1.38,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 18060.5,
+     "gain": 1.6,
+     "q": 2.73,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 7018,
+     "gain": 7.6,
+     "q": 8.84,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 14406.7,
+     "gain": 3.4,
+     "q": 8.33,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 385.7,
+     "gain": -3.4,
+     "q": 7.44,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 14513.4,
+     "gain": 9.4,
+     "q": 5,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 84.863568,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     3.7,
+     -4.4,
+     -4.4,
+     2.4,
+     1.4,
+     4.8,
+     4.4,
+     0.7,
+     -2.7,
+     -1.9,
+     3.4,
+     0.6,
+     3,
+     1.3,
+     -1.3,
+     3.7
+    ],
+    "gainsScaled": true,
+    "peakDb": 11.92451,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 8",
+   "preamp": -7.6,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 17415.8,
+     "gain": 11.4,
+     "q": 4.26,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 15362.8,
+     "gain": -4.3,
+     "q": 8.9,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 3442.6,
+     "gain": -7.5,
+     "q": 6.07,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 9338.6,
+     "gain": 6.8,
+     "q": 1.4,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 791.3,
+     "gain": 5.6,
+     "q": 8.36,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4829.8,
+     "gain": 11.4,
+     "q": 1.11,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 19785.3,
+     "gain": 11,
+     "q": 2.69,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 9303.2,
+     "gain": -9.9,
+     "q": 9.87,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 17038.3,
+     "gain": -2.6,
+     "q": 3.38,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 12185.7,
+     "gain": 5.6,
+     "q": 3.37,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 2634,
+     "gain": 5,
+     "q": 7.41,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 45.431297,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     7.1,
+     -2.6,
+     -4.6,
+     4.2,
+     3.5,
+     7.1,
+     6.8,
+     -6.1,
+     -1.6,
+     3.5,
+     3.1
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.085036,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 9",
+   "preamp": -18.5,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 5024.3,
+     "gain": 2.8,
+     "q": 1.94,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1239.9,
+     "gain": 3.6,
+     "q": 9.16,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 14143.3,
+     "gain": -2.1,
+     "q": 4.57,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 15651.8,
+     "gain": -8.3,
+     "q": 2.4,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 14052.7,
+     "gain": -10.4,
+     "q": 2.51,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1397.2,
+     "gain": -3.6,
+     "q": 3.13,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 15792.9,
+     "gain": -0.4,
+     "q": 4.96,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 11122.1,
+     "gain": -3.1,
+     "q": 7.33,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 17537.5,
+     "gain": 9.4,
+     "q": 0.94,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1228.3,
+     "gain": -10.6,
+     "q": 4.75,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4527.7,
+     "gain": -8.7,
+     "q": 9.61,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 5890.3,
+     "gain": 0.1,
+     "q": 3.01,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 3879.2,
+     "gain": 8.9,
+     "q": 9.15,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 8166.1,
+     "gain": -3.9,
+     "q": 1.1,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 9485,
+     "gain": 10.7,
+     "q": 5.91,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 19.447689,
+    "asIs": false,
+    "preamp": -19.5,
+    "gains": [
+     2.8,
+     3.6,
+     -2.1,
+     -8.3,
+     -10.4,
+     -3.6,
+     -0.4,
+     -3.1,
+     9.4,
+     -10.6,
+     -8.7,
+     0.1,
+     8.9,
+     -3.9,
+     10.7
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.052311,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 10",
+   "preamp": -9.3,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 19104,
+     "gain": 0.4,
+     "q": 4.46,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 19098.2,
+     "gain": 0.8,
+     "q": 2.82,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 4249.1,
+     "gain": -2.2,
+     "q": 6.77,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 3556.7,
+     "gain": 4.2,
+     "q": 3.08,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 8201.1,
+     "gain": 5,
+     "q": 1.56,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 9.862571,
+    "asIs": false,
+    "preamp": -9.9,
+    "gains": [
+     0.4,
+     0.8,
+     -2.2,
+     4.2,
+     5
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.037429,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 11",
+   "preamp": -23.1,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 10932.6,
+     "gain": 8.4,
+     "q": 0.87,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 12725.4,
+     "gain": 10.1,
+     "q": 6.86,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 19794,
+     "gain": -5.2,
+     "q": 2.64,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 16224.2,
+     "gain": -6.2,
+     "q": 7.97,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 16963.4,
+     "gain": 9.4,
+     "q": 7.93,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1564.2,
+     "gain": -7.8,
+     "q": 6.37,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 15382.6,
+     "gain": -10.2,
+     "q": 1.54,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 19034,
+     "gain": 1.8,
+     "q": 5.76,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 6366.8,
+     "gain": 2.6,
+     "q": 6.5,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 21.995658,
+    "asIs": true,
+    "preamp": -23.1,
+    "gains": [
+     8.4,
+     10.1,
+     -5.2,
+     -6.2,
+     9.4,
+     -7.8,
+     -10.2,
+     1.8,
+     2.6
+    ],
+    "gainsScaled": false,
+    "peakDb": -1.104342,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 12",
+   "preamp": -27.1,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 9615.9,
+     "gain": -8.6,
+     "q": 0.86,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 0.225508,
+    "asIs": true,
+    "preamp": -27.1,
+    "gains": [
+     -8.6
+    ],
+    "gainsScaled": false,
+    "peakDb": -26.874492,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 13",
+   "preamp": -3,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 18967.6,
+     "gain": -3.2,
+     "q": 6.57,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 7939.4,
+     "gain": 8.8,
+     "q": 8.78,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 9193.3,
+     "gain": 8.6,
+     "q": 4.04,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 16348.3,
+     "gain": 3.7,
+     "q": 5.87,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1727.6,
+     "gain": 0.6,
+     "q": 7.45,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 5552.8,
+     "gain": 9.3,
+     "q": 6.41,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 11505.6,
+     "gain": -5.2,
+     "q": 5.78,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 13950.5,
+     "gain": -3.1,
+     "q": 0.26,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 16734.1,
+     "gain": 9.5,
+     "q": 8.09,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 5731.5,
+     "gain": -11,
+     "q": 3.79,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 17903,
+     "gain": -0.4,
+     "q": 8.46,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 14505.3,
+     "gain": 9.9,
+     "q": 9.97,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 14166.3,
+     "gain": 6,
+     "q": 5.03,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1757.3,
+     "gain": -4.5,
+     "q": 9.29,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 7804.9,
+     "gain": 7.5,
+     "q": 8.08,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6334.4,
+     "gain": 4.8,
+     "q": 7.67,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1809.5,
+     "gain": 6,
+     "q": 7.5,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 12687.9,
+     "gain": 8.5,
+     "q": 2.22,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 59.940466,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     -1,
+     2.7,
+     2.7,
+     1.1,
+     0.1,
+     2.9,
+     -1.6,
+     -0.9,
+     3,
+     -3.4,
+     -0.1,
+     3.1,
+     1.9,
+     -1.4,
+     2.3,
+     1.5,
+     1.9,
+     2.7
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.067635,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 14",
+   "preamp": -23.5,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 19849.5,
+     "gain": -9.8,
+     "q": 2.83,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 0,
+    "asIs": true,
+    "preamp": -23.5,
+    "gains": [
+     -9.8
+    ],
+    "gainsScaled": false,
+    "peakDb": -23.5,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 15",
+   "preamp": -3.6,
+   "ceiling": 12,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 12597.6,
+     "gain": 3.2,
+     "q": 0.2,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 7469.7,
+     "gain": -5.4,
+     "q": 8.03,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 12443.3,
+     "gain": 9.5,
+     "q": 9.62,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 17537.5,
+     "gain": -1.1,
+     "q": 3.51,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 19616.6,
+     "gain": 10.1,
+     "q": 3.91,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 7874.8,
+     "gain": -2.4,
+     "q": 6.98,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 19428.5,
+     "gain": -8.5,
+     "q": 6.57,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 13.658236,
+    "asIs": true,
+    "preamp": -3.6,
+    "gains": [
+     3.2,
+     -5.4,
+     9.5,
+     -1.1,
+     10.1,
+     -2.4,
+     -8.5
+    ],
+    "gainsScaled": false,
+    "peakDb": 10.058236,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 16",
+   "preamp": -4.6,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 15516.2,
+     "gain": 9.9,
+     "q": 9.46,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 14772.8,
+     "gain": 8,
+     "q": 8.25,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4135.5,
+     "gain": 9.8,
+     "q": 2.7,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 16271.2,
+     "gain": 5.3,
+     "q": 6.67,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 10037.6,
+     "gain": -11.4,
+     "q": 8.9,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 2716.9,
+     "gain": -9,
+     "q": 0.62,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 5281.1,
+     "gain": -2,
+     "q": 4.5,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 13395.6,
+     "gain": 6.9,
+     "q": 7.34,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 4387.2,
+     "gain": 1.7,
+     "q": 9.88,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 6304.7,
+     "gain": -2,
+     "q": 6.89,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 11341.1,
+     "gain": 1.6,
+     "q": 6.4,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 8872.8,
+     "gain": 9.3,
+     "q": 9.71,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 570.3,
+     "gain": 9,
+     "q": 9.6,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 9779.3,
+     "gain": -6.4,
+     "q": 5.3,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 16393.2,
+     "gain": 1.8,
+     "q": 2.19,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 11226.1,
+     "gain": 3.3,
+     "q": 0.32,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 10655.9,
+     "gain": 11.9,
+     "q": 3.98,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 14426.1,
+     "gain": -9.2,
+     "q": 3.96,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1016.6,
+     "gain": 8.4,
+     "q": 1.54,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 50.158597,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     2.4,
+     1.9,
+     2.4,
+     1.3,
+     -2.7,
+     -2.2,
+     -0.4,
+     1.6,
+     0.4,
+     -0.4,
+     0.3,
+     2.2,
+     2.2,
+     -1.5,
+     0.4,
+     0.8,
+     2.9,
+     -2.2,
+     2
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.067758,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 17",
+   "preamp": -24.4,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 1245,
+     "gain": 7.4,
+     "q": 4.83,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 5499.5,
+     "gain": -11,
+     "q": 1.84,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 16738.2,
+     "gain": 5.5,
+     "q": 4.11,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 12295.9,
+     "gain": -5.2,
+     "q": 6.86,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4288.5,
+     "gain": -1.9,
+     "q": 9.09,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 12098.9,
+     "gain": 5,
+     "q": 7.92,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 17111.5,
+     "gain": 10.8,
+     "q": 1.09,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 16309.1,
+     "gain": 2.6,
+     "q": 4.07,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 16783.2,
+     "gain": 7.4,
+     "q": 4.1,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11029.8,
+     "gain": -0.7,
+     "q": 7.93,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 14890.3,
+     "gain": -2.8,
+     "q": 8.05,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 7457.5,
+     "gain": -9.4,
+     "q": 9.38,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1282.5,
+     "gain": -4.2,
+     "q": 1.26,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 12962.6,
+     "gain": 9,
+     "q": 9.06,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 2678.9,
+     "gain": 5.3,
+     "q": 4.76,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6920.9,
+     "gain": -1.9,
+     "q": 3.11,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 12842.6,
+     "gain": 7,
+     "q": 3.01,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 19070.5,
+     "gain": -5.8,
+     "q": 7.4,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 12625.3,
+     "gain": -5.5,
+     "q": 2.77,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 37.475409,
+    "asIs": false,
+    "preamp": -29.9,
+    "gains": [
+     5.7,
+     -8.6,
+     4.3,
+     -4,
+     -1.4,
+     3.9,
+     8.4,
+     2,
+     5.7,
+     -0.5,
+     -2.1,
+     -7.3,
+     -3.2,
+     7,
+     4.1,
+     -1.4,
+     5.4,
+     -4.5,
+     -4.3
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.096935,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 18",
+   "preamp": -19.1,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 10878.4,
+     "gain": 10.2,
+     "q": 6.78,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 10794.3,
+     "gain": -11.1,
+     "q": 5.36,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 17539.9,
+     "gain": -4.5,
+     "q": 3.51,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 4742.8,
+     "gain": 10,
+     "q": 2.49,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 12774.5,
+     "gain": -5.3,
+     "q": 8.26,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 8100.8,
+     "gain": 6.1,
+     "q": 7.28,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 19151.5,
+     "gain": 0.1,
+     "q": 3.35,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 8687.8,
+     "gain": -10.6,
+     "q": 2.74,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 953.9,
+     "gain": -0.2,
+     "q": 1.67,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4112.4,
+     "gain": -7.4,
+     "q": 0.26,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 17265.5,
+     "gain": -6.8,
+     "q": 5.78,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 5745.6,
+     "gain": 0.1,
+     "q": 2.76,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 795.2,
+     "gain": -5.7,
+     "q": 3.64,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 7214.6,
+     "gain": -0.9,
+     "q": 7.44,
+     "on": false
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 4.626541,
+    "asIs": true,
+    "preamp": -19.1,
+    "gains": [
+     10.2,
+     -11.1,
+     -4.5,
+     10,
+     -5.3,
+     6.1,
+     0.1,
+     -10.6,
+     -0.2,
+     -7.4,
+     -6.8,
+     0.1,
+     -5.7,
+     -0.9
+    ],
+    "gainsScaled": false,
+    "peakDb": -14.473459,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 19",
+   "preamp": -2.2,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 16870.1,
+     "gain": 3,
+     "q": 9.17,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 3,
+    "asIs": false,
+    "preamp": -3.1,
+    "gains": [
+     3
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.1,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 20",
+   "preamp": -10.3,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 13492,
+     "gain": -11.3,
+     "q": 8.04,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 10937.3,
+     "gain": -4.7,
+     "q": 1.59,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 18596.1,
+     "gain": 0.2,
+     "q": 9.89,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6138.4,
+     "gain": 6.9,
+     "q": 2.24,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 13294.5,
+     "gain": 7,
+     "q": 9.35,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 13065.8,
+     "gain": 0.3,
+     "q": 5.05,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 13999.9,
+     "gain": -5.5,
+     "q": 9.92,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11230.2,
+     "gain": 7.3,
+     "q": 5.63,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 6429.2,
+     "gain": -11.2,
+     "q": 2.72,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 3197.7,
+     "gain": -5,
+     "q": 1.26,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 4661.6,
+     "gain": -3.6,
+     "q": 7.7,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 15001.6,
+     "gain": 0.3,
+     "q": 5.74,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 5760.3,
+     "gain": 5.6,
+     "q": 2.38,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 7853.9,
+     "gain": 2.5,
+     "q": 6.71,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 2476.6,
+     "gain": 10.3,
+     "q": 2.55,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 23.994655,
+    "asIs": false,
+    "preamp": -24.1,
+    "gains": [
+     -11.3,
+     -4.7,
+     0.2,
+     6.9,
+     7,
+     0.3,
+     -5.5,
+     7.3,
+     -11.2,
+     -5,
+     -3.6,
+     0.3,
+     5.6,
+     2.5,
+     10.3
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.105345,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 21",
+   "preamp": -6.2,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 4268,
+     "gain": -2.2,
+     "q": 2.42,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 10251.1,
+     "gain": -9.1,
+     "q": 2.25,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 5461,
+     "gain": 3.8,
+     "q": 8.87,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 13926.4,
+     "gain": -1.8,
+     "q": 4.82,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 5020.5,
+     "gain": -6.6,
+     "q": 7.78,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 18837,
+     "gain": -3.8,
+     "q": 1.39,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 17292.4,
+     "gain": 9.2,
+     "q": 4.83,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 1914.3,
+     "gain": -11.3,
+     "q": 3.72,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 18927.1,
+     "gain": 2.3,
+     "q": 5.46,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1629.3,
+     "gain": -3.5,
+     "q": 1.37,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1346.1,
+     "gain": -1.5,
+     "q": 5.19,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 12035.3,
+     "gain": 5.5,
+     "q": 9.6,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 7144.3,
+     "gain": 6.9,
+     "q": 7.72,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 19908.7,
+     "gain": -11.1,
+     "q": 3.25,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 2773.3,
+     "gain": -2.1,
+     "q": 5.06,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 11780.1,
+     "gain": 9.3,
+     "q": 0.78,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 12.813387,
+    "asIs": false,
+    "preamp": -12.9,
+    "gains": [
+     -2.2,
+     -9.1,
+     3.8,
+     -1.8,
+     -6.6,
+     -3.8,
+     9.2,
+     -11.3,
+     2.3,
+     -3.5,
+     -1.5,
+     5.5,
+     6.9,
+     -11.1,
+     -2.1,
+     9.3
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.086613,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 22",
+   "preamp": -26.7,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 15905.3,
+     "gain": 4,
+     "q": 4.43,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 18585.4,
+     "gain": -0.7,
+     "q": 7.94,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 7972,
+     "gain": -8,
+     "q": 8.78,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 17094.3,
+     "gain": -5,
+     "q": 1,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 1924.3,
+     "gain": 10.6,
+     "q": 5.49,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 13657.8,
+     "gain": -3.3,
+     "q": 2.86,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 14061.4,
+     "gain": 8.7,
+     "q": 1.83,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 11738.1,
+     "gain": -8.6,
+     "q": 5.26,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 5937.4,
+     "gain": 10.9,
+     "q": 6.89,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 16318.2,
+     "gain": -7,
+     "q": 0.53,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 702.2,
+     "gain": 0.5,
+     "q": 2.33,
+     "on": false
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 13.356793,
+    "asIs": true,
+    "preamp": -26.7,
+    "gains": [
+     4,
+     -0.7,
+     -8,
+     -5,
+     10.6,
+     -3.3,
+     8.7,
+     -8.6,
+     10.9,
+     -7,
+     0.5
+    ],
+    "gainsScaled": false,
+    "peakDb": -13.343207,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 23",
+   "preamp": -10.1,
+   "ceiling": 12,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 19672.9,
+     "gain": 2,
+     "q": 8.6,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 5680.7,
+     "gain": 4.9,
+     "q": 4.6,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 9540.6,
+     "gain": 8.3,
+     "q": 6.37,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 13278,
+     "gain": -4.1,
+     "q": 9.14,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 4926.4,
+     "gain": 4.7,
+     "q": 5.59,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 7440.1,
+     "gain": -11.1,
+     "q": 2.43,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 25.191316,
+    "asIs": false,
+    "preamp": -13.3,
+    "gains": [
+     2,
+     4.9,
+     8.3,
+     -4.1,
+     4.7,
+     -11.1
+    ],
+    "gainsScaled": false,
+    "peakDb": 11.891316,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 24",
+   "preamp": -4.5,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 16721.3,
+     "gain": 5.5,
+     "q": 1.42,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6508.6,
+     "gain": 2,
+     "q": 3.08,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 2350.6,
+     "gain": 3.3,
+     "q": 3.16,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 4675.5,
+     "gain": -6.5,
+     "q": 4.94,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 15505.2,
+     "gain": 10.3,
+     "q": 2.14,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 17952.3,
+     "gain": -6.3,
+     "q": 6.54,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6390,
+     "gain": 1.7,
+     "q": 0.36,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 19049.3,
+     "gain": 6.6,
+     "q": 8.01,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1835.5,
+     "gain": -10.6,
+     "q": 7.99,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 16122.4,
+     "gain": -7.8,
+     "q": 0.44,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 18979.4,
+     "gain": 8.4,
+     "q": 5.58,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 8457.2,
+     "gain": 9.8,
+     "q": 9.58,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 9112.6,
+     "gain": 10.4,
+     "q": 7.58,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 16417.9,
+     "gain": 11.4,
+     "q": 1.07,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 15092.8,
+     "gain": 5.4,
+     "q": 2.71,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 12680,
+     "gain": 9.2,
+     "q": 5.71,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 61.49175,
+    "asIs": false,
+    "preamp": -30,
+    "gains": [
+     2.5,
+     0.9,
+     1.5,
+     -3,
+     4.7,
+     -2.9,
+     0.7,
+     3,
+     -4.9,
+     -3.6,
+     3.9,
+     4.5,
+     4.8,
+     5.2,
+     2.5,
+     4.2
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.026294,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 25",
+   "preamp": -23.5,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 14503.3,
+     "gain": -5.7,
+     "q": 2.43,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 9216.3,
+     "gain": -9.1,
+     "q": 4.77,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 10790.4,
+     "gain": -8.5,
+     "q": 5.76,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 19217.2,
+     "gain": 5.2,
+     "q": 8.08,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 9685.6,
+     "gain": -6.9,
+     "q": 0.39,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 10851.6,
+     "gain": -0.6,
+     "q": 3.15,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 6334.3,
+     "gain": -0.2,
+     "q": 6.04,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 14096.8,
+     "gain": -0.7,
+     "q": 4.72,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6729.2,
+     "gain": -9.4,
+     "q": 2.1,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 2658.8,
+     "gain": -9.5,
+     "q": 1.78,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 7285.6,
+     "gain": 7.1,
+     "q": 3.27,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 4930,
+     "gain": -10.2,
+     "q": 7.55,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 0.763068,
+    "asIs": true,
+    "preamp": -23.5,
+    "gains": [
+     -5.7,
+     -9.1,
+     -8.5,
+     5.2,
+     -6.9,
+     -0.6,
+     -0.2,
+     -0.7,
+     -9.4,
+     -9.5,
+     7.1,
+     -10.2
+    ],
+    "gainsScaled": false,
+    "peakDb": -22.736932,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 26",
+   "preamp": -10.3,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 12767.2,
+     "gain": -2.2,
+     "q": 6.73,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 17359.9,
+     "gain": -11.9,
+     "q": 1.73,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 8182.3,
+     "gain": -8.8,
+     "q": 6.79,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 4598.7,
+     "gain": -8.8,
+     "q": 8.54,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4584.1,
+     "gain": 5,
+     "q": 0.55,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 14013.1,
+     "gain": 3.8,
+     "q": 5.4,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 11171.1,
+     "gain": 2.1,
+     "q": 9.59,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 4578.2,
+     "gain": 6.9,
+     "q": 7.73,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 2457.7,
+     "gain": -5.5,
+     "q": 8.06,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 13137.5,
+     "gain": -9.4,
+     "q": 8.17,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 6746.9,
+     "gain": -0.4,
+     "q": 3.14,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 15716.5,
+     "gain": 3.9,
+     "q": 2.57,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 11912.6,
+     "gain": -6.4,
+     "q": 0.56,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 35.2,
+     "gain": -8.6,
+     "q": 8.93,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 461.9,
+     "gain": -4.5,
+     "q": 2.3,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 2755.8,
+     "gain": 9,
+     "q": 1.73,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 16355.9,
+     "gain": -4.2,
+     "q": 0.44,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 15106.6,
+     "gain": -9,
+     "q": 9.65,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 19855.3,
+     "gain": -4.8,
+     "q": 0.49,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 21.058789,
+    "asIs": false,
+    "preamp": -21.1,
+    "gains": [
+     -2.2,
+     -11.9,
+     -8.8,
+     -8.8,
+     5,
+     3.8,
+     2.1,
+     6.9,
+     -5.5,
+     -9.4,
+     -0.4,
+     3.9,
+     -6.4,
+     -8.6,
+     -4.5,
+     9,
+     -4.2,
+     -9,
+     -4.8
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.041211,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 27",
+   "preamp": -12.7,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 4172.3,
+     "gain": 11.6,
+     "q": 1.97,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6384.2,
+     "gain": 0.9,
+     "q": 5.24,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1917.9,
+     "gain": -6.7,
+     "q": 3.36,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 19.277074,
+    "asIs": false,
+    "preamp": -19.3,
+    "gains": [
+     11.6,
+     0.9,
+     -6.7
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.022926,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 28",
+   "preamp": -20.8,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 12250.2,
+     "gain": -4.7,
+     "q": 0.18,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 8075.4,
+     "gain": 9.5,
+     "q": 1.52,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 17377.7,
+     "gain": -7.6,
+     "q": 7.85,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4633.9,
+     "gain": 6.7,
+     "q": 4.78,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 270.8,
+     "gain": 10.1,
+     "q": 6.34,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 12223.6,
+     "gain": -0.2,
+     "q": 8.89,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 4365.5,
+     "gain": 3.1,
+     "q": 5.99,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 8077.5,
+     "gain": -5.8,
+     "q": 4.56,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 28.134959,
+    "asIs": false,
+    "preamp": -28.2,
+    "gains": [
+     -4.7,
+     9.5,
+     -7.6,
+     6.7,
+     10.1,
+     -0.2,
+     3.1,
+     -5.8
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.065041,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 29",
+   "preamp": -1.6,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 11350.2,
+     "gain": 1.5,
+     "q": 1.62,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 17721,
+     "gain": -8.2,
+     "q": 5.71,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 13238.8,
+     "gain": -8.4,
+     "q": 9.11,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 3885.4,
+     "gain": 2.5,
+     "q": 8.74,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 8673.8,
+     "gain": 8,
+     "q": 0.27,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 11657.1,
+     "gain": -2.1,
+     "q": 3.58,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 17358,
+     "gain": -11.8,
+     "q": 5.74,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 2699.2,
+     "gain": -2.9,
+     "q": 2.39,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 551.1,
+     "gain": -7.8,
+     "q": 6.63,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 13505.8,
+     "gain": -2,
+     "q": 1.83,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 153.1,
+     "gain": -0.5,
+     "q": 0.19,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6059.6,
+     "gain": 3.2,
+     "q": 5.98,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 10876.6,
+     "gain": 8.8,
+     "q": 1.86,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 17061,
+     "gain": -8.9,
+     "q": 7.45,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 4631.4,
+     "gain": -9.6,
+     "q": 9.29,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 18377.5,
+     "gain": 8.1,
+     "q": 3.21,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 12805.6,
+     "gain": 4.2,
+     "q": 6.99,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 13015.6,
+     "gain": -1.1,
+     "q": 0.17,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 6.011036,
+    "asIs": false,
+    "preamp": -6.1,
+    "gains": [
+     1.5,
+     -8.2,
+     -8.4,
+     2.5,
+     8,
+     -2.1,
+     -11.8,
+     -2.9,
+     -7.8,
+     -2,
+     -0.5,
+     3.2,
+     8.8,
+     -8.9,
+     -9.6,
+     8.1,
+     4.2,
+     -1.1
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.088964,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 30",
+   "preamp": -5.7,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 11575.4,
+     "gain": 6.1,
+     "q": 5.1,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 16753.9,
+     "gain": -6.6,
+     "q": 4.17,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 7837.8,
+     "gain": 4.9,
+     "q": 6.72,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 17361.6,
+     "gain": 5,
+     "q": 1.28,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 11956.4,
+     "gain": -3.3,
+     "q": 1.27,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 8253.8,
+     "gain": 3.4,
+     "q": 2.6,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 3530.6,
+     "gain": -7.2,
+     "q": 4.18,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 9696.2,
+     "gain": -6.2,
+     "q": 4.16,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 19611.7,
+     "gain": -9.9,
+     "q": 3.69,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 8124,
+     "gain": -0.1,
+     "q": 6.89,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 7987.8,
+     "gain": -8.5,
+     "q": 1.02,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 11520.8,
+     "gain": -2.1,
+     "q": 7.09,
+     "on": false
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 14.938841,
+    "asIs": false,
+    "preamp": -15,
+    "gains": [
+     6.1,
+     -6.6,
+     4.9,
+     5,
+     -3.3,
+     3.4,
+     -7.2,
+     -6.2,
+     -9.9,
+     -0.1,
+     -8.5,
+     -2.1
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.061159,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 31",
+   "preamp": -29.6,
+   "ceiling": 12,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 8318.3,
+     "gain": 8.7,
+     "q": 5.13,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 3302,
+     "gain": -9.1,
+     "q": 4.89,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 9161,
+     "gain": -3.7,
+     "q": 1.17,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 15962.5,
+     "gain": 1.5,
+     "q": 1.82,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 8445.9,
+     "gain": 10.6,
+     "q": 1.83,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6829.1,
+     "gain": -9.4,
+     "q": 8.18,
+     "on": false
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 20.928496,
+    "asIs": true,
+    "preamp": -29.6,
+    "gains": [
+     8.7,
+     -9.1,
+     -3.7,
+     1.5,
+     10.6,
+     -9.4
+    ],
+    "gainsScaled": false,
+    "peakDb": -8.671504,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 32",
+   "preamp": -21.4,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 7361.1,
+     "gain": 2.3,
+     "q": 7.93,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 17402.3,
+     "gain": -1.3,
+     "q": 0.79,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 18357,
+     "gain": -2,
+     "q": 9.69,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 6591.8,
+     "gain": -4.8,
+     "q": 8.92,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 19161.7,
+     "gain": -0.4,
+     "q": 9.9,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 10609.9,
+     "gain": -2.8,
+     "q": 9.8,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 5347.6,
+     "gain": 2.7,
+     "q": 8.3,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 3754.6,
+     "gain": 8.3,
+     "q": 2.09,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 6626.9,
+     "gain": -1.4,
+     "q": 2.19,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 4901.1,
+     "gain": -5.2,
+     "q": 7.11,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 14166.7,
+     "gain": -1.4,
+     "q": 6.51,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 6398.5,
+     "gain": -1.5,
+     "q": 1.74,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 22.017925,
+    "asIs": false,
+    "preamp": -22.1,
+    "gains": [
+     2.3,
+     -1.3,
+     -2,
+     -4.8,
+     -0.4,
+     -2.8,
+     2.7,
+     8.3,
+     -1.4,
+     -5.2,
+     -1.4,
+     -1.5
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.082075,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 33",
+   "preamp": -10.5,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 7947.3,
+     "gain": 6.6,
+     "q": 5.08,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 18109.3,
+     "gain": 4.4,
+     "q": 1.79,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 13351,
+     "gain": -4.4,
+     "q": 1.05,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 13926.8,
+     "gain": -11.6,
+     "q": 9.76,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 12110.3,
+     "gain": -5.4,
+     "q": 2.56,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 2680.1,
+     "gain": -2.6,
+     "q": 7.35,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 8404,
+     "gain": 7.4,
+     "q": 7.25,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 10412.9,
+     "gain": 6.6,
+     "q": 1.43,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 5365.7,
+     "gain": -10.7,
+     "q": 4.49,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 13272,
+     "gain": -4.3,
+     "q": 0.81,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 9188.9,
+     "gain": -0.5,
+     "q": 4.89,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 2492.9,
+     "gain": 6.6,
+     "q": 1.75,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 13201.3,
+     "gain": 3.1,
+     "q": 6.4,
+     "on": false
+    },
+    {
+     "type": "low_shelf",
+     "freq": 4690.3,
+     "gain": -10.6,
+     "q": 5.13,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1364.3,
+     "gain": -0.8,
+     "q": 6.85,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11445.3,
+     "gain": -8.8,
+     "q": 9.93,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11639.9,
+     "gain": 4.5,
+     "q": 7.32,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 26.621812,
+    "asIs": false,
+    "preamp": -26.7,
+    "gains": [
+     6.6,
+     4.4,
+     -4.4,
+     -11.6,
+     -5.4,
+     -2.6,
+     7.4,
+     6.6,
+     -10.7,
+     -4.3,
+     -0.5,
+     6.6,
+     3.1,
+     -10.6,
+     -0.8,
+     -8.8,
+     4.5
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.078188,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 34",
+   "preamp": -12.4,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 17255,
+     "gain": 11.5,
+     "q": 6.5,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 2373.7,
+     "gain": 6.3,
+     "q": 7.34,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 16843.6,
+     "gain": 0.1,
+     "q": 7.61,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 5160.8,
+     "gain": -0.9,
+     "q": 6.74,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 19757.5,
+     "gain": -2.4,
+     "q": 4.87,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 13551.1,
+     "gain": -10.1,
+     "q": 4.76,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6212.9,
+     "gain": -10.4,
+     "q": 5.29,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 9904.8,
+     "gain": 6.2,
+     "q": 7.5,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 4139.1,
+     "gain": 8.7,
+     "q": 9.13,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 4899.4,
+     "gain": -6.7,
+     "q": 0.39,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 3637.9,
+     "gain": -7.7,
+     "q": 7.13,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 17801,
+     "gain": 10.2,
+     "q": 4.14,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 4193.5,
+     "gain": -6.3,
+     "q": 5.81,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 9060.9,
+     "gain": -1,
+     "q": 1.48,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 12668.8,
+     "gain": -9,
+     "q": 9.75,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 17389.3,
+     "gain": -7.1,
+     "q": 1.72,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 18722.3,
+     "gain": -10.1,
+     "q": 9.38,
+     "on": false
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 22.425601,
+    "asIs": false,
+    "preamp": -22.5,
+    "gains": [
+     11.5,
+     6.3,
+     0.1,
+     -0.9,
+     -2.4,
+     -10.1,
+     -10.4,
+     6.2,
+     8.7,
+     -6.7,
+     -7.7,
+     10.2,
+     -6.3,
+     -1,
+     -9,
+     -7.1,
+     -10.1
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.074399,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 35",
+   "preamp": -0.4,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "low_shelf",
+     "freq": 7624,
+     "gain": -4.2,
+     "q": 7.06,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 17282.7,
+     "gain": 8.4,
+     "q": 6.25,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 2444,
+     "gain": -0.8,
+     "q": 6.67,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 1625.2,
+     "gain": 10.9,
+     "q": 9.11,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 3694.8,
+     "gain": 6,
+     "q": 3.58,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 18397.9,
+     "gain": 5,
+     "q": 0.7,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 6617.3,
+     "gain": 1.8,
+     "q": 5.51,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 11251.3,
+     "gain": 3.4,
+     "q": 9.05,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11094.8,
+     "gain": -2.1,
+     "q": 3.8,
+     "on": false
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 23.118125,
+    "asIs": false,
+    "preamp": -23.2,
+    "gains": [
+     -4.2,
+     8.4,
+     -0.8,
+     10.9,
+     6,
+     5,
+     1.8,
+     3.4,
+     -2.1
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.081875,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 36",
+   "preamp": -8.7,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 10466.6,
+     "gain": 7.3,
+     "q": 5.42,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 4932.3,
+     "gain": -8,
+     "q": 5.39,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1624,
+     "gain": 9.7,
+     "q": 0.46,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 7594.5,
+     "gain": 8.4,
+     "q": 3.53,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 6885.7,
+     "gain": 11.9,
+     "q": 4.77,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 38.6,
+     "gain": 5.6,
+     "q": 4.64,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11933,
+     "gain": -6.5,
+     "q": 9.91,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 12662.7,
+     "gain": 6.8,
+     "q": 5.77,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 3077.8,
+     "gain": 3.7,
+     "q": 9.86,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 1367.5,
+     "gain": -2.8,
+     "q": 8.45,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 16869.2,
+     "gain": -10.1,
+     "q": 5.89,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 9122,
+     "gain": -4.2,
+     "q": 3.42,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 17428.5,
+     "gain": 10.4,
+     "q": 7.61,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 13952.5,
+     "gain": 7.8,
+     "q": 0.74,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 52.009597,
+    "asIs": false,
+    "preamp": -29.9,
+    "gains": [
+     4.2,
+     -4.6,
+     5.5,
+     4.8,
+     6.8,
+     3.2,
+     -3.7,
+     3.9,
+     2.1,
+     -1.6,
+     -5.8,
+     -2.4,
+     5.9,
+     4.4
+    ],
+    "gainsScaled": true,
+    "peakDb": -0.057907,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 37",
+   "preamp": -10.4,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 13322.9,
+     "gain": 11.6,
+     "q": 7.41,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 3989.2,
+     "gain": -6.9,
+     "q": 9.62,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 15536.5,
+     "gain": -2.7,
+     "q": 2.66,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 11222.2,
+     "gain": 4.4,
+     "q": 9.33,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 15451,
+     "gain": -5.5,
+     "q": 4.19,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 14722.7,
+     "gain": 10.8,
+     "q": 0.9,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 16939.6,
+     "gain": 6.6,
+     "q": 6.13,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 9140.4,
+     "gain": 6,
+     "q": 0.83,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 8382,
+     "gain": -2.7,
+     "q": 5.05,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 8947.5,
+     "gain": 9.2,
+     "q": 3.08,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 13199.7,
+     "gain": 8.7,
+     "q": 6.18,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 19919.8,
+     "gain": -3.1,
+     "q": 2.54,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 18589.3,
+     "gain": -8.6,
+     "q": 6.23,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 23.735849,
+    "asIs": false,
+    "preamp": -23.8,
+    "gains": [
+     11.6,
+     -6.9,
+     -2.7,
+     4.4,
+     -5.5,
+     10.8,
+     6.6,
+     6,
+     -2.7,
+     9.2,
+     8.7,
+     -3.1,
+     -8.6
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.064151,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 38",
+   "preamp": -1.7,
+   "ceiling": 0,
+   "bands": [
+    {
+     "type": "high_shelf",
+     "freq": 10909.7,
+     "gain": -1.2,
+     "q": 9.05,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 10492.6,
+     "gain": 9.2,
+     "q": 3.12,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 3419.7,
+     "gain": -10.8,
+     "q": 2.85,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 10977.8,
+     "gain": 4.1,
+     "q": 3.15,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 10508.3,
+     "gain": -8.5,
+     "q": 2.98,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 6599.6,
+     "gain": 5.1,
+     "q": 9.73,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 10323.5,
+     "gain": 0.4,
+     "q": 3.48,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 10244.1,
+     "gain": -5.1,
+     "q": 5.24,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 8267.7,
+     "gain": -6.8,
+     "q": 9.1,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 803.6,
+     "gain": -9,
+     "q": 9.55,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 10603.9,
+     "gain": 10.1,
+     "q": 3.99,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 12778,
+     "gain": -5,
+     "q": 3.05,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 16024.7,
+     "gain": -11.3,
+     "q": 6.67,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 17.583122,
+    "asIs": false,
+    "preamp": -17.6,
+    "gains": [
+     -1.2,
+     9.2,
+     -10.8,
+     4.1,
+     -8.5,
+     5.1,
+     0.4,
+     -5.1,
+     -6.8,
+     -9,
+     10.1,
+     -5,
+     -11.3
+    ],
+    "gainsScaled": false,
+    "peakDb": -0.016878,
+    "safe": true
+   }
+  },
+  {
+   "name": "random 39",
+   "preamp": -16.3,
+   "ceiling": 12,
+   "bands": [
+    {
+     "type": "peak",
+     "freq": 9692.7,
+     "gain": -3.4,
+     "q": 2.8,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 2187.7,
+     "gain": 1.6,
+     "q": 5.02,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 13778.6,
+     "gain": -2.8,
+     "q": 1.88,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 5012.1,
+     "gain": -10,
+     "q": 6.05,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 18546.5,
+     "gain": -6.7,
+     "q": 2.63,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 12231.6,
+     "gain": 6.3,
+     "q": 1.61,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 8826.2,
+     "gain": -11.8,
+     "q": 4.94,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 266.3,
+     "gain": 3.7,
+     "q": 4.32,
+     "on": false
+    },
+    {
+     "type": "high_shelf",
+     "freq": 5386.8,
+     "gain": -5.7,
+     "q": 2.8,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 10745.7,
+     "gain": -5.3,
+     "q": 3.18,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 7200.8,
+     "gain": -10.4,
+     "q": 9.37,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 5995.9,
+     "gain": 8.8,
+     "q": 0.66,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 2239.7,
+     "gain": -4.3,
+     "q": 1.37,
+     "on": false
+    },
+    {
+     "type": "peak",
+     "freq": 15029.4,
+     "gain": -2.7,
+     "q": 1.68,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 3896.7,
+     "gain": -0.4,
+     "q": 6.43,
+     "on": true
+    },
+    {
+     "type": "high_shelf",
+     "freq": 17341.9,
+     "gain": -5,
+     "q": 5.28,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 16173.5,
+     "gain": -2.2,
+     "q": 9.54,
+     "on": true
+    },
+    {
+     "type": "low_shelf",
+     "freq": 6681.5,
+     "gain": 11.2,
+     "q": 8.55,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 11974.2,
+     "gain": -9.9,
+     "q": 5.39,
+     "on": true
+    },
+    {
+     "type": "peak",
+     "freq": 14657.1,
+     "gain": 7,
+     "q": 6.59,
+     "on": true
+    }
+   ],
+   "expect": {
+    "bandsPeakDb": 38.75555,
+    "asIs": false,
+    "preamp": -26.8,
+    "gains": [
+     -3.4,
+     1.6,
+     -2.8,
+     -10,
+     -6.7,
+     6.3,
+     -11.8,
+     3.7,
+     -5.7,
+     -5.3,
+     -10.4,
+     8.8,
+     -4.3,
+     -2.7,
+     -0.4,
+     -5,
+     -2.2,
+     11.2,
+     -9.9,
+     7
+    ],
+    "gainsScaled": false,
+    "peakDb": 11.95555,
+    "safe": true
+   }
+  }
+ ]
+}

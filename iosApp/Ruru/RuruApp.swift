@@ -44,7 +44,12 @@ enum OpenedProfile {
         if url.isFileURL {
             let scoped = url.startAccessingSecurityScopedResource()
             defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-            guard let data = try? Data(contentsOf: url), data.count <= maxFileBytes,
+            // The size is checked before anything is read, and never more than one byte past the cap is read, whatever the
+            // file says its size is (a pipe or a growing file has no honest size).
+            if let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize, size > maxFileBytes { return }
+            guard let handle = try? FileHandle(forReadingFrom: url) else { return }
+            defer { try? handle.close() }
+            guard let data = try? handle.read(upToCount: maxFileBytes + 1), data.count <= maxFileBytes,
                   let text = String(data: data, encoding: .utf8) else { return }
             IosIncomingProfiles.shared.openFile(name: url.lastPathComponent, text: text)
         } else {

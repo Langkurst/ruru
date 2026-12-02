@@ -84,8 +84,18 @@ interface UpdateHttp {
 /**
  * GitHub over the JDK's own HTTP client; nothing else is used. The client is built the first time
  * it is needed, so creating this object opens nothing.
+ *
+ * [followRedirects]: the updater and the Equalizer APO download follow HTTPS redirects (GitHub and SourceForge hand files
+ * out from other hosts, and each download is checked against its SHA-256). The profile library passes false: its answers
+ * never move, so any redirect is a failure and is not followed. [exchange] stands in for the network in tests.
  */
-class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
+class JdkUpdateHttp internal constructor(
+    private val userAgent: String,
+    private val followRedirects: Boolean,
+    private val exchange: ((HttpRequest) -> HttpResponse<InputStream>)?,
+) : UpdateHttp {
+    constructor(userAgent: String, followRedirects: Boolean = true) : this(userAgent, followRedirects, null)
+
     private val client: HttpClient by lazy {
         HttpClient.newBuilder()
             .connectTimeout(TIMEOUT)
@@ -104,6 +114,7 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
     override fun getText(url: String): String {
         val response = send(url)
         response.body().use { body ->
+            if (response.statusCode() in 300..399) throw IOException("A redirect from $url was refused")
             if (response.statusCode() != 200) throw IOException("HTTP ${response.statusCode()} for $url")
             return String(readCapped(body, MAX_TEXT_BYTES, STALL, url), Charsets.UTF_8)
         }
@@ -119,12 +130,7 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
             .header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString(json, Charsets.UTF_8))
             .build()
-        val response = try {
-            client.send(post, HttpResponse.BodyHandlers.ofInputStream())
-        } catch (e: InterruptedException) {
-            Thread.currentThread().interrupt()
-            throw IOException("Interrupted", e)
-        }
+        val response = exchange(post)
         // A redirect is not followed for a POST: the answer is read as it comes, and anything other than 200 is a failure.
         response.body().use { body ->
             if (response.statusCode() != 200) throw IOException("HTTP ${response.statusCode()} for $url")
@@ -140,6 +146,7 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
         val response = send(url)
         if (response.statusCode() != 200) {
             response.body().close()
+            if (response.statusCode() in 300..399) throw IOException("A redirect from $url was refused")
             throw IOException("HTTP ${response.statusCode()} for $url")
         }
         val total = response.headers().firstValueAsLong("content-length").orElse(-1L)
@@ -177,18 +184,26 @@ class JdkUpdateHttp(private val userAgent: String) : UpdateHttp {
         return digest.digest().joinToString("") { "%02x".format(it) }
     }
 
-    /** GET [url], following up to [MAX_REDIRECTS] redirects, each of which must be an HTTPS address. */
+    private fun exchange(request: HttpRequest): HttpResponse<InputStream> {
+        exchange?.let { return it(request) }
+        return try {
+            client.send(request, HttpResponse.BodyHandlers.ofInputStream())
+        } catch (e: InterruptedException) {
+            Thread.currentThread().interrupt()
+            throw IOException("Interrupted", e)
+        }
+    }
+
+    /**
+     * GET [url], following up to [MAX_REDIRECTS] redirects, each of which must be an HTTPS address; without [followRedirects]
+     * a redirect comes back as it is (and the caller fails on it).
+     */
     private fun send(url: String): HttpResponse<java.io.InputStream> {
         var next = URI.create(url)
         repeat(MAX_REDIRECTS + 1) {
             if (!"https".equals(next.scheme, ignoreCase = true)) throw IOException("Only https addresses are used: $next")
-            val response = try {
-                client.send(request(next.toString()), HttpResponse.BodyHandlers.ofInputStream())
-            } catch (e: InterruptedException) {
-                Thread.currentThread().interrupt()
-                throw IOException("Interrupted", e)
-            }
-            if (response.statusCode() !in REDIRECTS) return response
+            val response = exchange(request(next.toString()))
+            if (!followRedirects || response.statusCode() !in REDIRECTS) return response
             val location = response.headers().firstValue("location").orElse(null)
             response.body().close()
             next = next.resolve(location ?: throw IOException("A redirect with no address from $next"))

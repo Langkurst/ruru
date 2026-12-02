@@ -12,7 +12,7 @@
 //
 // The SQL is safe to run twice: ids come from the code, and INSERT OR IGNORE skips what is already there.
 import fs from 'node:fs';
-import { validateForLibrary, toCode } from '../src/eqcore.mjs';
+import { validateForLibrary, toCode, curveJson } from '../src/eqcore.mjs';
 import { clean, LIMITS } from '../src/text.mjs';
 import { sha256Hex } from '../src/crypto.mjs';
 
@@ -28,12 +28,13 @@ export async function buildSeedSql(rows, now = Math.floor(Date.now() / 1000)) {
     const f = { title: clean(r.title), maker: clean(r.maker), model: clean(r.model), generation: clean(r.generation), credit: clean(r.credit) };
     if (!f.title || !f.maker || !f.model || !f.credit || typeof r.code !== 'string') { skip('title, maker, model, code and credit are required'); continue; }
     if (f.title.length > LIMITS.title || f.maker.length > LIMITS.maker || f.model.length > LIMITS.model || f.generation.length > LIMITS.generation || f.credit.length > LIMITS.credit) { skip('a text is too long'); continue; }
-    const v = validateForLibrary(r.code, { gridPoints: 4096 });
+    const v = validateForLibrary(r.code);
     if (!v.ok) { skip(`code refused: ${v.error}${v.peakDb !== undefined ? ` (peak ${v.peakDb.toFixed(2)} dB)` : ''}`); continue; }
     const code = toCode({ ...v.profile, name: f.title.slice(0, 40).trim(), maker: f.maker, model: f.model });
     const hash = await sha256Hex(code);
+    const curveHash = await sha256Hex(curveJson(v.profile.curve)); // one entry per curve, as api.mjs submit
     statements.push(
-      `INSERT OR IGNORE INTO profiles (id, title, maker, model, generation, note, code, code_hash, source, credit, status, votes, created_at, decided_at) VALUES (${q(hash.slice(0, 12))}, ${q(f.title)}, ${q(f.maker)}, ${q(f.model)}, ${q(f.generation)}, '', ${q(code)}, ${q(hash)}, 'autoeq', ${q(f.credit)}, 'approved', 0, ${now}, ${now});`,
+      `INSERT OR IGNORE INTO profiles (id, title, maker, model, generation, note, code, code_hash, source, credit, status, votes, created_at, decided_at) VALUES (${q(hash.slice(0, 12))}, ${q(f.title)}, ${q(f.maker)}, ${q(f.model)}, ${q(f.generation)}, '', ${q(code)}, ${q(curveHash)}, 'autoeq', ${q(f.credit)}, 'approved', 0, ${now}, ${now});`,
     );
   }
   return { sql: statements.join('\n') + (statements.length ? '\n' : ''), accepted: statements.length, skipped };

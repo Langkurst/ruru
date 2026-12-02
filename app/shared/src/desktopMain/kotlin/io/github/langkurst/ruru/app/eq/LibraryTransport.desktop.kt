@@ -5,8 +5,8 @@ import io.github.langkurst.ruru.app.update.JdkUpdateHttp
 import io.github.langkurst.ruru.app.update.UpdateHttp
 import java.io.IOException
 
-/** Computers: through the updater's one HTTP file, which only follows https. */
-actual fun systemLibraryTransport(): LibraryTransport = UpdateHttpTransport(JdkUpdateHttp("Ruru/$RURU_VERSION"))
+/** Computers: through the updater's one HTTP file, with redirects refused (the library's answers never move). */
+actual fun systemLibraryTransport(): LibraryTransport = UpdateHttpTransport(JdkUpdateHttp("Ruru/$RURU_VERSION", followRedirects = false))
 
 /** [LibraryTransport] over an [UpdateHttp] (also what the tests stand in for). */
 class UpdateHttpTransport(private val http: UpdateHttp) : LibraryTransport {

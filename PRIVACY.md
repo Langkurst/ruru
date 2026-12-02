@@ -24,7 +24,8 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
   to your headphones' maker and model if you leave that on, and your search words. Upvote sends the
   profile's id and a random number made once on this device, only so one install cannot vote twice. The
   number is not tied to you and is not sent anywhere else. Share opens the website in your browser with the
-  profile after a `#` in the address, which your browser does not send until you press Submit there. Adding
+  profile after a `#` in the address, which your browser does not send until you press Submit there. The
+  page's bot check (Cloudflare Turnstile) also loads only when you press Submit. Adding
   a profile (from a file, a code, a link or a drop) never connects to anything.
 - On Android and iPhone the only things that connect are Browse profiles and Upvote. Check for updates
   still just opens the Ruru website in your browser. The Android app asks for the internet permission and

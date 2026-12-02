@@ -17,7 +17,6 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
-import kotlin.random.Random
 
 /** One shared equaliser profile in the library. */
 data class LibraryProfile(
@@ -357,10 +356,10 @@ class LibraryModel(
         }
     }
 
-    /** The random id of this install, made the first time it is needed. */
+    /** The random id of this install, made the first time it is needed from the system's secure random source. */
     fun install(): String {
         settings.getString(INSTALL_KEY)?.takeIf { it.length == INSTALL_LENGTH }?.let { return it }
-        val made = Random.nextBytes(INSTALL_LENGTH / 2).joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
+        val made = secureRandomBytes(INSTALL_LENGTH / 2).joinToString("") { (it.toInt() and 0xFF).toString(16).padStart(2, '0') }
         settings.putString(INSTALL_KEY, made)
         return made
     }

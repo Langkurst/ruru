@@ -355,6 +355,11 @@ class ProEqModel(
      */
     fun addProfile(profile: EqProfile, gainsWereOutOfRange: Boolean = false) {
         val safe = EqSafety.check(profile, gainsWereOutOfRange)
+        if (safe.refused) {
+            // The safety rule could not hold it at 0 dB: nothing is added or played.
+            current.update { it.copy(notice = Words("eq_profile_range")) }
+            return
+        }
         // Every import ends here, so the 50-profile limit applies to all of them (file, code, drop, link, library).
         whenThereIsRoom {
             val (store, preset) = current.value.presets.importProfile(safe.profile)

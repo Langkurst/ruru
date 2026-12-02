@@ -123,4 +123,29 @@ class EqSafetyTest {
         assertTrue(at1k <= 0.0 + 1e-6)
         assertEquals(EqResponse(s.bands, s.preampDb).magnitudeDb(1000.0), at1k, 1e-9)
     }
+
+    @Test
+    fun `resonant cut shelves are brought under 0 dB by scaling every gain towards 0 (finding A1)`() {
+        // One -12 dB, Q 10 low shelf overshoots to about +17.5 dB: the preamp alone can hold it.
+        val one = EqSafety.check(profile(0.0, ParametricBand(1000.0, -12.0, 10.0, FilterType.LOW_SHELF)))
+        assertTrue(EqSafety.bandsPeakDb(listOf(ParametricBand(1000.0, -12.0, 10.0, FilterType.LOW_SHELF))) > 17.0)
+        assertTrue(one.preampLowered && !one.gainsLimited && peakOf(one) <= 0.0, "one: ${one.preampDb} ${peakOf(one)}")
+        // Twenty of them peak near +350 dB: past the -30 dB floor, so the cuts are scaled too.
+        val pile = EqSafety.check(profile(-30.0, *Array(20) { ParametricBand(1000.0, -12.0, 10.0, FilterType.LOW_SHELF) }))
+        assertFalse(pile.refused)
+        assertTrue(pile.gainsLimited && pile.adjusted)
+        assertTrue(peakOf(pile) <= 0.0, "pile: ${peakOf(pile)}")
+        assertTrue(pile.bands.all { it.gainDb < 0.0 && it.gainDb > -12.0 })
+        assertEquals(ProEq.MIN_PREAMP_DB, pile.preampDb)
+    }
+
+    @Test
+    fun `the Android ceiling leaves an ordinary boost alone and holds a loud pile to it`() {
+        val boost = listOf(ParametricBand(1000.0, 12.0))
+        val l = EqSafety.limit(boost, 0.0, EqSafety.LIMITER_CEILING_DB)
+        assertTrue(l.safe && l.bands === boost && l.preampDb == 0.0)
+        val pile = List(20) { ParametricBand(1000.0, 12.0, 10.0) }
+        val p = EqSafety.limit(pile, 0.0, EqSafety.LIMITER_CEILING_DB)
+        assertTrue(p.safe && p.gainsScaled && EqSafety.peakDb(p.bands, p.preampDb) <= EqSafety.LIMITER_CEILING_DB + EqSafety.TOLERANCE_DB)
+    }
 }
