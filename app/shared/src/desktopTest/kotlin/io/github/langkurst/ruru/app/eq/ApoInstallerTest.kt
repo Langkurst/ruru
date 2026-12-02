@@ -71,7 +71,7 @@ class ApoInstallerTest {
         }
     }
 
-    private inner class Rig(served: ByteArray? = content) {
+    private inner class Rig(served: ByteArray? = content, installed: () -> Boolean = { true }) {
         val work: Path = Files.createTempDirectory("ruru-apo-test").also { cleanup.add(it) }
         val http = FakeHttp(served)
         val launched = mutableListOf<Path>()
@@ -87,6 +87,7 @@ class ApoInstallerTest {
             release = release,
             io = Dispatchers.Unconfined, // the whole download runs inside start()
             log = { log += it },
+            installed = installed,
         )
         val state get() = installer.state.value
         fun files(): List<String> = Files.list(work).use { s -> s.map { it.fileName.toString() }.sorted().toList() }
@@ -284,6 +285,14 @@ class ApoInstallerTest {
         r.outcome = { LaunchOutcome.Declined }
         r.installer.start()
         assertTrue(!r.installer.startedHere)
+        assertTrue(!r.installer.takeAutoSwitchOn())
+    }
+
+    @Test
+    fun `a cancelled installer (APO is not there when it ends) gives no consent and no automatic switch-on`() {
+        val r = Rig(installed = { false })
+        r.installer.start()
+        assertTrue(!r.installer.startedHere, "nothing was installed, so there is nothing to have consented to")
         assertTrue(!r.installer.takeAutoSwitchOn())
     }
 

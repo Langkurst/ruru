@@ -67,6 +67,8 @@ class ApoInstaller(
     private val release: ApoRelease = ApoRelease.PINNED,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val log: (String) -> Unit = {},
+    /** Whether Equalizer APO is installed now. Asked once, when the installer has ended: an install that left nothing behind is no consent. */
+    private val installed: () -> Boolean = { true },
 ) : EqInstaller {
     private val current = MutableStateFlow<EqInstallState>(EqInstallState.Idle)
     override val state: StateFlow<EqInstallState> = current.asStateFlow()
@@ -204,6 +206,11 @@ class ApoInstaller(
                     // The file is of no use once the installer has run: Ruru deletes it as soon as that process ends.
                     outcome.waitForExit()
                     log("The installer has ended")
+                    // A cancelled installer leaves nothing behind: then the press of the button is no consent for anything.
+                    if (!installed()) {
+                        log("The installer ended without Equalizer APO being installed")
+                        abandon()
+                    }
                     synchronized(this) {
                         exited = true
                         if (pendingFinish && current.value is EqInstallState.InstallerOpen) current.value = EqInstallState.Idle
@@ -277,6 +284,7 @@ class ApoInstaller(
             workDir = Paths.get(System.getProperty("java.io.tmpdir"), "ruru-apo"),
             launcher = RunAsLauncher(),
             log = log,
+            installed = { RegistryApoLocator.configDir() != null },
         ).also { it.cleanLeftovers() }
     }
 }

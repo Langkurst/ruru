@@ -46,7 +46,7 @@ class ApoOutputsTest {
         assertTrue(out[2].hasApo.not(), "a nested FxProperties key without APO's id")
         assertFalse(out[3].active, "0x4 means not present")
         assertTrue(out[3].hasApo, "APO's id found in a nested key, in lower case")
-        assertTrue(out[4].active, "only the low four bits of the state say active")
+        assertFalse(out[4].active, "only a DeviceState of exactly 1 is active")
     }
 
     @Test
@@ -97,8 +97,8 @@ class ApoOutputsTest {
         assertEquals(ApoRoutingResult.NotRouted("Headphones (Test Cans)"), ApoRouting.decide(listOf(speakers, cans), "Test Cans"))
         // Found, APO on it.
         assertEquals(ApoRoutingResult.Routed, ApoRouting.decide(listOf(speakers, out("Headphones", "Test Cans", apo = true)), "Test Cans"))
-        // Not found by name: APO on some output in use is as much as can be said; on none, the card with no name.
-        assertEquals(ApoRoutingResult.Routed, ApoRouting.decide(listOf(speakers, cans), "Unknown Name"))
+        // Not found by name: APO on some other output says nothing about the headphones (never "set up"); on none, the card with no name.
+        assertEquals(ApoRoutingResult.Unknown, ApoRouting.decide(listOf(speakers, cans), "Unknown Name"))
         assertEquals(ApoRoutingResult.NotRouted(null), ApoRouting.decide(listOf(cans), "Unknown Name"))
         assertEquals(ApoRoutingResult.NotRouted(null), ApoRouting.decide(listOf(cans), null))
         // A phone-call output with APO does not stand in for the stereo one.

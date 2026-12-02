@@ -20,9 +20,18 @@ class RenderOutput(
             else -> interfaceName?.takeIf { it.isNotBlank() }
         }
 
-    /** The phone-call profile of a Bluetooth headset, which is not the output to equalise music on. */
+    /**
+     * The phone-call profile of a Bluetooth device, which is not the output to equalise music on. Windows names that
+     * endpoint "Headset" (the music one is "Headphones") and its hands-free marker may also be in the interface name. A
+     * product that is itself called "... Headset" is not hands-free for that: only [deviceName] is looked at for "Headset".
+     */
     val isHandsFree: Boolean
-        get() = listOfNotNull(deviceName, interfaceName).any { it.contains("hands-free", true) || it.contains("handsfree", true) || it.contains("headset", true) }
+        get() = deviceName?.trim()?.startsWith("headset", ignoreCase = true) == true ||
+            listOfNotNull(deviceName, interfaceName).any { handsFree.containsMatchIn(it) }
+
+    private companion object {
+        val handsFree = Regex("hands[- ]?free", RegexOption.IGNORE_CASE)
+    }
 }
 
 /**
@@ -35,7 +44,6 @@ object RenderOutputs {
     private const val DEVICE_NAME = "{a45c254e-df1c-4efd-8020-67d146a850e0},2"
     private const val INTERFACE_NAME = "{b3f8fa53-0004-438e-9003-51a46e139bfc},6"
     private const val ACTIVE = 1L
-    private const val STATE_MASK = 0xFL
 
     private val key = Regex(
         """^HKEY_LOCAL_MACHINE\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\MMDevices\\Audio\\Render\\(\{[0-9A-Fa-f-]+\})(?:\\(.*))?$""",
@@ -80,7 +88,7 @@ object RenderOutputs {
                 "fxproperties" -> if (data.contains(APO_CLSID, ignoreCase = true)) d.apo = true
             }
         }
-        return drafts.values.map { RenderOutput(it.id, (it.state and STATE_MASK) == ACTIVE, it.device, it.iface, it.apo) }
+        return drafts.values.map { RenderOutput(it.id, it.state == ACTIVE, it.device, it.iface, it.apo) }
     }
 }
 
@@ -99,24 +107,30 @@ sealed interface ApoRoutingResult {
 /** The pure decisions about which output is the headphones' and whether APO is on it. */
 object ApoRouting {
     private val plain = Regex("[^\\p{L}\\p{N}]+")
-    private val generic = setOf("headphones", "headphone", "headset", "hands", "free", "handsfree", "stereo", "bluetooth", "wireless", "the", "and", "audio", "device", "speakers", "speaker")
+    private val marker = Regex("hands[- ]?free|ag audio", RegexOption.IGNORE_CASE)
+    private val generic = setOf("headphones", "headphone", "headset", "stereo", "bluetooth", "wireless", "the", "and", "audio", "device", "speakers", "speaker")
 
-    private fun squash(s: String) = s.lowercase().replace(plain, "")
-    private fun words(s: String): Set<String> = s.lowercase().split(plain).filter { it.length >= 2 && it !in generic }.toSet()
+    private fun clean(s: String) = s.replace(marker, " ")
+    private fun squash(s: String) = clean(s).lowercase().replace(plain, "")
+    private fun words(s: String): Set<String> = clean(s).lowercase().split(plain).filter { it.length >= 2 && it !in generic }.toSet()
 
-    /** Whether [output] is the connected [headphone] (compared loosely: case, spaces and punctuation do not matter). */
+    /**
+     * Whether [output] is the connected [headphone]. Only the interface name is compared (the Bluetooth or USB name): the
+     * generic device name ("Headphones") is the same on every pair, so it says nothing about which one this is. The names
+     * match when they are the same once case, spaces and punctuation are ignored, or when one is the other with a maker's
+     * name in front ("Bose QC Ultra Headphones" and "QC Ultra Headphones"). "AirPods Pro" is not "AirPods Pro Max", and a
+     * name of only generic words ("Headphones") matches nothing.
+     */
     fun matches(output: RenderOutput, headphone: String): Boolean {
-        val wanted = squash(headphone)
-        if (wanted.isEmpty()) return false
-        val wantedWords = words(headphone)
-        return listOfNotNull(output.interfaceName, output.deviceName, output.label).any { name ->
-            val have = squash(name)
-            if (have.isEmpty()) return@any false
-            if ((have.length >= 4 && wanted.contains(have)) || (wanted.length >= 4 && have.contains(wanted))) return@any true
-            val haveWords = words(name)
-            val shared = wantedWords.intersect(haveWords).size
-            shared > 0 && shared >= (if (wantedWords.size == 1 && haveWords.size == 1) 1 else 2)
-        }
+        val iface = output.interfaceName ?: return false
+        val wa = words(iface)
+        val wb = words(headphone)
+        if (wa.isEmpty() || wb.isEmpty()) return false
+        val a = squash(iface)
+        val b = squash(headphone)
+        if (a == b || wa == wb) return true
+        val (short, long) = if (a.length <= b.length) a to b else b to a
+        return short.length >= 4 && long.endsWith(short)
     }
 
     /** The output in use that is the headphones' (the stereo one before the phone-call one), or null when none matches. */
@@ -126,6 +140,11 @@ object ApoRouting {
         return matched.firstOrNull { !it.isHandsFree } ?: matched.firstOrNull()
     }
 
+    /**
+     * Routed when APO is on the headphones' output; NotRouted when it is not. When the headphones can't be found by name and
+     * APO is on some other output nothing can be said (Unknown): that is never taken to mean "set up". When it is on no output
+     * in use at all, the answer is NotRouted without a name.
+     */
     fun decide(outputs: List<RenderOutput>?, headphone: String?): ApoRoutingResult {
         val active = outputs?.filter { it.active }.orEmpty()
         if (active.isEmpty()) return ApoRoutingResult.Unknown
@@ -134,8 +153,7 @@ object ApoRouting {
             val stereo = matched.filter { !it.isHandsFree }.ifEmpty { matched }
             return if (stereo.any { it.hasApo }) ApoRoutingResult.Routed else ApoRoutingResult.NotRouted(stereo.first().label)
         }
-        // The headphones can't be found by name: APO on any output in use is as much as can be said.
-        return if (active.any { it.hasApo }) ApoRoutingResult.Routed else ApoRoutingResult.NotRouted(null)
+        return if (active.any { it.hasApo }) ApoRoutingResult.Unknown else ApoRoutingResult.NotRouted(null)
     }
 }
 
@@ -145,13 +163,18 @@ fun interface OutputSource {
     fun outputs(): List<RenderOutput>?
 }
 
-/** `reg query` (read only, no administrator rights needed) on the MMDevices key. */
+/**
+ * Reads the outputs from the registry, read only and without a child process: Windows' own registry calls through JNA
+ * (about a hundredth of a second). If that fails for any reason, `reg query ... /s` is read instead (seconds, so only ever
+ * off the lock, in the background).
+ */
 object RegistryOutputs : OutputSource {
     override fun outputs(): List<RenderOutput>? {
         // A scratch folder stands in for APO (see RegistryApoLocator): the real registry says nothing about it.
         if (System.getenv("RURU_APO_CONFIG_DIR")?.isNotBlank() == true) return null
         if (!System.getProperty("os.name").orEmpty().startsWith("Windows")) return null
-        val out = ChildProcess.run(listOf("reg", "query", RenderOutputs.REG_PATH, "/s"), timeoutMs = 8_000) ?: return null
+        runCatching { JnaRegistry.readOutputs() }.getOrNull()?.takeIf { it.isNotEmpty() }?.let { return it }
+        val out = ChildProcess.run(listOf("reg", "query", RenderOutputs.REG_PATH, "/s"), timeoutMs = 20_000) ?: return null
         if (out.exitCode != 0) return null
         return RenderOutputs.parse(out.text).takeIf { it.isNotEmpty() }
     }

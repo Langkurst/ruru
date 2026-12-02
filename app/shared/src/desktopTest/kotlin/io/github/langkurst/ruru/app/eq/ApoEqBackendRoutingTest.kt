@@ -118,6 +118,7 @@ class ApoEqBackendRoutingTest {
         settings.putBoolean(ApoEqBackend.CONSENT_KEY, true)
         val b = backend(Outputs(listOf(output("Headphones", "Test Cans", apo = false))))
         b.setHeadphone("Test Cans")
+        b.detect() // the outputs are read here, never inside apply
         b.apply(on)
         val action = (b.status.value as EqBackendStatus.NeedsSetup).action
         assertEquals(EqSetupKind.OPEN_SELECTOR, action.kind)
@@ -197,6 +198,103 @@ class ApoEqBackendRoutingTest {
         b.apply(on)
         assertEquals(EqSetupKind.ALLOW, (b.status.value as EqBackendStatus.NeedsSetup).action.kind)
         assertContentEquals(stock, config.readBytes())
+    }
+
+    // ---- the review's fixes
+
+    private class CountingOutputs(var list: List<RenderOutput>?, val delayMs: Long = 0) : OutputSource {
+        val reads = java.util.concurrent.atomic.AtomicInteger()
+        override fun outputs(): List<RenderOutput>? {
+            reads.incrementAndGet()
+            if (delayMs > 0) Thread.sleep(delayMs)
+            return list
+        }
+    }
+
+    @Test
+    fun `applying a curve never reads the registry and never waits for it`() = runBlocking {
+        settings.putBoolean(ApoEqBackend.CONSENT_KEY, true)
+        val outputs = CountingOutputs(listOf(output("Headphones", "Test Cans", apo = true)))
+        val b = backend(outputs)
+        b.setHeadphone("Test Cans")
+        waitFor { outputs.reads.get() >= 1 }
+        b.detect()
+        val before = outputs.reads.get()
+        b.apply(on)
+        b.apply(on.withGraphicGain(3, 2.0))
+        b.off()
+        b.apply(on)
+        assertEquals(before, outputs.reads.get(), "apply and off use the outputs read last")
+        // A slow read (the registry under load) does not hold up a write either.
+        val slow = CountingOutputs(listOf(output("Headphones", "Test Cans", apo = true)), delayMs = 1_500)
+        val b2 = backend(slow)
+        b2.setHeadphone("Test Cans") // starts a 1.5 s read in the background
+        val t0 = System.nanoTime()
+        b2.apply(on)
+        val ms = (System.nanoTime() - t0) / 1_000_000
+        assertTrue(ms < 1_000, "apply took $ms ms while a read was running")
+    }
+
+    @Test
+    fun `a second press of Open Device Selector while one is open starts nothing`() = runBlocking {
+        File(root, "DeviceSelector.exe").writeText("not a program")
+        val outputs = Outputs(listOf(output("Headphones", "Test Cans", apo = false)))
+        val launches = java.util.concurrent.atomic.AtomicInteger()
+        val release = java.util.concurrent.CountDownLatch(1)
+        val selector = InstallerLauncher {
+            launches.incrementAndGet()
+            LaunchOutcome.Started { release.await(5, java.util.concurrent.TimeUnit.SECONDS) }
+        }
+        val b = backend(outputs, selector = selector)
+        b.setHeadphone("Test Cans")
+        b.detect()
+        val action = (b.status.value as EqBackendStatus.NeedsSetup).action
+        b.perform(action)
+        waitFor { launches.get() == 1 }
+        b.perform(action)
+        b.perform(action)
+        Thread.sleep(300)
+        assertEquals(1, launches.get(), "one Device Selector at a time")
+        release.countDown()
+    }
+
+    @Test
+    fun `saying No to the administrator prompt shows a message that says so`() = runBlocking {
+        File(root, "DeviceSelector.exe").writeText("not a program")
+        val b = backend(Outputs(listOf(output("Headphones", "Test Cans", apo = false))), selector = { LaunchOutcome.Declined })
+        b.setHeadphone("Test Cans")
+        b.detect()
+        b.perform((b.status.value as EqBackendStatus.NeedsSetup).action)
+        waitFor { (b.status.value as? EqBackendStatus.NeedsSetup)?.action?.message == Words("eq_apo_selector_declined") }
+        assertEquals(EqSetupKind.OPEN_SELECTOR, (b.status.value as EqBackendStatus.NeedsSetup).action.kind)
+    }
+
+    @Test
+    fun `a missing DeviceSelector exe says so and offers to install APO again`() = runBlocking {
+        val b = backend(Outputs(listOf(output("Headphones", "Test Cans", apo = false))))
+        b.setHeadphone("Test Cans")
+        b.detect()
+        b.perform((b.status.value as EqBackendStatus.NeedsSetup).action)
+        waitFor { (b.status.value as? EqBackendStatus.NeedsSetup)?.action?.message == Words("eq_apo_no_selector") }
+        assertEquals(EqSetupKind.OPEN_WEBSITE, (b.status.value as EqBackendStatus.NeedsSetup).action.kind)
+        val withInstaller = backend(Outputs(listOf(output("Headphones", "Test Cans", apo = false))), installer = FakeEqInstaller())
+        withInstaller.setHeadphone("Test Cans")
+        withInstaller.detect()
+        withInstaller.perform((withInstaller.status.value as EqBackendStatus.NeedsSetup).action)
+        waitFor { (withInstaller.status.value as? EqBackendStatus.NeedsSetup)?.action?.message == Words("eq_apo_no_selector") }
+        assertEquals(EqSetupKind.INSTALL, (withInstaller.status.value as EqBackendStatus.NeedsSetup).action.kind)
+    }
+
+    @Test
+    fun `a sample line the person turns back on by hand is not commented again by the next change`() = runBlocking {
+        settings.putBoolean(ApoEqBackend.CONSENT_KEY, true)
+        val b = backend()
+        b.apply(on)
+        val handEdited = String(config.readBytes()).replace("# Preamp: -6 dB (turned off by Ruru)", "Preamp: -6 dB")
+        config.writeBytes(handEdited.toByteArray())
+        b.apply(on.withGraphicGain(3, 2.0))
+        b.apply(on)
+        assertTrue(String(config.readBytes()).lines().any { it == "Preamp: -6 dB" }, "the line the person turned on stays on")
     }
 
     private fun waitFor(timeoutMs: Long = 5_000, condition: () -> Boolean) {
