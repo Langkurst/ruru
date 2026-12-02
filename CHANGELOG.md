@@ -1,7 +1,20 @@
 # Changelog
 
-## Unreleased
+## 0.3.5 (3 December 2026)
 
+### Smoother and safer
+
+- Every slider now follows your finger exactly and settles on its step with a short spring, instead of hopping
+  from step to step. When the headphones report a different value, the slider glides there. Animations across
+  the app are drawn without rebuilding the screen each frame, so they stay smooth on slower machines.
+- Now Playing: drag or tap the bar to jump to a point in the song (Windows, Linux and Android players that allow it).
+- Install and restart now waits until Ruru has fully closed before the update installs. Before, the update
+  could be skipped without a word if Ruru took a moment to close.
+- Ruru deletes old, finished and failed update files on every start.
+- Up to 50 saved equaliser profiles. When the list is full, Ruru asks before replacing the one you used longest ago.
+- A profile that would play louder than it should (for example, many steep shelves stacked together) is
+  now measured across the whole curve and made safe, or refused if it can't be. The website checks the same way.
+- The shared library on the website is live: https://ruru-app.pages.dev/eq/
 ### Shared equaliser profiles
 
 - Browse profiles on the Equaliser page opens the shared library: most upvoted first, narrowed to your
