@@ -45,6 +45,12 @@ fun main(args: Array<String>) {
         return
     }
 
+    // --airpods: Apple's battery adverts, listened to only (nothing is sent).
+    if ("--airpods" in args) {
+        AirPodsProbe.run(args)
+        return
+    }
+
     // --try-uuid=<uuid>: opens that RFCOMM service by UUID and sends nothing (hardware check H2).
     val tryUuid = try {
         TryUuid.parse(args)
