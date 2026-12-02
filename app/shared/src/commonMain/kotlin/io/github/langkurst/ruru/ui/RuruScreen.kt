@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -204,13 +205,11 @@ fun RuruScreen(
                 controller.setEq(HeadphoneEq(bass.coerceIn(range), mid.coerceIn(range), treble.coerceIn(range)))
             }
         }
+        profiles.confirmed(ready)
         profiles.dismiss()
     }
     // The Library page is a row in the sidebar (or a card on the phone's Sound tab); the Equaliser page's link goes to it too.
-    val openLibrary: (() -> Unit)? = if (library == null) null else ({
-        model.page.value = DeskPage.Library
-        model.tab.value = PhoneTab.Library
-    })
+    val openLibrary: (() -> Unit)? = if (library == null) null else model::openLibrary
     CompositionLocalProvider(LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night).then(modifier)) {
         if (maxWidth >= DeskMinWidth) {
@@ -231,7 +230,7 @@ fun RuruScreen(
                         if (tab == PhoneTab.Library) {
                             // Its list scrolls by itself (a lazy list), so this column does not.
                             Column(Modifier.widthIn(max = 520.dp).fillMaxSize().padding(16.dp)) {
-                                LibraryPageHost(state, controller, onBack = { model.tab.value = PhoneTab.Sound })
+                                LibraryPageHost(state, controller, onBack = model::leaveLibrary)
                             }
                         } else Column(
                             Modifier
@@ -248,7 +247,7 @@ fun RuruScreen(
                                     if (state.phase == Phase.Connected) Connected(state.headset, controller) else NotConnected(state, controller, model)
                                 }
                                 PhoneTab.Sound -> {
-                                    if (library != null && available.shows(DeskPage.Library)) LibraryLinkCard({ model.tab.value = PhoneTab.Library })
+                                    if (library != null && available.shows(DeskPage.Library)) LibraryLinkCard(model::openLibrary)
                                     EqualiserPage(state, controller)
                                 }
                                 PhoneTab.Sleep -> SleepPage(state, controller)
@@ -259,6 +258,31 @@ fun RuruScreen(
                     }
                 }
                 if (tabs.size > 1) BottomBar(tabs, if (tab == PhoneTab.Library) PhoneTab.Sound else tab) { model.tab.value = it }
+            }
+        }
+        // The library is asked once when the Library page comes up and let go of when it goes, not when the window crosses the width where
+        // the layout changes (that rebuilds the page but is not the person opening it again).
+        if (library != null) {
+            val pageNow by model.page.collectAsState()
+            val tabNow by model.tab.collectAsState()
+            val wide = maxWidth >= DeskMinWidth
+            val here = if (wide) pageNow == DeskPage.Library else tabNow == PhoneTab.Library
+            var libraryOpen by remember { mutableStateOf(here) }
+            var layoutWide by remember { mutableStateOf(wide) }
+            LaunchedEffect(here, wide) {
+                if (wide == layoutWide) {
+                    libraryOpen = here
+                } else {
+                    // The window crossed the width where the layout changes: carry "on the Library page" over to the other layout's page or
+                    // tab, and keep the library as it is (this is not the person opening or leaving the page).
+                    layoutWide = wide
+                    model.carryLibraryTo(wide)
+                }
+            }
+            val openNow = libraryOpen
+            DisposableEffect(library, openNow) {
+                if (openNow) library.open()
+                onDispose { if (openNow) library.close() }
             }
         }
         PairingOverlay(pairing)

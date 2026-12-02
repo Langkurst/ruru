@@ -174,6 +174,11 @@ internal fun DeskLayout(
             .focusable()
             // Ctrl+1 to 6 (Command on a Mac) open the pages in the sidebar, top to bottom.
             .onPreviewKeyEvent { e ->
+                // Escape on the Library page goes back to the page it was opened from.
+                if (e.type == KeyEventType.KeyDown && e.key == Key.Escape && shown == DeskPage.Library) {
+                    model.leaveLibrary()
+                    return@onPreviewKeyEvent true
+                }
                 if (e.type != KeyEventType.KeyDown || !(e.isCtrlPressed || e.isMetaPressed)) return@onPreviewKeyEvent false
                 val index = pageKeys.indexOf(e.key)
                 if (index < 0) return@onPreviewKeyEvent false

@@ -38,7 +38,6 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -105,22 +104,27 @@ private val ButtonShape = RoundedCornerShape(7.dp)
 
 /**
  * The Library page: shared equaliser profiles, most upvoted first, narrowed to the connected headphones until "All headphones"
- * is on. It asks the library when it is opened (and when a person searches, switches the filter or presses Try again), never before,
- * and it lets go of the library when it is left. Add hands the profile to [prompter], whose card shows the curve before anything is
+ * is on. The library is asked when the page is opened (the screen does that, once, whatever the window's width does) and when a person
+ * searches, switches the filter or presses Try again, never before. Add hands the profile to [prompter], whose card shows the curve before anything is
  * applied. On a phone [onBack] is the Back button (the page is a step in from the Sound tab); on a computer it is null, the sidebar is the way out.
  *
- * Ruru the owl sits by the title and hops once when a profile is added; in an empty or offline state it is bigger and blinks slowly.
+ * Ruru the owl sits by the title and hops once when a profile has been added (after it is confirmed); in an empty or offline state it is bigger and blinks slowly.
  */
 @Composable
 internal fun LibraryPage(model: LibraryModel, prompter: ProfilePrompter, state: AppState, controller: HeadsetController, onBack: (() -> Unit)? = null) {
     val ui by model.ui.collectAsState()
-    DisposableEffect(model) {
-        model.open()
-        onDispose { model.close() }
-    }
     val c = Ruru.colors
     val desk = LocalDesk.current
+    // The owl hops when a library profile has been added, not when Add is pressed (the person may still cancel).
+    val added by prompter.added.collectAsState()
+    var seenAdded by remember { mutableIntStateOf(added) }
     var hops by remember { mutableIntStateOf(0) }
+    LaunchedEffect(added) {
+        if (added != seenAdded) {
+            seenAdded = added
+            hops++
+        }
+    }
     Column(
         Modifier
             .fillMaxSize()
@@ -152,7 +156,6 @@ internal fun LibraryPage(model: LibraryModel, prompter: ProfilePrompter, state: 
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
             PageBody(ui, model, onAdd = { credit, p ->
-                hops++
                 prompter.proposeText(p.code, source = credit)
             })
         }
