@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
+    <string name="compat_title">Cosa supportano le tue cuffie</string>
+    <string name="compat_maker">Produttore</string>
+    <string name="compat_support">Supporto</string>
+    <string name="compat_rename">Rinomina</string>
+    <string name="compat_rename_label">Nome di queste cuffie</string>
+    <string name="compat_rename_placeholder">Il tuo nome per le cuffie</string>
+    <string name="compat_use_usual">Usa il nome abituale</string>
+    <string name="compat_works">Funziona con queste cuffie</string>
+    <string name="compat_missing">Non disponibile su queste cuffie</string>
+    <string name="compat_feature_battery">Livello batteria</string>
+    <string name="compat_feature_noise">Livello del rumore</string>
+    <string name="compat_feature_playback">Volume e riproduzione</string>
+    <string name="compat_feature_maker">Impostazioni del produttore</string>
+    <string name="compat_feature_settings">Impostazioni e comandi</string>
+    <string name="compat_tier_any">Ancora nessun comando</string>
+    <string name="compat_why_not_reported">Queste cuffie non lo indicano.</string>
+    <string name="compat_why_no_modes">Questo firmware non ha modalità di ascolto.</string>
+    <string name="compat_why_no_cancelling">Queste cuffie non riducono il rumore.</string>
+    <string name="compat_why_no_wind">Wind Block qui non è un'impostazione a parte.</string>
+    <string name="compat_why_no_immersive">Queste cuffie non hanno Immersive Audio.</string>
+    <string name="compat_why_battery_only">Ruru può leggere solo la batteria di queste cuffie.</string>
+    <string name="compat_why_no_link">Ruru non raggiunge ancora i comandi di questo produttore.</string>
+    <string name="compat_why_turned_off">Non disponibile con le impostazioni attuali.</string>
+    <string name="tools_lab_report_bug">Segnala un bug</string>
+    <string name="tools_lab_bug_copied">Il rapporto completo è negli appunti. Incollalo nella pagina aperta nel browser.</string>
+    <string name="tools_lab_bug_no_browser">Il rapporto completo è negli appunti. Apri github.com/Langkurst/ruru/issues/new e incollalo lì.</string>
+    <string name="vendor_sony_auto_ambient_sensitivity_off">Attiva prima il livello ambiente automatico.</string>
+</resources>

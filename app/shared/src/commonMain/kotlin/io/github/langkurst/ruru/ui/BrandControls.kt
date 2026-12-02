@@ -162,7 +162,11 @@ private fun optionLabels(c: VendorControl): List<String> {
 
 /** What sits under the title: the reason when the row is off, else the hint. */
 @Composable
-private fun hintOf(c: VendorControl): String? = if (!c.enabled) c.disabledReason ?: controlHint(c) else controlHint(c)
+private fun hintOf(c: VendorControl): String? = if (!c.enabled) disabledWords(c) ?: controlHint(c) else controlHint(c)
+
+/** The reason a control is off, in the person's language when the app has it under `vendor_<id>_off`, else the maker mapping's English. */
+@Composable
+internal fun disabledWords(c: VendorControl): String? = c.disabledReason?.let { wording("vendor_${c.id}_off") ?: it }
 
 @Composable
 private fun NotReported() {

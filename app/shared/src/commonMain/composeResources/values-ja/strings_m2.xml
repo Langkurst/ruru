@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
+    <string name="compat_title">お使いのヘッドホンの対応状況</string>
+    <string name="compat_maker">メーカー</string>
+    <string name="compat_support">対応</string>
+    <string name="compat_rename">名前を変更</string>
+    <string name="compat_rename_label">このヘッドホンの名前</string>
+    <string name="compat_rename_placeholder">呼びたい名前</string>
+    <string name="compat_use_usual">通常の名前を使う</string>
+    <string name="compat_works">このヘッドホンで使えるもの</string>
+    <string name="compat_missing">このヘッドホンでは使えないもの</string>
+    <string name="compat_feature_battery">バッテリー残量</string>
+    <string name="compat_feature_noise">ノイズレベル</string>
+    <string name="compat_feature_playback">音量と再生</string>
+    <string name="compat_feature_maker">メーカー独自の設定</string>
+    <string name="compat_feature_settings">設定と操作</string>
+    <string name="compat_tier_any">操作は未対応</string>
+    <string name="compat_why_not_reported">このヘッドホンは報告しません。</string>
+    <string name="compat_why_no_modes">このファームウェアにはリスニングモードがありません。</string>
+    <string name="compat_why_no_cancelling">このヘッドホンにはノイズキャンセリングがありません。</string>
+    <string name="compat_why_no_wind">ここでは Wind Block は独立した設定ではありません。</string>
+    <string name="compat_why_no_immersive">このヘッドホンには Immersive Audio がありません。</string>
+    <string name="compat_why_battery_only">Ruru はこのヘッドホンのバッテリーだけ読み取れます。</string>
+    <string name="compat_why_no_link">Ruru はこのメーカーの操作にまだ届きません。</string>
+    <string name="compat_why_turned_off">現在の設定では使えません。</string>
+    <string name="tools_lab_report_bug">不具合を報告</string>
+    <string name="tools_lab_bug_copied">完全なレポートはクリップボードにあります。ブラウザで開いたページに貼り付けてください。</string>
+    <string name="tools_lab_bug_no_browser">完全なレポートはクリップボードにあります。github.com/Langkurst/ruru/issues/new を開いて貼り付けてください。</string>
+    <string name="vendor_sony_auto_ambient_sensitivity_off">先に自動の周囲音レベルをオンにしてください。</string>
+</resources>

@@ -39,6 +39,18 @@ class SonyStateMappingTest {
         assertEquals(FormFactor.OPEN_EARBUDS, clip.capabilities.formFactor)
     }
 
+    @Test fun `the automatic level's sensitivity is greyed out with its reason while the automatic level is off`() {
+        fun sensitivity(auto: Boolean) = SonyStateMapping.controls(
+            SonySnapshot(protocol = v2, ncAsmType = 0x19, ncAsm = SonyNcAsm(0x19, true, ncAsmMode = 1, ambientLevel = 5, autoAmbient = auto, autoAmbientSensitivity = 0)),
+        ).single { it.id == SonyStateMapping.AUTO_AMBIENT_SENSITIVITY }
+        val off = sensitivity(false)
+        assertFalse(off.enabled)
+        assertEquals(SonyStateMapping.SENSITIVITY_OFF_REASON, off.disabledReason)
+        val on = sensitivity(true)
+        assertTrue(on.enabled)
+        assertNull(on.disabledReason)
+    }
+
     @Test fun `earbuds - the headline is the lower bud, the case is its own part`() {
         val s = SonySnapshot(
             modelName = "WF-1000XM5",

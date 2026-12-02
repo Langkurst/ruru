@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
+    <string name="compat_title">Your headphones support</string>
+    <string name="compat_maker">Maker</string>
+    <string name="compat_support">Support</string>
+    <string name="compat_rename">Rename</string>
+    <string name="compat_rename_label">Name for these headphones</string>
+    <string name="compat_rename_placeholder">Your name for them</string>
+    <string name="compat_use_usual">Use the usual name</string>
+    <string name="compat_works">Works on these headphones</string>
+    <string name="compat_missing">Not available on these headphones</string>
+    <string name="compat_feature_battery">Battery level</string>
+    <string name="compat_feature_noise">Noise level</string>
+    <string name="compat_feature_playback">Volume and playback</string>
+    <string name="compat_feature_maker">Settings from the maker</string>
+    <string name="compat_feature_settings">Settings and controls</string>
+    <string name="compat_tier_any">No controls yet</string>
+    <string name="compat_why_not_reported">These headphones don't report it.</string>
+    <string name="compat_why_no_modes">This firmware has no listening modes.</string>
+    <string name="compat_why_no_cancelling">These headphones don't cancel noise.</string>
+    <string name="compat_why_no_wind">Wind Block isn't a separate setting here.</string>
+    <string name="compat_why_no_immersive">These headphones have no Immersive Audio.</string>
+    <string name="compat_why_battery_only">Ruru can only read the battery of these headphones.</string>
+    <string name="compat_why_no_link">Ruru can't reach this maker's controls yet.</string>
+    <string name="compat_why_turned_off">Not available with the current settings.</string>
+    <string name="tools_lab_report_bug">Report a bug</string>
+    <string name="tools_lab_bug_copied">The full report is on your clipboard. Paste it into the page that opened in your browser.</string>
+    <string name="tools_lab_bug_no_browser">The full report is on your clipboard. Open github.com/Langkurst/ruru/issues/new and paste it there.</string>
+    <string name="vendor_sony_auto_ambient_sensitivity_off">Turn on Automatic ambient level first.</string>
+</resources>

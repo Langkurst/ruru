@@ -70,6 +70,7 @@ import androidx.compose.ui.unit.dp
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.ConnectionReport
+import io.github.langkurst.ruru.app.HeadphoneNaming
 import io.github.langkurst.ruru.app.PairingRequests
 import io.github.langkurst.ruru.app.DeskPage
 import io.github.langkurst.ruru.app.HeadsetController
@@ -207,7 +208,10 @@ fun RuruScreen(
     }
 }
 
-/** What the headphones are called, or "Ruru" when none are known yet. */
+/**
+ * What the headphones are called as the key for settings kept per headset (the equaliser presets): the system's own name, as it has always been.
+ * What to show is [headphoneName].
+ */
 internal fun deviceName(state: AppState): String {
     val h = state.headset
     return h.info?.customName?.takeIf { it.isNotBlank() }
@@ -234,7 +238,7 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
     val h = state.headset
     val tier = supportTier(state)
     var supportOpen by remember { mutableStateOf(false) }
-    val name = deviceName(state)
+    val name = headphoneName(state)
     val line = statusLine(state, h.info?.modelName ?: stringResource(Res.string.header_connected))
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         OwlMark(36.dp)
@@ -309,17 +313,17 @@ internal fun notConnectedWords(state: AppState): Pair<String, String> {
         } else if (p.pairedName != null) {
             // The 1st Gen sleeps about 5 minutes after its wear sensor reads "off your head" with
             // nothing playing (firmware 1.6.7), which owners take for a dropped connection.
-            stringResource(Res.string.waiting_title, p.pairedName) to
+            stringResource(Res.string.waiting_title, HeadphoneNaming.sentenceName(p.pairedName)) to
                 stringResource(if (phone) Res.string.waiting_body_phone else Res.string.waiting_body_computer)
         } else {
             // Ruru finds headphones by name, so renamed ones don't show up.
             stringResource(Res.string.none_found_title) to
                 stringResource(if (phone) Res.string.none_found_body_phone else Res.string.none_found_body_computer)
         }
-        is Phase.Connecting -> stringResource(Res.string.connecting_title, p.name) to stringResource(
+        is Phase.Connecting -> stringResource(Res.string.connecting_title, HeadphoneNaming.sentenceName(p.name)) to stringResource(
             if (state.platformName == "iPhone") Res.string.connecting_body_iphone else Res.string.connecting_body,
         )
-        is Phase.Failed -> stringResource(Res.string.failed_title, p.name) to p.reason.text()
+        is Phase.Failed -> stringResource(Res.string.failed_title, HeadphoneNaming.sentenceName(p.name)) to p.reason.text()
         Phase.Unsupported -> stringResource(Res.string.unsupported_title) to stringResource(Res.string.unsupported_body)
         Phase.Connected -> "" to ""
     }

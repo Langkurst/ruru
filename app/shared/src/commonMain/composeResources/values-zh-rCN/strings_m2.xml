@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
+    <string name="compat_title">您的耳机支持什么</string>
+    <string name="compat_maker">厂商</string>
+    <string name="compat_support">支持程度</string>
+    <string name="compat_rename">重命名</string>
+    <string name="compat_rename_label">这副耳机的名称</string>
+    <string name="compat_rename_placeholder">您给它起的名字</string>
+    <string name="compat_use_usual">使用通常的名称</string>
+    <string name="compat_works">这副耳机可用的功能</string>
+    <string name="compat_missing">这副耳机不可用的功能</string>
+    <string name="compat_feature_battery">电量</string>
+    <string name="compat_feature_noise">降噪级别</string>
+    <string name="compat_feature_playback">音量和播放</string>
+    <string name="compat_feature_maker">厂商设置</string>
+    <string name="compat_feature_settings">设置和控制</string>
+    <string name="compat_tier_any">暂无控制</string>
+    <string name="compat_why_not_reported">这副耳机不提供此项。</string>
+    <string name="compat_why_no_modes">此固件没有聆听模式。</string>
+    <string name="compat_why_no_cancelling">这副耳机不支持降噪。</string>
+    <string name="compat_why_no_wind">这里 Wind Block 不是单独的设置。</string>
+    <string name="compat_why_no_immersive">这副耳机没有 Immersive Audio。</string>
+    <string name="compat_why_battery_only">Ruru 只能读取这副耳机的电量。</string>
+    <string name="compat_why_no_link">Ruru 暂时无法访问此厂商的控制。</string>
+    <string name="compat_why_turned_off">当前设置下不可用。</string>
+    <string name="tools_lab_report_bug">报告错误</string>
+    <string name="tools_lab_bug_copied">完整报告已在剪贴板中。请粘贴到浏览器中打开的页面。</string>
+    <string name="tools_lab_bug_no_browser">完整报告已在剪贴板中。请打开 github.com/Langkurst/ruru/issues/new 并粘贴。</string>
+    <string name="vendor_sony_auto_ambient_sensitivity_off">请先打开自动环境音级别。</string>
+</resources>

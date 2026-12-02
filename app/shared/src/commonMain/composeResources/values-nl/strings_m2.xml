@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
+    <string name="compat_title">Wat je koptelefoon ondersteunt</string>
+    <string name="compat_maker">Fabrikant</string>
+    <string name="compat_support">Ondersteuning</string>
+    <string name="compat_rename">Hernoemen</string>
+    <string name="compat_rename_label">Naam voor deze koptelefoon</string>
+    <string name="compat_rename_placeholder">Jouw naam ervoor</string>
+    <string name="compat_use_usual">Gewone naam gebruiken</string>
+    <string name="compat_works">Werkt met deze koptelefoon</string>
+    <string name="compat_missing">Niet beschikbaar op deze koptelefoon</string>
+    <string name="compat_feature_battery">Batterijniveau</string>
+    <string name="compat_feature_noise">Geluidsniveau</string>
+    <string name="compat_feature_playback">Volume en afspelen</string>
+    <string name="compat_feature_maker">Instellingen van de fabrikant</string>
+    <string name="compat_feature_settings">Instellingen en bediening</string>
+    <string name="compat_tier_any">Nog geen bediening</string>
+    <string name="compat_why_not_reported">Deze koptelefoon meldt het niet.</string>
+    <string name="compat_why_no_modes">Deze firmware heeft geen luistermodi.</string>
+    <string name="compat_why_no_cancelling">Deze koptelefoon dempt geen ruis.</string>
+    <string name="compat_why_no_wind">Wind Block is hier geen aparte instelling.</string>
+    <string name="compat_why_no_immersive">Deze koptelefoon heeft geen Immersive Audio.</string>
+    <string name="compat_why_battery_only">Ruru kan van deze koptelefoon alleen de batterij lezen.</string>
+    <string name="compat_why_no_link">Ruru bereikt de bediening van deze fabrikant nog niet.</string>
+    <string name="compat_why_turned_off">Niet beschikbaar met de huidige instellingen.</string>
+    <string name="tools_lab_report_bug">Fout melden</string>
+    <string name="tools_lab_bug_copied">Het volledige rapport staat op je klembord. Plak het op de pagina die in je browser is geopend.</string>
+    <string name="tools_lab_bug_no_browser">Het volledige rapport staat op je klembord. Open github.com/Langkurst/ruru/issues/new en plak het daar.</string>
+    <string name="vendor_sony_auto_ambient_sensitivity_off">Zet eerst het automatische omgevingsniveau aan.</string>
+</resources>

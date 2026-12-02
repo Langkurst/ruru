@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
+    <string name="compat_title">Co obsługują Twoje słuchawki</string>
+    <string name="compat_maker">Producent</string>
+    <string name="compat_support">Obsługa</string>
+    <string name="compat_rename">Zmień nazwę</string>
+    <string name="compat_rename_label">Nazwa tych słuchawek</string>
+    <string name="compat_rename_placeholder">Twoja nazwa dla nich</string>
+    <string name="compat_use_usual">Użyj zwykłej nazwy</string>
+    <string name="compat_works">Działa w tych słuchawkach</string>
+    <string name="compat_missing">Niedostępne w tych słuchawkach</string>
+    <string name="compat_feature_battery">Poziom baterii</string>
+    <string name="compat_feature_noise">Poziom hałasu</string>
+    <string name="compat_feature_playback">Głośność i odtwarzanie</string>
+    <string name="compat_feature_maker">Ustawienia producenta</string>
+    <string name="compat_feature_settings">Ustawienia i sterowanie</string>
+    <string name="compat_tier_any">Jeszcze bez sterowania</string>
+    <string name="compat_why_not_reported">Te słuchawki tego nie zgłaszają.</string>
+    <string name="compat_why_no_modes">To oprogramowanie nie ma trybów odsłuchu.</string>
+    <string name="compat_why_no_cancelling">Te słuchawki nie tłumią hałasu.</string>
+    <string name="compat_why_no_wind">Wind Block nie jest tu osobnym ustawieniem.</string>
+    <string name="compat_why_no_immersive">Te słuchawki nie mają Immersive Audio.</string>
+    <string name="compat_why_battery_only">Ruru może odczytać tylko baterię tych słuchawek.</string>
+    <string name="compat_why_no_link">Ruru nie sięga jeszcze do sterowania tego producenta.</string>
+    <string name="compat_why_turned_off">Niedostępne przy obecnych ustawieniach.</string>
+    <string name="tools_lab_report_bug">Zgłoś błąd</string>
+    <string name="tools_lab_bug_copied">Pełny raport jest w schowku. Wklej go na stronie, która otworzyła się w przeglądarce.</string>
+    <string name="tools_lab_bug_no_browser">Pełny raport jest w schowku. Otwórz github.com/Langkurst/ruru/issues/new i wklej go tam.</string>
+    <string name="vendor_sony_auto_ambient_sensitivity_off">Najpierw włącz automatyczny poziom otoczenia.</string>
+</resources>

@@ -2,6 +2,8 @@ package io.github.langkurst.ruru.desktop
 
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.AppState
+import io.github.langkurst.ruru.app.HeadphoneNames
+import io.github.langkurst.ruru.app.HeadphoneNaming
 import io.github.langkurst.ruru.app.BatteryNotices
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.app.quickModes
@@ -92,7 +94,7 @@ internal class TrayMenu(
             fun of(state: AppState): BatteryReading {
                 val h = state.headset
                 if (state.phase != Phase.Connected) return BatteryReading(null, null, null)
-                val name = h.info?.customName?.ifBlank { null } ?: h.connection.deviceName
+                val name = HeadphoneNames.shared.displayName(state)
                 return BatteryReading(h.batteryPercent, h.isCharging, name)
             }
         }
@@ -130,7 +132,7 @@ internal class TrayMenu(
                 val quit = Words("tray_quit").resolve()
                 return when (val p = state.phase) {
                     Phase.Connected -> {
-                        val name = h.info?.customName?.ifBlank { null } ?: h.connection.deviceName ?: Words("tray_default_name").resolve()
+                        val name = if (h.info == null && h.connection.deviceName == null) Words("tray_default_name").resolve() else HeadphoneNames.shared.displayName(state)
                         val current = h.modes.firstOrNull { it.index == h.currentModeIndex }?.name
                         val charging = h.isCharging == true
                         val battery = h.batteryPercent
@@ -147,10 +149,10 @@ internal class TrayMenu(
                         )
                     }
                     is Phase.Connecting -> TrayView(
-                        Words("tray_tip_connecting", p.name).resolve(), Words("connecting_title", p.name).resolve(), emptyList(), open, quit,
+                        Words("tray_tip_connecting", HeadphoneNaming.sentenceName(p.name)).resolve(), Words("connecting_title", HeadphoneNaming.sentenceName(p.name)).resolve(), emptyList(), open, quit,
                     )
                     is Phase.Failed -> TrayView(
-                        Words("tray_tip_failed").resolve(), Words("failed_title", p.name).resolve(), emptyList(), open, quit,
+                        Words("tray_tip_failed").resolve(), Words("failed_title", HeadphoneNaming.sentenceName(p.name)).resolve(), emptyList(), open, quit,
                     )
                     is Phase.NoHeadset -> TrayView(
                         Words("tray_tip_none").resolve(), Words("tray_status_none").resolve(), emptyList(), open, quit,

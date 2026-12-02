@@ -13,6 +13,7 @@ import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.core.ControlCategory
 import io.github.langkurst.ruru.ui.BrandControlsPanel
+import io.github.langkurst.ruru.ui.CompatPanel
 import io.github.langkurst.ruru.ui.ExtraSwitches
 import io.github.langkurst.ruru.ui.Panel
 import io.github.langkurst.ruru.ui.PlatformSwitch
@@ -38,6 +39,7 @@ internal fun SettingsPage(state: AppState, controller: HeadsetController, extras
                 if (left) SettingsPanel(h, controller, title = stringResource(Res.string.panel_headphones))
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                CompatPanel(state)
                 if (right && connected) ShortcutPanel(h, controller)
                 if (connected) BrandControlsPanel(h, ControlCategory.CONTROLS, controller)
                 if (extras.isNotEmpty()) Panel(stringResource(Res.string.panel_computer)) { ExtraSwitches(extras) }

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
+    <string name="compat_title">Was Ihre Kopfhörer unterstützen</string>
+    <string name="compat_maker">Hersteller</string>
+    <string name="compat_support">Unterstützung</string>
+    <string name="compat_rename">Umbenennen</string>
+    <string name="compat_rename_label">Name für diese Kopfhörer</string>
+    <string name="compat_rename_placeholder">Ihr Name dafür</string>
+    <string name="compat_use_usual">Üblichen Namen verwenden</string>
+    <string name="compat_works">Funktioniert mit diesen Kopfhörern</string>
+    <string name="compat_missing">Mit diesen Kopfhörern nicht verfügbar</string>
+    <string name="compat_feature_battery">Akkustand</string>
+    <string name="compat_feature_noise">Geräuschpegel</string>
+    <string name="compat_feature_playback">Lautstärke und Wiedergabe</string>
+    <string name="compat_feature_maker">Einstellungen des Herstellers</string>
+    <string name="compat_feature_settings">Einstellungen und Steuerung</string>
+    <string name="compat_tier_any">Noch keine Steuerung</string>
+    <string name="compat_why_not_reported">Diese Kopfhörer melden es nicht.</string>
+    <string name="compat_why_no_modes">Diese Firmware hat keine Hörmodi.</string>
+    <string name="compat_why_no_cancelling">Diese Kopfhörer unterdrücken keine Geräusche.</string>
+    <string name="compat_why_no_wind">Wind Block ist hier keine eigene Einstellung.</string>
+    <string name="compat_why_no_immersive">Diese Kopfhörer haben kein Immersive Audio.</string>
+    <string name="compat_why_battery_only">Ruru kann bei diesen Kopfhörern nur den Akku lesen.</string>
+    <string name="compat_why_no_link">Ruru erreicht die Steuerung dieses Herstellers noch nicht.</string>
+    <string name="compat_why_turned_off">Mit den aktuellen Einstellungen nicht verfügbar.</string>
+    <string name="tools_lab_report_bug">Fehler melden</string>
+    <string name="tools_lab_bug_copied">Der ganze Bericht liegt in der Zwischenablage. Fügen Sie ihn auf der Seite ein, die sich im Browser geöffnet hat.</string>
+    <string name="tools_lab_bug_no_browser">Der ganze Bericht liegt in der Zwischenablage. Öffnen Sie github.com/Langkurst/ruru/issues/new und fügen Sie ihn dort ein.</string>
+    <string name="vendor_sony_auto_ambient_sensitivity_off">Schalten Sie zuerst die automatische Umgebungslautstärke ein.</string>
+</resources>
