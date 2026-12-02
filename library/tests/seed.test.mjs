@@ -58,3 +58,10 @@ test('seed: unsafe, malformed and incomplete rows are skipped with a reason', as
   assert.match(skipped[0].reason, /PEAK_ABOVE_ZERO/);
   await assert.rejects(() => buildSeedSql({}), /array/);
 });
+
+test('a real seed credit with two links fits the credit limit', async () => {
+  const { LIMITS } = await import('../src/text.mjs');
+  const fs = await import('node:fs');
+  const seed = JSON.parse(fs.readFileSync(new URL('../seed/autoeq.json', import.meta.url), 'utf8'));
+  for (const row of seed) assert.ok(row.credit.length <= LIMITS.credit, `credit ${row.credit.length} > ${LIMITS.credit}`);
+});

@@ -1,6 +1,6 @@
 // Cleaning and checking the free text people type: titles, headphone names and notes.
 
-export const LIMITS = Object.freeze({ title: 80, note: 300, maker: 60, model: 60, generation: 60, credit: 120 });
+export const LIMITS = Object.freeze({ title: 80, note: 300, maker: 60, model: 60, generation: 60, credit: 400 }); // credit comes only from the seed (author, source and links), never from a submission
 
 // Control characters, zero-width and direction-changing characters: none of them belong in a title.
 const RANGES = [[0, 0x1f], [0x7f, 0x9f], [0x200b, 0x200f], [0x2028, 0x202e], [0x2060, 0x206f], [0xfeff, 0xfeff]];
