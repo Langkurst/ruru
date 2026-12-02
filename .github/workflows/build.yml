@@ -316,6 +316,12 @@ jobs:
         run: |
           app=app/desktop/build/compose/binaries/main-release/app/Ruru.app
           codesign --verify --deep --strict --verbose=2 "$app"
+          # .ruru-eq files and ruru:// links must still open in Ruru, and the icon the file type names must be in the app.
+          plist="$app/Contents/Info.plist"
+          /usr/libexec/PlistBuddy -c "Print :UTExportedTypeDeclarations:0:UTTypeTagSpecification:public.filename-extension:0" "$plist" | grep -qx ruru-eq || { echo "Info.plist does not declare .ruru-eq"; exit 1; }
+          /usr/libexec/PlistBuddy -c "Print :CFBundleURLTypes:0:CFBundleURLSchemes:0" "$plist" | grep -qx ruru || { echo "Info.plist does not declare ruru:// links"; exit 1; }
+          icon=$(/usr/libexec/PlistBuddy -c "Print :CFBundleDocumentTypes:0:CFBundleTypeIconFile" "$plist")
+          test -f "$app/Contents/Resources/$icon" || { echo "The file type's icon $icon is not in the app"; ls "$app/Contents/Resources"; exit 1; }
           helper=$(find "$app" -name ruru-bt-mac -type f | head -1)
           test -n "$helper" && file "$helper" || { echo "The Bluetooth helper is missing from the app"; exit 1; }
           "$app/Contents/MacOS/Ruru" --demo > ruru-start.log 2>&1 &
@@ -393,7 +399,7 @@ jobs:
           cp -R "$app" Payload/
           zip -qr "out/Ruru-$version.ipa" Payload
       - name: Size budget (the IPA can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 19500000 iosApp/out/*.ipa # 0.3.1: 18.8 MB (other brands, sleep recordings 2.7 MB, IMA4 alarm 0.2 MB); 0.2 was 13.3 MB
+        run: bash .github/size-budget.sh 20000000 iosApp/out/*.ipa # 0.3.5: 19.79 MB with the shared library; 0.3.1: 18.8 MB (other brands, sleep recordings 2.7 MB, IMA4 alarm 0.2 MB); 0.2 was 13.3 MB
       - uses: actions/upload-artifact@v7
         with: { name: ios, path: iosApp/out/*.ipa }
 

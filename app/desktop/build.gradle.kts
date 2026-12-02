@@ -107,12 +107,58 @@ compose.desktop {
                     dmgPackageVersion = "1.0.0"
                 }
                 iconFile.set(rootProject.file("art/ruru.icns"))
-                // .ruru-eq files open in Ruru (CFBundleDocumentTypes comes from this), and so do ruru:// links (CFBundleURLTypes, below).
-                fileAssociation("application/x-ruru-eq", "ruru-eq", "Ruru equaliser profile", rootProject.file("art/ruru-eq.icns")) // its own file: jpackage copies both icons into Resources, and the same name fails
+                // .ruru-eq files open in Ruru (CFBundleDocumentTypes and UTExportedTypeDeclarations, below), and so do ruru://
+                // links (CFBundleURLTypes). Written here rather than with fileAssociation(): jpackage copies an association's
+                // icon into Resources after signing the app, which breaks the signature ("a sealed resource is missing or
+                // invalid"). The file type uses the app's own icon, Ruru.icns, which is already inside the signed app.
                 infoPlist {
                     extraKeysRawXml = """
                         <key>NSBluetoothAlwaysUsageDescription</key>
                         <string>Ruru talks to your headphones over Bluetooth to show and change their settings.</string>
+                        <key>CFBundleDocumentTypes</key>
+                        <array>
+                            <dict>
+                                <key>CFBundleTypeName</key>
+                                <string>Ruru equaliser profile</string>
+                                <key>CFBundleTypeRole</key>
+                                <string>Viewer</string>
+                                <key>LSHandlerRank</key>
+                                <string>Owner</string>
+                                <key>CFBundleTypeIconFile</key>
+                                <string>Ruru.icns</string>
+                                <key>LSItemContentTypes</key>
+                                <array>
+                                    <string>io.github.langkurst.ruru.eq</string>
+                                </array>
+                            </dict>
+                        </array>
+                        <key>UTExportedTypeDeclarations</key>
+                        <array>
+                            <dict>
+                                <key>UTTypeIdentifier</key>
+                                <string>io.github.langkurst.ruru.eq</string>
+                                <key>UTTypeDescription</key>
+                                <string>Ruru equaliser profile</string>
+                                <key>UTTypeIconFile</key>
+                                <string>Ruru.icns</string>
+                                <key>UTTypeConformsTo</key>
+                                <array>
+                                    <string>public.json</string>
+                                    <string>public.data</string>
+                                </array>
+                                <key>UTTypeTagSpecification</key>
+                                <dict>
+                                    <key>public.filename-extension</key>
+                                    <array>
+                                        <string>ruru-eq</string>
+                                    </array>
+                                    <key>public.mime-type</key>
+                                    <array>
+                                        <string>application/x-ruru-eq</string>
+                                    </array>
+                                </dict>
+                            </dict>
+                        </array>
                         <key>CFBundleURLTypes</key>
                         <array>
                             <dict>
