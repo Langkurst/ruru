@@ -45,7 +45,37 @@
  "noiseN": "노이즈 {n}",
  "windBlock": "Wind Block",
  "immersive": "이머시브",
- "join": ", "
+ "join": ", ",
+ "eq.upvote": "추천",
+ "eq.upvoted": "추천함",
+ "eq.open": "Ruru에서 열기",
+ "eq.copy": "코드 복사",
+ "eq.copied": "복사했습니다",
+ "eq.download": "파일 내려받기",
+ "eq.sourceAutoeq": "AutoEq 제공",
+ "eq.sourceCommunity": "커뮤니티가 공유",
+ "eq.credit": "출처: {credit}",
+ "eq.votes": "추천: {n}",
+ "eq.empty": "아직 맞는 프로필이 없습니다.",
+ "eq.error": "라이브러리에 연결할 수 없습니다. 나중에 다시 시도해 주세요.",
+ "eq.curve": "곡선 미리보기",
+ "eq.voteError": "추천을 집계하지 못했습니다. 나중에 다시 시도해 주세요.",
+ "eq.rateLimited": "오늘은 시도 횟수가 너무 많습니다. 내일 다시 시도해 주세요.",
+ "share.peak": "프리앰프 적용 후 가장 큰 지점: {peak} dB",
+ "share.errCode": "올바른 Ruru 프로필 코드가 아닙니다.",
+ "share.errPeak": "이 곡선은 프리앰프 적용 후 0 dB보다 큽니다. Ruru에서 프리앰프를 낮추고 다시 시도해 주세요.",
+ "share.errDevice": "여기서는 프로 EQ 프로필만 공유할 수 있으며, 헤드폰 자체의 저음, 중음, 고음 설정은 공유할 수 없습니다.",
+ "share.errEmpty": "이 프로필에는 켜진 밴드가 없습니다.",
+ "share.errFields": "제목, 헤드폰 제조사, 모델을 입력해 주세요.",
+ "share.errTurnstile": "먼저 확인을 완료해 주세요.",
+ "share.errTurnstileFailed": "확인을 통과하지 못했습니다. 다시 시도해 주세요.",
+ "share.errRate": "오늘은 시도 횟수가 너무 많습니다. 내일 다시 시도해 주세요.",
+ "share.errWords": "친절한 표현을 써 주세요. 허용되지 않는 단어가 있습니다.",
+ "share.errLinks": "링크와 웹 주소는 빼 주세요.",
+ "share.errDup": "이 곡선은 이미 라이브러리에 있거나 승인을 기다리고 있습니다.",
+ "share.errBusy": "대기 중인 프로필이 너무 많습니다. 며칠 뒤 다시 시도해 주세요.",
+ "share.errGeneric": "잘되지 않았습니다. 나중에 다시 시도해 주세요.",
+ "share.sending": "보내는 중"
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
@@ -57,6 +87,7 @@
   <nav class="nav">
     <a href="#download">다운로드</a>
     <a class="optional" href="#compare">비교</a>
+    <a class="optional" href="/ko/eq/">라이브러리</a>
     <a class="optional" href="#privacy">개인정보</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">건의 및 버그</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
@@ -365,6 +396,18 @@
     <p>Ruru는 헤드폰과 통신해요. 인터넷은 버튼을 누를 때만 써요. '업데이트 확인'은 GitHub에 최신 버전을 물어보고 내려받아요. Windows에서는 'Equalizer APO 내려받고 설치'가 그 프로그램 하나만 SourceForge에서 받아 와서, 열기 전에 확인해요.</p>
     <p>계정도, 추적도, 충돌 보고서도 없어요. Android 앱은 인터넷을 아예 쓸 수 없어요.</p>
     <p>이 웹사이트에는 쿠키도 추적도 없어요. 어느 버전이 최신인지 GitHub에 물어봐요.</p>
+    <h3>이퀄라이저 라이브러리</h3>
+    <p>이 사이트에서 무언가를 저장하는 곳은 라이브러리뿐입니다. 저장하는 내용은 모두 아래와 같습니다.</p>
+    <p class="inv-head">저장하는 것</p>
+    <ul class="list">
+      <li>공유된 각 프로필: 제목, 헤드폰 제조사, 모델과 세대, 메모, 이퀄라이저 곡선, 공유한 날짜.</li>
+      <li>각 프로필의 추천 수.</li>
+      <li>추천마다, 브라우저나 앱이 한 번 만든 무작위 ID로 만든 뒤섞은 코드. ID 자체는 저장하지 않으므로 코드로 당신을 추적할 수 없습니다.</li>
+      <li>매일 바뀌는 키로 뒤섞은 단기 카운터로, 한 방문자가 라이브러리에 요청을 쏟아붓지 못하게 합니다. 며칠 안에 삭제됩니다.</li>
+    </ul>
+    <p class="inv-head">저장하지 않는 것</p>
+    <p>IP 주소, 계정, 이름, 이메일 주소, 쿠키, 기기 정보. 공유한 프로필에는 당신에 관한 정보가 붙지 않으며, 공유된 프로필은 공개됩니다.</p>
+    <p>이 사이트는 Cloudflare가 호스팅하며, 다른 웹 호스트처럼 당신의 연결을 봅니다. 프로필을 공유할 때는 사람인지 확인하는 간단한 검사인 Cloudflare Turnstile도 실행됩니다. 무작위 ID는 추천한 내용을 기억하도록 당신의 기기 브라우저에 보관됩니다.</p>
   </section>
 
   <section id="support" class="sr">
@@ -379,6 +422,7 @@
   <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>은 영상 클립을 저장하고, 자르고, 공유하는 무료 Windows 앱이에요.</p>
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">소스 코드</a>
+    <a href="/ko/eq/">EQ 라이브러리</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">변경 내역</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">건의 및 버그</a>
     <a href="https://ko-fi.com/keaclip">Ko-fi</a>

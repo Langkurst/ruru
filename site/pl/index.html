@@ -45,7 +45,37 @@
  "noiseN": "Redukcja {n}",
  "windBlock": "Wind Block",
  "immersive": "Immersive",
- "join": ", "
+ "join": ", ",
+ "eq.upvote": "Głosuj",
+ "eq.upvoted": "Zagłosowano",
+ "eq.open": "Otwórz w Ruru",
+ "eq.copy": "Kopiuj kod",
+ "eq.copied": "Skopiowano",
+ "eq.download": "Pobierz plik",
+ "eq.sourceAutoeq": "Z AutoEq",
+ "eq.sourceCommunity": "Udostępnione przez społeczność",
+ "eq.credit": "Autor: {credit}",
+ "eq.votes": "Głosy: {n}",
+ "eq.empty": "Nie ma jeszcze pasujących profili.",
+ "eq.error": "Nie udało się połączyć z biblioteką. Spróbuj ponownie później.",
+ "eq.curve": "Podgląd krzywej",
+ "eq.voteError": "Nie udało się policzyć Twojego głosu. Spróbuj ponownie później.",
+ "eq.rateLimited": "Dziś zbyt wiele prób. Spróbuj ponownie jutro.",
+ "share.peak": "Najgłośniejszy punkt po przedwzmacniaczu: {peak} dB",
+ "share.errCode": "To nie jest prawidłowy kod profilu Ruru.",
+ "share.errPeak": "Ta krzywa po przedwzmacniaczu jest głośniejsza niż 0 dB. Zmniejsz przedwzmocnienie w Ruru i spróbuj ponownie.",
+ "share.errDevice": "Tutaj można udostępniać tylko profile Pro EQ, a nie własne ustawienia basów, środka i wysokich tonów słuchawek.",
+ "share.errEmpty": "W tym profilu nie jest włączone żadne pasmo.",
+ "share.errFields": "Wpisz tytuł, producenta słuchawek i model.",
+ "share.errTurnstile": "Najpierw dokończ kontrolę.",
+ "share.errTurnstileFailed": "Kontrola nie powiodła się. Spróbuj ponownie.",
+ "share.errRate": "Dziś zbyt wiele prób. Spróbuj ponownie jutro.",
+ "share.errWords": "Prosimy o życzliwy ton. Część tych słów jest niedozwolona.",
+ "share.errLinks": "Usuń linki i adresy internetowe.",
+ "share.errDup": "Ta krzywa jest już w bibliotece albo czeka na zatwierdzenie.",
+ "share.errBusy": "Zbyt wiele profili czeka na zatwierdzenie. Spróbuj ponownie za kilka dni.",
+ "share.errGeneric": "To się nie udało. Spróbuj ponownie później.",
+ "share.sending": "Wysyłanie"
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
@@ -57,6 +87,7 @@
   <nav class="nav">
     <a href="#download">Pobierz</a>
     <a class="optional" href="#compare">Porównanie</a>
+    <a class="optional" href="/pl/eq/">Biblioteka</a>
     <a class="optional" href="#privacy">Prywatność</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestie i błędy</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
@@ -365,6 +396,18 @@
     <p>Ruru komunikuje się z twoimi słuchawkami. Z internetu korzysta tylko po naciśnięciu przycisku. Sprawdź aktualizacje pyta GitHub o najnowszą wersję i ją pobiera. W Windows Pobierz i zainstaluj Equalizer APO pobiera z SourceForge tylko ten jeden program i sprawdza go przed otwarciem.</p>
     <p>Nie ma konta, śledzenia ani raportów o awariach. Aplikacja na Androida w ogóle nie może korzystać z internetu.</p>
     <p>Ta strona nie używa plików cookie ani śledzenia. Pyta GitHub, która wersja jest najnowsza.</p>
+    <h3>Biblioteka equalizera</h3>
+    <p>Biblioteka to jedyna część tej strony, która cokolwiek przechowuje. Oto wszystko, co zachowuje.</p>
+    <p class="inv-head">Co jest przechowywane</p>
+    <ul class="list">
+      <li>Każdy udostępniony profil: tytuł, producent, model i generacja słuchawek, notatka, krzywa equalizera i data udostępnienia.</li>
+      <li>Liczba głosów za każdym profilem.</li>
+      <li>Przy każdym głosie zakodowany kod, utworzony z losowego identyfikatora, który Twoja przeglądarka lub aplikacja wymyśliła jeden raz. Sam identyfikator nigdy nie jest zapisywany, więc kod nie prowadzi do Ciebie.</li>
+      <li>Krótkotrwałe liczniki, zakodowane kluczem zmieniającym się codziennie, aby jeden użytkownik nie mógł zalać biblioteki. Są usuwane w ciągu kilku dni.</li>
+    </ul>
+    <p class="inv-head">Czego się nie przechowuje</p>
+    <p>Twojego adresu IP, konta, imienia i nazwiska, adresu e-mail, plików cookie ani danych o Twoim urządzeniu. Do udostępnionego profilu nic o Tobie nie trafia, a udostępnione profile są publiczne.</p>
+    <p>Tę stronę hostuje Cloudflare i widzi Twoje połączenie tak jak każdy host. Przy udostępnianiu profilu działa też Cloudflare Turnstile, szybka kontrola, że jesteś człowiekiem. Przeglądarka trzyma losowy identyfikator na Twoim urządzeniu, aby pamiętać, na co głosowałeś.</p>
   </section>
 
   <section id="support" class="sr">
@@ -379,6 +422,7 @@
   <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>, darmowa aplikacja na Windows do zapisywania, przycinania i udostępniania klipów wideo.</p>
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">Kod źródłowy</a>
+    <a href="/pl/eq/">Biblioteka EQ</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Lista zmian</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestie i błędy</a>
     <a href="https://ko-fi.com/keaclip">Ko-fi</a>

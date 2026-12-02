@@ -89,6 +89,49 @@ for (const rel of pages) {
   const fromSite = [...table.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map((c) => c[1].trim()));
   check('the site support table is the README support table', JSON.stringify(fromSite) === JSON.stringify(fromReadme) && fromSite.length > 1, JSON.stringify({ fromSite, fromReadme }));
 }
+// ---- the EQ library pages
+{
+  const headers = fs.readFileSync(path.join(site, '_headers'), 'utf8');
+  const cspOf = (block) => (block.match(/Content-Security-Policy: (.*)/g) || []).map((l) => l.slice(28));
+  const blocks = headers.split(/^(?=\S)/m);
+  const general = cspOf(blocks.find((b) => b.startsWith('/*')))[0];
+  check('the site CSP still allows scripts and styles from the site only, plus fetches to itself and GitHub', /script-src 'self';/.test(general) && /style-src 'self';/.test(general) && /connect-src 'self' https:\/\/api\.github\.com;/.test(general));
+  const shareBlocks = ['/eq/share/', '/:lang/eq/share/'].map((p) => blocks.find((b) => b.startsWith(p + '\n')));
+  check('only the share pages let Cloudflare Turnstile in, and replace the general CSP rather than add to it', shareBlocks.every((b) => b && /! Content-Security-Policy/.test(b) && /script-src 'self' https:\/\/challenges\.cloudflare\.com;/.test(b) && /frame-src https:\/\/challenges\.cloudflare\.com;/.test(b) && !/unsafe/.test(b)));
+  check('no other rule loosens the CSP', !/unsafe-/.test(headers) && (headers.match(/challenges\.cloudflare\.com/g) || []).length === 4);
+
+  for (const rel of ['eq/index.html', 'eq/share/index.html', ...BUILT.flatMap((c) => [`${c}/eq/index.html`, `${c}/eq/share/index.html`])]) {
+    const html = fs.readFileSync(path.join(site, rel), 'utf8');
+    check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
+    check(`${rel}: has a title, a description, the strings and its own script`, /<title>[^<]+<\/title>/.test(html) && /name="description" content="[^"]+"/.test(html) && /<script id="strings"/.test(html) && /<script type="module" src="\/eq\/(eq|share)\.js">/.test(html));
+  }
+  for (const rel of pages) {
+    const html = fs.readFileSync(path.join(site, rel), 'utf8');
+    const home = rel === 'index.html' ? '/' : '/' + rel.replace('index.html', '');
+    check(`${rel}: links to its own language's library, in the nav and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 2);
+    check(`${rel}: the privacy section lists what is stored and what is not`, /class="inv-head"/.test(html) && (html.match(/<li>/g) || []).length > 0 && html.split('class="inv-head"').length === 3);
+  }
+  const share = fs.readFileSync(path.join(site, 'eq/share/index.html'), 'utf8');
+  check('the share page has a title, maker, model, generation, note and a Turnstile place, and nothing is sent without JavaScript', ['s-title', 's-maker', 's-model', 's-generation', 's-note', 's-turnstile'].every((id) => share.includes(`id="${id}"`)) && !/<form[^>]*\saction=/.test(share));
+  const admin = fs.readFileSync(path.join(site, 'admin/index.html'), 'utf8');
+  check('the admin page is not indexed and has no inline script', /noindex/.test(admin) && !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(admin.replace(/<script id="strings"[\s\S]*?<\/script>/, '')));
+  // the page scripts only import files that exist
+  for (const f of ['eq/eq.js', 'eq/share.js', 'eq/lib.js', 'admin/admin.js']) {
+    const src = fs.readFileSync(path.join(site, f), 'utf8');
+    const missing = [...src.matchAll(/from '([^']+)'/g)].map((m) => m[1]).filter((p) => !fs.existsSync(path.join(site, p.startsWith('/') ? p.slice(1) : path.join(path.dirname(f), p))));
+    check(`${f}: imports only files that exist`, missing.length === 0, missing.join(', '));
+    check(`${f}: never writes HTML from text`, !/innerHTML|outerHTML|insertAdjacentHTML|document\.write|eval\(/.test(src));
+  }
+}
+
+// ---- the library's own tests (validator, API on a fake D1, rate limits, voting, admin, seed import)
+{
+  let ok = true, detail = '';
+  try { execFileSync(process.execPath, ['--test', path.join(here, '..', 'library', 'tests', '*.test.mjs')], { stdio: 'pipe' }); }
+  catch (e) { ok = false; detail = String(e.stdout || '').split('\n').filter((l) => /^(not ok|# fail|✖)/.test(l)).slice(0, 8).join(' | ') || String(e.stderr || e).slice(0, 300); }
+  check('library tests pass (node --test library/tests)', ok, detail);
+}
+
 const css = fs.readFileSync(path.join(site, 'styles.css'), 'utf8');
 const hides = css.match(/[^{}]*\.sr[^{}]*\{[^}]*opacity:\s*0[^}]*\}/g) || [];
 check('the reveal hides things only under html.js and no-preference motion', hides.length > 0 && hides.every((r) => /html\.js /.test(r)) && /@media \(prefers-reduced-motion: no-preference\) \{[^@]*html\.js \.sr \{ opacity: 0/.test(css));

@@ -14,7 +14,11 @@
 // Keys starting with "js." are also written into the page as <script type="application/json" id="strings">
 // for app.js and demo.js (without the "js." prefix). A text may hold {name} values and one <a>...</a> link.
 //
-// Template slots: {{key}}, {{key|name=value|a=https://...}} and the page-wide {{@base}}, {{@htmlLang}},
+// Pages: template.html is the home page; the others are listed in PAGES (templates in site-src/pages/).
+// {{>name}} includes site-src/pages/_name.html. library/src/eqcore.mjs is copied to site/eq/eqcore.js.
+//
+// Template slots: {{key}}, {{key|name=value|a=https://...}} and the page-wide {{@base}} (where the site's files are:
+// "" on the English home page, "/" elsewhere), {{@home}} (this language's home: "/" or "/de/"), {{@htmlLang}},
 // {{@head}}, {{@strings}}, {{@langmenu}}. Parameter values are trusted HTML written in the template.
 
 import fs from 'node:fs';
@@ -28,6 +32,12 @@ const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 ? path.resolve(
 const OUT = opt('--out', path.join(here, '..', 'site'));
 const I18N = opt('--i18n', path.join(here, 'i18n'));
 const SITE = 'https://ruru-app.pages.dev';
+// The pages every language gets: where its template is and its folder under the language's root.
+const PAGES = [
+  { src: 'template.html', dir: '' },
+  { src: 'pages/eq.html', dir: 'eq/' },
+  { src: 'pages/share.html', dir: 'eq/share/' },
+];
 const ORDER = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pt-BR', 'ja', 'zh-CN', 'ko', 'pl'];
 
 const fail = (m) => { console.error('build: ' + m); process.exit(1); };
@@ -81,19 +91,21 @@ function renderText(S, key, params) {
   return out;
 }
 
-function renderPage(code, template, used) {
+function renderPage(code, page, template, used) {
   const S = data[code];
   const root = code === 'en';
-  const base = root ? '' : '/';
-  const urlOf = (c) => (c === 'en' ? '/' : `/${c}/`);
+  const home = page.dir === '';
+  const base = root && home ? '' : '/';
+  const langRoot = (c) => (c === 'en' ? '/' : `/${c}/`);
+  const urlOf = (c) => langRoot(c) + page.dir;
   const self = urlOf(code);
   const others = built.filter((c) => c !== 'en');
 
   const head = [
     `<link rel="canonical" href="${SITE}${self}">`,
     ...built.map((c) => `<link rel="alternate" hreflang="${c}" href="${SITE}${urlOf(c)}">`),
-    `<link rel="alternate" hreflang="x-default" href="${SITE}/">`,
-    ...(root && others.length ? ['<script src="lang-redirect.js"></script>'] : []),
+    `<link rel="alternate" hreflang="x-default" href="${SITE}${urlOf('en')}">`,
+    ...(root && home && others.length ? ['<script src="lang-redirect.js"></script>'] : []),
   ].join('\n');
 
   const strings = {};
@@ -112,12 +124,14 @@ function renderPage(code, template, used) {
 
   const special = {
     base,
+    home: langRoot(code),
     htmlLang: esc(S._htmlLang || code),
     head,
     strings: stringsJson,
     langmenu,
   };
-  return template.replace(/\{\{([^{}]*)\}\}/g, (m, inner) => {
+  const included = template.replace(/\{\{>([a-z-]+)\}\}/g, (m, n) => read(path.join(here, 'pages', `_${n}.html`)));
+  return included.replace(/\{\{([^{}]*)\}\}/g, (m, inner) => {
     const parts = inner.trim().split('|');
     const name = parts[0].trim();
     if (name.startsWith('@')) {
@@ -133,21 +147,28 @@ function renderPage(code, template, used) {
 }
 
 // ---- build
-const template = read(path.join(here, 'template.html'));
+const templates = PAGES.map((p) => read(path.join(here, p.src)));
 const pages = new Map();
 let used = new Set();
 for (const c of built) {
   used = new Set();
-  pages.set(c === 'en' ? 'index.html' : `${c}/index.html`, renderPage(c, template, used));
+  PAGES.forEach((p, i) => pages.set(`${c === 'en' ? '' : c + '/'}${p.dir}index.html`, renderPage(c, p, templates[i], used)));
   const unused = textKeys(data[c]).filter((k) => !used.has(k));
   if (unused.length) fail(`${c}.json has keys the template never uses: ${unused.join(', ')}`);
 }
 
+// The profile rules are one module: the server and the website run the same file.
+const EQCORE_FROM = path.join(here, '..', 'library', 'src', 'eqcore.mjs');
+const EQCORE_TO = 'eq/eqcore.js';
+const eqcore = '// Copied from library/src/eqcore.mjs by site-src/build.mjs. Do not edit here.\n' + read(EQCORE_FROM);
+
 // Pages of languages that are pending (or gone) must not stay in the site.
 const stale = [];
 for (const c of files.filter((f) => f !== 'en')) {
-  const rel = `${c}/index.html`;
-  if (!pages.has(rel) && fs.existsSync(path.join(OUT, rel))) stale.push(rel);
+  for (const p of PAGES) {
+    const rel = `${c}/${p.dir}index.html`;
+    if (!pages.has(rel) && fs.existsSync(path.join(OUT, rel))) stale.push(rel);
+  }
 }
 
 if (flag('--check')) {
@@ -158,6 +179,8 @@ if (flag('--check')) {
     else if (read(p) !== html) bad.push(`${rel} is out of date`);
   }
   for (const rel of stale) bad.push(`${rel} should not exist`);
+  if (!fs.existsSync(path.join(OUT, EQCORE_TO))) bad.push(`${EQCORE_TO} is missing`);
+  else if (read(path.join(OUT, EQCORE_TO)) !== eqcore) bad.push(`${EQCORE_TO} is out of date`);
   if (bad.length) { console.error('site/ is not what the build gives:\n  ' + bad.join('\n  ') + '\nRun: node site-src/build.mjs'); process.exit(1); }
   console.log(`site/ is up to date (${built.join(', ')})`);
 } else {
@@ -166,6 +189,8 @@ if (flag('--check')) {
     fs.mkdirSync(path.dirname(p), { recursive: true });
     fs.writeFileSync(p, html);
   }
+  fs.mkdirSync(path.join(OUT, 'eq'), { recursive: true });
+  fs.writeFileSync(path.join(OUT, EQCORE_TO), eqcore);
   for (const rel of stale) {
     fs.rmSync(path.join(OUT, rel));
     try { fs.rmdirSync(path.dirname(path.join(OUT, rel))); } catch { /* not empty: leave it */ }

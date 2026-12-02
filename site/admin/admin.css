@@ -1,0 +1,10 @@
+/* The admin page: big tap targets for a phone. */
+main { padding-top: 24px; }
+.login { display: grid; gap: 16px; max-width: 24rem; }
+.login .button { border: 0; cursor: pointer; font-family: inherit; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tab { cursor: pointer; background: transparent; color: var(--ink); font: inherit; font-size: 14px; }
+.tab[aria-pressed="true"] { background: var(--raised); border-color: var(--ink-4); }
+.decide { flex: 1 1 0; min-height: 52px; border-radius: 9px; border: 1px solid var(--line); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; color: var(--ink); background: transparent; }
+.decide.yes { background: var(--calm); color: var(--page); border-color: transparent; }
+.decide:disabled { opacity: .5; cursor: default; }
