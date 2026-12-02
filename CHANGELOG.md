@@ -1,5 +1,57 @@
 # Changelog
 
+## 0.3.4 (2 December 2026)
+
+### Faster controls
+
+- The volume slider now changes the headphones while you drag, not when you let go. Ruru sends the newest
+  value as soon as the headphones answer the last one, so it never floods them. On a QC Ultra (1st Gen) each
+  step takes about 56 ms. The noise level, the headphones' own equaliser and each maker's sliders work the same way.
+- Play, pause and skip change on screen at once. A battery reading in progress no longer holds them back (it
+  could take up to 3 seconds before).
+
+### Now Playing
+
+- The Sound page shows what is playing: song, artist, cover, the time played and the time left. Long titles
+  scroll only when they don't fit. On Windows it works with Spotify, browsers, VLC, Apple Music and other
+  players, and play, pause and skip go straight to the player. Linux reads MPRIS players. Android reads the
+  playing app after you allow notification access. An iPhone or Mac doesn't let apps see other apps' music, so
+  Ruru says so there and shows its own sleep sounds.
+
+### Equaliser
+
+- Save your equaliser as a profile. Export it as a .ruru-eq file or copy it as a code to paste anywhere, and
+  import either. Each profile remembers which headphones it was made on. On import the curve glides into place
+  and Ruru says Imported.
+- Windows: Download and install Equalizer APO now asks Windows for permission properly, so the installer
+  starts. If you choose No, Ruru says so and Try again asks again. The downloaded file is deleted afterwards,
+  including any left by 0.3.2 or 0.3.3.
+
+### Your headphones
+
+- Settings shows what your headphones support. A setting they don't have is greyed out with the reason
+  instead of being hidden.
+- Headphone names are cleaned up (for example "LE-WH-1000XM5" shows as "Sony WH-1000XM5"), and you can rename
+  your headphones.
+- Tools > Lab has Copy report and Report a bug, which opens a GitHub issue ready to fill in. The report never
+  contains Bluetooth addresses, serial numbers or your user name.
+
+### Fixes
+
+- Android: no crash when the Equaliser is first switched on after turning the phone. Sleep sounds pause instead
+  of playing from the phone speaker if your earbuds disconnect. An alarm with notifications blocked now asks for
+  them, and the alarm screen no longer shows the PIN prompt over itself.
+- iPhone: a one-time alarm no longer repeats the next day, and alarms can no longer be set twice.
+- Night and sleep: a new night no longer forgets to put back settings from the night before, and a setting is
+  remembered for putting back even if the headphones answer slowly.
+- Bose: Ruru now allows only the 27 commands it actually uses, the same way as every other maker. Tested on a
+  real QC Ultra (1st Gen).
+- Every maker: a write to the headphones can no longer hang for ever, and a damaged reply no longer swallows
+  the next good one.
+- Desktop: a blocked Bluetooth library shows a message instead of leaving Ruru on Connecting. 24-hour clocks show
+  24-hour times. Start with Windows no longer freezes the window for a moment. With no headphones nearby, Ruru
+  looks for them less often while its window is hidden.
+
 ## 0.3.3 (2 December 2026)
 
 - Windows, Mac and Linux: Check for updates and the Equalizer APO download now work in the installed app. Since 0.2.0 the installed app was missing the part of Java that makes web requests, so Check for updates stayed on Checking and never finished. It worked when run from the source code, which is why the tests missed it. The build now refuses to make an app that leaves that part out. If you have 0.2.0 to 0.3.2, download 0.3.3 from the website once; after that, Check for updates works.
