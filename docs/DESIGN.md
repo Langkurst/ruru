@@ -98,7 +98,7 @@ The accent appears in at most two places on a screen. Switches and sliders are i
     sentence and the buttons, centred in the content area; the sidebar keeps the owl and the status.
   - Pages change with a cross-fade: the old page fades out in 150ms, the new one fades in over 250ms
     starting 80ms later and rises 8dp, ease-out-quint. Reduced motion changes pages instantly.
-  - Keyboard: Ctrl+1 to 6 (Command on a Mac) open the pages in the sidebar, top to bottom, whichever are
+  - Keyboard: Ctrl+1 to 7 (Command on a Mac) open the pages in the sidebar, top to bottom, whichever are
     listed; Tab goes through the sidebar first, then the page. The chosen page is kept while the app runs, also when the window is closed.
 - No rows of equal cards, no stat tiles, no hero.
 - The first window is 1100 x 720, or 92% of the screen's work area (the screen without the taskbar or
@@ -164,12 +164,20 @@ sentence under the headphones' own 3-band equaliser says why.
 
 ### Shared profiles: Browse, Share, Add this profile, the drop zone
 
-- The preset panel's buttons start with Browse profiles and end with Share. Browse opens a sheet (a 600dp card, centred, on a
-  computer window; a sheet from the bottom on a phone or narrow window) that fades and rises 16dp on the move curve: opacity and
-  translation only. It asks the library only when it opens. Title, Close, a search box, an All headphones switch (off, with
+- The preset panel's buttons start with "Browse the shared library" and end with Share. Browse goes to the Library page: a row
+  right under Equaliser in the sidebar (where the equaliser exists), and on a phone a card at the top of the Sound tab ("Shared
+  library", one line, a chevron) that opens the page one step in, with Back. A fifth bottom tab was rejected: five tabs leave
+  72dp each at 360dp, tight for the longer tab names in other languages. The page asks the library only when it is opened and lets go
+  of it when it is left. Title and one sentence, Ruru (40dp) at the right, a search box, an All headphones switch (off, with
   "Showing profiles for <maker model>", while headphones are connected), then one 11dp-radius row per profile: title, headphones,
-  credit (AutoEq or the person who shared it), a 112 x 40dp curve on a fixed 9 dB scale, upvotes, Upvote and Add. Offline or any
-  error is one plain sentence and Try again. Phones use the same sheet.
+  credit (AutoEq or the person who shared it), a 112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and Add. Upvote
+  answers at once (outlined with an up arrow, then filled and "Upvoted", the count one higher) and is taken back with a short
+  plain sentence if the library does not answer. Offline, an empty list or an empty search is one plain sentence and one action
+  (Try again, Show all headphones, Clear search), with a 72dp Ruru that blinks slowly.
+- Press feedback: every button and row dips to 0.96 (rows 0.985) on a press and springs back in about 150 ms with a little overshoot,
+  one modifier (`pressSpring`) in a graphics layer. Ruru reacts a little: the Upvote arrow pops and a small owl by the count
+  blinks as an upvote goes in, and the owl by the title hops once when Add is pressed. Draw step only; with reduced motion nothing
+  moves; nothing animates while the page is idle or off screen.
 - Every way of adding a profile (a file, a pasted code, a drop, a link, the library) ends at one card, "Add this profile?",
   drawn over the whole window: the name, where it was made, the curve exactly as it will play, and, if it had to change, a
   short note (boosts held to 12 dB, the first 20 bands kept, the preamp lowered so the loudest point stays at 0 dB). Cancel

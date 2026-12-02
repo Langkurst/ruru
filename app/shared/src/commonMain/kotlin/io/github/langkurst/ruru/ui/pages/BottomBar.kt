@@ -31,6 +31,7 @@ import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.Txt
 import io.github.langkurst.ruru.ui.focusRing
 import io.github.langkurst.ruru.ui.hoverSpec
+import io.github.langkurst.ruru.ui.pressSpring
 import io.github.langkurst.ruru.ui.res.*
 import org.jetbrains.compose.resources.stringResource
 
@@ -71,6 +72,7 @@ private fun BarTab(tab: PhoneTab, selected: Boolean, modifier: Modifier, onClick
             PhoneTab.Sound -> Res.string.page_sound
             PhoneTab.Sleep -> Res.string.page_sleep
             PhoneTab.More -> Res.string.page_more
+            PhoneTab.Library -> Res.string.page_library
         },
     )
     val icon = when (tab) {
@@ -78,10 +80,12 @@ private fun BarTab(tab: PhoneTab, selected: Boolean, modifier: Modifier, onClick
         PhoneTab.Sound -> NavIcon.Speaker
         PhoneTab.Sleep -> NavIcon.Moon
         PhoneTab.More -> NavIcon.More
+        PhoneTab.Library -> NavIcon.Library
     }
     Column(
         modifier
             .height(BottomBarHeight - 1.dp)
+            .pressSpring(interaction)
             .focusRing(interaction, shape)
             .clip(shape)
             .selectable(selected, role = Role.Tab, interactionSource = interaction, indication = null, onClick = onClick)

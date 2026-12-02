@@ -20,7 +20,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 
 /** The line icons of the sidebar and the bottom bar, drawn here so no icon font or image is needed. */
-internal enum class NavIcon { Headphones, Gear, Refresh, Sliders, Moon, Devices, Tools, Speaker, More, Bug, Coffee }
+internal enum class NavIcon { Headphones, Gear, Refresh, Sliders, Moon, Devices, Tools, Speaker, More, Bug, Coffee, Library }
 
 @Composable
 internal fun NavIconView(icon: NavIcon, colour: Color, size: Dp, modifier: Modifier = Modifier) {
@@ -104,6 +104,12 @@ internal fun DrawScope.drawNavIcon(icon: NavIcon, colour: Color) {
                 val arc = Path().apply { arcTo(Rect((13 - r) * s, (12 - r) * s, (13 + r) * s, (12 + r) * s), -42f, 84f, true) }
                 drawPath(arc, colour, style = stroke)
             }
+        }
+        NavIcon.Library -> {
+            // Three books on a shelf: two upright spines and one leaning.
+            drawRoundRect(colour, Offset(4f * s, 4f * s), Size(4.5f * s, 16f * s), CornerRadius(1.2f * s), style = stroke)
+            drawRoundRect(colour, Offset(10.5f * s, 4f * s), Size(4.5f * s, 16f * s), CornerRadius(1.2f * s), style = stroke)
+            line(17.2f, 5.6f, 20.6f, 19.2f)
         }
         NavIcon.More -> for (x in listOf(5f, 12f, 19f)) drawCircle(colour, 1.7f * s, Offset(x * s, 12f * s))
         NavIcon.Bug -> {

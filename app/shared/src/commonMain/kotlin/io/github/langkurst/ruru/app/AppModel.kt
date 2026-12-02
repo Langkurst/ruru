@@ -18,10 +18,15 @@ import kotlin.concurrent.Volatile
  * The pages of the app, in sidebar order (docs/DESIGN.md, "Pages"). [Sleep] and [More] are the phone's
  * tabs of the same names. [Status] is the "no headphones" screen and is never remembered.
  */
-enum class DeskPage { Sound, Equaliser, Night, Devices, Settings, Tools, Sleep, More, About, Status }
+enum class DeskPage { Sound, Equaliser, Library, Night, Devices, Settings, Tools, Sleep, More, About, Status }
 
 /** The tabs of the bottom bar on a phone or a narrow window. */
-enum class PhoneTab { Headphones, Sound, Sleep, More }
+enum class PhoneTab {
+    Headphones, Sound, Sleep, More,
+
+    /** The shared library: opened from a card on the Sound tab, so it has no icon in the bar (the Sound tab stays lit). */
+    Library,
+}
 
 /** Holds the running controller and swaps it when the user turns demo mode on or off. */
 class AppModel(
@@ -41,6 +46,32 @@ class AppModel(
 
     /** The tab the bottom bar shows (phones and narrow windows). Kept here for the same reason as [page]. */
     val tab = MutableStateFlow(PhoneTab.Headphones)
+
+    private var libraryFromTab = PhoneTab.Sound
+    private var libraryFromPage = DeskPage.Equaliser
+
+    /** Goes to the Library page, remembering where the person came from so [leaveLibrary] can return there. */
+    fun openLibrary() {
+        if (tab.value != PhoneTab.Library) libraryFromTab = tab.value
+        if (page.value != DeskPage.Library) libraryFromPage = page.value
+        page.value = DeskPage.Library
+        tab.value = PhoneTab.Library
+    }
+
+    /** The window changed layout: the page (wide) and the tab (narrow) both say whether the Library is showing, so make the new one agree with the old. */
+    fun carryLibraryTo(wide: Boolean) {
+        if (wide) {
+            if (tab.value == PhoneTab.Library) page.value = DeskPage.Library else if (page.value == DeskPage.Library) page.value = libraryFromPage
+        } else {
+            if (page.value == DeskPage.Library) tab.value = PhoneTab.Library else if (tab.value == PhoneTab.Library) tab.value = libraryFromTab
+        }
+    }
+
+    /** Back from the Library page to the tab and page it was opened from. Does nothing when the Library is not open. */
+    fun leaveLibrary() {
+        if (tab.value == PhoneTab.Library) tab.value = libraryFromTab
+        if (page.value == DeskPage.Library) page.value = libraryFromPage
+    }
 
     /** What the simulated headset of demo mode is called, for the demo switch's hint. */
     val demoName: String by lazy { DemoHeadsets.nameOf(demoFamily) }

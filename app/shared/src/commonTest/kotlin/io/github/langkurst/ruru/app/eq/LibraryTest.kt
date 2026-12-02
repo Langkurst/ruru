@@ -281,6 +281,68 @@ class LibraryTest {
     }
 
     @Test
+    fun `an upvote shows at once and the library's own count replaces it when it answers`() {
+        val gate = kotlinx.coroutines.CompletableDeferred<Int>()
+        val inner = FakeLibraryApi(listOf(entry("a", votes = 4)))
+        val api = object : LibraryApi {
+            override suspend fun list(query: LibraryQuery) = inner.list(query)
+            override suspend fun vote(id: String, install: String): Int = gate.await()
+        }
+        val store = MemorySettingsStore()
+        val m = library(api, store)
+        m.open()
+        until("list") { m.ui.value.profiles.size == 1 }
+        m.vote("a")
+        // No waiting: the request has not been answered, yet the row already shows the upvote.
+        assertTrue("a" in m.ui.value.voted, "voted straight away")
+        assertEquals(5, m.ui.value.profiles.single().votes, "count one higher straight away")
+        assertTrue("a" !in library(api, store).ui.value.voted, "nothing is remembered until the library has answered")
+        gate.complete(7)
+        until("answered") { m.ui.value.profiles.single().votes == 7 }
+        assertTrue("a" in m.ui.value.voted)
+        until("remembered") { "a" in library(api, store).ui.value.voted }
+    }
+
+    @Test
+    fun `an upvote that does not go through is taken back and said so`() {
+        val gate = kotlinx.coroutines.CompletableDeferred<Int>()
+        val inner = FakeLibraryApi(listOf(entry("a", votes = 4)))
+        val api = object : LibraryApi {
+            override suspend fun list(query: LibraryQuery) = inner.list(query)
+            override suspend fun vote(id: String, install: String): Int = gate.await()
+        }
+        val store = MemorySettingsStore()
+        val m = library(api, store)
+        m.open()
+        until("list") { m.ui.value.profiles.size == 1 }
+        m.vote("a")
+        assertEquals(5, m.ui.value.profiles.single().votes)
+        gate.completeExceptionally(LibraryException("no"))
+        until("rolled back") { m.ui.value.voteFailed == "a" }
+        assertEquals(4, m.ui.value.profiles.single().votes, "the count is back to what it was")
+        assertTrue("a" !in m.ui.value.voted, "and the row can be upvoted again")
+        assertTrue("a" !in library(api, store).ui.value.voted, "nothing was remembered")
+    }
+
+    @Test
+    fun `a second press while the first upvote is on its way sends nothing more`() {
+        val gate = kotlinx.coroutines.CompletableDeferred<Int>()
+        val sent = ArrayList<String>()
+        val inner = FakeLibraryApi(listOf(entry("a", votes = 4)))
+        val api = object : LibraryApi {
+            override suspend fun list(query: LibraryQuery) = inner.list(query)
+            override suspend fun vote(id: String, install: String): Int { sent += id; return gate.await() }
+        }
+        val m = library(api)
+        m.open()
+        until("list") { m.ui.value.profiles.size == 1 }
+        m.vote("a"); m.vote("a"); m.vote("a")
+        gate.complete(5)
+        until("answered") { m.ui.value.profiles.single().votes == 5 }
+        assertEquals(listOf("a"), sent)
+    }
+
+    @Test
     fun `show more adds the next page without repeating`() {
         val all = (1..45).map { entry("id$it", votes = 100 - it) }
         val api = FakeLibraryApi(all)

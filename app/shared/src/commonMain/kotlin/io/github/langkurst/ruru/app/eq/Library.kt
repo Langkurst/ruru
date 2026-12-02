@@ -222,11 +222,11 @@ object BrowseFilter {
     fun byVotes(list: List<LibraryProfile>): List<LibraryProfile> = list.sortedByDescending { it.votes }
 }
 
-/** What the Browse sheet draws. */
+/** What the Library page draws. */
 data class LibraryUi(
     val open: Boolean = false,
     val loading: Boolean = false,
-    /** True after a failed ask: the sheet shows one plain sentence and Try again. */
+    /** True after a failed ask: the page shows one plain sentence and Try again. */
     val failed: Boolean = false,
     val profiles: List<LibraryProfile> = emptyList(),
     val next: String? = null,
@@ -237,13 +237,20 @@ data class LibraryUi(
     val headphones: String? = null,
     /** Whether the person has asked at all since opening (so "nothing here" is not shown before the first answer). */
     val answered: Boolean = false,
+    /** What the person sees as upvoted: [confirmed] plus [pending]. */
     val voted: Set<String> = emptySet(),
+    /** Upvotes the library has accepted (and the only ones that are remembered). */
+    val confirmed: Set<String> = emptySet(),
+    /** Upvotes sent and not answered yet: shown as done, one higher, but not remembered. */
+    val pending: Set<String> = emptySet(),
+    /** The rows exactly as the library sent them; [profiles] is these with the pending upvotes counted. */
+    val loaded: List<LibraryProfile> = emptyList(),
     /** An upvote that could not be sent (the id), shown quietly on its row. */
     val voteFailed: String? = null,
 )
 
 /**
- * The library's state and its asks. The library is asked only when the person opens the sheet ([open]), searches, switches
+ * The library's state and its asks. The library is asked only when the person opens the Library page ([open]), searches, switches
  * "All headphones", presses Try again or Load more, and a vote is sent only when Upvote is pressed. Nothing here runs at start-up.
  * [install] is a random id made once and kept in the settings: it only stops one install voting twice and is never tied to a person.
  */
@@ -253,8 +260,19 @@ class LibraryModel(
     private val scope: CoroutineScope,
     private val searchPauseMs: Long = SEARCH_PAUSE_MS,
 ) {
-    private val current = MutableStateFlow(LibraryUi(voted = loadVoted()))
+    private val current = MutableStateFlow(loadVoted().let { LibraryUi(voted = it, confirmed = it) })
     val ui: StateFlow<LibraryUi> = current
+
+    /** Every change goes through here, so [LibraryUi.profiles] and [LibraryUi.voted] always follow from the loaded rows and the upvotes. */
+    private fun set(change: (LibraryUi) -> LibraryUi) {
+        current.update { old ->
+            val u = change(old)
+            u.copy(
+                voted = u.confirmed + u.pending,
+                profiles = if (u.pending.isEmpty()) u.loaded else u.loaded.map { if (it.id in u.pending) it.copy(votes = it.votes + 1) else it },
+            )
+        }
+    }
 
     private var maker: String? = null
     private var model: String? = null
@@ -267,13 +285,13 @@ class LibraryModel(
         this.maker = maker
         this.model = model
         val label = io.github.langkurst.ruru.dsp.EqProfile.madeOnText(maker, model)
-        current.update { it.copy(headphones = label) }
+        set { it.copy(headphones = label) }
     }
 
-    /** The person pressed Browse: show the sheet and ask the library (the only way it is ever asked). */
+    /** The person opened the Library page: ask the library (the only way it is ever asked). */
     fun open() {
         val narrow = BrowseFilter.canNarrow(maker, model)
-        current.update { it.copy(open = true, search = "", allHeadphones = !narrow, profiles = emptyList(), next = null, failed = false, answered = false) }
+        set { it.copy(open = true, search = "", allHeadphones = !narrow, loaded = emptyList(), next = null, failed = false, answered = false, voteFailed = null) }
         reload()
     }
 
@@ -281,12 +299,12 @@ class LibraryModel(
         job?.cancel()
         searchJob?.cancel()
         generation++
-        current.update { it.copy(open = false, loading = false, loadingMore = false) }
+        set { it.copy(open = false, loading = false, loadingMore = false, voteFailed = null) }
     }
 
     fun setSearch(text: String) {
         val t = text.take(80)
-        current.update { it.copy(search = t) }
+        set { it.copy(search = t) }
         searchJob?.cancel()
         searchJob = scope.launch {
             delay(searchPauseMs)
@@ -295,7 +313,7 @@ class LibraryModel(
     }
 
     fun setAllHeadphones(on: Boolean) {
-        current.update { it.copy(allHeadphones = on) }
+        set { it.copy(allHeadphones = on) }
         reload()
     }
 
@@ -306,17 +324,17 @@ class LibraryModel(
         val cursor = ui.next ?: return
         if (ui.loading || ui.loadingMore) return
         val gen = generation
-        current.update { it.copy(loadingMore = true) }
+        set { it.copy(loadingMore = true) }
         job = scope.launch {
             val asked = ui
             try {
                 val page = api.list(BrowseFilter.query(maker, model, asked.allHeadphones, asked.search, cursor))
                 if (gen != generation) return@launch
-                current.update { it.copy(loadingMore = false, profiles = (it.profiles + page.profiles).distinctBy { p -> p.id }, next = page.next) }
+                set { it.copy(loadingMore = false, loaded = (it.loaded + page.profiles).distinctBy { p -> p.id }, next = page.next) }
             } catch (e: Exception) {
                 if (gen != generation) return@launch
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                current.update { it.copy(loadingMore = false, failed = true) }
+                set { it.copy(loadingMore = false, failed = true) }
             }
         }
     }
@@ -325,33 +343,47 @@ class LibraryModel(
         job?.cancel()
         val gen = ++generation
         val ui = current.value
-        current.update { it.copy(loading = true, failed = false, loadingMore = false) }
+        set { it.copy(loading = true, failed = false, loadingMore = false) }
         job = scope.launch {
             try {
                 val page = api.list(BrowseFilter.query(maker, model, ui.allHeadphones, ui.search))
                 if (gen != generation) return@launch
-                current.update { it.copy(loading = false, failed = false, answered = true, profiles = page.profiles, next = page.next) }
+                set { it.copy(loading = false, failed = false, answered = true, loaded = page.profiles, next = page.next) }
             } catch (e: Exception) {
                 if (gen != generation) return@launch
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                current.update { it.copy(loading = false, failed = true, answered = true, profiles = emptyList(), next = null) }
+                set { it.copy(loading = false, failed = true, answered = true, loaded = emptyList(), next = null) }
             }
         }
     }
 
-    /** Upvote [id] once from this install. The count on the row follows the library's answer. */
+    /**
+     * Upvote [id] once from this install. The row answers at once (voted, count one higher: [LibraryUi.pending]) and the request
+     * follows; when the library answers, the row shows its own count and the upvote is remembered. If the request fails the row goes back
+     * to the library's figure and says so ([LibraryUi.voteFailed]). Only upvotes the library accepted are written to the settings, so an
+     * upvote that failed is never remembered, whatever else was in flight. Only a pressed Upvote button calls this.
+     */
     fun vote(id: String) {
         if (id in current.value.voted) return
-        current.update { it.copy(voteFailed = null) }
+        val loadedIn = generation
+        set { it.copy(voteFailed = null, pending = it.pending + id) }
         scope.launch {
             try {
                 val votes = api.vote(id, install())
-                val voted = current.value.voted + id
-                saveVoted(voted)
-                current.update { ui -> ui.copy(voted = voted, profiles = ui.profiles.map { if (it.id == id) it.copy(votes = votes) else it }) }
+                var remember = emptySet<String>()
+                set { ui ->
+                    remember = ui.confirmed + id
+                    // The library's own count replaces the guess, unless the list has been loaded again since (that load already has it).
+                    ui.copy(
+                        confirmed = remember,
+                        pending = ui.pending - id,
+                        loaded = if (loadedIn == generation) ui.loaded.map { if (it.id == id) it.copy(votes = votes) else it } else ui.loaded,
+                    )
+                }
+                saveVoted(remember)
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                current.update { it.copy(voteFailed = id) }
+                set { it.copy(voteFailed = id, pending = it.pending - id) }
             }
         }
     }

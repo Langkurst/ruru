@@ -3,12 +3,14 @@ package io.github.langkurst.ruru.ui
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -139,6 +141,27 @@ fun Modifier.focusRing(
             )
         }
         else -> border(2.dp, ring, shape)
+    }
+}
+
+/** How small a pressed button gets: 0.96 of its size. A row, which is wide, uses [ROW_PRESS_SCALE] so the dip stays a few pixels. */
+const val PRESS_SCALE = 0.96f
+const val ROW_PRESS_SCALE = 0.985f
+
+/**
+ * Press feedback for buttons and rows: while [interaction] is pressed the control dips to [pressed] of its size, and it springs back
+ * (with a little overshoot, settled in about 150 ms) when let go. One modifier for every control, so it feels the same everywhere.
+ * Put it before the clip and the fill, so the whole control scales. The scale is read only while drawing (a graphics layer), so a press
+ * recomposes the control twice (down, up) and nothing per frame. With reduced motion, and while disabled, nothing moves.
+ */
+fun Modifier.pressSpring(interaction: InteractionSource, enabled: Boolean = true, pressed: Float = PRESS_SCALE): Modifier = composed {
+    val reduce = LocalReduceMotion.current
+    val down by interaction.collectIsPressedAsState()
+    val scale = animateFloatAsState(if (down && enabled && !reduce) pressed else 1f, spring(dampingRatio = 0.5f, stiffness = 700f), label = "press")
+    graphicsLayer {
+        val s = scale.value
+        scaleX = s
+        scaleY = s
     }
 }
 
@@ -455,6 +478,7 @@ fun <T> ChoiceRow(
                         Modifier
                             .fillMaxWidth()
                             .height(36.dp)
+                            .pressSpring(rowInteraction, enabled, ROW_PRESS_SCALE)
                             .focusRing(rowInteraction, RowShape)
                             .clip(RowShape)
                             .fillBehind(tint)
@@ -502,6 +526,7 @@ fun QuietButton(
     val bg = animateColorAsState(if ((hovered || pressed) && enabled) c.bark else Color.Transparent, hoverSpec())
     Box(
         modifier
+            .pressSpring(interaction, enabled)
             .heightIn(min = 32.dp)
             .focusRing(interaction, RowShape)
             .clip(RowShape)
@@ -536,6 +561,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     )
     Box(
         modifier
+            .pressSpring(interaction, enabled)
             .heightIn(min = 32.dp)
             .focusRing(interaction, RowShape)
             .clip(RowShape)

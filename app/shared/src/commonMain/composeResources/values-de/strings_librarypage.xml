@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library page: its sidebar row, its title and lead, the Sound-tab card on a phone, and the Equaliser page link to it. -->
+    <string name="page_library">Bibliothek</string>
+    <string name="page_library_lead">Equalizer-Profile, die andere Leute und AutoEq geteilt haben. Suche darin, bewerte die guten positiv und füge eines deiner Liste hinzu.</string>
+    <string name="library_back">Zurück</string>
+    <string name="library_show_all">Alle Kopfhörer anzeigen</string>
+    <string name="library_clear_search">Suche löschen</string>
+    <string name="library_link_title">Geteilte Bibliothek</string>
+    <string name="library_link_body">Profile, die andere für deine Kopfhörer geteilt haben, die am besten bewerteten zuerst.</string>
+    <string name="library_browse_page">Geteilte Bibliothek durchsuchen</string>
+</resources>

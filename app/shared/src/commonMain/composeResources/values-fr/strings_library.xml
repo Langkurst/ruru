@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
-    <string name="library_browse">Parcourir les profils</string>
     <string name="library_share">Partager</string>
-    <string name="library_sheet_title">Profils partagés</string>
-    <string name="library_close">Fermer</string>
     <string name="library_search_hint">Chercher par nom ou casque</string>
     <string name="library_all_headphones">Tous les casques</string>
     <string name="library_showing_for">Profils pour %1$s</string>

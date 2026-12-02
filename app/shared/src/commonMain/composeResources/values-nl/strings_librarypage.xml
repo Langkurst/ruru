@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library page: its sidebar row, its title and lead, the Sound-tab card on a phone, and the Equaliser page link to it. -->
+    <string name="page_library">Bibliotheek</string>
+    <string name="page_library_lead">Equalizerprofielen die andere mensen en AutoEq hebben gedeeld. Zoek erin, geef de goede een stem en voeg er een toe aan je eigen lijst.</string>
+    <string name="library_back">Terug</string>
+    <string name="library_show_all">Alle koptelefoons tonen</string>
+    <string name="library_clear_search">Zoekopdracht wissen</string>
+    <string name="library_link_title">Gedeelde bibliotheek</string>
+    <string name="library_link_body">Profielen die anderen voor jouw koptelefoon hebben gedeeld, de meest gestemde eerst.</string>
+    <string name="library_browse_page">De gedeelde bibliotheek bekijken</string>
+</resources>

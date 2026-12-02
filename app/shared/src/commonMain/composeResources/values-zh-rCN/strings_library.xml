@@ -1,10 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
-    <string name="library_browse">浏览配置文件</string>
     <string name="library_share">分享</string>
-    <string name="library_sheet_title">共享的配置文件</string>
-    <string name="library_close">关闭</string>
     <string name="library_search_hint">按名称或耳机搜索</string>
     <string name="library_all_headphones">所有耳机</string>
     <string name="library_showing_for">%1$s 的配置文件</string>

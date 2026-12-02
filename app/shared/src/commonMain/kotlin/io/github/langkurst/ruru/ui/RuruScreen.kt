@@ -29,6 +29,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -111,7 +112,9 @@ import io.github.langkurst.ruru.ui.pages.LocalProEq
 import io.github.langkurst.ruru.ui.pages.LocalFileDrop
 import io.github.langkurst.ruru.ui.pages.LocalLibrary
 import io.github.langkurst.ruru.ui.pages.LocalProfilePrompter
-import io.github.langkurst.ruru.ui.pages.LibrarySheet
+import io.github.langkurst.ruru.ui.pages.LibraryLinkCard
+import io.github.langkurst.ruru.ui.pages.LibraryPageHost
+import io.github.langkurst.ruru.ui.pages.LocalOpenLibrary
 import io.github.langkurst.ruru.ui.pages.ProfilePromptOverlay
 import io.github.langkurst.ruru.ui.pages.profileIdentity
 import io.github.langkurst.ruru.app.eq.FileDropState
@@ -202,9 +205,12 @@ fun RuruScreen(
                 controller.setEq(HeadphoneEq(bass.coerceIn(range), mid.coerceIn(range), treble.coerceIn(range)))
             }
         }
+        profiles.confirmed(ready)
         profiles.dismiss()
     }
-    CompositionLocalProvider(LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
+    // The Library page is a row in the sidebar (or a card on the phone's Sound tab); the Equaliser page's link goes to it too.
+    val openLibrary: (() -> Unit)? = if (library == null) null else model::openLibrary
+    CompositionLocalProvider(LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night).then(modifier)) {
         if (maxWidth >= DeskMinWidth) {
             // A computer window: sidebar and pages, as in docs/DESIGN.md.
@@ -215,12 +221,18 @@ fun RuruScreen(
             // A phone or a narrow window: one scrolling column for the tab chosen in the bottom bar.
             val tabs = available.phoneTabs()
             val chosen by model.tab.collectAsState()
-            val tab = if (chosen in tabs) chosen else PhoneTab.Headphones
+            // The Library page has no tab of its own: the Sound tab's card opens it, and Sound stays lit while it is open.
+            val tab = if (chosen in tabs || (chosen == PhoneTab.Library && library != null)) chosen else PhoneTab.Headphones
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     // Each tab starts at its top: the scroll position is not carried from one to the next.
                     key(tab) {
-                        Column(
+                        if (tab == PhoneTab.Library) {
+                            // Its list scrolls by itself (a lazy list), so this column does not.
+                            Column(Modifier.widthIn(max = 520.dp).fillMaxSize().padding(16.dp)) {
+                                LibraryPageHost(state, controller, onBack = model::leaveLibrary)
+                            }
+                        } else Column(
                             Modifier
                                 .widthIn(max = 520.dp)
                                 .fillMaxSize()
@@ -234,18 +246,46 @@ fun RuruScreen(
                                     state.message?.let { MessageBar(it.text(), controller::dismissMessage) }
                                     if (state.phase == Phase.Connected) Connected(state.headset, controller) else NotConnected(state, controller, model)
                                 }
-                                PhoneTab.Sound -> EqualiserPage(state, controller)
+                                PhoneTab.Sound -> {
+                                    if (library != null && available.shows(DeskPage.Library)) LibraryLinkCard(model::openLibrary)
+                                    EqualiserPage(state, controller)
+                                }
                                 PhoneTab.Sleep -> SleepPage(state, controller)
                                 PhoneTab.More -> MorePage(model, state, controller, appVersion, extras, updater, copyReport, showNight = available.shows(DeskPage.Night))
+                                PhoneTab.Library -> Unit
                             }
                         }
                     }
                 }
-                if (tabs.size > 1) BottomBar(tabs, tab) { model.tab.value = it }
+                if (tabs.size > 1) BottomBar(tabs, if (tab == PhoneTab.Library) PhoneTab.Sound else tab) { model.tab.value = it }
+            }
+        }
+        // The library is asked once when the Library page comes up and let go of when it goes, not when the window crosses the width where
+        // the layout changes (that rebuilds the page but is not the person opening it again).
+        if (library != null) {
+            val pageNow by model.page.collectAsState()
+            val tabNow by model.tab.collectAsState()
+            val wide = maxWidth >= DeskMinWidth
+            val here = if (wide) pageNow == DeskPage.Library else tabNow == PhoneTab.Library
+            var libraryOpen by remember { mutableStateOf(here) }
+            var layoutWide by remember { mutableStateOf(wide) }
+            LaunchedEffect(here, wide) {
+                if (wide == layoutWide) {
+                    libraryOpen = here
+                } else {
+                    // The window crossed the width where the layout changes: carry "on the Library page" over to the other layout's page or
+                    // tab, and keep the library as it is (this is not the person opening or leaving the page).
+                    layoutWide = wide
+                    model.carryLibraryTo(wide)
+                }
+            }
+            val openNow = libraryOpen
+            DisposableEffect(library, openNow) {
+                if (openNow) library.open()
+                onDispose { if (openNow) library.close() }
             }
         }
         PairingOverlay(pairing)
-        library?.let { LibrarySheet(it, profiles, wide = maxWidth >= DeskMinWidth) }
         ProfilePromptOverlay(prompt, canAdd = proEq != null || state.headset.eq != null, deviceOnly = proEq == null, onAdd = addProfile, onCancel = profiles::dismiss)
     }
     }
@@ -487,6 +527,7 @@ private fun ModeList(modes: List<ListeningMode>, current: Int?, onSelect: (Int) 
                     Modifier
                         .fillMaxWidth()
                         .height(rowHeight)
+                        .pressSpring(interaction, pressed = ROW_PRESS_SCALE)
                         // On the yellow marker the usual ring disappears; the marker's own ink shows.
                         .focusRing(interaction, shape, if (selected) c.onEye else null)
                         .clip(shape)

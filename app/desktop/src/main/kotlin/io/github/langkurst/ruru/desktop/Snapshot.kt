@@ -88,7 +88,7 @@ import kotlin.system.exitProcess
 
 /**
  * Renders the real app off-screen to a PNG, for checking the design and for README screenshots.
- * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
+ * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
  * headphones like the app does and waits for them.
  */
 fun main(args: Array<String>) {
@@ -106,6 +106,7 @@ fun main(args: Array<String>) {
     val frame = "--frame" in args
     val page = when (args.firstOrNull { it.startsWith("--page=") }?.substringAfter('=')) {
         "equaliser" -> DeskPage.Equaliser
+        "library" -> DeskPage.Library
         "night" -> DeskPage.Night
         "devices" -> DeskPage.Devices
         "settings" -> DeskPage.Settings
@@ -116,6 +117,7 @@ fun main(args: Array<String>) {
     val tab = when (args.firstOrNull { it.startsWith("--tab=") }?.substringAfter('=')) {
         "sound" -> PhoneTab.Sound
         "sleep" -> PhoneTab.Sleep
+        "library" -> PhoneTab.Library
         "more" -> PhoneTab.More
         else -> PhoneTab.Headphones
     }
@@ -255,7 +257,7 @@ fun main(args: Array<String>) {
         override suspend fun pickText(title: String): PickedText? = null
         override suspend fun saveText(title: String, suggestedName: String, text: String) = false
     }, scope, reload = {})
-    // --library=fake opens the Browse sheet over a made-up library (all drops the "narrowed to your headphones" start, offline makes the library
+    // --library=fake gives the Library page a made-up library to show (open it with --page=library, or --tab=library on a phone; all drops the "narrowed to your headphones" start, offline makes the library
     // unreachable), --drop=profile|other draws the drop zone over the curve, --prompt=1 the "Add this profile?" card for a made-up profile
     // that has to be adjusted. All of them run on stand-ins, so nothing goes online and nothing is added.
     val libraryArg = args.firstOrNull { it.startsWith("--library=") }?.substringAfter('=')
@@ -263,8 +265,8 @@ fun main(args: Array<String>) {
         val api = FakeLibraryApi(sampleLibrary(), failWith = if (it == "offline") LibraryException("offline") else null)
         LibraryModel(api, MemorySettingsStore(), scope).also { m ->
             m.setHeadphones("Bose", "QuietComfort Ultra Headphones")
-            m.open()
-            if (it == "all") m.setAllHeadphones(true)
+            // The page asks the library itself when it opens; "all" then lifts the narrowing a moment later.
+            if (it == "all") scope.launch { kotlinx.coroutines.delay(400); m.setAllHeadphones(true) }
         }
     }
     val drops = args.firstOrNull { it.startsWith("--drop=") }?.substringAfter('=')?.let {

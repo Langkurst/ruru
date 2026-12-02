@@ -76,11 +76,20 @@ private fun Path.ln(m: Fit, px: Float, py: Float) = lineTo(m.x(px), m.y(py))
 private fun Path.cb(m: Fit, a: Float, b: Float, c: Float, d: Float, e: Float, f: Float) =
     cubicTo(m.x(a), m.y(b), m.x(c), m.y(d), m.x(e), m.y(f))
 
-fun DrawScope.drawOwl() {
+/** [blink] is how far the lids are shut, 0 (open) to 1 (shut); only the reacting owl ([RuruOwl]) ever passes it. */
+fun DrawScope.drawOwl(blink: Float = 0f) {
     val s = size.minDimension
     val ox = (size.width - s) / 2f
     val oy = (size.height - s) / 2f
-    if (s > FULL_MARK_ABOVE_PX) drawFullOwl(Fit(ox, oy, s / 1024f)) else drawSmallOwl(Fit(ox, oy, s / 64f))
+    if (s > FULL_MARK_ABOVE_PX) {
+        val m = Fit(ox, oy, s / 1024f)
+        drawFullOwl(m)
+        if (blink > 0f) for (cx in listOf(404f, 620f)) oval(m, OwlColours.Body, cx, 452f, 104f, 104f * blink)
+    } else {
+        val m = Fit(ox, oy, s / 64f)
+        drawSmallOwl(m)
+        if (blink > 0f) for (cx in listOf(24.5f, 39.5f)) oval(m, OwlColours.Body, cx, 32f, 7.8f, 7.8f * blink)
+    }
 }
 
 /** art/ruru.svg, in its paint order. */

@@ -56,6 +56,16 @@ class ProfilePrompter {
     private val current = MutableStateFlow<ProfilePrompt?>(null)
     val state: StateFlow<ProfilePrompt?> = current
 
+    private val addedCount = MutableStateFlow(0)
+
+    /** Goes up each time a person confirms a profile that was proposed with a [source] (a library profile), so the page it came from can react. */
+    val added: StateFlow<Int> = addedCount
+
+    /** The person confirmed [ready]; call this when it has been added. */
+    fun confirmed(ready: ProfilePrompt.Ready) {
+        if (ready.source != null) addedCount.update { it + 1 }
+    }
+
     private var count = 0L
 
     /** A profile file's text or a code (or, failing that, an AutoEq file named [fileName]). */

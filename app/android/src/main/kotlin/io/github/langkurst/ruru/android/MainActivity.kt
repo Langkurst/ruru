@@ -131,6 +131,12 @@ class MainActivity : ComponentActivity() {
         val reduceMotion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
         // A profile that another app or the website handed to Ruru is shown on "Add this profile?" (not again after the phone is turned).
         if (savedInstanceState == null) IncomingProfiles.handle(intent, contentResolver)
+        // System Back on the Library page goes back to the tab it was opened from instead of leaving the app.
+        val libraryBack = object : androidx.activity.OnBackPressedCallback(false) {
+            override fun handleOnBackPressed() = app.model.leaveLibrary()
+        }
+        onBackPressedDispatcher.addCallback(this, libraryBack)
+        lifecycleScope.launch { app.model.tab.collect { libraryBack.isEnabled = it == io.github.langkurst.ruru.app.PhoneTab.Library } }
         setContent {
             RuruTheme(reduceMotion = reduceMotion) {
                 RuruScreen(app.model, RURU_VERSION, Modifier.windowInsetsPadding(WindowInsets.safeDrawing), extras = extras, proEq = app.proEq, night = app.night, sleep = app.sleepModel, backup = app.backup, library = app.library)
