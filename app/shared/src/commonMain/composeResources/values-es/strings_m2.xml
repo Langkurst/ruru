@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
+    <string name="compat_title">Lo que admiten tus auriculares</string>
+    <string name="compat_maker">Fabricante</string>
+    <string name="compat_support">Compatibilidad</string>
+    <string name="compat_rename">Cambiar nombre</string>
+    <string name="compat_rename_label">Nombre de estos auriculares</string>
+    <string name="compat_rename_placeholder">Tu nombre para ellos</string>
+    <string name="compat_use_usual">Usar el nombre habitual</string>
+    <string name="compat_works">Funciona con estos auriculares</string>
+    <string name="compat_missing">No disponible en estos auriculares</string>
+    <string name="compat_feature_battery">Nivel de batería</string>
+    <string name="compat_feature_noise">Nivel de ruido</string>
+    <string name="compat_feature_playback">Volumen y reproducción</string>
+    <string name="compat_feature_maker">Ajustes del fabricante</string>
+    <string name="compat_feature_settings">Ajustes y controles</string>
+    <string name="compat_tier_any">Aún sin controles</string>
+    <string name="compat_why_not_reported">Estos auriculares no lo indican.</string>
+    <string name="compat_why_no_modes">Este firmware no tiene modos de escucha.</string>
+    <string name="compat_why_no_cancelling">Estos auriculares no cancelan el ruido.</string>
+    <string name="compat_why_no_wind">Wind Block no es un ajuste aparte aquí.</string>
+    <string name="compat_why_no_immersive">Estos auriculares no tienen Immersive Audio.</string>
+    <string name="compat_why_battery_only">Ruru solo puede leer la batería de estos auriculares.</string>
+    <string name="compat_why_no_link">Ruru aún no llega a los controles de este fabricante.</string>
+    <string name="compat_why_turned_off">No disponible con los ajustes actuales.</string>
+    <string name="tools_lab_report_bug">Informar de un error</string>
+    <string name="tools_lab_bug_copied">El informe completo está en el portapapeles. Pégalo en la página que se abrió en el navegador.</string>
+    <string name="tools_lab_bug_no_browser">El informe completo está en el portapapeles. Abre github.com/Langkurst/ruru/issues/new y pégalo allí.</string>
+    <string name="vendor_sony_auto_ambient_sensitivity_off">Activa primero el nivel ambiente automático.</string>
+</resources>

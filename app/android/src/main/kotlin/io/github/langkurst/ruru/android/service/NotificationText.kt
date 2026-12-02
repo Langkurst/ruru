@@ -1,6 +1,7 @@
 package io.github.langkurst.ruru.android.service
 
 import io.github.langkurst.ruru.app.AppState
+import io.github.langkurst.ruru.app.HeadphoneNames
 import io.github.langkurst.ruru.app.Phase
 
 /** What the notification says. Pure, so the choice is tested; the words themselves are Android resources. */
@@ -13,7 +14,7 @@ sealed interface NotificationLine {
 
     companion object {
         fun of(state: AppState): NotificationLine =
-            of(state.phase, state.headset.info?.customName?.takeIf { it.isNotBlank() } ?: state.headset.connection.deviceName)
+            of(state.phase, if (state.phase == Phase.Connected) HeadphoneNames.shared.displayName(state) else null)
 
         /** [name] is what the headphones are called; a blank one reads as no name. */
         fun of(phase: Phase, name: String?): NotificationLine {

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
+    <string name="compat_title">O que seu fone suporta</string>
+    <string name="compat_maker">Fabricante</string>
+    <string name="compat_support">Suporte</string>
+    <string name="compat_rename">Renomear</string>
+    <string name="compat_rename_label">Nome deste fone</string>
+    <string name="compat_rename_placeholder">Seu nome para ele</string>
+    <string name="compat_use_usual">Usar o nome habitual</string>
+    <string name="compat_works">Funciona neste fone</string>
+    <string name="compat_missing">Indisponível neste fone</string>
+    <string name="compat_feature_battery">Nível da bateria</string>
+    <string name="compat_feature_noise">Nível de ruído</string>
+    <string name="compat_feature_playback">Volume e reprodução</string>
+    <string name="compat_feature_maker">Ajustes do fabricante</string>
+    <string name="compat_feature_settings">Ajustes e controles</string>
+    <string name="compat_tier_any">Ainda sem controles</string>
+    <string name="compat_why_not_reported">Este fone não informa isso.</string>
+    <string name="compat_why_no_modes">Este firmware não tem modos de audição.</string>
+    <string name="compat_why_no_cancelling">Este fone não cancela ruído.</string>
+    <string name="compat_why_no_wind">Wind Block não é um ajuste separado aqui.</string>
+    <string name="compat_why_no_immersive">Este fone não tem Immersive Audio.</string>
+    <string name="compat_why_battery_only">O Ruru só consegue ler a bateria deste fone.</string>
+    <string name="compat_why_no_link">O Ruru ainda não alcança os controles deste fabricante.</string>
+    <string name="compat_why_turned_off">Indisponível com os ajustes atuais.</string>
+    <string name="tools_lab_report_bug">Relatar um erro</string>
+    <string name="tools_lab_bug_copied">O relatório completo está na área de transferência. Cole na página aberta no navegador.</string>
+    <string name="tools_lab_bug_no_browser">O relatório completo está na área de transferência. Abra github.com/Langkurst/ruru/issues/new e cole lá.</string>
+    <string name="vendor_sony_auto_ambient_sensitivity_off">Ative primeiro o nível ambiente automático.</string>
+</resources>

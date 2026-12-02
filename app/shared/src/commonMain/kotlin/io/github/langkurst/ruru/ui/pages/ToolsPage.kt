@@ -14,7 +14,9 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import io.github.langkurst.ruru.app.RURU_VERSION
 import io.github.langkurst.ruru.app.tools.LabController
-import io.github.langkurst.ruru.app.tools.LabReport
+import io.github.langkurst.ruru.app.BugReportLink
+import io.github.langkurst.ruru.app.ConnectionReport
+import androidx.compose.ui.platform.LocalUriHandler
 import io.github.langkurst.ruru.app.tools.LabState
 import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.ui.ButtonRow
@@ -88,9 +90,12 @@ internal fun ToolPanels(state: AppState, controller: HeadsetController, appVersi
     }
 }
 
+/** What the Lab's report buttons last did. */
+private enum class LabDone { Copied, Bug, BugNoBrowser }
+
 /**
  * The Lab: a scan that only reads. It asks the open session to read what the headphones report (GET only,
- * through the session's write guards) and lists the answers; Copy report puts the list on the clipboard.
+ * through the session's write guards) and lists the answers; Copy report puts the whole report on the clipboard (the headset facts, the support tier, the list and the recent log, with addresses, serial numbers and user names removed), and Report a bug does that and opens the bug form.
  */
 @Composable
 private fun LabPanel(state: AppState, controller: HeadsetController, appVersion: String) {
@@ -103,7 +108,11 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
     LaunchedEffect(lab) { if (autoStart) lab.start() }
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
-    var copied by remember(phase) { mutableStateOf(false) }
+    val browser = LocalUriHandler.current
+    // What the last press of Copy report or Report a bug did, so the line under the buttons can say so.
+    var done by remember(phase) { mutableStateOf<LabDone?>(null) }
+    // The full report: the headset facts, the support tier, the Lab's list once it has run, and the recent log, with the private text taken out.
+    fun report(): String = ConnectionReport.build(state, appVersion, lab = (phase as? LabState.Done)?.lines)
     Panel(stringResource(Res.string.tools_lab_title), Modifier.widthIn(max = 620.dp)) {
         Txt(stringResource(Res.string.tools_lab_text), Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth))
         Spacer(Modifier.height(4.dp))
@@ -111,13 +120,27 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
         Spacer(Modifier.height(12.dp))
         ButtonRow {
             PrimaryButton(stringResource(Res.string.tools_lab_start), lab::start, enabled = phase != LabState.Scanning)
-            if (phase is LabState.Done) {
-                val system = LocalSystemKind.current.platformName.ifEmpty { state.platformName }
-                QuietButton(stringResource(if (copied) Res.string.tools_lab_copied else Res.string.tools_lab_copy), {
-                    clipboard.setText(AnnotatedString(LabReport.build(appVersion, system, state.headset.info?.modelName, phase.lines)))
-                    copied = true
-                })
+            QuietButton(stringResource(if (done == LabDone.Copied) Res.string.tools_lab_copied else Res.string.tools_lab_copy), {
+                clipboard.setText(AnnotatedString(report()))
+                done = LabDone.Copied
+            })
+            QuietButton(stringResource(Res.string.tools_lab_report_bug), {
+                // The report is too long for an address, so it goes on the clipboard and the form opens with a few short fields filled in.
+                clipboard.setText(AnnotatedString(report()))
+                val opened = runCatching { browser.openUri(BugReportLink.url(state, appVersion)) }.isSuccess
+                done = if (opened) LabDone.Bug else LabDone.BugNoBrowser
+            })
+        }
+        when (done) {
+            LabDone.Bug -> {
+                Spacer(Modifier.height(8.dp))
+                Txt(stringResource(Res.string.tools_lab_bug_copied), Ruru.type.small, c.ink2, Modifier.widthIn(max = HintMaxWidth))
             }
+            LabDone.BugNoBrowser -> {
+                Spacer(Modifier.height(8.dp))
+                Txt(stringResource(Res.string.tools_lab_bug_no_browser), Ruru.type.small, c.ink2, Modifier.widthIn(max = HintMaxWidth))
+            }
+            else -> Unit
         }
         when (phase) {
             LabState.Idle -> Unit

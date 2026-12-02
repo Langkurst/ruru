@@ -95,6 +95,10 @@ object SonyStateMapping {
     const val FOCUS_ON_VOICE = "sony_focus_on_voice"
     const val AUTO_AMBIENT = "sony_auto_ambient"
     const val AUTO_AMBIENT_SENSITIVITY = "sony_auto_ambient_sensitivity"
+
+    /** The reason the sensitivity is greyed out while the automatic level is off; the app swaps in the person's language by this key. */
+    const val SENSITIVITY_OFF_REASON = "Turn on Automatic ambient level first."
+    const val SENSITIVITY_OFF_REASON_KEY = "vendor_sony_auto_ambient_sensitivity_off"
     const val EQ_PRESET = "sony_eq_preset"
     const val EQ_BAND_PREFIX = "sony_eq_band_"
     const val AUTO_POWER_OFF = "sony_auto_power_off"
@@ -307,6 +311,9 @@ object SonyStateMapping {
                     AUTO_AMBIENT_SENSITIVITY, "Automatic level sensitivity",
                     value = nc.autoAmbientSensitivity?.let { SENSITIVITY_ORDER.indexOf(it) }?.takeIf { it >= 0 },
                     options = listOf("Low", "Standard", "High"),
+                    // The headphones only use the sensitivity while the automatic level is on, so it is greyed out with the reason otherwise.
+                    enabled = nc.autoAmbient == true,
+                    disabledReason = if (nc.autoAmbient == true) null else SENSITIVITY_OFF_REASON,
                 ),
             )
         }

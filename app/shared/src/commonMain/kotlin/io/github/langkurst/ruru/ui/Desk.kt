@@ -256,7 +256,7 @@ private fun Sidebar(
             OwlMark(52.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                val name = deviceName(state)
+                val name = headphoneName(state)
                 Txt(name, t.device, c.ink, Modifier.semantics { contentDescription = name }, maxLines = 1)
                 val line = statusLine(state, stringResource(Res.string.header_connected))
                 val dot = when (state.phase) {
