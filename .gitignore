@@ -35,3 +35,8 @@ keystore.properties
 *.jks
 *.keystore
 tools/sleep-sounds/out/
+
+# Cloudflare Pages dev: secrets and local state
+.dev.vars
+.wrangler/
+library/seed/*.sql

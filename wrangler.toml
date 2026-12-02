@@ -1,0 +1,21 @@
+name = "ruru-app"
+pages_build_output_dir = "site"
+compatibility_date = "2026-11-01"
+
+# The library. Create it once with:  npx wrangler d1 create ruru-library
+# then apply library/migrations with:  npx wrangler d1 migrations apply ruru-library --remote
+[[d1_databases]]
+binding = "DB"
+database_name = "ruru-library"
+database_id = "f9537d65-e704-43c5-b6a4-5cbb9cdec51e"
+migrations_dir = "library/migrations"
+
+[vars]
+# The public Turnstile site key (it is meant to be visible). This is Cloudflare's test key, which always passes.
+# Replace it with the key of your own widget (see library/NOTES.md), then deploy again.
+TURNSTILE_SITEKEY = "1x00000000000000000000AA"
+
+# Secrets are never written here. Set them once with:
+#   npx wrangler pages secret put LIBRARY_SECRET --project-name ruru-app
+#   npx wrangler pages secret put TURNSTILE_SECRET --project-name ruru-app
+#   npx wrangler pages secret put ADMIN_TOKEN --project-name ruru-app
