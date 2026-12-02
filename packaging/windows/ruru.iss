@@ -82,6 +82,14 @@ Source: "{#FontDir}\monasans_regular.ttf"; Flags: dontcopy
 Source: "{#FontDir}\monasans_semibold.ttf"; Flags: dontcopy
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
+[InstallDelete]
+; An update copies the new jars over the old folder, and every release names its jars differently, so the old ones
+; would stay for good (89 jars after a few updates, 28 of them unused). These two folders hold only files setup
+; wrote: the jars and the Java runtime. Ruru keeps its settings in the registry (java.util.prefs) and its other
+; data in %LOCALAPPDATA%\Ruru, never in here. Runs before the new files are copied; Ruru is closed by then.
+Type: filesandordirs; Name: "{app}\app"
+Type: filesandordirs; Name: "{app}\runtime"
+
 [Icons]
 Name: "{autoprograms}\Ruru"; Filename: "{app}\Ruru.exe"
 ; Off unless asked for with /DESKTOPICON (the setup shows no choices).
