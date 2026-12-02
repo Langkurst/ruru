@@ -35,7 +35,14 @@ import io.github.langkurst.ruru.app.eq.EqStatuses
 import io.github.langkurst.ruru.app.eq.FakeEqBackend
 import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.night.NightRunner
+import io.github.langkurst.ruru.app.eq.DropHover
 import io.github.langkurst.ruru.app.eq.EqFiles
+import io.github.langkurst.ruru.app.eq.FakeLibraryApi
+import io.github.langkurst.ruru.app.eq.FileDropState
+import io.github.langkurst.ruru.app.eq.LibraryException
+import io.github.langkurst.ruru.app.eq.LibraryModel
+import io.github.langkurst.ruru.app.eq.LibraryProfile
+import io.github.langkurst.ruru.app.eq.ProfilePrompter
 import io.github.langkurst.ruru.app.eq.PickedText
 import io.github.langkurst.ruru.app.settings.BackupModel
 import io.github.langkurst.ruru.app.settings.MemorySettingsStore
@@ -81,7 +88,7 @@ import kotlin.system.exitProcess
 
 /**
  * Renders the real app off-screen to a PNG, for checking the design and for README screenshots.
- * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
+ * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
  * headphones like the app does and waits for them.
  */
 fun main(args: Array<String>) {
@@ -248,11 +255,36 @@ fun main(args: Array<String>) {
         override suspend fun pickText(title: String): PickedText? = null
         override suspend fun saveText(title: String, suggestedName: String, text: String) = false
     }, scope, reload = {})
+    // --library=fake opens the Browse sheet over a made-up library (all drops the "narrowed to your headphones" start, offline makes the library
+    // unreachable), --drop=profile|other draws the drop zone over the curve, --prompt=1 the "Add this profile?" card for a made-up profile
+    // that has to be adjusted. All of them run on stand-ins, so nothing goes online and nothing is added.
+    val libraryArg = args.firstOrNull { it.startsWith("--library=") }?.substringAfter('=')
+    val library = libraryArg?.let {
+        val api = FakeLibraryApi(sampleLibrary(), failWith = if (it == "offline") LibraryException("offline") else null)
+        LibraryModel(api, MemorySettingsStore(), scope).also { m ->
+            m.setHeadphones("Bose", "QuietComfort Ultra Headphones")
+            m.open()
+            if (it == "all") m.setAllHeadphones(true)
+        }
+    }
+    val drops = args.firstOrNull { it.startsWith("--drop=") }?.substringAfter('=')?.let {
+        FileDropState().also { d -> d.set(if (it == "other") DropHover.Other else DropHover.Profile) }
+    }
+    val prompter = ProfilePrompter()
+    if ("--prompt=1" in args) {
+        prompter.propose(
+            EqProfile(
+                "Bright and punchy", RURU_VERSION, "Sony", "WH-1000XM5",
+                EqProfileCurve.Parametric(0.0, listOf(ParametricBand(60.0, 9.0, 0.7, FilterType.LOW_SHELF), ParametricBand(3000.0, 14.0, 1.4, FilterType.PEAK), ParametricBand(9000.0, 5.0, 0.7, FilterType.HIGH_SHELF))),
+            ),
+            source = "a file",
+        )
+    }
     val scene = ImageComposeScene(width = (widthDp * scale).toInt(), height = (heightDp * scale).toInt(), density = Density(scale)) {
         RuruTheme(dark = dark) {
             RuruWindowFrame(chrome) {
                 CompositionLocalProvider(LocalLabAutoStart provides ("--lab" in args)) {
-                    RuruScreen(model, RURU_VERSION, extras = extras, updates = update?.let(::StillUpdates), pages = pages, proEq = proEq, night = night, sleep = sleep, backup = backup)
+                    RuruScreen(model, RURU_VERSION, extras = extras, updates = update?.let(::StillUpdates), pages = pages, proEq = proEq, night = night, sleep = sleep, backup = backup, library = library, profiles = prompter, drops = drops)
                 }
             }
         }
@@ -281,6 +313,24 @@ fun main(args: Array<String>) {
     scene.close()
     model.stop()
     exitProcess(0)
+}
+
+/** A made-up library: a few profiles for the Bose headphones the demo shows and a few for others. */
+private fun sampleLibrary(): List<LibraryProfile> {
+    fun code(name: String, maker: String, model: String, preamp: Double, vararg bands: ParametricBand) =
+        EqProfile(name, RURU_VERSION, maker, model, EqProfileCurve.Parametric(preamp, bands.toList())).toCode()
+    fun profile(id: String, title: String, maker: String, model: String, votes: Int, source: String, credit: String?, note: String?, code: String) =
+        LibraryProfile(id, title, maker, model, null, note, votes, source, credit, code, "2026-11-30")
+    return listOf(
+        profile("b1", "Harman target", "Bose", "QuietComfort Ultra Headphones", 482, "autoeq", "oratory1990", "Closest to the Harman 2018 target.",
+            code("Harman target", "Bose", "QuietComfort Ultra Headphones", -4.5, ParametricBand(80.0, 4.5, 0.7, FilterType.LOW_SHELF), ParametricBand(2800.0, 2.5, 1.5), ParametricBand(8000.0, -3.0, 2.0))),
+        profile("b2", "Warm evening", "Bose", "QuietComfort Ultra Headphones", 213, "community", "Aroha", "Softer treble for late listening.",
+            code("Warm evening", "Bose", "QuietComfort Ultra Headphones", -3.0, ParametricBand(100.0, 3.0, 0.8, FilterType.LOW_SHELF), ParametricBand(6000.0, -4.0, 1.2), ParametricBand(12000.0, -2.5, 0.7, FilterType.HIGH_SHELF))),
+        profile("b3", "Podcast clear", "Bose", "QuietComfort Ultra Headphones", 96, "community", null, null,
+            code("Podcast clear", "Bose", "QuietComfort Ultra Headphones", -2.0, ParametricBand(150.0, -3.0, 0.9, FilterType.LOW_SHELF), ParametricBand(2500.0, 2.0, 1.1))),
+        profile("s1", "Neutral", "Sony", "WH-1000XM5", 640, "autoeq", "oratory1990", null,
+            code("Neutral", "Sony", "WH-1000XM5", -5.5, ParametricBand(60.0, 5.0, 0.7, FilterType.LOW_SHELF), ParametricBand(3500.0, 3.5, 1.6), ParametricBand(10000.0, -2.0, 0.7, FilterType.HIGH_SHELF))),
+    )
 }
 
 /** An updater frozen in one state, to draw that state of the card. */

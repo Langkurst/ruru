@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
+    <string name="library_browse">프로필 둘러보기</string>
+    <string name="library_share">공유</string>
+    <string name="library_sheet_title">공유된 프로필</string>
+    <string name="library_close">닫기</string>
+    <string name="library_search_hint">이름이나 헤드폰으로 검색</string>
+    <string name="library_all_headphones">모든 헤드폰</string>
+    <string name="library_showing_for">%1$s 프로필</string>
+    <string name="library_loading">프로필 불러오는 중</string>
+    <string name="library_offline">지금은 Ruru가 라이브러리에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="library_empty_for">이 헤드폰용 프로필이 아직 없습니다. 모든 헤드폰을 켜면 나머지를 볼 수 있습니다.</string>
+    <string name="library_empty_search">검색과 맞는 프로필이 없습니다.</string>
+    <string name="library_show_more">더 보기</string>
+    <string name="library_add">추가</string>
+    <string name="library_upvote">추천</string>
+    <string name="library_upvoted">추천함</string>
+    <string name="library_credit_autoeq">AutoEq</string>
+    <string name="library_credit_autoeq_by">AutoEq, 측정: %1$s</string>
+    <string name="library_credit_community">공유: %1$s</string>
+    <string name="library_credit_community_anon">커뮤니티가 공유함</string>
+    <string name="library_vote_failed">추천을 보내지 못했습니다. 다시 시도하세요.</string>
+    <plurals name="library_votes">
+        <item quantity="other">%1$d표</item>
+    </plurals>
+    <string name="library_curve_preview">%1$s 곡선</string>
+    <string name="prompt_title">이 프로필을 추가할까요?</string>
+    <string name="prompt_source">출처: %1$s</string>
+    <string name="prompt_adjusted">안전을 위해 조정됨</string>
+    <string name="prompt_note_gain">12dB를 넘는 부스트는 12dB로 제한했습니다.</string>
+    <string name="prompt_note_bands">처음 20개 밴드만 남겼습니다.</string>
+    <string name="prompt_note_preamp">소리가 0dB를 넘지 않도록 프리앰프를 %1$s dB로 맞췄습니다.</string>
+    <string name="prompt_connect_first">먼저 헤드폰을 연결한 다음 다시 열어 주세요.</string>
+    <string name="prompt_cannot_title">Ruru가 이것을 추가할 수 없습니다</string>
+    <string name="drop_ready">놓아서 이 프로필 추가</string>
+    <string name="drop_other">Ruru는 .ruru-eq와 AutoEq 파일을 추가할 수 있습니다</string>
+</resources>

@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -39,6 +40,7 @@ import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.eq.ProEqUi
 import io.github.langkurst.ruru.core.HeadphoneEq
 import io.github.langkurst.ruru.core.HeadphoneState
+import io.github.langkurst.ruru.dsp.EqLinks
 import io.github.langkurst.ruru.dsp.EqMorph
 import io.github.langkurst.ruru.dsp.EqProfile
 import io.github.langkurst.ruru.dsp.EqProfileCodec
@@ -179,15 +181,37 @@ internal fun rememberCopiedToast(copied: Boolean): ToastText? =
 @Composable
 internal fun ProfileButtons(ui: ProEqUi, model: ProEqModel, onCopied: () -> Unit) {
     val clipboard = LocalClipboardManager.current
+    val prompter = LocalProfilePrompter.current
+    val uri = LocalUriHandler.current
     val importTitle = stringResource(Res.string.eq_profile_import_file)
     val exportTitle = stringResource(Res.string.eq_profile_export)
-    if (ui.canImportExport) QuietButton(importTitle, { model.importFromFile(importTitle) })
-    QuietButton(stringResource(Res.string.eq_profile_paste), { model.importClipboard(clipboard.getText()?.text) })
+    BrowseButton()
+    // A file or a pasted code goes to the "Add this profile?" card, which shows the curve before anything changes.
+    if (ui.canImportExport) QuietButton(importTitle, { model.pickProfile(importTitle) { name, text -> prompter.proposeText(text, name) } })
+    QuietButton(stringResource(Res.string.eq_profile_paste), {
+        val text = clipboard.getText()?.text
+        if (text.isNullOrBlank() || !EqProfileCodec.looksLikeProfile(text)) model.importClipboard(text) else prompter.proposeText(text)
+    })
     if (ui.canImportExport) QuietButton(exportTitle, { model.exportProfileToFile(exportTitle) })
     QuietButton(stringResource(Res.string.eq_profile_copy), {
         clipboard.setText(AnnotatedString(model.exportCode()))
         onCopied()
     })
+    ShareButton { runCatching { uri.openUri(EqLinks.shareUrl(model.exportCode())) } }
+}
+
+/** Browse: opens the library sheet where this system can fetch it, and the library page in the browser where it cannot (no library on this system). */
+@Composable
+internal fun BrowseButton() {
+    val library = LocalLibrary.current
+    val uri = LocalUriHandler.current
+    QuietButton(stringResource(Res.string.library_browse), { if (library != null) library.open() else runCatching { uri.openUri(EqLinks.LIBRARY_URL) } })
+}
+
+/** Share: opens the website's share page with the sound in the address after the # (so nothing is sent until the person presses Submit there). */
+@Composable
+internal fun ShareButton(onShare: () -> Unit) {
+    QuietButton(stringResource(Res.string.library_share), onShare)
 }
 
 /** True for two seconds after [trigger] is called, for the "Code copied" message. */
@@ -208,7 +232,6 @@ internal fun rememberCopiedFlag(): Pair<Boolean, () -> Unit> {
 
 private sealed interface DeviceMsg {
     data object Copied : DeviceMsg
-    data class Imported(val name: String?, val madeOn: String?) : DeviceMsg
     /** [error] null means the clipboard held no Ruru code at all. */
     data class Failed(val error: EqProfileError?) : DeviceMsg
 }
@@ -236,56 +259,51 @@ internal fun DeviceProfileRow(eq: HeadphoneEq, range: IntRange, controller: Head
     val c = Ruru.colors
     val clipboard = LocalClipboardManager.current
     var msg by remember { mutableStateOf<DeviceMsg?>(null) }
-    var matched by remember { mutableStateOf(false) }
     var tick by remember { mutableStateOf(0) }
     LaunchedEffect(tick) {
         val m = msg
-        if (tick == 0 || (m !is DeviceMsg.Copied && m !is DeviceMsg.Imported)) return@LaunchedEffect
-        delay(if (m is DeviceMsg.Imported && m.madeOn != null) ProEqModel.TOAST_MS * 2 else ProEqModel.TOAST_MS)
+        if (tick == 0 || m !is DeviceMsg.Copied) return@LaunchedEffect
+        delay(ProEqModel.TOAST_MS)
         if (msg === m) msg = null
     }
-    val here = EqProfile.madeOnText(identity?.maker, identity?.model)
+    val prompter = LocalProfilePrompter.current
     fun paste() {
         val text = clipboard.getText()?.text
-        matched = false
         if (text.isNullOrBlank() || !EqProfileCodec.looksLikeProfile(text)) {
             msg = DeviceMsg.Failed(null)
             return
         }
+        // A readable code goes to the "Add this profile?" card (its Add sets Bass, Mid and Treble); a refused one says why, here.
         when (val r = EqProfileCodec.parse(text)) {
             is EqProfileParse.Refused -> msg = DeviceMsg.Failed(r.error)
             is EqProfileParse.Ok -> {
-                val (b, m, t) = r.profile.deviceValues()
-                controller.setEq(HeadphoneEq(b.coerceIn(range), m.coerceIn(range), t.coerceIn(range)))
-                matched = r.profile.curve is EqProfileCurve.Parametric
-                val there = r.profile.madeOn?.takeIf { here == null || !it.equals(here, ignoreCase = true) }
-                msg = DeviceMsg.Imported(r.profile.name, there)
-                tick += 1
+                msg = null
+                prompter.proposeText(text)
             }
         }
     }
     Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Txt(stringResource(Res.string.eq_profile_device_share), Ruru.type.section, c.ink2)
+        val uri = LocalUriHandler.current
+        fun here() = EqProfile(null, RURU_VERSION, identity?.maker, identity?.model, EqProfileCurve.Device(eq.bass, eq.mid, eq.treble))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BrowseButton()
             QuietButton(stringResource(Res.string.eq_profile_copy), {
-                val p = EqProfile(null, RURU_VERSION, identity?.maker, identity?.model, EqProfileCurve.Device(eq.bass, eq.mid, eq.treble))
-                clipboard.setText(AnnotatedString(p.toCode()))
-                matched = false
+                clipboard.setText(AnnotatedString(here().toCode()))
                 msg = DeviceMsg.Copied
                 tick += 1
             })
             QuietButton(stringResource(Res.string.eq_profile_paste), { paste() })
+            ShareButton { runCatching { uri.openUri(EqLinks.shareUrl(here().toCode())) } }
         }
         val m = msg
         val toast = when (m) {
             DeviceMsg.Copied -> rememberCopiedToast(true)
-            is DeviceMsg.Imported -> importedToast(m.name, m.madeOn)
             else -> null
         }
         val failed = m as? DeviceMsg.Failed
         val idle = when {
             failed != null -> errorSentence(failed.error)
-            matched -> stringResource(Res.string.eq_profile_device_matched)
             else -> stringResource(Res.string.eq_profile_device_hint)
         }
         ToastSlot(toast, idle, if (failed != null) c.alarm else c.ink3)

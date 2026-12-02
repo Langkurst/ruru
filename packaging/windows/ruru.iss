@@ -53,6 +53,8 @@ DisableDirPage=yes
 DisableReadyPage=yes
 DisableWelcomePage=yes
 DisableReadyMemo=yes
+; Registers .ruru-eq files and ruru:// links (see [Registry]), so Explorer is told the file types changed.
+ChangesAssociations=yes
 DirExistsWarning=no
 UsePreviousAppDir=yes
 ShowLanguageDialog=no
@@ -84,6 +86,19 @@ Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubd
 Name: "{autoprograms}\Ruru"; Filename: "{app}\Ruru.exe"
 ; Off unless asked for with /DESKTOPICON (the setup shows no choices).
 Name: "{autodesktop}\Ruru"; Filename: "{app}\Ruru.exe"; Check: DesktopIconRequested
+
+[Registry]
+; Opening a .ruru-eq file (double-click) or a ruru:// link (from the library on the website) starts Ruru on "Add this profile?", or
+; shows it in the copy that is already running. Per person (HKCU, like the rest of the setup), and taken out again by the uninstaller.
+Root: HKCU; Subkey: "Software\Classes\.ruru-eq"; ValueType: string; ValueName: ""; ValueData: "Ruru.EqProfile"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\.ruru-eq"; ValueType: string; ValueName: "Content Type"; ValueData: "application/x-ruru-eq"
+Root: HKCU; Subkey: "Software\Classes\Ruru.EqProfile"; ValueType: string; ValueName: ""; ValueData: "Ruru equaliser profile"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Ruru.EqProfile\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Ruru.exe,0"
+Root: HKCU; Subkey: "Software\Classes\Ruru.EqProfile\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Ruru.exe"" ""%1"""
+Root: HKCU; Subkey: "Software\Classes\ruru"; ValueType: string; ValueName: ""; ValueData: "URL:Ruru equaliser profile"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\ruru"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
+Root: HKCU; Subkey: "Software\Classes\ruru\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Ruru.exe,0"
+Root: HKCU; Subkey: "Software\Classes\ruru\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Ruru.exe"" ""%1"""
 
 [Run]
 ; Only for /RELAUNCH (the updater). A person installing by hand uses the Open Ruru button instead.

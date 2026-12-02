@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
+    <string name="library_browse">Parcourir les profils</string>
+    <string name="library_share">Partager</string>
+    <string name="library_sheet_title">Profils partagés</string>
+    <string name="library_close">Fermer</string>
+    <string name="library_search_hint">Chercher par nom ou casque</string>
+    <string name="library_all_headphones">Tous les casques</string>
+    <string name="library_showing_for">Profils pour %1$s</string>
+    <string name="library_loading">Chargement des profils</string>
+    <string name="library_offline">Ruru n'arrive pas à joindre la bibliothèque. Vérifiez votre connexion, puis réessayez.</string>
+    <string name="library_empty_for">Il n'y a pas encore de profil pour ce casque. Activez Tous les casques pour voir les autres.</string>
+    <string name="library_empty_search">Aucun profil ne correspond à cette recherche.</string>
+    <string name="library_show_more">Afficher plus</string>
+    <string name="library_add">Ajouter</string>
+    <string name="library_upvote">Voter pour</string>
+    <string name="library_upvoted">Voté</string>
+    <string name="library_credit_autoeq">AutoEq</string>
+    <string name="library_credit_autoeq_by">AutoEq, mesuré par %1$s</string>
+    <string name="library_credit_community">Partagé par %1$s</string>
+    <string name="library_credit_community_anon">Partagé par la communauté</string>
+    <string name="library_vote_failed">Le vote n'a pas été envoyé. Réessayez.</string>
+    <plurals name="library_votes">
+        <item quantity="one">%1$d vote</item>
+        <item quantity="other">%1$d votes</item>
+    </plurals>
+    <string name="library_curve_preview">Courbe de %1$s</string>
+    <string name="prompt_title">Ajouter ce profil ?</string>
+    <string name="prompt_source">De %1$s</string>
+    <string name="prompt_adjusted">Ajusté par sécurité</string>
+    <string name="prompt_note_gain">Les gains de plus de 12 dB ont été limités à 12 dB.</string>
+    <string name="prompt_note_bands">Seules les 20 premières bandes ont été gardées.</string>
+    <string name="prompt_note_preamp">Le préampli est réglé sur %1$s dB pour que le son ne dépasse jamais 0 dB.</string>
+    <string name="prompt_connect_first">Connectez d'abord votre casque, puis rouvrez ceci.</string>
+    <string name="prompt_cannot_title">Ruru ne peut pas ajouter ceci</string>
+    <string name="drop_ready">Déposez pour ajouter ce profil</string>
+    <string name="drop_other">Ruru accepte les fichiers .ruru-eq et AutoEq</string>
+</resources>

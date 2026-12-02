@@ -108,6 +108,16 @@ import io.github.langkurst.ruru.ui.pages.ProfileIdentity
 import io.github.langkurst.ruru.ui.pages.profileIdentity
 import io.github.langkurst.ruru.ui.pages.EqualiserPage
 import io.github.langkurst.ruru.ui.pages.LocalProEq
+import io.github.langkurst.ruru.ui.pages.LocalFileDrop
+import io.github.langkurst.ruru.ui.pages.LocalLibrary
+import io.github.langkurst.ruru.ui.pages.LocalProfilePrompter
+import io.github.langkurst.ruru.ui.pages.LibrarySheet
+import io.github.langkurst.ruru.ui.pages.ProfilePromptOverlay
+import io.github.langkurst.ruru.ui.pages.profileIdentity
+import io.github.langkurst.ruru.app.eq.FileDropState
+import io.github.langkurst.ruru.app.eq.LibraryModel
+import io.github.langkurst.ruru.app.eq.ProfilePrompt
+import io.github.langkurst.ruru.app.eq.ProfilePrompter
 import io.github.langkurst.ruru.ui.pages.LocalSystemKind
 import io.github.langkurst.ruru.ui.pages.MorePage
 import io.github.langkurst.ruru.ui.pages.PageAvailability
@@ -153,6 +163,12 @@ fun RuruScreen(
     sleep: SleepModel? = null,
     /** Saves and restores the settings; left out where the system has no file dialogs (the iPhone), and the Backup panel is left out too. */
     backup: BackupModel? = null,
+    /** The profile library, on a system that can fetch it (a computer). Left out, Browse opens the library page in the browser. */
+    library: LibraryModel? = null,
+    /** Where profiles arrive from outside (files, links, drops, the library) to be shown on the "Add this profile?" card. */
+    profiles: ProfilePrompter = ProfilePrompter.shared,
+    /** What is being dragged over the window, on a computer. */
+    drops: FileDropState? = null,
 ) {
     val controller by model.controller.collectAsState()
     val system = SystemKind.of(model.platformName)
@@ -166,7 +182,29 @@ fun RuruScreen(
     val copyReport = { clipboard.setText(AnnotatedString(ConnectionReport.build(state, appVersion))) }
     // The page colour goes on before the caller's modifier, so it also fills the strips behind a
     // phone's status and navigation bars that the safe-area padding in [modifier] leaves.
-    CompositionLocalProvider(LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system) {
+    val identity = if (state.phase == Phase.Connected) profileIdentity(state.headset) else null
+    // The library narrows to the connected headphones; this only tells it which they are and asks for nothing.
+    LaunchedEffect(library, identity) { library?.setHeadphones(identity?.maker, identity?.model) }
+    val prompt by profiles.state.collectAsState()
+    val addProfile: (ProfilePrompt.Ready) -> Unit = { ready ->
+        when {
+            proEq != null -> {
+                proEq.addProfile(ready.safe.profile)
+                // Show the person where it went: the Equaliser page eases to the new sound and says "Imported".
+                if (available.shows(DeskPage.Equaliser)) {
+                    model.page.value = DeskPage.Equaliser
+                    model.tab.value = PhoneTab.Sound
+                }
+            }
+            state.headset.eq != null -> {
+                val range = state.headset.eqRange ?: -10..10
+                val (bass, mid, treble) = ready.original.deviceValues()
+                controller.setEq(HeadphoneEq(bass.coerceIn(range), mid.coerceIn(range), treble.coerceIn(range)))
+            }
+        }
+        profiles.dismiss()
+    }
+    CompositionLocalProvider(LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night).then(modifier)) {
         if (maxWidth >= DeskMinWidth) {
             // A computer window: sidebar and pages, as in docs/DESIGN.md.
@@ -207,6 +245,8 @@ fun RuruScreen(
             }
         }
         PairingOverlay(pairing)
+        library?.let { LibrarySheet(it, profiles, wide = maxWidth >= DeskMinWidth) }
+        ProfilePromptOverlay(prompt, canAdd = proEq != null || state.headset.eq != null, deviceOnly = proEq == null, onAdd = addProfile, onCancel = profiles::dismiss)
     }
     }
 }

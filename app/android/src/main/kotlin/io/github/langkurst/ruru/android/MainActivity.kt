@@ -129,11 +129,20 @@ class MainActivity : ComponentActivity() {
         )
         // Android's "Remove animations" (animator duration scale 0) turns Ruru's motion off too.
         val reduceMotion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        // A profile that another app or the website handed to Ruru is shown on "Add this profile?" (not again after the phone is turned).
+        if (savedInstanceState == null) IncomingProfiles.handle(intent, contentResolver)
         setContent {
             RuruTheme(reduceMotion = reduceMotion) {
-                RuruScreen(app.model, RURU_VERSION, Modifier.windowInsetsPadding(WindowInsets.safeDrawing), extras = extras, proEq = app.proEq, night = app.night, sleep = app.sleepModel, backup = app.backup)
+                RuruScreen(app.model, RURU_VERSION, Modifier.windowInsetsPadding(WindowInsets.safeDrawing), extras = extras, proEq = app.proEq, night = app.night, sleep = app.sleepModel, backup = app.backup, library = app.library)
             }
         }
+    }
+
+    // Ruru is already open and another profile arrives (singleTask).
+    override fun onNewIntent(intent: android.content.Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        IncomingProfiles.handle(intent, contentResolver)
     }
 
     // Adverts are listened to only while Ruru is on screen.

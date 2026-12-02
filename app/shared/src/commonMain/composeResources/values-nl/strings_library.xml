@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
+    <string name="library_browse">Profielen bekijken</string>
+    <string name="library_share">Delen</string>
+    <string name="library_sheet_title">Gedeelde profielen</string>
+    <string name="library_close">Sluiten</string>
+    <string name="library_search_hint">Zoek op naam of koptelefoon</string>
+    <string name="library_all_headphones">Alle koptelefoons</string>
+    <string name="library_showing_for">Profielen voor %1$s</string>
+    <string name="library_loading">Profielen laden</string>
+    <string name="library_offline">Ruru kan de bibliotheek nu niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="library_empty_for">Er zijn nog geen profielen voor deze koptelefoon. Zet Alle koptelefoons aan om de rest te zien.</string>
+    <string name="library_empty_search">Geen profielen gevonden voor deze zoekopdracht.</string>
+    <string name="library_show_more">Meer tonen</string>
+    <string name="library_add">Toevoegen</string>
+    <string name="library_upvote">Upvoten</string>
+    <string name="library_upvoted">Geupvote</string>
+    <string name="library_credit_autoeq">AutoEq</string>
+    <string name="library_credit_autoeq_by">AutoEq, gemeten door %1$s</string>
+    <string name="library_credit_community">Gedeeld door %1$s</string>
+    <string name="library_credit_community_anon">Gedeeld door de community</string>
+    <string name="library_vote_failed">De stem is niet aangekomen. Probeer het opnieuw.</string>
+    <plurals name="library_votes">
+        <item quantity="one">%1$d stem</item>
+        <item quantity="other">%1$d stemmen</item>
+    </plurals>
+    <string name="library_curve_preview">Curve van %1$s</string>
+    <string name="prompt_title">Dit profiel toevoegen?</string>
+    <string name="prompt_source">Van %1$s</string>
+    <string name="prompt_adjusted">Aangepast voor de veiligheid</string>
+    <string name="prompt_note_gain">Versterkingen boven 12 dB zijn beperkt tot 12 dB.</string>
+    <string name="prompt_note_bands">Alleen de eerste 20 banden zijn bewaard.</string>
+    <string name="prompt_note_preamp">De voorversterker staat op %1$s dB zodat het geluid nooit boven 0 dB komt.</string>
+    <string name="prompt_connect_first">Verbind eerst je koptelefoon en open dit dan opnieuw.</string>
+    <string name="prompt_cannot_title">Ruru kan dit niet toevoegen</string>
+    <string name="drop_ready">Laat los om dit profiel toe te voegen</string>
+    <string name="drop_other">Ruru kan .ruru-eq- en AutoEq-bestanden toevoegen</string>
+</resources>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
+    <string name="library_browse">Przeglądaj profile</string>
+    <string name="library_share">Udostępnij</string>
+    <string name="library_sheet_title">Udostępnione profile</string>
+    <string name="library_close">Zamknij</string>
+    <string name="library_search_hint">Szukaj po nazwie lub słuchawkach</string>
+    <string name="library_all_headphones">Wszystkie słuchawki</string>
+    <string name="library_showing_for">Profile dla: %1$s</string>
+    <string name="library_loading">Wczytywanie profili</string>
+    <string name="library_offline">Ruru nie może teraz połączyć się z biblioteką. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="library_empty_for">Nie ma jeszcze profili dla tych słuchawek. Włącz Wszystkie słuchawki, żeby zobaczyć resztę.</string>
+    <string name="library_empty_search">Żaden profil nie pasuje do wyszukiwania.</string>
+    <string name="library_show_more">Pokaż więcej</string>
+    <string name="library_add">Dodaj</string>
+    <string name="library_upvote">Polub</string>
+    <string name="library_upvoted">Polubiono</string>
+    <string name="library_credit_autoeq">AutoEq</string>
+    <string name="library_credit_autoeq_by">AutoEq, pomiar: %1$s</string>
+    <string name="library_credit_community">Udostępnił(a) %1$s</string>
+    <string name="library_credit_community_anon">Udostępnione przez społeczność</string>
+    <string name="library_vote_failed">Nie udało się wysłać głosu. Spróbuj ponownie.</string>
+    <plurals name="library_votes">
+        <item quantity="one">%1$d głos</item>
+        <item quantity="few">%1$d głosy</item>
+        <item quantity="many">%1$d głosów</item>
+        <item quantity="other">%1$d głosu</item>
+    </plurals>
+    <string name="library_curve_preview">Krzywa: %1$s</string>
+    <string name="prompt_title">Dodać ten profil?</string>
+    <string name="prompt_source">Od: %1$s</string>
+    <string name="prompt_adjusted">Dostosowano dla bezpieczeństwa</string>
+    <string name="prompt_note_gain">Podbicia powyżej 12 dB ograniczono do 12 dB.</string>
+    <string name="prompt_note_bands">Zachowano tylko pierwszych 20 pasm.</string>
+    <string name="prompt_note_preamp">Przedwzmacniacz ustawiono na %1$s dB, żeby dźwięk nigdy nie przekroczył 0 dB.</string>
+    <string name="prompt_connect_first">Najpierw połącz słuchawki, potem otwórz to jeszcze raz.</string>
+    <string name="prompt_cannot_title">Ruru nie może tego dodać</string>
+    <string name="drop_ready">Upuść, aby dodać ten profil</string>
+    <string name="drop_other">Ruru dodaje pliki .ruru-eq i AutoEq</string>
+</resources>

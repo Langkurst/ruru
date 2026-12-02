@@ -2,7 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Paired headphones and earbuds only: no internet. Scanning (Nearby devices) is used to hear
+    <!-- The one network permission, and only this one (no network or Wi-Fi state): Browse profiles and Upvote ask the profile library on
+         ruru-app.pages.dev, and only when the person presses them (app/shared androidMain LibraryTransport.android.kt is the only code
+         that opens a connection). Nothing else in Ruru connects to anything. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Paired headphones and earbuds. Scanning (Nearby devices) is used to hear
          AirPods and Beats battery adverts and to find a headset's Bluetooth LE address, and is
          declared never for location. Android 11 and older cannot scan without the location
          permission, so that one is asked for there only, and only when a scan is needed. -->
@@ -50,6 +54,42 @@
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Equaliser profiles. Every one of these ends at the "Add this profile?" card, which shows the curve and changes nothing
+                 until Add is pressed. A .ruru-eq file opened with Ruru (by its type, or by its name for file managers that do not know
+                 the type): -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:mimeType="application/x-ruru-eq" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="content" />
+                <data android:host="*" />
+                <data android:mimeType="*/*" />
+                <data android:pathPattern=".*\\.ruru-eq" />
+                <data android:pathPattern=".*\\..*\\.ruru-eq" />
+                <data android:pathPattern=".*\\..*\\..*\\.ruru-eq" />
+            </intent-filter>
+            <!-- A profile file or some text with a RURU-EQ1: code in it, shared to Ruru from another app: -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="application/x-ruru-eq" />
+            </intent-filter>
+            <!-- The "Open in Ruru" link on the website's library (ruru://eq/import?code=...). Only that address is acted on: -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="ruru" android:host="eq" />
             </intent-filter>
         </activity>
 

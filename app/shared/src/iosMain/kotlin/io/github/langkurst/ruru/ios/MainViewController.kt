@@ -7,6 +7,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.window.ComposeUIViewController
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.RURU_VERSION
+import io.github.langkurst.ruru.app.eq.createLibraryModel
 import io.github.langkurst.ruru.app.night.NightRunner
 import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.app.sleep.NightHeadset
@@ -33,6 +34,9 @@ private val model by lazy {
 }
 
 // The night schedule while Ruru runs, and the bedtime reminder for when it isn't (see IosNightReminders).
+// The shared profile library: asks nothing until Browse is pressed (and an upvote goes only when Upvote is).
+private val library by lazy { createLibraryModel(scope) }
+
 private val nightRunner by lazy { NightRunner(createSettingsStore(), scope, model.nightHeadset()).also { it.start() } }
 private val sleepModel by lazy {
     val services = checkNotNull(IosSleepServices.shared) { "MainViewController creates the sleep services first" }
@@ -58,6 +62,6 @@ fun MainViewController(): UIViewController {
 
 private fun composeController(): UIViewController = ComposeUIViewController {
     RuruTheme(reduceMotion = UIAccessibilityIsReduceMotionEnabled()) {
-        RuruScreen(model, RURU_VERSION, Modifier.windowInsetsPadding(WindowInsets.safeDrawing), night = nightRunner, sleep = sleepModel)
+        RuruScreen(model, RURU_VERSION, Modifier.windowInsetsPadding(WindowInsets.safeDrawing), night = nightRunner, sleep = sleepModel, library = library)
     }
 }

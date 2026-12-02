@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
+    <string name="library_browse">プロファイルを探す</string>
+    <string name="library_share">共有</string>
+    <string name="library_sheet_title">共有されたプロファイル</string>
+    <string name="library_close">閉じる</string>
+    <string name="library_search_hint">名前やヘッドホンで検索</string>
+    <string name="library_all_headphones">すべてのヘッドホン</string>
+    <string name="library_showing_for">%1$s のプロファイル</string>
+    <string name="library_loading">プロファイルを読み込み中</string>
+    <string name="library_offline">Ruru はいまライブラリに接続できません。接続を確認して、もう一度お試しください。</string>
+    <string name="library_empty_for">このヘッドホン用のプロファイルはまだありません。「すべてのヘッドホン」をオンにすると他のものが見られます。</string>
+    <string name="library_empty_search">検索に合うプロファイルはありません。</string>
+    <string name="library_show_more">もっと見る</string>
+    <string name="library_add">追加</string>
+    <string name="library_upvote">高評価</string>
+    <string name="library_upvoted">高評価済み</string>
+    <string name="library_credit_autoeq">AutoEq</string>
+    <string name="library_credit_autoeq_by">AutoEq、測定: %1$s</string>
+    <string name="library_credit_community">共有: %1$s</string>
+    <string name="library_credit_community_anon">コミュニティが共有</string>
+    <string name="library_vote_failed">高評価を送信できませんでした。もう一度お試しください。</string>
+    <plurals name="library_votes">
+        <item quantity="other">%1$d 票</item>
+    </plurals>
+    <string name="library_curve_preview">%1$s のカーブ</string>
+    <string name="prompt_title">このプロファイルを追加しますか？</string>
+    <string name="prompt_source">提供元: %1$s</string>
+    <string name="prompt_adjusted">安全のために調整しました</string>
+    <string name="prompt_note_gain">12 dB を超えるブーストは 12 dB に抑えました。</string>
+    <string name="prompt_note_bands">最初の 20 バンドだけを残しました。</string>
+    <string name="prompt_note_preamp">音が 0 dB を超えないよう、プリアンプを %1$s dB にしました。</string>
+    <string name="prompt_connect_first">先にヘッドホンを接続してから、もう一度開いてください。</string>
+    <string name="prompt_cannot_title">Ruru はこれを追加できません</string>
+    <string name="drop_ready">ドロップしてこのプロファイルを追加</string>
+    <string name="drop_other">Ruru が追加できるのは .ruru-eq と AutoEq のファイルです</string>
+</resources>

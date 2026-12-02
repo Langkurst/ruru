@@ -19,7 +19,10 @@ struct RuruApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ComposeView().ignoresSafeArea()
+            ComposeView()
+                .ignoresSafeArea()
+                // A .ruru-eq file or a ruru:// link opened with Ruru: shown on "Add this profile?", which changes nothing until Add is pressed.
+                .onOpenURL { url in OpenedProfile.open(url) }
         }
     }
 }
@@ -30,4 +33,22 @@ struct ComposeView: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+/// Hands a file or link that iOS opened Ruru with to the shared code. The link is checked there (only ruru://eq/import?code=..., with a size cap);
+/// a file is read only if it is small enough to be a profile.
+enum OpenedProfile {
+    private static let maxFileBytes = 256 * 1024
+
+    static func open(_ url: URL) {
+        if url.isFileURL {
+            let scoped = url.startAccessingSecurityScopedResource()
+            defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+            guard let data = try? Data(contentsOf: url), data.count <= maxFileBytes,
+                  let text = String(data: data, encoding: .utf8) else { return }
+            IosIncomingProfiles.shared.openFile(name: url.lastPathComponent, text: text)
+        } else {
+            IosIncomingProfiles.shared.openLink(link: url.absoluteString)
+        }
+    }
 }

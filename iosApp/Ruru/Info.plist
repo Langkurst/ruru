@@ -35,6 +35,60 @@
         <string>audio</string>
         <string>bluetooth-central</string>
     </array>
+    <!-- Equaliser profiles: a .ruru-eq file opened with Ruru, and ruru://eq/import?code=... links from the library on the website.
+         Both end at "Add this profile?", which changes nothing until Add is pressed. -->
+    <key>UTExportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>io.github.langkurst.ruru.eq-profile</string>
+            <key>UTTypeDescription</key>
+            <string>Ruru equaliser profile</string>
+            <key>UTTypeConformsToTypes</key>
+            <array>
+                <string>public.json</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>ruru-eq</string>
+                </array>
+                <key>public.mime-type</key>
+                <array>
+                    <string>application/x-ruru-eq</string>
+                </array>
+            </dict>
+        </dict>
+    </array>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Ruru equaliser profile</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>LSHandlerRank</key>
+            <string>Owner</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>io.github.langkurst.ruru.eq-profile</string>
+            </array>
+        </dict>
+    </array>
+    <key>CFBundleURLTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleURLName</key>
+            <string>io.github.langkurst.ruru.eq-link</string>
+            <key>CFBundleTypeRole</key>
+            <string>Viewer</string>
+            <key>CFBundleURLSchemes</key>
+            <array>
+                <string>ruru</string>
+            </array>
+        </dict>
+    </array>
     <key>NSAlarmKitUsageDescription</key>
     <string>Ruru uses the iPhone's alarm so your wake-up alarm rings even when the phone is on Silent.</string>
 </dict>

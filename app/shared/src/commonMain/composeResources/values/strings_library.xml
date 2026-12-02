@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
+    <string name="library_browse">Browse profiles</string>
+    <string name="library_share">Share</string>
+    <string name="library_sheet_title">Shared profiles</string>
+    <string name="library_close">Close</string>
+    <string name="library_search_hint">Search by name or headphones</string>
+    <string name="library_all_headphones">All headphones</string>
+    <string name="library_showing_for">Showing profiles for %1$s</string>
+    <string name="library_loading">Loading profiles</string>
+    <string name="library_offline">Ruru can't reach the library right now. Check your connection, then try again.</string>
+    <string name="library_empty_for">There are no profiles for these headphones yet. Turn on All headphones to see the rest.</string>
+    <string name="library_empty_search">No profiles match that search.</string>
+    <string name="library_show_more">Show more</string>
+    <string name="library_add">Add</string>
+    <string name="library_upvote">Upvote</string>
+    <string name="library_upvoted">Upvoted</string>
+    <string name="library_credit_autoeq">AutoEq</string>
+    <string name="library_credit_autoeq_by">AutoEq, measured by %1$s</string>
+    <string name="library_credit_community">Shared by %1$s</string>
+    <string name="library_credit_community_anon">Shared by the community</string>
+    <string name="library_vote_failed">That upvote didn't go through. Try again.</string>
+    <plurals name="library_votes">
+        <item quantity="one">%1$d upvote</item>
+        <item quantity="other">%1$d upvotes</item>
+    </plurals>
+    <string name="library_curve_preview">Curve of %1$s</string>
+    <string name="prompt_title">Add this profile?</string>
+    <string name="prompt_source">From %1$s</string>
+    <string name="prompt_adjusted">Adjusted to keep it safe</string>
+    <string name="prompt_note_gain">Boosts above 12 dB were held to 12 dB.</string>
+    <string name="prompt_note_bands">Only the first 20 bands were kept.</string>
+    <string name="prompt_note_preamp">The preamp is set to %1$s dB so the sound never goes above 0 dB.</string>
+    <string name="prompt_connect_first">Connect your headphones first, then open this again.</string>
+    <string name="prompt_cannot_title">Ruru can't add this</string>
+    <string name="drop_ready">Drop to add this profile</string>
+    <string name="drop_other">Ruru can add .ruru-eq and AutoEq files</string>
+</resources>

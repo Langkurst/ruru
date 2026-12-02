@@ -94,6 +94,9 @@ compose.desktop {
                 dirChooser = true
                 upgradeUuid = "6f1d1c0e-5a8b-4b8e-9d55-2f4b7a3c9e21"
                 iconFile.set(rootProject.file("art/ruru.ico"))
+                // Double-clicking a .ruru-eq file opens Ruru on "Add this profile?" (the MSI registers this; the setup program
+                // from packaging/windows registers the same file type and the ruru:// links for the person who installs it).
+                fileAssociation("application/x-ruru-eq", "ruru-eq", "Ruru equaliser profile", rootProject.file("art/ruru.ico"))
             }
             macOS {
                 bundleID = "io.github.langkurst.ruru"
@@ -104,10 +107,23 @@ compose.desktop {
                     dmgPackageVersion = "1.0.0"
                 }
                 iconFile.set(rootProject.file("art/ruru.icns"))
+                // .ruru-eq files open in Ruru (CFBundleDocumentTypes comes from this), and so do ruru:// links (CFBundleURLTypes, below).
+                fileAssociation("application/x-ruru-eq", "ruru-eq", "Ruru equaliser profile", rootProject.file("art/ruru.icns"))
                 infoPlist {
                     extraKeysRawXml = """
                         <key>NSBluetoothAlwaysUsageDescription</key>
                         <string>Ruru talks to your headphones over Bluetooth to show and change their settings.</string>
+                        <key>CFBundleURLTypes</key>
+                        <array>
+                            <dict>
+                                <key>CFBundleURLName</key>
+                                <string>Ruru equaliser profile link</string>
+                                <key>CFBundleURLSchemes</key>
+                                <array>
+                                    <string>ruru</string>
+                                </array>
+                            </dict>
+                        </array>
                     """.trimIndent()
                 }
             }
@@ -118,6 +134,10 @@ compose.desktop {
                 debMaintainer = "145878628+Langkurst@users.noreply.github.com"
                 rpmLicenseType = "MIT"
                 menuGroup = "AudioVideo"
+                // .ruru-eq files open in Ruru. The second line adds x-scheme-handler/ruru to the menu entry's MimeType, which is how
+                // a Linux desktop knows ruru:// links are Ruru's (the extension in it is only a name jpackage needs).
+                fileAssociation("application/x-ruru-eq", "ruru-eq", "Ruru equaliser profile", rootProject.file("art/ruru.png"))
+                fileAssociation("x-scheme-handler/ruru", "ruru-link", "Ruru equaliser profile link", rootProject.file("art/ruru.png"))
             }
         }
     }
@@ -156,6 +176,11 @@ tasks.register<JavaExec>("snapshot") {
             if (providers.gradleProperty("lab").isPresent) "--lab" else null,
             providers.gradleProperty("pairing").orNull?.let { if (it.isBlank() || it == "true") "--pairing" else "--pairing=$it" },
             providers.gradleProperty("sleep").orNull?.let { "--sleep=$it" },
+            // -Plibrary=fake shows the Browse sheet over a made-up library (-Plibrary=offline its one plain sentence), -Pdrop=profile|other
+            // the drop zone over the curve, -Pprompt=1 the "Add this profile?" card for a made-up profile that needs adjusting.
+            providers.gradleProperty("library").orNull?.let { "--library=$it" },
+            providers.gradleProperty("drop").orNull?.let { "--drop=$it" },
+            providers.gradleProperty("prompt").orNull?.let { "--prompt=$it" },
         ),
     )
 }

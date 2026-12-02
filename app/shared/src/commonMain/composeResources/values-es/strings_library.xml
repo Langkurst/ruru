@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Browsing, upvoting and adding shared equaliser profiles, the Add this profile card and the drop zone. %1$s and %1$d are filled in by the app: keep them. -->
+    <string name="library_browse">Explorar perfiles</string>
+    <string name="library_share">Compartir</string>
+    <string name="library_sheet_title">Perfiles compartidos</string>
+    <string name="library_close">Cerrar</string>
+    <string name="library_search_hint">Buscar por nombre o auriculares</string>
+    <string name="library_all_headphones">Todos los auriculares</string>
+    <string name="library_showing_for">Perfiles para %1$s</string>
+    <string name="library_loading">Cargando perfiles</string>
+    <string name="library_offline">Ruru no puede acceder a la biblioteca ahora. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="library_empty_for">Todavía no hay perfiles para estos auriculares. Activa Todos los auriculares para ver el resto.</string>
+    <string name="library_empty_search">Ningún perfil coincide con la búsqueda.</string>
+    <string name="library_show_more">Mostrar más</string>
+    <string name="library_add">Agregar</string>
+    <string name="library_upvote">Votar a favor</string>
+    <string name="library_upvoted">Votado</string>
+    <string name="library_credit_autoeq">AutoEq</string>
+    <string name="library_credit_autoeq_by">AutoEq, medido por %1$s</string>
+    <string name="library_credit_community">Compartido por %1$s</string>
+    <string name="library_credit_community_anon">Compartido por la comunidad</string>
+    <string name="library_vote_failed">El voto no se envió. Inténtalo de nuevo.</string>
+    <plurals name="library_votes">
+        <item quantity="one">%1$d voto</item>
+        <item quantity="other">%1$d votos</item>
+    </plurals>
+    <string name="library_curve_preview">Curva de %1$s</string>
+    <string name="prompt_title">¿Agregar este perfil?</string>
+    <string name="prompt_source">De %1$s</string>
+    <string name="prompt_adjusted">Ajustado por seguridad</string>
+    <string name="prompt_note_gain">Los realces de más de 12 dB se limitaron a 12 dB.</string>
+    <string name="prompt_note_bands">Solo se conservaron las primeras 20 bandas.</string>
+    <string name="prompt_note_preamp">El preamplificador queda en %1$s dB para que el sonido nunca pase de 0 dB.</string>
+    <string name="prompt_connect_first">Conecta primero tus auriculares y vuelve a abrir esto.</string>
+    <string name="prompt_cannot_title">Ruru no puede agregar esto</string>
+    <string name="drop_ready">Suelta para agregar este perfil</string>
+    <string name="drop_other">Ruru puede agregar archivos .ruru-eq y AutoEq</string>
+</resources>
