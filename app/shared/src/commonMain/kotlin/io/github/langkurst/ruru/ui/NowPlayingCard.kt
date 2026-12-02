@@ -3,6 +3,21 @@
 package io.github.langkurst.ruru.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.MarqueeSpacing
@@ -142,7 +157,10 @@ internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController,
     val info = live ?: sleepInfo
 
     if (info != null) {
-        NowPlayingCard(info, cardButtons(info, h), { pressCardButton(it, if (info === sleepInfo) null else source, controller) }, modifier)
+        NowPlayingCard(
+            info, cardButtons(info, h), { pressCardButton(it, if (info === sleepInfo) null else source, controller) }, modifier,
+            onSeek = if (info === sleepInfo || source == null || !info.canSeek) null else { ms -> source.seek(ms) },
+        )
     } else if (availability == NowPlayingAvailability.NeedsAccess) {
         AccessPanel(onAllow = { source?.requestAccess() }, modifier)
     } else if (availability == NowPlayingAvailability.NotPossible && (system == SystemKind.IPhone || system == SystemKind.Mac)) {
@@ -164,6 +182,7 @@ internal fun demoNowPlaying(): NowPlayingSource = FakeNowPlaying(
         positionMs = 74_000,
         durationMs = 213_000,
         app = "demo",
+        canSeek = true,
     ),
 )
 
@@ -222,7 +241,14 @@ private fun sleepSoundName(id: String): String {
 
 /** The card itself: cover, title and artist, the progress bar with the times, and the buttons. Draws what it is given; [onAction] does the work. */
 @Composable
-internal fun NowPlayingCard(info: NowPlayingInfo, buttons: CardButtons, onAction: (MediaAction) -> Unit, modifier: Modifier = Modifier) {
+internal fun NowPlayingCard(
+    info: NowPlayingInfo,
+    buttons: CardButtons,
+    onAction: (MediaAction) -> Unit,
+    modifier: Modifier = Modifier,
+    /** Asks the playing app for a new position (milliseconds); true when it was sent. Null (or an app that cannot seek) leaves the bar a plain line. */
+    onSeek: ((Long) -> Boolean)? = null,
+) {
     val c = Ruru.colors
     val desk = LocalDesk.current
     val art = rememberArt(info)
@@ -241,8 +267,9 @@ internal fun NowPlayingCard(info: NowPlayingInfo, buttons: CardButtons, onAction
             }
         }
         if (info.positionMs != null) {
-            Spacer(Modifier.height(12.dp))
-            Progress(info)
+            // A scrubbable bar has a taller grip around its 4 dp line, so the gap above it is shorter by the same amount.
+            Spacer(Modifier.height(if (onSeek != null && info.canSeek && (info.durationMs ?: 0L) > 0L) 5.dp else 12.dp))
+            Progress(info, onSeek)
         }
         if (!desk && buttons.any) {
             Spacer(Modifier.height(10.dp))
@@ -310,35 +337,124 @@ private fun DrawScope.drawNote(colour: Color) {
 
 // ---------------------------------------------------------------- progress
 
-/** The bar and the two times. One clock drives them, and only while the song is playing and the window draws frames. */
+/**
+ * The bar and the two times. One clock drives them, and only while the song is playing and the window draws frames.
+ *
+ * With [onSeek] (the playing app can take a new position) the bar can be grabbed like a slider: a press puts the playhead under
+ * the finger at once, it follows the pointer exactly, the times show the time it points at, and letting go asks the app for that position
+ * ([onSeek] answers false when it could not). A tap seeks too. The bar is read only while drawing, so none of this composes the card again.
+ * Without it the bar is the plain 4 dp line it always was, and nothing says why.
+ */
 @Composable
-private fun Progress(info: NowPlayingInfo) {
+private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
     val c = Ruru.colors
     var widthPx by remember { mutableIntStateOf(0) }
     val now = rememberNowMs(info, widthPx)
-    val hasLength = (info.durationMs ?: 0L) > 0L
-    val elapsed by remember(info) { derivedStateOf { NowPlayingMath.format(NowPlayingMath.positionAt(info, now.value) ?: 0L) } }
-    val remaining by remember(info) { derivedStateOf { NowPlayingMath.remainingAt(info, now.value)?.let(NowPlayingMath::formatRemaining).orEmpty() } }
-    val description = stringResource(Res.string.np_progress_description, elapsed, NowPlayingMath.format(info.durationMs ?: 0L))
+    val durationMs = info.durationMs ?: 0L
+    val hasLength = durationMs > 0L
+    val seekable = onSeek != null && info.canSeek && hasLength
+    val scope = rememberCoroutineScope()
+    val scrub = remember { Scrub(0f) }
+    val dragMs = remember { mutableLongStateOf(0L) }
+    // True from letting go until the app's new position arrives, so the bar stays where it was dropped.
+    var holding by remember { mutableStateOf(false) }
+    val seek by rememberUpdatedState(onSeek)
+    LaunchedEffect(info) { holding = false }
+    LaunchedEffect(holding) {
+        if (holding) {
+            delay(SEEK_HOLD_MS)
+            holding = false
+        }
+    }
+    fun msAt(f: Float) = (f.toDouble() * durationMs).toLong().coerceIn(0L, durationMs)
+    scrub.onGrab = { f -> holding = false; dragMs.longValue = msAt(f) }
+    scrub.onMove = { f -> dragMs.longValue = msAt(f) }
+    scrub.onRelease = { f ->
+        val ms = msAt(f)
+        dragMs.longValue = ms
+        holding = true
+        if (seek?.invoke(ms) != true) holding = false
+    }
+    scrub.onAbort = { holding = false }
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val focused by interaction.collectIsFocusedAsState()
+    val grabbed = scrub.grabbed.value
+    val reduce = LocalReduceMotion.current
+    val thumbAlpha = animateFloatAsState(
+        if (seekable && (hovered || focused || grabbed)) 1f else 0f,
+        if (reduce) snap() else tween(Motion.HOVER_MS, easing = Motion.Quint),
+    )
+    val elapsed by remember(info) {
+        derivedStateOf { NowPlayingMath.format(if (scrub.grabbed.value || holding) dragMs.longValue else NowPlayingMath.positionAt(info, now.value) ?: 0L) }
+    }
+    val remaining by remember(info) {
+        derivedStateOf {
+            if (scrub.grabbed.value || holding) NowPlayingMath.formatRemaining((durationMs - dragMs.longValue).coerceAtLeast(0L))
+            else NowPlayingMath.remainingAt(info, now.value)?.let(NowPlayingMath::formatRemaining).orEmpty()
+        }
+    }
+    val description = stringResource(Res.string.np_progress_description, elapsed, NowPlayingMath.format(durationMs))
     if (hasLength) {
+        val track = c.line
+        val fill = c.ink
+        val thumbR = with(LocalDensity.current) { 6.dp.toPx() }
+        fun jumpTo(ms: Long) {
+            val to = ms.coerceIn(0L, durationMs)
+            dragMs.longValue = to
+            if (seek?.invoke(to) == true) holding = true
+        }
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(4.dp)
-                .clip(RoundedCornerShape(2.dp))
-                .background(c.line)
+                .height(if (seekable) 18.dp else 4.dp)
                 .onSizeChanged { widthPx = it.width }
+                .then(
+                    if (seekable) {
+                        Modifier
+                            .hoverable(interaction)
+                            .focusable(true, interaction)
+                            .scrubInput(scrub, scope, enabled = true, vertical = false, inset = thumbR, label = "progress")
+                            .onKeyEvent { e ->
+                                if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                                val here = if (scrub.grabbed.value || holding) dragMs.longValue else NowPlayingMath.positionAt(info, NowPlayingClock.nowMs()) ?: 0L
+                                when (e.key) {
+                                    Key.DirectionLeft, Key.DirectionDown -> { jumpTo(here - SEEK_KEY_MS); true }
+                                    Key.DirectionRight, Key.DirectionUp -> { jumpTo(here + SEEK_KEY_MS); true }
+                                    else -> false
+                                }
+                            }
+                    } else {
+                        Modifier
+                    },
+                )
                 .semantics {
                     contentDescription = description
                     progressBarRangeInfo = ProgressBarRangeInfo(NowPlayingMath.progressAt(info, now.value) ?: 0f, 0f..1f)
+                    if (seekable) setProgress { target -> jumpTo((target.toDouble() * durationMs).toLong()); true }
                 }
                 // Read in the draw step only: the bar moves without the card being composed again.
                 .drawBehind {
-                    val f = NowPlayingMath.progressAt(info, now.value) ?: 0f
-                    drawRect(c.ink, size = Size(size.width * f, size.height))
+                    val h = 4.dp.toPx()
+                    val y = size.height / 2f
+                    val corner = CornerRadius(h / 2f)
+                    if (!seekable) {
+                        val f = NowPlayingMath.progressAt(info, now.value) ?: 0f
+                        drawRoundRect(track, Offset.Zero, Size(size.width, size.height), corner)
+                        clipRect(right = size.width * f) { drawRoundRect(fill, Offset.Zero, Size(size.width, size.height), corner) }
+                        return@drawBehind
+                    }
+                    val f = if (scrub.grabbed.value || holding) scrub.fraction.floatValue else NowPlayingMath.progressAt(info, now.value) ?: 0f
+                    val left = thumbR
+                    val right = size.width - thumbR
+                    val x = left + (right - left) * f
+                    drawRoundRect(track, Offset(0f, y - h / 2), Size(size.width, h), corner)
+                    drawRoundRect(fill, Offset(0f, y - h / 2), Size(x.coerceAtLeast(h), h), corner)
+                    val a = thumbAlpha.value
+                    if (a > 0f) drawCircle(fill.copy(alpha = fill.alpha * a), thumbR * (0.6f + 0.4f * a), Offset(x, y))
                 },
         )
-        Spacer(Modifier.height(6.dp))
+        if (!seekable) Spacer(Modifier.height(6.dp))
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Txt(elapsed, Ruru.type.small, c.ink2, maxLines = 1)
@@ -346,6 +462,9 @@ private fun Progress(info: NowPlayingInfo) {
         if (hasLength) Txt(remaining, Ruru.type.small, c.ink2, maxLines = 1)
     }
 }
+
+private const val SEEK_HOLD_MS = 1_500L
+private const val SEEK_KEY_MS = 5_000L
 
 /**
  * The one clock for the card's bar and times: milliseconds on [NowPlayingClock]. While the song plays it
@@ -397,13 +516,13 @@ private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val bg by animateColorAsState(if (hovered || pressed) c.bark else Color.Transparent, hoverSpec())
+    val bg = animateColorAsState(if (hovered || pressed) c.bark else Color.Transparent, hoverSpec())
     Box(
         Modifier
             .size(width = 44.dp, height = 36.dp)
             .focusRing(interaction, shape)
             .clip(shape)
-            .background(bg)
+            .fillBehind(bg)
             .border(1.dp, c.line, shape)
             .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)

@@ -35,6 +35,9 @@ internal interface MprisBus {
 
     fun send(bus: String, action: MediaAction)
 
+    /** Calls the player's SetPosition for the track [trackId] (an object path) at [positionUs] microseconds. */
+    fun setPosition(bus: String, trackId: String, positionUs: Long)
+
     /** Calls [onEvent] on bus signals until closed. Never polls. Throws when there is no session bus. */
     fun listen(onEvent: (MprisEvent) -> Unit): AutoCloseable
 }
@@ -109,6 +112,26 @@ class LinuxNowPlaying internal constructor(private val bus: MprisBus) : NowPlayi
             true
         } catch (e: Exception) {
             LogRing.add('W', TAG, "$action failed: ${e.message}".take(300))
+            false
+        }
+    }
+
+    override fun seek(positionMs: Long): Boolean {
+        val (target, now, id) = synchronized(lock) {
+            val b = shownBus
+            @Suppress("UNCHECKED_CAST")
+            val meta = b?.let { states[it]?.props?.get("Metadata") as? Map<String, Any?> }
+            Triple(b, infoFlow.value, meta?.let(MprisMapping::trackId))
+        }
+        if (target == null || now == null || id == null || !now.canSeek) return false
+        val to = positionMs.coerceIn(0L, now.durationMs ?: return false)
+        return try {
+            bus.setPosition(target, id, to * 1000L)
+            // Shown at once; the player's own Seeked signal confirms.
+            infoFlow.value = now.copy(positionMs = to, stampedAtMs = NowPlayingClock.nowMs())
+            true
+        } catch (e: Exception) {
+            LogRing.add('W', TAG, "seek failed: ${e.message}".take(300))
             false
         }
     }

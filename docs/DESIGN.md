@@ -50,7 +50,17 @@ The accent appears in at most two places on a screen. Switches and sliders are i
 - 300ms for things that move: the selected-mode marker sliding to the new row, a segment sliding,
   a list opening. 160ms for hover and press tints.
 - Nothing animates unless the user did something. Battery and pushed changes from the headset
-  update in place without animation.
+  update in place without animation. The one exception is a slider's thumb: a figure the headphones
+  report glides the thumb there (about 300ms) instead of jumping.
+- Sliders and scrubbers (volume, noise, equaliser bands, the Now Playing bar) go under the finger the
+  moment they are pressed, with no touch slop, and follow the pointer's exact position, not the nearest
+  step; only the value sent is rounded. On release the thumb settles on its step in about 150ms with a
+  spring that does not overshoot. The thumb's place is read only while drawing, so a drag does not
+  compose anything again. A finger that starts a page scroll across a slider lets it go and puts the
+  value back.
+- Everything that moves is a transform or an alpha in a graphics layer, or is drawn in the draw step
+  (hover tints, the switch, the sliding mode marker, the toast fade). No animation reads its value in
+  composition to set a size, an offset or a padding. Moves last 150 to 350ms.
 - Reduced motion: Windows "Show animations" off, macOS "Reduce motion", or Android animator scale
   0 sets every duration to 0.
 
@@ -86,8 +96,8 @@ The accent appears in at most two places on a screen. Switches and sliders are i
     Panels here are one shade darker than the page (night in dark, #FAFBF9 in light).
   - No headphones (looking, not paired, Bluetooth off, an error): the owl, a 20 / 600 title, the
     sentence and the buttons, centred in the content area; the sidebar keeps the owl and the status.
-  - Pages change with a cross-fade: the old page fades out in 200ms, the new one fades in over 350ms
-    starting 100ms later and rises 8dp, ease-out-quint. Reduced motion changes pages instantly.
+  - Pages change with a cross-fade: the old page fades out in 150ms, the new one fades in over 250ms
+    starting 80ms later and rises 8dp, ease-out-quint. Reduced motion changes pages instantly.
   - Keyboard: Ctrl+1 to 6 (Command on a Mac) open the pages in the sidebar, top to bottom, whichever are
     listed; Tab goes through the sidebar first, then the page. The chosen page is kept while the app runs, also when the window is closed.
 - No rows of equal cards, no stat tiles, no hero.

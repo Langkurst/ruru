@@ -14,7 +14,7 @@ import kotlinx.serialization.json.longOrNull
 
 /**
  * How Ruru talks to `ruru-media-win.exe` (platform/windows/helper): one JSON object per line from the
- * helper (see the top of ruru-media-win.cpp), and the words play, pause, next and previous back, one per line.
+ * helper (see the top of ruru-media-win.cpp), and the words play, pause, next, previous and "seek <ms>" back, one per line.
  * Pure, so the tests cover every line without a media player.
  */
 object WinMediaProtocol {
@@ -36,6 +36,8 @@ object WinMediaProtocol {
             val canPrevious: Boolean,
             val positionMs: Long?,
             val durationMs: Long?,
+            /** The app takes a new position ("canSeek"); a helper that does not say is taken as one that cannot. */
+            val canSeek: Boolean = false,
         ) : Line
 
         data class Failure(val message: String) : Line
@@ -79,6 +81,7 @@ object WinMediaProtocol {
                     canPrevious = obj.bool("canPrev") ?: false,
                     positionMs = obj.long("pos")?.takeIf { it >= 0 },
                     durationMs = obj.long("dur")?.takeIf { it > 0 },
+                    canSeek = obj.bool("canSeek") ?: false,
                 )
             }
             else -> Line.Unknown
@@ -92,6 +95,9 @@ object WinMediaProtocol {
         MediaAction.NEXT -> "next"
         MediaAction.PREVIOUS -> "previous"
     }
+
+    /** The line to send the helper to move the song to [positionMs] (whole milliseconds, not below zero). */
+    fun seekCommand(positionMs: Long): String = "seek ${positionMs.coerceAtLeast(0L)}"
 
     /** The card's data for [track]: [art] is the scaled cover (already read from [Line.Track.artPath]) and [now] stamps the position. */
     fun toInfo(track: Line.Track, art: ByteArray?, now: Long): NowPlayingInfo = NowPlayingInfo(
@@ -109,6 +115,7 @@ object WinMediaProtocol {
         canPlayPause = track.canPlayPause,
         canNext = track.canNext,
         canPrevious = track.canPrevious,
+        canSeek = track.canSeek && track.durationMs != null && track.positionMs != null,
     )
 
     private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull

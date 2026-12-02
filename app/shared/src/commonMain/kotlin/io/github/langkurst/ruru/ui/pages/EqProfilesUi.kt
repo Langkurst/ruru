@@ -20,13 +20,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -139,10 +140,12 @@ internal fun ToastSlot(toast: ToastText?, idle: String?, idleColor: Color, modif
     var last by remember { mutableStateOf(toast) }
     LaunchedEffect(toast) { if (toast != null) last = toast }
     val shown = toast ?: last
-    val on by animateFloatAsState(if (toast != null) 1f else 0f, hoverSpec<Float>())
+    // Faded in a graphics layer: the fade repaints the slot and composes nothing per frame; the card is composed only while it is on or fading.
+    val fade = animateFloatAsState(if (toast != null) 1f else 0f, hoverSpec<Float>())
+    val fading by remember { derivedStateOf { fade.value > 0f } }
     Box(modifier.fillMaxWidth().height(SlotHeight).semantics { liveRegion = LiveRegionMode.Polite }, contentAlignment = Alignment.CenterStart) {
-        if (idle != null) Txt(idle, Ruru.type.small, idleColor, Modifier.widthIn(max = HintMaxWidth).alpha((1f - on * 2f).coerceAtLeast(0f)), maxLines = 3)
-        if (shown != null && on > 0f) ToastCard(shown, Modifier.alpha(on))
+        if (idle != null) Txt(idle, Ruru.type.small, idleColor, Modifier.widthIn(max = HintMaxWidth).graphicsLayer { alpha = (1f - fade.value * 2f).coerceAtLeast(0f) }, maxLines = 3)
+        if (shown != null && fading) ToastCard(shown, Modifier.graphicsLayer { alpha = fade.value })
     }
 }
 

@@ -50,6 +50,15 @@ internal object MprisMapping {
         else -> emptyList()
     }
 
+    /** MPRIS's "no track" path: a player with nothing loaded names this, and SetPosition must not be sent for it. */
+    const val NO_TRACK = "/org/mpris/MediaPlayer2/TrackList/NoTrack"
+
+    /** The track's id as an object path (mpris:trackid), or null when the player gives none that can be sought on. SetPosition needs it. */
+    fun trackId(meta: Map<String, Any?>): String? {
+        val id = meta["mpris:trackid"]?.toString()?.trim().orEmpty()
+        return id.takeIf { it.startsWith("/") && it != NO_TRACK }
+    }
+
     /** The card for [state], or null when it holds no track (stopped with no title) or no status. [art] is the scaled cover. */
     fun toInfo(state: MprisState, art: ByteArray?, artKey: String?): NowPlayingInfo? {
         val p = state.props
@@ -78,6 +87,8 @@ internal object MprisMapping {
             canPlayPause = (p["CanPlay"] as? Boolean ?: true) || (p["CanPause"] as? Boolean ?: true),
             canNext = p["CanGoNext"] as? Boolean ?: true,
             canPrevious = p["CanGoPrevious"] as? Boolean ?: true,
+            // Only a player that says it can seek, with a length to drag along and a track id to name in SetPosition.
+            canSeek = (p["CanSeek"] as? Boolean ?: false) && lengthMs != null && trackId(meta) != null,
         )
     }
 

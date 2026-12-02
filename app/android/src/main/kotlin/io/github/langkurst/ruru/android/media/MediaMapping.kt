@@ -48,6 +48,7 @@ internal object MediaMapping {
     const val ACTION_SKIP_TO_PREVIOUS = 16L
     const val ACTION_SKIP_TO_NEXT = 32L
     const val ACTION_PLAY_PAUSE = 512L
+    const val ACTION_SEEK_TO = 256L
 
     /** What the card shows for a state, or null for "no track here" (nothing set up, or an error). */
     fun status(state: Int): PlayStatus? = when (state) {
@@ -105,6 +106,8 @@ internal object MediaMapping {
             canPlayPause = offers(playback.actions, ACTION_PLAY or ACTION_PAUSE or ACTION_PLAY_PAUSE),
             canNext = offers(playback.actions, ACTION_SKIP_TO_NEXT),
             canPrevious = offers(playback.actions, ACTION_SKIP_TO_PREVIOUS),
+            // Unlike the buttons, a seek is offered only when the app lists it: a list of nothing at all does not promise one.
+            canSeek = playback.actions and ACTION_SEEK_TO != 0L && duration != null && position != null,
         )
     }
 

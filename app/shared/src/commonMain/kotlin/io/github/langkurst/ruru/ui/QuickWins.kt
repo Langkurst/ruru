@@ -261,13 +261,13 @@ private fun TransportButton(glyph: TransportGlyph, label: String, enabled: Boole
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val bg by animateColorAsState(if ((hovered || pressed) && enabled) c.bark else Color.Transparent, hoverSpec())
+    val bg = animateColorAsState(if ((hovered || pressed) && enabled) c.bark else Color.Transparent, hoverSpec())
     Box(
         Modifier
             .size(width = 44.dp, height = 36.dp)
             .focusRing(interaction, shape)
             .clip(shape)
-            .background(bg)
+            .fillBehind(bg)
             .border(1.dp, c.line, shape)
             .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)

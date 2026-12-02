@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import io.github.langkurst.ruru.ui.deskScale
 import io.github.langkurst.ruru.ui.OwlMark
 import io.github.langkurst.ruru.ui.Ruru
+import io.github.langkurst.ruru.ui.fillBehind
 import io.github.langkurst.ruru.ui.hoverSpec
 import kotlin.math.floor
 
@@ -134,7 +135,7 @@ private fun CaptionButton(kind: Caption, hovered: Boolean?, onClick: () -> Unit)
     val source = remember { MutableInteractionSource() }
     val hover = hovered ?: source.collectIsHoveredAsState().value
     val close = kind == Caption.Close
-    val tint by animateColorAsState(
+    val tint = animateColorAsState(
         when {
             !hover -> Color.Transparent
             close -> CloseRed
@@ -146,7 +147,7 @@ private fun CaptionButton(kind: Caption, hovered: Boolean?, onClick: () -> Unit)
     Box(
         Modifier
             .size(CaptionButtonWidth, TitleBarHeight)
-            .background(tint)
+            .fillBehind(tint)
             .hoverable(source)
             .pointerInput(onClick) { detectTapGestures(onTap = { onClick() }) }
             .semantics(mergeDescendants = true) {

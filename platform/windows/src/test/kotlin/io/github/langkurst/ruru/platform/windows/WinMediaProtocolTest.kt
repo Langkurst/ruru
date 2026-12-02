@@ -96,6 +96,25 @@ class WinMediaProtocolTest {
     }
 
     @Test
+    fun `seeking is a line with whole milliseconds, never below zero`() {
+        assertEquals("seek 83500", WinMediaProtocol.seekCommand(83_500))
+        assertEquals("seek 0", WinMediaProtocol.seekCommand(-20))
+    }
+
+    @Test
+    fun `an app that says it can seek, and has a length and a position, can be scrubbed`() {
+        val seekable = track("""{"v":1,"state":"playing","app":"Spotify.exe","title":"T","artist":"A","album":"","art":null,"rate":1.0,"canPlayPause":true,"canNext":true,"canPrev":true,"canSeek":true,"pos":1000,"dur":200000}""")
+        assertTrue(seekable.canSeek)
+        assertTrue(WinMediaProtocol.toInfo(seekable, null, 0).canSeek)
+        // An older helper says nothing, and a live stream has no length: both cannot be scrubbed.
+        assertFalse(track(spotifyPaused).canSeek)
+        assertFalse(WinMediaProtocol.toInfo(track(spotifyPaused), null, 0).canSeek)
+        val live = track("""{"v":1,"state":"playing","app":"x","title":"T","artist":"A","album":"","art":null,"rate":1.0,"canPlayPause":true,"canNext":false,"canPrev":false,"canSeek":true,"pos":null,"dur":null}""")
+        assertTrue(live.canSeek)
+        assertFalse(WinMediaProtocol.toInfo(live, null, 0).canSeek, "no length, nothing to drag along")
+    }
+
+    @Test
     fun `a track with only an artist shows the artist as its title`() {
         val t = track("""{"v":1,"state":"playing","app":"x","title":"","artist":"Radio One","album":"","art":null,"rate":1.0,"canPlayPause":true,"canNext":false,"canPrev":false,"pos":null,"dur":null}""")
         val info = WinMediaProtocol.toInfo(t, null, 0)
