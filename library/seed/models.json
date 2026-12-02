@@ -1,0 +1,746 @@
+[
+  {
+    "maker": "Bose",
+    "model": "QuietComfort Ultra Headphones",
+    "generation": "2nd Gen",
+    "source": "BoseModel.QC_ULTRA_2"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort Headphones",
+    "generation": "2nd Gen",
+    "source": "BoseModel.QC_HEADPHONES_2"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort Ultra Headphones",
+    "generation": null,
+    "source": "BoseModel.QC_ULTRA_1"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort Headphones / QC SC",
+    "generation": null,
+    "source": "BoseModel.QC_HEADPHONES"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort 45 / QC SE",
+    "generation": null,
+    "source": "BoseModel.QC45"
+  },
+  {
+    "maker": "Bose",
+    "model": "Noise Cancelling Headphones 700",
+    "generation": null,
+    "source": "BoseModel.NC700"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort Ultra Earbuds",
+    "generation": "2nd Gen",
+    "source": "BoseModel.QC_ULTRA_EARBUDS_2"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort Ultra Earbuds",
+    "generation": null,
+    "source": "BoseModel.QC_ULTRA_EARBUDS"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort Earbuds II",
+    "generation": null,
+    "source": "BoseModel.QC_EARBUDS_2"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort Earbuds",
+    "generation": null,
+    "source": "BoseModel.QC_EARBUDS"
+  },
+  {
+    "maker": "Bose",
+    "model": "Ultra Open Earbuds",
+    "generation": null,
+    "source": "BoseModel.ULTRA_OPEN_EARBUDS"
+  },
+  {
+    "maker": "Bose",
+    "model": "Ultra Open Earbuds",
+    "generation": "2nd Gen",
+    "source": "BoseModel.ULTRA_OPEN_EARBUDS_2"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort 35",
+    "generation": null,
+    "source": "BoseModel.QC35"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort 35 II",
+    "generation": null,
+    "source": "BoseModel.QC35_II"
+  },
+  {
+    "maker": "Bose",
+    "model": "QuietComfort Earbuds (2024)",
+    "generation": null,
+    "source": "BoseModel.QC_EARBUDS_2024"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live 460NC",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_460NC"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live 660NC",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_660NC"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live Pro+ TWS",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_PRO_PLUS_TWS"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tour Pro+ TWS",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TOUR_PRO_PLUS_TWS"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tour One",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TOUR_ONE"
+  },
+  {
+    "maker": "JBL",
+    "model": "UA Project Rock",
+    "generation": null,
+    "source": "jbl/JblModel.kt:UA_PROJECT_ROCK"
+  },
+  {
+    "maker": "JBL",
+    "model": "Reflect Flow Pro",
+    "generation": null,
+    "source": "jbl/JblModel.kt:REFLECT_FLOW_PRO"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune 130NC TWS",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_130NC_TWS"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune 230NC TWS",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_230NC_TWS"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune 235NC TWS",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_235NC_TWS"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live Pro 2 TWS",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_PRO_2_TWS"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune Flex",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_FLEX"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tour One M2",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TOUR_ONE_M2"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live Flex",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_FLEX"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tour Pro 2",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TOUR_PRO_2"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune Beam",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_BEAM"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune Buds",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_BUDS"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune 245NC",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_245NC"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live 670NC",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_670NC"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live 675NC",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_675NC"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live 770NC",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_770NC"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live 775NC",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_775NC"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live Beam 3",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_BEAM_3"
+  },
+  {
+    "maker": "JBL",
+    "model": "Live Flex 3",
+    "generation": null,
+    "source": "jbl/JblModel.kt:LIVE_FLEX_3"
+  },
+  {
+    "maker": "JBL",
+    "model": "Wave Buds 2",
+    "generation": null,
+    "source": "jbl/JblModel.kt:WAVE_BUDS_2"
+  },
+  {
+    "maker": "JBL",
+    "model": "Wave Flex 2",
+    "generation": null,
+    "source": "jbl/JblModel.kt:WAVE_FLEX_2"
+  },
+  {
+    "maker": "JBL",
+    "model": "Vibe Buds 2",
+    "generation": null,
+    "source": "jbl/JblModel.kt:VIBE_BUDS_2"
+  },
+  {
+    "maker": "JBL",
+    "model": "Vibe Flex 2",
+    "generation": null,
+    "source": "jbl/JblModel.kt:VIBE_FLEX_2"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune Buds 2",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_BUDS_2"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune Flex 2",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_FLEX_2"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune Beam 2",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_BEAM_2"
+  },
+  {
+    "maker": "JBL",
+    "model": "Tune 255NC",
+    "generation": null,
+    "source": "jbl/JblModel.kt:TUNE_255NC"
+  },
+  {
+    "maker": "JBL",
+    "model": "Junior 470NC",
+    "generation": null,
+    "source": "jbl/JblModel.kt:JUNIOR_470NC"
+  },
+  {
+    "maker": "Logitech",
+    "model": "G733 LIGHTSPEED",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:G733"
+  },
+  {
+    "maker": "Logitech",
+    "model": "G933",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:G933"
+  },
+  {
+    "maker": "Logitech",
+    "model": "G935",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:G935"
+  },
+  {
+    "maker": "Logitech",
+    "model": "G633",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:G633"
+  },
+  {
+    "maker": "Logitech",
+    "model": "G635",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:G635"
+  },
+  {
+    "maker": "Logitech",
+    "model": "G533",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:G533"
+  },
+  {
+    "maker": "Logitech",
+    "model": "G535 LIGHTSPEED",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:G535"
+  },
+  {
+    "maker": "Logitech",
+    "model": "G735",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:G735"
+  },
+  {
+    "maker": "Logitech",
+    "model": "PRO X Wireless",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:PRO_X_WIRELESS"
+  },
+  {
+    "maker": "Logitech",
+    "model": "PRO X 2 LIGHTSPEED",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:PRO_X_2"
+  },
+  {
+    "maker": "Logitech",
+    "model": "PRO X",
+    "generation": null,
+    "source": "logitech/LogitechModel.kt:PRO_X"
+  },
+  {
+    "maker": "Sennheiser",
+    "model": "MOMENTUM 4",
+    "generation": null,
+    "source": "SennheiserModel.MOMENTUM_4"
+  },
+  {
+    "maker": "Sennheiser",
+    "model": "MOMENTUM 5",
+    "generation": null,
+    "source": "SennheiserModel.MOMENTUM_5"
+  },
+  {
+    "maker": "Sennheiser",
+    "model": "ACCENTUM Plus",
+    "generation": null,
+    "source": "SennheiserModel.ACCENTUM_PLUS"
+  },
+  {
+    "maker": "Sennheiser",
+    "model": "ACCENTUM",
+    "generation": null,
+    "source": "SennheiserModel.ACCENTUM"
+  },
+  {
+    "maker": "Sennheiser",
+    "model": "MOMENTUM True Wireless 3",
+    "generation": null,
+    "source": "SennheiserModel.MOMENTUM_TW3"
+  },
+  {
+    "maker": "Sennheiser",
+    "model": "MOMENTUM True Wireless 4",
+    "generation": null,
+    "source": "SennheiserModel.MOMENTUM_TW4"
+  },
+  {
+    "maker": "Sennheiser",
+    "model": "ACCENTUM True Wireless",
+    "generation": null,
+    "source": "SennheiserModel.ACCENTUM_TW"
+  },
+  {
+    "maker": "Sennheiser",
+    "model": "MOMENTUM Sport",
+    "generation": null,
+    "source": "SennheiserModel.MOMENTUM_SPORT"
+  },
+  {
+    "maker": "Skullcandy",
+    "model": "Crusher 1080 ANC",
+    "generation": null,
+    "source": "BragiModel.SKULLCANDY_CRUSHER_1080"
+  },
+  {
+    "maker": "Skullcandy",
+    "model": "Method 360 ANC",
+    "generation": null,
+    "source": "BragiModel.SKULLCANDY_METHOD_360"
+  },
+  {
+    "maker": "Skullcandy",
+    "model": "Method 540 ANC",
+    "generation": null,
+    "source": "BragiModel.SKULLCANDY_METHOD_540"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Sleep A30",
+    "generation": null,
+    "source": "SoundcoreModel.SLEEP_A30"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Sleep A20",
+    "generation": null,
+    "source": "SoundcoreModel.SLEEP_A20"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Space One",
+    "generation": null,
+    "source": "SoundcoreModel.SPACE_ONE"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Space One Pro",
+    "generation": null,
+    "source": "SoundcoreModel.SPACE_ONE_PRO"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Space Q45",
+    "generation": null,
+    "source": "SoundcoreModel.SPACE_Q45"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Space 2",
+    "generation": null,
+    "source": "SoundcoreModel.SPACE_2"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Liberty 4 NC",
+    "generation": null,
+    "source": "SoundcoreModel.LIBERTY_4_NC"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Liberty 5",
+    "generation": null,
+    "source": "SoundcoreModel.LIBERTY_5"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "P40i",
+    "generation": null,
+    "source": "SoundcoreModel.P40I"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "R50i NC",
+    "generation": null,
+    "source": "SoundcoreModel.R50I_NC"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "A30i",
+    "generation": null,
+    "source": "SoundcoreModel.A30I"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "P31i",
+    "generation": null,
+    "source": "SoundcoreModel.P31I"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "R60i NC",
+    "generation": null,
+    "source": "SoundcoreModel.R60I_NC"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Space A40",
+    "generation": null,
+    "source": "SoundcoreModel.SPACE_A40"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Liberty 3 Pro",
+    "generation": null,
+    "source": "SoundcoreModel.LIBERTY_3_PRO"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Liberty 4",
+    "generation": null,
+    "source": "SoundcoreModel.LIBERTY_4"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Liberty 4 Pro",
+    "generation": null,
+    "source": "SoundcoreModel.LIBERTY_4_PRO"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Sport X20",
+    "generation": null,
+    "source": "SoundcoreModel.SPORT_X20"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Life Note 3",
+    "generation": null,
+    "source": "SoundcoreModel.LIFE_NOTE_3"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Life Note 3S",
+    "generation": null,
+    "source": "SoundcoreModel.LIFE_NOTE_3S"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Life P3",
+    "generation": null,
+    "source": "SoundcoreModel.LIFE_P3"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Life P2 Mini",
+    "generation": null,
+    "source": "SoundcoreModel.LIFE_P2_MINI"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "A20i",
+    "generation": null,
+    "source": "SoundcoreModel.A20I"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "P20i / R50i",
+    "generation": null,
+    "source": "SoundcoreModel.P20I"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "C30i",
+    "generation": null,
+    "source": "SoundcoreModel.C30I"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "AeroClip",
+    "generation": null,
+    "source": "SoundcoreModel.AEROCLIP"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "V20i",
+    "generation": null,
+    "source": "SoundcoreModel.V20I"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "AeroFit 2",
+    "generation": null,
+    "source": "SoundcoreModel.AEROFIT_2"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "C50i",
+    "generation": null,
+    "source": "SoundcoreModel.C50I"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Liberty 5 Pro",
+    "generation": null,
+    "source": "SoundcoreModel.LIBERTY_5_PRO"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Liberty 5 Pro Max",
+    "generation": null,
+    "source": "SoundcoreModel.LIBERTY_5_PRO_MAX"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "Liberty Buds 2",
+    "generation": null,
+    "source": "SoundcoreModel.LIBERTY_BUDS_2"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "P42i",
+    "generation": null,
+    "source": "SoundcoreModel.P42I"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "AeroFit 2 Pro",
+    "generation": null,
+    "source": "SoundcoreModel.AEROFIT_2_PRO"
+  },
+  {
+    "maker": "Soundcore",
+    "model": "V40i",
+    "generation": null,
+    "source": "SoundcoreModel.V40I"
+  },
+  {
+    "maker": "Apple",
+    "model": "AirPods",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Apple",
+    "model": "AirPods",
+    "generation": "2nd generation",
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Apple",
+    "model": "AirPods",
+    "generation": "3rd generation",
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Apple",
+    "model": "AirPods Pro",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Apple",
+    "model": "AirPods Pro",
+    "generation": "2nd generation",
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Apple",
+    "model": "AirPods Pro",
+    "generation": "2nd generation, USB-C",
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Apple",
+    "model": "AirPods Max",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Powerbeats3",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Powerbeats Pro",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Powerbeats4",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "BeatsX",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Beats Solo3",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Beats Studio3",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Beats Solo Pro",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Beats Flex",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Beats Studio Buds",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Beats Fit Pro",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Beats Studio Buds+",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  },
+  {
+    "maker": "Beats",
+    "model": "Beats Studio Pro",
+    "generation": null,
+    "source": "ContinuityAdvert"
+  }
+]

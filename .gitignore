@@ -35,3 +35,4 @@ keystore.properties
 *.jks
 *.keystore
 tools/sleep-sounds/out/
+library/seed/work/

@@ -1,0 +1,3 @@
+#!/bin/sh
+# Rebuilds library/seed/autoeq.json from the pinned AutoEq commit.
+exec node "$(dirname "$0")/build-seed.mjs" "$@"
