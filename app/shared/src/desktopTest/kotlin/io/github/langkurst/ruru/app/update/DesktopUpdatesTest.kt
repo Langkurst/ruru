@@ -261,13 +261,20 @@ class DesktopUpdatesTest {
     // ---- installing
 
     @Test
-    fun `Install and restart starts the setup quietly, then closes Ruru`() {
+    fun `Install and restart starts the setup quietly only after Ruru has ended, then closes Ruru`() {
         val r = Rig(inno, current = "0.1.3")
         r.updates.check()
         r.updates.installAndRestart()
         assertEquals(UpdateState.Installing("0.2.1"), r.state)
         val file = r.work.resolve("Ruru-0.2.1-setup.exe").toString()
-        assertEquals(listOf(listOf(file, "/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/RELAUNCH")), r.launched)
+        // The setup is run by a small script that waits for this process to end first: started at once, the setup
+        // finds Ruru still open, cannot close it and quietly installs nothing.
+        val script = r.work.resolve("ruru-update.cmd")
+        assertEquals(listOf(listOf("cmd.exe", "/c", script.toString())), r.launched)
+        val text = Files.readString(script)
+        assertTrue("\"$file\" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /RELAUNCH" in text, text)
+        assertTrue("PID eq ${ProcessHandle.current().pid()}" in text, text)
+        assertTrue(text.indexOf("PID eq") < text.indexOf(file), "the wait comes before the setup")
         assertEquals(1, r.quits)
     }
 

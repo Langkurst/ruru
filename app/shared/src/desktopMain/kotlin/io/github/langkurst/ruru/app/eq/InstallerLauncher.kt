@@ -71,6 +71,8 @@ class RunAsLauncher(
 internal object JnaShell : ShellApi {
     private const val SEE_MASK_NOCLOSEPROCESS = 0x00000040
     private const val SEE_MASK_FLAG_NO_UI = 0x00000400
+    private const val SEE_MASK_NO_CONSOLE = 0x00008000
+    private const val SW_HIDE = 0
     private const val SW_SHOWNORMAL = 1
     private const val INFINITE = -1
 
@@ -124,6 +126,31 @@ internal object JnaShell : ShellApi {
             info.read()
             val process = info.hProcess
             if (process != null) ShellResult(true, 0, Pointer.nativeValue(process)) else ShellResult(false, e.errorCode)
+        }
+    }
+
+    /**
+     * Starts [file] with [parameters] and lets go of it: no process handle is kept (no NOCLOSEPROCESS), no error box is
+     * shown, and the new process is made by Windows' shell from [directory], not by Java, so it holds none of Ruru's
+     * pipes or handles and nothing ties it to Ruru's own process. Returns 0 when it started, else the Windows error.
+     */
+    fun openDetached(file: String, parameters: String, directory: String?, hidden: Boolean): Int {
+        val info = ShellExecuteInfo()
+        info.cbSize = info.size()
+        info.fMask = SEE_MASK_FLAG_NO_UI or SEE_MASK_NO_CONSOLE
+        info.lpVerb = WString("open")
+        info.lpFile = WString(file)
+        if (parameters.isNotEmpty()) info.lpParameters = WString(parameters)
+        if (directory != null) info.lpDirectory = WString(directory)
+        info.nShow = if (hidden) SW_HIDE else SW_SHOWNORMAL
+        return try {
+            if (shell32.ShellExecuteExW(info)) 0 else 1
+        } catch (e: LastErrorException) {
+            // JNA reports a non-zero last error even for a call that worked; the instance handle says which it was
+            // (above 32 is success for ShellExecute).
+            info.read()
+            val h = info.hInstApp?.let { Pointer.nativeValue(it) } ?: 0L
+            if (h > 32) 0 else e.errorCode.takeIf { it != 0 } ?: 1
         }
     }
 

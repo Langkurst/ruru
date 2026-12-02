@@ -25,6 +25,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
 
 /** Everything the Equaliser page draws. */
 data class ProEqUi(
@@ -46,6 +47,8 @@ data class ProEqUi(
     val importAnim: ImportAnim? = null,
     /** The small "Imported" message, until it has been shown for [ProEqModel.TOAST_MS]. */
     val toast: ImportToast? = null,
+    /** Set when saving or importing would go past [PresetStore.MAX_SAVED]: asks whether to replace the preset used longest ago. */
+    val replaceAsk: ReplaceAsk? = null,
 ) {
     /** The preset the sound currently is, or null for "Custom". */
     val activePreset: ProEqPreset? get() = presets.byId(eq.activePresetId)
@@ -53,6 +56,9 @@ data class ProEqUi(
     /** The preamp the backend really runs, which the page shows: the limiter's value, or the headroom-held one without a limiter. */
     val shownPreampDb: Double get() = if (hasLimiter) eq.effectivePreampDb() else eq.desktopPreampDb()
 }
+
+/** The question shown when the store is full: replace the preset called [name] (the one used longest ago), or cancel. */
+data class ReplaceAsk(val name: String)
 
 /** One import: [id] tells imports apart, [from] is the sound just before it (what the curve eases away from). */
 data class ImportAnim(val id: Long, val from: ProEqState)
@@ -84,6 +90,7 @@ class ProEqModel(
     private val undoMs: Long = UNDO_MS,
     private val appVersion: String = RURU_VERSION,
     private val toastMs: Long = TOAST_MS,
+    private val now: () -> Long = { Clock.System.now().toEpochMilliseconds() },
 ) {
     private val realStore: SettingsStore = realSettings
     private var settings: SettingsStore = realStore
@@ -96,6 +103,9 @@ class ProEqModel(
     private var undoJob: Job? = null
     private var toastJob: Job? = null
     private var importCount = 0L
+
+    /** What to do once the person agrees to replace the oldest preset (a save or an import that was waiting). */
+    private var waitingForRoom: (() -> Unit)? = null
     private var maker: String? = null
     private var model: String? = null
 
@@ -127,6 +137,7 @@ class ProEqModel(
         if (on == demo) return
         flushSave()
         demo = on
+        cancelReplace()
         settings = if (on) MemorySettingsStore() else realStore
         current.update { load(settings, it.headphone) }
         attach(if (on) demoBackend() else real)
@@ -248,13 +259,46 @@ class ProEqModel(
     fun applyPreset(id: String) {
         val preset = current.value.presets.byId(id) ?: return
         edit(keepPreset = true) { preset.applyTo(it) }
+        // Playing the one that is already on is a use too, which edit() does not see as a change.
+        current.update { it.copy(presets = it.presets.touch(id, now())) }
+        scheduleSave()
     }
 
     /** Save the sound as a new preset called [name] and make it the current one. */
-    fun saveAs(name: String) {
+    fun saveAs(name: String) = whenThereIsRoom {
         val (store, preset) = current.value.presets.saveNew(name, current.value.eq, maker, model)
-        current.update { it.copy(presets = store) }
+        current.update { it.copy(presets = store.touch(preset.id, now())) }
         edit(keepPreset = true) { it.copy(activePresetId = preset.id) }
+    }
+
+    /**
+     * Runs [action] now when another preset can be saved. When 50 are saved already it asks first ([ProEqUi.replaceAsk]) and runs
+     * [action] only after [confirmReplace], which removes the preset used longest ago; [cancelReplace] drops it.
+     */
+    private fun whenThereIsRoom(action: () -> Unit) {
+        val store = current.value.presets
+        val oldest = if (store.isFull) store.leastRecentlyUsed() else null
+        if (oldest == null) {
+            action()
+            return
+        }
+        waitingForRoom = action
+        current.update { it.copy(replaceAsk = ReplaceAsk(oldest.name)) }
+    }
+
+    /** The person agreed to replace the preset named in [ProEqUi.replaceAsk]: it goes, and what was waiting goes ahead. */
+    fun confirmReplace() {
+        val action = waitingForRoom ?: return
+        waitingForRoom = null
+        current.value.presets.leastRecentlyUsed()?.let { delete(it.id) }
+        current.update { it.copy(replaceAsk = null) }
+        action()
+    }
+
+    /** The person kept everything: nothing is saved or imported. */
+    fun cancelReplace() {
+        waitingForRoom = null
+        if (current.value.replaceAsk != null) current.update { it.copy(replaceAsk = null) }
     }
 
     fun rename(id: String, name: String) {
@@ -311,16 +355,19 @@ class ProEqModel(
      */
     fun addProfile(profile: EqProfile, gainsWereOutOfRange: Boolean = false) {
         val safe = EqSafety.check(profile, gainsWereOutOfRange)
-        val (store, preset) = current.value.presets.importProfile(safe.profile)
-        val here = EqProfile.madeOnText(maker, model)
-        val there = profile.madeOn
-        val note = there?.takeIf { here == null || !it.equals(here, ignoreCase = true) }
-        applyImported(store, preset, note)
+        // Every import ends here, so the 50-profile limit applies to all of them (file, code, drop, link, library).
+        whenThereIsRoom {
+            val (store, preset) = current.value.presets.importProfile(safe.profile)
+            val here = EqProfile.madeOnText(maker, model)
+            val there = profile.madeOn
+            val note = there?.takeIf { here == null || !it.equals(here, ignoreCase = true) }
+            applyImported(store, preset, note)
+        }
     }
 
     private fun applyImported(store: PresetStore, preset: ProEqPreset, madeOn: String?) {
         val before = current.value.eq
-        current.update { it.copy(presets = store, notice = null) }
+        current.update { it.copy(presets = store.touch(preset.id, now()), notice = null) }
         edit(keepPreset = true) { preset.applyTo(it) }
         val id = ++importCount
         current.update { it.copy(importAnim = ImportAnim(id, before), toast = ImportToast(id, preset.name, madeOn)) }
@@ -469,6 +516,7 @@ class ProEqModel(
             var presets = ui.presets
             val id = after.activePresetId
             if (remember && id != null && id != before.activePresetId && ui.headphone != null) presets = presets.withPresetFor(ui.headphone, id)
+            if (id != null && id != before.activePresetId) presets = presets.touch(id, now())
             // A later edit of the curve means the sound before Reset is no longer what Undo should bring back
             // (the on/off switch is not an edit of the curve).
             val onlySwitched = after.copy(enabled = before.enabled) == before

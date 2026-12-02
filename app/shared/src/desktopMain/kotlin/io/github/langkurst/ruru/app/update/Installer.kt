@@ -13,35 +13,74 @@ object Installer {
     /** Silent flags of the setup program (see packaging/windows). /RELAUNCH opens Ruru when it is done. */
     val SETUP_FLAGS = listOf("/VERYSILENT", "/SUPPRESSMSGBOXES", "/NORESTART", "/RELAUNCH")
 
-    fun plan(kind: InstallKind, file: Path, scriptDir: Path): InstallPlan = when (kind) {
-        is InstallKind.Setup -> InstallPlan(listOf(file.toString()) + SETUP_FLAGS)
+    /**
+     * [waitFor] are the process ids that must be gone before anything is installed: Ruru's own, and its launcher's.
+     * The setup program gives up quietly (it cannot close a Ruru that is still shutting down) if it starts too early,
+     * so the scripts wait, up to about 20 seconds, until those processes have really ended. Empty keeps a fixed pause.
+     */
+    fun plan(kind: InstallKind, file: Path, scriptDir: Path, waitFor: List<Long> = emptyList()): InstallPlan = when (kind) {
+        is InstallKind.Setup ->
+            if (waitFor.isEmpty()) {
+                InstallPlan(listOf(file.toString()) + SETUP_FLAGS)
+            } else {
+                val script = scriptDir.resolve(CMD_SCRIPT)
+                InstallPlan(listOf("cmd.exe", "/c", script.toString()), CMD_SCRIPT, setupScript(file, waitFor))
+            }
         is InstallKind.Msi -> {
-            val script = scriptDir.resolve(MSI_SCRIPT)
-            InstallPlan(listOf("cmd.exe", "/c", script.toString()), MSI_SCRIPT, msiScript(file, kind.appExe))
+            val script = scriptDir.resolve(CMD_SCRIPT)
+            InstallPlan(listOf("cmd.exe", "/c", script.toString()), CMD_SCRIPT, msiScript(file, kind.appExe, waitFor))
         }
         is InstallKind.MacApp -> {
             val script = scriptDir.resolve(MAC_SCRIPT)
-            InstallPlan(listOf("/bin/sh", script.toString()), MAC_SCRIPT, macScript(file, kind.bundle))
+            InstallPlan(listOf("/bin/sh", script.toString()), MAC_SCRIPT, macScript(file, kind.bundle, waitFor))
         }
         InstallKind.Other -> throw IllegalStateException("This copy of Ruru can't install updates by itself")
     }
 
+    /** cmd lines that wait (about 20 s at most) for each process in [pids] to end, then a second for its launcher to let go of Ruru.exe. */
+    internal fun waitLines(pids: List<Long>): List<String> = if (pids.isEmpty()) listOf("${SYS}\\ping.exe -n 3 127.0.0.1 >nul") else
+        pids.flatMapIndexed { i, pid ->
+            listOf(
+                "set /a tries=0",
+                ":wait$i",
+                "${SYS}\\tasklist.exe /FI \"PID eq $pid\" /FO CSV /NH 2>nul | ${SYS}\\find.exe \"\"\"$pid\"\"\" >nul",
+                "if errorlevel 1 goto gone$i",
+                "set /a tries+=1",
+                "if %tries% geq 40 goto gone$i",
+                "${SYS}\\ping.exe -n 2 127.0.0.1 >nul",
+                "goto wait$i",
+                ":gone$i",
+            )
+        } + "${SYS}\\ping.exe -n 2 127.0.0.1 >nul"
+
+    /**
+     * The setup program, started only once Ruru has ended. Started at once, it finds Ruru still open, cannot close it
+     * ("Some applications could not be shut down") and quietly installs nothing, which is what the 0.3.3 update did.
+     */
+    internal fun setupScript(setup: Path, waitFor: List<Long>): String = (listOf(
+        "@echo off",
+        "rem Waits for Ruru to close, then runs the setup program, which opens the new Ruru when it is done.",
+    ) + waitLines(waitFor) + listOf(
+        "cd /d \"%TEMP%\"",
+        "\"${cmd(setup)}\" ${SETUP_FLAGS.joinToString(" ")}",
+    )).joinToString(CRLF, postfix = CRLF)
+
     /** A per-user MSI upgrades without an administrator. msiexec doesn't make cmd wait, so `start /wait` does. */
-    internal fun msiScript(msi: Path, appExe: Path): String = listOf(
+    internal fun msiScript(msi: Path, appExe: Path, waitFor: List<Long> = emptyList()): String = (listOf(
         "@echo off",
         "rem Waits for Ruru to close, installs the new version, opens Ruru again.",
-        "ping -n 3 127.0.0.1 >nul",
+    ) + waitLines(waitFor) + listOf(
         "start \"\" /wait msiexec /i \"${cmd(msi)}\" /qn /norestart",
         "start \"\" \"${cmd(appExe)}\"",
-    ).joinToString("\r\n", postfix = "\r\n")
+    )).joinToString(CRLF, postfix = CRLF)
 
     /** Mounts the disk image without showing it, swaps in the new app if the folder is writable, else shows the image in Finder. */
-    internal fun macScript(dmg: Path, bundle: Path): String = """
+    internal fun macScript(dmg: Path, bundle: Path, waitFor: List<Long> = emptyList()): String = """
         #!/bin/sh
         # Waits for Ruru to close, copies the new app over it, opens it again.
         APP=${sh(bundle.toString())}
         DMG=${sh(dmg.toString())}
-        sleep 2
+        ${if (waitFor.isEmpty()) "sleep 2" else "N=0; while kill -0 ${waitFor.first()} 2>/dev/null && [ \"${'$'}N\" -lt 100 ]; do sleep 0.2; N=${'$'}((N+1)); done; sleep 0.5"}
         MNT=${'$'}(mktemp -d /tmp/ruru-update.XXXXXX) || exit 1
         if ! hdiutil attach -nobrowse -readonly -mountpoint "${'$'}MNT" "${'$'}DMG" >/dev/null 2>&1; then
           rmdir "${'$'}MNT" 2>/dev/null
@@ -63,6 +102,9 @@ object Installer {
     /** A word for /bin/sh in single quotes. */
     private fun sh(s: String): String = "'" + s.replace("'", "'\\''") + "'"
 
-    private const val MSI_SCRIPT = "ruru-update.cmd"
+    /** Where cmd finds the system tools, whatever else (Git, for one) puts a different find.exe earlier on the PATH. */
+    private const val SYS = "%SystemRoot%\\System32"
+    private const val CRLF = "\r\n"
+    private const val CMD_SCRIPT = "ruru-update.cmd"
     private const val MAC_SCRIPT = "ruru-update.sh"
 }

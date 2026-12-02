@@ -267,3 +267,12 @@ tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDi
         logger.lifecycle("Runtime modules checked: ${requiredRuntimeModules.joinToString()} present")
     }
 }
+
+// Measures the handover to an installer and the time Ruru takes to close, with a dummy child instead of a setup
+// (installs nothing). See HandoverCheck.kt for the arguments.
+tasks.register<JavaExec>("handoverCheck") {
+    group = "ruru"
+    description = "Time Ruru's close and check a detached child survives it (installs nothing)"
+    mainClass.set("io.github.langkurst.ruru.desktop.HandoverCheckKt")
+    classpath = sourceSets["main"].runtimeClasspath
+}

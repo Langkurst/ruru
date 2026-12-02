@@ -70,7 +70,7 @@ class DesktopUpdates(
         }
         scope.launch(io) {
             try {
-                val plan = Installer.plan(kind, ready.file, workDir)
+                val plan = Installer.plan(kind, ready.file, workDir, ownProcesses())
                 if (plan.scriptName != null && plan.scriptText != null) {
                     Files.writeString(workDir.resolve(plan.scriptName), plan.scriptText)
                 }
@@ -199,17 +199,28 @@ class DesktopUpdates(
          */
         fun forThisSystem(scope: CoroutineScope, quit: () -> Unit, log: (String) -> Unit = {}): DesktopUpdates {
             val current = System.getProperty("ruru.fakeVersion")?.takeIf { it.isNotBlank() } ?: RURU_VERSION
+            cleanLeftovers(scope, Paths.get(System.getProperty("java.io.tmpdir").orEmpty()), RURU_VERSION, log)
             return DesktopUpdates(
                 scope = scope,
                 currentVersion = current,
                 kind = InstallKind.detect(),
                 http = { JdkUpdateHttp("Ruru/$RURU_VERSION") },
                 openWebsite = ::openInBrowser,
-                launch = ::startDetached,
+                launch = DetachedStart()::start,
                 quit = quit,
-                workDir = Paths.get(System.getProperty("java.io.tmpdir"), "ruru-update"),
+                workDir = Paths.get(System.getProperty("java.io.tmpdir"), UPDATE_FOLDER),
                 log = log,
             )
+        }
+
+        /**
+         * The processes the installer must wait for: this one, and the launcher (Ruru.exe) that started it, which still
+         * holds Ruru.exe open for a moment after this one ends.
+         */
+        fun ownProcesses(): List<Long> {
+            val self = ProcessHandle.current()
+            val launcher = self.parent().filter { it.info().command().map { c -> c.endsWith("Ruru.exe", ignoreCase = true) }.orElse(false) }
+            return listOf(self.pid()) + launcher.map { listOf(it.pid()) }.orElse(emptyList())
         }
 
         private fun openInBrowser(url: String): Boolean = runCatching {
@@ -217,11 +228,21 @@ class DesktopUpdates(
             true
         }.getOrDefault(false)
 
-        private fun startDetached(command: List<String>) {
-            ProcessBuilder(command)
-                .redirectErrorStream(true)
-                .redirectOutput(ProcessBuilder.Redirect.DISCARD)
-                .start()
+        /**
+         * On every start, clears what failed or finished updates (and the Equalizer APO download) left in the two work
+         * folders under [tempRoot]. Runs in the background and never touches anything outside those two folders.
+         */
+        fun cleanLeftovers(scope: CoroutineScope, tempRoot: Path, version: String, log: (String) -> Unit = {}) {
+            scope.launch(Dispatchers.IO) {
+                runCatching {
+                    val updates = UpdateLeftovers.sweep(tempRoot.resolve(UPDATE_FOLDER), version)
+                    val apo = UpdateLeftovers.sweep(tempRoot.resolve(APO_FOLDER), null)
+                    if (updates.isNotEmpty() || apo.isNotEmpty()) log("Cleared old update files: ${(updates + apo).joinToString()}")
+                }
+            }
         }
+
+        const val UPDATE_FOLDER = "ruru-update"
+        const val APO_FOLDER = "ruru-apo"
     }
 }

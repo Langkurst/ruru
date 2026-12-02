@@ -92,6 +92,7 @@ import java.util.concurrent.atomic.AtomicReference
 import javax.swing.SwingUtilities
 import javax.swing.Timer
 import kotlin.math.roundToInt
+import io.github.langkurst.ruru.app.QuickExit
 import kotlin.system.exitProcess
 
 private val os: String = System.getProperty("os.name").orEmpty()
@@ -175,12 +176,15 @@ fun main(args: Array<String>) {
     // The only ways Ruru reaches the internet: the Check for updates button, and the Equaliser page's Download and install
     // Equalizer APO button (built below). Nothing runs until one of them is pressed.
     val debug = System.getenv("RURU_DEBUG") == "1"
+    val quickExit = QuickExit(skipHooks = os.startsWith("Windows"), exit = { exitProcess(it) }, halt = { Runtime.getRuntime().halt(it) }, log = { if (debug) System.err.println("quit $it") })
     val updates = DesktopUpdates.forThisSystem(
         scope,
         quit = {
-            model.stop()
-            single.release() // so the copy the installer opens can start
-            exitProcess(0)
+            // Quick: the installer is waiting for Ruru to be gone. The link close is bounded, then the process ends.
+            quickExit.now {
+                model.stop()
+                single.release() // so the copy the installer opens can start
+            }
         },
         log = { if (debug) System.err.println("update $it"); LogRing.add('I', "Update", scrubbed(it)) },
     )
@@ -204,9 +208,10 @@ fun main(args: Array<String>) {
         }
     }
     val quit = {
-        if (proEq.isInitialized()) proEq.value?.close()
-        model.stop()
-        exitProcess(0)
+        quickExit.now {
+            if (proEq.isInitialized()) proEq.value?.close()
+            model.stop()
+        }
     }
     // Saving and restoring the settings. A restored equaliser is read again at once (if its model exists; otherwise it reads the store when first made); the night runner watches the store.
     val backup = BackupModel(createSettingsStore(), DesktopEqFiles(), scope, reload = { if (proEq.isInitialized()) proEq.value?.reloadFromStore() })
@@ -217,6 +222,15 @@ fun main(args: Array<String>) {
     val drops = FileDropState()
     val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, library, drops, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
     show.set(window::open)
+    // A test aid for timing the close (see HandoverCheck): RURU_QUIT_AFTER=<milliseconds>:<file> quits like the tray's Quit
+    // after that long and first writes the moment it began to the file. Not set in normal use.
+    System.getenv("RURU_QUIT_AFTER")?.split(':', limit = 2)?.takeIf { it.size == 2 }?.let { (ms, note) ->
+        Thread({
+            Thread.sleep(ms.toLongOrNull() ?: 5_000)
+            runCatching { java.io.File(note).writeText("QUIT_CALLED ${System.currentTimeMillis()} PID ${ProcessHandle.current().pid()}") }
+            quit()
+        }, "ruru-quit-after").apply { isDaemon = true; start() }
+    }
     macAppHooks(window::open)
 
     if (hasTray) {
@@ -501,7 +515,7 @@ private fun macTitleBar(window: Frame) {
     }
 }
 
-private fun platformForThisSystem(): HeadsetPlatform = when {
+internal fun platformForThisSystem(): HeadsetPlatform = when {
     // Bose over Bluetooth LE instead of RFCOMM: an internal setting, off by default (0.3 B2, not yet tried on hardware).
     // USB headsets: Logitech's rule decides which HID collections are listed (never a mouse or keyboard receiver).
     os.startsWith("Windows") -> WindowsHeadsetPlatform(

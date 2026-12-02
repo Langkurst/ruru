@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Room for saved equaliser profiles (at most 50). %1$d and %2$d are numbers and %2$s is a profile name, filled in by the app: keep them. -->
+    <string name="eq_storage_count">%1$d de %2$d</string>
+    <string name="eq_storage_count_desc">%1$d de %2$d perfis salvos</string>
+    <string name="eq_storage_full">Há %1$d perfis salvos, o máximo possível. Substituir “%2$s”, o usado há mais tempo?</string>
+    <string name="eq_storage_replace">Substituir</string>
+</resources>
