@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Now Playing card: what is playing on this device, and why it cannot be shown on an iPhone or Mac. -->
+    <string name="np_note_ios">De iPhone laat apps niet zien wat andere apps afspelen. Gebruik de knoppen op je koptelefoon. De slaapgeluiden van Ruru staan hier.</string>
+    <string name="np_note_mac">macOS laat apps niet zien wat andere apps afspelen. Gebruik de knoppen op je koptelefoon of toetsenbord.</string>
+    <string name="np_access_text">Geef Ruru toestemming om te zien welke app speelt, zodat deze kaart het nummer toont en kan doorspoelen. Ruru leest je meldingen niet.</string>
+    <string name="np_access_button">Toegang toestaan</string>
+    <string name="np_sleep_artist">Slaapgeluiden van Ruru</string>
+    <string name="np_progress_description">%1$s van %2$s</string>
+</resources>

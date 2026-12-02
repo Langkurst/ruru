@@ -19,6 +19,7 @@ kotlin {
 dependencies {
     api(project(":core:session"))
     implementation(libs.jna)
+    implementation(libs.kotlinx.serialization.json)
     testImplementation(project(":core:vendors"))
     testImplementation(libs.kotlin.test)
     testImplementation(libs.junit)

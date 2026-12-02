@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Now Playing card: what is playing on this device, and why it cannot be shown on an iPhone or Mac. -->
+    <string name="np_note_ios">iPhone 不允许应用查看其他应用正在播放的内容。请使用耳机上的按键。Ruru 自带的睡眠声音会显示在这里。</string>
+    <string name="np_note_mac">macOS 不允许应用查看其他应用正在播放的内容。请使用耳机或键盘上的按键。</string>
+    <string name="np_access_text">允许 Ruru 查看哪个应用正在播放，这样此卡片就能显示歌曲并切换曲目。Ruru 不会读取你的通知。</string>
+    <string name="np_access_button">允许访问</string>
+    <string name="np_sleep_artist">Ruru 睡眠声音</string>
+    <string name="np_progress_description">%1$s / %2$s</string>
+</resources>

@@ -4,6 +4,16 @@ import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.DemoHeadsets
+import io.github.langkurst.ruru.media.FakeNowPlaying
+import io.github.langkurst.ruru.media.NowPlayingHub
+import io.github.langkurst.ruru.media.NowPlayingInfo
+import io.github.langkurst.ruru.media.PlayStatus
+import java.awt.Color
+import java.awt.GradientPaint
+import java.awt.RenderingHints
+import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
+import javax.imageio.ImageIO
 import io.github.langkurst.ruru.app.PairingRequests
 import androidx.compose.runtime.CompositionLocalProvider
 import io.github.langkurst.ruru.ui.pages.LocalLabAutoStart
@@ -119,6 +129,15 @@ fun main(args: Array<String>) {
         else -> null
     }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // The Now Playing card in demo mode: a made-up song with a cover drawn here, so the picture path is drawn too.
+    if (demo) {
+        NowPlayingHub.demoSource = FakeNowPlaying(
+            NowPlayingInfo(
+                title = "Evening Walk", artist = "Ruru Demo", album = "Quiet Hours", art = demoCover(), artKey = "demo-cover",
+                status = PlayStatus.PLAYING, positionMs = 74_000, durationMs = 213_000, app = "demo",
+            ),
+        )
+    }
     // --none shows the screen for a system with no headphones to control, without touching real Bluetooth.
     val none = "--none" in args
     val model = AppModel(if (none) UnsupportedPlatform("this system") else WindowsHeadsetPlatform(), scope, startInDemo = demo, demoFamily = demoFamily)
@@ -270,4 +289,18 @@ private class StillUpdates(state: UpdateState) : Updates {
     override fun check() = Unit
     override fun installAndRestart() = Unit
     override fun dismiss() = Unit
+}
+
+/** A square of soft colour with a circle in it, as a PNG: stands in for a cover. */
+private fun demoCover(): ByteArray {
+    val size = 256
+    val image = BufferedImage(size, size, BufferedImage.TYPE_INT_RGB)
+    val g = image.createGraphics()
+    g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+    g.paint = GradientPaint(0f, 0f, Color(0x2F4B6E), size.toFloat(), size.toFloat(), Color(0xE0A458))
+    g.fillRect(0, 0, size, size)
+    g.color = Color(255, 255, 255, 70)
+    g.fillOval(60, 60, 136, 136)
+    g.dispose()
+    return ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
 }

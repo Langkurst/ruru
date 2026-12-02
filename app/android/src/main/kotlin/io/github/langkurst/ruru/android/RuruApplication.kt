@@ -85,6 +85,9 @@ class RuruApplication : Application() {
         })
     }
 
+    /** What is playing on this phone, for the Now Playing card (needs the person's notification access; the card is hidden without it). */
+    val nowPlaying: io.github.langkurst.ruru.android.media.AndroidNowPlaying by lazy { io.github.langkurst.ruru.android.media.AndroidNowPlaying(this) }
+
     /** The reasons the foreground service should run. Features add theirs; the notification's Stop tells them to let go. */
     val serviceNeeds = ServiceNeeds()
 

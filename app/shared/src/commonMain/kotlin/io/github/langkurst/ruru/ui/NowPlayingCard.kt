@@ -1,0 +1,446 @@
+@file:OptIn(ExperimentalFoundationApi::class, org.jetbrains.compose.resources.ExperimentalResourceApi::class)
+
+package io.github.langkurst.ruru.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.MarqueeSpacing
+import androidx.compose.foundation.background
+import androidx.compose.foundation.basicMarquee
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import io.github.langkurst.ruru.app.HeadsetController
+import io.github.langkurst.ruru.core.HeadphoneState
+import io.github.langkurst.ruru.core.TransportControl
+import io.github.langkurst.ruru.media.FakeNowPlaying
+import io.github.langkurst.ruru.media.MediaAction
+import io.github.langkurst.ruru.media.NowPlayingAvailability
+import io.github.langkurst.ruru.media.NowPlayingClock
+import io.github.langkurst.ruru.media.NowPlayingHub
+import io.github.langkurst.ruru.media.NowPlayingInfo
+import io.github.langkurst.ruru.media.NowPlayingMath
+import io.github.langkurst.ruru.media.NowPlayingSource
+import io.github.langkurst.ruru.media.PlayStatus
+import io.github.langkurst.ruru.ui.pages.LocalSleep
+import io.github.langkurst.ruru.ui.pages.LocalSystemKind
+import io.github.langkurst.ruru.ui.pages.SystemKind
+import io.github.langkurst.ruru.ui.res.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.decodeToImageBitmap
+import org.jetbrains.compose.resources.stringResource
+
+// The Now Playing card: the song on this device (title, artist, cover, how far along it is, and the buttons).
+// Where the sound comes from is each system's own source (core/session media/NowPlaying.kt); this file only draws.
+
+/** True below [NowPlayingSection] while its card is on screen, so the headphones' own transport row steps aside (QuickWins.kt). */
+internal val LocalNowPlayingCardShown = staticCompositionLocalOf { false }
+
+/** Which buttons the card draws: the playing app offers them, or the headphones do. */
+internal class CardButtons(val previous: Boolean, val playPause: Boolean, val next: Boolean) {
+    val any get() = previous || playPause || next
+}
+
+/** The buttons for [info]: those the playing app offers, plus those the headphones list. */
+internal fun cardButtons(info: NowPlayingInfo, h: HeadphoneState): CardButtons {
+    val s = h.supportedTransportControls
+    return CardButtons(
+        previous = info.canPrevious || TransportControl.PREVIOUS in s,
+        playPause = info.canPlayPause || TransportControl.PLAY in s || TransportControl.PAUSE in s,
+        next = info.canNext || TransportControl.NEXT in s,
+    )
+}
+
+/** What a card button does: the playing app first (faster, and it works with no headphone buttons), the headphones when the app will not take it. */
+internal fun pressCardButton(action: MediaAction, source: NowPlayingSource?, controller: HeadsetController) {
+    if (source?.control(action) == true) return
+    controller.transport(
+        when (action) {
+            MediaAction.PLAY -> TransportControl.PLAY
+            MediaAction.PAUSE -> TransportControl.PAUSE
+            MediaAction.NEXT -> TransportControl.NEXT
+            MediaAction.PREVIOUS -> TransportControl.PREVIOUS
+        },
+    )
+}
+
+/**
+ * Where the old now playing panel was drawn: the card for what plays on this device when there is something,
+ * or the one line that says why not (Android wants access, an iPhone or Mac cannot see other apps), then the
+ * headphones' own panel (volume, and buttons when there is no card).
+ */
+@Composable
+internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier) {
+    val system = LocalSystemKind.current
+    val demo = controller.demo
+    val source: NowPlayingSource? = if (demo) NowPlayingHub.demoSource ?: remember { demoNowPlaying() } else NowPlayingHub.source
+    LaunchedEffect(source) { source?.start() }
+    val live = source?.info?.collectAsState()?.value
+    val availability = source?.availability?.collectAsState()?.value ?: NowPlayingAvailability.NotPossible
+    val sleepInfo = if (system == SystemKind.IPhone) sleepSoundInfo() else null
+    val info = live ?: sleepInfo
+
+    if (info != null) {
+        NowPlayingCard(info, cardButtons(info, h), { pressCardButton(it, if (info === sleepInfo) null else source, controller) }, modifier)
+    } else if (availability == NowPlayingAvailability.NeedsAccess) {
+        AccessPanel(onAllow = { source?.requestAccess() }, modifier)
+    } else if (availability == NowPlayingAvailability.NotPossible && (system == SystemKind.IPhone || system == SystemKind.Mac)) {
+        Txt(
+            stringResource(if (system == SystemKind.IPhone) Res.string.np_note_ios else Res.string.np_note_mac),
+            Ruru.type.small, Ruru.colors.ink3, modifier.padding(horizontal = 4.dp),
+        )
+    }
+    CompositionLocalProvider(LocalNowPlayingCardShown provides (info != null)) { NowPlayingPanel(h, controller) }
+}
+
+/** The track demo mode shows (and the snapshots): a made-up song, playing, 1:14 in. */
+internal fun demoNowPlaying(): NowPlayingSource = FakeNowPlaying(
+    NowPlayingInfo(
+        title = "Evening Walk",
+        artist = "Ruru Demo",
+        album = "Quiet Hours",
+        status = PlayStatus.PLAYING,
+        positionMs = 74_000,
+        durationMs = 213_000,
+        app = "demo",
+    ),
+)
+
+@Composable
+private fun AccessPanel(onAllow: () -> Unit, modifier: Modifier) {
+    val c = Ruru.colors
+    Panel(null, modifier) {
+        Txt(stringResource(Res.string.np_access_text), Ruru.type.body, c.ink2)
+        Spacer(Modifier.height(10.dp))
+        QuietButton(stringResource(Res.string.np_access_button), onAllow)
+    }
+}
+
+/** Ruru's own sleep sounds, on the iPhone, where no other app's playback can be read: a night with sounds running. */
+@Composable
+private fun sleepSoundInfo(): NowPlayingInfo? {
+    val sleep = LocalSleep.current ?: return null
+    val session = sleep.engine.session.collectAsState().value
+    val running = session as? io.github.langkurst.ruru.sleep.SleepSessionState.Running ?: return null
+    val now = sleep.nowMillis()
+    if (!running.hasSounds || running.phaseAt(now) == io.github.langkurst.ruru.sleep.SleepPhase.TIMER_ONLY || running.isOver(now)) return null
+    val names = running.plan.layers.map { sleepSoundName(it.soundId) }
+    return NowPlayingInfo(
+        title = names.joinToString(" + "),
+        artist = stringResource(Res.string.np_sleep_artist),
+        status = PlayStatus.PLAYING,
+        positionMs = (now - running.timeline.startedAtMillis).coerceAtLeast(0L),
+        durationMs = running.timeline.durationMillis,
+        app = "ruru-sleep",
+        canPlayPause = false,
+        canNext = false,
+        canPrevious = false,
+    )
+}
+
+@Composable
+private fun sleepSoundName(id: String): String {
+    val sound = io.github.langkurst.ruru.sleep.sound.SleepSound.fromStoredId(id) ?: return id
+    return stringResource(
+        when (sound) {
+            io.github.langkurst.ruru.sleep.sound.SleepSound.WHITE_NOISE -> Res.string.sleep_sound_white
+            io.github.langkurst.ruru.sleep.sound.SleepSound.PINK_NOISE -> Res.string.sleep_sound_pink
+            io.github.langkurst.ruru.sleep.sound.SleepSound.BROWN_NOISE -> Res.string.sleep_sound_brown
+            io.github.langkurst.ruru.sleep.sound.SleepSound.RAIN -> Res.string.sleep_sound_rain
+            io.github.langkurst.ruru.sleep.sound.SleepSound.HEAVY_RAIN -> Res.string.sleep_sound_heavy_rain
+            io.github.langkurst.ruru.sleep.sound.SleepSound.OCEAN -> Res.string.sleep_sound_ocean
+            io.github.langkurst.ruru.sleep.sound.SleepSound.STREAM -> Res.string.sleep_sound_stream
+            io.github.langkurst.ruru.sleep.sound.SleepSound.WIND -> Res.string.sleep_sound_wind
+            io.github.langkurst.ruru.sleep.sound.SleepSound.FIRE -> Res.string.sleep_sound_fire
+            io.github.langkurst.ruru.sleep.sound.SleepSound.FAN -> Res.string.sleep_sound_fan
+        },
+    )
+}
+
+// ---------------------------------------------------------------- the card
+
+/** The card itself: cover, title and artist, the progress bar with the times, and the buttons. Draws what it is given; [onAction] does the work. */
+@Composable
+internal fun NowPlayingCard(info: NowPlayingInfo, buttons: CardButtons, onAction: (MediaAction) -> Unit, modifier: Modifier = Modifier) {
+    val c = Ruru.colors
+    val desk = LocalDesk.current
+    val art = rememberArt(info)
+    Panel(null, modifier.testTag("now-playing-card")) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Cover(art, Modifier.size(if (desk) 72.dp else 64.dp))
+            Spacer(Modifier.width(14.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                MarqueeText(info.title, Ruru.type.bodyMedium, c.ink, Modifier.fillMaxWidth().testTag("now-playing-title"))
+                val line = listOf(info.artist, info.album).filter { it.isNotBlank() }.joinToString("  ·  ")
+                if (line.isNotEmpty()) MarqueeText(line, Ruru.type.body, c.ink2, Modifier.fillMaxWidth())
+            }
+            if (desk && buttons.any) {
+                Spacer(Modifier.width(16.dp))
+                ButtonRow(info, buttons, onAction)
+            }
+        }
+        if (info.positionMs != null) {
+            Spacer(Modifier.height(12.dp))
+            Progress(info)
+        }
+        if (!desk && buttons.any) {
+            Spacer(Modifier.height(10.dp))
+            Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { ButtonRow(info, buttons, onAction) }
+        }
+    }
+}
+
+/** A line that scrolls sideways only while it is too long for its space (a short one stays still). With reduced motion it is cut with an ellipsis instead. */
+@Composable
+private fun MarqueeText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+    if (LocalReduceMotion.current) {
+        Txt(text, style, color, modifier, maxLines = 1)
+        return
+    }
+    BasicText(
+        text = text,
+        modifier = modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1_500, repeatDelayMillis = 1_500, spacing = MarqueeSpacing(32.dp), velocity = 30.dp),
+        style = style.copy(color = color),
+        maxLines = 1,
+        softWrap = false,
+        overflow = TextOverflow.Clip,
+    )
+}
+
+/** The cover decoded once for this track (off the UI thread) and dropped when the track changes. */
+@Composable
+private fun rememberArt(info: NowPlayingInfo): ImageBitmap? {
+    val key = info.artKey
+    val bytes = info.art
+    val shown = remember(key) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(key) {
+        shown.value = if (key == null || bytes == null) null else withContext(Dispatchers.Default) { runCatching { bytes.decodeToImageBitmap() }.getOrNull() }
+    }
+    return shown.value
+}
+
+@Composable
+private fun Cover(art: ImageBitmap?, modifier: Modifier) {
+    val c = Ruru.colors
+    val shape = RoundedCornerShape(8.dp)
+    Box(
+        modifier.clip(shape).background(Brush.linearGradient(listOf(c.bark, c.line))).border(1.dp, c.line, shape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (art != null) {
+            Image(art, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, filterQuality = FilterQuality.Medium)
+        } else {
+            Canvas(Modifier.size(26.dp)) { drawNote(c.ink3) }
+        }
+    }
+}
+
+private fun DrawScope.drawNote(colour: Color) {
+    val s = size.width / 16f
+    val stroke = Stroke(1.6f * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    val stem = Path().apply {
+        moveTo(11f * s, 11.5f * s)
+        lineTo(11f * s, 2.5f * s)
+        lineTo(14f * s, 4.2f * s)
+    }
+    drawPath(stem, colour, style = stroke)
+    drawOval(colour, Offset(4f * s, 10f * s), Size(7f * s, 5f * s))
+}
+
+// ---------------------------------------------------------------- progress
+
+/** The bar and the two times. One clock drives them, and only while the song is playing and the window draws frames. */
+@Composable
+private fun Progress(info: NowPlayingInfo) {
+    val c = Ruru.colors
+    var widthPx by remember { mutableIntStateOf(0) }
+    val now = rememberNowMs(info, widthPx)
+    val hasLength = (info.durationMs ?: 0L) > 0L
+    val elapsed by remember(info) { derivedStateOf { NowPlayingMath.format(NowPlayingMath.positionAt(info, now.value) ?: 0L) } }
+    val remaining by remember(info) { derivedStateOf { NowPlayingMath.remainingAt(info, now.value)?.let(NowPlayingMath::formatRemaining).orEmpty() } }
+    val description = stringResource(Res.string.np_progress_description, elapsed, NowPlayingMath.format(info.durationMs ?: 0L))
+    if (hasLength) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(4.dp)
+                .clip(RoundedCornerShape(2.dp))
+                .background(c.line)
+                .onSizeChanged { widthPx = it.width }
+                .semantics {
+                    contentDescription = description
+                    progressBarRangeInfo = ProgressBarRangeInfo(NowPlayingMath.progressAt(info, now.value) ?: 0f, 0f..1f)
+                }
+                // Read in the draw step only: the bar moves without the card being composed again.
+                .drawBehind {
+                    val f = NowPlayingMath.progressAt(info, now.value) ?: 0f
+                    drawRect(c.ink, size = Size(size.width * f, size.height))
+                },
+        )
+        Spacer(Modifier.height(6.dp))
+    }
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Txt(elapsed, Ruru.type.small, c.ink2, maxLines = 1)
+        Spacer(Modifier.weight(1f))
+        if (hasLength) Txt(remaining, Ruru.type.small, c.ink2, maxLines = 1)
+    }
+}
+
+/**
+ * The one clock for the card's bar and times: milliseconds on [NowPlayingClock]. While the song plays it
+ * wakes for the next whole second of the times or the next pixel of the bar, whichever comes first, and then
+ * waits for a frame to be drawn, so it stops by itself when the window is hidden. Paused or stopped, it does not run.
+ */
+@Composable
+private fun rememberNowMs(info: NowPlayingInfo, widthPx: Int): State<Long> {
+    val now = remember { mutableLongStateOf(NowPlayingClock.nowMs()) }
+    val reduceMotion = LocalReduceMotion.current
+    LaunchedEffect(info, reduceMotion) {
+        now.longValue = NowPlayingClock.nowMs()
+        while (info.playing && info.positionMs != null && info.rate > 0f) {
+            val position = NowPlayingMath.positionAt(info, NowPlayingClock.nowMs()) ?: break
+            val toSecond = 1_000L - position % 1_000L
+            val perPixel = info.durationMs?.takeIf { it > 0L }?.let { it / widthPx.coerceAtLeast(200) } ?: 1_000L
+            val mediaMs = if (reduceMotion) toSecond else minOf(toSecond, perPixel.coerceAtLeast(33L))
+            delay((mediaMs / info.rate).toLong().coerceIn(16L, 1_000L) + 1L)
+            withFrameNanos { }
+            now.longValue = NowPlayingClock.nowMs()
+        }
+    }
+    return now
+}
+
+// ---------------------------------------------------------------- buttons
+
+@Composable
+private fun ButtonRow(info: NowPlayingInfo, buttons: CardButtons, onAction: (MediaAction) -> Unit) {
+    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (buttons.previous) CardButton(CardGlyph.Previous, stringResource(Res.string.transport_previous)) { onAction(MediaAction.PREVIOUS) }
+        if (buttons.playPause) {
+            val pausing = info.playing
+            CardButton(
+                if (pausing) CardGlyph.Pause else CardGlyph.Play,
+                stringResource(if (pausing) Res.string.transport_pause else Res.string.transport_play),
+            ) { onAction(if (pausing) MediaAction.PAUSE else MediaAction.PLAY) }
+        }
+        if (buttons.next) CardButton(CardGlyph.Next, stringResource(Res.string.transport_next)) { onAction(MediaAction.NEXT) }
+    }
+}
+
+private enum class CardGlyph { Previous, Play, Pause, Next }
+
+@Composable
+private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
+    val c = Ruru.colors
+    val shape = RoundedCornerShape(7.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val pressed by interaction.collectIsPressedAsState()
+    val bg by animateColorAsState(if (hovered || pressed) c.bark else Color.Transparent, hoverSpec())
+    Box(
+        Modifier
+            .size(width = 44.dp, height = 36.dp)
+            .focusRing(interaction, shape)
+            .clip(shape)
+            .background(bg)
+            .border(1.dp, c.line, shape)
+            .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
+            .hoverable(interaction)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        Canvas(Modifier.size(16.dp)) { drawCardGlyph(glyph, c.ink) }
+    }
+}
+
+private fun DrawScope.drawCardGlyph(glyph: CardGlyph, colour: Color) {
+    val s = size.width / 16f
+    val round = Stroke(1.5f * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
+    fun triangle(x0: Float, x1: Float) {
+        val p = Path().apply {
+            moveTo(x0 * s, 2.5f * s)
+            lineTo(x1 * s, 8f * s)
+            lineTo(x0 * s, 13.5f * s)
+            close()
+        }
+        drawPath(p, colour)
+        drawPath(p, colour, style = round)
+    }
+    fun bar(x: Float, w: Float) = drawRoundRect(colour, Offset(x * s, 3f * s), Size(w * s, 10f * s), CornerRadius(w * s / 3f))
+    when (glyph) {
+        CardGlyph.Play -> triangle(4f, 13f)
+        CardGlyph.Pause -> {
+            bar(3.5f, 3f)
+            bar(9.5f, 3f)
+        }
+        CardGlyph.Next -> {
+            triangle(2.5f, 11f)
+            bar(12f, 1.8f)
+        }
+        CardGlyph.Previous -> {
+            triangle(13.5f, 5f)
+            bar(2.2f, 1.8f)
+        }
+    }
+}

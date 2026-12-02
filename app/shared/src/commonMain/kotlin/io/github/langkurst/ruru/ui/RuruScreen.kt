@@ -353,7 +353,7 @@ private fun NotConnected(state: AppState, controller: HeadsetController, model: 
 @Composable
 private fun Connected(h: HeadphoneState, controller: HeadsetController) {
     val caps = h.capabilities
-    NowPlayingPanel(h, controller)
+    NowPlayingSection(h, controller)
     if (caps.listeningModes && h.modes.isNotEmpty()) ModesPanel(h, controller)
     if (caps.noiseCancelling && h.noise != null) NoisePanel(h, h.noise!!, controller)
     h.eq?.let { EqPanel(it, h.eqRange ?: -10..10, controller, identity = profileIdentity(h)) }

@@ -61,6 +61,10 @@ jobs:
       - name: Bluetooth LE helper
         shell: pwsh
         run: ./platform/windows/helper/build.ps1 -Out app/desktop/resources/windows/ruru-ble-win.exe
+      # The Now Playing helper (C++/WinRT, about 250 KB): what plays on this PC, for the card on the Sound page.
+      - name: Now Playing helper
+        shell: pwsh
+        run: ./platform/windows/helper/build-media.ps1 -Out app/desktop/resources/windows/ruru-media-win.exe
       - run: ./gradlew :app:desktop:packageReleaseMsi :app:desktop:createReleaseDistributable --console=plain
       - name: Check the app carries its Bluetooth LE helper
         shell: pwsh
@@ -69,6 +73,14 @@ jobs:
           if (-not $helper) { Write-Error "ruru-ble-win.exe is missing from the app folder"; exit 1 }
           $answer = & $helper.FullName version
           if ($answer -ne 'ruru-ble-win 1') { Write-Error "The helper answered '$answer'"; exit 1 }
+          Write-Host ("{0} ({1:N0} KB): {2}" -f $helper.FullName, ($helper.Length / 1KB), $answer)
+      - name: Check the app carries its Now Playing helper
+        shell: pwsh
+        run: |
+          $helper = Get-ChildItem app/desktop/build/compose/binaries/main-release/app/Ruru -Recurse -Filter ruru-media-win.exe | Select-Object -First 1
+          if (-not $helper) { Write-Error "ruru-media-win.exe is missing from the app folder"; exit 1 }
+          $answer = & $helper.FullName version
+          if ($answer -ne 'ruru-media-win 1') { Write-Error "The media helper answered '$answer'"; exit 1 }
           Write-Host ("{0} ({1:N0} KB): {2}" -f $helper.FullName, ($helper.Length / 1KB), $answer)
       # The setup program (Inno Setup is on GitHub's Windows images; installed here only if it is missing).
       - name: Build the setup program

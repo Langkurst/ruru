@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Now Playing card: what is playing on this device, and why it cannot be shown on an iPhone or Mac. -->
+    <string name="np_note_ios">iPhone does not let apps see what other apps are playing. Use the buttons on your headphones. Ruru's own sleep sounds show here.</string>
+    <string name="np_note_mac">macOS does not let apps see what other apps are playing. Use the buttons on your headphones or keyboard.</string>
+    <string name="np_access_text">Allow Ruru to see which app is playing, so this card can show the song and skip tracks for you. Ruru does not read your notifications.</string>
+    <string name="np_access_button">Allow access</string>
+    <string name="np_sleep_artist">Ruru sleep sounds</string>
+    <string name="np_progress_description">%1$s of %2$s</string>
+</resources>

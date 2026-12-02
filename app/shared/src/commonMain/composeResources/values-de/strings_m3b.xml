@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Now Playing card: what is playing on this device, and why it cannot be shown on an iPhone or Mac. -->
+    <string name="np_note_ios">Das iPhone erlaubt Apps nicht, zu sehen, was andere Apps abspielen. Nutze die Tasten deiner Kopfhörer. Die Schlafgeräusche von Ruru erscheinen hier.</string>
+    <string name="np_note_mac">macOS erlaubt Apps nicht, zu sehen, was andere Apps abspielen. Nutze die Tasten deiner Kopfhörer oder der Tastatur.</string>
+    <string name="np_access_text">Erlaube Ruru zu sehen, welche App gerade spielt, damit diese Karte den Titel zeigt und Titel überspringen kann. Ruru liest deine Mitteilungen nicht.</string>
+    <string name="np_access_button">Zugriff erlauben</string>
+    <string name="np_sleep_artist">Schlafgeräusche von Ruru</string>
+    <string name="np_progress_description">%1$s von %2$s</string>
+</resources>

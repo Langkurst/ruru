@@ -99,6 +99,7 @@ class MainActivity : ComponentActivity() {
             SleepService.pendingDemoSeconds = sleepDemo
             app.sleepModel.engine.start(app.sleepModel.plan.value)
         }
+        io.github.langkurst.ruru.media.NowPlayingHub.source = app.nowPlaying
         app.model.start()
         // What was on when Ruru last closed runs again (and starts the service); the equaliser's first switch-on asks for notifications.
         app.proEq
@@ -140,6 +141,8 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         app.platform.inFront = true
         refreshAlarmScreen()
+        // The person may have just allowed notification access for the Now Playing card.
+        app.nowPlaying.recheck()
     }
 
     override fun onStop() {
