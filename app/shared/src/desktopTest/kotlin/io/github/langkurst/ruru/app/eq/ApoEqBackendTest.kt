@@ -46,7 +46,8 @@ class ApoEqBackendTest {
         dir.deleteRecursively()
     }
 
-    private fun backend(folder: File? = dir) = ApoEqBackend(settings, scope, locator = { folder })
+    /** No outputs list (a test never reads this PC's registry): the routing tests are in [ApoEqBackendRoutingTest]. */
+    private fun backend(folder: File? = dir) = ApoEqBackend(settings, scope, locator = { folder }, outputs = { null })
 
     private val config get() = File(dir, "config.txt")
     private val ruru get() = File(dir, ApoConfigWriter.FILE_NAME)

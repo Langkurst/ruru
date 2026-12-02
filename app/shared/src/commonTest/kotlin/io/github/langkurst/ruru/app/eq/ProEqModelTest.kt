@@ -354,4 +354,49 @@ class ProEqModelTest {
         none.startInstall()
         assertEquals(EqInstallState.Idle, none.ui.value.install)
     }
+
+    private fun waitUntil(timeoutMs: Long = 3_000, condition: () -> Boolean) = runBlocking {
+        val end = kotlin.time.TimeSource.Monotonic.markNow()
+        while (!condition()) {
+            check(end.elapsedNow().inWholeMilliseconds < timeoutMs) { "timed out waiting" }
+            kotlinx.coroutines.delay(10)
+        }
+    }
+
+    @Test
+    fun `an install pressed in Ruru switches the equaliser on by itself once the program is ready, with no second Allow`() {
+        val installer = FakeEqInstaller()
+        val be = FakeEqBackend(initial = EqStatuses.apoNotInstalled(canInstall = true), installer = installer)
+        val m = model(be = be)
+        assertFalse(m.ui.value.eq.enabled)
+        m.startInstall()
+        installer.set(EqInstallState.InstallerOpen("1.4.2"))
+        // Equalizer APO appears (Ruru's re-check finds it): ready, and the install that Ruru started has ended.
+        be.setStatus(EqBackendStatus.Ready)
+        waitUntil { m.ui.value.eq.enabled && be.applied.lastOrNull()?.enabled == true }
+        assertEquals(EqBackendStatus.On, m.ui.value.status)
+        assertTrue(be.performed.isEmpty(), "no Allow button was pressed")
+    }
+
+    @Test
+    fun `a program that was already there is not switched on by itself`() {
+        val installer = FakeEqInstaller()
+        val be = FakeEqBackend(initial = EqBackendStatus.NeedsSetup(EqSetupAction(EqSetupKind.ALLOW, Words("eq_apo_consent", "x"), Words("eq_apo_allow"))), installer = installer)
+        val m = model(be = be)
+        be.setStatus(EqBackendStatus.Ready)
+        runBlocking { kotlinx.coroutines.delay(150) }
+        assertFalse(m.ui.value.eq.enabled)
+        assertTrue(be.applied.isEmpty())
+    }
+
+    @Test
+    fun `the install is not switched on while its installer is still open`() {
+        val installer = FakeEqInstaller()
+        val be = FakeEqBackend(initial = EqStatuses.apoNotInstalled(canInstall = true), installer = installer)
+        val m = model(be = be)
+        m.startInstall() // no scope: the fake never gets as far as an open installer
+        be.setStatus(EqBackendStatus.Ready)
+        runBlocking { kotlinx.coroutines.delay(150) }
+        assertFalse(m.ui.value.eq.enabled, "the person has not finished the installer's own steps")
+    }
 }

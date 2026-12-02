@@ -19,6 +19,7 @@ import java.nio.file.Path
 import java.nio.file.Paths
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * The one Equalizer APO file Ruru will download: a version, an HTTPS address and the SHA-256 the file must
@@ -66,6 +67,8 @@ class ApoInstaller(
     private val release: ApoRelease = ApoRelease.PINNED,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val log: (String) -> Unit = {},
+    /** Whether Equalizer APO is installed now. Asked once, when the installer has ended: an install that left nothing behind is no consent. */
+    private val installed: () -> Boolean = { true },
 ) : EqInstaller {
     private val current = MutableStateFlow<EqInstallState>(EqInstallState.Idle)
     override val state: StateFlow<EqInstallState> = current.asStateFlow()
@@ -76,6 +79,25 @@ class ApoInstaller(
     @Volatile
     private var quiet = false
 
+    // What the person pressed and where the installer is: the press is their consent (see [startedHere]), the guide
+    // card stays up until the installer has ended, and the equaliser is switched on by itself once, afterwards.
+    @Volatile private var started = false
+    @Volatile private var exited = false
+    @Volatile private var pendingFinish = false
+    @Volatile private var output: String? = null
+    private val autoOn = AtomicBoolean(false)
+
+    override val startedHere: Boolean get() = started && exited
+
+    override fun takeAutoSwitchOn(): Boolean = exited && autoOn.compareAndSet(true, false)
+
+    override fun setOutputName(name: String?) {
+        synchronized(this) {
+            output = name
+            (current.value as? EqInstallState.InstallerOpen)?.let { current.value = it.copy(output = name) }
+        }
+    }
+
     override fun start() {
         val token = DownloadCancel()
         synchronized(this) {
@@ -85,6 +107,10 @@ class ApoInstaller(
             }
             running = token
             quiet = false
+            started = true
+            exited = false
+            pendingFinish = false
+            autoOn.set(true)
             current.value = EqInstallState.Downloading(release.version, 0, release.sizeBytes)
         }
         scope.launch(io) { execute(token) }
@@ -102,11 +128,13 @@ class ApoInstaller(
 
     override fun finished() {
         synchronized(this) {
-            if (current.value is EqInstallState.Downloading) {
+            val now = current.value
+            if (now is EqInstallState.Downloading) {
                 quiet = true
                 running?.cancel()
             }
-            current.value = EqInstallState.Idle
+            // An installer that is still open (its Device Selector step is next) keeps its steps up until it ends.
+            if (now is EqInstallState.InstallerOpen && started && !exited) pendingFinish = true else current.value = EqInstallState.Idle
         }
         // Equalizer APO is there: the installer file is no longer needed (one still running keeps it locked and is removed when it ends).
         scope.launch(io) { removeDownloads() }
@@ -168,15 +196,25 @@ class ApoInstaller(
                 }
                 is LaunchOutcome.Error -> {
                     log("Windows did not start the installer (error ${outcome.code})")
+                    abandon()
                     current.value = EqInstallState.Failed(Words("eq_apo_fail_launch_code", outcome.code))
                     return
                 }
                 is LaunchOutcome.Started -> {
                     log("The installer was started")
-                    if (!quiet) current.value = EqInstallState.InstallerOpen(release.version)
+                    if (!quiet) current.value = EqInstallState.InstallerOpen(release.version, output)
                     // The file is of no use once the installer has run: Ruru deletes it as soon as that process ends.
                     outcome.waitForExit()
                     log("The installer has ended")
+                    // A cancelled installer leaves nothing behind: then the press of the button is no consent for anything.
+                    if (!installed()) {
+                        log("The installer ended without Equalizer APO being installed")
+                        abandon()
+                    }
+                    synchronized(this) {
+                        exited = true
+                        if (pendingFinish && current.value is EqInstallState.InstallerOpen) current.value = EqInstallState.Idle
+                    }
                     removeDownloads()
                 }
             }
@@ -206,7 +244,14 @@ class ApoInstaller(
     }
 
     private fun fail(key: String) {
+        abandon()
         current.value = EqInstallState.Failed(Words(key))
+    }
+
+    /** The install did not happen, so the press is not a consent for anything. */
+    private fun abandon() {
+        started = false
+        autoOn.set(false)
     }
 
     /** Anything left from an earlier try, other than a finished download, is no use. */
@@ -239,6 +284,7 @@ class ApoInstaller(
             workDir = Paths.get(System.getProperty("java.io.tmpdir"), "ruru-apo"),
             launcher = RunAsLauncher(),
             log = log,
+            installed = { RegistryApoLocator.configDir() != null },
         ).also { it.cleanLeftovers() }
     }
 }

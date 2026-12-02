@@ -19,8 +19,11 @@ sealed interface EqInstallState {
         val fraction: Float get() = if (totalBytes > 0) (doneBytes.toFloat() / totalBytes).coerceIn(0f, 1f) else 0f
     }
 
-    /** The downloaded file matched its checksum and Windows was asked to run it. Ruru waits for Equalizer APO to appear. */
-    data class InstallerOpen(val version: String) : EqInstallState
+    /**
+     * The downloaded file matched its checksum and Windows was asked to run it. Ruru waits for Equalizer APO to appear.
+     * [output] is the headphones' output as Windows lists it (for the "tick only ..." step), null when not known.
+     */
+    data class InstallerOpen(val version: String, val output: String? = null) : EqInstallState
 
     /** One plain sentence ([reason], a key in strings_eq.xml) and a Try again button. */
     data class Failed(val reason: Words) : EqInstallState
@@ -42,8 +45,17 @@ interface EqInstaller {
     /** Put the card away (OK) so the page shows its first button again. */
     fun dismiss()
 
-    /** The program is installed now: nothing more to show. */
+    /** The program is installed now: nothing more to show (an installer that is still open keeps its steps up until it ends). */
     fun finished()
+
+    /** The headphones' output as Windows lists it, for the steps shown while the installer is open; null when unknown. */
+    fun setOutputName(name: String?) {}
+
+    /** Whether the person pressed the install button here and that installer has now ended: the press is their consent to Ruru setting the equaliser up. */
+    val startedHere: Boolean get() = false
+
+    /** True once, after an install started here has ended: the page then switches the equaliser on by itself. */
+    fun takeAutoSwitchOn(): Boolean = false
 }
 
 /**
@@ -61,6 +73,9 @@ class FakeEqInstaller(
     private val current = MutableStateFlow(initial)
     override val state: StateFlow<EqInstallState> = current.asStateFlow()
     private var job: Job? = null
+    private var started = false
+    private var opened = false
+    private var output: String? = null
 
     /** How many times each button was pressed, for tests. */
     var starts = 0
@@ -68,8 +83,18 @@ class FakeEqInstaller(
     var cancels = 0
         private set
 
+    override val startedHere: Boolean get() = started && opened
+
+    override fun setOutputName(name: String?) {
+        output = name
+        (current.value as? EqInstallState.InstallerOpen)?.let { current.value = it.copy(output = name) }
+    }
+
+    override fun takeAutoSwitchOn(): Boolean = started && opened && run { started = false; true }
+
     override fun start() {
         starts++
+        started = true
         val s = scope ?: return
         job?.cancel()
         job = s.launch {
@@ -80,7 +105,8 @@ class FakeEqInstaller(
                 done = minOf(sizeBytes, done + bytesPerSecond * TICK_MS / 1000)
                 current.value = EqInstallState.Downloading(VERSION, done, sizeBytes)
             }
-            current.value = EqInstallState.InstallerOpen(VERSION)
+            current.value = EqInstallState.InstallerOpen(VERSION, output)
+            opened = true
             onOpened()
         }
     }
@@ -101,6 +127,7 @@ class FakeEqInstaller(
 
     /** Test control: show any state. */
     fun set(state: EqInstallState) {
+        if (state is EqInstallState.InstallerOpen) opened = true
         current.value = state
     }
 

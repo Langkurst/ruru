@@ -7,6 +7,7 @@ import io.github.langkurst.ruru.link.Words
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import java.util.concurrent.atomic.AtomicBoolean
 import java.io.File
 import java.io.IOException
 import java.nio.file.Files
@@ -69,9 +71,14 @@ object RegistryApoLocator : ApoLocator {
  * device system-wide. Ruru downloads and installs APO only when the person presses the button for it (see [ApoInstaller]). With the person's consent (asked on the first
  * switch-on) it writes `ruru.txt` in APO's config folder and adds one `Include: ruru.txt` line to `config.txt`;
  * switching off takes that line out and removes `ruru.txt`. APO has no limiter, so the file carries the headroom preamp.
+ * APO's two stock sample lines (`Preamp: -6 dB`, `Include: example.txt`) are made comments while Ruru's curve is on, so
+ * they do not stack on it, and put back when it is off (see [ApoConfigFile.withSampleOff]).
  *
- * Which output APO filters is chosen in APO's own Configurator, not here. Nothing is written until the
- * person agrees, and a folder Ruru cannot write to becomes a plain [EqBackendStatus.NeedsSetup] saying how to fix it.
+ * Which output APO filters is chosen in APO's own Device Selector, not here, and Ruru never writes the registry to do it.
+ * Ruru only reads which output the headphones are ([outputs]), says when APO is not on it, and opens the Device Selector
+ * ([selector], with Windows' administrator prompt) so the person can tick it. Nothing is written until the
+ * person agrees (pressing "Download and install" in Ruru counts as agreeing), and a folder Ruru cannot write to becomes a
+ * plain [EqBackendStatus.NeedsSetup] saying how to fix it.
  */
 class ApoEqBackend(
     private val settings: SettingsStore,
@@ -80,6 +87,12 @@ class ApoEqBackend(
     private val io: CoroutineDispatcher = Dispatchers.IO,
     /** Downloads and installs APO when the person asks; null where Ruru only opens APO's website. */
     override val installer: EqInstaller? = null,
+    /** The playback outputs Windows lists, read-only; null from it means "can't tell" and no routing card is shown. */
+    private val outputs: OutputSource = RegistryOutputs,
+    /** Starts APO's DeviceSelector.exe with the administrator prompt. */
+    private val selector: InstallerLauncher = RunAsLauncher(),
+    /** How long to wait after the Device Selector closes (it restarts the audio service) before looking again. */
+    private val settleMs: Long = 1_500,
 ) : EqBackend {
     private val current = MutableStateFlow<EqBackendStatus>(EqBackendStatus.Unavailable(Words("eq_apo_checking")))
     override val status: StateFlow<EqBackendStatus> = current
@@ -89,6 +102,23 @@ class ApoEqBackend(
 
     private val lock = Mutex()
     @Volatile private var wanted: ProEqState? = null
+    @Volatile private var headphone: String? = null
+
+    /** The outputs as last read (never read while a write waits: see [loadOutputs]). */
+    @Volatile private var cached: List<RenderOutput>? = null
+
+    /** Whether APO's sample lines were dealt with since Ruru's curve was switched on: they are commented once, at that moment. */
+    @Volatile private var sampleHandled = false
+    private val selectorOpen = AtomicBoolean(false)
+    @Volatile private var selectorIssue: SelectorIssue? = null
+
+    private enum class SelectorIssue { DECLINED, MISSING }
+
+    override fun setHeadphone(name: String?) {
+        if (name == headphone) return
+        headphone = name
+        refresh()
+    }
 
     override suspend fun apply(state: ProEqState) {
         wanted = state
@@ -107,6 +137,7 @@ class ApoEqBackend(
                 scope.launch(io) { wanted?.let { apply(it) } ?: detect() }
             }
             EqSetupKind.CHECK_AGAIN -> refresh()
+            EqSetupKind.OPEN_SELECTOR -> scope.launch(io) { openSelector() }
             EqSetupKind.OPEN_WEBSITE, EqSetupKind.INSTALL -> Unit
         }
     }
@@ -121,6 +152,8 @@ class ApoEqBackend(
      * answer it (rather than reporting "Off" and hiding it), and finishes switching on once APO can be written.
      */
     suspend fun detect() = withContext(io) {
+        // The registry is read here, before the lock: a write (a slider move) never waits for it.
+        loadOutputs()
         lock.withLock {
             val asked = wanted
             if (asked != null && asked.enabled) {
@@ -129,9 +162,69 @@ class ApoEqBackend(
             }
             current.value = when (val p = probe()) {
                 is Probe.Bad -> p.status
-                is Probe.Ok -> if (ApoConfigFile.hasInclude(p.config.readBytes())) EqBackendStatus.On else EqBackendStatus.Ready
+                is Probe.Ok -> routed(if (ApoConfigFile.hasInclude(p.config.readBytes())) EqBackendStatus.On else EqBackendStatus.Ready)
             }
         }
+    }
+
+    /** Reads the outputs (off the lock) and tells the install steps which one is the headphones'. */
+    private fun loadOutputs() {
+        val list = outputs.outputs()
+        cached = list
+        installer?.setOutputName(ApoRouting.target(list, headphone)?.label)
+    }
+
+    /**
+     * [base] (Ready or On) unless Equalizer APO is installed but not set on the headphones' output, which becomes a card with
+     * one button that opens the Device Selector. When the outputs can't be read, or the headphones can't be found while APO is
+     * on another output, nothing is claimed and [base] stands. Uses the outputs read last; it never reads the registry itself.
+     */
+    private fun routed(base: EqBackendStatus): EqBackendStatus = when (val r = ApoRouting.decide(cached, headphone)) {
+        is ApoRoutingResult.NotRouted -> when (selectorIssue) {
+            SelectorIssue.MISSING -> EqBackendStatus.NeedsSetup(
+                if (installer != null) EqSetupAction(EqSetupKind.INSTALL, Words("eq_apo_no_selector"), Words("eq_apo_install"), EqStatuses.APO_URL)
+                else EqSetupAction(EqSetupKind.OPEN_WEBSITE, Words("eq_apo_no_selector"), Words("eq_apo_get"), EqStatuses.APO_URL),
+            )
+            SelectorIssue.DECLINED -> EqBackendStatus.NeedsSetup(
+                EqSetupAction(EqSetupKind.OPEN_SELECTOR, Words("eq_apo_selector_declined"), Words("eq_apo_open_selector"), running = base == EqBackendStatus.On),
+            )
+            null -> EqBackendStatus.NeedsSetup(
+                EqSetupAction(
+                    EqSetupKind.OPEN_SELECTOR,
+                    if (r.name != null) Words("eq_apo_not_routed", r.name) else Words("eq_apo_not_routed_generic"),
+                    Words("eq_apo_open_selector"),
+                    running = base == EqBackendStatus.On,
+                ),
+            )
+        }
+        else -> {
+            if (r == ApoRoutingResult.Routed) selectorIssue = null
+            base
+        }
+    }
+
+    /** Opens APO's Device Selector (the person approves Windows' prompt), waits for it to close, and looks again. One at a time. */
+    private suspend fun openSelector() {
+        if (!selectorOpen.compareAndSet(false, true)) return
+        try {
+            selectorIssue = null
+            val exe = locator.configDir()?.parentFile?.let { File(it, "DeviceSelector.exe") }?.takeIf { it.isFile }
+            if (exe == null) {
+                selectorIssue = SelectorIssue.MISSING
+            } else {
+                when (val outcome = selector.launch(exe.toPath())) {
+                    is LaunchOutcome.Started -> {
+                        outcome.waitForExit()
+                        delay(settleMs)
+                    }
+                    LaunchOutcome.Declined -> selectorIssue = SelectorIssue.DECLINED
+                    is LaunchOutcome.Error -> selectorIssue = SelectorIssue.MISSING
+                }
+            }
+        } finally {
+            selectorOpen.set(false)
+        }
+        detect()
     }
 
     private suspend fun switchOn(state: ProEqState) {
@@ -140,7 +233,7 @@ class ApoEqBackend(
             current.value = (p as Probe.Bad).status
             return
         }
-        if (!settings.getBoolean(CONSENT_KEY, false)) {
+        if (!consented()) {
             current.value = EqBackendStatus.NeedsSetup(
                 EqSetupAction(EqSetupKind.ALLOW, Words("eq_apo_consent", p.dir.path), Words("eq_apo_allow")),
             )
@@ -151,10 +244,13 @@ class ApoEqBackend(
             withContext(NonCancellable) {
                 write(File(p.dir, ApoConfigWriter.FILE_NAME), ApoConfigWriter.write(state).toByteArray(Charsets.UTF_8))
                 val before = p.config.readBytes()
-                val after = ApoConfigFile.withInclude(before)
+                val withInclude = ApoConfigFile.withInclude(before)
+                // APO's sample lines are commented once, when the curve is switched on; a line the person turns back on stays on.
+                val after = if (sampleHandled) withInclude else ApoConfigFile.withSampleOff(withInclude)
                 if (!after.contentEquals(before)) write(p.config, after)
+                sampleHandled = true
             }
-            EqBackendStatus.On
+            routed(EqBackendStatus.On)
         } catch (e: IOException) {
             cantWrite(p.dir)
         }
@@ -169,14 +265,23 @@ class ApoEqBackend(
         current.value = try {
             withContext(NonCancellable) {
                 val before = p.config.readBytes()
-                val after = ApoConfigFile.withoutInclude(before)
+                val after = ApoConfigFile.withSampleOn(ApoConfigFile.withoutInclude(before))
                 if (!after.contentEquals(before)) write(p.config, after)
                 Files.deleteIfExists(File(p.dir, ApoConfigWriter.FILE_NAME).toPath())
+                sampleHandled = false
             }
-            EqBackendStatus.Ready
+            routed(EqBackendStatus.Ready)
         } catch (e: IOException) {
             cantWrite(p.dir)
         }
+    }
+
+    /** Consent is the person's own "Allow", or pressing Download and install in Ruru (then it is remembered like an Allow). */
+    private fun consented(): Boolean {
+        if (settings.getBoolean(CONSENT_KEY, false)) return true
+        if (installer?.startedHere != true) return false
+        settings.putBoolean(CONSENT_KEY, true)
+        return true
     }
 
     private sealed interface Probe {
@@ -210,6 +315,7 @@ class ApoEqBackend(
     }
 
     companion object {
-        const val CONSENT_KEY = "eq.apo.consent"
+        /** Versioned: the wording now also covers APO's two sample lines, so an earlier "Allow" does not count. */
+        const val CONSENT_KEY = "eq.apo.consent.v2"
     }
 }
