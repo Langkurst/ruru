@@ -32,6 +32,7 @@ import io.github.langkurst.ruru.vendors.bragi.BragiTrustFiles
 import io.github.langkurst.ruru.link.HidHeadsetMatch
 import io.github.langkurst.ruru.vendors.logitech.LogitechVendor
 import io.github.langkurst.ruru.app.RURU_VERSION
+import io.github.langkurst.ruru.ui.FrameLog
 import io.github.langkurst.ruru.app.SingleInstance
 import io.github.langkurst.ruru.app.UnsupportedPlatform
 import io.github.langkurst.ruru.app.CloseAction
@@ -110,6 +111,11 @@ private fun scrubbed(text: String): String {
  */
 fun main(args: Array<String>) {
     StartTiming.mark("main entered")
+    // RURU_FRAME_LOG=1: every slider drag logs its frame times (median, p95, max, dropped) to the log ring and to this console.
+    if (System.getenv("RURU_FRAME_LOG") == "1" || System.getProperty("ruru.frameLog") == "true") {
+        FrameLog.enabled = true
+        FrameLog.echo = { println("[frames] $it") }
+    }
     // The build's warm-up run only has to draw one frame. It must not read or write any setting, or the
     // window size and "still running" notice it leaves behind would be the owner's first start.
     if ("--warm-up" in args) PrefsRoot.disabled = true

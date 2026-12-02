@@ -264,6 +264,22 @@ class AndroidNowPlaying(private val context: Context) : NowPlayingSource {
         }
     }
 
+    override fun seek(positionMs: Long): Boolean {
+        val c = shown ?: return false
+        val now = infoFlow.value ?: return false
+        if (!now.canSeek) return false
+        val target = positionMs.coerceIn(0L, now.durationMs ?: return false)
+        return try {
+            c.transportControls.seekTo(target)
+            // Shown at once; the app's own state change confirms.
+            infoFlow.value = now.copy(positionMs = target, stampedAtMs = NowPlayingClock.nowMs())
+            true
+        } catch (e: Exception) {
+            LogRing.add('W', TAG, "seek failed: ${e.message}".take(200))
+            false
+        }
+    }
+
     private companion object {
         const val TAG = "Android-Media"
         const val MAX_ART_PX = 256

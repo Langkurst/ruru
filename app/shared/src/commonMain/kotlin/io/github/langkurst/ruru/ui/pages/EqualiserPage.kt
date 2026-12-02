@@ -6,8 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -35,6 +33,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -63,7 +62,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalUriHandler
@@ -98,6 +96,9 @@ import io.github.langkurst.ruru.dsp.ProEqMode
 import io.github.langkurst.ruru.ui.ButtonRow
 import io.github.langkurst.ruru.ui.HintMaxWidth
 import io.github.langkurst.ruru.ui.LevelSlider
+import io.github.langkurst.ruru.ui.LocalReduceMotion
+import io.github.langkurst.ruru.ui.Scrub
+import io.github.langkurst.ruru.ui.scrubInput
 import io.github.langkurst.ruru.ui.LocalDesk
 import io.github.langkurst.ruru.ui.MessageBar
 import io.github.langkurst.ruru.ui.Panel
@@ -529,10 +530,16 @@ private fun GraphicSliders(ui: ProEqUi, model: ProEqModel) {
     }
 }
 
-/** A vertical gain slider in 0.5 dB steps from -12 to +12; arrow keys step it. */
+/**
+ * A vertical gain slider in 0.5 dB steps from -12 to +12; arrow keys step it. It feels like [LevelSlider]: the thumb goes under
+ * the pointer at once, follows it exactly (only the gain sent is rounded to a step) and settles on its step on release; the thumb's place is
+ * read only while drawing. When the gain changes some other way (an import easing in, a profile loaded) the thumb follows it as it is.
+ */
 @Composable
 private fun GainSlider(gainDb: Double, label: String, onChange: (Double) -> Unit, modifier: Modifier = Modifier) {
     val c = Ruru.colors
+    val reduceMotion = LocalReduceMotion.current
+    val scope = rememberCoroutineScope()
     val change by rememberUpdatedState(onChange)
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -540,18 +547,37 @@ private fun GainSlider(gainDb: Double, label: String, onChange: (Double) -> Unit
     val lo = ProEq.MIN_GAIN_DB
     val hi = ProEq.MAX_GAIN_DB
     fun snap(v: Double) = (floor(v * 2 + 0.5) / 2).coerceIn(lo, hi)
-    fun valueAt(y: Float, height: Float): Double {
-        val f = ((y - radius) / (height - 2 * radius)).coerceIn(0f, 1f)
-        return snap(hi - f * (hi - lo))
-    }
+    fun fractionOf(g: Double) = ((g - lo) / (hi - lo)).toFloat().coerceIn(0f, 1f)
+    fun gainAt(f: Float) = snap(lo + f * (hi - lo))
     val steps = ((hi - lo) * 2).toInt()
+    val scrub = remember { Scrub(fractionOf(gainDb)) }
+    val dragging = remember { mutableStateOf<Double?>(null) }
+    LaunchedEffect(gainDb) { scrub.glide(scope, fractionOf(gainDb), instant = true) }
+    fun send(f: Float) {
+        val g = gainAt(f)
+        val key = (g * 2).toInt()
+        if (key != scrub.mark) {
+            scrub.mark = key
+            dragging.value = g
+            change(g)
+        }
+    }
+    scrub.onGrab = { f -> scrub.mark = Int.MIN_VALUE; send(f) }
+    scrub.onMove = { f -> send(f) }
+    scrub.onRelease = { f ->
+        send(f)
+        dragging.value = null
+        scrub.glide(scope, fractionOf(gainAt(f)), reduceMotion)
+    }
+    scrub.onAbort = { dragging.value = null; scrub.glide(scope, fractionOf(gainDb), reduceMotion) }
     Box(
         modifier
             .height(150.dp)
             .semantics {
                 contentDescription = label
-                stateDescription = signedGain(gainDb, 1) + " dB"
-                progressBarRangeInfo = ProgressBarRangeInfo(gainDb.toFloat(), lo.toFloat()..hi.toFloat(), steps - 1)
+                val shown = dragging.value ?: gainDb
+                stateDescription = signedGain(shown, 1) + " dB"
+                progressBarRangeInfo = ProgressBarRangeInfo(shown.toFloat(), lo.toFloat()..hi.toFloat(), steps - 1)
                 setProgress { target -> change(snap(target.toDouble())); true }
             }
             .focusable(true, interaction)
@@ -569,21 +595,15 @@ private fun GainSlider(gainDb: Double, label: String, onChange: (Double) -> Unit
         Canvas(
             Modifier
                 .fillMaxSize()
-                .pointerInput(Unit) {
-                    detectVerticalDragGestures(
-                        onDragStart = { o -> change(valueAt(o.y, size.height.toFloat())) },
-                        onVerticalDrag = { ch, _ -> ch.consume(); change(valueAt(ch.position.y, size.height.toFloat())) },
-                    )
-                }
-                .pointerInput(Unit) { detectTapGestures { o -> change(valueAt(o.y, size.height.toFloat())) } },
+                .scrubInput(scrub, scope, enabled = true, vertical = true, inset = radius, label = label),
         ) {
             val x = size.width / 2f
             val top = radius
             val bottom = size.height - radius
-            fun yOf(g: Double) = top + ((hi - g) / (hi - lo)).toFloat() * (bottom - top)
             val track = 4.dp.toPx()
-            val zero = yOf(0.0)
-            val thumb = yOf(gainDb)
+            val zero = top + (bottom - top) * (hi / (hi - lo)).toFloat()
+            // The only read of the thumb's place: this draw lambda.
+            val thumb = bottom - (bottom - top) * scrub.fraction.floatValue
             drawRoundRect(c.ink4.copy(alpha = c.ink4.alpha * 0.6f), Offset(x - track / 2, top), Size(track, bottom - top), CornerRadius(track / 2))
             drawRoundRect(c.ink, Offset(x - track / 2, minOf(zero, thumb)), Size(track, abs(thumb - zero)), CornerRadius(track / 2))
             drawRect(c.ink3, Offset(x - 6.dp.toPx(), zero - 0.5.dp.toPx()), Size(12.dp.toPx(), 1.dp.toPx()))

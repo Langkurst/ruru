@@ -190,9 +190,9 @@ internal fun DeskLayout(
                     if (reduce) {
                         EnterTransition.None togetherWith ExitTransition.None
                     } else {
-                        (fadeIn(tween(350, delayMillis = 100, easing = Motion.Quint)) +
-                            slideInVertically(tween(350, delayMillis = 100, easing = Motion.Quint)) { rise }) togetherWith
-                            fadeOut(tween(200, easing = Motion.Quint))
+                        (fadeIn(tween(Motion.PAGE_IN_MS, delayMillis = Motion.PAGE_DELAY_MS, easing = Motion.Quint)) +
+                            slideInVertically(tween(Motion.PAGE_IN_MS, delayMillis = Motion.PAGE_DELAY_MS, easing = Motion.Quint)) { rise }) togetherWith
+                            fadeOut(tween(Motion.PAGE_OUT_MS, easing = Motion.Quint))
                     }
                 },
                 label = "page",
@@ -391,7 +391,7 @@ private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boole
     val shape = RoundedCornerShape(7.dp)
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
-    val fill by animateColorAsState(
+    val fill = animateColorAsState(
         when {
             selected -> c.bark
             hovered -> c.bark.copy(alpha = 0.5f)
@@ -406,7 +406,7 @@ private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boole
             .height(36.dp)
             .focusRing(interaction, shape)
             .clip(shape)
-            .background(fill)
+            .fillBehind(fill)
             .selectable(selected, role = if (quiet) Role.Button else Role.Tab, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
             .padding(horizontal = 10.dp),

@@ -143,12 +143,17 @@ class MprisMappingTest {
     private class FakeBus : MprisBus {
         val states = LinkedHashMap<String, MprisState>()
         val sent = ArrayList<Pair<String, MediaAction>>()
+        val positions = ArrayList<Triple<String, String, Long>>()
         var listener: ((MprisEvent) -> Unit)? = null
         var failListen = false
         override fun players() = states.keys.toList()
         override fun read(bus: String) = states[bus]
         override fun send(bus: String, action: MediaAction) {
             sent += bus to action
+        }
+
+        override fun setPosition(bus: String, trackId: String, positionUs: Long) {
+            positions += Triple(bus, trackId, positionUs)
         }
 
         override fun listen(onEvent: (MprisEvent) -> Unit): AutoCloseable {
@@ -180,6 +185,39 @@ class MprisMappingTest {
         bus.listener!!(MprisEvent.PlayersChanged)
         assertNull(source.info.value)
         assertFalse(source.control(MediaAction.PLAY), "nothing to send it to")
+    }
+
+    @Test
+    fun `seeking needs CanSeek, a length and a track id, and names the track in SetPosition`() {
+        val seekable = spotify + ("CanSeek" to true)
+        assertTrue(assertNotNull(MprisMapping.toInfo(state("org.mpris.MediaPlayer2.spotify", seekable), null, null)).canSeek)
+        assertFalse(assertNotNull(MprisMapping.toInfo(state("org.mpris.MediaPlayer2.spotify", spotify), null, null)).canSeek, "the player did not say it can seek")
+        assertFalse(assertNotNull(MprisMapping.toInfo(state("org.mpris.MediaPlayer2.vlc", vlc + ("CanSeek" to true)), null, null)).canSeek, "VLC's metadata above has no track id")
+        assertEquals("/com/spotify/track/abc", MprisMapping.trackId(mapOf("mpris:trackid" to "/com/spotify/track/abc")))
+        assertNull(MprisMapping.trackId(mapOf("mpris:trackid" to MprisMapping.NO_TRACK)))
+        assertNull(MprisMapping.trackId(emptyMap()))
+
+        val bus = FakeBus()
+        val a = "org.mpris.MediaPlayer2.spotify"
+        bus.states[a] = state(a, seekable)
+        val source = LinuxNowPlaying(bus)
+        source.start()
+        assertTrue(source.seek(90_000))
+        assertEquals(listOf(Triple(a, "/com/spotify/track/abc", 90_000_000L)), bus.positions, "microseconds, with the track's id")
+        assertEquals(90_000L, source.info.value?.positionMs, "shown at once")
+        assertTrue(source.seek(999_999_999))
+        assertEquals(210_500_000L, bus.positions.last().third, "kept inside the track")
+    }
+
+    @Test
+    fun `a player that cannot seek is not sent a position`() {
+        val bus = FakeBus()
+        val a = "org.mpris.MediaPlayer2.spotify"
+        bus.states[a] = state(a, spotify)
+        val source = LinuxNowPlaying(bus)
+        source.start()
+        assertFalse(source.seek(10_000))
+        assertTrue(bus.positions.isEmpty())
     }
 
     @Test

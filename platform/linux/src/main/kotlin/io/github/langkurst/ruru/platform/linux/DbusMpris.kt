@@ -5,6 +5,7 @@ package io.github.langkurst.ruru.platform.linux
 import io.github.langkurst.ruru.link.LogRing
 import io.github.langkurst.ruru.media.MediaAction
 import io.github.langkurst.ruru.media.NowPlayingClock
+import org.freedesktop.dbus.DBusPath
 import org.freedesktop.dbus.annotations.DBusInterfaceName
 import org.freedesktop.dbus.connections.impl.DBusConnection
 import org.freedesktop.dbus.connections.impl.DBusConnectionBuilder
@@ -26,6 +27,9 @@ interface MprisPlayerCalls : DBusInterface {
     fun PlayPause()
     fun Next()
     fun Previous()
+
+    /** Moves to [position] microseconds into the track named by [trackId] (mpris:trackid); the player ignores it if the track has changed. */
+    fun SetPosition(trackId: DBusPath, position: Long)
 
     /** Sent when the player jumps to another position (a seek). Position is not announced as it moves. */
     class Seeked(path: String, val position: Long) : DBusSignal(path, position)
@@ -78,6 +82,10 @@ internal class DbusMpris : MprisBus {
             MediaAction.NEXT -> player.Next()
             MediaAction.PREVIOUS -> player.Previous()
         }
+    }
+
+    override fun setPosition(bus: String, trackId: String, positionUs: Long) {
+        remote(bus, MprisPlayerCalls::class.java).SetPosition(DBusPath(trackId), positionUs)
     }
 
     override fun listen(onEvent: (MprisEvent) -> Unit): AutoCloseable {

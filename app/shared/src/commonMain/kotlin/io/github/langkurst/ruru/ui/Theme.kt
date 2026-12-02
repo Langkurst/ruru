@@ -81,6 +81,11 @@ object Motion {
     val Quint = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
     const val MOVE_MS = 300
     const val HOVER_MS = 160
+
+    /** A page change: the old page is gone by 150 ms, the new one starts at 80 ms and has risen into place by 330 ms. */
+    const val PAGE_IN_MS = 250
+    const val PAGE_DELAY_MS = 80
+    const val PAGE_OUT_MS = 150
 }
 
 val LocalColors = staticCompositionLocalOf { DarkColors }

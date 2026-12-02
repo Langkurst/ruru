@@ -121,4 +121,13 @@ class MediaMappingTest {
         assertFalse(MediaMapping.accessListed("", "io.github.langkurst.ruru"))
         assertFalse(MediaMapping.accessListed(null, "io.github.langkurst.ruru"))
     }
+
+    @Test
+    fun `scrubbing is offered only when the app lists the seek action and gives a length and position`() {
+        assertTrue(info(pb = playing(actions = allActions or MediaMapping.ACTION_SEEK_TO))!!.canSeek)
+        assertFalse(info()!!.canSeek, "an app that lists its actions but not a seek")
+        assertFalse(info(pb = playing(actions = 0L))!!.canSeek, "a list of nothing does not promise a seek")
+        assertFalse(info(meta = MetaFields("Radio", "Station", null, null, null, null, durationMs = -1L), pb = playing(actions = MediaMapping.ACTION_SEEK_TO))!!.canSeek, "no length")
+        assertFalse(info(pb = playing(position = -1L, actions = MediaMapping.ACTION_SEEK_TO))!!.canSeek, "no position")
+    }
 }
