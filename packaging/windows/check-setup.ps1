@@ -43,13 +43,22 @@ if ($p.HasExited) { Write-Host $output; Fail 'The installed Ruru stopped after l
 if ($output -match 'Exception in thread|Error was captured in composition') { Write-Host $output; Fail 'The installed Ruru failed at launch' }
 $before = @(Ruru-Processes | ForEach-Object { $_.Id })
 
+# An update must not leave the old version's jars behind (ruru.iss clears app\ and runtime\ first). Two stand-in
+# leftovers go in, and both must be gone after the update below.
+$staleJar = Join-Path $app 'app\stale-old-version.jar'
+$staleRuntime = Join-Path $app 'runtime\stale-old-version.txt'
+Set-Content -Path $staleJar -Value 'old'
+Set-Content -Path $staleRuntime -Value 'old'
+
 # What the updater does: a silent setup over the running copy, with /RELAUNCH.
 Run-Silent @('/RELAUNCH')
 Start-Sleep -Seconds 12
 $after = @(Ruru-Processes | ForEach-Object { $_.Id })
 if ($after.Count -eq 0) { Fail '/RELAUNCH did not start Ruru again' }
 if (@($after | Where-Object { $before -contains $_ }).Count -gt 0) { Fail 'The old Ruru was still running after the update' }
-Write-Host 'Updated in place: the old Ruru was closed and a new one started.'
+if (Test-Path $staleJar) { Fail 'An old jar was still in the app folder after the update' }
+if (Test-Path $staleRuntime) { Fail 'An old file was still in the runtime folder after the update' }
+Write-Host 'Updated in place: the old Ruru was closed and a new one started, and the old files were cleared.'
 
 Ruru-Processes | Stop-Process -Force
 Start-Sleep -Seconds 2

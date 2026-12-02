@@ -1,5 +1,7 @@
 import org.jetbrains.compose.desktop.application.dsl.TargetFormat
+import org.gradle.api.provider.Property
 import org.gradle.internal.os.OperatingSystem
+import org.jetbrains.compose.desktop.application.tasks.AbstractJLinkTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -189,6 +191,22 @@ compose.desktop {
     }
 }
 
+// The Java runtime's modules file (jlink output) is 54 MB uncompressed. The plugin already strips debug data, headers, man
+// pages and native commands, but exposes no compression setting (it is internal to the plugin), so it is set here by name.
+// (jlink 21 marks the numeric spelling the plugin passes, --compress 1, as deprecated: it works and prints a warning. The
+// plugin's enum offers no other spelling, so the 45 MB check at the bottom and the loud failure here, if the plugin renames
+// the property, are what guard it.)
+// Only jlink's string sharing is used (35 MB): the installer's own LZMA squeezes the file to the same 10 MB either way, so
+// the download does not grow. Zip compression (25 MB on disk) was measured and rejected: LZMA cannot shrink zipped data, so
+// the setup program grew by 13 MB (50.5 to 63.7 MB).
+tasks.withType<AbstractJLinkTask>().configureEach {
+    @Suppress("UNCHECKED_CAST")
+    val level = javaClass.methods.first { it.name == "getCompressionLevel\$compose" }.invoke(this) as Property<Any>
+    val sharing = Class.forName("org.jetbrains.compose.desktop.application.internal.RuntimeCompressionLevel")
+        .enumConstants.first { (it as Enum<*>).name == "CONSTANT_STRING_SHARING" }
+    level.set(sharing)
+}
+
 // Renders the real app to a PNG: ./gradlew :app:desktop:snapshot -Pout=shots/home.png -Pdemo[=sony|sennheiser|soundcore|jbl|skullcandy|airpods] -Plight
 // Wide layout: add -Pwidth=1100 -Pheight=720 -Pframe (and -Ppage=settings, -Pscale=1). Narrow: -Ptab=more. Pages not built yet: -PallPages [-Psystem=android]. Sleep tab: -Ptab=sleep -Psystem=android [-Psleep=idle|empty|running|ringing|blocked]. Equaliser page: -Ppage=equaliser [-Peq=notinstalled|downloading|installer|failed|off|on] [-PeqView=graphic|parametric]
 tasks.register<JavaExec>("snapshot") {
@@ -280,6 +298,9 @@ if (OperatingSystem.current().isWindows) {
                 while (running() && System.currentTimeMillis() < deadline) Thread.sleep(500)
                 return output
             }
+            // jvm.lib (1.1 MB) is the import library for programs that embed the JVM; nothing in the app loads it. Setup only (this task's output is what the
+            // Inno Setup script packs); the MSI is jpackage's own image and keeps it.
+            folder.resolve("runtime/lib/jvm.lib").delete()
             val jsa = folder.resolve("app/ruru.jsa")
             val base = folder.resolve("runtime/bin/server/classes.jsa")
             jsa.delete()
@@ -310,6 +331,9 @@ tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDi
         val modules = release.readLines().first { it.startsWith("MODULES=") }.substringAfter('=').trim('"').split(' ').toSet()
         val missing = requiredRuntimeModules.filterNot { it in modules }
         check(missing.isEmpty()) { "The packaged Java runtime is missing $missing (${release.path})" }
+        // The compression set near the top of this file reaches the runtime image: 54 MB without it, 35 MB with it (measured on Windows).
+        val modulesFile = release.parentFile.resolve("lib/modules")
+        if (OperatingSystem.current().isWindows) check(modulesFile.length() < 45L * 1024 * 1024) { "The Java runtime's modules file is ${modulesFile.length() / 1024 / 1024} MB: the jlink compression did not apply (${modulesFile.path})" }
         logger.lifecycle("Runtime modules checked: ${requiredRuntimeModules.joinToString()} present")
     }
 }
