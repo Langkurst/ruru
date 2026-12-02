@@ -36,3 +36,8 @@ keystore.properties
 *.keystore
 tools/sleep-sounds/out/
 library/seed/work/
+
+# Cloudflare Pages dev: secrets and local state
+.dev.vars
+.wrangler/
+library/seed/*.sql

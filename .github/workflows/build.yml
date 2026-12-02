@@ -43,7 +43,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
       - name: Tests (protocol, EQ, session, app controller)
         run: ./gradlew :core:protocol:jvmTest :core:dsp:jvmTest :core:session:jvmTest :core:vendors:jvmTest :core:sleep:jvmTest :platform:windows:test :platform:linux:test :platform:macos:test :app:shared:desktopTest --console=plain
-      - name: Website checks (the built site matches its source, and its support table is the README's)
+      # Node 24 has the built-in SQLite the library's API tests use as a stand-in for D1.
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - name: Website checks (the built site matches its source, and its support table is the README's, and the EQ library's tests pass)
         run: |
           node site-src/test.mjs
           node site-src/build.mjs --check

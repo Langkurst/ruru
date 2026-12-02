@@ -45,7 +45,37 @@
  "noiseN": "Bruit {n}",
  "windBlock": "Wind Block",
  "immersive": "Immersif",
- "join": ", "
+ "join": ", ",
+ "eq.upvote": "Voter",
+ "eq.upvoted": "Voté",
+ "eq.open": "Ouvrir dans Ruru",
+ "eq.copy": "Copier le code",
+ "eq.copied": "Copié",
+ "eq.download": "Télécharger le fichier",
+ "eq.sourceAutoeq": "Depuis AutoEq",
+ "eq.sourceCommunity": "Partagé par la communauté",
+ "eq.credit": "Source : {credit}",
+ "eq.votes": "Votes : {n}",
+ "eq.empty": "Aucun profil ne correspond pour le moment.",
+ "eq.error": "La bibliothèque est injoignable. Veuillez réessayer plus tard.",
+ "eq.curve": "Aperçu de la courbe",
+ "eq.voteError": "Votre vote n'a pas pu être compté. Veuillez réessayer plus tard.",
+ "eq.rateLimited": "Trop d'essais aujourd'hui. Veuillez réessayer demain.",
+ "share.peak": "Point le plus fort après le préampli : {peak} dB",
+ "share.errCode": "Ce n'est pas un code de profil Ruru valide.",
+ "share.errPeak": "Cette courbe dépasse 0 dB après son préampli. Baissez le préampli dans Ruru et réessayez.",
+ "share.errDevice": "Seuls les profils EQ Pro peuvent être partagés ici, pas les réglages graves, médiums et aigus propres au casque.",
+ "share.errEmpty": "Aucune bande n'est activée dans ce profil.",
+ "share.errFields": "Veuillez remplir le titre, la marque du casque et le modèle.",
+ "share.errTurnstile": "Veuillez d'abord terminer la vérification.",
+ "share.errTurnstileFailed": "La vérification n'a pas abouti. Veuillez réessayer.",
+ "share.errRate": "Trop d'essais aujourd'hui. Veuillez réessayer demain.",
+ "share.errWords": "Merci de rester courtois. Une partie de ces mots n'est pas autorisée.",
+ "share.errLinks": "Veuillez retirer les liens et adresses web.",
+ "share.errDup": "Cette courbe est déjà dans la bibliothèque ou attend son approbation.",
+ "share.errBusy": "Trop de profils sont en attente. Veuillez réessayer dans quelques jours.",
+ "share.errGeneric": "Cela n'a pas fonctionné. Veuillez réessayer plus tard.",
+ "share.sending": "Envoi en cours"
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
@@ -57,6 +87,7 @@
   <nav class="nav">
     <a href="#download">Télécharger</a>
     <a class="optional" href="#compare">Comparer</a>
+    <a class="optional" href="/fr/eq/">Bibliothèque</a>
     <a class="optional" href="#privacy">Confidentialité</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">Suggestions et bogues</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
@@ -365,6 +396,18 @@
     <p>Ruru parle à votre casque. Il n'utilise internet que lorsque vous appuyez sur un bouton. « Rechercher des mises à jour » demande à GitHub la version la plus récente et la télécharge. Sous Windows, « Télécharger et installer Equalizer APO » récupère ce seul programme sur SourceForge et le vérifie avant de l'ouvrir.</p>
     <p>Pas de compte, pas de suivi et pas de rapports de plantage. L'app Android ne peut pas du tout utiliser internet.</p>
     <p>Ce site n'a ni cookies ni suivi. Il demande à GitHub quelle est la version la plus récente.</p>
+    <h3>La bibliothèque d'égaliseur</h3>
+    <p>La bibliothèque est la seule partie de ce site qui conserve des données. Voici tout ce qu'elle garde.</p>
+    <p class="inv-head">Ce qui est conservé</p>
+    <ul class="list">
+      <li>Chaque profil partagé : son titre, la marque, le modèle et la génération du casque, une note, la courbe de l'égaliseur et la date du partage.</li>
+      <li>Le nombre de votes pour chaque profil.</li>
+      <li>Pour chaque vote, un code brouillé, fabriqué à partir d'un identifiant aléatoire que votre navigateur ou votre appli a inventé une fois. L'identifiant lui-même n'est jamais conservé, donc le code ne mène pas jusqu'à vous.</li>
+      <li>Des compteurs de courte durée, brouillés avec une clé qui change chaque jour, pour qu'un seul visiteur ne puisse pas inonder la bibliothèque. Ils sont supprimés au bout de quelques jours.</li>
+    </ul>
+    <p class="inv-head">Ce qui n'est pas conservé</p>
+    <p>Votre adresse IP, un compte, votre nom, votre adresse e-mail, des cookies ou des détails sur votre appareil. Rien sur vous n'accompagne un profil que vous partagez, et les profils partagés sont publics.</p>
+    <p>Cloudflare héberge ce site et voit votre connexion comme n'importe quel hébergeur. Partager un profil lance aussi Cloudflare Turnstile, une vérification rapide que vous êtes une personne. Votre navigateur garde l'identifiant aléatoire sur votre appareil pour se souvenir de vos votes.</p>
   </section>
 
   <section id="support" class="sr">
@@ -379,6 +422,7 @@
   <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>, une app Windows gratuite pour enregistrer, couper et partager des clips vidéo.</p>
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">Code source</a>
+    <a href="/fr/eq/">Bibliothèque d'égaliseur</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Historique des versions</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Suggestions et bogues</a>
     <a href="https://ko-fi.com/keaclip">Ko-fi</a>

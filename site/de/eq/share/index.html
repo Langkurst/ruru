@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="de">
+<head>
+<title>EQ-Profil teilen | Ruru</title>
+<meta name="description" content="Teilen Sie ein Equalizer-Profil mit anderen Ruru-Nutzern. Es wird geprüft und freigegeben, bevor es in der Bibliothek erscheint.">
+<meta property="og:title" content="EQ-Profil teilen | Ruru">
+<meta property="og:description" content="Teilen Sie ein Equalizer-Profil mit anderen Ruru-Nutzern. Es wird geprüft und freigegeben, bevor es in der Bibliothek erscheint.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://ruru-app.pages.dev/de/eq/share/">
+<link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
+<link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/share/">
+<link rel="alternate" hreflang="fr" href="https://ruru-app.pages.dev/fr/eq/share/">
+<link rel="alternate" hreflang="es" href="https://ruru-app.pages.dev/es/eq/share/">
+<link rel="alternate" hreflang="it" href="https://ruru-app.pages.dev/it/eq/share/">
+<link rel="alternate" hreflang="nl" href="https://ruru-app.pages.dev/nl/eq/share/">
+<link rel="alternate" hreflang="pt-BR" href="https://ruru-app.pages.dev/pt-BR/eq/share/">
+<link rel="alternate" hreflang="ja" href="https://ruru-app.pages.dev/ja/eq/share/">
+<link rel="alternate" hreflang="zh-CN" href="https://ruru-app.pages.dev/zh-CN/eq/share/">
+<link rel="alternate" hreflang="ko" href="https://ruru-app.pages.dev/ko/eq/share/">
+<link rel="alternate" hreflang="pl" href="https://ruru-app.pages.dev/pl/eq/share/">
+<link rel="alternate" hreflang="x-default" href="https://ruru-app.pages.dev/eq/share/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0B0C0A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F3" media="(prefers-color-scheme: light)">
+<meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/img/owl-180.png">
+<link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/eq/eq.css">
+<script id="strings" type="application/json">{
+ "locale": "de",
+ "hero.windows": "Für Windows herunterladen",
+ "hero.mac": "Für Mac herunterladen",
+ "hero.android": "Für Android herunterladen",
+ "hero.ios": "iPhone-Download",
+ "hero.linux": "Für Linux herunterladen",
+ "version": "Version {version}, veröffentlicht am {date}",
+ "versionNoDate": "Version {version}",
+ "update.newer": "Du hast Version {have}. Die neueste ist {newest}.",
+ "update.same": "Du hast die neueste Version.",
+ "size": "{n} MB",
+ "noiseN": "Unterdrückung {n}",
+ "windBlock": "Wind Block",
+ "immersive": "Immersive",
+ "join": ", ",
+ "eq.upvote": "Upvote",
+ "eq.upvoted": "Upvote gegeben",
+ "eq.open": "In Ruru öffnen",
+ "eq.copy": "Code kopieren",
+ "eq.copied": "Kopiert",
+ "eq.download": "Datei herunterladen",
+ "eq.sourceAutoeq": "Von AutoEq",
+ "eq.sourceCommunity": "Von der Community geteilt",
+ "eq.credit": "Quelle: {credit}",
+ "eq.votes": "Upvotes: {n}",
+ "eq.empty": "Noch keine passenden Profile.",
+ "eq.error": "Die Bibliothek ist nicht erreichbar. Bitte versuchen Sie es später noch einmal.",
+ "eq.curve": "Kurvenvorschau",
+ "eq.voteError": "Ihr Upvote konnte nicht gezählt werden. Bitte versuchen Sie es später noch einmal.",
+ "eq.rateLimited": "Heute zu viele Versuche. Bitte versuchen Sie es morgen noch einmal.",
+ "share.peak": "Lauteste Stelle nach dem Vorverstärker: {peak} dB",
+ "share.errCode": "Das ist kein gültiger Ruru-Profilcode.",
+ "share.errPeak": "Diese Kurve ist nach ihrem Vorverstärker lauter als 0 dB. Senken Sie den Vorverstärker in Ruru und versuchen Sie es erneut.",
+ "share.errDevice": "Hier können nur Pro-EQ-Profile geteilt werden, nicht die eigenen Bass-, Mitten- und Höhenwerte der Kopfhörer.",
+ "share.errEmpty": "Bei diesem Profil ist kein Band eingeschaltet.",
+ "share.errFields": "Bitte füllen Sie Titel, Kopfhörer-Hersteller und Modell aus.",
+ "share.errTurnstile": "Bitte schließen Sie zuerst die Prüfung ab.",
+ "share.errTurnstileFailed": "Die Prüfung wurde nicht bestanden. Bitte versuchen Sie es erneut.",
+ "share.errRate": "Heute zu viele Versuche. Bitte versuchen Sie es morgen noch einmal.",
+ "share.errWords": "Bitte bleiben Sie freundlich. Ein Teil dieser Wörter ist nicht erlaubt.",
+ "share.errLinks": "Bitte lassen Sie Links und Webadressen weg.",
+ "share.errDup": "Diese Kurve ist schon in der Bibliothek oder wartet auf Freigabe.",
+ "share.errBusy": "Zu viele Profile warten. Bitte versuchen Sie es in ein paar Tagen noch einmal.",
+ "share.errGeneric": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.",
+ "share.sending": "Wird gesendet"
+}</script>
+
+<script type="module" src="/eq/share.js"></script>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="/de/"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
+  <nav class="nav">
+    <a class="optional" href="/de/#download">Download</a>
+    <a href="/de/eq/" aria-current="page">Bibliothek</a>
+    <a class="optional" href="/de/#privacy">Datenschutz</a>
+    <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    <div class="lang">
+      <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
+      <select id="lang" aria-label="Sprache">
+        <option value="/eq/share/" lang="en">English</option>
+        <option value="/de/eq/share/" lang="de" selected>Deutsch</option>
+        <option value="/fr/eq/share/" lang="fr">Français</option>
+        <option value="/es/eq/share/" lang="es">Español</option>
+        <option value="/it/eq/share/" lang="it">Italiano</option>
+        <option value="/nl/eq/share/" lang="nl">Nederlands</option>
+        <option value="/pt-BR/eq/share/" lang="pt-BR">Português (Brasil)</option>
+        <option value="/ja/eq/share/" lang="ja">日本語</option>
+        <option value="/zh-CN/eq/share/" lang="zh-CN">简体中文</option>
+        <option value="/ko/eq/share/" lang="ko">한국어</option>
+        <option value="/pl/eq/share/" lang="pl">Polski</option>
+      </select>
+    </div>
+  </nav>
+</header>
+
+
+<main id="top">
+  <section class="eq-intro">
+    <h1>Profil teilen</h1>
+    <p>Ihr Profil bleibt in Ihrem Browser, bis Sie auf Absenden drücken. Danach wartet es auf Freigabe, und erst dann können andere es sehen.</p>
+  </section>
+
+  <section id="share-done" class="share-done" hidden>
+    <h2>Danke, es erscheint nach der Freigabe.</h2>
+    <p>Neue Profile werden von Hand angesehen, das kann ein paar Tage dauern.</p>
+    <div class="actions"><a class="button" href="/de/eq/">Zurück zur Bibliothek</a></div>
+  </section>
+
+  <section id="share-form-wrap">
+    <div id="share-paste" class="field wide" hidden>
+      <label for="s-code">Profilcode</label>
+      <textarea id="s-code" rows="3" spellcheck="false" autocomplete="off" placeholder="RURU-EQ1:..."></textarea>
+      <p class="small">Kopieren Sie im Pro-EQ von Ruru den Code eines Profils und fügen Sie ihn hier ein.</p>
+    </div>
+
+    <p id="share-problem" class="problem" role="alert" hidden></p>
+
+    <div id="share-curve" class="share-curve" hidden>
+      <p class="small" id="share-peak"></p>
+    </div>
+
+    <form id="share-form" class="share-form" novalidate hidden>
+      <div class="field wide"><label for="s-title">Titel</label><input id="s-title" name="title" maxlength="80" autocomplete="off" required></div>
+      <div class="field"><label for="s-maker">Kopfhörer-Hersteller</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
+      <div class="field"><label for="s-model">Kopfhörer-Modell</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
+      <div class="field"><label for="s-generation">Generation (optional)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-note">Notiz (optional)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
+      <div class="field wide"><div id="s-turnstile"></div></div>
+      <p class="small wide">Geteilte Profile sind öffentlich. Sie tragen weder Namen noch E-Mail-Adresse und nichts sonst über Sie.</p>
+      <div class="actions wide"><button class="button" id="s-submit" type="submit">Absenden</button></div>
+    </form>
+  </section>
+</main>
+
+<footer class="footer">
+  <p class="small">Ruru stammt nicht von Bose, Sony, Sennheiser, Anker Soundcore, JBL oder Harman, Skullcandy, Logitech oder Apple (auch nicht von Beats) und ist nicht mit ihnen verbunden. Ihre Namen sind Marken ihrer jeweiligen Inhaber.</p>
+  <nav class="footer-links">
+    <a href="https://github.com/Langkurst/ruru">Quellcode</a>
+    <a href="/de/#privacy">Datenschutz</a>
+    <a href="https://github.com/Langkurst/ruru/issues/new/choose">Vorschläge und Fehler</a>
+  </nav>
+</footer>
+
+</body>
+</html>

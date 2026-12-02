@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<title>Biblioteka EQ do słuchawek | Ruru</title>
+<meta name="description" content="Darmowe profile equalizera do słuchawek, udostępnione przez społeczność Ruru i wzięte z AutoEq. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności i zatwierdzany ręcznie.">
+<meta property="og:title" content="Biblioteka EQ do słuchawek | Ruru">
+<meta property="og:description" content="Darmowe profile equalizera do słuchawek, udostępnione przez społeczność Ruru i wzięte z AutoEq. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności i zatwierdzany ręcznie.">
+<link rel="canonical" href="https://ruru-app.pages.dev/pl/eq/">
+<link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/">
+<link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/">
+<link rel="alternate" hreflang="fr" href="https://ruru-app.pages.dev/fr/eq/">
+<link rel="alternate" hreflang="es" href="https://ruru-app.pages.dev/es/eq/">
+<link rel="alternate" hreflang="it" href="https://ruru-app.pages.dev/it/eq/">
+<link rel="alternate" hreflang="nl" href="https://ruru-app.pages.dev/nl/eq/">
+<link rel="alternate" hreflang="pt-BR" href="https://ruru-app.pages.dev/pt-BR/eq/">
+<link rel="alternate" hreflang="ja" href="https://ruru-app.pages.dev/ja/eq/">
+<link rel="alternate" hreflang="zh-CN" href="https://ruru-app.pages.dev/zh-CN/eq/">
+<link rel="alternate" hreflang="ko" href="https://ruru-app.pages.dev/ko/eq/">
+<link rel="alternate" hreflang="pl" href="https://ruru-app.pages.dev/pl/eq/">
+<link rel="alternate" hreflang="x-default" href="https://ruru-app.pages.dev/eq/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0B0C0A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F3" media="(prefers-color-scheme: light)">
+<meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/img/owl-180.png">
+<link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/eq/eq.css">
+<script id="strings" type="application/json">{
+ "locale": "pl",
+ "hero.windows": "Pobierz na Windowsa",
+ "hero.mac": "Pobierz na Maca",
+ "hero.android": "Pobierz na Androida",
+ "hero.ios": "Pobierz na iPhone'a",
+ "hero.linux": "Pobierz na Linuksa",
+ "version": "Wersja {version}, wydana {date}",
+ "versionNoDate": "Wersja {version}",
+ "update.newer": "Masz wersję {have}. Najnowsza to {newest}.",
+ "update.same": "Masz najnowszą wersję.",
+ "size": "{n} MB",
+ "noiseN": "Redukcja {n}",
+ "windBlock": "Wind Block",
+ "immersive": "Immersive",
+ "join": ", ",
+ "eq.upvote": "Głosuj",
+ "eq.upvoted": "Zagłosowano",
+ "eq.open": "Otwórz w Ruru",
+ "eq.copy": "Kopiuj kod",
+ "eq.copied": "Skopiowano",
+ "eq.download": "Pobierz plik",
+ "eq.sourceAutoeq": "Z AutoEq",
+ "eq.sourceCommunity": "Udostępnione przez społeczność",
+ "eq.credit": "Autor: {credit}",
+ "eq.votes": "Głosy: {n}",
+ "eq.empty": "Nie ma jeszcze pasujących profili.",
+ "eq.error": "Nie udało się połączyć z biblioteką. Spróbuj ponownie później.",
+ "eq.curve": "Podgląd krzywej",
+ "eq.voteError": "Nie udało się policzyć Twojego głosu. Spróbuj ponownie później.",
+ "eq.rateLimited": "Dziś zbyt wiele prób. Spróbuj ponownie jutro.",
+ "share.peak": "Najgłośniejszy punkt po przedwzmacniaczu: {peak} dB",
+ "share.errCode": "To nie jest prawidłowy kod profilu Ruru.",
+ "share.errPeak": "Ta krzywa po przedwzmacniaczu jest głośniejsza niż 0 dB. Zmniejsz przedwzmocnienie w Ruru i spróbuj ponownie.",
+ "share.errDevice": "Tutaj można udostępniać tylko profile Pro EQ, a nie własne ustawienia basów, środka i wysokich tonów słuchawek.",
+ "share.errEmpty": "W tym profilu nie jest włączone żadne pasmo.",
+ "share.errFields": "Wpisz tytuł, producenta słuchawek i model.",
+ "share.errTurnstile": "Najpierw dokończ kontrolę.",
+ "share.errTurnstileFailed": "Kontrola nie powiodła się. Spróbuj ponownie.",
+ "share.errRate": "Dziś zbyt wiele prób. Spróbuj ponownie jutro.",
+ "share.errWords": "Prosimy o życzliwy ton. Część tych słów jest niedozwolona.",
+ "share.errLinks": "Usuń linki i adresy internetowe.",
+ "share.errDup": "Ta krzywa jest już w bibliotece albo czeka na zatwierdzenie.",
+ "share.errBusy": "Zbyt wiele profili czeka na zatwierdzenie. Spróbuj ponownie za kilka dni.",
+ "share.errGeneric": "To się nie udało. Spróbuj ponownie później.",
+ "share.sending": "Wysyłanie"
+}</script>
+
+<script type="module" src="/eq/eq.js"></script>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="/pl/"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
+  <nav class="nav">
+    <a class="optional" href="/pl/#download">Pobierz</a>
+    <a href="/pl/eq/" aria-current="page">Biblioteka</a>
+    <a class="optional" href="/pl/#privacy">Prywatność</a>
+    <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    <div class="lang">
+      <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
+      <select id="lang" aria-label="Język">
+        <option value="/eq/" lang="en">English</option>
+        <option value="/de/eq/" lang="de">Deutsch</option>
+        <option value="/fr/eq/" lang="fr">Français</option>
+        <option value="/es/eq/" lang="es">Español</option>
+        <option value="/it/eq/" lang="it">Italiano</option>
+        <option value="/nl/eq/" lang="nl">Nederlands</option>
+        <option value="/pt-BR/eq/" lang="pt-BR">Português (Brasil)</option>
+        <option value="/ja/eq/" lang="ja">日本語</option>
+        <option value="/zh-CN/eq/" lang="zh-CN">简体中文</option>
+        <option value="/ko/eq/" lang="ko">한국어</option>
+        <option value="/pl/eq/" lang="pl" selected>Polski</option>
+      </select>
+    </div>
+  </nav>
+</header>
+
+
+<main id="top">
+  <section class="eq-intro">
+    <h1>Biblioteka EQ</h1>
+    <p>Profile equalizera do Twoich słuchawek, za darmo w Ruru. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności i zatwierdzany ręcznie, zanim pojawi się tutaj.</p>
+    <div class="actions">
+      <a class="button" href="/pl/eq/share/">Udostępnij profil</a>
+    </div>
+    <p class="small">Otwórz w Ruru działa, gdy Ruru jest zainstalowane. Możesz też skopiować kod albo pobrać plik i zaimportować go w Pro EQ w Ruru.</p>
+  </section>
+
+  <section class="eq-tools" aria-label="Filtry">
+    <div class="field"><label for="f-q">Szukaj</label><input id="f-q" type="search" autocomplete="off" maxlength="60" placeholder="Nazwa, producent lub model"></div>
+    <div class="field"><label for="f-maker">Producent</label><select id="f-maker"><option value="">Wszystkie</option></select></div>
+    <div class="field"><label for="f-model">Model</label><select id="f-model" disabled><option value="">Wszystkie</option></select></div>
+    <div class="field"><label for="f-generation">Generacja</label><select id="f-generation" disabled><option value="">Wszystkie</option></select></div>
+    <div class="field"><label for="f-sort">Sortuj według</label><select id="f-sort"><option value="votes">Najwięcej głosów</option><option value="new">Najnowsze</option></select></div>
+  </section>
+
+  <section class="eq-results" aria-live="polite">
+    <p class="small" id="eq-status">Ładowanie profili</p>
+    <ul class="eq-grid" id="eq-grid"></ul>
+    <div class="actions"><button class="file" id="eq-more" type="button" hidden>Pokaż więcej</button></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p class="small">Ruru nie jest dziełem firm Bose, Sony, Sennheiser, Anker Soundcore, JBL ani Harman, Skullcandy, Logitech ani Apple (w tym Beats) i nie jest z nimi związane. Ich nazwy są znakami towarowymi ich właścicieli.</p>
+  <nav class="footer-links">
+    <a href="https://github.com/Langkurst/ruru">Kod źródłowy</a>
+    <a href="/pl/#privacy">Prywatność</a>
+    <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestie i błędy</a>
+  </nav>
+</footer>
+
+</body>
+</html>

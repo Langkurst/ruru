@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="{{@htmlLang}}">
+<head>
+<title>{{share.meta.title}}</title>
+<meta name="description" content="{{share.meta.description}}">
+<meta property="og:title" content="{{share.meta.title}}">
+<meta property="og:description" content="{{share.meta.description}}">
+<meta name="robots" content="noindex">
+{{@head}}
+{{>head}}
+<script type="module" src="{{@base}}eq/share.js"></script>
+</head>
+<body>
+{{>header}}
+
+<main id="top">
+  <section class="eq-intro">
+    <h1>{{share.title}}</h1>
+    <p>{{share.intro}}</p>
+  </section>
+
+  <section id="share-done" class="share-done" hidden>
+    <h2>{{share.thanks}}</h2>
+    <p>{{share.thanksMore}}</p>
+    <div class="actions"><a class="button" href="{{@home}}eq/">{{share.back}}</a></div>
+  </section>
+
+  <section id="share-form-wrap">
+    <div id="share-paste" class="field wide" hidden>
+      <label for="s-code">{{share.codeLabel}}</label>
+      <textarea id="s-code" rows="3" spellcheck="false" autocomplete="off" placeholder="RURU-EQ1:..."></textarea>
+      <p class="small">{{share.codeHelp}}</p>
+    </div>
+
+    <p id="share-problem" class="problem" role="alert" hidden></p>
+
+    <div id="share-curve" class="share-curve" hidden>
+      <p class="small" id="share-peak"></p>
+    </div>
+
+    <form id="share-form" class="share-form" novalidate hidden>
+      <div class="field wide"><label for="s-title">{{share.fTitle}}</label><input id="s-title" name="title" maxlength="80" autocomplete="off" required></div>
+      <div class="field"><label for="s-maker">{{share.fMaker}}</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
+      <div class="field"><label for="s-model">{{share.fModel}}</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
+      <div class="field"><label for="s-generation">{{share.fGeneration}}</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-note">{{share.fNote}}</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
+      <div class="field wide"><div id="s-turnstile"></div></div>
+      <p class="small wide">{{share.privacy}}</p>
+      <div class="actions wide"><button class="button" id="s-submit" type="submit">{{share.submit}}</button></div>
+    </form>
+  </section>
+</main>
+
+{{>footer}}
+</body>
+</html>

@@ -1,0 +1,69 @@
+// The owner's page: list what is waiting and approve or reject it with one tap. English only.
+// The token is typed once and kept in this browser's localStorage; every request sends it in a header.
+import { validateForLibrary } from '/eq/eqcore.js';
+import { h, curveSvg } from '/eq/lib.js';
+
+const KEY = 'ruru-admin-token';
+const $ = (id) => document.getElementById(id);
+const msg = $('msg'), list = $('list'), login = $('login'), panel = $('panel');
+let status = 'pending';
+
+const getToken = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+const setToken = (v) => { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) { /* no storage */ } };
+
+async function call(path, init) {
+  const res = await fetch(path, { ...init, headers: { ...(init && init.headers), 'X-Admin-Token': getToken() } });
+  let body = null;
+  try { body = await res.json(); } catch (e) { body = null; }
+  return { status: res.status, ok: res.ok, body };
+}
+
+function signedOut(text) {
+  setToken('');
+  panel.hidden = true; login.hidden = false;
+  msg.textContent = '';
+  if (text) { const p = h('p', { class: 'problem', role: 'alert' }, text); login.querySelector('.problem')?.remove(); login.prepend(p); }
+}
+
+async function decide(id, action, row) {
+  row.querySelectorAll('button').forEach((b) => { b.disabled = true; });
+  const r = await call('/api/admin/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action }) });
+  if (r.ok) { row.remove(); msg.textContent = `${action === 'approve' ? 'Approved' : 'Rejected'}. ${list.children.length} left in this list.`; }
+  else { row.querySelectorAll('button').forEach((b) => { b.disabled = false; }); msg.textContent = (r.body && r.body.message) || 'That did not work.'; if (r.status === 401) signedOut('That token is not right.'); }
+}
+
+function row(p) {
+  const made = [p.maker, p.model, p.generation].filter(Boolean).join(' ');
+  const v = validateForLibrary(p.code);
+  const peak = v.ok ? `Peak ${v.peakDb.toFixed(1)} dB after preamp` : `Fails the safety rule (${v.error})`;
+  const buttons = [];
+  const li = h('li', { class: 'eq-card' });
+  if (status !== 'approved') { const b = h('button', { type: 'button', class: 'decide yes' }, 'Approve'); b.addEventListener('click', () => decide(p.id, 'approve', li)); buttons.push(b); }
+  if (status !== 'rejected') { const b = h('button', { type: 'button', class: 'decide no' }, status === 'approved' ? 'Remove' : 'Reject'); b.addEventListener('click', () => decide(p.id, 'reject', li)); buttons.push(b); }
+  li.append(
+    h('h3', {}, p.title), h('p', { class: 'small eq-made' }, made), curveSvg(p.code, 160, 48),
+    h('p', { class: 'small' }, `${peak} · ${p.votes} upvotes · ${p.source}`), h('p', { class: 'small eq-note' }, p.note || ''),
+    h('div', { class: 'eq-actions' }, buttons));
+  return li;
+}
+
+async function load() {
+  msg.textContent = 'Loading';
+  const r = await call('/api/admin/list?status=' + status).catch(() => ({ status: 0, ok: false, body: null }));
+  if (r.status === 401) return signedOut(getToken() ? 'That token is not right.' : '');
+  if (r.status === 429) return signedOut('Too many wrong tries. Please wait an hour.');
+  if (!r.ok) { msg.textContent = (r.body && r.body.message) || 'The list could not be loaded.'; return; }
+  login.hidden = true; panel.hidden = false;
+  list.replaceChildren(...r.body.profiles.map(row));
+  msg.textContent = r.body.profiles.length ? `${r.body.profiles.length} ${status}` : `Nothing ${status}.`;
+}
+
+login.addEventListener('submit', (e) => { e.preventDefault(); setToken($('token').value.trim()); $('token').value = ''; load(); });
+$('signout').addEventListener('click', () => signedOut(''));
+document.querySelectorAll('.tab[data-status]').forEach((b) => b.addEventListener('click', () => {
+  status = b.dataset.status;
+  document.querySelectorAll('.tab[data-status]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  load();
+}));
+
+if (getToken()) load(); else signedOut('');

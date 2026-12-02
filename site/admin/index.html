@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="dark light">
+<title>Ruru library admin</title>
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/eq/eq.css">
+<link rel="stylesheet" href="/admin/admin.css">
+<script id="strings" type="application/json">{"eq.curve":"Curve preview"}</script>
+<script type="module" src="/admin/admin.js"></script>
+</head>
+<body>
+<main>
+  <h1>Library admin</h1>
+
+  <form id="login" class="login" hidden>
+    <div class="field"><label for="token">Admin token</label><input id="token" type="password" autocomplete="off" spellcheck="false"></div>
+    <button class="button" type="submit">Sign in</button>
+    <p class="small">The token is kept in this browser only.</p>
+  </form>
+
+  <section id="panel" hidden>
+    <div class="tabs" role="tablist">
+      <button class="file tab" type="button" data-status="pending" aria-pressed="true">Pending</button>
+      <button class="file tab" type="button" data-status="approved" aria-pressed="false">Approved</button>
+      <button class="file tab" type="button" data-status="rejected" aria-pressed="false">Rejected</button>
+      <button class="file tab" type="button" id="signout">Sign out</button>
+    </div>
+    <p class="small" id="msg" role="status"></p>
+    <ul class="eq-grid" id="list"></ul>
+  </section>
+</main>
+</body>
+</html>

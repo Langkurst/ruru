@@ -46,7 +46,37 @@
  "noiseN": "Noise {n}",
  "windBlock": "Wind Block",
  "immersive": "Immersive",
- "join": ", "
+ "join": ", ",
+ "eq.upvote": "Upvote",
+ "eq.upvoted": "Upvoted",
+ "eq.open": "Open in Ruru",
+ "eq.copy": "Copy code",
+ "eq.copied": "Copied",
+ "eq.download": "Download file",
+ "eq.sourceAutoeq": "From AutoEq",
+ "eq.sourceCommunity": "Shared by the community",
+ "eq.credit": "Credit: {credit}",
+ "eq.votes": "Upvotes: {n}",
+ "eq.empty": "No profiles match yet.",
+ "eq.error": "The library could not be reached. Please try again later.",
+ "eq.curve": "Curve preview",
+ "eq.voteError": "Your upvote could not be counted. Please try again later.",
+ "eq.rateLimited": "Too many tries today. Please try again tomorrow.",
+ "share.peak": "Loudest point after the preamp: {peak} dB",
+ "share.errCode": "That is not a valid Ruru profile code.",
+ "share.errPeak": "That curve is louder than 0 dB after its preamp. Lower the preamp in Ruru and try again.",
+ "share.errDevice": "Only Pro EQ profiles can be shared here, not the headphones' own bass, mid and treble.",
+ "share.errEmpty": "That profile has no bands switched on.",
+ "share.errFields": "Please fill in the title, the headphone maker and the model.",
+ "share.errTurnstile": "Please finish the check first.",
+ "share.errTurnstileFailed": "The check did not pass. Please try again.",
+ "share.errRate": "Too many tries today. Please try again tomorrow.",
+ "share.errWords": "Please keep it friendly. Some of that wording is not allowed.",
+ "share.errLinks": "Please leave out links and web addresses.",
+ "share.errDup": "That curve is already in the library or waiting for approval.",
+ "share.errBusy": "Too many profiles are waiting. Please try again in a few days.",
+ "share.errGeneric": "That did not work. Please try again later.",
+ "share.sending": "Sending"
 }</script>
 <script src="reveal.js"></script>
 <script src="app.js" defer></script>
@@ -58,6 +88,7 @@
   <nav class="nav">
     <a href="#download">Download</a>
     <a class="optional" href="#compare">Compare</a>
+    <a class="optional" href="/eq/">Library</a>
     <a class="optional" href="#privacy">Privacy</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">Suggestions and bugs</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
@@ -366,6 +397,18 @@
     <p>Ruru talks to your headphones. It uses the internet only when you press a button. Check for updates asks GitHub for the newest version and downloads it. On Windows, Download and install Equalizer APO fetches that one program from SourceForge and checks it before opening it.</p>
     <p>There's no account, no tracking and no crash reports. The Android app can't use the internet at all.</p>
     <p>This website has no cookies and no tracking. It asks GitHub which version is the newest.</p>
+    <h3>The equaliser library</h3>
+    <p>The library on this site is the one part that stores anything. Here is everything it keeps.</p>
+    <p class="inv-head">What is stored</p>
+    <ul class="list">
+      <li>Each shared profile: its title, the headphone maker, model and generation, a note, the equaliser curve and the date it was shared.</li>
+      <li>A count of upvotes for each profile.</li>
+      <li>For each upvote, a scrambled code made from a random id your browser or app made up once. The id itself is never kept, so the code can't be traced back to you.</li>
+      <li>Short-lived counters, scrambled with a key that changes every day, so one visitor can't flood the library. They are deleted within a couple of days.</li>
+    </ul>
+    <p class="inv-head">What is not stored</p>
+    <p>Your IP address, an account, your name, your email address, cookies or details about your device. Nothing about you goes with a profile you share, and shared profiles are public.</p>
+    <p>Cloudflare hosts this site and sees your connection the way any web host does. Sharing a profile also runs Cloudflare Turnstile, a quick check that you are a person. Your browser keeps the random id on your own device so it can remember what you have upvoted.</p>
   </section>
 
   <section id="support" class="sr">
@@ -380,6 +423,7 @@
   <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>, a free Windows app for saving, trimming and sharing video clips.</p>
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">Source code</a>
+    <a href="/eq/">EQ library</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Changelog</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Suggestions and bugs</a>
     <a href="https://ko-fi.com/keaclip">Ko-fi</a>

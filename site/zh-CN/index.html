@@ -45,7 +45,37 @@
  "noiseN": "降噪 {n}",
  "windBlock": "Wind Block",
  "immersive": "Immersive",
- "join": "，"
+ "join": "，",
+ "eq.upvote": "点赞",
+ "eq.upvoted": "已点赞",
+ "eq.open": "在 Ruru 中打开",
+ "eq.copy": "复制代码",
+ "eq.copied": "已复制",
+ "eq.download": "下载文件",
+ "eq.sourceAutoeq": "来自 AutoEq",
+ "eq.sourceCommunity": "社区共享",
+ "eq.credit": "来源：{credit}",
+ "eq.votes": "点赞：{n}",
+ "eq.empty": "暂时没有匹配的配置文件。",
+ "eq.error": "无法连接资源库，请稍后再试。",
+ "eq.curve": "曲线预览",
+ "eq.voteError": "你的点赞没能计入，请稍后再试。",
+ "eq.rateLimited": "今天尝试次数太多，请明天再试。",
+ "share.peak": "前置放大后的最高点：{peak} dB",
+ "share.errCode": "这不是有效的 Ruru 配置文件代码。",
+ "share.errPeak": "这条曲线在前置放大后高于 0 dB。请在 Ruru 中调低前置放大，然后再试。",
+ "share.errDevice": "这里只能共享专业均衡器的配置文件，不能共享耳机自带的低音、中音和高音设置。",
+ "share.errEmpty": "这个配置文件没有开启任何频段。",
+ "share.errFields": "请填写标题、耳机品牌和型号。",
+ "share.errTurnstile": "请先完成检查。",
+ "share.errTurnstileFailed": "检查没有通过，请再试一次。",
+ "share.errRate": "今天尝试次数太多，请明天再试。",
+ "share.errWords": "请保持友善，其中有些用词不被允许。",
+ "share.errLinks": "请不要包含链接和网址。",
+ "share.errDup": "这条曲线已经在资源库中，或正在等待批准。",
+ "share.errBusy": "等待中的配置文件太多，请过几天再试。",
+ "share.errGeneric": "没有成功，请稍后再试。",
+ "share.sending": "正在发送"
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
@@ -57,6 +87,7 @@
   <nav class="nav">
     <a href="#download">下载</a>
     <a class="optional" href="#compare">对比</a>
+    <a class="optional" href="/zh-CN/eq/">资源库</a>
     <a class="optional" href="#privacy">隐私</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">建议与问题反馈</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
@@ -365,6 +396,18 @@
     <p>Ruru 与你的耳机通信。只有当你按下按钮时才会联网。“检查更新”会向 GitHub 查询最新版本并下载。在 Windows 上，“下载并安装 Equalizer APO”只会从 SourceForge 获取这一个程序，并在打开前先检查它。</p>
     <p>没有账号，没有跟踪，也没有崩溃报告。Android 版应用完全不能使用互联网。</p>
     <p>本网站没有 Cookie，也没有跟踪。它只会向 GitHub 查询哪个版本是最新的。</p>
+    <h3>均衡器资源库</h3>
+    <p>本站只有资源库会保存内容。以下就是它保存的全部。</p>
+    <p class="inv-head">保存的内容</p>
+    <ul class="list">
+      <li>每个共享的配置文件：标题、耳机的品牌、型号和代数、备注、均衡器曲线，以及共享日期。</li>
+      <li>每个配置文件的点赞数。</li>
+      <li>每次点赞保存一个打乱后的代码，由你的浏览器或应用一次性随机生成的 ID 算出。ID 本身从不保存，所以无法从代码追溯到你。</li>
+      <li>短期计数器，用每天更换的密钥打乱，防止单个访客刷屏资源库。它们会在几天内删除。</li>
+    </ul>
+    <p class="inv-head">不保存的内容</p>
+    <p>你的 IP 地址、账号、姓名、电子邮件地址、Cookie 或设备信息。你共享的配置文件不带任何关于你的信息，而且共享的配置文件是公开的。</p>
+    <p>本站由 Cloudflare 托管，它和任何网站主机一样能看到你的连接。共享配置文件时还会运行 Cloudflare Turnstile，这是一项确认你是真人的快速检查。随机 ID 保存在你自己设备的浏览器里，用来记住你点过赞的内容。</p>
   </section>
 
   <section id="support" class="sr">
@@ -379,6 +422,7 @@
   <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>，一款免费的 Windows 应用，用来保存、剪辑和分享视频片段。</p>
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">源代码</a>
+    <a href="/zh-CN/eq/">EQ 资源库</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">更新日志</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">建议与问题反馈</a>
     <a href="https://ko-fi.com/keaclip">Ko-fi</a>

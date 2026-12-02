@@ -45,7 +45,37 @@
  "noiseN": "Rumore {n}",
  "windBlock": "Wind Block",
  "immersive": "Immersivo",
- "join": ", "
+ "join": ", ",
+ "eq.upvote": "Vota",
+ "eq.upvoted": "Votato",
+ "eq.open": "Apri in Ruru",
+ "eq.copy": "Copia il codice",
+ "eq.copied": "Copiato",
+ "eq.download": "Scarica il file",
+ "eq.sourceAutoeq": "Da AutoEq",
+ "eq.sourceCommunity": "Condiviso dalla community",
+ "eq.credit": "Fonte: {credit}",
+ "eq.votes": "Voti: {n}",
+ "eq.empty": "Nessun profilo corrisponde per ora.",
+ "eq.error": "La libreria non è raggiungibile. Riprova più tardi.",
+ "eq.curve": "Anteprima della curva",
+ "eq.voteError": "Non è stato possibile contare il tuo voto. Riprova più tardi.",
+ "eq.rateLimited": "Troppi tentativi oggi. Riprova domani.",
+ "share.peak": "Punto più alto dopo il preamplificatore: {peak} dB",
+ "share.errCode": "Non è un codice profilo Ruru valido.",
+ "share.errPeak": "Questa curva supera 0 dB dopo il suo preamplificatore. Abbassa il preamplificatore in Ruru e riprova.",
+ "share.errDevice": "Qui si possono condividere solo profili EQ Pro, non i valori di bassi, medi e alti propri delle cuffie.",
+ "share.errEmpty": "Questo profilo non ha nessuna banda attiva.",
+ "share.errFields": "Compila il titolo, la marca delle cuffie e il modello.",
+ "share.errTurnstile": "Completa prima il controllo.",
+ "share.errTurnstileFailed": "Il controllo non è andato a buon fine. Riprova.",
+ "share.errRate": "Troppi tentativi oggi. Riprova domani.",
+ "share.errWords": "Mantieni un tono cordiale. Parte di quelle parole non è consentita.",
+ "share.errLinks": "Togli i link e gli indirizzi web.",
+ "share.errDup": "Questa curva è già nella libreria o in attesa di approvazione.",
+ "share.errBusy": "Ci sono troppi profili in attesa. Riprova tra qualche giorno.",
+ "share.errGeneric": "Non ha funzionato. Riprova più tardi.",
+ "share.sending": "Invio in corso"
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
@@ -57,6 +87,7 @@
   <nav class="nav">
     <a href="#download">Scarica</a>
     <a class="optional" href="#compare">Confronta</a>
+    <a class="optional" href="/it/eq/">Libreria</a>
     <a class="optional" href="#privacy">Privacy</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">Suggerimenti e bug</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
@@ -365,6 +396,18 @@
     <p>Ruru parla con le tue cuffie. Usa internet solo quando premi un pulsante. Cerca aggiornamenti chiede a GitHub qual è la versione più recente e la scarica. Su Windows, Scarica e installa Equalizer APO prende quell'unico programma da SourceForge e lo controlla prima di aprirlo.</p>
     <p>Nessun account, nessun tracciamento e nessun rapporto sugli arresti anomali. L'app Android non può usare internet in nessun modo.</p>
     <p>Questo sito non ha cookie né tracciamento. Chiede a GitHub qual è la versione più recente.</p>
+    <h3>La libreria dell'equalizzatore</h3>
+    <p>La libreria è l'unica parte di questo sito che conserva qualcosa. Ecco tutto ciò che tiene.</p>
+    <p class="inv-head">Che cosa viene conservato</p>
+    <ul class="list">
+      <li>Ogni profilo condiviso: titolo, marca, modello e generazione delle cuffie, una nota, la curva dell'equalizzatore e la data di condivisione.</li>
+      <li>Il numero di voti per ogni profilo.</li>
+      <li>Per ogni voto, un codice mescolato ricavato da un id casuale che il tuo browser o la tua app ha inventato una sola volta. L'id in sé non viene mai conservato, quindi il codice non porta a te.</li>
+      <li>Contatori di breve durata, mescolati con una chiave che cambia ogni giorno, perché un solo visitatore non possa inondare la libreria. Vengono eliminati entro un paio di giorni.</li>
+    </ul>
+    <p class="inv-head">Che cosa non viene conservato</p>
+    <p>Il tuo indirizzo IP, un account, il tuo nome, il tuo indirizzo e-mail, i cookie o dettagli sul tuo dispositivo. Nulla di te accompagna un profilo che condividi, e i profili condivisi sono pubblici.</p>
+    <p>Cloudflare ospita questo sito e vede la tua connessione come qualsiasi host web. Condividere un profilo avvia anche Cloudflare Turnstile, un rapido controllo che tu sia una persona. Il tuo browser tiene l'id casuale sul tuo dispositivo per ricordare i tuoi voti.</p>
   </section>
 
   <section id="support" class="sr">
@@ -379,6 +422,7 @@
   <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>, un'app gratuita per Windows per salvare, tagliare e condividere clip video.</p>
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">Codice sorgente</a>
+    <a href="/it/eq/">Libreria EQ</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Cronologia delle versioni</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Suggerimenti e bug</a>
     <a href="https://ko-fi.com/keaclip">Ko-fi</a>

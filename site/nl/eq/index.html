@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<title>EQ-bibliotheek voor koptelefoons | Ruru</title>
+<meta name="description" content="Gratis equalizerprofielen voor koptelefoons, gedeeld door de Ruru-gemeenschap en overgenomen van AutoEq. Elk profiel wordt gecontroleerd op een veilig volume en met de hand goedgekeurd.">
+<meta property="og:title" content="EQ-bibliotheek voor koptelefoons | Ruru">
+<meta property="og:description" content="Gratis equalizerprofielen voor koptelefoons, gedeeld door de Ruru-gemeenschap en overgenomen van AutoEq. Elk profiel wordt gecontroleerd op een veilig volume en met de hand goedgekeurd.">
+<link rel="canonical" href="https://ruru-app.pages.dev/nl/eq/">
+<link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/">
+<link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/">
+<link rel="alternate" hreflang="fr" href="https://ruru-app.pages.dev/fr/eq/">
+<link rel="alternate" hreflang="es" href="https://ruru-app.pages.dev/es/eq/">
+<link rel="alternate" hreflang="it" href="https://ruru-app.pages.dev/it/eq/">
+<link rel="alternate" hreflang="nl" href="https://ruru-app.pages.dev/nl/eq/">
+<link rel="alternate" hreflang="pt-BR" href="https://ruru-app.pages.dev/pt-BR/eq/">
+<link rel="alternate" hreflang="ja" href="https://ruru-app.pages.dev/ja/eq/">
+<link rel="alternate" hreflang="zh-CN" href="https://ruru-app.pages.dev/zh-CN/eq/">
+<link rel="alternate" hreflang="ko" href="https://ruru-app.pages.dev/ko/eq/">
+<link rel="alternate" hreflang="pl" href="https://ruru-app.pages.dev/pl/eq/">
+<link rel="alternate" hreflang="x-default" href="https://ruru-app.pages.dev/eq/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#0B0C0A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F4F5F3" media="(prefers-color-scheme: light)">
+<meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/img/owl-180.png">
+<link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/eq/eq.css">
+<script id="strings" type="application/json">{
+ "locale": "nl",
+ "hero.windows": "Downloaden voor Windows",
+ "hero.mac": "Downloaden voor Mac",
+ "hero.android": "Downloaden voor Android",
+ "hero.ios": "Download voor iPhone",
+ "hero.linux": "Downloaden voor Linux",
+ "version": "Versie {version}, uitgebracht op {date}",
+ "versionNoDate": "Versie {version}",
+ "update.newer": "Je hebt versie {have}. De nieuwste is {newest}.",
+ "update.same": "Je hebt de nieuwste versie.",
+ "size": "{n} MB",
+ "noiseN": "Ruis {n}",
+ "windBlock": "Wind Block",
+ "immersive": "Immersive",
+ "join": ", ",
+ "eq.upvote": "Upvote",
+ "eq.upvoted": "Geupvoted",
+ "eq.open": "Openen in Ruru",
+ "eq.copy": "Code kopiëren",
+ "eq.copied": "Gekopieerd",
+ "eq.download": "Bestand downloaden",
+ "eq.sourceAutoeq": "Van AutoEq",
+ "eq.sourceCommunity": "Gedeeld door de gemeenschap",
+ "eq.credit": "Bron: {credit}",
+ "eq.votes": "Upvotes: {n}",
+ "eq.empty": "Er zijn nog geen profielen die passen.",
+ "eq.error": "De bibliotheek is niet bereikbaar. Probeer het later opnieuw.",
+ "eq.curve": "Voorbeeld van de curve",
+ "eq.voteError": "Je upvote kon niet worden geteld. Probeer het later opnieuw.",
+ "eq.rateLimited": "Vandaag te veel pogingen. Probeer het morgen opnieuw.",
+ "share.peak": "Luidste punt na de voorversterker: {peak} dB",
+ "share.errCode": "Dit is geen geldige Ruru-profielcode.",
+ "share.errPeak": "Deze curve is na de voorversterker luider dan 0 dB. Verlaag de voorversterker in Ruru en probeer het opnieuw.",
+ "share.errDevice": "Hier kunnen alleen Pro EQ-profielen worden gedeeld, niet de eigen bas-, midden- en hoogwaarden van de koptelefoon.",
+ "share.errEmpty": "In dit profiel staat geen enkele band aan.",
+ "share.errFields": "Vul de titel, het merk van de koptelefoon en het model in.",
+ "share.errTurnstile": "Rond eerst de controle af.",
+ "share.errTurnstileFailed": "De controle is niet geslaagd. Probeer het opnieuw.",
+ "share.errRate": "Vandaag te veel pogingen. Probeer het morgen opnieuw.",
+ "share.errWords": "Houd het vriendelijk. Een deel van die woorden is niet toegestaan.",
+ "share.errLinks": "Laat links en webadressen weg.",
+ "share.errDup": "Deze curve staat al in de bibliotheek of wacht op goedkeuring.",
+ "share.errBusy": "Er wachten te veel profielen. Probeer het over een paar dagen opnieuw.",
+ "share.errGeneric": "Dat is niet gelukt. Probeer het later opnieuw.",
+ "share.sending": "Verzenden"
+}</script>
+
+<script type="module" src="/eq/eq.js"></script>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="/nl/"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
+  <nav class="nav">
+    <a class="optional" href="/nl/#download">Downloaden</a>
+    <a href="/nl/eq/" aria-current="page">Bibliotheek</a>
+    <a class="optional" href="/nl/#privacy">Privacy</a>
+    <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    <div class="lang">
+      <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
+      <select id="lang" aria-label="Taal">
+        <option value="/eq/" lang="en">English</option>
+        <option value="/de/eq/" lang="de">Deutsch</option>
+        <option value="/fr/eq/" lang="fr">Français</option>
+        <option value="/es/eq/" lang="es">Español</option>
+        <option value="/it/eq/" lang="it">Italiano</option>
+        <option value="/nl/eq/" lang="nl" selected>Nederlands</option>
+        <option value="/pt-BR/eq/" lang="pt-BR">Português (Brasil)</option>
+        <option value="/ja/eq/" lang="ja">日本語</option>
+        <option value="/zh-CN/eq/" lang="zh-CN">简体中文</option>
+        <option value="/ko/eq/" lang="ko">한국어</option>
+        <option value="/pl/eq/" lang="pl">Polski</option>
+      </select>
+    </div>
+  </nav>
+</header>
+
+
+<main id="top">
+  <section class="eq-intro">
+    <h1>EQ-bibliotheek</h1>
+    <p>Equalizerprofielen voor je koptelefoon, gratis te gebruiken in Ruru. Elk profiel wordt gecontroleerd op een veilig volume en met de hand goedgekeurd voordat het hier verschijnt.</p>
+    <div class="actions">
+      <a class="button" href="/nl/eq/share/">Deel een profiel</a>
+    </div>
+    <p class="small">Openen in Ruru werkt als Ruru is geïnstalleerd. Je kunt ook de code kopiëren of het bestand downloaden en importeren in de Pro EQ van Ruru.</p>
+  </section>
+
+  <section class="eq-tools" aria-label="Filters">
+    <div class="field"><label for="f-q">Zoeken</label><input id="f-q" type="search" autocomplete="off" maxlength="60" placeholder="Naam, merk of model"></div>
+    <div class="field"><label for="f-maker">Merk</label><select id="f-maker"><option value="">Alle</option></select></div>
+    <div class="field"><label for="f-model">Model</label><select id="f-model" disabled><option value="">Alle</option></select></div>
+    <div class="field"><label for="f-generation">Generatie</label><select id="f-generation" disabled><option value="">Alle</option></select></div>
+    <div class="field"><label for="f-sort">Sorteren op</label><select id="f-sort"><option value="votes">Meeste upvotes</option><option value="new">Nieuwste</option></select></div>
+  </section>
+
+  <section class="eq-results" aria-live="polite">
+    <p class="small" id="eq-status">Profielen laden</p>
+    <ul class="eq-grid" id="eq-grid"></ul>
+    <div class="actions"><button class="file" id="eq-more" type="button" hidden>Meer tonen</button></div>
+  </section>
+</main>
+
+<footer class="footer">
+  <p class="small">Ruru is niet gemaakt door Bose, Sony, Sennheiser, Anker Soundcore, JBL of Harman, Skullcandy, Logitech of Apple (Beats inbegrepen) en is er niet mee verbonden. Hun namen zijn merken van hun eigenaren.</p>
+  <nav class="footer-links">
+    <a href="https://github.com/Langkurst/ruru">Broncode</a>
+    <a href="/nl/#privacy">Privacy</a>
+    <a href="https://github.com/Langkurst/ruru/issues/new/choose">Suggesties en bugs</a>
+  </nav>
+</footer>
+
+</body>
+</html>

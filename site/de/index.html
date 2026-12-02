@@ -45,7 +45,37 @@
  "noiseN": "Unterdrückung {n}",
  "windBlock": "Wind Block",
  "immersive": "Immersive",
- "join": ", "
+ "join": ", ",
+ "eq.upvote": "Upvote",
+ "eq.upvoted": "Upvote gegeben",
+ "eq.open": "In Ruru öffnen",
+ "eq.copy": "Code kopieren",
+ "eq.copied": "Kopiert",
+ "eq.download": "Datei herunterladen",
+ "eq.sourceAutoeq": "Von AutoEq",
+ "eq.sourceCommunity": "Von der Community geteilt",
+ "eq.credit": "Quelle: {credit}",
+ "eq.votes": "Upvotes: {n}",
+ "eq.empty": "Noch keine passenden Profile.",
+ "eq.error": "Die Bibliothek ist nicht erreichbar. Bitte versuchen Sie es später noch einmal.",
+ "eq.curve": "Kurvenvorschau",
+ "eq.voteError": "Ihr Upvote konnte nicht gezählt werden. Bitte versuchen Sie es später noch einmal.",
+ "eq.rateLimited": "Heute zu viele Versuche. Bitte versuchen Sie es morgen noch einmal.",
+ "share.peak": "Lauteste Stelle nach dem Vorverstärker: {peak} dB",
+ "share.errCode": "Das ist kein gültiger Ruru-Profilcode.",
+ "share.errPeak": "Diese Kurve ist nach ihrem Vorverstärker lauter als 0 dB. Senken Sie den Vorverstärker in Ruru und versuchen Sie es erneut.",
+ "share.errDevice": "Hier können nur Pro-EQ-Profile geteilt werden, nicht die eigenen Bass-, Mitten- und Höhenwerte der Kopfhörer.",
+ "share.errEmpty": "Bei diesem Profil ist kein Band eingeschaltet.",
+ "share.errFields": "Bitte füllen Sie Titel, Kopfhörer-Hersteller und Modell aus.",
+ "share.errTurnstile": "Bitte schließen Sie zuerst die Prüfung ab.",
+ "share.errTurnstileFailed": "Die Prüfung wurde nicht bestanden. Bitte versuchen Sie es erneut.",
+ "share.errRate": "Heute zu viele Versuche. Bitte versuchen Sie es morgen noch einmal.",
+ "share.errWords": "Bitte bleiben Sie freundlich. Ein Teil dieser Wörter ist nicht erlaubt.",
+ "share.errLinks": "Bitte lassen Sie Links und Webadressen weg.",
+ "share.errDup": "Diese Kurve ist schon in der Bibliothek oder wartet auf Freigabe.",
+ "share.errBusy": "Zu viele Profile warten. Bitte versuchen Sie es in ein paar Tagen noch einmal.",
+ "share.errGeneric": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.",
+ "share.sending": "Wird gesendet"
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
@@ -57,6 +87,7 @@
   <nav class="nav">
     <a href="#download">Download</a>
     <a class="optional" href="#compare">Vergleich</a>
+    <a class="optional" href="/de/eq/">Bibliothek</a>
     <a class="optional" href="#privacy">Datenschutz</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">Vorschläge und Fehler</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
@@ -365,6 +396,18 @@
     <p>Ruru spricht mit deinen Kopfhörern. Das Internet nutzt es nur, wenn du eine Schaltfläche drückst. „Nach Updates suchen“ fragt bei GitHub nach der neuesten Version und lädt sie herunter. Unter Windows holt „Equalizer APO herunterladen und installieren“ genau dieses eine Programm von SourceForge und prüft es, bevor es geöffnet wird.</p>
     <p>Es gibt kein Konto, kein Tracking und keine Absturzberichte. Die Android-App kann das Internet gar nicht nutzen.</p>
     <p>Diese Website hat keine Cookies und kein Tracking. Sie fragt bei GitHub nach, welche Version die neueste ist.</p>
+    <h3>Die Equalizer-Bibliothek</h3>
+    <p>Die Bibliothek ist der einzige Teil dieser Website, der etwas speichert. Hier steht alles, was sie behält.</p>
+    <p class="inv-head">Was gespeichert wird</p>
+    <ul class="list">
+      <li>Jedes geteilte Profil: Titel, Hersteller, Modell und Generation der Kopfhörer, eine Notiz, die Equalizer-Kurve und das Datum, an dem es geteilt wurde.</li>
+      <li>Die Anzahl der Upvotes für jedes Profil.</li>
+      <li>Für jeden Upvote ein verschlüsselter Code, gebildet aus einer Zufalls-ID, die Ihr Browser oder Ihre App einmal erfunden hat. Die ID selbst wird nie gespeichert, der Code lässt sich also nicht zu Ihnen zurückverfolgen.</li>
+      <li>Kurzlebige Zähler, verschlüsselt mit einem Schlüssel, der sich täglich ändert, damit ein einzelner Besucher die Bibliothek nicht überfluten kann. Sie werden nach ein paar Tagen gelöscht.</li>
+    </ul>
+    <p class="inv-head">Was nicht gespeichert wird</p>
+    <p>Ihre IP-Adresse, ein Konto, Ihr Name, Ihre E-Mail-Adresse, Cookies oder Angaben zu Ihrem Gerät. Zu einem geteilten Profil gehört nichts über Sie, und geteilte Profile sind öffentlich.</p>
+    <p>Cloudflare hostet diese Website und sieht Ihre Verbindung, wie jeder Webhost. Beim Teilen eines Profils läuft außerdem Cloudflare Turnstile, eine kurze Prüfung, ob Sie ein Mensch sind. Ihr Browser behält die Zufalls-ID auf Ihrem eigenen Gerät, um sich zu merken, wofür Sie gestimmt haben.</p>
   </section>
 
   <section id="support" class="sr">
@@ -379,6 +422,7 @@
   <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>, eine kostenlose Windows-App zum Speichern, Kürzen und Teilen von Videoclips.</p>
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">Quellcode</a>
+    <a href="/de/eq/">EQ-Bibliothek</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Änderungsprotokoll</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Vorschläge und Fehler</a>
     <a href="https://ko-fi.com/keaclip">Ko-fi</a>
