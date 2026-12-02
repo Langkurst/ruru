@@ -166,7 +166,8 @@ private fun DrawScope.drawStar(colour: Color, filled: Boolean) {
 @Composable
 internal fun NowPlayingPanel(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier) {
     if (!hasNowPlaying(h)) return
-    val buttons = transportButtons(h)
+    val buttons = if (LocalNowPlayingCardShown.current) TransportButtons(false, false, false) else transportButtons(h)
+    if (!buttons.any && !hasVolume(h)) return
     Panel(null, modifier) {
         if (LocalDesk.current && buttons.any && hasVolume(h)) {
             Row(verticalAlignment = Alignment.CenterVertically) {

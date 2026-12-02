@@ -18,6 +18,9 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.DemoHeadsets
+import io.github.langkurst.ruru.media.NowPlayingHub
+import io.github.langkurst.ruru.media.NowPlayingSource
+import io.github.langkurst.ruru.platform.windows.WindowsNowPlaying
 import io.github.langkurst.ruru.app.PairingRequests
 import io.github.langkurst.ruru.app.eq.ChildProcess
 import io.github.langkurst.ruru.app.night.OsClock
@@ -143,6 +146,9 @@ fun main(args: Array<String>) {
     val demoArg = args.firstOrNull { it == "--demo" || it.startsWith("--demo=") }
     val demoFamily = DemoHeadsets.familyOf(demoArg?.substringAfter('=', "")?.ifBlank { null } ?: settings.getString(DemoHeadsets.SETTING_KEY))
     val model = AppModel(platformForThisSystem(), scope, startInDemo = demoArg != null, demoFamily = demoFamily)
+    // What is playing on this computer, for the Now Playing card: Windows' media sessions or Linux's MPRIS. It is
+    // only started when the card is first drawn, and a Mac has none (it cannot see other apps' playback).
+    NowPlayingHub.source = nowPlayingForThisSystem()
     // No window yet (or none when started hidden in the tray): searching for a headset may slow down until one opens.
     model.setWindowVisible(false)
     model.start()
@@ -467,6 +473,20 @@ private fun platformForThisSystem(): HeadsetPlatform = when {
     os.startsWith("Linux") -> linuxPlatform(LogitechVendor.HID_MATCH)?.takeIf { it.supported } ?: UnsupportedPlatform("Linux without BlueZ")
     os.startsWith("Mac") -> MacHeadsetPlatform(hid = LogitechVendor.HID_MATCH).takeIf { it.supported } ?: UnsupportedPlatform("macOS")
     else -> UnsupportedPlatform(os.ifBlank { "this system" })
+}
+
+/** The source for the Now Playing card on this system, or null (a Mac, or no helper found). */
+private fun nowPlayingForThisSystem(): NowPlayingSource? = when {
+    os.startsWith("Windows") -> WindowsNowPlaying.find()
+    os.startsWith("Linux") -> try {
+        // By name, like the Linux Bluetooth module: Windows and Mac builds carry no D-Bus classes.
+        Class.forName("io.github.langkurst.ruru.platform.linux.LinuxNowPlaying").getMethod("create").invoke(null) as NowPlayingSource
+    } catch (_: ReflectiveOperationException) {
+        null
+    } catch (_: LinkageError) {
+        null
+    }
+    else -> null
 }
 
 /**

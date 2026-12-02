@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Now Playing card: what is playing on this device, and why it cannot be shown on an iPhone or Mac. -->
+    <string name="np_note_ios">L'iPhone non permette alle app di vedere cosa riproducono le altre app. Usa i pulsanti delle cuffie. I suoni per dormire di Ruru compaiono qui.</string>
+    <string name="np_note_mac">macOS non permette alle app di vedere cosa riproducono le altre app. Usa i pulsanti delle cuffie o della tastiera.</string>
+    <string name="np_access_text">Consenti a Ruru di vedere quale app sta riproducendo, così questa scheda mostra il brano e cambia traccia. Ruru non legge le tue notifiche.</string>
+    <string name="np_access_button">Consenti l'accesso</string>
+    <string name="np_sleep_artist">Suoni per dormire di Ruru</string>
+    <string name="np_progress_description">%1$s di %2$s</string>
+</resources>

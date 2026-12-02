@@ -20,6 +20,7 @@ app/desktop/resources/macos/ruru-bt-mac
 
 # Built by CI (platform/windows/helper/build.ps1) into the Windows app
 app/desktop/resources/windows/ruru-ble-win.exe
+app/desktop/resources/windows/ruru-media-win.exe
 
 # .NET spikes
 spikes/**/bin/

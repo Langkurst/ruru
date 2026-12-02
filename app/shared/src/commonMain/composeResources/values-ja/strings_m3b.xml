@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Now Playing card: what is playing on this device, and why it cannot be shown on an iPhone or Mac. -->
+    <string name="np_note_ios">iPhoneでは、アプリは他のアプリが再生している内容を見られません。ヘッドホンのボタンを使ってください。Ruru自身の睡眠サウンドはここに表示されます。</string>
+    <string name="np_note_mac">macOSでは、アプリは他のアプリが再生している内容を見られません。ヘッドホンまたはキーボードのボタンを使ってください。</string>
+    <string name="np_access_text">再生中のアプリを Ruru が見られるように許可すると、このカードに曲名が表示され、曲の送りもできます。Ruru は通知を読みません。</string>
+    <string name="np_access_button">アクセスを許可</string>
+    <string name="np_sleep_artist">Ruruの睡眠サウンド</string>
+    <string name="np_progress_description">%1$s / %2$s</string>
+</resources>
