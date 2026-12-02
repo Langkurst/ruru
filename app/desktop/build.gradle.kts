@@ -108,7 +108,7 @@ compose.desktop {
                 }
                 iconFile.set(rootProject.file("art/ruru.icns"))
                 // .ruru-eq files open in Ruru (CFBundleDocumentTypes comes from this), and so do ruru:// links (CFBundleURLTypes, below).
-                fileAssociation("application/x-ruru-eq", "ruru-eq", "Ruru equaliser profile", rootProject.file("art/ruru.icns"))
+                fileAssociation("application/x-ruru-eq", "ruru-eq", "Ruru equaliser profile", rootProject.file("art/ruru-eq.icns")) // its own file: jpackage copies both icons into Resources, and the same name fails
                 infoPlist {
                     extraKeysRawXml = """
                         <key>NSBluetoothAlwaysUsageDescription</key>

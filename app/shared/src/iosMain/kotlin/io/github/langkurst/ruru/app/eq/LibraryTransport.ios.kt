@@ -61,7 +61,7 @@ private object IosLibraryTransport : LibraryTransport {
         config.timeoutIntervalForResource = TIMEOUT_S * 2
         // Redirects are refused before they are followed (a 307/308 would send the vote body on to the new address); the
         // 3xx answer itself then fails the status check below.
-        val session = NSURLSession.sessionWithConfiguration(config, delegate = NoRedirects, delegateQueue = null)
+        val session = NSURLSession.sessionWithConfiguration(config, delegate = NoRedirects(), delegateQueue = null)
         val done = dispatch_semaphore_create(0)
         var data: NSData? = null
         var status = -1L
@@ -89,8 +89,11 @@ private object IosLibraryTransport : LibraryTransport {
         return bytes.decodeToString()
     }
 
-    /** Answers every redirect with "do not follow". */
-    private object NoRedirects : NSObject(), NSURLSessionTaskDelegateProtocol {
+    /**
+     * Answers every redirect with "do not follow". A class, not a private object: Kotlin/Native cannot allocate a
+     * private subclass of an Objective-C class (the iPhone link step fails).
+     */
+    internal class NoRedirects : NSObject(), NSURLSessionTaskDelegateProtocol {
         override fun URLSession(
             session: NSURLSession,
             task: NSURLSessionTask,

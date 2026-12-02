@@ -175,7 +175,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y rpm xvfb
       - run: ./gradlew :app:desktop:packageReleaseDeb :app:desktop:packageReleaseRpm :app:desktop:createReleaseDistributable --console=plain
       - name: Size budget (the installers can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 113000000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm # 0.3.4: 112.0 MB with Now Playing (MPRIS) and the new features
+        run: bash .github/size-budget.sh 114000000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm # 0.3.5: 113.4 MB with the shared library and drag and drop
       - name: Library budget (at most 68 libraries ship; 58 on 11 November 2026, 0.3 B4 adds 5 jars for dbus-java and junixsocket)
         run: |
           n=$(find app/desktop/build/compose/binaries/main-release/app/Ruru/lib/app -maxdepth 1 -name '*.jar' | wc -l)
@@ -252,7 +252,7 @@ jobs:
             cp app/android/build/outputs/apk/release/*.apk "out/ruru-$version-unsigned.apk"
           fi
       - name: Size budget (the APK can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 7300000 out/*.apk # 0.3.1: 7.04 MB (Logitech code and strings +62 KB); 0.3.0 was 6.98 MB with other brands and the sleep sounds; 0.2 was 2.74 MB
+        run: bash .github/size-budget.sh 7600000 out/*.apk # 0.3.5: 7.41 MB with the shared library, Now Playing and scrubbing
       - name: Let the emulator use hardware acceleration
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
