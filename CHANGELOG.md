@@ -6,8 +6,9 @@
 
 - Browse profiles on the Equaliser page opens the shared library: most upvoted first, narrowed to your
   headphones until you turn on All headphones, with a search box. Each profile shows its curve, who made it
-  and its upvotes; Add and Upvote are one tap each. The library is only asked when you press Browse (on a
-  phone, which has no internet permission, Browse opens the library on the website).
+  and its upvotes; Add and Upvote are one tap each. The library is only asked when you press Browse, and
+  an upvote only goes when you press Upvote, in every app. Android now asks for the internet permission
+  for this and nothing else network related; the iPhone app uses the system's network library.
 - Share opens the website's share page with your profile in the address, so nothing is sent until you press
   Submit there.
 - Every way of adding a profile (a file, a pasted code, a drop, a link, the library) now shows the curve on

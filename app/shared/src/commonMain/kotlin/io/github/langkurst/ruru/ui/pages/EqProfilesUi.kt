@@ -200,7 +200,7 @@ internal fun ProfileButtons(ui: ProEqUi, model: ProEqModel, onCopied: () -> Unit
     ShareButton { runCatching { uri.openUri(EqLinks.shareUrl(model.exportCode())) } }
 }
 
-/** Browse: opens the library sheet where this system can fetch it, and the library page in the browser where it cannot (a phone, which has no internet permission). */
+/** Browse: opens the library sheet where this system can fetch it, and the library page in the browser where it cannot (no library on this system). */
 @Composable
 internal fun BrowseButton() {
     val library = LocalLibrary.current

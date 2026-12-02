@@ -79,6 +79,9 @@ interface LibraryApi {
 
     /** Upvote [id] from this install; returns the profile's votes now. Throws [LibraryException] on failure. */
     suspend fun vote(id: String, install: String): Int
+
+    /** The filter tree (makers and their models) as the library sent it. Nothing draws it yet; a library that cannot says so. */
+    suspend fun makers(): String = throw LibraryException("This library has no list of makers")
 }
 
 class LibraryException(message: String, cause: Throwable? = null) : Exception(message, cause)
@@ -87,7 +90,9 @@ class LibraryException(message: String, cause: Throwable? = null) : Exception(me
 object LibraryClient {
     const val BASE = EqLinks.SITE
     const val LIST_URL = "$BASE/api/library"
+    const val MAKERS_URL = "$BASE/api/library/makers"
     const val VOTE_URL = "$BASE/api/vote"
+    const val HOST = "ruru-app.pages.dev"
     const val PAGE_SIZE = 20
     const val MAX_PAGE_SIZE = 50
     const val MAX_PROFILES = 100

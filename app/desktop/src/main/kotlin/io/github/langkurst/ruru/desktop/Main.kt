@@ -54,12 +54,10 @@ import io.github.langkurst.ruru.app.eq.LinuxPipeWireEqBackend
 import io.github.langkurst.ruru.app.eq.DesktopEqFiles
 import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.eq.FileDropState
-import io.github.langkurst.ruru.app.eq.HttpLibraryApi
-import io.github.langkurst.ruru.app.eq.LibraryModel
+import io.github.langkurst.ruru.app.eq.createLibraryModel
 import io.github.langkurst.ruru.app.eq.OpenedProfiles
 import io.github.langkurst.ruru.app.eq.ProfilePrompter
 import io.github.langkurst.ruru.app.eq.WindowFileDrop
-import io.github.langkurst.ruru.app.update.JdkUpdateHttp
 import io.github.langkurst.ruru.app.settings.SettingsStore
 import io.github.langkurst.ruru.app.night.NightRunner
 import io.github.langkurst.ruru.app.settings.BackupModel
@@ -209,7 +207,7 @@ fun main(args: Array<String>) {
     var trayMenu: TrayMenu? = null
     // The profile library: asked for only when the person presses Browse (and an upvote sent only when they press Upvote), through the
     // updater's one HTTP file. Making these opens no connection.
-    val library = LibraryModel(HttpLibraryApi(JdkUpdateHttp("Ruru/$RURU_VERSION")), createSettingsStore(), scope)
+    val library = createLibraryModel(scope)
     val drops = FileDropState()
     val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, library, drops, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
     show.set(window::open)
@@ -264,7 +262,7 @@ private class WindowHost(
     private val backup: BackupModel,
     private val closing: TrayPreference,
     private val hasTray: Boolean,
-    private val library: LibraryModel,
+    private val library: io.github.langkurst.ruru.app.eq.LibraryModel,
     private val drops: FileDropState,
     private val onQuit: () -> Unit,
     private val onFirstTrayClose: () -> Unit,

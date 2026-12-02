@@ -12,7 +12,7 @@ object EqLinks {
     const val SITE = "https://ruru-app.pages.dev"
 
     /** The library page on the website. */
-    const val LIBRARY_URL = "$SITE/eq"
+    const val LIBRARY_URL = "$SITE/eq/"
 
     /** A code of the biggest profile (16 KiB) is about 21.9 thousand characters; nothing longer is a profile. */
     const val MAX_CODE_LENGTH = 22_000

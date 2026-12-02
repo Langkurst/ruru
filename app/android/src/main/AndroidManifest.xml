@@ -2,7 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- Paired headphones and earbuds only: no internet. Scanning (Nearby devices) is used to hear
+    <!-- The one network permission, and only this one (no network or Wi-Fi state): Browse profiles and Upvote ask the profile library on
+         ruru-app.pages.dev, and only when the person presses them (app/shared androidMain LibraryTransport.android.kt is the only code
+         that opens a connection). Nothing else in Ruru connects to anything. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Paired headphones and earbuds. Scanning (Nearby devices) is used to hear
          AirPods and Beats battery adverts and to find a headset's Bluetooth LE address, and is
          declared never for location. Android 11 and older cannot scan without the location
          permission, so that one is asked for there only, and only when a scan is needed. -->

@@ -133,7 +133,7 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) IncomingProfiles.handle(intent, contentResolver)
         setContent {
             RuruTheme(reduceMotion = reduceMotion) {
-                RuruScreen(app.model, RURU_VERSION, Modifier.windowInsetsPadding(WindowInsets.safeDrawing), extras = extras, proEq = app.proEq, night = app.night, sleep = app.sleepModel, backup = app.backup)
+                RuruScreen(app.model, RURU_VERSION, Modifier.windowInsetsPadding(WindowInsets.safeDrawing), extras = extras, proEq = app.proEq, night = app.night, sleep = app.sleepModel, backup = app.backup, library = app.library)
             }
         }
     }

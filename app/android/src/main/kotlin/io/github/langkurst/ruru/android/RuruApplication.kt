@@ -100,6 +100,9 @@ class RuruApplication : Application() {
      * The Equaliser page's model. Built at start-up and when an app announces its sound, so what was on
      * when Ruru last closed runs again. Demo mode swaps in a fake backend and touches nothing real.
      */
+    /** The shared profile library: asks nothing until Browse is pressed (and an upvote goes only when Upvote is). */
+    val library: io.github.langkurst.ruru.app.eq.LibraryModel by lazy { io.github.langkurst.ruru.app.eq.createLibraryModel(scope) }
+
     val proEq: ProEqModel by lazy {
         ProEqModel(createSettingsStore(), scope, eqBackend, demoBackend = { FakeEqBackend(hasLimiter = true, setupNote = Words("eq_android_note")) }, files = backupFiles)
             .also { eq -> serviceNeeds.onStopRequested { eq.setEnabled(false) } }

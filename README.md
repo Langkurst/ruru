@@ -5,7 +5,7 @@ It changes listening modes, noise cancelling, Wind Block, Immersive Audio, the e
 multipoint and other everyday settings. It also opens some headphones from Sony, Sennheiser,
 Soundcore, JBL and Skullcandy, Logitech gaming headsets plugged in over USB on a computer, and shows
 the battery of AirPods and Beats; those are Experimental (see the table below). There is no
-account, no cloud and no analytics, and the Android app has no internet permission at all.
+account, no cloud and no analytics, and nothing goes online until you press Browse, Upvote or (on computers) Check for updates.
 
 <p align="center">
   <img src="docs/screenshots/ruru-dark.png" width="760" height="497" alt="Ruru on a computer in the dark theme: a sidebar with the headphones and the pages, and the Sound page with listening modes, noise and the equaliser">
@@ -149,15 +149,15 @@ real iPhone yet. If you try it, a Headphones report helps a lot. Of the other ma
 
 ## Privacy
 
-Ruru talks to your headphones. It uses the internet only when you press one of three buttons on a
-computer. Check for updates asks GitHub for the newest version, downloads it and checks it before
+Ruru talks to your headphones. It uses the internet only when you press one of three buttons (the first two
+on a computer only). Check for updates asks GitHub for the newest version, downloads it and checks it before
 offering to install it. On 64-bit Windows, Download and install Equalizer APO on the Equaliser page
 fetches one pinned version of that program from SourceForge and checks its SHA-256 before it runs.
 Browse profiles asks this website for the shared equaliser profiles (and Upvote sends a vote with a
 random number that is not tied to you).
 Nothing else is ever sent: no account, no analytics, no crash reporting, no background
-update checks. The Android app can't use the internet at all, and on phones Check for updates and Browse
-profiles open this website instead. The connection report is text you copy yourself; it masks Bluetooth addresses
+update checks. On Android and iPhone only Browse profiles and Upvote go online (the Android app asks for
+the internet permission and nothing else network related), and Check for updates opens this website instead. The connection report is text you copy yourself; it masks Bluetooth addresses
 and leaves out the names of your other devices. See [PRIVACY.md](PRIVACY.md).
 
 ## Support

@@ -9,13 +9,13 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Ruru reaches the internet only when the person presses one of three buttons: Check for updates, on the Equaliser
- * page on Windows, Download and install Equalizer APO, and Browse (the shared profile library, on a computer) with its
+ * Ruru reaches the internet only when the person presses one of three buttons: Check for updates (computers), on the
+ * Equaliser page on Windows, Download and install Equalizer APO, and Browse (the shared profile library, everywhere) with its
  * Upvote. These checks keep it that way: the network code lives in one file (UpdateHttp.kt, which all of them use, so
  * a new button adds no second place that can open a connection and the file keeps refusing anything that is not
- * https), the apps never call any of them at start-up, the library is asked for at its two addresses only and
- * only from its sheet, and the Android app (and the iPhone app) still have no internet: on a phone Browse opens
- * the website instead.
+ * https), the apps never call any of them at start-up, and the library is asked for at its three addresses only and
+ * only from its sheet. Phones get one network file each (Android HttpsURLConnection, iPhone NSURLSession) for that library
+ * alone; Android asks for the internet permission and no other network one.
  */
 class NetworkGuardTest {
     private val root: File = generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
@@ -27,11 +27,15 @@ class NetworkGuardTest {
         .filterNot { "${File.separator}test${File.separator}" in it.path || "Test${File.separator}" in it.path.substringAfter("src${File.separator}") }
         .toList()
 
+    /** The only files that may open a connection: computers, Android, iPhone. */
+    private val PLACES = listOf("LibraryTransport.android.kt", "LibraryTransport.ios.kt", "UpdateHttp.kt")
+
     @Test
     fun `only the updater's HTTP file uses the network`() {
-        val pattern = Regex("""java\.net\.http|HttpURLConnection|HttpsURLConnection|java\.net\.Socket|java\.net\.URL\b|openConnection\(|\.openStream\(|URLSession|NSURLSession|okhttp|ktor""")
+        val pattern = Regex("""java\.net\.http|HttpURLConnection|HttpsURLConnection|java\.net\.Socket|java\.net\.URL\b|openConnection\(|\.openStream\(|URLSession|NSURLSession|NSURLConnection|dataTaskWithURL|NWConnection|CFStream|okhttp|ktor|WebView|HttpClient""")
         val offenders = sources().filter { pattern.containsMatchIn(it.readText()) }.map { it.name }.sorted()
-        assertEquals(listOf("UpdateHttp.kt"), offenders, "network code must stay in UpdateHttp.kt, which only the Check for updates button reaches")
+        // Computers: UpdateHttp.kt. Phones: one file each, for the profile library (Browse and Upvote) and nothing else.
+        assertEquals(PLACES, offenders, "network code must stay in these three files and nowhere else")
     }
 
     @Test
@@ -66,20 +70,26 @@ class NetworkGuardTest {
         assertTrue(io.github.langkurst.ruru.app.eq.ApoRelease.PINNED.url.startsWith("https://sourceforge.net/projects/equalizerapo/"))
     }
 
+    private val otherNetworkPermissions = listOf(
+        "ACCESS_NETWORK_STATE", "ACCESS_WIFI_STATE", "CHANGE_NETWORK_STATE", "CHANGE_WIFI_STATE", "NEARBY_WIFI_DEVICES", "ACCESS_COARSE_LOCATION",
+    )
+
     @Test
-    fun `the Android app still asks for no internet permission`() {
+    fun `the Android app asks for the internet permission and no other network permission`() {
         val manifest = File(root, "app/android/src/main/AndroidManifest.xml").readText()
-        assertTrue("android.permission.INTERNET" !in manifest.lines().filterNot { it.trim().startsWith("<!--") }.joinToString("\n"))
+        val live = manifest.lines().filterNot { it.trim().startsWith("<!--") }.joinToString("\n")
+        assertEquals(1, Regex("""android\.permission\.INTERNET""").findAll(live).count(), "exactly one INTERNET permission")
+        for (other in otherNetworkPermissions) assertTrue("android.permission.$other" !in live, "$other must not be asked for")
     }
 
     /**
-     * The manifest in the source can stay clean while a library adds a permission when the APK is
+     * The manifest in the source can stay as it is while a library adds a permission when the APK is
      * merged, so a built APK is checked too, with the SDK's `aapt2 dump permissions`. It runs when an
      * APK and the SDK are both there (a build of the Android app came first); otherwise there is
      * nothing to check and the test passes on the manifest test above.
      */
     @Test
-    fun `a built Android APK declares no internet permission`() {
+    fun `a built Android APK declares the internet permission and no other network one`() {
         val apks = File(root, "app/android/build/outputs/apk").walkTopDown().filter { it.isFile && it.extension == "apk" }.toList()
         val sdk = listOfNotNull(System.getenv("ANDROID_HOME"), System.getenv("ANDROID_SDK_ROOT")).map(::File).firstOrNull { it.isDirectory }
         val tool = sdk?.let { File(it, "build-tools").listFiles()?.sortedDescending() }.orEmpty().asSequence()
@@ -91,7 +101,8 @@ class NetworkGuardTest {
             val out = process.inputStream.bufferedReader().readText()
             assertEquals(0, process.waitFor(), "aapt could not read ${apk.name}: $out")
             assertTrue("uses-permission" in out, "aapt printed no permissions for ${apk.name}: $out")
-            assertTrue("android.permission.INTERNET" !in out, "${apk.name} asks for the internet permission:\n$out")
+            assertTrue("android.permission.INTERNET" in out, "${apk.name} should ask for the internet permission:\n$out")
+            for (other in otherNetworkPermissions) assertTrue("android.permission.$other" !in out, "${apk.name} asks for $other:\n$out")
         }
     }
 
@@ -112,26 +123,49 @@ class NetworkGuardTest {
     }
 
     @Test
-    fun `the library is asked only from Browse, at its two addresses, through the one HTTP file`() {
-        // The two addresses, both https on the project's own site.
+    fun `the library is asked only from Browse and Upvote, at its addresses, through one transport per system`() {
         assertEquals("https://ruru-app.pages.dev/api/library", io.github.langkurst.ruru.app.eq.LibraryClient.LIST_URL)
+        assertEquals("https://ruru-app.pages.dev/api/library/makers", io.github.langkurst.ruru.app.eq.LibraryClient.MAKERS_URL)
         assertEquals("https://ruru-app.pages.dev/api/vote", io.github.langkurst.ruru.app.eq.LibraryClient.VOTE_URL)
-        // The client that makes the calls has no address of its own and opens no connection of its own: it goes through UpdateHttp.
-        val client = sources().single { it.name == "HttpLibraryApi.kt" }.readText()
-        assertTrue("UpdateHttp" in client && "http.getText(LibraryClient.listUrl(" in client && "http.postJson(LibraryClient.VOTE_URL" in client)
-        assertTrue("https://" !in client.lineSequence().filterNot { it.trim().startsWith("*") || it.trim().startsWith("//") }.joinToString("\n"), "no address written in the client")
-        // Only the library client sends anything (an upvote), and the sending itself is in the one HTTP file.
-        val senders = sources().filter { Regex("""\.postJson\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
-        assertEquals(listOf("HttpLibraryApi.kt"), senders)
-        assertTrue("fun postJson(" in sources().single { it.name == "UpdateHttp.kt" }.readText())
-        // Only the model asks the library, and only it is told to by the Browse button; nothing at start-up.
+        // The only addresses a transport is handed are built here, from those constants; no transport writes one of its own.
+        for (name in listOf("LibraryTransport.android.kt", "LibraryTransport.ios.kt", "LibraryTransport.desktop.kt", "TransportLibraryApi.kt", "LibraryTransport.kt")) {
+            val file = sources().singleOrNull { it.name == name } ?: continue
+            val code = file.readLines().filterNot { it.trim().startsWith("*") || it.trim().startsWith("//") || it.trim().startsWith("/*") }.joinToString("\n")
+            assertTrue("\"http" !in code, "$name writes an address of its own")
+        }
+        // Each transport only works on the library's own https address.
+        for (name in listOf("LibraryTransport.android.kt", "LibraryTransport.ios.kt", "LibraryTransport.desktop.kt")) {
+            assertTrue("LibraryClient.BASE + \"/\"" in sources().single { it.name == name }.readText(), "$name must refuse any other address")
+        }
+        // Timeouts and size caps are there on both phone transports.
+        val android = sources().single { it.name == "LibraryTransport.android.kt" }.readText()
+        assertTrue("connectTimeout" in android && "readTimeout" in android && "instanceFollowRedirects = false" in android && "maxBytes" in android)
+        val ios = sources().single { it.name == "LibraryTransport.ios.kt" }.readText()
+        assertTrue("timeoutIntervalForRequest" in ios && "ephemeralSessionConfiguration" in ios && "maxBytes" in ios)
+        // Only the library code sends anything or asks the transport.
+        val posters = sources().filter { Regex("""\.postJson\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibraryTransport.desktop.kt"), posters)
+        val transportCallers = sources().filter { Regex("""\btransport\.(get|post)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibraryTransport.kt"), transportCallers, "only TransportLibraryApi calls a transport")
+        val makers = sources().filter { it.name != "Library.kt" && it.name != "LibraryTransport.kt" && Regex("""\.makers\(""").containsMatchIn(it.readText()) }
+        assertEquals(emptyList(), makers.map { it.name })
+        // Only the model asks the library, and only the Browse and Upvote buttons make it.
         val askers = sources().filter { Regex("""\bapi\.(list|vote)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("Library.kt"), askers)
         val openers = sources().filter { Regex("""\blibrary\.open\(\)""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("EqProfilesUi.kt"), openers, "only the Browse button opens the sheet, which is what asks")
-        val main = sources().single { it.name == "Main.kt" && "desktop" in it.path }.readText()
-        assertTrue(!Regex("""library\.(open|retry|vote|loadMore|setSearch)\(""").containsMatchIn(main), "Main.kt builds the library but never asks it")
-        assertTrue("LibraryModel(HttpLibraryApi(" in main)
+        val voters = sources().filter { Regex("""\bmodel\.vote\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibrarySheet.kt"), voters, "only the Upvote button votes")
+        // Making the transport, the API or the model happens only at the apps' entry points, and they never press anything.
+        val makesModel = sources().filter { Regex("""\bcreateLibraryModel\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibraryTransport.kt", "Main.kt", "MainViewController.kt", "RuruApplication.kt"), makesModel)
+        val makesTransport = sources().filter { Regex("""\bsystemLibraryTransport\(\)""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibraryTransport.android.kt", "LibraryTransport.desktop.kt", "LibraryTransport.ios.kt", "LibraryTransport.kt"), makesTransport)
+        val press = Regex("""\blibrary\??\.(open|retry|vote|loadMore|setSearch|setAllHeadphones|close)\(""")
+        for (entry in listOf("Main.kt", "MainViewController.kt", "RuruApplication.kt", "MainActivity.kt")) {
+            val text = sources().single { it.name == entry }.readText()
+            assertTrue(!press.containsMatchIn(text), "$entry builds the library but never presses a button of it")
+        }
         // The model asks nothing until it is opened (also checked by running it, in LibraryTest).
         val model = sources().single { it.name == "Library.kt" }.readText()
         val initBlock = model.substringAfter("class LibraryModel(").substringBefore("fun setHeadphones")
@@ -139,12 +173,18 @@ class NetworkGuardTest {
     }
 
     @Test
-    fun `phones have no library client, so Browse opens the website there`() {
-        val phoneSources = sources().filter { "androidMain" in it.path || "iosMain" in it.path || "${File.separator}app${File.separator}android${File.separator}" in it.path }
-        assertTrue(phoneSources.isNotEmpty())
-        val offenders = phoneSources.filter { Regex("""HttpLibraryApi|LibraryModel\(|JdkUpdateHttp""").containsMatchIn(it.readText()) }.map { it.name }
-        assertEquals(emptyList(), offenders)
-        assertTrue(io.github.langkurst.ruru.dsp.EqLinks.LIBRARY_URL.startsWith("https://ruru-app.pages.dev/"))
+    fun `no other phone file or Swift file opens a connection`() {
+        val phoneFiles = sources().filter { "androidMain" in it.path || "iosMain" in it.path || "${File.separator}app${File.separator}android${File.separator}" in it.path }
+        assertTrue(phoneFiles.size > 20)
+        val pattern = Regex("""java\.net\.|HttpsURLConnection|HttpURLConnection|URLSession|NSURLConnection|dataTaskWithURL|NWConnection|CFStream|okhttp|ktor|WebView|HttpClient|UpdateHttp|openConnection\(""")
+        val offenders = phoneFiles.filter { pattern.containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibraryTransport.android.kt", "LibraryTransport.ios.kt"), offenders)
+        // The Swift shell never opens a connection either.
+        val swift = File(root, "iosApp").walkTopDown().filter { it.isFile && it.extension == "swift" }.toList()
+        assertTrue(swift.isNotEmpty())
+        val swiftPattern = Regex("""URLSession|NSURLSession|URLRequest|NWConnection|CFStream|WKWebView|Data\(contentsOf: *URL\(string""")
+        assertEquals(emptyList(), swift.filter { swiftPattern.containsMatchIn(it.readText()) }.map { it.name })
+        assertEquals("https://ruru-app.pages.dev/eq/", io.github.langkurst.ruru.dsp.EqLinks.LIBRARY_URL)
         // The share button puts the code after the # so nothing reaches the site until the person presses Submit there.
         assertTrue('?' !in io.github.langkurst.ruru.dsp.EqLinks.shareUrl("RURU-EQ1:abc"))
     }

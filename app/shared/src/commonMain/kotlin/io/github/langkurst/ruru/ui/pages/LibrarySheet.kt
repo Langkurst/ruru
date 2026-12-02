@@ -73,7 +73,7 @@ import kotlin.math.ln
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The library, when this system can fetch it (a computer). Where there is none (a phone, which has no internet permission) Browse opens the website. */
+/** The library, on every system that runs the app. Where a build has none, Browse opens the library page on the website. */
 internal val LocalLibrary = androidx.compose.runtime.staticCompositionLocalOf<LibraryModel?> { null }
 
 private val SheetShape = RoundedCornerShape(14.dp)
