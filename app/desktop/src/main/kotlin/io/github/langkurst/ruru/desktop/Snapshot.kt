@@ -49,6 +49,8 @@ import io.github.langkurst.ruru.app.settings.MemorySettingsStore
 import io.github.langkurst.ruru.dsp.BuiltInPresets
 import io.github.langkurst.ruru.core.ModeMeaning
 import io.github.langkurst.ruru.core.ModeRef
+import io.github.langkurst.ruru.app.eq.EqSetupAction
+import io.github.langkurst.ruru.app.eq.EqSetupKind
 import io.github.langkurst.ruru.link.Words
 import io.github.langkurst.ruru.sleep.DayMode
 import io.github.langkurst.ruru.sleep.NightSchedule
@@ -88,7 +90,7 @@ import kotlin.system.exitProcess
 
 /**
  * Renders the real app off-screen to a PNG, for checking the design and for README screenshots.
- * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
+ * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
  * headphones like the app does and waits for them.
  */
 fun main(args: Array<String>) {
@@ -175,14 +177,21 @@ fun main(args: Array<String>) {
     val fakeInstaller = FakeEqInstaller(
         scope,
         initial = when (eqState) {
-            "installer" -> EqInstallState.InstallerOpen("1.4.2")
+            "installer" -> EqInstallState.InstallerOpen("1.4.2", "Headphones (QC Ultra Headphones)")
             "failed" -> EqInstallState.Failed(Words("eq_apo_fail_hash"))
             else -> EqInstallState.Idle
         },
         bytesPerSecond = 1_600_000,
     )
     val fake = FakeEqBackend(
-        initial = if (installerShown) EqStatuses.apoNotInstalled(canInstall = true) else EqBackendStatus.Ready,
+        initial = when {
+            installerShown -> EqStatuses.apoNotInstalled(canInstall = true)
+            // notset: Equalizer APO is installed but not on the headphones' output (the card with the Open Device Selector button).
+            eqState == "notset" -> EqBackendStatus.NeedsSetup(
+                EqSetupAction(EqSetupKind.OPEN_SELECTOR, Words("eq_apo_not_routed", "Headphones (QC Ultra Headphones)"), Words("eq_apo_open_selector")),
+            )
+            else -> EqBackendStatus.Ready
+        },
         installer = if (installerShown) fakeInstaller else null,
     )
     val proEq = ProEqModel(MemorySettingsStore(), scope, real = fake, demoBackend = { fake }, saveMs = 0, debounceMs = 0)

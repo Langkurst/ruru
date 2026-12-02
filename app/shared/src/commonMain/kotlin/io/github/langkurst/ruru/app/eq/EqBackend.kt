@@ -25,7 +25,7 @@ sealed interface EqBackendStatus {
     val switchable: Boolean
         get() = when (this) {
             Ready, On -> true
-            is NeedsSetup -> action.kind == EqSetupKind.ALLOW
+            is NeedsSetup -> action.kind == EqSetupKind.ALLOW || action.kind == EqSetupKind.OPEN_SELECTOR
             is Unavailable -> false
         }
 }
@@ -43,6 +43,9 @@ enum class EqSetupKind {
 
     /** Download and install the program from inside Ruru (the backend's [EqBackend.installer]); [EqSetupAction.url] stays its website. */
     INSTALL,
+
+    /** Open the program's own device chooser (as administrator, the person approves Windows' prompt) so the headphones' output can be ticked. */
+    OPEN_SELECTOR,
 }
 
 /** The one thing the person can do about a [EqBackendStatus.NeedsSetup]: a sentence and a button. */

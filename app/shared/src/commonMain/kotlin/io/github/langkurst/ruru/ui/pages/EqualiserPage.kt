@@ -156,7 +156,7 @@ internal fun EqualiserPage(state: AppState, controller: HeadsetController) {
     val shown = rememberMorphedEq(ui, model)
     LaunchedEffect(model) { model.refresh() }
     // While a step waits for the person (installing the program, fixing a folder) look again now and then.
-    val waiting = ui.status is EqBackendStatus.NeedsSetup || ui.status is EqBackendStatus.Unavailable
+    val waiting = ui.status is EqBackendStatus.NeedsSetup || ui.status is EqBackendStatus.Unavailable || ui.install is EqInstallState.InstallerOpen
     LaunchedEffect(model, waiting) {
         while (waiting) {
             delay(RECHECK_MS)
@@ -211,7 +211,7 @@ private fun StatusPanel(ui: ProEqUi, model: ProEqModel) {
                     EqBackendStatus.Ready -> Res.string.eq_status_off
                     is EqBackendStatus.NeedsSetup -> when {
                         status.action.running -> Res.string.eq_status_not_routed
-                        status.action.kind == EqSetupKind.ALLOW -> Res.string.eq_status_off
+                        status.action.kind == EqSetupKind.ALLOW || status.action.kind == EqSetupKind.OPEN_SELECTOR -> Res.string.eq_status_off
                         else -> Res.string.eq_status_setup
                     }
                     is EqBackendStatus.Unavailable -> Res.string.eq_status_unavailable
@@ -224,7 +224,8 @@ private fun StatusPanel(ui: ProEqUi, model: ProEqModel) {
             is EqBackendStatus.NeedsSetup -> {
                 val action = status.action
                 Spacer(Modifier.height(6.dp))
-                if (action.kind == EqSetupKind.INSTALL) {
+                if (action.kind == EqSetupKind.INSTALL || ui.install is EqInstallState.InstallerOpen) {
+                    // While the installer is open its numbered steps stay up, whatever the program's own state is.
                     InstallBlock(action, ui.install, model)
                 } else {
                     Txt(action.message.text(), Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth))
@@ -240,7 +241,10 @@ private fun StatusPanel(ui: ProEqUi, model: ProEqModel) {
                 Spacer(Modifier.height(6.dp))
                 Txt(status.reason.text(), Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth))
             }
-            else -> Unit
+            else -> if (ui.install is EqInstallState.InstallerOpen) {
+                Spacer(Modifier.height(6.dp))
+                InstallBlock(null, ui.install, model)
+            }
         }
         ui.setupNote?.let {
             Spacer(Modifier.height(10.dp))
@@ -255,7 +259,7 @@ private fun StatusPanel(ui: ProEqUi, model: ProEqModel) {
  * about what went wrong with Try again.
  */
 @Composable
-private fun InstallBlock(action: EqSetupAction, install: EqInstallState, model: ProEqModel) {
+private fun InstallBlock(action: EqSetupAction?, install: EqInstallState, model: ProEqModel) {
     val c = Ruru.colors
     val uri = LocalUriHandler.current
     val shape = RoundedCornerShape(11.dp)
@@ -269,7 +273,7 @@ private fun InstallBlock(action: EqSetupAction, install: EqInstallState, model: 
         // Each new step is announced, but not every step of the download.
         .semantics { if (install !is EqInstallState.Downloading) liveRegion = LiveRegionMode.Polite }
     when (install) {
-        EqInstallState.Idle -> Column {
+        EqInstallState.Idle -> if (action != null) Column {
             Txt(action.message.text(), Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth))
             Spacer(Modifier.height(6.dp))
             Txt(stringResource(Res.string.eq_apo_install_note), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
@@ -285,7 +289,19 @@ private fun InstallBlock(action: EqSetupAction, install: EqInstallState, model: 
             ButtonRow { QuietButton(stringResource(Res.string.action_cancel), model::cancelInstall) }
         }
         is EqInstallState.InstallerOpen -> Column(card, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Txt(stringResource(Res.string.eq_apo_installer_open), Ruru.type.body, c.ink, Modifier.widthIn(max = HintMaxWidth))
+            // The person ticks one output in Equalizer APO's Device Selector: the steps name it, so there is nothing to guess.
+            val steps = listOf(
+                stringResource(Res.string.eq_apo_guide_1),
+                if (install.output != null) stringResource(Res.string.eq_apo_guide_2, install.output) else stringResource(Res.string.eq_apo_guide_2_generic),
+                stringResource(Res.string.eq_apo_guide_3),
+                stringResource(Res.string.eq_apo_guide_4),
+            )
+            steps.forEachIndexed { i, step ->
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Txt("${i + 1}", Ruru.type.bodyMedium, c.ink3, Modifier.width(14.dp))
+                    Txt(step, Ruru.type.body, c.ink, Modifier.weight(1f, fill = false).widthIn(max = HintMaxWidth))
+                }
+            }
             ButtonRow {
                 QuietButton(stringResource(Res.string.eq_check_again), model::refresh)
                 QuietButton(stringResource(Res.string.action_ok), model::dismissInstall)

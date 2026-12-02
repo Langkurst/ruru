@@ -246,6 +246,47 @@ class ApoInstallerTest {
         assertEquals(EqInstallState.Idle, ok.state)
     }
 
+    // ---- the steps stay up until the installer ends, and Ruru's own install is the consent
+
+    private fun waitFor(timeoutMs: Long = 5_000, condition: () -> Boolean) {
+        val end = System.currentTimeMillis() + timeoutMs
+        while (!condition()) {
+            check(System.currentTimeMillis() < end) { "timed out waiting" }
+            Thread.sleep(10)
+        }
+    }
+
+    @Test
+    fun `an installer that is still open keeps its steps up when the program appears, and they go when it ends`() {
+        val r = Rig()
+        val release = java.util.concurrent.CountDownLatch(1)
+        r.outcome = { LaunchOutcome.Started { release.await() } }
+        val starter = Thread { r.installer.start() }.also { it.start() }
+        waitFor { r.state is EqInstallState.InstallerOpen }
+        r.installer.setOutputName("Headphones (Test Cans)")
+        assertEquals(EqInstallState.InstallerOpen("9.9.9", "Headphones (Test Cans)"), r.state, "the steps name the output")
+        // Equalizer APO's files are there already, but the Device Selector step is still to come.
+        r.installer.finished()
+        assertEquals(EqInstallState.InstallerOpen("9.9.9", "Headphones (Test Cans)"), r.state, "the steps stay up")
+        assertTrue(!r.installer.startedHere, "not consented to until the installer has ended")
+        assertTrue(!r.installer.takeAutoSwitchOn())
+        release.countDown()
+        starter.join(5_000)
+        assertEquals(EqInstallState.Idle, r.state, "the steps go when the installer ends")
+        assertTrue(r.installer.startedHere, "the press of the button was the consent")
+        assertTrue(r.installer.takeAutoSwitchOn(), "the equaliser may switch itself on, once")
+        assertTrue(!r.installer.takeAutoSwitchOn())
+    }
+
+    @Test
+    fun `saying No to Windows' prompt gives no consent and no automatic switch-on`() {
+        val r = Rig()
+        r.outcome = { LaunchOutcome.Declined }
+        r.installer.start()
+        assertTrue(!r.installer.startedHere)
+        assertTrue(!r.installer.takeAutoSwitchOn())
+    }
+
     // ---- what is pinned
 
     @Test

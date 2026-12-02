@@ -501,9 +501,21 @@ class ProEqModel(
                 canImportExport = files != null,
             )
         }
-        statusJob = next?.let { b -> scope.launch { b.status.collect { s -> current.update { it.copy(status = s) } } } }
+        statusJob = next?.let { b -> scope.launch { b.status.collect { s -> current.update { it.copy(status = s) }; switchOnAfterInstall(b) } } }
         current.update { it.copy(install = next?.installer?.state?.value ?: EqInstallState.Idle) }
-        installJob = next?.installer?.let { i -> scope.launch { i.state.collect { s -> current.update { it.copy(install = s) } } } }
+        installJob = next?.let { b -> b.installer?.let { i -> scope.launch { i.state.collect { s -> current.update { it.copy(install = s) }; switchOnAfterInstall(b) } } } }
+    }
+
+    /**
+     * The person pressed "Download and install" here and the installer has ended: that press was their consent, so the
+     * equaliser switches itself on once the program is ready (no second Allow). People who already had the program are
+     * not in this path; they get the Allow card as before.
+     */
+    private fun switchOnAfterInstall(b: EqBackend) {
+        val s = current.value.status
+        val ready = s == EqBackendStatus.Ready || (s is EqBackendStatus.NeedsSetup && (s.action.kind == EqSetupKind.ALLOW || s.action.kind == EqSetupKind.OPEN_SELECTOR))
+        if (!ready || b.installer?.takeAutoSwitchOn() != true) return
+        if (current.value.eq.enabled) scheduleApply(immediate = true) else setEnabled(true)
     }
 
     /**

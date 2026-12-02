@@ -8,6 +8,10 @@ import io.github.langkurst.ruru.dsp.ApoConfigWriter
  * byte for byte (the bytes are read as Latin-1, which maps every byte to one character, so any encoding
  * that keeps line breaks as plain bytes survives unchanged; UTF-16 is refused, see [isUtf16]). Taking
  * the line out again gives back the original bytes.
+ *
+ * A fresh Equalizer APO also ships two sample lines, `Preamp: -6 dB` and `Include: example.txt` (a mild bass
+ * boost), which would stack on Ruru's curve. [withSampleOff] turns exactly those two into comments, only while
+ * they are the stock lines, and [withSampleOn] puts them back exactly.
  */
 object ApoConfigFile {
     private val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
@@ -33,6 +37,35 @@ object ApoConfigFile {
         val head = if (hasBom(bytes)) bom else ByteArray(0)
         val kept = lines(body(bytes)).filterNot(::isIncludeLine).joinToString("")
         return head + kept.toByteArray(Charsets.ISO_8859_1)
+    }
+
+    /**
+     * [bytes] with APO's two stock sample lines made into comments (`# Preamp: -6 dB (turned off by Ruru)`), each only
+     * when it is exactly the stock line and comes before the first `Device:` line (the top of the file, where APO
+     * puts them). Anything else, including a line the person changed, stays as it is. Line breaks are kept.
+     */
+    fun withSampleOff(bytes: ByteArray): ByteArray = mapSample(bytes) { line, beforeDevice ->
+        if (beforeDevice && line in STOCK_LINES) "# $line$MARK" else line
+    }
+
+    /** [bytes] with the lines [withSampleOff] commented put back exactly as they were. */
+    fun withSampleOn(bytes: ByteArray): ByteArray = mapSample(bytes) { line, _ ->
+        val inner = if (line.startsWith("# ") && line.endsWith(MARK)) line.substring(2, line.length - MARK.length) else null
+        if (inner != null && inner in STOCK_LINES) inner else line
+    }
+
+    private fun mapSample(bytes: ByteArray, change: (String, Boolean) -> String): ByteArray {
+        val head = if (hasBom(bytes)) bom else ByteArray(0)
+        var beforeDevice = true
+        val out = StringBuilder()
+        for (raw in lines(body(bytes))) {
+            val content = raw.trimEnd('\r', '\n')
+            val eol = raw.substring(content.length)
+            if (content.trim().startsWith("Device:", ignoreCase = true)) beforeDevice = false
+            out.append(change(content, beforeDevice)).append(eol)
+        }
+        val result = head + out.toString().toByteArray(Charsets.ISO_8859_1)
+        return if (result.contentEquals(bytes)) bytes else result
     }
 
     private fun hasBom(bytes: ByteArray) = bytes.size >= 3 && bytes[0] == bom[0] && bytes[1] == bom[1] && bytes[2] == bom[2]
@@ -65,4 +98,8 @@ object ApoConfigFile {
         if (at < 0) return null
         return if (text[at] == '\r' && at + 1 < text.length && text[at + 1] == '\n') "\r\n" else text[at].toString()
     }
+
+    /** APO's own first-run lines, exactly as its installer writes them. */
+    private val STOCK_LINES = setOf("Preamp: -6 dB", "Include: example.txt")
+    private const val MARK = " (turned off by Ruru)"
 }
