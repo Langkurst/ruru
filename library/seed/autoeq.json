@@ -1,0 +1,38 @@
+[
+    {
+        "title": "AutoEq: Kuulokenurkka target",
+        "maker": "Bose",
+        "model": "QuietComfort Ultra Headphones",
+        "generation": null,
+        "code": "RURU-EQ1:eyJmb3JtYXQiOiJydXJ1LWVxIiwidmVyc2lvbiI6MSwibmFtZSI6IkF1dG9FcTogS3V1bG9rZW51cmtrYSB0YXJnZXQiLCJtYWtlciI6IkJvc2UiLCJtb2RlbCI6IlF1aWV0Q29tZm9ydCBVbHRyYSBIZWFkcGhvbmVzIiwicHJlYW1wIjotMi40LCJiYW5kcyI6W3sidHlwZSI6Imxvd19zaGVsZiIsImZyZXEiOjEwNSwiZ2FpbiI6LTkuNCwicSI6MC43fSx7InR5cGUiOiJwZWFrIiwiZnJlcSI6NDE1LCJnYWluIjozLjEsInEiOjAuNjd9LHsidHlwZSI6InBlYWsiLCJmcmVxIjoxNjMsImdhaW4iOi0zLjYsInEiOjAuNzJ9LHsidHlwZSI6InBlYWsiLCJmcmVxIjozMiwiZ2FpbiI6LTMuNCwicSI6Mi4xN30seyJ0eXBlIjoicGVhayIsImZyZXEiOjkxODQsImdhaW4iOjIuNywicSI6NC4zfSx7InR5cGUiOiJoaWdoX3NoZWxmIiwiZnJlcSI6MTAwMDAsImdhaW4iOi0xLjUsInEiOjAuN30seyJ0eXBlIjoicGVhayIsImZyZXEiOjYyODQsImdhaW4iOi01LjIsInEiOjUuMzV9LHsidHlwZSI6InBlYWsiLCJmcmVxIjoxMjQwLCJnYWluIjotMi45LCJxIjozLjI2fSx7InR5cGUiOiJwZWFrIiwiZnJlcSI6MjkyMywiZ2FpbiI6MS43LCJxIjoxLjAxfSx7InR5cGUiOiJwZWFrIiwiZnJlcSI6ODIxLCJnYWluIjoxLjIsInEiOjIuOTF9XX0",
+        "credit": "AutoEq by Jaakko Pasanen (https://github.com/jaakkopasanen/AutoEq/tree/7ae0f56d53074872b028649617a22bbb4232feb7/results/Kuulokenurkka/over-ear/Bose%20QuietComfort%20Ultra%20(ANC%20on)), measurement by Kuulokenurkka (https://kuulokenurkka.squig.link/)",
+        "source": "Kuulokenurkka"
+    },
+    {
+        "title": "AutoEq: Kuulokenurkka target",
+        "maker": "Bose",
+        "model": "QuietComfort 45 / QC SE",
+        "generation": null,
+        "code": "RURU-EQ1:eyJmb3JtYXQiOiJydXJ1LWVxIiwidmVyc2lvbiI6MSwibmFtZSI6IkF1dG9FcTogS3V1bG9rZW51cmtrYSB0YXJnZXQiLCJtYWtlciI6IkJvc2UiLCJtb2RlbCI6IlF1aWV0Q29tZm9ydCA0NSAvIFFDIFNFIiwicHJlYW1wIjotMywiYmFuZHMiOlt7InR5cGUiOiJsb3dfc2hlbGYiLCJmcmVxIjoxMDUsImdhaW4iOi0xLjUsInEiOjAuN30seyJ0eXBlIjoicGVhayIsImZyZXEiOjE2NiwiZ2FpbiI6LTIuNCwicSI6MS4yOX0seyJ0eXBlIjoicGVhayIsImZyZXEiOjU4NDUsImdhaW4iOi00LjQsInEiOjMuNjR9LHsidHlwZSI6InBlYWsiLCJmcmVxIjoxMjYyLCJnYWluIjoyLjIsInEiOjEuNjh9LHsidHlwZSI6InBlYWsiLCJmcmVxIjoyNzM5LCJnYWluIjotMy4zLCJxIjozLjE1fSx7InR5cGUiOiJoaWdoX3NoZWxmIiwiZnJlcSI6MTAwMDAsImdhaW4iOi01LjgsInEiOjAuN30seyJ0eXBlIjoicGVhayIsImZyZXEiOjg5MTUsImdhaW4iOjUuNSwicSI6Mi4zNX0seyJ0eXBlIjoicGVhayIsImZyZXEiOjQ2MywiZ2FpbiI6MC45LCJxIjoxLjc5fSx7InR5cGUiOiJwZWFrIiwiZnJlcSI6NjUzMSwiZ2FpbiI6LTEuNSwicSI6NC4yMn0seyJ0eXBlIjoicGVhayIsImZyZXEiOjg4NCwiZ2FpbiI6LTAuNiwicSI6Mi41N31dfQ",
+        "credit": "AutoEq by Jaakko Pasanen (https://github.com/jaakkopasanen/AutoEq/tree/7ae0f56d53074872b028649617a22bbb4232feb7/results/Kuulokenurkka/over-ear/Bose%20QuietComfort%20SE%20(ANC%20on)), measurement by Kuulokenurkka (https://kuulokenurkka.squig.link/)",
+        "source": "Kuulokenurkka"
+    },
+    {
+        "title": "AutoEq: Kuulokenurkka target",
+        "maker": "Sennheiser",
+        "model": "MOMENTUM 4",
+        "generation": null,
+        "code": "RURU-EQ1:eyJmb3JtYXQiOiJydXJ1LWVxIiwidmVyc2lvbiI6MSwibmFtZSI6IkF1dG9FcTogS3V1bG9rZW51cmtrYSB0YXJnZXQiLCJtYWtlciI6IlNlbm5oZWlzZXIiLCJtb2RlbCI6Ik1PTUVOVFVNIDQiLCJwcmVhbXAiOi00LjcsImJhbmRzIjpbeyJ0eXBlIjoibG93X3NoZWxmIiwiZnJlcSI6MTA1LCJnYWluIjotOS40LCJxIjowLjd9LHsidHlwZSI6InBlYWsiLCJmcmVxIjoxODE3LCJnYWluIjo1LjEsInEiOjEuMzR9LHsidHlwZSI6InBlYWsiLCJmcmVxIjo5MjYsImdhaW4iOi0yLjQsInEiOjEuNDF9LHsidHlwZSI6InBlYWsiLCJmcmVxIjoxNzEsImdhaW4iOi0zLCJxIjoxLjE5fSx7InR5cGUiOiJwZWFrIiwiZnJlcSI6ODIsImdhaW4iOjMuOSwicSI6MC44MX0seyJ0eXBlIjoiaGlnaF9zaGVsZiIsImZyZXEiOjEwMDAwLCJnYWluIjotMS43LCJxIjowLjd9LHsidHlwZSI6InBlYWsiLCJmcmVxIjo3NDA2LCJnYWluIjoxLjksInEiOjIuNjh9LHsidHlwZSI6InBlYWsiLCJmcmVxIjo1NjIzLCJnYWluIjotMS43LCJxIjoyLjk4fSx7InR5cGUiOiJwZWFrIiwiZnJlcSI6OTExNiwiZ2FpbiI6MSwicSI6NS43OH0seyJ0eXBlIjoicGVhayIsImZyZXEiOjI4NjQsImdhaW4iOi0wLjUsInEiOjZ9XX0",
+        "credit": "AutoEq by Jaakko Pasanen (https://github.com/jaakkopasanen/AutoEq/tree/7ae0f56d53074872b028649617a22bbb4232feb7/results/Kuulokenurkka/over-ear/Sennheiser%20Momentum%204%20Wireless), measurement by Kuulokenurkka (https://kuulokenurkka.squig.link/)",
+        "source": "Kuulokenurkka"
+    },
+    {
+        "title": "AutoEq: Kuulokenurkka target",
+        "maker": "Soundcore",
+        "model": "Space Q45",
+        "generation": null,
+        "code": "RURU-EQ1:eyJmb3JtYXQiOiJydXJ1LWVxIiwidmVyc2lvbiI6MSwibmFtZSI6IkF1dG9FcTogS3V1bG9rZW51cmtrYSB0YXJnZXQiLCJtYWtlciI6IlNvdW5kY29yZSIsIm1vZGVsIjoiU3BhY2UgUTQ1IiwicHJlYW1wIjotNC42LCJiYW5kcyI6W3sidHlwZSI6Imxvd19zaGVsZiIsImZyZXEiOjEwNSwiZ2FpbiI6LTMuNiwicSI6MC43fSx7InR5cGUiOiJwZWFrIiwiZnJlcSI6MTE0OCwiZ2FpbiI6LTMuMywicSI6MS4wN30seyJ0eXBlIjoicGVhayIsImZyZXEiOjM2MCwiZ2FpbiI6Mi41LCJxIjoxLjY0fSx7InR5cGUiOiJwZWFrIiwiZnJlcSI6NjExOCwiZ2FpbiI6LTguMSwicSI6NC4xN30seyJ0eXBlIjoicGVhayIsImZyZXEiOjMzOTksImdhaW4iOjUuMiwicSI6My41OH0seyJ0eXBlIjoiaGlnaF9zaGVsZiIsImZyZXEiOjEwMDAwLCJnYWluIjotNS43LCJxIjowLjd9LHsidHlwZSI6InBlYWsiLCJmcmVxIjoxMTUsImdhaW4iOi0yLjMsInEiOjEuNzR9LHsidHlwZSI6InBlYWsiLCJmcmVxIjo1OSwiZ2FpbiI6MS44LCJxIjoyLjE5fSx7InR5cGUiOiJwZWFrIiwiZnJlcSI6ODgzOCwiZ2FpbiI6MywicSI6My4xMn0seyJ0eXBlIjoicGVhayIsImZyZXEiOjIxMCwiZ2FpbiI6MC45LCJxIjoyfV19",
+        "credit": "AutoEq by Jaakko Pasanen (https://github.com/jaakkopasanen/AutoEq/tree/7ae0f56d53074872b028649617a22bbb4232feb7/results/Kuulokenurkka/over-ear/Anker%20Soundcore%20Space%20Q45), measurement by Kuulokenurkka (https://kuulokenurkka.squig.link/)",
+        "source": "Kuulokenurkka"
+    }
+]

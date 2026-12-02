@@ -37,3 +37,4 @@ include(":app:android")
 
 // Command-line tools for checking a real headset from a PC.
 include(":tools:probe")
+include(":tools:seedbuild")
