@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Room for saved equaliser profiles (at most 50). %1$d and %2$d are numbers and %2$s is a profile name, filled in by the app: keep them. -->
+    <string name="eq_storage_count">%1$d / %2$d</string>
+    <string name="eq_storage_count_desc">保存済みプロファイル %1$d / %2$d</string>
+    <string name="eq_storage_full">保存済みのプロファイルは%1$d件で、上限に達しています。最も長く使っていない「%2$s」を置き換えますか？</string>
+    <string name="eq_storage_replace">置き換える</string>
+</resources>

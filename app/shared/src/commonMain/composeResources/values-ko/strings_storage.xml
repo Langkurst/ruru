@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Room for saved equaliser profiles (at most 50). %1$d and %2$d are numbers and %2$s is a profile name, filled in by the app: keep them. -->
+    <string name="eq_storage_count">%1$d / %2$d</string>
+    <string name="eq_storage_count_desc">프로필 %1$d / %2$d개 저장됨</string>
+    <string name="eq_storage_full">저장된 프로필이 %1$d개로 가득 찼습니다. 가장 오래 쓰지 않은 “%2$s”을(를) 바꿀까요?</string>
+    <string name="eq_storage_replace">바꾸기</string>
+</resources>

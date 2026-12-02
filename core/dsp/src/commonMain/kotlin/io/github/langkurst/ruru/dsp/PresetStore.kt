@@ -19,6 +19,8 @@ data class ProEqPreset(
     /** The headphones this was made on (maker and model), for profiles; null for built-in presets and old saves. */
     val maker: String? = null,
     val model: String? = null,
+    /** When this preset was last played, saved or imported (milliseconds since 1970); 0 for saves from before this was kept. Decides which goes when the store is full. */
+    val lastUsed: Long = 0,
 ) {
     /** "Sony WH-1000XM5", or null when it does not say. */
     val madeOn: String? get() = EqProfile.madeOnText(maker, model)
@@ -86,12 +88,31 @@ data class PresetStore(
 ) {
     fun all(): List<ProEqPreset> = ProEqPreset.builtIn + saved
 
+    /** How many profiles the person has saved here; built-in presets are not counted. */
+    val count: Int get() = saved.size
+
+    /** True when no more room is left: saving or importing another one means replacing [leastRecentlyUsed]. */
+    val isFull: Boolean get() = saved.size >= MAX_SAVED
+
+    /** The saved preset that was played longest ago (the earliest saved among equals), or null when none are saved. */
+    fun leastRecentlyUsed(): ProEqPreset? = saved.withIndex().minWithOrNull(compareBy({ it.value.lastUsed }, { it.index }))?.value
+
+    /** Note that [id] was used at [at]; built-ins and unknown ids change nothing. */
+    fun touch(id: String, at: Long): PresetStore {
+        if (saved.none { it.id == id }) return this
+        return copy(saved = saved.map { if (it.id == id) it.copy(lastUsed = at) else it })
+    }
+
+    /** The same store with room for one more: when it is full, [leastRecentlyUsed] is removed (with any headset that used it). */
+    fun withRoom(): PresetStore = if (isFull) leastRecentlyUsed()?.let { delete(it.id) } ?: this else this
+
     fun byId(id: String?): ProEqPreset? = id?.let { wanted -> all().firstOrNull { it.id == wanted } }
 
     /** Save [state] as a new preset called [name]; returns the store and the new preset. */
     fun saveNew(name: String, state: ProEqState, maker: String? = null, model: String? = null): Pair<PresetStore, ProEqPreset> {
-        val preset = ProEqPreset.fromState(nextId(), cleanName(name) ?: DEFAULT_NAME, state, maker, model)
-        return copy(saved = saved + preset) to preset
+        val base = withRoom()
+        val preset = ProEqPreset.fromState(base.nextId(), cleanName(name) ?: DEFAULT_NAME, state, maker, model)
+        return base.copy(saved = base.saved + preset) to preset
     }
 
     /** Overwrite a saved preset with [state]. Built-ins and unknown ids are left alone. */
@@ -116,15 +137,17 @@ data class PresetStore(
 
     /** Import AutoEq text as a new saved preset. Throws [AutoEqParser.ParseException] on a bad file. */
     fun importAutoEq(text: String, name: String): Pair<PresetStore, ProEqPreset> {
-        val parsed = AutoEqParser.parse(text, id = nextId(), name = cleanName(name) ?: DEFAULT_NAME)
+        val base = withRoom()
+        val parsed = AutoEqParser.parse(text, id = base.nextId(), name = cleanName(name) ?: DEFAULT_NAME)
         val preset = ProEqPreset.fromEqPreset(parsed).copy(isBuiltIn = false)
-        return copy(saved = saved + preset) to preset
+        return base.copy(saved = base.saved + preset) to preset
     }
 
     /** Add an imported [profile] as a new saved preset; returns the store and the new preset. */
     fun importProfile(profile: EqProfile): Pair<PresetStore, ProEqPreset> {
-        val preset = ProEqPreset.fromProfile(nextId(), profile)
-        return copy(saved = saved + preset) to preset
+        val base = withRoom()
+        val preset = ProEqPreset.fromProfile(base.nextId(), profile)
+        return base.copy(saved = base.saved + preset) to preset
     }
 
     fun presetIdFor(headphoneName: String): String? =
@@ -152,6 +175,11 @@ data class PresetStore(
     }
 
     companion object {
+        /**
+         * The most profiles kept on one device (about 1 KB each). Built-in presets do not count. The model asks before the
+         * 51st goes in; the store itself never grows past it, whatever is asked of it, by dropping [leastRecentlyUsed].
+         */
+        const val MAX_SAVED = 50
         const val USER_PREFIX = "user-"
         const val DEFAULT_NAME = "My preset"
         const val MAX_NAME_LENGTH = 40

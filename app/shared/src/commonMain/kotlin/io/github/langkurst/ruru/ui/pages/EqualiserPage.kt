@@ -373,6 +373,11 @@ private fun PresetSection(ui: ProEqUi, model: ProEqModel) {
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             QuietButton(stringResource(Res.string.eq_profile_save), { edit = PresetEdit.SaveAs })
+            // "12 of 50": how much of the room for saved profiles is used.
+            val saved = stringResource(Res.string.eq_storage_count_desc, ui.presets.count, PresetStore.MAX_SAVED)
+            Box(Modifier.heightIn(min = 36.dp).semantics { contentDescription = saved }, contentAlignment = Alignment.CenterStart) {
+                Txt(stringResource(Res.string.eq_storage_count, ui.presets.count, PresetStore.MAX_SAVED), Ruru.type.small, if (ui.presets.isFull) c.ink else c.ink3)
+            }
             if (savedActive != null) {
                 QuietButton(stringResource(Res.string.eq_preset_rename), { edit = PresetEdit.Rename(savedActive.id, savedActive.name) })
                 QuietButton(stringResource(Res.string.eq_preset_delete), { edit = PresetEdit.Delete(savedActive.id, savedActive.name) }, danger = true)
@@ -390,6 +395,16 @@ private fun PresetSection(ui: ProEqUi, model: ProEqModel) {
                 }
             }
             null -> Unit
+        }
+        // Full: saving or importing another one means letting the profile used longest ago go.
+        ui.replaceAsk?.let { ask ->
+            Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Txt(stringResource(Res.string.eq_storage_full, PresetStore.MAX_SAVED, ask.name), Ruru.type.body, c.ink)
+                ButtonRow {
+                    QuietButton(stringResource(Res.string.eq_storage_replace), model::confirmReplace, danger = true)
+                    QuietButton(stringResource(Res.string.action_cancel), model::cancelReplace)
+                }
+            }
         }
         // One reserved slot: the "Imported" message (with the owl) shows here for two seconds and nothing moves.
         val toast = ui.toast?.let { importedToast(it.name, it.madeOn) } ?: rememberCopiedToast(copied)
