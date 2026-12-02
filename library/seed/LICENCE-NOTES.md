@@ -3,6 +3,12 @@
 Checked on 2 December 2026 against AutoEq commit `7ae0f56d53074872b028649617a22bbb4232feb7` (20 July 2025, "New measurements and results").
 These are notes from reading public pages, not legal advice. Where a page could not be read, that is said.
 
+## Decision (2 December 2026, owner)
+
+Ship only sources that clearly permit it. That is **Kuulokenurkka**, whose page says its measurements may be used in AutoEq (quoted below). Every other source is held back until it has a written licence: its entries moved from `selection.json` to `selection-pending-licence.json` (not built; `build-seed` refuses any source but Kuulokenurkka). The tables below describe the evidence as found; the "Sources used" section now reads "held back" for all but Kuulokenurkka.
+
+The one Kuulokenurkka entry for the QuietComfort Ultra headphones is taken to be the 1st Gen: AutoEq's snapshot is from 20 July 2025, before the 2nd Gen came out. That is an inference, not something the page states.
+
 ## What AutoEq itself allows
 
 - AutoEq is under the MIT Licence, copyright 2018-2022 Jaakko Pasanen: https://github.com/jaakkopasanen/AutoEq/blob/7ae0f56d53074872b028649617a22bbb4232feb7/LICENSE
@@ -25,7 +31,7 @@ MIT notice to keep with the seed:
 | Innerfidelity | Archived Stereophile/Innerfidelity measurements, copyright held by the publisher. No reuse licence found. | https://www.stereophile.com/content/innerfidelity-headphone-measurements | Left out. |
 | Headphone.com Legacy | Legacy measurements of a company, "not the same as what the company produces today" (AutoEq README). No reuse licence found. | https://github.com/jaakkopasanen/AutoEq/blob/7ae0f56d53074872b028649617a22bbb4232feb7/README.md | Left out. |
 
-## Sources used, and what is known
+## Sources found with no written licence (held back since the decision above, except Kuulokenurkka)
 
 None of these gives a written licence. Each is a measurement source whose data AutoEq publishes in its MIT repository and whose pages (where found) state no restriction. That is **not** a grant. If any of them objects, delete its entries: the `source` field in `autoeq.json` names the measurer, and `selection.json` lists them.
 
@@ -44,4 +50,4 @@ Shown wherever a library profile is shown. The profile title is `AutoEq: <source
 
 ## Decision for the owner
 
-The seed is safe to ship only if you accept the "no stated restriction" sources above. The strictest choice is to ship nothing from this seed until AutoEq's issue 1107 or the measurers answer. Removing a source is a one-line change in `selection.json`, then `library/seed/build-seed`.
+To bring a held-back source in once it gives a written licence: move its entries from `selection-pending-licence.json` to `selection.json`, add it to `ALLOWED` in `build-seed.mjs` and to the test, then run `library/seed/build-seed`.

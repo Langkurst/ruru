@@ -58,9 +58,8 @@ class SeedTest {
         }
     }
 
-    @Test fun noExcludedSourceIsShipped() {
-        val excluded = setOf("oratory1990", "crinacle", "Rtings", "rtings", "Innerfidelity", "Headphone.com Legacy")
-        for (e in entries) assertTrue(e.getValue("source").jsonPrimitive.content !in excluded)
+    @Test fun onlySourcesThatClearlyPermitItAreShipped() {
+        for (e in entries) assertEquals("Kuulokenurkka", e.getValue("source").jsonPrimitive.content)
     }
 
     @Test fun everyModelIsPresentOrListedAsMissing() {

@@ -19,7 +19,9 @@ const SOURCE_SITES = {
   "Regan Cipher": "https://regancipher.com/measurements/",
 };
 
-// Sources left out on purpose; see LICENCE-NOTES.md. A source in this list can never be built.
+// Only sources that clearly permit use are built (owner decision, 2 December 2026; see LICENCE-NOTES.md).
+// Everything else waits in selection-pending-licence.json until it has a written licence.
+const ALLOWED = new Set(["Kuulokenurkka"]);
 const EXCLUDED = new Set(["oratory1990", "crinacle", "Rtings", "rtings", "Innerfidelity", "Headphone.com Legacy"]);
 
 const raw = (path) => `https://raw.githubusercontent.com/${REPO}/${AUTOEQ_COMMIT}/${path.split("/").map(encodeURIComponent).join("/")}`;
@@ -41,7 +43,7 @@ const input = [];
 for (const model of selection) {
   for (const e of model.entries) {
     const [name, source] = e.split("|");
-    if (EXCLUDED.has(source)) throw new Error(`${source} is excluded (${e})`);
+    if (!ALLOWED.has(source)) throw new Error(`${source} is not an allowed source (${e})`);
     const hits = index.filter((x) => x.name === name && x.source === source);
     if (hits.length !== 1) throw new Error(`${hits.length} index entries for ${e}`);
     const folder = hits[0].path;
@@ -77,6 +79,8 @@ console.log(`AutoEq commit ${AUTOEQ_COMMIT}: ${input.length} profiles for ${sele
 const models = JSON.parse(readFileSync(join(here, "models.json"), "utf8"));
 const key = (m) => `${m.maker}|${m.model}|${m.generation ?? ""}`;
 const covered = new Set(selection.map(key));
+const pending = JSON.parse(readFileSync(join(here, "selection-pending-licence.json"), "utf8"));
+const pendingSources = new Map(pending.map((m) => [key(m), [...new Set(m.entries.map((e) => e.split("|")[1]))]]));
 const norm = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
 const missing = models.filter((m) => !covered.has(key(m)));
 const lines = [
@@ -86,8 +90,8 @@ const lines = [
   "",
   "Why a model is missing: AutoEq has no result for it from a source we use (\"none\"), or only from a source left out in LICENCE-NOTES.md, or the only result is for a different version of the product. Sony headphones are not in the list at all: Ruru reads the model name from the headset instead of keeping a table, so there is no fixed list to cover (and Sony models are matched by name, not listed here). The last column is a loose word match: an allowed source named there can be a different product or generation (for example the 1st Gen headphones when the row is the 2nd Gen), and was not used unless the model is in autoeq.json.",
   "",
-  "| Maker | Model | Generation | AutoEq results by name match (source) |",
-  "|---|---|---|---|",
+  "| Maker | Model | Generation | Reason | AutoEq results by name match (source) |",
+  "|---|---|---|---|---|",
 ];
 for (const m of missing) {
   const words = norm(m.model.replace(/ \/ .*/, "")).split(" ").filter((w) => !["headphones", "earbuds"].includes(w));
@@ -96,7 +100,9 @@ for (const m of missing) {
   const note = hits.length
     ? [...new Set(hits.map((h) => `${h.source}${EXCLUDED.has(h.source) ? " (left out)" : ""}`))].join(", ")
     : "none";
-  lines.push(`| ${m.maker} | ${m.model} | ${m.generation ?? ""} | ${note} |`);
+  const held = pendingSources.get(key(m));
+  const reason = held ? `no written licence yet (${held.join(", ")})` : "no result from an allowed source";
+  lines.push(`| ${m.maker} | ${m.model} | ${m.generation ?? ""} | ${reason} | ${note} |`);
 }
 writeFileSync(join(here, "MISSING.md"), lines.join("\n") + "\n");
 console.log(`MISSING.md: ${missing.length} models`);
