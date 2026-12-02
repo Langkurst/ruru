@@ -115,9 +115,18 @@ class ApoEqBackend(
         scope.launch(io) { detect() }
     }
 
-    /** Look at APO and set the status. Runs `reg`, so not on the screen's thread. */
+    /**
+     * Look at APO and set the status. Runs `reg`, so not on the screen's thread. While the person has the
+     * equaliser switched on this goes through [switchOn], so a re-check keeps the consent card up until they
+     * answer it (rather than reporting "Off" and hiding it), and finishes switching on once APO can be written.
+     */
     suspend fun detect() = withContext(io) {
         lock.withLock {
+            val asked = wanted
+            if (asked != null && asked.enabled) {
+                switchOn(asked)
+                return@withLock
+            }
             current.value = when (val p = probe()) {
                 is Probe.Bad -> p.status
                 is Probe.Ok -> if (ApoConfigFile.hasInclude(p.config.readBytes())) EqBackendStatus.On else EqBackendStatus.Ready

@@ -14,7 +14,10 @@
 - Up to 50 saved equaliser profiles. When the list is full, Ruru asks before replacing the one you used longest ago.
 - A profile that would play louder than it should (for example, many steep shelves stacked together) is
   now measured across the whole curve and made safe, or refused if it can't be. The website checks the same way.
+- Windows: the equaliser's "Allow" card no longer disappears a few seconds after you switch the equaliser on.
+  The page's own re-check hid it before you could press it. Check again now finishes switching on, too.
 - The shared library on the website is live: https://ruru-app.pages.dev/eq/
+
 ### Shared equaliser profiles
 
 - Browse profiles on the Equaliser page opens the shared library: most upvoted first, narrowed to your

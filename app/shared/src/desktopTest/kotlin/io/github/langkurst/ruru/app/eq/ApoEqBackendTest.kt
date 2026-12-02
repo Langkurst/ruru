@@ -74,6 +74,26 @@ class ApoEqBackendTest {
     }
 
     @Test
+    fun `the page's re-check while the consent card shows keeps the card, and Allow still switches on`() = runBlocking {
+        // The Equaliser page calls refresh() every few seconds while a step waits for the person. That re-check
+        // used to report plain "Off", so the consent card and its Allow button vanished before anyone could press it.
+        val b = backend()
+        b.apply(on)
+        val ask = (b.status.value as EqBackendStatus.NeedsSetup).action
+        repeat(3) { b.detect() }
+        assertEquals(EqSetupKind.ALLOW, (b.status.value as? EqBackendStatus.NeedsSetup)?.action?.kind, "the consent card is still showing")
+        assertFalse(ruru.exists(), "a re-check writes nothing before consent")
+        assertContentEquals(original, config.readBytes())
+
+        b.perform(ask)
+        waitFor { b.status.value == EqBackendStatus.On }
+        assertEquals(ApoConfigWriter.write(on), ruru.readText())
+        // Once on, a re-check still says on.
+        b.detect()
+        assertEquals(EqBackendStatus.On, b.status.value)
+    }
+
+    @Test
     fun `switching on twice keeps one include line, and a later change only rewrites ruru txt`() = runBlocking {
         settings.putBoolean(ApoEqBackend.CONSENT_KEY, true)
         val b = backend()
@@ -149,8 +169,10 @@ class ApoEqBackendTest {
         assertEquals(Words("eq_apo_cant_write", dir.path), action.message)
         assertFalse(ruru.exists(), "no half-done write")
         config.setWritable(true)
+        // Check again (or the page's own re-check) finishes what the person asked for: the equaliser is on.
         b.refresh()
-        waitFor { b.status.value == EqBackendStatus.Ready }
+        waitFor { b.status.value == EqBackendStatus.On }
+        assertEquals(ApoConfigWriter.write(on), ruru.readText())
     }
 
     @Test
