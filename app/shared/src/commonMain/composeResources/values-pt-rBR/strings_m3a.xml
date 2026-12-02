@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Equaliser profiles: save, share, export and import a sound as a .ruru-eq file or a text code. %1$s is filled in by the app: keep it. -->
+    <string name="eq_profile_save">Salvar como perfil</string>
+    <string name="eq_profile_import_file">Importar arquivo</string>
+    <string name="eq_profile_paste">Colar código</string>
+    <string name="eq_profile_export">Exportar arquivo</string>
+    <string name="eq_profile_copy">Copiar código</string>
+    <string name="eq_profile_code_copied">Código copiado</string>
+    <string name="eq_profile_imported">Importado</string>
+    <string name="eq_profile_imported_named">Importado: %1$s</string>
+    <string name="eq_profile_made_on">Criado em %1$s</string>
+    <string name="eq_profile_bad">O Ruru não conseguiu ler isso. Precisa ser um arquivo ou código de equalizador do Ruru. Nada foi alterado.</string>
+    <string name="eq_profile_newer">Esse perfil é de uma versão mais nova do Ruru. Atualize o Ruru para usá-lo. Nada foi alterado.</string>
+    <string name="eq_profile_big">Isso é grande demais para ser um perfil de equalizador, então o Ruru não mexeu.</string>
+    <string name="eq_profile_bands">Esse perfil tem mais bandas do que o Ruru consegue usar, então nada foi alterado.</string>
+    <string name="eq_profile_range">Esse perfil tem um valor fora do que o equalizador permite, então nada foi alterado.</string>
+    <string name="eq_profile_clipboard_none">Não há nenhum código do Ruru na área de transferência. Copie um primeiro e tente de novo.</string>
+    <string name="eq_profile_device_hint">Copie um código para compartilhar estes três ajustes ou cole um para usá-lo.</string>
+    <string name="eq_profile_device_matched">Esse perfil foi feito para o equalizador completo, então o Ruru o aproximou de Graves, Médios e Agudos o melhor que pôde.</string>
+    <string name="eq_profile_device_share">Compartilhar este som</string>
+</resources>

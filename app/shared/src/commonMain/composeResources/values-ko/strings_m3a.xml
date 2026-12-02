@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Equaliser profiles: save, share, export and import a sound as a .ruru-eq file or a text code. %1$s is filled in by the app: keep it. -->
+    <string name="eq_profile_save">프로필로 저장</string>
+    <string name="eq_profile_import_file">파일 가져오기</string>
+    <string name="eq_profile_paste">코드 붙여넣기</string>
+    <string name="eq_profile_export">파일 내보내기</string>
+    <string name="eq_profile_copy">코드 복사</string>
+    <string name="eq_profile_code_copied">코드를 복사했습니다</string>
+    <string name="eq_profile_imported">가져왔습니다</string>
+    <string name="eq_profile_imported_named">가져왔습니다: %1$s</string>
+    <string name="eq_profile_made_on">만든 기기: %1$s</string>
+    <string name="eq_profile_bad">읽을 수 없었습니다. Ruru 이퀄라이저 파일이나 코드여야 합니다. 아무것도 바뀌지 않았습니다.</string>
+    <string name="eq_profile_newer">이 프로필은 더 최신 Ruru에서 만든 것입니다. 사용하려면 Ruru를 업데이트하세요. 아무것도 바뀌지 않았습니다.</string>
+    <string name="eq_profile_big">이퀄라이저 프로필로는 너무 커서 Ruru가 그대로 두었습니다.</string>
+    <string name="eq_profile_bands">이 프로필은 Ruru가 처리할 수 있는 것보다 밴드가 많아서 아무것도 바뀌지 않았습니다.</string>
+    <string name="eq_profile_range">이 프로필에 이퀄라이저가 허용하는 범위를 벗어난 값이 있어서 아무것도 바뀌지 않았습니다.</string>
+    <string name="eq_profile_clipboard_none">클립보드에 Ruru 코드가 없습니다. 먼저 복사한 다음 다시 시도하세요.</string>
+    <string name="eq_profile_device_hint">코드를 복사하면 이 세 가지 설정을 공유할 수 있고, 코드를 붙여넣으면 사용할 수 있습니다.</string>
+    <string name="eq_profile_device_matched">이 프로필은 전체 이퀄라이저용으로 만들어졌습니다. Ruru가 저음, 중음, 고음에 최대한 가깝게 맞췄습니다.</string>
+    <string name="eq_profile_device_share">이 소리 공유</string>
+</resources>

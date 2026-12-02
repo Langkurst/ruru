@@ -22,12 +22,9 @@
     <string name="eq_preset_custom">Eigen</string>
     <string name="eq_presets_builtin">Ingebouwd</string>
     <string name="eq_presets_saved">Opgeslagen</string>
-    <string name="eq_preset_save_as">Opslaan als</string>
     <string name="eq_preset_rename">Hernoemen</string>
     <string name="eq_preset_delete">Verwijderen</string>
     <string name="eq_preset_delete_confirm">„%1$s” verwijderen?</string>
-    <string name="eq_preset_import">AutoEq-bestand importeren</string>
-    <string name="eq_preset_export">Exporteren</string>
     <string name="eq_preset_name_label">Naam van de voorinstelling</string>
     <string name="eq_preset_name_placeholder">Geef deze voorinstelling een naam</string>
     <string name="eq_preset_remembered">Ruru onthoudt deze voorinstelling voor %1$s.</string>

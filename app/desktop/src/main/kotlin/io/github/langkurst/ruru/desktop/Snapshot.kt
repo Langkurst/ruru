@@ -48,6 +48,10 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.LocalTime
 import io.github.langkurst.ruru.platform.windows.WindowsHeadsetPlatform
 import io.github.langkurst.ruru.ui.PlatformSwitch
+import io.github.langkurst.ruru.dsp.EqProfile
+import io.github.langkurst.ruru.dsp.EqProfileCurve
+import io.github.langkurst.ruru.dsp.FilterType
+import io.github.langkurst.ruru.dsp.ParametricBand
 import io.github.langkurst.ruru.ui.RuruScreen
 import io.github.langkurst.ruru.ui.pages.PageAvailability
 import io.github.langkurst.ruru.ui.pages.SystemKind
@@ -163,6 +167,24 @@ fun main(args: Array<String>) {
         listOf(4.0, 3.5, 2.0, 0.0, -1.5, 0.0, 1.0, 2.5, 3.0, 1.5).forEachIndexed { i, g -> proEq.setGraphicGain(i, g) }
     }
     if (eqState == "on") proEq.setEnabled(true)
+    // --eq-import=mid|done: two saved profiles (one made on these headphones) and then an import of a third, made on other headphones.
+    val eqImport = args.firstOrNull { it.startsWith("--eq-import=") }?.substringAfter('=')
+    val importCode = EqProfile(
+        "Warm bass", RURU_VERSION, "Sony", "WH-1000XM5",
+        EqProfileCurve.Parametric(
+            -5.0,
+            listOf(
+                ParametricBand(55.0, 6.0, 0.7, FilterType.LOW_SHELF),
+                ParametricBand(250.0, -2.5, 1.2, FilterType.PEAK),
+                ParametricBand(3200.0, 3.0, 1.6, FilterType.PEAK),
+                ParametricBand(9000.0, -4.0, 0.7, FilterType.HIGH_SHELF),
+            ),
+        ),
+    ).toCode()
+    if (eqImport != null) {
+        proEq.setHeadphoneIdentity("Bose", "QuietComfort Ultra Headphones")
+        proEq.saveAs("Evening")
+    }
     // The Night page runs on in-memory settings and is not started, so a snapshot never changes the headset or the real schedule.
     // --night=on (default) shows a typical schedule, off shows it switched off, aware a schedule that goes to Aware and back to Quiet.
     val nightState = args.firstOrNull { it.startsWith("--night=") }?.substringAfter('=') ?: "on"
@@ -222,6 +244,17 @@ fun main(args: Array<String>) {
     for (i in 1..(if (eqState == "downloading") 45 else 12)) {
         Thread.sleep(80)
         image = scene.render(i * 80_000_000L)
+    }
+    if (eqImport != null) {
+        // The import happens now; the frame clock is driven by hand so the picture is taken at a known moment of the ease.
+        var t = 13 * 80_000_000L
+        proEq.importProfile(importCode)
+        image = scene.render(t)
+        t += 16_000_000L
+        image = scene.render(t) // the page notices the import and starts its clock here
+        val after = if (eqImport == "mid") 70L else 900L
+        t += after * 1_000_000L
+        image = scene.render(t)
     }
     out.parentFile?.mkdirs()
     out.writeBytes(image.encodeToData(EncodedImageFormat.PNG)!!.bytes)

@@ -149,6 +149,10 @@ internal fun EqualiserPage(state: AppState, controller: HeadsetController) {
     val headphone = if (state.phase == Phase.Connected) deviceName(state) else null
     LaunchedEffect(model, state.demo) { model.setDemo(state.demo) }
     LaunchedEffect(model, headphone) { model.setHeadphone(headphone) }
+    val identity = if (state.phase == Phase.Connected) profileIdentity(state.headset) else null
+    LaunchedEffect(model, identity) { model.setHeadphoneIdentity(identity?.maker, identity?.model) }
+    // After an import the curve and the sliders ease from the old shape to the new one; otherwise this is just ui.eq.
+    val shown = rememberMorphedEq(ui, model)
     LaunchedEffect(model) { model.refresh() }
     // While a step waits for the person (installing the program, fixing a folder) look again now and then.
     val waiting = ui.status is EqBackendStatus.NeedsSetup || ui.status is EqBackendStatus.Unavailable
@@ -163,10 +167,10 @@ internal fun EqualiserPage(state: AppState, controller: HeadsetController) {
             StatusPanel(ui, model)
             ui.notice?.let { MessageBar(it.text(), model::dismissNotice) }
             Panel(stringResource(Res.string.eq_curve_label)) {
-                val response = remember(ui.eq) { ui.eq.responseFn() }
+                val response = remember(shown) { shown.responseFn() }
                 ProEqCurve(response, Modifier.fillMaxWidth().height(if (LocalDesk.current) 176.dp else 148.dp))
             }
-            EditorPanel(ui, model)
+            EditorPanel(ui.copy(eq = shown), model)
         }
     }
 }
@@ -348,8 +352,7 @@ private fun PresetSection(ui: ProEqUi, model: ProEqModel) {
     var edit by remember { mutableStateOf<PresetEdit?>(null) }
     val active = ui.activePreset
     val savedActive = active?.takeIf { p -> ui.presets.saved.any { it.id == p.id } }
-    val importTitle = stringResource(Res.string.eq_preset_import)
-    val exportTitle = stringResource(Res.string.eq_preset_export)
+    val (copied, onCopied) = rememberCopiedFlag()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Txt(stringResource(Res.string.eq_preset_label), Ruru.type.section, c.ink2)
         PresetButton(active?.name ?: stringResource(Res.string.eq_preset_custom), open, stringResource(Res.string.eq_preset_label)) { open = !open }
@@ -369,15 +372,12 @@ private fun PresetSection(ui: ProEqUi, model: ProEqModel) {
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuietButton(stringResource(Res.string.eq_preset_save_as), { edit = PresetEdit.SaveAs })
+            QuietButton(stringResource(Res.string.eq_profile_save), { edit = PresetEdit.SaveAs })
             if (savedActive != null) {
                 QuietButton(stringResource(Res.string.eq_preset_rename), { edit = PresetEdit.Rename(savedActive.id, savedActive.name) })
                 QuietButton(stringResource(Res.string.eq_preset_delete), { edit = PresetEdit.Delete(savedActive.id, savedActive.name) }, danger = true)
             }
-            if (ui.canImportExport) {
-                QuietButton(importTitle, { model.importFromFile(importTitle) })
-                QuietButton(exportTitle, { model.exportToFile(exportTitle) })
-            }
+            ProfileButtons(ui, model, onCopied)
         }
         when (val e = edit) {
             PresetEdit.SaveAs -> NameField("", { model.saveAs(it); edit = null }, { edit = null })
@@ -391,9 +391,9 @@ private fun PresetSection(ui: ProEqUi, model: ProEqModel) {
             }
             null -> Unit
         }
-        ui.headphone?.let {
-            Txt(stringResource(Res.string.eq_preset_remembered, it), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
-        }
+        // One reserved slot: the "Imported" message (with the owl) shows here for two seconds and nothing moves.
+        val toast = ui.toast?.let { importedToast(it.name, it.madeOn) } ?: rememberCopiedToast(copied)
+        ToastSlot(toast, ui.headphone?.let { stringResource(Res.string.eq_preset_remembered, it) }, c.ink3)
     }
 }
 
@@ -449,7 +449,10 @@ private fun PresetGroup(title: String, presets: List<io.github.langkurst.ruru.ds
                 .padding(horizontal = 8.dp, vertical = 6.dp),
             contentAlignment = Alignment.CenterStart,
         ) {
-            Txt(p.name, if (selected) Ruru.type.bodyMedium else Ruru.type.body, c.ink, maxLines = 1)
+            Column {
+                Txt(p.name, if (selected) Ruru.type.bodyMedium else Ruru.type.body, c.ink, maxLines = 1)
+                p.madeOn?.let { Txt(stringResource(Res.string.eq_profile_made_on, it), Ruru.type.small, c.ink3, maxLines = 1) }
+            }
         }
     }
 }

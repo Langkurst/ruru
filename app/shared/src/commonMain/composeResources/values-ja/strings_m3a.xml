@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Equaliser profiles: save, share, export and import a sound as a .ruru-eq file or a text code. %1$s is filled in by the app: keep it. -->
+    <string name="eq_profile_save">プロファイルとして保存</string>
+    <string name="eq_profile_import_file">ファイルを読み込む</string>
+    <string name="eq_profile_paste">コードを貼り付け</string>
+    <string name="eq_profile_export">ファイルを書き出す</string>
+    <string name="eq_profile_copy">コードをコピー</string>
+    <string name="eq_profile_code_copied">コードをコピーしました</string>
+    <string name="eq_profile_imported">読み込みました</string>
+    <string name="eq_profile_imported_named">読み込みました: %1$s</string>
+    <string name="eq_profile_made_on">作成した機器: %1$s</string>
+    <string name="eq_profile_bad">読み込めませんでした。Ruru のイコライザーのファイルかコードが必要です。何も変更していません。</string>
+    <string name="eq_profile_newer">このプロファイルはより新しい Ruru のものです。使うには Ruru を更新してください。何も変更していません。</string>
+    <string name="eq_profile_big">イコライザーのプロファイルにしては大きすぎるため、Ruru は何もしませんでした。</string>
+    <string name="eq_profile_bands">このプロファイルは Ruru が扱えるより多くのバンドを含むため、何も変更していません。</string>
+    <string name="eq_profile_range">このプロファイルにはイコライザーで許される範囲外の値があるため、何も変更していません。</string>
+    <string name="eq_profile_clipboard_none">クリップボードに Ruru のコードがありません。先にコピーしてから、もう一度お試しください。</string>
+    <string name="eq_profile_device_hint">コードをコピーすると、この 3 つの設定を共有できます。コードを貼り付けると使えます。</string>
+    <string name="eq_profile_device_matched">このプロファイルはフルのイコライザー用です。Ruru は低音、中音、高音にできるだけ近づけました。</string>
+    <string name="eq_profile_device_share">この音を共有</string>
+</resources>

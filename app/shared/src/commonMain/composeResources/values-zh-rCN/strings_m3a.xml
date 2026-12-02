@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Equaliser profiles: save, share, export and import a sound as a .ruru-eq file or a text code. %1$s is filled in by the app: keep it. -->
+    <string name="eq_profile_save">另存为配置</string>
+    <string name="eq_profile_import_file">导入文件</string>
+    <string name="eq_profile_paste">粘贴代码</string>
+    <string name="eq_profile_export">导出文件</string>
+    <string name="eq_profile_copy">复制代码</string>
+    <string name="eq_profile_code_copied">代码已复制</string>
+    <string name="eq_profile_imported">已导入</string>
+    <string name="eq_profile_imported_named">已导入：%1$s</string>
+    <string name="eq_profile_made_on">制作于 %1$s</string>
+    <string name="eq_profile_bad">Ruru 无法读取。它必须是 Ruru 均衡器文件或代码。没有做任何更改。</string>
+    <string name="eq_profile_newer">该配置来自更新版本的 Ruru。请更新 Ruru 后再使用。没有做任何更改。</string>
+    <string name="eq_profile_big">这对均衡器配置来说太大了，Ruru 没有处理它。</string>
+    <string name="eq_profile_bands">该配置的频段比 Ruru 能处理的更多，因此没有做任何更改。</string>
+    <string name="eq_profile_range">该配置有一个值超出均衡器允许的范围，因此没有做任何更改。</string>
+    <string name="eq_profile_clipboard_none">剪贴板里没有 Ruru 代码。请先复制一个，然后再试。</string>
+    <string name="eq_profile_device_hint">复制代码即可分享这三项设置，粘贴代码即可使用。</string>
+    <string name="eq_profile_device_matched">该配置是为完整均衡器制作的，因此 Ruru 尽量把它匹配到低音、中音和高音。</string>
+    <string name="eq_profile_device_share">分享这个音效</string>
+</resources>

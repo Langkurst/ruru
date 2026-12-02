@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Equaliser profiles: save, share, export and import a sound as a .ruru-eq file or a text code. %1$s is filled in by the app: keep it. -->
+    <string name="eq_profile_save">Save as profile</string>
+    <string name="eq_profile_import_file">Import file</string>
+    <string name="eq_profile_paste">Paste code</string>
+    <string name="eq_profile_export">Export file</string>
+    <string name="eq_profile_copy">Copy code</string>
+    <string name="eq_profile_code_copied">Code copied</string>
+    <string name="eq_profile_imported">Imported</string>
+    <string name="eq_profile_imported_named">Imported: %1$s</string>
+    <string name="eq_profile_made_on">Made on %1$s</string>
+    <string name="eq_profile_bad">Ruru couldn't read that. It needs to be a Ruru equaliser file or code. Nothing was changed.</string>
+    <string name="eq_profile_newer">That profile is from a newer Ruru. Update Ruru to use it. Nothing was changed.</string>
+    <string name="eq_profile_big">That's far too big to be an equaliser profile, so Ruru left it alone.</string>
+    <string name="eq_profile_bands">That profile has more bands than Ruru can run, so nothing was changed.</string>
+    <string name="eq_profile_range">That profile has a value outside what the equaliser allows, so nothing was changed.</string>
+    <string name="eq_profile_clipboard_none">There's no Ruru code on the clipboard. Copy one first, then try again.</string>
+    <string name="eq_profile_device_hint">Copy a code to share these three settings, or paste one to use it.</string>
+    <string name="eq_profile_device_matched">That profile was made for the full equaliser, so Ruru matched it to Bass, Mid and Treble as closely as it could.</string>
+    <string name="eq_profile_device_share">Share this sound</string>
+</resources>

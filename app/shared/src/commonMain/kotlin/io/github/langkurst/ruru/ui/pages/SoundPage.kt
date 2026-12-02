@@ -29,7 +29,7 @@ internal fun SoundPage(state: AppState, controller: HeadsetController) {
                 if (modes) ModesPanel(h, controller, column())
                 if (noise != null) NoisePanel(h, noise, controller, column())
             }
-            h.eq?.let { EqPanel(it, h.eqRange ?: -10..10, controller) }
+            h.eq?.let { EqPanel(it, h.eqRange ?: -10..10, controller, identity = profileIdentity(h)) }
             BrandControlsPanel(h, ControlCategory.SOUND, controller)
         }
     }

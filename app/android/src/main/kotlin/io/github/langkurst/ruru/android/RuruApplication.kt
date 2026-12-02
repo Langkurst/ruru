@@ -98,7 +98,7 @@ class RuruApplication : Application() {
      * when Ruru last closed runs again. Demo mode swaps in a fake backend and touches nothing real.
      */
     val proEq: ProEqModel by lazy {
-        ProEqModel(createSettingsStore(), scope, eqBackend, demoBackend = { FakeEqBackend(hasLimiter = true, setupNote = Words("eq_android_note")) })
+        ProEqModel(createSettingsStore(), scope, eqBackend, demoBackend = { FakeEqBackend(hasLimiter = true, setupNote = Words("eq_android_note")) }, files = backupFiles)
             .also { eq -> serviceNeeds.onStopRequested { eq.setEnabled(false) } }
     }
 }

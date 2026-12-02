@@ -16,7 +16,13 @@ data class ProEqPreset(
     val preampDb: Double = 0.0,
     val autoPreamp: Boolean = false,
     val isBuiltIn: Boolean = false,
+    /** The headphones this was made on (maker and model), for profiles; null for built-in presets and old saves. */
+    val maker: String? = null,
+    val model: String? = null,
 ) {
+    /** "Sony WH-1000XM5", or null when it does not say. */
+    val madeOn: String? get() = EqProfile.madeOnText(maker, model)
+
     fun sanitized(): ProEqPreset = copy(
         graphicGainsDb = ProEq.fitGains(graphicGainsDb),
         bands = bands.take(ProEq.MAX_BANDS).map { ProEq.clampBand(it) },
@@ -44,15 +50,23 @@ data class ProEqPreset(
             isBuiltIn = p.isBuiltIn,
         ).sanitized()
 
-        fun fromState(id: String, name: String, s: ProEqState): ProEqPreset = ProEqPreset(
+        fun fromState(id: String, name: String, s: ProEqState, maker: String? = null, model: String? = null): ProEqPreset = ProEqPreset(
             id = id,
             name = name,
+            maker = maker,
+            model = model,
             mode = s.mode,
             graphicGainsDb = s.graphicGainsDb,
             bands = s.bands,
             preampDb = s.preampDb,
             autoPreamp = s.autoPreamp,
         ).sanitized()
+
+        /** A saved preset from an imported [profile]; [id] is the new preset's id. A profile with no name is called [PresetStore.DEFAULT_NAME]. */
+        fun fromProfile(id: String, profile: EqProfile): ProEqPreset {
+            val state = EqProfiles.applyTo(profile, ProEqState())
+            return fromState(id, profile.name?.let { PresetStore.cleanName(it) } ?: PresetStore.DEFAULT_NAME, state, profile.maker, profile.model)
+        }
 
         val builtIn: List<ProEqPreset> by lazy { BuiltInPresets.all.map { fromEqPreset(it) } }
     }
@@ -75,15 +89,15 @@ data class PresetStore(
     fun byId(id: String?): ProEqPreset? = id?.let { wanted -> all().firstOrNull { it.id == wanted } }
 
     /** Save [state] as a new preset called [name]; returns the store and the new preset. */
-    fun saveNew(name: String, state: ProEqState): Pair<PresetStore, ProEqPreset> {
-        val preset = ProEqPreset.fromState(nextId(), cleanName(name) ?: DEFAULT_NAME, state)
+    fun saveNew(name: String, state: ProEqState, maker: String? = null, model: String? = null): Pair<PresetStore, ProEqPreset> {
+        val preset = ProEqPreset.fromState(nextId(), cleanName(name) ?: DEFAULT_NAME, state, maker, model)
         return copy(saved = saved + preset) to preset
     }
 
     /** Overwrite a saved preset with [state]. Built-ins and unknown ids are left alone. */
     fun update(id: String, state: ProEqState): PresetStore {
         val old = saved.firstOrNull { it.id == id } ?: return this
-        val next = ProEqPreset.fromState(old.id, old.name, state)
+        val next = ProEqPreset.fromState(old.id, old.name, state, old.maker, old.model)
         return copy(saved = saved.map { if (it.id == id) next else it })
     }
 
@@ -104,6 +118,12 @@ data class PresetStore(
     fun importAutoEq(text: String, name: String): Pair<PresetStore, ProEqPreset> {
         val parsed = AutoEqParser.parse(text, id = nextId(), name = cleanName(name) ?: DEFAULT_NAME)
         val preset = ProEqPreset.fromEqPreset(parsed).copy(isBuiltIn = false)
+        return copy(saved = saved + preset) to preset
+    }
+
+    /** Add an imported [profile] as a new saved preset; returns the store and the new preset. */
+    fun importProfile(profile: EqProfile): Pair<PresetStore, ProEqPreset> {
+        val preset = ProEqPreset.fromProfile(nextId(), profile)
         return copy(saved = saved + preset) to preset
     }
 
