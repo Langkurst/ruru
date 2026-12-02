@@ -319,4 +319,31 @@ class EqProfileTest {
         assertEquals("JBL Tune 770NC", EqProfile.madeOnText("JBL", "JBL Tune 770NC"))
         assertNotEquals(null, p.maker)
     }
+
+    @Test
+    fun `only plain JSON numbers and words are read, as on the website (finding D1)`() {
+        val band = """"bands":[{"type":"peak","freq":1000,"gain":GAIN,"q":1}]"""
+        assertEquals(-2.0, parsed(json(band.replace("GAIN", "-2"))).bands().single().gainDb)
+        assertEquals(1.5, parsed(json(band.replace("GAIN", "15e-1"))).bands().single().gainDb)
+        for (bad in listOf("0x10", ".5", "5.", "1_0", "5f", "5d", "+5", "05", "0x1p3", "NaN", "Infinity", "five", "'5'", "1.0e")) {
+            assertEquals(EqProfileError.NOT_A_PROFILE, refused(json(band.replace("GAIN", bad))), bad)
+        }
+        // A bad value is refused even where it is not used: an unknown key, or a key a later duplicate replaces.
+        assertEquals(EqProfileError.NOT_A_PROFILE, refused(json(""""x":0x10,""" + band.replace("GAIN", "2"))))
+        assertEquals(EqProfileError.NOT_A_PROFILE, refused(json(band.replace("\"gain\":GAIN", "\"gain\":.5,\"gain\":2"))))
+        // A raw control character inside a string, and nesting deeper than 32 levels.
+        assertEquals(EqProfileError.NOT_A_PROFILE, refused(json(""""x":"a${1.toChar()}b",""" + band.replace("GAIN", "2"))))
+        assertEquals(EqProfileError.NOT_A_PROFILE, refused(json(""""x":${"[".repeat(32)}${"]".repeat(32)},""" + band.replace("GAIN", "2"))))
+        parsed(json(""""x":${"[".repeat(30)}${"]".repeat(30)},""" + band.replace("GAIN", "2")))
+    }
+
+    @Test
+    fun `codes - padding must be right when present, and only ASCII digits name the version`() {
+        val good = parsed(json(""""bands":[{"type":"peak","freq":1000,"gain":2,"q":1}]""")).toCode()
+        val body = good.removePrefix(EqProfileCodec.CODE_PREFIX)
+        val needed = (4 - body.length % 4) % 4
+        assertIs<EqProfileParse.Ok>(EqProfileCodec.parse(good + "=".repeat(needed)))
+        assertEquals(EqProfileError.DAMAGED, refused(good + "=".repeat(needed + 1)))
+        assertEquals(EqProfileError.NOT_A_PROFILE, refused("RURU-EQ${0x661.toChar()}:$body"))
+    }
 }

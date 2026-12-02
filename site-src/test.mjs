@@ -91,7 +91,8 @@ for (const rel of pages) {
 }
 // ---- the EQ library pages
 {
-  const headers = fs.readFileSync(path.join(site, '_headers'), 'utf8');
+  // A Windows checkout may give the file CRLF line ends; the rules are read the same either way.
+  const headers = fs.readFileSync(path.join(site, '_headers'), 'utf8').replace(/\r\n/g, '\n');
   const cspOf = (block) => (block.match(/Content-Security-Policy: (.*)/g) || []).map((l) => l.slice(28));
   const blocks = headers.split(/^(?=\S)/m);
   const general = cspOf(blocks.find((b) => b.startsWith('/*')))[0];

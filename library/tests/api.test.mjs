@@ -23,7 +23,7 @@ function setup({ turnstile = true, secrets = true } = {}) {
   const calls = [];
   const deps = {
     now: () => clock,
-    fetch: async (url, init) => { calls.push({ url, body: String(init.body) }); return { json: async () => ({ success: turnstile === true || (turnstile === 'by-token' && /good/.test(String(init.body))) }) }; },
+    fetch: async (url, init) => { calls.push({ url, body: String(init.body) }); return { json: async () => ({ success: turnstile === true || (turnstile === 'by-token' && /good/.test(String(init.body))), hostname: 'ruru.test' }) }; },
   };
   const call = (method, path, { body, headers = {}, ip = '203.0.113.7' } = {}) => route(
     new Request(ORIGIN + path, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), 'cf-connecting-ip': ip, ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }),
@@ -144,6 +144,8 @@ test('one vote per install per profile; the install id is stored only as an HMAC
   j = await body(await v(id, INSTALL));
   assert.deepEqual(j, { votes: 1, counted: false });
   j = await body(await v(id, 'another-install-bbbbbbbb'));
+  assert.deepEqual(j, { votes: 1, counted: false }, 'one vote per address per profile per day');
+  j = await body(await v(id, 'another-install-bbbbbbbb', '192.0.2.2'));
   assert.equal(j.votes, 2);
   j = await body(await v(id2, INSTALL));
   assert.equal(j.votes, 1);

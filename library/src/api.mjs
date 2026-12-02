@@ -11,7 +11,7 @@
 //
 // env: DB (D1), LIBRARY_SECRET (16+ characters), TURNSTILE_SECRET, TURNSTILE_SITEKEY, ADMIN_TOKEN (32+ characters).
 
-import { validateForLibrary, toCode } from './eqcore.mjs';
+import { validateForLibrary, toCode, curveJson } from './eqcore.mjs';
 import { clean, hasProfanity, hasLink, LIMITS } from './text.mjs';
 import { derive, hmacHex, sha256Hex, safeEqual, randomId } from './crypto.mjs';
 
@@ -61,22 +61,49 @@ function needSecret(env) {
 }
 
 /**
+ * The part of the visitor's address that stands for one connection: an IPv4 address whole, an IPv6 address cut to its /64
+ * (a home line or a cheap server gets a whole /64, 2^64 addresses, so the full address would be a fresh allowance per request).
+ * IPv4 written inside IPv6 (::ffff:a.b.c.d) counts as IPv4. Anything unreadable is used as it is.
+ */
+export function addressPrefix(ip) {
+  const a = String(ip || 'local').trim().toLowerCase().replace(/%.*$/, '');
+  if (!a.includes(':')) return a;
+  const v4 = a.match(/^(?:0{1,4}:){5}ffff:(\d{1,3}(?:\.\d{1,3}){3})$/) || a.match(/^::(?:ffff:)?(\d{1,3}(?:\.\d{1,3}){3})$/);
+  if (v4) return v4[1];
+  const halves = a.split('::');
+  if (halves.length > 2) return a;
+  const head = halves[0] ? halves[0].split(':') : [];
+  let parts = head;
+  if (halves.length === 2) {
+    const tail = halves[1] ? halves[1].split(':') : [];
+    parts = [...head, ...Array(Math.max(0, 8 - head.length - tail.length)).fill('0'), ...tail];
+  }
+  if (parts.length < 4 || parts.slice(0, 4).some((h) => !/^[0-9a-f]{1,4}$/.test(h))) return a;
+  return parts.slice(0, 4).map((h) => h.replace(/^0+(?=.)/, '')).join(':') + '::/64';
+}
+
+const rateKey = async (env, text) => hmacHex(await derive(env.LIBRARY_SECRET, 'rate'), text);
+
+/**
  * Counts one hit for this visitor in this bucket and refuses past the limit. The counter key is
- * HMAC(secret, day | bucket | IP): the address is never written, and tomorrow the same visitor gets a new key.
+ * HMAC(secret, day | bucket | window | address prefix): the address is never written, and tomorrow the same visitor gets a
+ * new key. The counter is read first and written only while under the limit, so refused requests cost no D1 writes.
  */
 export async function rateLimit(env, request, bucket, now) {
   const { limit, seconds } = RATE[bucket];
-  const ip = request.headers.get('cf-connecting-ip') || 'local';
+  const ip = addressPrefix(request.headers.get('cf-connecting-ip'));
   const day = Math.floor(now / 86400);
   const window = Math.floor(now / seconds);
-  const key = await hmacHex(await derive(env.LIBRARY_SECRET, 'rate'), `${day}|${bucket}|${window}|${ip}`);
+  const key = await rateKey(env, `${day}|${bucket}|${window}|${ip}`);
+  const seen = await env.DB.prepare('SELECT count FROM rate_hits WHERE key = ?1').bind(key).first();
+  if (seen && seen.count >= limit) throw new Refusal(429, 'rate_limited', 'Too many tries. Please try again later.');
   const expires = (window + 1) * seconds + 86400;
   const row = await env.DB.prepare(
     'INSERT INTO rate_hits (key, expires_at, count) VALUES (?1, ?2, 1) ON CONFLICT (key) DO UPDATE SET count = count + 1 RETURNING count',
   ).bind(key, expires).first();
   if (row.count === 1) await env.DB.prepare('DELETE FROM rate_hits WHERE expires_at < ?1').bind(now).run(); // tidy up when a new counter starts
-  if (row.count > limit) throw new Refusal(429, 'rate_limited', 'Too many tries. Please try again later.');
-  return { key, ip };
+  if (row.count > limit) throw new Refusal(429, 'rate_limited', 'Too many tries. Please try again later.'); // two requests at once
+  return { key, ip, day };
 }
 
 const rowToProfile = (r) => ({
@@ -160,12 +187,21 @@ async function vote(request, env, deps) {
   if (!ID_RE.test(id)) throw new Refusal(400, 'bad_id', 'That profile id is not valid.');
   if (!INSTALL_RE.test(install)) throw new Refusal(400, 'bad_install', 'That install id is not valid.');
   const now = Math.floor(deps.now() / 1000);
-  await rateLimit(env, request, 'vote', now);
-  const exists = await env.DB.prepare("SELECT 1 AS ok FROM profiles WHERE id = ?1 AND status = 'approved'").bind(id).first();
+  const { ip, day } = await rateLimit(env, request, 'vote', now);
+  const exists = await env.DB.prepare("SELECT votes FROM profiles WHERE id = ?1 AND status = 'approved'").bind(id).first();
   if (!exists) throw new Refusal(404, 'not_found', 'There is no such profile.');
   const voter = await hmacHex(await derive(env.LIBRARY_SECRET, 'vote'), install);
-  const [ins, count] = await env.DB.batch([
+  // One vote per install per profile, and one per address prefix per profile per day, so install ids made up on one
+  // connection add nothing. Both are read first: a vote that does not count writes nothing.
+  const mark = await rateKey(env, `${day}|vote-once|${id}|${ip}`);
+  const [already, sameAddress] = await Promise.all([
+    env.DB.prepare('SELECT 1 AS ok FROM votes WHERE profile_id = ?1 AND voter_hash = ?2').bind(id, voter).first(),
+    env.DB.prepare('SELECT 1 AS ok FROM rate_hits WHERE key = ?1').bind(mark).first(),
+  ]);
+  if (already || sameAddress) return json({ votes: exists.votes, counted: false });
+  const [ins, , count] = await env.DB.batch([
     env.DB.prepare('INSERT OR IGNORE INTO votes (profile_id, voter_hash, created_at) VALUES (?1, ?2, ?3)').bind(id, voter, now),
+    env.DB.prepare('INSERT OR IGNORE INTO rate_hits (key, expires_at, count) VALUES (?1, ?2, 1)').bind(mark, (day + 2) * 86400),
     env.DB.prepare('UPDATE profiles SET votes = (SELECT COUNT(*) FROM votes WHERE profile_id = ?1) WHERE id = ?1 RETURNING votes').bind(id),
   ]);
   return json({ votes: count.results[0].votes, counted: (ins.meta?.changes ?? 0) > 0 });
@@ -173,19 +209,30 @@ async function vote(request, env, deps) {
 
 // ---------------------------------------------------------------- submitting
 
-async function verifyTurnstile(env, deps, token) {
+/** Cloudflare's published Turnstile test secrets (1x... always passes, 2x... always fails, 3x... token already spent). */
+const TEST_SECRET = /^[0-9]x0{20,}AA$/;
+/** A local test server (wrangler pages dev): the only place a test secret may be used. */
+const LOCAL_HOST = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/;
+
+async function verifyTurnstile(env, deps, token, request) {
   if (typeof env.TURNSTILE_SECRET !== 'string' || !env.TURNSTILE_SECRET) throw new Refusal(503, 'not_set_up', 'The library is not set up yet.');
+  const host = new URL(request.url).hostname;
+  const testKey = TEST_SECRET.test(env.TURNSTILE_SECRET);
+  // A test secret passes every answer, so on the real site it would switch the bot check off: refuse to run with one.
+  if (testKey && !LOCAL_HOST.test(host)) throw new Refusal(503, 'not_set_up', 'The library is not set up yet.');
   if (typeof token !== 'string' || !token || token.length > 2048) throw new Refusal(400, 'turnstile_missing', 'Please complete the check.');
-  let res;
+  let out;
   try {
     // The visitor's address is not sent: it is optional for Cloudflare and Ruru does not need it.
-    res = await deps.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+    const res = await deps.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token }).toString(),
     });
-    const out = await res.json();
-    if (out && out.success === true) return;
+    out = await res.json();
   } catch { throw new Refusal(502, 'turnstile_unreachable', 'The check could not be done. Please try again.'); }
+  // The answer must be for this site: a token solved on another site carries that site's hostname. With the test secret on a
+  // local test server Cloudflare answers for example.com, so only there is the hostname not compared.
+  if (out && out.success === true && (out.hostname === host || testKey)) return;
   throw new Refusal(400, 'turnstile_failed', 'The check did not pass. Please try again.');
 }
 
@@ -229,11 +276,12 @@ async function submit(request, env, deps) {
   const v = validateForLibrary(body.code);
   if (!v.ok) throw new Refusal(400, 'bad_code', CODE_ERRORS[v.error] || 'That is not a valid Ruru profile code.');
   await rateLimit(env, request, 'submit', now); // after the cheap checks, before anything that costs a call or a write
-  await verifyTurnstile(env, deps, body.turnstile);
+  await verifyTurnstile(env, deps, body.turnstile, request);
   const pending = await env.DB.prepare("SELECT COUNT(*) AS n FROM profiles WHERE status = 'pending'").first();
   if (pending.n >= MAX_PENDING) throw new Refusal(503, 'busy', 'Too many profiles are waiting. Please try again in a few days.');
   const code = canonicalCode(v.profile, f);
-  const codeHash = await sha256Hex(code);
+  // The same curve is one entry whatever it is called: the hash covers the preamp and the bands, not the title or headphones.
+  const codeHash = await sha256Hex(curveJson(v.profile.curve));
   const id = randomId();
   try {
     await env.DB.prepare(

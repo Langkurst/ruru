@@ -18,7 +18,7 @@ export const LIMITS = Object.freeze({
   MIN_FREQUENCY_HZ: 20, MAX_FREQUENCY_HZ: 20000, MIN_PREAMP_DB: -30, MAX_PREAMP_DB: 0, MAX_BANDS: 20,
   DEVICE_MIN: -10, DEVICE_MAX: 10, GRAPHIC_Q: 1.41,
 });
-/** How far above 0 dB the loudest point may sit: the preamp is written to 0.1 dB, so half of that. */
+/** How far above 0 dB the loudest point may sit: the preamp is written to 0.1 dB, so half of that. EqSafety.TOLERANCE_DB. */
 export const PEAK_SLACK_DB = 0.05;
 export const SAMPLE_RATE = 48000;
 
@@ -28,8 +28,25 @@ export const E = Object.freeze({
   TOO_MANY_BANDS: 'TOO_MANY_BANDS', OUT_OF_RANGE: 'OUT_OF_RANGE', DAMAGED: 'DAMAGED',
 });
 
-const BOM = String.fromCharCode(0xfeff);
 const refused = (error) => ({ ok: false, error });
+/** Deepest nesting of arrays and objects a profile may have (it needs 3). EqProfileCodec.MAX_DEPTH. */
+export const MAX_DEPTH = 32;
+// Kotlin's Char.isWhitespace (JVM): \t \n \v \f \r, U+001C..U+001F and the Unicode space separators (Zs, Zl, Zp);
+// not JavaScript's \s or trim(), which also take U+FEFF and leave U+001C..U+001F: the app and the site must read the same text.
+// Loops, not regular expressions: a trailing-space pattern backtracks for seconds over 16 KB of inner spaces.
+const isKtWs = (c) => (c >= 0x09 && c <= 0x0d) || (c >= 0x1c && c <= 0x20) || c === 0xa0 || c === 0x1680 ||
+  (c >= 0x2000 && c <= 0x200a) || c === 0x2028 || c === 0x2029 || c === 0x202f || c === 0x205f || c === 0x3000;
+function ktTrim(s) {
+  let a = 0, b = s.length;
+  while (a < b && isKtWs(s.charCodeAt(a))) a++;
+  while (b > a && isKtWs(s.charCodeAt(b - 1))) b--;
+  return s.slice(a, b);
+}
+function ktStripWs(s) {
+  let out = '';
+  for (let i = 0; i < s.length; i++) if (!isKtWs(s.charCodeAt(i))) out += s[i];
+  return out;
+}
 const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 const isControl = (c) => c <= 0x1f || (c >= 0x7f && c <= 0x9f);
 const hasControl = (s) => { for (let i = 0; i < s.length; i++) if (isControl(s.charCodeAt(i))) return true; return false; };
@@ -39,21 +56,42 @@ function text(o, key, max) {
   const e = o[key];
   if (e === undefined || e === null) return { value: null };
   if (typeof e !== 'string') return null;
-  const t = e.trim();
+  const t = ktTrim(e);
   if (t.length > max || hasControl(t)) return null;
   return { value: t === '' ? null : t };
 }
 
 function base64UrlToBytes(body) {
-  // Same as Kotlin Base64.UrlSafe with optional padding: a length of 1 mod 4 is invalid.
+  // Same as Kotlin Base64.UrlSafe.withPadding(PRESENT_OPTIONAL): padding may be left out, but when it is there it must be
+  // exactly right; a length of 1 mod 4 is invalid; and the unused bits of the last symbol must be zero.
   const stripped = body.replace(/=+$/, '');
+  const pad = body.length - stripped.length;
   if (/=/.test(stripped) || stripped.length % 4 === 1) return null;
+  if (pad > 0 && (stripped.length % 4 === 0 || stripped.length % 4 + pad !== 4)) return null;
   try {
     const bin = atob(stripped.replace(/-/g, '+').replace(/_/g, '/'));
     const out = new Uint8Array(bin.length);
     for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    if (bytesToBase64Url(out) !== stripped) return null; // non-zero pad bits
     return out;
   } catch { return null; }
+}
+
+/** No raw control character inside a string and at most MAX_DEPTH levels: the same pre-check as EqProfileCodec.plainJsonShape. */
+function plainJsonShape(json) {
+  let depth = 0, inString = false, escaped = false;
+  for (let i = 0; i < json.length; i++) {
+    const c = json.charCodeAt(i);
+    if (inString) {
+      if (escaped) escaped = false;
+      else if (c === 0x5c) escaped = true;
+      else if (c === 0x22) inString = false;
+      else if (c < 0x20) return false;
+    } else if (c === 0x22) inString = true;
+    else if (c === 0x5b || c === 0x7b) { if (++depth > MAX_DEPTH) return false; }
+    else if (c === 0x5d || c === 0x7d) depth--;
+  }
+  return true;
 }
 
 export function bytesToBase64Url(bytes) {
@@ -65,7 +103,8 @@ export function bytesToBase64Url(bytes) {
 /** Reads a file's text or a code. Never throws. Returns {ok:true, profile} or {ok:false, error}. */
 export function parse(input) {
   try {
-    const t = String(input ?? '').trim().replace(BOM, '').trim();
+    // Kotlin: text.trim().removePrefix("\uFEFF").trim(): one byte order mark at the very start, nothing else.
+    const t = ktTrim(ktTrim(String(input ?? '')).replace(/^\uFEFF/, ''));
     if (t.length > MAX_TEXT_LENGTH) return refused(E.TOO_BIG);
     if (t.slice(0, 7).toUpperCase() === 'RURU-EQ') return parseCode(t);
     if (t.startsWith('{')) return parseJson(t);
@@ -74,7 +113,7 @@ export function parse(input) {
 }
 
 function parseCode(code) {
-  const compact = code.replace(/\s+/g, '');
+  const compact = ktStripWs(code);
   const colon = compact.indexOf(':');
   if (colon < 0) return refused(E.NOT_A_PROFILE);
   const digits = compact.slice(7, colon);
@@ -92,6 +131,7 @@ function parseCode(code) {
 }
 
 function parseJson(json) {
+  if (!plainJsonShape(json)) return refused(E.NOT_A_PROFILE);
   let root;
   try { root = JSON.parse(json); } catch { return refused(E.NOT_A_PROFILE); }
   if (root === null || typeof root !== 'object' || Array.isArray(root)) return refused(E.NOT_A_PROFILE);
@@ -163,6 +203,8 @@ export function toJson(p) {
 }
 export const toCode = (p) => CODE_PREFIX + bytesToBase64Url(new TextEncoder().encode(toJson(p)));
 export const toFileText = (p) => toJson(p) + '\n';
+/** The curve alone (preamp and bands, or the three device values) as JSON: how the library spots the same curve twice. */
+export const curveJson = (curve) => toJson({ name: null, app: null, maker: null, model: null, curve });
 
 // ---- response (RBJ cookbook, as Biquad.kt)
 
@@ -224,23 +266,109 @@ export function responseDb(bands, freqs) {
   });
 }
 
-/** Highest point of the curve with the preamp applied, over a fine grid plus every band's own centre. */
-export function peakAfterPreampDb(curve, gridPoints = 2048) {
-  const pre = curve.kind === 'parametric' ? curve.preamp : 0;
-  const bands = activeBands(curve);
-  if (!bands.length) return pre;
-  const freqs = logSpaced(gridPoints).concat(bands.map((b) => b.freq));
-  let peak = -Infinity;
-  for (const g of responseDb(bands, freqs)) if (g > peak) peak = g;
-  return peak + pre;
+// ---- the safety rule (EqSafety.kt, step for step; library/tests/fixtures/eq-safety.json holds both to it)
+
+/** Fixed grid of the true-peak search: log-spaced 20 Hz to 20 kHz at 48 kHz. EqSafety.GRID_POINTS. */
+export const SAFETY_GRID_POINTS = 1024;
+/** How far above 0 dB Android may run a curve with its limiter on. EqSafety.LIMITER_CEILING_DB. */
+export const LIMITER_CEILING_DB = 12;
+const MARGIN_DB = 0.01, REFINE_PEAKS = 4, REFINE_STEPS = 24, SCALE_STEPS = 16;
+const INV_PHI = (Math.sqrt(5) - 1) / 2;
+
+let grid = null;
+function safetyGrid() {
+  if (grid) return grid;
+  const n = SAFETY_GRID_POINTS, lo = Math.log(LIMITS.MIN_FREQUENCY_HZ), step = (Math.log(LIMITS.MAX_FREQUENCY_HZ) - lo) / (n - 1);
+  const logs = new Float64Array(n), c1 = new Float64Array(n), s1 = new Float64Array(n), c2 = new Float64Array(n), s2 = new Float64Array(n);
+  for (let i = 0; i < n; i++) {
+    logs[i] = lo + step * i;
+    const w = 2 * Math.PI * Math.exp(logs[i]) / SAMPLE_RATE;
+    c1[i] = Math.cos(w); s1[i] = Math.sin(w); c2[i] = Math.cos(2 * w); s2[i] = Math.sin(2 * w);
+  }
+  return (grid = { n, logs, c1, s1, c2, s2 });
 }
 
-/** The library's safety rule: every band within -12..+12 dB, and the loudest point after the preamp at most 0 dB. */
-export function checkSafety(curve, gridPoints = 2048) {
+/** Sum in dB of the sections' magnitudes, as one product of power ratios and one log. */
+function sumDb(cs, c1, s1, c2, s2) {
+  let ratio = 1, extra = 0;
+  for (const [b0, b1, b2, a1, a2] of cs) {
+    const nr = b0 + b1 * c1 + b2 * c2, ni = -(b1 * s1 + b2 * s2);
+    const dr = 1 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2);
+    const num = nr * nr + ni * ni, den = dr * dr + di * di;
+    if (den <= 0 || num <= 0) extra += num <= 0 ? -200 : 200; else ratio *= num / den;
+  }
+  return 10 * Math.log10(ratio) + extra;
+}
+function sumAt(cs, f) {
+  const w = 2 * Math.PI * f / SAMPLE_RATE;
+  return sumDb(cs, Math.cos(w), Math.sin(w), Math.cos(2 * w), Math.sin(2 * w));
+}
+
+/** True peak (dB) of the switched-on bands alone (0 for none): the grid, every band's centre, and the four top bumps refined. */
+export function bandsPeakDb(bands) {
+  const on = bands.filter((b) => b.on);
+  if (!on.length) return 0;
+  const cs = on.map((b) => coeffs(b.type, b.freq, b.gain, b.q));
+  const g = safetyGrid();
+  const db = new Float64Array(g.n);
+  let peak = -Infinity;
+  for (let i = 0; i < g.n; i++) { db[i] = sumDb(cs, g.c1[i], g.s1[i], g.c2[i], g.s2[i]); if (db[i] > peak) peak = db[i]; }
+  for (const b of on) peak = Math.max(peak, sumAt(cs, b.freq));
+  const maxima = [];
+  for (let i = 0; i < g.n; i++) if ((i === 0 || db[i] >= db[i - 1]) && (i === g.n - 1 || db[i] >= db[i + 1])) maxima.push(i);
+  maxima.sort((x, y) => (db[y] - db[x]) || (x - y));
+  for (const i of maxima.slice(0, REFINE_PEAKS)) {
+    let a = g.logs[Math.max(0, i - 1)], b = g.logs[Math.min(g.n - 1, i + 1)];
+    let c = b - INV_PHI * (b - a), d = a + INV_PHI * (b - a);
+    let fc = sumAt(cs, Math.exp(c)), fd = sumAt(cs, Math.exp(d));
+    for (let k = 0; k < REFINE_STEPS; k++) {
+      if (fc >= fd) { b = d; d = c; fd = fc; c = b - INV_PHI * (b - a); fc = sumAt(cs, Math.exp(c)); }
+      else { a = c; c = d; fc = fd; d = a + INV_PHI * (b - a); fd = sumAt(cs, Math.exp(d)); }
+    }
+    peak = Math.max(peak, fc, fd);
+  }
+  return peak;
+}
+
+const lowered = (ceiling, peak) => Math.floor((ceiling - peak - MARGIN_DB) * 10) / 10;
+const scaled = (bands, s) => bands.map((b) => ({ ...b, gain: Math.trunc(b.gain * s * 10) / 10 + 0 }));
+
+/**
+ * Bands (within the equaliser's limits) and a preamp brought to a true peak of at most ceilingDb: first by lowering the preamp
+ * (to 0.1 dB, never below -30), then by scaling every gain, cuts too, towards 0. A curve that already fits comes back as it is.
+ * Returns {bands, preamp, gainsScaled, peakDb, safe}; never play a result whose safe is false. EqSafety.limit.
+ */
+export function safeCurve(bands, preamp, ceilingDb = 0) {
+  const done = (b, p, scaledGains, peakDb) => ({ bands: b, preamp: p, gainsScaled: scaledGains, peakDb, safe: peakDb <= ceilingDb + PEAK_SLACK_DB });
+  const peak = bandsPeakDb(bands);
+  if (peak + preamp <= ceilingDb + PEAK_SLACK_DB) return done(bands, preamp, false, peak + preamp);
+  const wanted = lowered(ceilingDb, peak);
+  if (wanted >= LIMITS.MIN_PREAMP_DB) { const p = Math.min(wanted, preamp); return done(bands, p, false, peak + p); }
+  const budget = ceilingDb - LIMITS.MIN_PREAMP_DB - MARGIN_DB;
+  let lo = 0, hi = 1, best = scaled(bands, 0), bestPeak = bandsPeakDb(best);
+  for (let k = 0; k < SCALE_STEPS; k++) {
+    const mid = (lo + hi) / 2, b = scaled(bands, mid), p = bandsPeakDb(b);
+    if (p <= budget) { lo = mid; best = b; bestPeak = p; } else hi = mid;
+  }
+  const p = Math.min(preamp, Math.max(LIMITS.MIN_PREAMP_DB, lowered(ceilingDb, bestPeak)));
+  return done(best, p, true, bestPeak + p);
+}
+
+/** Highest point of the curve with the preamp applied: the true peak, as safeCurve measures it. */
+export function peakAfterPreampDb(curve) {
+  const pre = curve.kind === 'parametric' ? curve.preamp : 0;
+  return bandsPeakDb(activeBands(curve)) + pre;
+}
+
+/**
+ * The library's safety rule: every band within -12..+12 dB, and the true peak after the preamp at most 0 dB (within
+ * PEAK_SLACK_DB). Exactly the curves the app adds unchanged: safeCurve leaves them as they are.
+ */
+export function checkSafety(curve) {
   if (curve.kind === 'parametric') {
     for (const b of curve.bands) if (b.gain < LIMITS.MIN_GAIN_DB || b.gain > LIMITS.MAX_GAIN_DB) return { ok: false, reason: 'band_gain', peakDb: NaN };
   }
-  const peakDb = peakAfterPreampDb(curve, gridPoints);
+  const peakDb = peakAfterPreampDb(curve);
   if (!(peakDb <= PEAK_SLACK_DB)) return { ok: false, reason: 'peak_above_zero', peakDb };
   return { ok: true, peakDb };
 }
@@ -249,13 +377,13 @@ export function checkSafety(curve, gridPoints = 2048) {
  * What the library accepts from a code: it must parse, be a Pro EQ curve with at least one band switched on,
  * and pass the safety rule. Returns {ok:true, profile, peakDb} or {ok:false, error}.
  */
-export function validateForLibrary(codeText, opts = {}) {
+export function validateForLibrary(codeText) {
   const r = parse(codeText);
   if (!r.ok) return { ok: false, error: r.error };
   const c = r.profile.curve;
   if (c.kind !== 'parametric') return { ok: false, error: 'DEVICE_NOT_SUPPORTED' };
   if (!c.bands.some((b) => b.on)) return { ok: false, error: 'EMPTY_CURVE' };
-  const s = checkSafety(c, opts.gridPoints || 2048);
+  const s = checkSafety(c);
   if (!s.ok) return { ok: false, error: s.reason.toUpperCase(), peakDb: s.peakDb };
   return { ok: true, profile: r.profile, peakDb: s.peakDb };
 }

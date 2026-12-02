@@ -202,3 +202,24 @@ test('previewPath draws a path inside its box', () => {
   assert.equal(zeroY, 24);
   for (const y of d.match(/ ([\d.]+)/g)) assert.ok(Number(y) >= 0 && Number(y) <= 48);
 });
+
+// Finding D1: the website and server refuse what the app refuses, so a code reads the same everywhere.
+test('reader parity with the app: padding, byte order marks, nesting, whitespace', () => {
+  const BOM = String.fromCharCode(0xfeff), US = String.fromCharCode(0x1f), NBSP = String.fromCharCode(0xa0);
+  const j = json('"device":{"bass":1,"mid":1,"treble":1}');
+  const c = eq.toCode(parsed(j));
+  const body = c.slice(9), need = (4 - body.length % 4) % 4;
+  parsed(c + '='.repeat(need));
+  assert.equal(refusedWith(c + '='.repeat(need + 1)), 'DAMAGED', 'too much padding');
+  if (need === 2) assert.equal(refusedWith(c + '='), 'DAMAGED', 'too little padding');
+  // A last symbol with bits the bytes do not use is not base64 the app reads.
+  const last = body[body.length - 1], alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  if (need > 0) assert.equal(refusedWith(c.slice(0, -1) + alphabet[alphabet.indexOf(last) + 1]), 'DAMAGED', 'non-zero pad bits');
+  parsed(BOM + j);
+  assert.equal(refusedWith(BOM + BOM + j), 'NOT_A_PROFILE', 'two byte order marks');
+  parsed(' ' + NBSP + j + US + '\n');
+  parsed(json('"x":' + '['.repeat(30) + ']'.repeat(30) + ',"device":{"bass":1,"mid":1,"treble":1}'));
+  assert.equal(refusedWith(json('"x":' + '['.repeat(32) + ']'.repeat(32) + ',"device":{"bass":1,"mid":1,"treble":1}')), 'NOT_A_PROFILE', 'nesting past 32');
+  assert.equal(refusedWith('RURU-EQ' + String.fromCharCode(0x661) + ':' + body), 'NOT_A_PROFILE', 'only ASCII digits name the version');
+  assert.equal(parsed(json('"name":"  Warm' + '\\' + 'u001f","device":{"bass":1,"mid":1,"treble":1}')).name, 'Warm', 'trimmed the way Kotlin trims');
+});

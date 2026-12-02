@@ -3,7 +3,7 @@
 // fail the run; when the finding is fixed, drop the todo so the test guards the fix.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { route, RATE } from '../src/api.mjs';
+import { route, RATE, addressPrefix } from '../src/api.mjs';
 import { toCode } from '../src/eqcore.mjs';
 import { fakeD1 } from './fakeD1.mjs';
 
@@ -14,13 +14,13 @@ const pk = (freq, gain, q = 1.41) => ({ type: 'peak', freq, gain, q, on: true })
 const code = (preamp = -5, bands = [pk(1000, 4), pk(100, -2)]) =>
   toCode({ name: null, app: null, maker: null, model: null, curve: { kind: 'parametric', preamp, bands } });
 
-function setup({ siteverify = () => ({ success: true }) } = {}) {
+function setup({ siteverify = () => ({ success: true, hostname: 'ruru.test' }), origin = ORIGIN, turnstileSecret = 'ts' } = {}) {
   const DB = fakeD1();
-  const env = { DB, LIBRARY_SECRET: 'sec-review-secret-0123456789', TURNSTILE_SECRET: 'ts', TURNSTILE_SITEKEY: 'k', ADMIN_TOKEN: ADMIN };
+  const env = { DB, LIBRARY_SECRET: 'sec-review-secret-0123456789', TURNSTILE_SECRET: turnstileSecret, TURNSTILE_SITEKEY: 'k', ADMIN_TOKEN: ADMIN };
   let clock = T0;
   const deps = { now: () => clock, fetch: async () => ({ json: async () => siteverify() }) };
   const call = (method, path, { body, headers = {}, ip = '203.0.113.7' } = {}) => route(
-    new Request(ORIGIN + path, { method, headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), 'cf-connecting-ip': ip, ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }),
+    new Request(origin + path, { method, headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), 'cf-connecting-ip': ip, ...headers }, body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body) }),
     env, deps,
   );
   return { DB, env, call, advance: (ms) => { clock += ms; } };
@@ -38,41 +38,93 @@ const install = (i) => ('stuffer' + String(i).padStart(12, '0')).slice(0, 24);
 
 // ---------------------------------------------------------------- vote stuffing
 
-test('FINDING vote stuffing: one address can add many votes to one profile with made-up install ids', { todo: 'per-address-per-profile cap missing' }, async () => {
+test('FINDING V1 fixed: one address adds one vote a day to a profile, whatever install ids it makes up', async () => {
   const s = setup();
   const id = await oneApproved(s);
   let last;
   for (let i = 0; i < RATE.vote.limit; i++) last = await json(await s.call('POST', '/api/vote', { body: { id, install: install(i) } }));
-  // Safe would be: one address gives a profile one vote a day, whatever install ids it makes up.
   assert.equal(last.votes, 1, `one address gave ${last.votes} votes`);
+  assert.equal(last.counted, false);
+  // Another address still counts, and the next day the same address may vote again (with an install that has not voted).
+  assert.equal((await json(await s.call('POST', '/api/vote', { body: { id, install: install(9000) }, ip: '203.0.113.8' }))).votes, 2);
+  s.advance(86400 * 1000);
+  assert.equal((await json(await s.call('POST', '/api/vote', { body: { id, install: install(9001) } }))).votes, 3);
 });
 
-test('FINDING vote stuffing: IPv6 addresses inside one /64 each get a fresh allowance', { todo: 'rate key uses the full IPv6 address' }, async () => {
+test('FINDING V1 fixed: IPv6 addresses inside one /64 share one allowance and one vote', async () => {
   const s = setup();
   const id = await oneApproved(s);
   let last;
   for (let i = 0; i < 300; i++) {
     const ip = `2001:db8:1:2::${i.toString(16)}`; // one home connection or one cheap VPS has 2^64 of these
-    last = await json(await s.call('POST', '/api/vote', { body: { id, install: install(i) }, ip }));
+    last = await s.call('POST', '/api/vote', { body: { id, install: install(i) }, ip });
   }
-  assert.ok(last.votes <= RATE.vote.limit, `one /64 gave ${last.votes} votes`);
+  assert.equal(last.status, 429, 'past the allowance the whole /64 is refused');
+  const votes = s.DB.raw.prepare('SELECT votes FROM profiles WHERE id = ?').get(id).votes;
+  assert.equal(votes, 1, `one /64 gave ${votes} votes`);
+  const other = await s.call('POST', '/api/vote', { body: { id, install: install(5000) }, ip: '2001:db8:1:3::1' });
+  assert.equal((await json(other)).votes, 2, 'the next /64 is another connection');
 });
 
-test('FINDING refused requests still write: every request past the limit adds a D1 row write', { todo: 'count before writing' }, async () => {
+test('address prefixes: IPv4 whole, IPv6 to its /64, IPv4 inside IPv6 as IPv4', () => {
+  assert.equal(addressPrefix('203.0.113.7'), '203.0.113.7');
+  assert.equal(addressPrefix('2001:db8:1:2::1'), '2001:db8:1:2::/64');
+  assert.equal(addressPrefix('2001:0DB8:0001:0002:ffff:ffff:ffff:ffff'), '2001:db8:1:2::/64');
+  assert.equal(addressPrefix('2001:db8::1'), '2001:db8:0:0::/64');
+  assert.equal(addressPrefix('2001:db8:0:0:1::'), '2001:db8:0:0::/64');
+  assert.equal(addressPrefix('fe80::1%eth0'), 'fe80:0:0:0::/64');
+  assert.equal(addressPrefix('::ffff:198.51.100.4'), '198.51.100.4');
+  assert.equal(addressPrefix('0:0:0:0:0:ffff:198.51.100.4'), '198.51.100.4');
+  assert.equal(addressPrefix(null), 'local');
+  assert.equal(addressPrefix('not:an:address'), 'not:an:address');
+});
+
+test('submit allowance is per /64 too', async () => {
+  const s = setup();
+  for (let i = 0; i < RATE.submit.limit; i++) {
+    const r = await s.call('POST', '/api/submit', { body: form({ title: `T${i}`, code: code(-5 - i) }), ip: `2001:db8:9:9::${i + 1}` });
+    assert.equal(r.status, 201);
+  }
+  assert.equal((await s.call('POST', '/api/submit', { body: form({ title: 'Over', code: code(-20) }), ip: '2001:db8:9:9:abcd::1' })).status, 429);
+});
+
+test('FINDING R1 fixed: requests past the limit write nothing', async () => {
   const s = setup();
   const id = await oneApproved(s);
   for (let i = 0; i < RATE.vote.limit + 500; i++) await s.call('POST', '/api/vote', { body: { id, install: install(i) } });
   const max = s.DB.raw.prepare('SELECT MAX(count) AS c FROM rate_hits').get().c;
   assert.ok(max <= RATE.vote.limit + 1, `the counter was written ${max} times; 100,000 refused requests a day use up D1's free daily writes`);
+  // Count every write from here on: a refused request (429) and a vote that does not count must not write at all.
+  let writes = 0;
+  const prep = s.DB.prepare;
+  s.DB.prepare = (sql) => { if (!/^\s*select/i.test(sql)) writes++; return prep(sql); };
+  assert.equal((await s.call('POST', '/api/vote', { body: { id, install: install(99999) } })).status, 429);
+  assert.equal(writes, 0, 'a refused request writes nothing');
+  assert.equal((await s.call('POST', '/api/vote', { body: { id, install: install(99998) }, ip: '203.0.113.200' })).status, 200);
+  writes = 0;
+  assert.equal((await json(await s.call('POST', '/api/vote', { body: { id, install: install(99997) }, ip: '203.0.113.200' }))).counted, false);
+  assert.equal(writes, 1, 'only the rate counter is written for a vote that does not count');
 });
 
 // ---------------------------------------------------------------- Turnstile
 
-test('FINDING Turnstile: an answer for another hostname (or a test key) is accepted', { todo: 'siteverify hostname not checked' }, async () => {
+test('FINDING T1 fixed: an answer for another hostname is refused, and a test key never runs on the real site', async () => {
   // Cloudflare's test secret answers success with hostname "example.com"; a widget mixed up with another site's answers for that site.
   const s = setup({ siteverify: () => ({ success: true, hostname: 'example.com', action: '' }) });
   const r = await s.call('POST', '/api/submit', { body: form() });
   assert.notEqual(r.status, 201);
+  assert.equal(r.status, 400);
+  for (const sv of [() => ({ success: true }), () => ({ success: true, hostname: 'ruru.test.evil.example' }), () => ({ success: false, hostname: 'ruru.test' })]) {
+    assert.equal((await setup({ siteverify: sv }).call('POST', '/api/submit', { body: form() })).status, 400);
+  }
+  assert.equal((await setup().call('POST', '/api/submit', { body: form() })).status, 201, 'the right hostname passes');
+  // Cloudflare's test secret passes anything: refused (503) on the real site, allowed on a local test server.
+  const test = '1x0000000000000000000000000000000AA';
+  const live = setup({ turnstileSecret: test, siteverify: () => ({ success: true, hostname: 'example.com' }) });
+  assert.equal((await live.call('POST', '/api/submit', { body: form() })).status, 503);
+  assert.equal(live.DB.raw.prepare('SELECT COUNT(*) AS n FROM profiles').get().n, 0);
+  const local = setup({ turnstileSecret: test, origin: 'http://localhost:8788', siteverify: () => ({ success: true, hostname: 'example.com' }) });
+  assert.equal((await local.call('POST', '/api/submit', { body: form() })).status, 201);
 });
 
 test('Turnstile: failure, missing, oversized and unreachable tokens are refused before any write', async () => {
@@ -127,10 +179,12 @@ test('submit: wrong types, huge bodies and non-JSON are refused without a write'
   assert.equal(s.DB.raw.prepare('SELECT COUNT(*) AS n FROM profiles').get().n, 0);
 });
 
-test('FINDING duplicates: the same curve under a new title is a new entry', { todo: 'code_hash covers the title, maker and model' }, async () => {
+test('FINDING DUP fixed: the same curve under a new title, maker or model is the same entry', async () => {
   const s = setup();
   assert.equal((await s.call('POST', '/api/submit', { body: form({ title: 'One' }), ip: '192.0.2.1' })).status, 201);
   assert.equal((await s.call('POST', '/api/submit', { body: form({ title: 'Two' }), ip: '192.0.2.2' })).status, 409);
+  assert.equal((await s.call('POST', '/api/submit', { body: form({ title: 'Three', maker: 'Bose', model: 'QC Ultra' }), ip: '192.0.2.3' })).status, 409);
+  assert.equal((await s.call('POST', '/api/submit', { body: form({ title: 'Four', code: code(-5.1) }), ip: '192.0.2.4' })).status, 201, 'another curve is new');
 });
 
 // ---------------------------------------------------------------- CSRF, CORS, admin

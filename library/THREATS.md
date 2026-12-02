@@ -3,10 +3,10 @@
 Reviewed 2 December 2026 against main at 5928916 (library-web, library-seed and library-app merged). STRIDE for each way in, what
 already stops it, and what is left. Findings carry an id (A1, V1, ...) used by the tests:
 
-- `library/tests/security.test.mjs`: the API on a fake D1. Tests named `FINDING ...` are `todo`: they state what should hold and fail today.
+- `library/tests/security.test.mjs`: the API on a fake D1. Tests named `FINDING ...` were `todo` until fixed; all are regular tests now (see Status below).
 - `library/tests/fuzz.test.mjs`: 12,000 inputs through the website and server reader and the library safety rule.
 - `core/dsp/src/jvmTest/.../EqProfileFuzzTest.kt`: 14,000 inputs through the app reader, EqLinks, the AutoEq reader and EqSafety;
-  `FINDING A1` is `@Ignore`d until fixed. With `RURU_FUZZ_CORPUS=<file>` set for both, the JS run writes its inputs and the Kotlin run
+  `FINDING A1` is a regular test since the fix. With `RURU_FUZZ_CORPUS=<file>` set for both, the JS run writes its inputs and the Kotlin run
   compares the two readers.
 
 Assets: the listener's hearing and speakers (a curve must never play above 0 dB), the honesty of the vote counts and the queue, the
@@ -70,3 +70,21 @@ Only after a press (NetworkGuardTest, LibraryModel). Android refuses redirects. 
 https redirects to any host for GET (`UpdateHttp.kt:194`), and iPhone's NSURLSession follows redirects, re-sending the vote body on a
 307/308, before the `finalHost` check (`LibraryTransport.ios.kt:80`); the interface says a redirect is a failure. The install id comes
 from `kotlin.random.Random` (`Library.kt:363`), not a secure generator.
+
+## Status: every finding fixed (2 December 2026)
+
+Each `FINDING` test is now a regular test that fails on the code reviewed above and passes on the fix.
+
+| Id | Fix | Guarded by |
+|---|---|---|
+| A1 | `EqSafety` (Kotlin) and `safeCurve` (eqcore.mjs) are one rule: the true peak of the combined response on a fixed 1,024-point grid, at every band's centre, with the four highest bumps refined; the preamp is lowered, and past -30 dB every gain (cuts too) is scaled towards 0; a curve that still cannot be held is refused (the app shows "outside what the equaliser allows" and changes nothing). Android's planner runs the same rule before DynamicsProcessing: at most +12 dB with the limiter on (what it is tuned for), 0 dB with it off | `FINDING A1` in EqProfileFuzzTest, EqSafetyTest, EqRunPolicyTest, `library/tests/safety.test.mjs` and EqSafetyFixturesTest on the shared `library/tests/fixtures/eq-safety.json` (57 curves, both languages, same preamp and gains to the bit) |
+| P1 | No easing loop: at most 18 sweeps of 1,024 points. Worst legal curves 1.3 to 1.6 ms warm (was 27 ms warm, 188 ms cold); slowest in the fuzz 3.7 ms. Stays on the calling thread | the worst-case test asserts under 30 ms |
+| V1 | Rate limits keyed on the address prefix (IPv4 whole, IPv6 /64, IPv4-in-IPv6 as IPv4); one vote per prefix per profile per day as well as one per hashed install | `FINDING V1` (both), `address prefixes`, `submit allowance is per /64 too` |
+| R1 | The counter is read first and only written under the limit; a vote that does not count writes only its counter | `FINDING R1` counts writes |
+| T1 | `success` and `hostname` equal to the request's host; a Cloudflare test secret answers 503 except on a local test server | `FINDING T1` |
+| D1 | The app reads only plain JSON (number grammar, bare words, raw control characters, 32 levels, ASCII version digits); the website reads padding, byte order marks, whitespace and nesting the way the app does | differential: 12,030 of 12,030 inputs agree, 0 read to different values (was 360 disagreements); parity tests in EqProfileTest and eqcore.test.mjs |
+| DUP | `code_hash` is SHA-256 of the curve alone (`curveJson`), also in the seed import. The live database is still empty, so nothing needs re-hashing | `FINDING DUP` |
+| N1 | Desktop: `JdkUpdateHttp(followRedirects = false)` for the library (the updater still follows https redirects). iPhone: a session delegate answers every redirect with "do not follow" | RedirectTest |
+| Nits | Install id from `SecureRandom` / `SecRandomCopyBytes`; iPhone checks the file size and reads at most 256 KB + 1 byte; admin token in `sessionStorage` (an old `localStorage` copy is removed); Turnstile loads only when Submit is pressed (PRIVACY.md says so); `site-src/test.mjs` reads `_headers` with either line ending | RedirectTest (source checks), `node site-src/test.mjs` |
+
+Not checked here: the Swift change compiles only on the Mac CI; nothing was deployed or run against the live database.

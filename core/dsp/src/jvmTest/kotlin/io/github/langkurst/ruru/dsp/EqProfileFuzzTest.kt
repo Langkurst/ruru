@@ -93,7 +93,7 @@ class EqProfileFuzzTest {
         return fs.maxOf { f -> on.sumOf { magDb(it, f) } } + preamp
     }
 
-    private class Stats { var read = 0; var adjusted = 0; var slowest = 0.0; var slowestSafety = 0.0; var a1 = 0; var worstA1 = Double.NEGATIVE_INFINITY; var worstPeak = Double.NEGATIVE_INFINITY; val refused = HashMap<EqProfileError, Int>() }
+    private class Stats { var read = 0; var adjusted = 0; var scaled = 0; var slowest = 0.0; var slowestSafety = 0.0; var worstPeak = Double.NEGATIVE_INFINITY; val refused = HashMap<EqProfileError, Int>() }
 
     private inline fun <T> timed(stats: Stats, what: String, input: String, block: () -> T): T {
         val t = System.nanoTime()
@@ -118,16 +118,8 @@ class EqProfileFuzzTest {
         }
     }
 
-    /** A shelf with Q above 0.707 overshoots (a -12 dB one peaks near +17 dB): finding A1, which EqSafety does not yet handle. */
-    private fun resonantShelf(bands: List<ParametricBand>) = bands.any { it.enabled && it.type != FilterType.PEAK && it.q > 0.71 }
-
     private fun checkSafe(s: SafeEq, input: String, stats: Stats) {
-        if (resonantShelf(s.bands) && s.peakDb > EqSafety.MAX_PEAK_DB + EqSafety.TOLERANCE_DB) {
-            // Finding A1 (see `FINDING A1` below): counted and printed, not failed, so the rest of the fuzz still guards everything else.
-            stats.a1++
-            stats.worstA1 = max(stats.worstA1, s.peakDb)
-            return
-        }
+        assertTrue(!s.refused, "EqSafety refused ${input.take(160)}")
         assertTrue(s.bands.size <= ProEq.MAX_BANDS, "bands ${s.bands.size}")
         assertTrue(s.preampDb.isFinite() && s.preampDb in ProEq.MIN_PREAMP_DB..0.0, "preamp ${s.preampDb} from ${input.take(160)}")
         s.bands.forEach { b -> assertTrue(b.gainDb.isFinite() && b.gainDb in -12.0..12.0 && b.frequencyHz in 20.0..20000.0 && b.q in 0.1..10.0, "band $b from ${input.take(160)}") }
@@ -136,6 +128,7 @@ class EqProfileFuzzTest {
         stats.worstPeak = max(stats.worstPeak, peak)
         assertTrue(peak <= 0.05, "EqSafety passed a curve that peaks at $peak dB on a denser grid: ${input.take(160)}")
         if (s.adjusted) stats.adjusted++
+        if (s.gainsLimited) stats.scaled++
     }
 
     private fun one(input: String, stats: Stats) {
@@ -190,62 +183,91 @@ class EqProfileFuzzTest {
             val preset = try { AutoEqParser.parse(lines, "x", "x") } catch (_: AutoEqParser.ParseException) { null }
             if (preset != null) checkSafe(EqSafety.check(EqProfile("x", null, null, null, EqProfileCurve.Parametric(preset.preampDb, preset.bands))), lines, stats)
         }
-        println("kotlin fuzz: ${hostile.size + n + 4000} inputs, ${stats.read} read, ${stats.adjusted} adjusted by EqSafety, worst peak after EqSafety ${"%.3f".format(stats.worstPeak)} dB, slowest read ${"%.1f".format(stats.slowest)} ms, slowest EqSafety ${"%.1f".format(stats.slowestSafety)} ms, refusals ${stats.refused}; A1 (resonant shelves left above 0 dB): ${stats.a1}, worst ${"%.1f".format(stats.worstA1)} dB")
+        println("kotlin fuzz: ${hostile.size + n + 4000} inputs, ${stats.read} read, ${stats.adjusted} adjusted by EqSafety, worst peak after EqSafety ${"%.3f".format(stats.worstPeak)} dB, slowest read ${"%.1f".format(stats.slowest)} ms, slowest EqSafety ${"%.1f".format(stats.slowestSafety)} ms, refusals ${stats.refused}; gains limited or scaled ${stats.scaled}")
     }
 
     /**
-     * FINDING (library/THREATS.md, A6): the loudest legal curve keeps the UI thread busy in EqSafety for over 100 ms on a fast PC
-     * (40 easing steps at most, each a 4,096-point sweep). Measured warm, best of 5.
+     * Finding P1 (library/THREATS.md): the loudest legal curves kept the UI thread busy in EqSafety for up to 178 ms (40 easing
+     * steps, each a 4,096-point sweep). Now a fixed 1,024-point grid and at most 18 sweeps: a few milliseconds. Warm, best of 5.
      */
     @Test
-    fun `EqSafety worst case - twenty +12 dB peaks on one frequency`() {
-        val worst = EqProfile(null, null, null, null, EqProfileCurve.Parametric(0.0, List(20) { ParametricBand(1000.0, 12.0, 10.0) }))
-        repeat(20) { EqSafety.check(worst) }
-        val best = (1..5).minOf { val t = System.nanoTime(); EqSafety.check(worst); (System.nanoTime() - t) / 1e6 }
-        val s = EqSafety.check(worst)
-        println("EqSafety worst case: ${"%.1f".format(best)} ms warm, preamp ${s.preampDb}, peak ${s.peakDb}")
-        assertTrue(s.peakDb <= EqSafety.MAX_PEAK_DB + EqSafety.TOLERANCE_DB)
+    fun `EqSafety worst case - the loudest legal curves take a few milliseconds`() {
+        val worst = listOf(
+            EqProfile(null, null, null, null, EqProfileCurve.Parametric(0.0, List(20) { ParametricBand(1000.0, 12.0, 10.0) })),
+            EqProfile(null, null, null, null, EqProfileCurve.Parametric(-30.0, List(20) { ParametricBand(1000.0, -12.0, 10.0, FilterType.LOW_SHELF) })),
+        )
+        repeat(20) { worst.forEach { EqSafety.check(it) } }
+        for (w in worst) {
+            val best = (1..5).minOf { val t = System.nanoTime(); EqSafety.check(w); (System.nanoTime() - t) / 1e6 }
+            val s = EqSafety.check(w)
+            println("EqSafety worst case: ${"%.1f".format(best)} ms warm, preamp ${s.preampDb}, peak ${s.peakDb}")
+            assertTrue(s.peakDb <= EqSafety.MAX_PEAK_DB + EqSafety.TOLERANCE_DB && densePeak(s.bands, s.preampDb) <= 0.05)
+            assertTrue(best < 30.0, "EqSafety took $best ms")
+        }
     }
 
     /**
-     * FINDING A1 (library/THREATS.md): a valid .ruru-eq file of resonant low shelves (each in range: -12 dB, Q 10) reads, passes
-     * EqSafety, and reaches the equaliser hundreds of dB above 0. EqSafety eases only positive gains and stops at the -30 dB preamp.
-     * The website and server refuse the same curve (peak above 0), so this is the app's file, link, drop and share paths.
-     * Remove @Ignore once EqSafety holds every curve at or under 0 dB.
+     * FINDING A1 (library/THREATS.md), fixed: a valid .ruru-eq file of resonant low shelves (each in range: -12 dB, Q 10) used to
+     * pass EqSafety at +320 dB, because it eased only positive gains and stopped at the -30 dB preamp. Now every gain is scaled
+     * towards 0 until the true peak fits.
      */
-    @kotlin.test.Ignore
     @Test
-    fun `FINDING A1 - resonant negative shelves pass EqSafety far above 0 dB`() {
+    fun `FINDING A1 - resonant negative shelves are brought under 0 dB`() {
         val file = """{"format":"ruru-eq","version":1,"name":"Loud","preamp":-30,"bands":[${List(20) { """{"type":"low_shelf","freq":1000,"gain":-12,"q":10}""" }.joinToString(",")}]}"""
         val p = (EqProfileCodec.parse(file) as EqProfileParse.Ok).profile
         val s = EqSafety.check(p)
         println("A1: EqSafety preamp ${s.preampDb} dB, its own peak ${s.peakDb} dB, independent peak ${densePeak(s.bands, s.preampDb)} dB")
-        assertTrue(s.peakDb <= 0.005 && densePeak(s.bands, s.preampDb) <= 0.05)
+        assertTrue(!s.refused && s.gainsLimited && s.peakDb <= 0.05 && densePeak(s.bands, s.preampDb) <= 0.05)
     }
 
-    /** Website/server reader (JS) against the app reader (Kotlin) on the very same inputs. Prints the differences; skipped without a corpus. */
+    /**
+     * Website/server reader (JS) against the app reader (Kotlin) on the very same inputs: both must read the same inputs, and
+     * read them to the same profile (finding D1). Skipped without a corpus (RURU_FUZZ_CORPUS, written by fuzz.test.mjs).
+     */
     @Test
     fun `differential - the app reads what the website reads`() {
-        val path = System.getenv("RURU_FUZZ_CORPUS") ?: return
+        val path = System.getenv("RURU_FUZZ_CORPUS")?.takeIf { it.isNotBlank() } ?: return
         var same = 0
         val onlyKotlin = ArrayList<String>()
         val onlyJs = ArrayList<String>()
+        val different = ArrayList<String>()
         File(path).forEachLine { line ->
             if (line.isBlank()) return@forEachLine
             val o = Json.parseToJsonElement(line) as JsonObject
             val input = o["input"]!!.jsonPrimitive.content
             val js = o["ok"]!!.jsonPrimitive.boolean
-            val kt = EqProfileCodec.parse(input) is EqProfileParse.Ok
+            val r = EqProfileCodec.parse(input)
+            val kt = r is EqProfileParse.Ok
             when {
-                js == kt -> same++
+                js == kt -> {
+                    same++
+                    if (r is EqProfileParse.Ok) {
+                        // The website's profile, written the app's way: the same JSON when both read the same thing.
+                        val jsJson = EqProfileCodec.parse(jsProfileJson(o["profile"] as JsonObject))
+                        if (jsJson !is EqProfileParse.Ok || jsJson.profile.toJson() != r.profile.toJson()) different += input
+                    }
+                }
                 kt -> onlyKotlin += "(web: ${o["error"]?.jsonPrimitive?.content}) $input"
-                else -> onlyJs += "(app: ${(EqProfileCodec.parse(input) as EqProfileParse.Refused).error}) $input"
+                else -> onlyJs += "(app: ${(r as EqProfileParse.Refused).error}) $input"
             }
         }
-        println("differential: $same agree, ${onlyKotlin.size} read only by the app, ${onlyJs.size} read only by the website/server")
+        println("differential: $same agree (${different.size} of them read to different values), ${onlyKotlin.size} read only by the app, ${onlyJs.size} read only by the website/server")
+        different.take(6).forEach { println("  different: ${it.take(220)}") }
         onlyKotlin.groupingBy { it.substringBefore(')') }.eachCount().forEach { (k, v) -> println("  app only $k): $v") }
         onlyJs.groupingBy { it.substringBefore(')') }.eachCount().forEach { (k, v) -> println("  web only $k): $v") }
         onlyKotlin.take(6).forEach { println("  app only: ${it.take(220)}") }
         onlyJs.take(6).forEach { println("  web only: ${it.take(220)}") }
+        assertTrue(onlyKotlin.isEmpty() && onlyJs.isEmpty() && different.isEmpty(), "the app and the website read different things")
+    }
+
+    /** The JS reader's profile object as .ruru-eq JSON (the corpus stores {name, app, maker, model, curve}). */
+    private fun jsProfileJson(p: JsonObject): String {
+        val o = LinkedHashMap<String, kotlinx.serialization.json.JsonElement>()
+        o["format"] = JsonPrimitive("ruru-eq"); o["version"] = JsonPrimitive(1)
+        for ((k, v) in listOf("name" to "name", "app" to "app", "maker" to "maker", "model" to "model")) p[k]?.let { if (it is JsonPrimitive && it.isString) o[v] = it }
+        val c = p["curve"] as JsonObject
+        if (c["kind"]!!.jsonPrimitive.content == "device") o["device"] = JsonObject(mapOf("bass" to c["bass"]!!, "mid" to c["mid"]!!, "treble" to c["treble"]!!))
+        else { o["preamp"] = c["preamp"]!!; o["bands"] = c["bands"]!! }
+        return JsonObject(o).toString()
     }
 }

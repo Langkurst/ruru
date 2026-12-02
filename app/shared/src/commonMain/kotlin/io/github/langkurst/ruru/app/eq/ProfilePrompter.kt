@@ -94,6 +94,8 @@ class ProfilePrompter {
 
     private fun show(profile: EqProfile, gainsOutOfRange: Boolean, source: String?) {
         val safe = EqSafety.check(profile, gainsOutOfRange)
+        // A curve the safety rule cannot hold at 0 dB is never offered.
+        if (safe.refused) return unreadable("eq_profile_range")
         current.value = ProfilePrompt.Ready(++count, safe, profile, source)
     }
 

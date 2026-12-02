@@ -1,5 +1,6 @@
 // The owner's page: list what is waiting and approve or reject it with one tap. English only.
-// The token is typed once and kept in this browser's localStorage; every request sends it in a header.
+// The token is typed once per tab and kept in sessionStorage, so it is gone when the tab closes; every request sends it in a
+// header. (localStorage would keep it on the computer with no end date.)
 import { validateForLibrary } from '/eq/eqcore.js';
 import { h, curveSvg } from '/eq/lib.js';
 
@@ -8,8 +9,10 @@ const $ = (id) => document.getElementById(id);
 const msg = $('msg'), list = $('list'), login = $('login'), panel = $('panel');
 let status = 'pending';
 
-const getToken = () => { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
-const setToken = (v) => { try { if (v) localStorage.setItem(KEY, v); else localStorage.removeItem(KEY); } catch (e) { /* no storage */ } };
+const getToken = () => { try { return sessionStorage.getItem(KEY) || ''; } catch (e) { return ''; } };
+const setToken = (v) => { try { if (v) sessionStorage.setItem(KEY, v); else sessionStorage.removeItem(KEY); } catch (e) { /* no storage */ } };
+// A token an older version of this page left in localStorage is removed.
+try { localStorage.removeItem(KEY); } catch (e) { /* no storage */ }
 
 async function call(path, init) {
   const res = await fetch(path, { ...init, headers: { ...(init && init.headers), 'X-Admin-Token': getToken() } });
