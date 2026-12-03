@@ -251,7 +251,7 @@ class LibraryTest {
         assertEquals(install, m.install(), "the same id every time")
         assertEquals(install, library(api, store).install(), "kept across starts")
         m.vote("a")
-        until("voted") { "a" in m.ui.value.voted }
+        until("voted") { "a" in m.ui.value.confirmed } // voted also holds a vote still waiting for its answer
         assertEquals(5, m.ui.value.profiles.single().votes)
         m.vote("a")
         runBlocking { delay(100) }
@@ -275,7 +275,7 @@ class LibraryTest {
         assertTrue("a" !in m.ui.value.voted)
         failing = false
         m.vote("a")
-        until("done") { "a" in m.ui.value.voted }
+        until("done") { "a" in m.ui.value.confirmed } // voted also holds a vote still waiting for its answer
         assertNull(m.ui.value.voteFailed)
         assertEquals(9, m.ui.value.profiles.single().votes)
     }
