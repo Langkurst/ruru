@@ -11,6 +11,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -366,6 +367,39 @@ class ProEqPreviewTest {
         assertEquals(original.mode, saved.mode)
         assertNull(m.ui.value.preview)
         m.close()
+    }
+
+    @Test
+    fun `four callers and the timer at once never leave a trial stuck on`() = runBlocking {
+        var stuck = 0
+        repeat(60) { round ->
+            val store = MemorySettingsStore()
+            val be = FakeEqBackend()
+            val m = ProEqModel(store, scope, be, demoBackend = { FakeEqBackend() }, debounceMs = 0, saveMs = 0, previewMs = 4, previewTickMs = 1)
+            m.setGraphicGain(2, 2.0)
+            m.setEnabled(true)
+            m.settle()
+            val original = m.ui.value.eq
+            val jobs = (0 until 4).map { t ->
+                scope.launch(Dispatchers.Default) {
+                    repeat(200) { i ->
+                        when ((i + t) % 4) {
+                            0, 1 -> m.startPreview(if (i % 2 == 0) warm else bright, "t$t")
+                            2 -> m.undoPreview()
+                            else -> m.keepPreview { _, _ -> }
+                        }
+                    }
+                }
+            }
+            jobs.forEach { it.join() }
+            // Let any timer finish (4 ms), then everything must be back as it was and nothing left running.
+            delay(120)
+            m.settle()
+            val ui = m.ui.value
+            if (ui.preview != null || ui.eq != original || be.applied.isNotEmpty() && be.applied.last() != original) stuck++
+            m.close()
+        }
+        assertEquals(0, stuck, "rounds that ended with the trial still on or the sound not back")
     }
 
     @Test

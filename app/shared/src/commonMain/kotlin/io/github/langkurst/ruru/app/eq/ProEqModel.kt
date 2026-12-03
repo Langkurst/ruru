@@ -116,6 +116,23 @@ class ProEqModel(
     private var importCount = 0L
     private var previewJob: Job? = null
 
+    /**
+     * Guards every change to the trial ([previewBefore], [previewJob], [previewGen]): the page, the timer and the screen leaving can
+     * all end or start one from different threads. Only short work that never suspends happens inside it; it is taken by trying
+     * (never by waiting in a coroutine), so no suspending call can be made while holding it.
+     */
+    private val previewLock = kotlinx.coroutines.sync.Mutex()
+    private var previewGen = 0
+
+    private inline fun <T> withPreviewLock(block: () -> T): T {
+        while (!previewLock.tryLock()) { /* another thread is in its short critical section */ }
+        try {
+            return block()
+        } finally {
+            previewLock.unlock()
+        }
+    }
+
     /** The sound as it was when a preview began (curve, preamp, on or off); non-null exactly while a preview runs. */
     private var previewBefore: ProEqState? = null
 
@@ -153,13 +170,10 @@ class ProEqModel(
     fun setDemo(on: Boolean) {
         if (on == demo) return
         flushSave()
-        previewBefore?.let { original ->
-            // The tried sound is on the system that is being left: put the original back on it before the swap.
-            val old = backend
-            val oldStore = settings
-            endPreview(restore = false)
-            restoreOn(old, original, oldStore)
-        }
+        val old = backend
+        val oldStore = settings
+        // The tried sound is on the system that is being left: put the original back on it before the swap.
+        endPreview(restore = false)?.let { original -> restoreOn(old, original, oldStore) }
         demo = on
         cancelReplace()
         settings = if (on) MemorySettingsStore() else realStore
@@ -229,42 +243,50 @@ class ProEqModel(
         val profile = (EqProfileCodec.parse(code) as? EqProfileParse.Ok)?.profile ?: return false
         val safe = EqSafety.check(profile, false)
         if (safe.refused) return false
-        val original = previewBefore ?: current.value.eq
-        val sound = EqProfiles.applyTo(safe.profile, original).copy(enabled = true)
-        previewBefore = original
-        // Written first: if Ruru is killed during the trial, the next start sees it and puts the backend back.
-        settings.putBoolean(KEY_PREVIEWING, true)
-        current.update { it.copy(eq = sound, preview = PreviewUi(title, code, secondsFor(previewMs))) }
-        scheduleApply(immediate = true)
-        previewJob?.cancel()
-        previewJob = scope.launch {
-            var left = previewMs
-            while (left > 0) {
-                val step = minOf(previewTickMs, left)
-                delay(step)
-                left -= step
-                if (left > 0) current.update { ui -> ui.preview?.let { ui.copy(preview = it.copy(secondsLeft = secondsFor(left))) } ?: ui }
+        withPreviewLock {
+            val original = previewBefore ?: current.value.eq
+            val sound = EqProfiles.applyTo(safe.profile, original).copy(enabled = true)
+            previewBefore = original
+            val mine = ++previewGen
+            // Written first: if Ruru is killed during the trial, the next start sees it and puts the backend back.
+            settings.putBoolean(KEY_PREVIEWING, true)
+            current.update { it.copy(eq = sound, preview = PreviewUi(title, code, secondsFor(previewMs))) }
+            scheduleApply(immediate = true)
+            previewJob?.cancel()
+            previewJob = scope.launch {
+                var left = previewMs
+                while (left > 0) {
+                    val step = minOf(previewTickMs, left)
+                    delay(step)
+                    left -= step
+                    if (left > 0) current.update { ui -> ui.preview?.let { ui.copy(preview = it.copy(secondsLeft = secondsFor(left))) } ?: ui }
+                }
+                // Only the trial this timer was started for: a later trial has its own timer.
+                endPreview(restore = true, onlyGen = mine)
             }
-            endPreview(restore = true)
         }
         return true
     }
 
     /** Undo: the sound from before the preview comes back and nothing was saved. */
-    fun undoPreview() = endPreview(restore = true)
+    fun undoPreview() {
+        endPreview(restore = true)
+    }
 
     /** The person left the screen the preview was started from: the same as [undoPreview]. */
-    fun stopPreview() = endPreview(restore = true)
+    fun stopPreview() {
+        endPreview(restore = true)
+    }
 
     /** Keep: the sound from before comes back and [onKeep] is given the profile's code and title, to go through the same "Add this profile?" card as the library's Add. */
     fun keepPreview(onKeep: (code: String, title: String) -> Unit) {
         val p = current.value.preview ?: return
-        endPreview(restore = true)
-        onKeep(p.code, p.title)
+        // Only the caller that really ended the trial hands it over, so two presses at once propose it once.
+        if (endPreview(restore = true) != null) onKeep(p.code, p.title)
     }
 
     /** The sound the person has: while a profile is being tried, the one from before (so Copy, Share and "Update to my current curve" never carry the trial). */
-    private fun ownSound(): ProEqUi = previewBefore?.let { current.value.copy(eq = it, preview = null) } ?: current.value
+    private fun ownSound(): ProEqUi = withPreviewLock { previewBefore }?.let { current.value.copy(eq = it, preview = null) } ?: current.value
 
     /** Puts [state] on [b] by itself (the model has already moved on to another backend), then forgets the trial marker in [store]. */
     private fun restoreOn(b: EqBackend?, state: ProEqState, store: SettingsStore) {
@@ -278,12 +300,17 @@ class ProEqModel(
     private fun secondsFor(ms: Long): Int = ((ms + 999) / 1000).toInt()
 
     /** Ends a preview: with [restore] the sound from before is put back (in the page and in the backend); without, the sound now is left as it is. */
-    private fun endPreview(restore: Boolean) {
-        val before = previewBefore ?: return
-        previewBefore = null
-        previewJob?.cancel()
-        current.update { it.copy(eq = if (restore) before else it.eq, preview = null) }
-        if (restore) scheduleApply(immediate = true)
+    private fun endPreview(restore: Boolean, onlyGen: Int? = null): ProEqState? = withPreviewLock {
+        val before = previewBefore
+        if (before == null || (onlyGen != null && onlyGen != previewGen)) {
+            null
+        } else {
+            previewBefore = null
+            previewJob?.cancel()
+            current.update { it.copy(eq = if (restore) before else it.eq, preview = null) }
+            if (restore) scheduleApply(immediate = true)
+            before
+        }
     }
 
     // ---------------------------------------------------------------- download and install of the filtering program
@@ -581,8 +608,7 @@ class ProEqModel(
         flushSave()
         previewJob?.cancel()
         // A trial that is running ends here and its restore (the original, or off) must still reach the backend, so that apply is not cancelled.
-        val restoring = previewBefore != null
-        endPreview(restore = true)
+        val restoring = endPreview(restore = true) != null
         statusJob?.cancel()
         if (!restoring) applyJob?.cancel()
         installJob?.cancel()
@@ -658,7 +684,7 @@ class ProEqModel(
             if (s.enabled) b.apply(s) else b.off()
             // The status flow reaches the screen a moment later on its own; this makes it true as soon as the backend has answered.
             current.update { it.copy(status = b.status.value) }
-            if (previewBefore == null && settings.getBoolean(KEY_PREVIEWING, false)) settings.remove(KEY_PREVIEWING)
+            if (withPreviewLock { previewBefore } == null && settings.getBoolean(KEY_PREVIEWING, false)) settings.remove(KEY_PREVIEWING)
         }
     }
 
@@ -673,7 +699,7 @@ class ProEqModel(
     private fun save() {
         val ui = current.value
         // While a profile is being tried, what is on screen is not saved: the sound from before is.
-        settings.putString(KEY_STATE, (previewBefore ?: ui.eq).encode())
+        settings.putString(KEY_STATE, (withPreviewLock { previewBefore } ?: ui.eq).encode())
         settings.putStringList(KEY_PRESETS, listOf(ui.presets.encode()))
     }
 
