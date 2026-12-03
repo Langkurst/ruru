@@ -138,6 +138,7 @@
   "sup.l2": "Expérimental : conçu d’après des recherches publiées et un casque virtuel, pas encore essayé sur du vrai matériel. Quelque chose peut ne pas aller.",
   "sup.l3": "Batterie seule : Ruru affiche la batterie et ne change rien.",
   "sup.l4": "Impossible : un iPhone ne peut pas ouvrir le service Bluetooth des casques Sony, Sennheiser, Soundcore et Skullcandy, et Apple ne laisse pas une app Mac ou iPhone lire la batterie des AirPods ou Beats. Les casques Logitech ne sont pas encore possibles sur Android et iPhone, car Ruru y accède en USB depuis un ordinateur.",
+  "sup.soon": "Bientôt : un rapport sur le casque dans l'app. Il demande à votre casque ce qu'il prend en charge sans rien modifier, retire l'adresse Bluetooth et le numéro de série, et vous montre tout le rapport avant que vous choisissiez de l'envoyer. Les rapports des propriétaires feront passer des marques d'Expérimental à Testé.",
 
   "hp.title": "Casques",
   "hp.tested": "Ruru a été testé avec QC Ultra Headphones (1st Gen).",
