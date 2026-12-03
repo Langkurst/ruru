@@ -41,6 +41,38 @@ export function rememberVote(id) {
   store((s) => s.setItem('ruru-voted', JSON.stringify([...set].slice(-2000))));
 }
 
+export function forgetVote(id) {
+  const set = votedIds(); set.delete(id);
+  store((s) => s.setItem('ruru-voted', JSON.stringify([...set])));
+}
+
+/** The words people can tag a profile with (the server holds the same list). */
+export const TAGS = Object.freeze(['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts']);
+
+/** The nickname this browser remembers for sharing ("" when none). */
+export function savedName() { return store((s) => s.getItem('ruru-name')) || ''; }
+export function saveName(name) { store((s) => (name ? s.setItem('ruru-name', name) : s.removeItem('ruru-name'))); }
+
+const OWNER_KEY = /^[A-Za-z0-9_-]{43}$/;
+/** The key that proves a profile is yours: 32 random bytes this browser makes up once. The server keeps only a scrambled form of it. */
+export function ownerKey() {
+  let k = store((s) => s.getItem('ruru-owner-key'));
+  if (!k || !OWNER_KEY.test(k)) {
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    k = btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    store((s) => s.setItem('ruru-owner-key', k));
+  }
+  return k;
+}
+/** Takes the key the app handed over (it only replaces this browser's own key when it is well formed). */
+export function adoptOwnerKey(k) {
+  if (!OWNER_KEY.test(k || '')) return false;
+  store((s) => s.setItem('ruru-owner-key', k));
+  return true;
+}
+
+export const shareUrl = (id) => location.origin + location.pathname.replace(/index\.html$/, '') + '#p=' + encodeURIComponent(id);
+
 const SVG = 'http://www.w3.org/2000/svg';
 /** A small picture of the curve (preamp included), drawn from the code itself. Returns null if the code does not read. */
 export function curveSvg(code, width, height) {

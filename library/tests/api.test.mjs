@@ -17,7 +17,7 @@ const code = (preamp = -5, bands = [pk(1000, 4), pk(100, -2)]) =>
 
 function setup({ turnstile = true, secrets = true } = {}) {
   const DB = fakeD1();
-  const env = { DB, TURNSTILE_SITEKEY: '1x00000000000000000000AA' };
+  const env = { DB, TURNSTILE_SITEKEY: '1x00000000000000000000AA', LIBRARY_HOLD: '1' }; // these tests are about the hand-approval flow; uploads that go live at once are in community.test.mjs
   if (secrets) Object.assign(env, { LIBRARY_SECRET: SECRET, TURNSTILE_SECRET: 'ts-secret', ADMIN_TOKEN: ADMIN });
   let clock = T0;
   const calls = [];
@@ -75,7 +75,7 @@ test('library lists approved profiles only, in the contract shape, with cache he
   assert.equal(j.next, null);
   assert.ok(!j.profiles.some((p) => p.title === 'Still waiting'));
   const p = j.profiles.find((x) => x.id === ids[0]);
-  assert.deepEqual(Object.keys(p).sort(), ['code', 'createdAt', 'credit', 'generation', 'id', 'maker', 'model', 'note', 'source', 'title', 'votes'].sort());
+  assert.deepEqual(Object.keys(p).sort(), ['code', 'createdAt', 'credit', 'generation', 'id', 'maker', 'model', 'note', 'source', 'title', 'votes', 'name', 'tags', 'version', 'versions', 'updatedAt', 'owner'].sort());
   assert.equal(p.source, 'community');
   assert.ok(p.code.startsWith('RURU-EQ1:'));
   assert.equal(validateForLibrary(p.code).ok, true);
@@ -191,7 +191,8 @@ test('a good submission is stored pending, re-written by the server and named fo
   const s = setup();
   const r = await s.call('POST', '/api/submit', { body: form({ title: '  Warm   and clear  ', note: 'Line one\nline two' }) });
   assert.equal(r.status, 201);
-  assert.deepEqual(await body(r), { status: 'pending' });
+  const sent = await body(r);
+  assert.equal(sent.status, 'pending'); assert.match(sent.id, /^[0-9a-f]{12}$/);
   const row = s.DB.raw.prepare('SELECT * FROM profiles').get();
   assert.equal(row.status, 'pending'); assert.equal(row.source, 'community'); assert.equal(row.votes, 0);
   assert.equal(row.title, 'Warm and clear');
@@ -311,7 +312,7 @@ test('admin: needs the token, lists pending, approves and rejects', async () => 
   assert.equal(list.profiles.length, 2);
   const [one, two] = ['One', 'Two'].map((t) => list.profiles.find((p) => p.title === t).id);
   assert.equal((await s.call('POST', '/api/admin/decide', { body: { id: one, action: 'approve' } })).status, 401);
-  assert.equal((await s.call('POST', '/api/admin/decide', { body: { id: one, action: 'delete' }, headers: { 'x-admin-token': ADMIN } })).status, 400);
+  assert.equal((await s.call('POST', '/api/admin/decide', { body: { id: one, action: 'explode' }, headers: { 'x-admin-token': ADMIN } })).status, 400);
   assert.equal((await s.call('POST', '/api/admin/decide', { body: { id: 'f'.repeat(12), action: 'approve' }, headers: { 'x-admin-token': ADMIN } })).status, 404);
   assert.equal((await s.call('POST', '/api/admin/decide', { body: { id: one, action: 'approve' }, headers: { 'x-admin-token': ADMIN } })).status, 200);
   assert.equal((await s.call('POST', '/api/admin/decide', { body: { id: two, action: 'reject' }, headers: { 'x-admin-token': ADMIN } })).status, 200);

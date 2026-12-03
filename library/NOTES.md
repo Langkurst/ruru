@@ -1,7 +1,7 @@
 # EQ library: notes
 
 A free, account-free library of shared equaliser profiles on Cloudflare's free tier: Pages Functions (API), D1 (storage),
-Turnstile (is a person), and the site's own pages. Owner approval is by hand.
+Turnstile (is a person), and the site's own pages. Uploads are published at once after the automatic checks (section 10); the owner removes or restores by hand.
 
 ## 1. What Cloudflare allows on the free tier (read 2 December 2026)
 
@@ -74,7 +74,7 @@ real submissions. To rotate a secret, run its `put` again; changing `LIBRARY_SEC
 only do it if it leaked. After the first deploy, sign in at `https://ruru-app.pages.dev/admin/` once on the phone: the token is kept in that browser.
 Ten wrong tokens in an hour lock that visitor out for the rest of the hour.
 
-## 4. The contract (unchanged from the brief, with these details)
+## 4. The contract (the first version; section 10 lists what version 2 changed)
 
 - `GET /api/library?maker=&model=&generation=&q=&sort=votes|new&limit=&cursor=` gives `{"profiles":[{id,title,maker,model,generation,note,votes,source,credit,code,createdAt}],"next":cursor|null}`.
   Approved only. `createdAt` is an ISO 8601 string. `limit` 1 to 50 (default 24). Filters are case-insensitive exact matches; `q` is words that must each
@@ -104,7 +104,7 @@ tests run one file. The tests in `library/tests/eqcore.test.mjs` follow `EqProfi
 ## 5. Privacy as built
 
 Stored: the profile fields; a vote count; per vote a hash of the install id; rate-limit counters keyed by `HMAC(secret, day | bucket | window | IP)`, deleted after
-their window. Not stored: IP addresses, user agents, accounts, emails. The error handler logs a short message with nothing from the request. The IP
+their window. Version 2 adds: the optional nickname and tags (public, typed by the person), `owner` (a one-way tag made from the owner key; the key is never stored), per report a hash of the install id and the reason, and the per-day vote counters. Not stored: IP addresses, user agents, accounts, emails. The error handler logs a short message with nothing from the request. The IP
 header is read in memory only to make the counter key. Turnstile's `siteverify` is called without `remoteip`. The test "no raw IP address, install
 id or user agent is stored anywhere" dumps every table after a submit, an approval and a vote and searches for them. The privacy section of the home page
 (all 11 languages) lists this.
@@ -118,10 +118,10 @@ install id lives in the visitor's localStorage, so clearing it lets them vote ag
 functions/api/[[path]].js      the only Function: calls route() in library/src/api.mjs
 library/src/api.mjs            all handlers, rate limit, admin check
 library/src/eqcore.mjs         the validator, the safety rule, the curve maths, code writing
-library/src/text.mjs, crypto.mjs
-library/migrations/0001_init.sql
+library/src/text.mjs, wordlist.mjs, crypto.mjs   free-text checks, the word-filter data, the owner tag and hashes
+library/migrations/0001_init.sql, 0002_community_v2.sql
 library/seed/import.mjs        AutoEq seed importer (format below)
-library/tests/*.test.mjs       47 tests: node --test "library/tests/*.test.mjs"  (needs Node 24: it uses node:sqlite as a fake D1)
+library/tests/*.test.mjs       122 tests: node --test "library/tests/*.test.mjs"  (needs Node 24: it uses node:sqlite as a fake D1)
 library/dev.vars.example       copy to .dev.vars for local runs (test Turnstile keys, dev-only secrets)
 site-src/pages/*.html          eq.html, share.html and the shared header, footer, head
 site/eq/{lib,eq,share}.js, eq.css, eqcore.js (built copy)   site/admin/ (English only, not indexed)
@@ -187,5 +187,66 @@ the rate-limit check removed (4 failed). `node site-src/test.mjs` runs the libra
 - The app does not call the library yet, and `ruru://eq/import?code=` is the link the cards use: the app side (the URL handler) is another builder's job. Until it exists,
   Copy code and Download work and Open in Ruru does nothing on a machine without the handler.
 - Translations of the 76 new strings into ten languages were written by me without a native read. Worth a look before release.
-- Reads are not cached at the edge (each is a Function request). If the 100,000 a day ever matters, put `caches.default` in front of `listLibrary`.
+- Reads are cached at the edge only if `caches.default` honours the response on `pages.dev` (section 10); that was not seen live.
 - A strict reading of "peak at most 0 dB" allows 0.05 dB over (the slack above). Say if it should be exactly 0.
+
+## 10. Community version 2 (auto-publish, names, tags, versions, reports, trending)
+
+Built on branch `library-v2-server`; nothing deployed. Migration `0002_community_v2.sql` must be applied first (below).
+
+**Publishing.** A submission that passes the checks (Turnstile, safety rule, word filter, no links, not a repeat curve) is `approved` at once with `decided_at` set and answers
+201 `{"status":"approved","id":"..."}`. With the variable `LIBRARY_HOLD` set to `1` (or `true`) in the Pages settings, uploads wait as `pending` again (answer `{"status":"pending","id":"..."}`),
+the 200-pending cap applies, and the admin approves by hand: that is the switch to throw if the library is abused. Statuses: approved, hidden (reports), rejected, pending (hold only).
+
+**Endpoints added or changed** (all errors are `{error, message}`):
+
+- `GET /api/library`: `sort=top|trending|new|week` (`votes` is still accepted and means top, so old apps keep working), `tag=`, `owner=` (the 32-hex tag), `ids=a,b,c` (up to 50, approved only, any order).
+  Every profile now also carries `name, tags[], version, versions, updatedAt, owner`; the old fields are untouched.
+- `GET /api/versions?id=`: every version of an approved profile. AutoEq rows answer with themselves as version 1.
+- `POST /api/unvote {id, install}`: takes your vote back, and clears the once-a-day marks so the vote can be made again.
+- `POST /api/report {id, install, reason: name|sound|spam}`: always `{ok:true}` (it never says whether it counted). Three distinct reporters hide a community profile; after the owner restores it,
+  five further ones are needed. AutoEq rows cannot be hidden by reports. Reporters are hashed (HMAC of the install id), one report per install and per address a day, 30 reports a day per address.
+- `POST /api/submit` also takes `name` (32 characters, the same word filter; refusal: "Please choose another name."), `tags` (up to 3 of bass, neutral, warm, bright, vocals, gaming, films, podcasts) and `ownerKey`
+  (43 characters, base64url). 5 a day per address and 5 a day per owner.
+- `POST /api/mine/edit | version | delete` with `{id, ownerKey, ...}`: a wrong key and no such profile give the same 404. A new version needs a passing curve (10 versions a day per owner, at most 50 per profile);
+  the stored curve is the newest version and old versions stay readable. A rejected profile cannot be edited, but its owner can delete it. New versions are not held under `LIBRARY_HOLD`; the unique-curve rule covers only each profile's current version.
+- Admin: `GET /api/admin/list?status=pending|approved|hidden|rejected` adds `reports: {open, total, reasons}` per profile; `decide` takes approve, reject, restore (hidden only, else 409) and delete.
+  Approving or restoring marks the open reports as looked at. `/admin/` has a Hidden tab with Restore, Remove and Delete for good.
+
+**The owner key.** The app or browser makes 32 random bytes once and keeps them (the website in `localStorage` as `ruru-owner-key`; the app hands it over as `&k=<key>` after the code in the share page's `#`, which the page
+reads once and then clears with `history.replaceState`). The server stores only `owner = first 32 hex of SHA-256("ruru-owner-v1:" + key)` and compares with a constant-time check. The key itself is never stored or logged.
+Test vector: the key `A` repeated 43 times gives the owner tag `6312a15e4c9a121713378c308e766213`. The tag is public on the profile (so "all by this uploader" works) but cannot be turned back into the key.
+
+**Trending, kept cheap.** The free tier gives 10 ms of CPU a request and 5 million rows read and 100,000 written a day. Options: (a) count recent votes with a join on the `votes` table on every request: reads grow with every vote ever cast;
+(b) a hot score written back on every vote: an extra write per vote and a score that goes stale; (c) a small table `vote_days (profile_id, day, n)`: one upsert per counted vote, and a week is a sum over at most 8 rows per profile.
+Chosen: (c). Trending and This week order by the last seven days' votes, then total votes, then newest, then id, and then (in the same request) fill with profiles that had no vote that week in Top order, so a young library still lists everything. The cursor is
+`[1,week,votes,created,id]` in the first part and `[2,votes,created,id]` in the second, so paging neither repeats nor skips. Days older than 8 are deleted in the vote's own batch. A test shows that a list request never reads the `votes` table.
+Not measured: real CPU time on Cloudflare (only the shape of the queries was checked).
+
+**Optional edge cache.** `front()` in api.mjs puts `caches.default` in front of the GET list, makers and versions answers (key: the URL; only 200s are stored). When a cached copy exists the request costs no D1 reads. It does not change what any answer says,
+a cache failure falls back to the database, and the tests inject a fake cache. **Not verified live:** I could not tell whether Pages Functions on `*.pages.dev` keep `caches.default` entries between requests (they do on Workers with a custom domain).
+If they do not, nothing is lost: the browser's ETag and `max-age=60` still apply. Remove `front()` if it ever misbehaves.
+
+**Word filter.** The data is in `library/src/wordlist.mjs` (slurs, profanity, sexual and hate words, phrases, threat verbs and groups). `text.mjs` reads each text several ways: symbols and digits as separators; leet (1 as i, and as l);
+a star as any vowel; accents, full-width and Cyrillic or Greek look-alikes folded; invisible characters removed. It then looks for whole words (repeated letters allowed), distinctive words hidden inside one run-together word, spread-out letters (`f.u.c.k`, `f u c k`),
+phrases (`sieg heil`), threats (`kill all the ...`) and the codes 1488 and 14/88. Real words that hold a refused one (Scunthorpe, Essex, cocktail, Dickens, snigger) pass; `wordfilter.test.mjs` holds about 150 of them plus every title in the seed. Known limits: a word split in two across ordinary words ("sh it"),
+spellings that only sound like a word, and other languages. A few words were left off the list because they would refuse honest titles (cracker, prick, slag, lynch, trans, and others).
+
+**Rate limits** (per day unless noted, keyed on an HMAC of the address prefix or the owner tag, so nothing readable is stored): vote, unvote and mine/* 60; report 30; submit 5 per address and 5 per owner; versions 10 per owner; edit 30 per owner; delete 20 per owner; wrong admin token 10 an hour.
+
+**Applying migration 0002 to the live database (not done; the owner does it).** SQLite cannot change a CHECK constraint, so the file rebuilds `profiles` inside the migration: it sets the votes aside, drops them, rebuilds the table with the new columns and
+the same ids, restores the votes and recreates the indexes. Dropping `profiles` with votes still in place would delete them through ON DELETE CASCADE, which is why the votes are moved first. Back up first, then apply:
+
+```
+npx wrangler@4 d1 export ruru-library --remote --output backup.sql
+npx wrangler@4 d1 migrations apply ruru-library --remote
+```
+
+Checked: on the fake D1 with 4 profiles in every status, 5 votes and a rate row (nothing lost; ids, counters, indexes and the unique curve rule intact; foreign keys on), and on a local Miniflare D1 with wrangler 4.170.0 (0001, rows added, then 0002: 2 profiles, 3 votes, 2 versions and the rate row intact).
+Not checked: the remote database itself. An old app keeps working: the old fields are unchanged, `sort=votes` still works, and the seed import's statements still run on the new table.
+
+## 11. What the v2 tests prove, and what they do not
+
+`community.test.mjs` (the owner-tag vector, auto-publish, HOLD, validation, rate limits, old-app compatibility, week and trending ordering and paging, query cost, vote_days pruning, tag, owner and ids filters, the cache, versions, mine/*, unvote, reports, restore, admin, privacy),
+`migration.test.mjs` (0002 on existing data), `wordfilter.test.mjs` (clean words must pass, evasions must be caught). The privacy test also searches every table for a raw owner key.
+Not covered: the real Cloudflare runtime, the real Turnstile, `caches.default` on `pages.dev`, and the Kotlin app side of the contract (another builder's job).

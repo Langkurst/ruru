@@ -61,6 +61,21 @@
  "eq.curve": "Anteprima della curva",
  "eq.voteError": "Non è stato possibile contare il tuo voto. Riprova più tardi.",
  "eq.rateLimited": "Troppi tentativi oggi. Riprova domani.",
+ "eq.by": "Condiviso da {name}",
+ "eq.version": "Versione {n}",
+ "eq.shareLink": "Copia il link",
+ "eq.linkCopied": "Link copiato",
+ "eq.notFound": "Questo profilo non è più nella libreria.",
+ "eq.showAll": "Mostra tutti i profili",
+ "eq.takeBack": "Ritira il tuo voto",
+ "tag.bass": "Bassi",
+ "tag.neutral": "Neutro",
+ "tag.warm": "Caldo",
+ "tag.bright": "Brillante",
+ "tag.vocals": "Voci",
+ "tag.gaming": "Giochi",
+ "tag.films": "Film",
+ "tag.podcasts": "Podcast",
  "share.peak": "Punto più alto dopo il preamplificatore: {peak} dB",
  "share.errCode": "Non è un codice profilo Ruru valido.",
  "share.errPeak": "Questa curva supera 0 dB dopo il suo preamplificatore. Abbassa il preamplificatore in Ruru e riprova.",
@@ -72,8 +87,9 @@
  "share.errRate": "Troppi tentativi oggi. Riprova domani.",
  "share.errWords": "Mantieni un tono cordiale. Parte di quelle parole non è consentita.",
  "share.errLinks": "Togli i link e gli indirizzi web.",
- "share.errDup": "Questa curva è già nella libreria o in attesa di approvazione.",
+ "share.errDup": "Questa curva è già nella libreria.",
  "share.errBusy": "Ci sono troppi profili in attesa. Riprova tra qualche giorno.",
+ "share.held": "Grazie, comparirà una volta controllato.",
  "share.errGeneric": "Non ha funzionato. Riprova più tardi.",
  "share.sending": "Invio in corso"
 }</script>
@@ -400,14 +416,16 @@
     <p>La libreria è l'unica parte di questo sito che conserva qualcosa. Ecco tutto ciò che tiene.</p>
     <p class="inv-head">Che cosa viene conservato</p>
     <ul class="list">
-      <li>Ogni profilo condiviso: titolo, marca, modello e generazione delle cuffie, una nota, la curva dell'equalizzatore e la data di condivisione.</li>
+      <li>Ogni profilo condiviso: titolo, marca, modello e generazione delle cuffie, una nota, la curva dell'equalizzatore, fino a tre tag, un nickname se ne hai scritto uno e la data di condivisione. Se aggiungi una versione più recente, la curva e la data di ogni versione vengono conservate.</li>
       <li>Il numero di voti per ogni profilo.</li>
       <li>Per ogni voto, un codice mescolato ricavato da un id casuale che il tuo browser o la tua app ha inventato una sola volta. L'id in sé non viene mai conservato, quindi il codice non porta a te.</li>
       <li>Contatori di breve durata, mescolati con una chiave che cambia ogni giorno, perché un solo visitatore non possa inondare la libreria. Vengono eliminati entro un paio di giorni.</li>
+      <li>Un codice mescolato ricavato da una chiave casuale che la tua app o il tuo browser ha inventato una sola volta. È il modo in cui la libreria sa che un profilo è tuo, così solo tu puoi modificarlo o eliminarlo. La chiave in sé non viene mai conservata.</li>
+      <li>Per ogni segnalazione, un codice mescolato ricavato da un id casuale e il motivo scelto (nome, suono o spam). Tre segnalazioni diverse nascondono un profilo finché non viene controllato.</li>
     </ul>
     <p class="inv-head">Che cosa non viene conservato</p>
-    <p>Il tuo indirizzo IP, un account, il tuo nome, il tuo indirizzo e-mail, i cookie o dettagli sul tuo dispositivo. Nulla di te accompagna un profilo che condividi, e i profili condivisi sono pubblici.</p>
-    <p>Cloudflare ospita questo sito e vede la tua connessione come qualsiasi host web. Condividere un profilo avvia anche Cloudflare Turnstile, un rapido controllo che tu sia una persona. Il tuo browser tiene l'id casuale sul tuo dispositivo per ricordare i tuoi voti.</p>
+    <p>Il tuo indirizzo IP, un account, il tuo nome vero, il tuo indirizzo e-mail, i cookie o dettagli sul tuo dispositivo. Un nickname viene mostrato solo se ne scrivi uno, e i profili condivisi sono pubblici.</p>
+    <p>Cloudflare ospita questo sito e vede la tua connessione come qualsiasi host web. Condividere un profilo avvia anche Cloudflare Turnstile, un rapido controllo che tu sia una persona. Il tuo browser tiene sul tuo dispositivo l'id casuale, il tuo nickname e la chiave dei tuoi caricamenti, per ricordare i tuoi voti e lasciarti modificare ciò che hai condiviso.</p>
   </section>
 
   <section id="support" class="sr">

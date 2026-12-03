@@ -61,6 +61,21 @@
  "eq.curve": "Voorbeeld van de curve",
  "eq.voteError": "Je upvote kon niet worden geteld. Probeer het later opnieuw.",
  "eq.rateLimited": "Vandaag te veel pogingen. Probeer het morgen opnieuw.",
+ "eq.by": "Gedeeld door {name}",
+ "eq.version": "Versie {n}",
+ "eq.shareLink": "Link kopiëren",
+ "eq.linkCopied": "Link gekopieerd",
+ "eq.notFound": "Dat profiel staat niet meer in de bibliotheek.",
+ "eq.showAll": "Alle profielen tonen",
+ "eq.takeBack": "Je upvote intrekken",
+ "tag.bass": "Bas",
+ "tag.neutral": "Neutraal",
+ "tag.warm": "Warm",
+ "tag.bright": "Helder",
+ "tag.vocals": "Zang",
+ "tag.gaming": "Gaming",
+ "tag.films": "Films",
+ "tag.podcasts": "Podcasts",
  "share.peak": "Luidste punt na de voorversterker: {peak} dB",
  "share.errCode": "Dit is geen geldige Ruru-profielcode.",
  "share.errPeak": "Deze curve is na de voorversterker luider dan 0 dB. Verlaag de voorversterker in Ruru en probeer het opnieuw.",
@@ -72,8 +87,9 @@
  "share.errRate": "Vandaag te veel pogingen. Probeer het morgen opnieuw.",
  "share.errWords": "Houd het vriendelijk. Een deel van die woorden is niet toegestaan.",
  "share.errLinks": "Laat links en webadressen weg.",
- "share.errDup": "Deze curve staat al in de bibliotheek of wacht op goedkeuring.",
+ "share.errDup": "Deze curve staat al in de bibliotheek.",
  "share.errBusy": "Er wachten te veel profielen. Probeer het over een paar dagen opnieuw.",
+ "share.held": "Bedankt, het verschijnt zodra het is bekeken.",
  "share.errGeneric": "Dat is niet gelukt. Probeer het later opnieuw.",
  "share.sending": "Verzenden"
 }</script>
@@ -400,14 +416,16 @@
     <p>De bibliotheek is het enige deel van deze site dat iets opslaat. Dit is alles wat ze bewaart.</p>
     <p class="inv-head">Wat wordt opgeslagen</p>
     <ul class="list">
-      <li>Elk gedeeld profiel: de titel, het merk, het model en de generatie van de koptelefoon, een notitie, de equalizercurve en de datum van delen.</li>
+      <li>Elk gedeeld profiel: de titel, het merk, het model en de generatie van de koptelefoon, een notitie, de equalizercurve, maximaal drie tags, een bijnaam als je er een hebt getypt, en de datum van delen. Als je een nieuwere versie toevoegt, blijven de curve en datum van elke versie bewaard.</li>
       <li>Het aantal upvotes per profiel.</li>
       <li>Voor elke upvote een versleutelde code, gemaakt van een willekeurig id dat je browser of app één keer heeft bedacht. Het id zelf wordt nooit bewaard, dus de code is niet naar jou terug te leiden.</li>
       <li>Kortlevende tellers, versleuteld met een sleutel die elke dag verandert, zodat één bezoeker de bibliotheek niet kan overspoelen. Ze worden binnen een paar dagen verwijderd.</li>
+      <li>Een versleutelde code, gemaakt van een willekeurige sleutel die je app of browser één keer heeft bedacht. Zo weet de bibliotheek dat een profiel van jou is, zodat alleen jij het kunt wijzigen of verwijderen. De sleutel zelf wordt nooit bewaard.</li>
+      <li>Bij elke melding een versleutelde code, gemaakt van een willekeurig id, en de gekozen reden (naam, geluid of spam). Drie verschillende meldingen verbergen een profiel tot het is bekeken.</li>
     </ul>
     <p class="inv-head">Wat niet wordt opgeslagen</p>
-    <p>Je ip-adres, een account, je naam, je e-mailadres, cookies of gegevens over je apparaat. Er gaat niets over jou mee met een profiel dat je deelt, en gedeelde profielen zijn openbaar.</p>
-    <p>Cloudflare host deze site en ziet je verbinding zoals elke webhost. Bij het delen van een profiel draait ook Cloudflare Turnstile, een snelle controle dat je een mens bent. Je browser bewaart het willekeurige id op je eigen apparaat om te onthouden waarop je hebt gestemd.</p>
+    <p>Je ip-adres, een account, je echte naam, je e-mailadres, cookies of gegevens over je apparaat. Een bijnaam wordt alleen getoond als je er een typt, en gedeelde profielen zijn openbaar.</p>
+    <p>Cloudflare host deze site en ziet je verbinding zoals elke webhost. Bij het delen van een profiel draait ook Cloudflare Turnstile, een snelle controle dat je een mens bent. Je browser bewaart het willekeurige id, je bijnaam en de sleutel voor je uploads op je eigen apparaat, om te onthouden waarop je hebt gestemd en je te laten wijzigen wat je hebt gedeeld.</p>
   </section>
 
   <section id="support" class="sr">

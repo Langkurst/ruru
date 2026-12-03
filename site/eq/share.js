@@ -3,7 +3,7 @@
 // Nothing is fetched or loaded from anywhere until Submit is pressed: only then is the bot check (Cloudflare Turnstile)
 // loaded, and the profile is sent as soon as it passes.
 import { parse, validateForLibrary } from './eqcore.js';
-import { t, api, curveSvg, initLanguageMenu } from './lib.js';
+import { t, h, api, curveSvg, initLanguageMenu, TAGS, savedName, saveName, ownerKey, adoptOwnerKey } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('share-form'), paste = $('share-paste'), codeBox = $('s-code'), problem = $('share-problem');
@@ -11,6 +11,15 @@ const curveBox = $('share-curve'), peakEl = $('share-peak'), submitBtn = $('s-su
 let code = '', token = '', widgetId = null, siteKey = null, scriptAsked = false, sendWhenChecked = false;
 
 initLanguageMenu();
+
+// The nickname is remembered in this browser; up to three tags can be ticked.
+$('s-name').value = savedName();
+const tagBox = $('s-tags');
+for (const tg of TAGS) tagBox.append(h('label', { class: 'tag-pick' }, h('input', { type: 'checkbox', value: tg }), h('span', {}, t('js.tag.' + tg))));
+const ticked = () => [...tagBox.querySelectorAll('input:checked')].map((i) => i.value);
+tagBox.addEventListener('change', (e) => {
+  if (ticked().length > 3) e.target.checked = false;
+});
 
 function say(message) { problem.textContent = message || ''; problem.hidden = !message; }
 
@@ -57,9 +66,14 @@ async function startTurnstile() {
   document.head.append(s);
 }
 
+// The address after the # holds the profile code and, from the app, "&k=<key>": the key that makes the uploads yours.
+// It is read once and the address is cleared at once, so the key does not stay in the history or the address bar.
 function fromAddress() {
   let raw = '';
   try { raw = decodeURIComponent(location.hash.slice(1)); } catch (e) { raw = location.hash.slice(1); }
+  const m = /&k=([A-Za-z0-9_-]{43})$/.exec(raw);
+  if (m) { adoptOwnerKey(m[1]); raw = raw.slice(0, m.index); }
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   return raw;
 }
 
@@ -87,12 +101,16 @@ form.addEventListener('submit', async (e) => {
   submitBtn.textContent = t('js.share.sending');
   const r = await api('/api/submit', {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ title: val('s-title'), maker: val('s-maker'), model: val('s-model'), generation: val('s-generation'), note: val('s-note'), code, turnstile: token }),
+    body: JSON.stringify({ title: val('s-title'), maker: val('s-maker'), model: val('s-model'), generation: val('s-generation'), note: val('s-note'), name: val('s-name'), tags: ticked(), ownerKey: ownerKey(), code, turnstile: token }),
   }).catch(() => ({ ok: false, status: 0, body: null }));
   submitBtn.disabled = false; submitBtn.textContent = label;
   if (r.ok) {
+    saveName(val('s-name'));
     $('share-form-wrap').hidden = true; $('share-done').hidden = false;
-    history.replaceState(null, '', location.pathname);
+    if (r.body && r.body.status === 'approved' && r.body.id) {
+      const view = $('share-view');
+      view.href = view.href.split('#')[0] + '#p=' + encodeURIComponent(r.body.id); view.hidden = false;
+    } else $('share-thanks').textContent = t('js.share.held');
     return;
   }
   say(t(ERRORS[r.body && r.body.error] || 'js.share.errGeneric'));

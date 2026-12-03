@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <title>Biblioteka EQ do słuchawek | Ruru</title>
-<meta name="description" content="Darmowe profile equalizera do słuchawek, udostępnione przez społeczność Ruru i wzięte z AutoEq. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności i zatwierdzany ręcznie.">
+<meta name="description" content="Darmowe profile equalizera do słuchawek, udostępnione przez społeczność Ruru i wzięte z AutoEq. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności, a każdy może zgłosić profile, które tu nie pasują.">
 <meta property="og:title" content="Biblioteka EQ do słuchawek | Ruru">
-<meta property="og:description" content="Darmowe profile equalizera do słuchawek, udostępnione przez społeczność Ruru i wzięte z AutoEq. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności i zatwierdzany ręcznie.">
+<meta property="og:description" content="Darmowe profile equalizera do słuchawek, udostępnione przez społeczność Ruru i wzięte z AutoEq. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności, a każdy może zgłosić profile, które tu nie pasują.">
 <link rel="canonical" href="https://ruru-app.pages.dev/pl/eq/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/">
@@ -62,6 +62,21 @@
  "eq.curve": "Podgląd krzywej",
  "eq.voteError": "Nie udało się policzyć Twojego głosu. Spróbuj ponownie później.",
  "eq.rateLimited": "Dziś zbyt wiele prób. Spróbuj ponownie jutro.",
+ "eq.by": "Udostępnione przez {name}",
+ "eq.version": "Wersja {n}",
+ "eq.shareLink": "Kopiuj link",
+ "eq.linkCopied": "Skopiowano link",
+ "eq.notFound": "Tego profilu nie ma już w bibliotece.",
+ "eq.showAll": "Pokaż wszystkie profile",
+ "eq.takeBack": "Cofnij głos",
+ "tag.bass": "Bas",
+ "tag.neutral": "Neutralny",
+ "tag.warm": "Ciepły",
+ "tag.bright": "Jasny",
+ "tag.vocals": "Wokale",
+ "tag.gaming": "Gry",
+ "tag.films": "Filmy",
+ "tag.podcasts": "Podcasty",
  "share.peak": "Najgłośniejszy punkt po przedwzmacniaczu: {peak} dB",
  "share.errCode": "To nie jest prawidłowy kod profilu Ruru.",
  "share.errPeak": "Ta krzywa po przedwzmacniaczu jest głośniejsza niż 0 dB. Zmniejsz przedwzmocnienie w Ruru i spróbuj ponownie.",
@@ -73,8 +88,9 @@
  "share.errRate": "Dziś zbyt wiele prób. Spróbuj ponownie jutro.",
  "share.errWords": "Prosimy o życzliwy ton. Część tych słów jest niedozwolona.",
  "share.errLinks": "Usuń linki i adresy internetowe.",
- "share.errDup": "Ta krzywa jest już w bibliotece albo czeka na zatwierdzenie.",
+ "share.errDup": "Ta krzywa jest już w bibliotece.",
  "share.errBusy": "Zbyt wiele profili czeka na zatwierdzenie. Spróbuj ponownie za kilka dni.",
+ "share.held": "Dziękujemy, pojawi się po sprawdzeniu.",
  "share.errGeneric": "To się nie udało. Spróbuj ponownie później.",
  "share.sending": "Wysyłanie"
 }</script>
@@ -112,7 +128,7 @@
 <main id="top">
   <section class="eq-intro">
     <h1>Biblioteka EQ</h1>
-    <p>Profile equalizera do Twoich słuchawek, za darmo w Ruru. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności i zatwierdzany ręcznie, zanim pojawi się tutaj.</p>
+    <p>Profile equalizera do Twoich słuchawek, za darmo w Ruru. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności, zanim pojawi się tutaj, a każdy może zgłosić profil, który tu nie pasuje.</p>
     <div class="actions">
       <a class="button" href="/pl/eq/share/">Udostępnij profil</a>
     </div>
@@ -124,8 +140,15 @@
     <div class="field"><label for="f-maker">Producent</label><select id="f-maker"><option value="">Wszystkie</option></select></div>
     <div class="field"><label for="f-model">Model</label><select id="f-model" disabled><option value="">Wszystkie</option></select></div>
     <div class="field"><label for="f-generation">Generacja</label><select id="f-generation" disabled><option value="">Wszystkie</option></select></div>
-    <div class="field"><label for="f-sort">Sortuj według</label><select id="f-sort"><option value="votes">Najwięcej głosów</option><option value="new">Najnowsze</option></select></div>
+    <div class="field"><label for="f-tag">Tag</label><select id="f-tag"><option value="">Wszystkie</option></select></div>
   </section>
+
+  <div class="eq-tabs" role="group" aria-label="Sortuj według" id="eq-tabs">
+    <button class="file tab" type="button" data-sort="top" aria-pressed="true">Najlepsze</button>
+    <button class="file tab" type="button" data-sort="trending" aria-pressed="false">Na topie</button>
+    <button class="file tab" type="button" data-sort="new" aria-pressed="false">Nowe</button>
+    <button class="file tab" type="button" data-sort="week" aria-pressed="false">Ten tydzień</button>
+  </div>
 
   <section class="eq-results" aria-live="polite">
     <p class="small" id="eq-status">Ładowanie profili</p>

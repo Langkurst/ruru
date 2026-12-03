@@ -61,6 +61,21 @@
  "eq.curve": "Prévia da curva",
  "eq.voteError": "Não foi possível contar o seu voto. Tente de novo mais tarde.",
  "eq.rateLimited": "Tentativas demais hoje. Tente de novo amanhã.",
+ "eq.by": "Compartilhado por {name}",
+ "eq.version": "Versão {n}",
+ "eq.shareLink": "Copiar link",
+ "eq.linkCopied": "Link copiado",
+ "eq.notFound": "Esse perfil não está mais na biblioteca.",
+ "eq.showAll": "Mostrar todos os perfis",
+ "eq.takeBack": "Tirar seu voto",
+ "tag.bass": "Graves",
+ "tag.neutral": "Neutro",
+ "tag.warm": "Quente",
+ "tag.bright": "Brilhante",
+ "tag.vocals": "Vozes",
+ "tag.gaming": "Jogos",
+ "tag.films": "Filmes",
+ "tag.podcasts": "Podcasts",
  "share.peak": "Ponto mais alto depois do pré-amplificador: {peak} dB",
  "share.errCode": "Esse não é um código de perfil do Ruru válido.",
  "share.errPeak": "Essa curva passa de 0 dB depois do pré-amplificador. Diminua o pré-amplificador no Ruru e tente de novo.",
@@ -72,8 +87,9 @@
  "share.errRate": "Tentativas demais hoje. Tente de novo amanhã.",
  "share.errWords": "Mantenha o tom amigável. Parte dessas palavras não é permitida.",
  "share.errLinks": "Tire os links e endereços da web.",
- "share.errDup": "Essa curva já está na biblioteca ou aguarda aprovação.",
+ "share.errDup": "Essa curva já está na biblioteca.",
  "share.errBusy": "Há perfis demais esperando. Tente de novo em alguns dias.",
+ "share.held": "Obrigado, ele vai aparecer depois de ser analisado.",
  "share.errGeneric": "Não deu certo. Tente de novo mais tarde.",
  "share.sending": "Enviando"
 }</script>
@@ -400,14 +416,16 @@
     <p>A biblioteca é a única parte deste site que guarda alguma coisa. Aqui está tudo o que ela mantém.</p>
     <p class="inv-head">O que é guardado</p>
     <ul class="list">
-      <li>Cada perfil compartilhado: título, marca, modelo e geração do fone, uma nota, a curva do equalizador e a data em que foi compartilhado.</li>
+      <li>Cada perfil compartilhado: título, marca, modelo e geração do fone, uma nota, a curva do equalizador, até três tags, um apelido se você digitou um e a data em que foi compartilhado. Se você adicionar uma versão mais nova, a curva e a data de cada versão são guardadas.</li>
       <li>A contagem de votos de cada perfil.</li>
       <li>Para cada voto, um código embaralhado feito a partir de um id aleatório que o seu navegador ou app inventou uma vez. O id em si nunca é guardado, então o código não leva até você.</li>
       <li>Contadores de vida curta, embaralhados com uma chave que muda todo dia, para que um único visitante não consiga inundar a biblioteca. Eles são apagados em alguns dias.</li>
+      <li>Um código embaralhado feito a partir de uma chave aleatória que o seu app ou navegador inventou uma vez. É assim que a biblioteca sabe que um perfil é seu, para que só você possa alterá-lo ou apagá-lo. A chave em si nunca é guardada.</li>
+      <li>Para cada denúncia, um código embaralhado feito a partir de um id aleatório e o motivo escolhido (nome, som ou spam). Três denúncias diferentes escondem um perfil até ele ser analisado.</li>
     </ul>
     <p class="inv-head">O que não é guardado</p>
-    <p>Seu endereço IP, uma conta, seu nome, seu e-mail, cookies ou detalhes do seu dispositivo. Nada sobre você acompanha um perfil que você compartilha, e os perfis compartilhados são públicos.</p>
-    <p>A Cloudflare hospeda este site e vê a sua conexão como qualquer hospedagem na web. Compartilhar um perfil também executa o Cloudflare Turnstile, uma verificação rápida de que você é uma pessoa. O seu navegador guarda o id aleatório no seu próprio dispositivo para lembrar em que você votou.</p>
+    <p>Seu endereço IP, uma conta, seu nome verdadeiro, seu e-mail, cookies ou detalhes do seu dispositivo. Um apelido só aparece se você digitar um, e os perfis compartilhados são públicos.</p>
+    <p>A Cloudflare hospeda este site e vê a sua conexão como qualquer hospedagem na web. Compartilhar um perfil também executa o Cloudflare Turnstile, uma verificação rápida de que você é uma pessoa. O seu navegador guarda no seu próprio dispositivo o id aleatório, o seu apelido e a chave dos seus envios, para lembrar em que você votou e deixar você alterar o que compartilhou.</p>
   </section>
 
   <section id="support" class="sr">

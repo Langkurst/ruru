@@ -62,6 +62,21 @@
  "eq.curve": "Curve preview",
  "eq.voteError": "Your upvote could not be counted. Please try again later.",
  "eq.rateLimited": "Too many tries today. Please try again tomorrow.",
+ "eq.by": "Shared by {name}",
+ "eq.version": "Version {n}",
+ "eq.shareLink": "Copy link",
+ "eq.linkCopied": "Link copied",
+ "eq.notFound": "That profile is not in the library any more.",
+ "eq.showAll": "Show all profiles",
+ "eq.takeBack": "Take back your upvote",
+ "tag.bass": "Bass",
+ "tag.neutral": "Neutral",
+ "tag.warm": "Warm",
+ "tag.bright": "Bright",
+ "tag.vocals": "Vocals",
+ "tag.gaming": "Gaming",
+ "tag.films": "Films",
+ "tag.podcasts": "Podcasts",
  "share.peak": "Loudest point after the preamp: {peak} dB",
  "share.errCode": "That is not a valid Ruru profile code.",
  "share.errPeak": "That curve is louder than 0 dB after its preamp. Lower the preamp in Ruru and try again.",
@@ -73,8 +88,9 @@
  "share.errRate": "Too many tries today. Please try again tomorrow.",
  "share.errWords": "Please keep it friendly. Some of that wording is not allowed.",
  "share.errLinks": "Please leave out links and web addresses.",
- "share.errDup": "That curve is already in the library or waiting for approval.",
+ "share.errDup": "That curve is already in the library.",
  "share.errBusy": "Too many profiles are waiting. Please try again in a few days.",
+ "share.held": "Thanks, it will appear once it has been looked at.",
  "share.errGeneric": "That did not work. Please try again later.",
  "share.sending": "Sending"
 }</script>
@@ -401,14 +417,16 @@
     <p>The library on this site is the one part that stores anything. Here is everything it keeps.</p>
     <p class="inv-head">What is stored</p>
     <ul class="list">
-      <li>Each shared profile: its title, the headphone maker, model and generation, a note, the equaliser curve and the date it was shared.</li>
+      <li>Each shared profile: its title, the headphone maker, model and generation, a note, the equaliser curve, up to three tags, a nickname if you typed one, and the date it was shared. If you add a newer version, each version's curve and date are kept.</li>
       <li>A count of upvotes for each profile.</li>
       <li>For each upvote, a scrambled code made from a random id your browser or app made up once. The id itself is never kept, so the code can't be traced back to you.</li>
       <li>Short-lived counters, scrambled with a key that changes every day, so one visitor can't flood the library. They are deleted within a couple of days.</li>
+      <li>A scrambled code made from a random key your app or browser made up once. It is how the library knows a profile is yours, so only you can change or delete it. The key itself is never kept.</li>
+      <li>For each report, a scrambled code made from a random id, and the reason chosen (name, sound or spam). Three different reports hide a profile until it has been looked at.</li>
     </ul>
     <p class="inv-head">What is not stored</p>
-    <p>Your IP address, an account, your name, your email address, cookies or details about your device. Nothing about you goes with a profile you share, and shared profiles are public.</p>
-    <p>Cloudflare hosts this site and sees your connection the way any web host does. Sharing a profile also runs Cloudflare Turnstile, a quick check that you are a person. Your browser keeps the random id on your own device so it can remember what you have upvoted.</p>
+    <p>Your IP address, an account, your real name, your email address, cookies or details about your device. A nickname is shown only if you type one, and shared profiles are public.</p>
+    <p>Cloudflare hosts this site and sees your connection the way any web host does. Sharing a profile also runs Cloudflare Turnstile, a quick check that you are a person. Your browser keeps the random id, your nickname and the key for your uploads on your own device, so it can remember what you have upvoted and let you change what you shared.</p>
   </section>
 
   <section id="support" class="sr">

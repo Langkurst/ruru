@@ -2,9 +2,9 @@
 <html lang="nl">
 <head>
 <title>Deel een EQ-profiel | Ruru</title>
-<meta name="description" content="Deel een equalizerprofiel met andere Ruru-gebruikers. Het wordt gecontroleerd en goedgekeurd voordat het in de bibliotheek verschijnt.">
+<meta name="description" content="Deel een equalizerprofiel met andere Ruru-gebruikers. Het wordt gecontroleerd op een veilig volume en staat meteen in de bibliotheek.">
 <meta property="og:title" content="Deel een EQ-profiel | Ruru">
-<meta property="og:description" content="Deel een equalizerprofiel met andere Ruru-gebruikers. Het wordt gecontroleerd en goedgekeurd voordat het in de bibliotheek verschijnt.">
+<meta property="og:description" content="Deel een equalizerprofiel met andere Ruru-gebruikers. Het wordt gecontroleerd op een veilig volume en staat meteen in de bibliotheek.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/nl/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -63,6 +63,21 @@
  "eq.curve": "Voorbeeld van de curve",
  "eq.voteError": "Je upvote kon niet worden geteld. Probeer het later opnieuw.",
  "eq.rateLimited": "Vandaag te veel pogingen. Probeer het morgen opnieuw.",
+ "eq.by": "Gedeeld door {name}",
+ "eq.version": "Versie {n}",
+ "eq.shareLink": "Link kopiëren",
+ "eq.linkCopied": "Link gekopieerd",
+ "eq.notFound": "Dat profiel staat niet meer in de bibliotheek.",
+ "eq.showAll": "Alle profielen tonen",
+ "eq.takeBack": "Je upvote intrekken",
+ "tag.bass": "Bas",
+ "tag.neutral": "Neutraal",
+ "tag.warm": "Warm",
+ "tag.bright": "Helder",
+ "tag.vocals": "Zang",
+ "tag.gaming": "Gaming",
+ "tag.films": "Films",
+ "tag.podcasts": "Podcasts",
  "share.peak": "Luidste punt na de voorversterker: {peak} dB",
  "share.errCode": "Dit is geen geldige Ruru-profielcode.",
  "share.errPeak": "Deze curve is na de voorversterker luider dan 0 dB. Verlaag de voorversterker in Ruru en probeer het opnieuw.",
@@ -74,8 +89,9 @@
  "share.errRate": "Vandaag te veel pogingen. Probeer het morgen opnieuw.",
  "share.errWords": "Houd het vriendelijk. Een deel van die woorden is niet toegestaan.",
  "share.errLinks": "Laat links en webadressen weg.",
- "share.errDup": "Deze curve staat al in de bibliotheek of wacht op goedkeuring.",
+ "share.errDup": "Deze curve staat al in de bibliotheek.",
  "share.errBusy": "Er wachten te veel profielen. Probeer het over een paar dagen opnieuw.",
+ "share.held": "Bedankt, het verschijnt zodra het is bekeken.",
  "share.errGeneric": "Dat is niet gelukt. Probeer het later opnieuw.",
  "share.sending": "Verzenden"
 }</script>
@@ -113,13 +129,13 @@
 <main id="top">
   <section class="eq-intro">
     <h1>Deel een profiel</h1>
-    <p>Je profiel blijft in je browser tot je op Verzenden drukt. Daarna wacht het op goedkeuring, en pas dan kunnen anderen het zien.</p>
+    <p>Je profiel blijft in je browser tot je op Verzenden drukt. Daarna wordt het gecontroleerd en kunnen anderen het meteen zien als het erdoor komt.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>Bedankt, het verschijnt zodra het is goedgekeurd.</h2>
-    <p>Nieuwe profielen worden met de hand bekeken, dus het kan een paar dagen duren.</p>
-    <div class="actions"><a class="button" href="/nl/eq/">Terug naar de bibliotheek</a></div>
+    <h2 id="share-thanks">Bedankt, het staat nu in de bibliotheek.</h2>
+    <p>Je kunt het later in Ruru wijzigen of een nieuwe versie toevoegen. Als mensen het melden, wordt het verborgen tot het is bekeken.</p>
+    <div class="actions"><a class="button" id="share-view" href="/nl/eq/" hidden>Bekijk je profiel</a><a class="button" href="/nl/eq/">Terug naar de bibliotheek</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -140,9 +156,11 @@
       <div class="field"><label for="s-maker">Merk koptelefoon</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Model koptelefoon</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generatie (optioneel)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">Bijnaam (optioneel)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Wordt naast je profiel getoond. Laat leeg om zonder naam te delen.</p></div>
+      <fieldset class="field wide tags"><legend>Tags (maximaal drie)</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">Notitie (optioneel)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Gedeelde profielen zijn openbaar. Ze dragen geen naam of e-mailadres, en niets anders over jou.</p>
+      <p class="small wide">Gedeelde profielen zijn openbaar. Ze dragen je bijnaam als je er een typt, en niets anders over jou.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Verzenden</button></div>
     </form>
   </section>
