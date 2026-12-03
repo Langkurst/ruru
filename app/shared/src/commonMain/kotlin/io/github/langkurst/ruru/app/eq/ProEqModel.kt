@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
 
 /** Everything the Equaliser page draws. */
@@ -110,6 +111,7 @@ class ProEqModel(
     private var demo = false
     private var statusJob: Job? = null
     private var applyJob: Job? = null
+    private val applyMutex = kotlinx.coroutines.sync.Mutex()
     private var saveJob: Job? = null
     private var installJob: Job? = null
     private var undoJob: Job? = null
@@ -739,13 +741,17 @@ class ProEqModel(
         applyJob?.cancel()
         applyJob = scope.launch {
             if (!immediate && debounceMs > 0) delay(debounceMs)
-            val s = current.value.eq
-            if (s.enabled) b.apply(s) else b.off()
-            // The status flow reaches the screen a moment later on its own; this makes it true as soon as the backend has answered.
-            current.update { it.copy(status = b.status.value) }
-            // The crash marker follows the trial as it is now, whatever order callers wrote it in.
-            val trial = withPreviewLock { previewBefore } != null
-            if (trial) settings.putBoolean(KEY_PREVIEWING, true) else if (settings.getBoolean(KEY_PREVIEWING, false)) settings.remove(KEY_PREVIEWING)
+            // One backend write at a time, and the sound is read inside the turn: whichever job writes last carries the newest
+            // state, so the backend can never end on an older sound than the screen. (The preview lock is never held here.)
+            applyMutex.withLock {
+                val s = current.value.eq
+                if (s.enabled) b.apply(s) else b.off()
+                // The status flow reaches the screen a moment later on its own; this makes it true as soon as the backend has answered.
+                current.update { it.copy(status = b.status.value) }
+                // The crash marker follows the trial as it is now, whatever order callers wrote it in.
+                val trial = withPreviewLock { previewBefore } != null
+                if (trial) settings.putBoolean(KEY_PREVIEWING, true) else if (settings.getBoolean(KEY_PREVIEWING, false)) settings.remove(KEY_PREVIEWING)
+            }
         }
     }
 

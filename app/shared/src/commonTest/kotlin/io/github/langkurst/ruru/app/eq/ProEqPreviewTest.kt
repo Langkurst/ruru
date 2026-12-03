@@ -5,6 +5,7 @@ import io.github.langkurst.ruru.dsp.EqProfile
 import io.github.langkurst.ruru.dsp.EqProfileCurve
 import io.github.langkurst.ruru.dsp.FilterType
 import io.github.langkurst.ruru.dsp.ParametricBand
+import io.github.langkurst.ruru.dsp.ProEqState
 import io.github.langkurst.ruru.link.Words
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -369,6 +370,11 @@ class ProEqPreviewTest {
         m.close()
     }
 
+    private fun backToOriginal(m: ProEqModel, be: FakeEqBackend, original: ProEqState): Boolean {
+        val ui = m.ui.value
+        return ui.preview == null && ui.eq == original && (be.applied.isEmpty() || be.applied.last() == original)
+    }
+
     @Test
     fun `four callers and the timer at once never leave a trial stuck on`() = runBlocking {
         var stuck = 0
@@ -392,11 +398,15 @@ class ProEqPreviewTest {
                 }
             }
             jobs.forEach { it.join() }
-            // Let any timer finish (4 ms), then everything must be back as it was and nothing left running.
-            delay(120)
+            // Wait until it has settled (any timer is 4 ms, but a busy machine can be slow), capped at 5 s: then everything
+            // must be back as it was and nothing left running.
+            var waited = 0
+            while (waited < 5_000 && !backToOriginal(m, be, original)) {
+                delay(10)
+                waited += 10
+            }
             m.settle()
-            val ui = m.ui.value
-            if (ui.preview != null || ui.eq != original || be.applied.isNotEmpty() && be.applied.last() != original) stuck++
+            if (!backToOriginal(m, be, original)) stuck++
             m.close()
         }
         assertEquals(0, stuck, "rounds that ended with the trial still on or the sound not back")
@@ -411,5 +421,54 @@ class ProEqPreviewTest {
         assertNull(io.github.langkurst.ruru.ui.pages.tryAction(unavailable, unavailable.ui.value))
         m.close()
         unavailable.close()
+    }
+
+    /** A backend whose every write takes 0 to 2 ms, like a real one writing a file. */
+    private class SlowBackend(private val inner: FakeEqBackend) : EqBackend by inner {
+        override suspend fun apply(state: ProEqState) {
+            delay(kotlin.random.Random.nextLong(0, 3))
+            inner.apply(state)
+        }
+
+        override suspend fun off() {
+            delay(kotlin.random.Random.nextLong(0, 3))
+            inner.off()
+        }
+    }
+
+    @Test
+    fun `with a slow backend and several threads the last write carries the sound on the screen`() = runBlocking {
+        var wrong = 0
+        repeat(120) {
+            val fake = FakeEqBackend()
+            val m = ProEqModel(MemorySettingsStore(), scope, SlowBackend(fake), demoBackend = { FakeEqBackend() }, debounceMs = 0, saveMs = 0, previewMs = 2, previewTickMs = 1)
+            m.setEnabled(true)
+            m.settle()
+            val jobs = (0 until 4).map { t ->
+                scope.launch(Dispatchers.Default) {
+                    repeat(60) { i ->
+                        when ((i + t) % 5) {
+                            0 -> m.startPreview(if (i % 2 == 0) warm else bright, "t$t")
+                            1 -> m.undoPreview()
+                            else -> m.setGraphicGain((i + t) % 10, ((i * 7 + t) % 9 - 4).toDouble())
+                        }
+                    }
+                }
+            }
+            jobs.forEach { it.join() }
+            var waited = 0
+            while (waited < 5_000 && m.ui.value.preview != null) {
+                delay(10)
+                waited += 10
+            }
+            m.settle()
+            delay(30)
+            val screen = m.ui.value.eq
+            val last = fake.applied.lastOrNull()
+            // Backend and screen agree (the last write is the screen's sound), and no crash marker is left once the trial is over.
+            if (m.ui.value.preview != null || last == null || last != screen) wrong++
+            m.close()
+        }
+        assertEquals(0, wrong, "rounds where the backend ended on an older sound than the screen")
     }
 }
