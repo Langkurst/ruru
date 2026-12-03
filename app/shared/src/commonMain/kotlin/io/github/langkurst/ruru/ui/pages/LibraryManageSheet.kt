@@ -117,7 +117,7 @@ fun LibraryManageSheet(model: LibraryManageModel, modifier: Modifier = Modifier)
             }
             Txt(stringResource(Res.string.mine_tags), Ruru.type.small, c.ink3)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                for (slug in LibraryTags.all) {
+                for (slug in LibraryTags.ALL) {
                     val on = slug in ui.tags
                     // A fourth tag cannot be turned on until one is off, so the others are shown as unavailable.
                     val free = on || ui.tags.size < OwnerKeys.MAX_TAGS

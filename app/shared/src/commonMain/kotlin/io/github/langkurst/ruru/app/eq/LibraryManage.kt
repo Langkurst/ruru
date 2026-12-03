@@ -61,7 +61,7 @@ class LibraryManageModel(
             note = p.note.orEmpty().take(MAX_NOTE),
             name = p.name.orEmpty().take(OwnerKeys.MAX_NAME),
             suggestedName = identity.nickname,
-            tags = p.tags.filter { it in LibraryTags.all }.distinct().take(OwnerKeys.MAX_TAGS),
+            tags = p.tags.filter { it in LibraryTags.ALL }.distinct().take(OwnerKeys.MAX_TAGS),
         )
     }
 
@@ -79,7 +79,7 @@ class LibraryManageModel(
 
     /** Turns a tag on or off; at most [OwnerKeys.MAX_TAGS] can be on, so a fourth is ignored until one is turned off. */
     fun toggleTag(slug: String) = current.update { ui ->
-        if (slug !in LibraryTags.all) return@update ui
+        if (slug !in LibraryTags.ALL) return@update ui
         val next = when {
             slug in ui.tags -> ui.tags - slug
             ui.tags.size >= OwnerKeys.MAX_TAGS -> ui.tags

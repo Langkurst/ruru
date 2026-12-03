@@ -64,11 +64,6 @@ object OwnerKeys {
     fun tagFor(key: String): String = Sha256.hex(PREFIX + key).take(32)
 }
 
-/** The fixed tag list: the wire slug of each, in the order the sheet shows them. The words are translated by the app. */
-object LibraryTags {
-    val all = listOf("bass", "neutral", "warm", "bright", "vocals", "gaming", "films", "podcasts")
-}
-
 /** What the person changed on one of their profiles. A null field is left as it is. */
 data class OwnerEdit(val title: String? = null, val note: String? = null, val name: String? = null, val tags: List<String>? = null)
 
