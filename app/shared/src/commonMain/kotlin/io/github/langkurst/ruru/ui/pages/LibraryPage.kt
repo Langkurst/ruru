@@ -97,6 +97,15 @@ import io.github.langkurst.ruru.app.eq.LibraryUi
 import io.github.langkurst.ruru.app.eq.LibraryVersion
 import io.github.langkurst.ruru.app.eq.ProfilePrompter
 import io.github.langkurst.ruru.app.eq.VersionList
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.rememberCoroutineScope
+import io.github.langkurst.ruru.app.eq.LibraryManageModel
+import io.github.langkurst.ruru.app.eq.OwnProfile
+import io.github.langkurst.ruru.app.eq.OwnerIdentity
+import io.github.langkurst.ruru.app.eq.TransportLibraryOwnerApi
+import io.github.langkurst.ruru.app.eq.systemLibraryTransport
+import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.dsp.EqProfileCodec
 import io.github.langkurst.ruru.dsp.EqProfileParse
 import io.github.langkurst.ruru.dsp.EqResponse
@@ -156,6 +165,7 @@ internal fun LibraryPage(
     ownerTag: String? = null,
     onTry: ((LibraryProfile) -> Unit)? = null,
     onManage: ((LibraryProfile) -> Unit)? = null,
+    cards: @Composable () -> Unit = {},
 ) {
     val ui by model.ui.collectAsState()
     val c = Ruru.colors
@@ -192,6 +202,8 @@ internal fun LibraryPage(
             Spacer(Modifier.width(12.dp))
             RuruOwl(40.dp, hop = hops)
         }
+        // The Try bar and the Manage sheet go here, above the list, so they are in view whichever row opened them.
+        cards()
         Box(Modifier.weight(1f).fillMaxWidth()) {
             PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { credit, code -> prompter.proposeText(code, source = credit) })
         }
@@ -211,7 +223,31 @@ internal fun LibraryPageHost(
     onManage: ((LibraryProfile) -> Unit)? = null,
 ) {
     val model = LocalLibrary.current ?: return
-    LibraryPage(model, LocalProfilePrompter.current, state, controller, onBack, ownerTag, onTry, onManage)
+    val prompter = LocalProfilePrompter.current
+    val proEq = LocalProEq.current
+    val proUi = proEq?.ui?.collectAsState()?.value
+    val scope = rememberCoroutineScope()
+    // This install's owner key proves which uploads are its own; the server only ever sees the key when one is managed.
+    val owner = remember { OwnerIdentity(createSettingsStore()) }
+    val manage = remember(model) {
+        LibraryManageModel(TransportLibraryOwnerApi(systemLibraryTransport()) { owner.key() }, owner, { proEq?.exportCode().orEmpty() }, scope, onChanged = { model.retry() })
+    }
+    val tag = ownerTag ?: remember(owner) { owner.tag() }
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val cardsMax = maxHeight * 0.6f
+        LibraryPage(
+            model, prompter, state, controller, onBack, tag,
+            onTry = onTry ?: tryAction(proEq, proUi),
+            onManage = onManage ?: { p -> manage.open(OwnProfile(p.id, p.title, p.note, p.name, p.tags)) },
+            cards = {
+                // A long Manage sheet scrolls within its share of the page, so the list never shrinks to nothing on a small phone.
+                Column(Modifier.fillMaxWidth().heightIn(max = cardsMax).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (proEq != null) PreviewBar(proEq, prompter)
+                    LibraryManageSheet(manage)
+                }
+            },
+        )
+    }
 }
 
 @Composable

@@ -1,6 +1,10 @@
 package io.github.langkurst.ruru.app.settings
 
 import io.github.langkurst.ruru.app.eq.FakeEqBackend
+import io.github.langkurst.ruru.app.eq.LibraryApi
+import io.github.langkurst.ruru.app.eq.LibraryException
+import io.github.langkurst.ruru.app.eq.LibraryModel
+import io.github.langkurst.ruru.app.eq.LibraryQuery
 import io.github.langkurst.ruru.app.eq.OwnerIdentity
 import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.night.NightHeadset
@@ -61,6 +65,15 @@ class BackupKeysTest {
         val owner = OwnerIdentity(store)
         owner.key()
         owner.nickname = "Kiwi"
+
+        // Saving and hiding are kept on the phone without asking the library, so a library that cannot be reached is enough here.
+        val offline = object : LibraryApi {
+            override suspend fun list(query: LibraryQuery) = throw LibraryException("offline")
+            override suspend fun vote(id: String, install: String) = throw LibraryException("offline")
+        }
+        val library = LibraryModel(offline, store, scope)
+        library.toggleSaved("p-saved")
+        library.hide("p-hidden")
     }
 
     @Test
