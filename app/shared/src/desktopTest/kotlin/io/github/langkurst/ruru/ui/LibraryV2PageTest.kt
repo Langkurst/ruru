@@ -133,6 +133,8 @@ class LibraryV2PageTest {
         locale: Locale = Locale.ENGLISH,
         waitFor: String = "Warm evening",
         shot: String? = null,
+        desk: Boolean = false,
+        saved: String? = null,
         block: (Rig, Taps) -> Unit,
     ) {
         Locale.setDefault(locale)
@@ -155,6 +157,7 @@ class LibraryV2PageTest {
         val settings = MemorySettingsStore().also {
             it.putString(LibraryModel.VOTED_KEY, "b2")
             if (hide != null) it.putString(LibraryModel.HIDDEN_KEY, hide)
+            if (saved != null) it.putString(LibraryModel.SAVED_KEY, saved)
         }
         val library = LibraryModel(api, settings, scope, searchPauseMs = 20)
         library.setHeadphones("Bose", "QuietComfort Ultra Headphones")
@@ -166,7 +169,7 @@ class LibraryV2PageTest {
             val scene = try {
                 ImageComposeScene(width = width, height = height, density = Density(1f, fontScale)) {
                     RuruTheme(dark = dark) {
-                        CompositionLocalProvider(LocalLibrary provides library, LocalProfilePrompter provides ProfilePrompter()) {
+                        CompositionLocalProvider(LocalLibrary provides library, LocalProfilePrompter provides ProfilePrompter(), LocalDesk provides desk) {
                             // Stands for the desktop's own handler, which goes back from the Library page on Escape: the test counts the Escapes that reach it.
                             val focus = remember { FocusRequester() }
                             LaunchedEffect(Unit) { focus.requestFocus() }
@@ -414,20 +417,78 @@ class LibraryV2PageTest {
     fun `the vote pill grows with the text size, so the count is never clipped`() {
         var normal = 0f
         var big = 0f
-        withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, fontScale = 1f) { r, _ -> normal = r.height("Upvote, 482 people") }
-        withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, fontScale = 2f) { r, _ -> big = r.height("Upvote, 482 people") }
+        // The desktop layout (the phone one is never smaller than 48 dp, see the tap-target test).
+        withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, fontScale = 1f, desk = true, waitFor = "Bass, but tidy") { r, _ -> normal = r.height("Upvote, 482 people") }
+        withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, fontScale = 2f, desk = true, waitFor = "Bass, but tidy") { r, _ -> big = r.height("Upvote, 482 people") }
         assertTrue(normal >= 32f, "at least 32 dp tall at normal text: $normal")
         assertTrue(big > normal + 8f, "taller with double text: $normal -> $big")
     }
 
     @Test
-    fun `phone screenshots at 360 dp, English and German, normal and double text, light and dark`() {
-        for ((locale, code) in listOf(Locale.ENGLISH to "en", Locale.GERMAN to "de")) {
-            for (fs in listOf(1f, 2f)) {
-                for (dark in listOf(true, false)) {
-                    withPage(rows = phoneRows(), hide = null, width = 360, height = 2800, fontScale = fs, dark = dark, locale = locale, shot = "phone-$code-x${fs.toInt()}-${if (dark) "dark" else "light"}") { _, _ -> }
+    fun `phone screenshots at 320 and 360 dp, English and German, normal and double text, light and dark`() {
+        for (width in listOf(320, 360)) {
+            for ((locale, code) in listOf(Locale.ENGLISH to "en", Locale.GERMAN to "de")) {
+                for (fs in listOf(1f, 2f)) {
+                    for (dark in listOf(true, false)) {
+                        withPage(rows = phoneRows(), hide = null, width = width, height = 2800, fontScale = fs, dark = dark, locale = locale, shot = "phone$width-$code-x${fs.toInt()}-${if (dark) "dark" else "light"}") { _, _ -> }
+                    }
                 }
             }
+        }
+    }
+
+    // ---- Fix round 2 ----
+
+    private fun SemanticsNode.size() = boundsInRoot.width to boundsInRoot.height
+
+    @Test
+    fun `on a phone the sort tabs, the vote pill, the row menu, the chips, Add and the All headphones switch are tappable at 48 dp each way`() {
+        for (fs in listOf(1f, 2f)) {
+            withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, fontScale = fs) { r, _ ->
+                val wanted = listOf("Top", "Trending", "Saved", "Bass", "Upvote, 482 people", "More options", "Add", "All headphones")
+                for (name in wanted) {
+                    val node = r.find(name).firstOrNull() ?: error("nothing to press says \"$name\"; there is: ${r.all().filter { it.isNotBlank() }.distinct()}")
+                    val (w, h) = node.size()
+                    assertTrue(w >= 47.9f && h >= 47.9f, "\"$name\" is $w x $h dp at text x$fs: a thumb needs 48")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `on the desktop layout the same controls keep their small size`() = withPage(rows = phoneRows(), hide = null, width = 700, height = 1700, desk = true) { r, _ ->
+        for (name in listOf("Saved", "Bass", "More options")) {
+            val h = r.find(name).first().size().second
+            assertTrue(h < 40f, "\"$name\" is $h dp tall on the desktop; it keeps its look there")
+        }
+    }
+
+    @Test
+    fun `the Add button is never cut short at 320 dp, in English and German at normal and double text, and stays on the screen`() {
+        for ((locale, add) in listOf(Locale.ENGLISH to "Add", Locale.GERMAN to "Hinzufügen")) {
+            for (fs in listOf(1f, 2f)) {
+                withPage(rows = phoneRows(), hide = null, width = 320, height = 2000, fontScale = fs, locale = locale) { r, _ ->
+                    val cut = r.ellipsized()
+                    if (fs == 2f) assertTrue(cut.any { it.startsWith("Harman target") }, "the check itself must see a title that is cut at two lines: $cut")
+                    assertFalse(add in cut, "$add is cut short ($locale, text x$fs): $cut")
+                    for (node in r.find(add)) assertTrue(node.boundsInRoot.right <= 320.5f && node.boundsInRoot.left >= 0f, "$add is off the screen ($locale, text x$fs): ${node.boundsInRoot}")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `Saved shows what is left when the first chunks of a long Saved list are all gone, with no Show more to press`() {
+        val ids = (1..120).map { "r%03d".format(it) }
+        val rows = ids.drop(100).map { entry(it, "Kept %s".format(it.drop(1)), 5) }
+        withPage(rows = rows, hide = null, saved = ids.joinToString(","), waitFor = "Kept 101") { r, _ ->
+            r.click("Saved")
+            r.until("the twenty that are left, without pressing anything") {
+                r.library.ui.value.let { it.showSaved && !it.loading && !it.loadingMore && it.next == null && it.profiles.size == 20 }
+            }
+            r.frames(10)
+            assertTrue(r.has("Kept 101"))
+            assertFalse(r.has("Show more"), "nothing more to ask for")
         }
     }
 }

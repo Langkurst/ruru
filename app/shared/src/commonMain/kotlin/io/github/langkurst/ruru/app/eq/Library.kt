@@ -424,7 +424,30 @@ data class LibraryUi(
     /** Goes up with every notice, so the page can time each one on its own. */
     val noticeSeq: Int = 0,
     val versionLists: Map<String, VersionList> = emptyMap(),
+    /** The saved ids as they were when the Saved list was loaded: the chunks and the cursor ([next]) count places in this, so they never shift. */
+    val savedPlan: List<String> = emptyList(),
+    /** Goes up with every answer (or failure) to a list ask, so the page's auto-load can tell "the same cursor again" from "nothing happened". */
+    val loadCount: Int = 0,
 )
+
+/** One chunk of the Saved list: the ids to ask for (still saved, never empty) and the place in the plan where the chunk ends. */
+private class SavedChunk(val asked: List<String>, val end: Int)
+
+/**
+ * The next chunk of the plan from [start] on: at most [LibraryClient.MAX_IDS] places, leaving out the ids no longer saved, and skipping a
+ * chunk that has none left (so an empty ids list is never asked, which the library would treat as a plain browse).
+ */
+private fun savedChunk(plan: List<String>, saved: List<String>, start: Int): SavedChunk? {
+    val keep = saved.toHashSet()
+    var from = start
+    while (from < plan.size) {
+        val end = minOf(from + LibraryClient.MAX_IDS, plan.size)
+        val asked = plan.subList(from, end).filter { it in keep }
+        if (asked.isNotEmpty()) return SavedChunk(asked, end)
+        from = end
+    }
+    return null
+}
 
 /**
  * The library's state and its asks. The library is asked only when the person opens the Library page ([open]), searches, switches
@@ -479,6 +502,9 @@ class LibraryModel(
     private var generation = 0L
     /** Goes up when the page is opened again (versions asked for before that are no longer wanted); a reload of the list does not change it. */
     private var versionsEpoch = 0L
+    /** Counts every vote answer; [answered] holds, per profile, when the library last gave its upvote count (and the figure), so an older list answer cannot put an old count back. */
+    private var clock = 0L
+    private val answered = HashMap<String, Pair<Long, Int>>()
 
     /** The connected headphones (their maker and model), which the sheet narrows to. Does nothing on its own. */
     fun setHeadphones(maker: String?, model: String?) {
@@ -563,65 +589,83 @@ class LibraryModel(
         val cursor = ui.next ?: return
         if (ui.loading || ui.loadingMore) return
         val gen = generation
+        val sent = clock
+        // The Saved list: the next chunk of the plan, as the saved list stands now. Nothing left to ask for ends the list without a request.
+        val chunk = if (ui.showSaved) savedChunk(ui.savedPlan, ui.saved, cursor.toIntOrNull() ?: 0) else null
+        if (ui.showSaved && chunk == null) {
+            set { it.copy(next = null, loadCount = it.loadCount + 1) }
+            return
+        }
         set { it.copy(loadingMore = true, moreFailed = false) }
         job = scope.launch {
             try {
-                val page = api.list(queryFor(ui, cursor))
+                val page = api.list(if (chunk != null) LibraryQuery(ids = chunk.asked) else queryFor(ui, cursor))
                 if (gen != generation) return@launch
                 set { cur ->
-                    val more = cur.copy(loadingMore = false, moreFailed = false, loaded = (cur.loaded + page.profiles).distinctBy { p -> p.id })
-                    if (ui.showSaved) pruneSaved(more, cursor.toIntOrNull() ?: 0, page) else more.copy(next = page.next)
+                    val rows = freshVotes(page.profiles, sent)
+                    val more = cur.copy(loadingMore = false, moreFailed = false, loadCount = cur.loadCount + 1, loaded = (cur.loaded + rows).distinctBy { p -> p.id })
+                    // A server that answers with the cursor it was given would be asked again for ever: that is the end of the list.
+                    if (chunk != null) pruneSaved(more, chunk, rows) else more.copy(next = page.next?.takeIf { it != cursor })
                 }
-                if (ui.showSaved) saveList(SAVED_KEY, current.value.saved, MAX_REMEMBERED)
+                if (chunk != null) saveList(SAVED_KEY, current.value.saved, MAX_REMEMBERED)
             } catch (e: Exception) {
                 if (gen != generation) return@launch
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                set { it.copy(loadingMore = false, moreFailed = true) }
+                set { it.copy(loadingMore = false, moreFailed = true, loadCount = it.loadCount + 1) }
             }
         }
     }
 
-    /** What is asked for: the saved ids go in chunks of [LibraryClient.MAX_IDS] (the cursor is where the chunk starts), the library by its own cursor. */
+    /** What is asked for in the library (the Saved list is asked for in chunks of the plan instead, see [savedChunk]). */
     private fun queryFor(ui: LibraryUi, cursor: String? = null): LibraryQuery =
-        if (ui.showSaved) LibraryQuery(ids = ui.saved.drop(cursor?.toIntOrNull() ?: 0).take(LibraryClient.MAX_IDS))
-        else BrowseFilter.query(maker, model, ui.allHeadphones, ui.search, cursor, ui.sort, ui.tag, ui.owner)
+        BrowseFilter.query(maker, model, ui.allHeadphones, ui.search, cursor, ui.sort, ui.tag, ui.owner)
 
     /**
-     * The library answered for one chunk of the saved ids starting at [start]: every id of that chunk it did not send back (deleted, or hidden by the
-     * library) is dropped from the Saved list so it stops taking a place, and [LibraryUi.next] points at the following chunk, or is null at the end.
+     * The library answered for [chunk]: every id that was asked for and did not come back (deleted, or hidden by the library) is dropped from the
+     * Saved list so it stops taking a place. Only the ids of this ask are judged (one saved while it was on its way was never asked for, so it stays),
+     * and [LibraryUi.next] points at the next chunk of the plan that still has something saved in it, or is null at the end.
      */
-    private fun pruneSaved(ui: LibraryUi, start: Int, page: LibraryPage): LibraryUi {
-        val asked = ui.saved.drop(start).take(LibraryClient.MAX_IDS)
-        val got = page.profiles.map { it.id }.toSet()
-        val kept = asked.filter { it in got }
-        val saved = ui.saved.filter { it !in asked || it in got }
-        val after = if (kept.isEmpty()) start else saved.indexOf(kept.last()).let { if (it < 0) start else it + 1 }
-        return ui.copy(saved = saved, next = if (after < saved.size) after.toString() else null)
+    private fun pruneSaved(ui: LibraryUi, chunk: SavedChunk, got: List<LibraryProfile>): LibraryUi {
+        val back = got.map { it.id }.toHashSet()
+        val gone = chunk.asked.filter { it !in back }.toHashSet()
+        val saved = ui.saved.filter { it !in gone }
+        val more = savedChunk(ui.savedPlan, saved, chunk.end) != null
+        return ui.copy(saved = saved, next = if (more) chunk.end.toString() else null)
     }
+
+    /** The newest figure the library gave for an upvote or its removal beats a list answer that was asked for before that vote answer came. */
+    private fun freshVotes(rows: List<LibraryProfile>, sentAt: Long): List<LibraryProfile> =
+        if (answered.isEmpty()) rows else rows.map { p ->
+            val known = answered[p.id]
+            if (known != null && known.first > sentAt) p.copy(votes = known.second) else p
+        }
 
     private fun reload() {
         job?.cancel()
         val gen = ++generation
         val ui = current.value
+        val sent = clock
         if (ui.showSaved && ui.saved.isEmpty()) {
             // Nothing saved: there is nothing to ask for.
-            set { it.copy(loading = false, failed = false, loadingMore = false, answered = true, loaded = emptyList(), next = null) }
+            set { it.copy(loading = false, failed = false, loadingMore = false, answered = true, loaded = emptyList(), next = null, savedPlan = emptyList(), loadCount = it.loadCount + 1) }
             return
         }
-        set { it.copy(loading = true, failed = false, loadingMore = false, moreFailed = false) }
+        val chunk = if (ui.showSaved) savedChunk(ui.saved, ui.saved, 0) else null
+        set { it.copy(loading = true, failed = false, loadingMore = false, moreFailed = false, savedPlan = if (ui.showSaved) ui.saved else emptyList()) }
         job = scope.launch {
             try {
-                val page = api.list(queryFor(ui))
+                val page = api.list(if (chunk != null) LibraryQuery(ids = chunk.asked) else queryFor(ui))
                 if (gen != generation) return@launch
                 set { cur ->
-                    val loaded = cur.copy(loading = false, failed = false, answered = true, loaded = page.profiles, next = page.next)
-                    if (ui.showSaved) pruneSaved(loaded, 0, page) else loaded
+                    val rows = freshVotes(page.profiles, sent)
+                    val loaded = cur.copy(loading = false, failed = false, answered = true, loadCount = cur.loadCount + 1, loaded = rows, next = null)
+                    if (chunk != null) pruneSaved(loaded, chunk, rows) else loaded.copy(next = page.next)
                 }
-                if (ui.showSaved) saveList(SAVED_KEY, current.value.saved, MAX_REMEMBERED)
+                if (chunk != null) saveList(SAVED_KEY, current.value.saved, MAX_REMEMBERED)
             } catch (e: Exception) {
                 if (gen != generation) return@launch
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                set { it.copy(loading = false, failed = true, answered = true, loaded = emptyList(), next = null) }
+                set { it.copy(loading = false, failed = true, answered = true, loadCount = it.loadCount + 1, loaded = emptyList(), next = null) }
             }
         }
     }
@@ -646,6 +690,7 @@ class LibraryModel(
         scope.launch {
             try {
                 val votes = api.vote(id, install())
+                answered[id] = ++clock to votes
                 var remember = emptySet<String>()
                 set { ui ->
                     remember = ui.confirmed + id
@@ -676,6 +721,7 @@ class LibraryModel(
         scope.launch {
             try {
                 val votes = api.unvote(id, install())
+                answered[id] = ++clock to votes
                 var remember = emptySet<String>()
                 set { ui ->
                     remember = ui.confirmed - id

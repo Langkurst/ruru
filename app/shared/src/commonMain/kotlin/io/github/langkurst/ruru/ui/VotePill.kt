@@ -69,7 +69,7 @@ private val PillShape = RoundedCornerShape(50)
  * motion it just changes. The label a screen reader gets stays plain: "Upvote, 12 people" or "Remove your upvote".
  */
 @Composable
-fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, touchTarget: Boolean = false) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
@@ -83,21 +83,25 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
     )
     val label = if (voted) stringResource(Res.string.library_vote_remove) else pluralStringResource(Res.plurals.library_vote_label, votes, votes)
     val ink = if (voted) c.onEye else c.ink
+    val act = Modifier
+        .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
+        .hoverable(interaction)
+        .clearAndSetSemantics {
+            contentDescription = label
+            role = Role.Button
+            onClick { onClick(); true }
+        }
     Row(
+        // [touchTarget] (a phone): the tappable area is at least 48 dp each way, the pill is drawn as before.
         modifier
+            .then(if (touchTarget) act.minTouch() else Modifier)
             .pressSpring(interaction)
             .heightIn(min = 32.dp)
             .focusRing(interaction, PillShape)
             .clip(PillShape)
             .background(fill.value)
             .border(1.dp, if (voted) c.eye else c.ink4.copy(alpha = c.ink4.alpha * 0.7f), PillShape)
-            .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
-            .hoverable(interaction)
-            .clearAndSetSemantics {
-                contentDescription = label
-                role = Role.Button
-                onClick { onClick(); true }
-            }
+            .then(if (touchTarget) Modifier else act)
             .padding(start = 8.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

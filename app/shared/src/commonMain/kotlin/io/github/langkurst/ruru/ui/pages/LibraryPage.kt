@@ -113,6 +113,7 @@ import io.github.langkurst.ruru.ui.Txt
 import io.github.langkurst.ruru.ui.VotePill
 import io.github.langkurst.ruru.ui.focusRing
 import io.github.langkurst.ruru.ui.hoverSpec
+import io.github.langkurst.ruru.ui.minTouch
 import io.github.langkurst.ruru.ui.pressSpring
 import io.github.langkurst.ruru.ui.res.*
 import io.github.langkurst.ruru.ui.text
@@ -225,7 +226,7 @@ private fun PageBody(
     val c = Ruru.colors
     val clipboard = LocalClipboardManager.current
     // No visible row yet but more to ask for: ask (one page at a time; a failed ask stops here and offers Try again).
-    LaunchedEffect(ui.next, ui.loadingMore, ui.moreFailed, ui.profiles.isEmpty(), ui.loading, ui.answered) {
+    LaunchedEffect(ui.next, ui.loadingMore, ui.moreFailed, ui.profiles.isEmpty(), ui.loading, ui.answered, ui.loadCount) {
         if (ui.answered && !ui.loading && ui.profiles.isEmpty() && ui.next != null && !ui.loadingMore && !ui.moreFailed) model.loadMore()
     }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -329,7 +330,7 @@ private fun Controls(ui: LibraryUi, model: LibraryModel) {
         val narrowing = !ui.showSaved && ui.owner == null
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             val label = stringResource(Res.string.library_all_headphones)
-            Toggle(ui.allHeadphones || !narrowing, model::setAllHeadphones, label, enabled = ui.headphones != null && narrowing)
+            Toggle(ui.allHeadphones || !narrowing, model::setAllHeadphones, label, enabled = ui.headphones != null && narrowing, touchTarget = !LocalDesk.current)
             Spacer(Modifier.size(10.dp))
             Column(Modifier.weight(1f)) {
                 Txt(label, Ruru.type.body, c.ink)
@@ -410,8 +411,9 @@ private fun SortTab(label: String, chosen: Boolean, enabled: Boolean, maxLines: 
     val hovered by interaction.collectIsHoveredAsState()
     val fill = animateColorAsState(if (chosen) c.bark else if (hovered && enabled) c.lineSoft else Color.Transparent, hoverSpec())
     Box(
+        // A phone's thumb needs 48 dp; the tabs are that tall there (and the frame around them with them).
         modifier
-            .heightIn(min = 32.dp)
+            .heightIn(min = if (LocalDesk.current) 32.dp else 48.dp)
             .focusRing(interaction, SegmentShape)
             .clip(RoundedCornerShape(7.dp))
             .background(fill.value)
@@ -434,19 +436,24 @@ private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, rem
     val hovered by interaction.collectIsHoveredAsState()
     val fill = animateColorAsState(if (selected) c.ink else if (hovered) c.bark else Color.Transparent, hoverSpec())
     val ink = if (selected) c.night else c.ink2
+    val touch = !LocalDesk.current
+    val act = Modifier
+        .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
+        .hoverable(interaction)
+        .semantics {
+            this.selected = selected
+            if (hint != null) contentDescription = "$text. $hint"
+        }
     Row(
+        // On a phone the tappable area is at least 48 dp each way; the chip is drawn as before.
         Modifier
+            .then(if (touch) act.minTouch() else Modifier)
             .heightIn(min = 30.dp)
             .focusRing(interaction, ChipShape)
             .clip(ChipShape)
             .background(fill.value)
             .border(1.dp, if (selected) c.ink else c.line, ChipShape)
-            .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
-            .hoverable(interaction)
-            .semantics {
-                this.selected = selected
-                if (hint != null) contentDescription = "$text. $hint"
-            }
+            .then(if (touch) Modifier else act)
             .padding(horizontal = 12.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -515,7 +522,7 @@ internal fun creditText(p: LibraryProfile): String = when {
     p.source == "autoeq" -> stringResource(Res.string.library_credit_autoeq)
     p.sharedBy != null -> stringResource(Res.string.library_credit_community, p.sharedBy!!)
     p.owner != null -> stringResource(Res.string.library_credit_someone)
-    else ->stringResource(Res.string.library_credit_community_anon)
+    else -> stringResource(Res.string.library_credit_community_anon)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -575,14 +582,20 @@ private fun ProfileRow(
         }
         p.note?.let { Txt(it, Ruru.type.small, c.ink3, maxLines = 2) }
         if (p.versions > 1) VersionsBlock(p, versionList, onToggleVersions, onRetryVersions, onAdd, onTry)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            VotePill(p.votes, voted, onVote)
+        // One line when it fits; when the text is large and the screen narrow, the menu and Add go to a second line instead of Add being cut short.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            VotePill(p.votes, voted, onVote, touchTarget = !LocalDesk.current)
             Box(Modifier.weight(1f)) {
                 if (voteFailed) Txt(stringResource(Res.string.library_vote_failed), Ruru.type.small, c.alarm, maxLines = 2)
                 else if (unvoteFailed) Txt(stringResource(Res.string.library_unvote_failed), Ruru.type.small, c.alarm, maxLines = 2)
             }
             RowMenu(p, mine, saved, hidden, reported, onShare, onCopyCode, onSave, onReport, onHide, onTry, onManage)
-            PrimaryButton(stringResource(Res.string.library_add), { onAdd(credit, p.code) })
+            PrimaryButton(stringResource(Res.string.library_add), { onAdd(credit, p.code) }, touchTarget = !LocalDesk.current)
         }
     }
 }
@@ -715,17 +728,22 @@ private fun RowMenu(
     val hovered by interaction.collectIsHoveredAsState()
     val fill = animateColorAsState(if (hovered || open) c.bark else Color.Transparent, hoverSpec())
     val label = stringResource(Res.string.library_menu)
+    val touch = !LocalDesk.current
+    val act = Modifier
+        .clickable(role = Role.Button, interactionSource = interaction, indication = null) { reporting = false; open = !open }
+        .hoverable(interaction)
+        .semantics { contentDescription = label }
     Box {
         Box(
+            // On a phone the tappable area is at least 48 dp each way; the button is drawn as before.
             Modifier
+                .then(if (touch) act.minTouch() else Modifier)
                 .pressSpring(interaction)
                 .size(32.dp)
                 .focusRing(interaction, RoundedCornerShape(7.dp))
                 .clip(RoundedCornerShape(7.dp))
                 .background(fill.value)
-                .clickable(role = Role.Button, interactionSource = interaction, indication = null) { reporting = false; open = !open }
-                .hoverable(interaction)
-                .semantics { contentDescription = label },
+                .then(if (touch) Modifier else act),
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.size(16.dp)) {
