@@ -2,6 +2,7 @@ package io.github.langkurst.ruru.ui.pages
 
 import io.github.langkurst.ruru.ui.Shapes
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
