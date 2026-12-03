@@ -10,7 +10,7 @@ h3 { font-size: 16px; line-height: 1.4; font-weight: 600; margin: 24px 0 8px; }
 .field label { font-size: 14px; color: var(--ink-2); }
 .field input, .field select, .field textarea {
   font: inherit; font-size: 16px; color: var(--ink); background: var(--panel);
-  border: 1px solid var(--line); border-radius: 7px; min-height: 44px; padding: 8px 12px; width: 100%;
+  border: 1px solid var(--line); border-radius: 6px; min-height: 44px; padding: 8px 12px; width: 100%;
 }
 .field textarea { resize: vertical; min-height: 88px; }
 .field select:disabled { opacity: .5; }
@@ -22,12 +22,12 @@ h3 { font-size: 16px; line-height: 1.4; font-weight: 600; margin: 24px 0 8px; }
 
 .eq-results { margin-top: 24px; }
 .eq-grid { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-.eq-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 11px; min-width: 0; }
+.eq-card { display: flex; flex-direction: column; gap: 8px; padding: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; min-width: 0; }
 .eq-card h3 { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
 .eq-card p { margin: 0; }
 .eq-made { color: var(--ink-2); }
 .eq-note:empty { display: none; }
-.eq-curve { width: 100%; height: auto; max-height: 72px; background: var(--page); border-radius: 7px; }
+.eq-curve { width: 100%; height: auto; max-height: 72px; background: var(--page); border-radius: 6px; }
 .eq-curve .zero { stroke: var(--line); stroke-width: 1; fill: none; }
 .eq-curve .line { stroke: var(--calm); stroke-width: 2; fill: none; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .eq-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
@@ -48,6 +48,6 @@ h3 { font-size: 16px; line-height: 1.4; font-weight: 600; margin: 24px 0 8px; }
 #share-paste textarea { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; font-size: 13px; }
 .share-curve { max-width: 40rem; margin-top: 24px; }
 .share-curve .eq-curve { max-height: 140px; }
-.problem { max-width: 40rem; margin-top: 16px; padding: 10px 14px; border: 1px solid var(--eye); border-radius: 7px; color: var(--ink); background: color-mix(in srgb, var(--eye) 14%, transparent); }
+.problem { max-width: 40rem; margin-top: 16px; padding: 10px 14px; border: 1px solid var(--eye); border-radius: 6px; color: var(--ink); background: color-mix(in srgb, var(--eye) 14%, transparent); }
 .share-done { padding-top: 24px; max-width: 40rem; }
 .share-done h2 { margin-bottom: 8px; }

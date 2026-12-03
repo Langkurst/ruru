@@ -26,26 +26,37 @@
 
   var demo = $("#demo");
   if (!demo) return;
+  var stage = demo.parentNode;
   var modesEl = $(".modes", demo), mb = $$(".mode", demo), nz = $("#nz"), lockName = $("#ln");
-  var sw = $(".sw", demo), segEl = $(".seg", demo), segs = $$(".sg button", demo), tap = $(".tap", demo);
+  var sw = $(".sw", demo), segEl = $(".seg", demo), segs = $$(".sg button", demo);
   var sls = $$(".sl", demo), noise = sls[0], eqs = sls.slice(1);
-  var reset = $("#d-reset", demo);
+  var reset = $("#d-reset", demo), cv = $("#cv", demo), actName = $("#am", demo);
+  var phoneRows = $$(".prow", stage), phoneNoise = $(".pslider", stage), phoneVal = $(".pv", stage), phoneAct = $(".pam", stage);
   // p marks the built-in modes; the names are the ones written in the page, so they follow its language.
   var M = [
     { p: 1, v: [10, 0, 0] }, { p: 1, v: [3, 0, 0] }, { p: 1, v: [6, 0, 0] },
     { v: [7, 0, 0] }, { v: [10, 0, 0] }
   ];
-  M.forEach(function (m, i) { m.n = $(".lb .a", mb[i]).textContent; });
-  var cur = 0;
+  M.forEach(function (m, i) { m.n = $(".lb", mb[i]).textContent; });
+  var cur = 0, ready = 0;
 
-  // Each label gets a second copy in ink-on-yellow; selecting a mode cross-fades them (opacity only).
-  $$(".lb", demo).forEach(function (l) {
-    var b = d.createElement("span");
-    b.className = "b"; b.setAttribute("aria-hidden", "true"); b.textContent = l.textContent;
-    l.appendChild(b);
+  // Every status glyph gets a spinner (eight short bars); it shows only while its row is waiting for the headphones.
+  $$(".gl", stage).forEach(function (g) {
+    var s = d.createElement("span");
+    s.className = "spin"; s.setAttribute("aria-hidden", "true");
+    for (var k = 0; k < 8; k++) { var b = d.createElement("i"); b.style.setProperty("--n", k); s.appendChild(b); }
+    g.appendChild(s);
   });
+  $$(".end .w", demo).forEach(function (w) { w.textContent = S.switching || ""; });
 
   function fmt(el, v) { return v < 0 ? "−" + -v : v > 0 && el._min < 0 ? "+" + v : "" + v; }
+
+  // The curve in the equaliser panel follows the three bands.
+  function curve() {
+    var y = function (v) { return +(55 - v * 5).toFixed(1); };
+    var b = y(eqs[0]._v), m = y(eqs[1]._v), t = y(eqs[2]._v);
+    cv.setAttribute("d", "M0 " + b + "C110 " + b + " 150 " + m + " 200 " + m + "S300 " + t + " 400 " + t);
+  }
 
   function put(el, v, noText) {
     v = Math.max(el._min, Math.min(el._max, v));
@@ -54,6 +65,7 @@
     el.setAttribute("aria-valuenow", v);
     el.setAttribute("aria-valuetext", fmt(el, v));
     if (!noText) el._o.textContent = fmt(el, v);
+    if (ready && el !== noise) curve();
   }
 
   function move(el, ms) { $$(".th,.trk > *", el).forEach(function (n) { hold(n, ms); }); }
@@ -72,11 +84,18 @@
     })(k);
   }
 
+  // The phone shows the same noise level as the window.
+  function mirrorNoise() {
+    var v = M[cur].v[0];
+    phoneNoise.style.setProperty("--f", v / 10);
+    phoneVal.textContent = v;
+  }
+
   function summary(i) {
     var v = M[i].v;
     if (M[i].p || !S.noiseN) return;
     var text = S.noiseN.replace("{n}", v[0]) + (v[1] ? S.join + S.windBlock : "") + (v[2] ? S.join + S.immersive : "");
-    $$(".sm .a,.sm .b", mb[i]).forEach(function (n) { n.textContent = text; });
+    $(".end .a", mb[i]).textContent = text;
   }
 
   function paintSw(on) { sw.setAttribute("aria-checked", on ? "true" : "false"); }
@@ -87,11 +106,33 @@
   function setSw(on) { paintSw(on); M[cur].v[1] = on ? 1 : 0; summary(cur); }
   function setSeg(i) { hold($(".sk", segEl), 450); paintSeg(i); M[cur].v[2] = i; summary(cur); }
 
-  function pick(i) {
+  // The row shows the spinner and a shimmering "Switching" for about 600 ms, then the dot settles (scale 0.6 to 1) and the
+  // activity line says the headphones confirmed it. With reduced motion there is no wait and nothing moves.
+  var pendT = 0, settleT = 0, DELAY = 600;
+  function clearPending() { mb.concat(phoneRows).forEach(function (el) { el.classList.remove("pending", "settle"); }); }
+  function confirmed(i) {
+    actName.textContent = M[i].n;
+    if (phoneAct) phoneAct.textContent = M[i].n;
+  }
+  function pending(i) {
+    win.clearTimeout(pendT); win.clearTimeout(settleT);
+    clearPending();
+    if (reduce) { confirmed(i); return; }
+    var rows = [mb[i], phoneRows[i]].filter(Boolean);
+    rows.forEach(function (r) { r.classList.add("pending"); });
+    pendT = win.setTimeout(function () {
+      rows.forEach(function (r) { r.classList.remove("pending"); r.classList.add("settle"); });
+      confirmed(i);
+      settleT = win.setTimeout(function () { rows.forEach(function (r) { r.classList.remove("settle"); }); }, 260);
+    }, DELAY);
+  }
+
+  function pick(i, silent) {
     var m = M[cur = i];
     modesEl.style.setProperty("--i", i);
     hold($(".mk", modesEl), 450);
     mb.forEach(function (b, j) { b.setAttribute("aria-checked", j === i ? "true" : "false"); b.tabIndex = j === i ? 0 : -1; });
+    phoneRows.forEach(function (r, j) { r.classList.toggle("on", j === i); });
     nz.classList.toggle("locked", !!m.p);
     lockName.textContent = m.n;
     noise.setAttribute("aria-disabled", m.p ? "true" : "false");
@@ -99,9 +140,11 @@
     sw.disabled = !!m.p;
     segs.forEach(function (b) { b.disabled = !!m.p; });
     glide(noise, m.v[0]);
+    mirrorNoise();
     paintSw(m.v[1]);
     hold($(".sk", segEl), 450);
     paintSeg(m.v[2]);
+    if (!silent) pending(i);
   }
 
   function flat() { eqs.forEach(function (s) { glide(s, 0); }); }
@@ -111,7 +154,7 @@
     el._o = $("#" + el.getAttribute("data-o"));
     put(el, +el.getAttribute("aria-valuenow"));
     var rail = $(".rail", el), r, x, raf, drag;
-    function edit() { if (el === noise) { M[cur].v[0] = el._v; summary(cur); } }
+    function edit() { if (el === noise) { M[cur].v[0] = el._v; summary(cur); mirrorNoise(); } }
     function draw() {
       raf = 0;
       var v = valueAt(x, r.left, r.width, el._min, el._max);
@@ -143,6 +186,7 @@
       put(el, v); edit();
     });
   });
+  ready = 1; curve();
 
   // Radio groups: arrow keys move the choice, as in the app.
   function arrows(group, items, choose) {
@@ -159,116 +203,29 @@
   reset.addEventListener("click", flat);
   arrows(modesEl, mb, pick);
   arrows(segEl, segs, setSeg);
-  pick(0);
+  pick(0, true);
 
-  // The tour: one soft fingertip travels between the controls. One rAF clock drives it.
-  function bez(x1, y1, x2, y2) {
-    return function (x) {
-      var a = 0, b = 1, t = x, m = 1 - t;
-      for (var i = 0; i < 18; i++) { t = (a + b) / 2; m = 1 - t; if (3 * m * m * t * x1 + 3 * m * t * t * x2 + t * t * t < x) a = t; else b = t; }
-      return 3 * m * m * t * y1 + 3 * m * t * t * y2 + t * t * t;
-    };
+  // Autoplay: while the window is on screen and nobody has touched it, the next listening mode is chosen every 3.5 s.
+  // Any pointer or key input in the window stops it for good. It also waits while the tab is hidden, the window is off
+  // screen or a control has keyboard focus. With reduced motion it never starts.
+  var STEP = 3500, auto = !reduce, vis = 0, foc = 0, timer = 0;
+  var actLine = $(".act", demo);
+  function arm() {
+    win.clearTimeout(timer);
+    if (auto && vis && !foc && !d.hidden) timer = win.setTimeout(tick, STEP);
   }
-  var ease = bez(.45, 0, .2, 1);
-  var NUDGE = [0, 150, -100, 200, -150, 100, -200, 50]; // pause variation, fixed per step
-  var noop = function () {};
-  var steps = [
-    { at: function () { return mb[1]; }, act: function () { pick(1); } },
-    { at: function () { return mb[3]; }, act: function () { M[3].v = [7, 0, 0]; summary(3); pick(3); } },
-    { el: noise, to: 4, ms: 1000, pause: 2500, done: function () { M[3].v[0] = 4; summary(3); } },
-    { at: function () { return sw; }, act: function () { setSw(1); } },
-    { at: function () { return segs[2]; }, act: function () { setSeg(2); } },
-    { el: eqs[0], to: 3, ms: 1100, pause: 2500, done: noop },
-    { at: function () { return reset; }, act: flat },
-    { at: function () { return mb[0]; }, act: function () { pick(0); } }
-  ];
-  var si = 0, plan, fx, fy, hold0, shift = 0, pausedAt = 0, raf = 0, live = 0, vis, hov, foc, stopped = reduce;
-  var rip = $(".r", tap);
-
-  function centre(el) {
-    var a = el.getBoundingClientRect(), b = demo.getBoundingClientRect();
-    return [a.left + Math.min(a.width / 2, 56) - b.left - demo.clientLeft, a.top + a.height / 2 - b.top - demo.clientTop];
-  }
-  function begin(c) {
-    var s = steps[si], p = plan = { s: s, t: c };
-    var to = centre(s.el ? $(".th", s.el) : s.at());
-    if (fx === undefined) { fx = to[0] + 70; fy = to[1] + 90; }
-    var dx = to[0] - fx, dy = to[1] - fy, dist = Math.sqrt(dx * dx + dy * dy) || 1, bow = dist * .14 * (si % 2 ? 1 : -1);
-    p.x0 = fx; p.y0 = fy; p.x1 = to[0]; p.y1 = to[1];
-    p.cx = (fx + to[0]) / 2 - dy / dist * bow; p.cy = (fy + to[1]) / 2 + dx / dist * bow;
-    p.d = 650 + Math.min(250, dist * .6);
-    p.p = c + p.d + 120;
-    if (s.el) {
-      var rr = $(".rail", s.el).getBoundingClientRect(), b = demo.getBoundingClientRect(), span = s.el._max - s.el._min;
-      p.rl = rr.left - b.left - demo.clientLeft; p.rw = rr.width;
-      p.f0 = (s.el._v - s.el._min) / span; p.f1 = (s.to - s.el._min) / span;
-      p.d0 = p.p + 200; p.d1 = p.d0 + s.ms; p.r = p.d1 + 120;
-    } else p.r = p.p + 160;
-    p.e = p.r + 600 + (s.pause || 3200) + NUDGE[si];
-  }
-  function dragTo(el, f) {
-    el.style.setProperty("--f", f);
-    var v = el._min + Math.round(f * (el._max - el._min));
-    if (v !== el._v) { el._v = v; el.setAttribute("aria-valuenow", v); el.setAttribute("aria-valuetext", fmt(el, v)); el._o.textContent = fmt(el, v); }
-  }
-  function drop(p) { // the drag ends where it is; the value is kept
-    var el = p.s.el;
-    p.dropped = 1; put(el, el._v); el.style.setProperty("--t", "160ms"); move(el, 250);
-    if (el === noise) { M[cur].v[0] = el._v; summary(cur); }
-  }
-  function frame(now) {
-    raf = win.requestAnimationFrame(frame);
-    var c = now - shift;
-    if (!plan) {
-      if (hold0 === undefined) hold0 = c + 450;
-      if (c < hold0) return;
-      begin(c);
-    }
-    var p = plan, s = p.s, x = p.x1, y = p.y1;
-    if (c < p.p - 120) {
-      var u = ease((c - p.t) / p.d), m = 1 - u;
-      x = m * m * p.x0 + 2 * m * u * p.cx + u * u * p.x1;
-      y = m * m * p.y0 + 2 * m * u * p.cy + u * u * p.y1;
-    }
-    if (!p.pressed && c >= p.p) {
-      p.pressed = 1; tap.classList.add("pr");
-      if (rip.animate) rip.animate([{ transform: "scale(1)", opacity: .35 }, { transform: "scale(1.8)", opacity: 0 }], { duration: 420, easing: "cubic-bezier(.23,1,.32,1)" });
-      if (s.el) { s.el.style.setProperty("--t", "0ms"); move(s.el, 6e5); } else s.act();
-    }
-    if (s.el && p.pressed && !p.dropped && c >= p.d0) {
-      var f = p.f0 + (p.f1 - p.f0) * ease(Math.min(1, (c - p.d0) / s.ms));
-      dragTo(s.el, f); x = p.rl + f * p.rw;
-      if (c >= p.d1) { drop(p); s.done(); }
-    }
-    if (p.pressed && !p.released && c >= p.r) { p.released = 1; tap.classList.remove("pr"); }
-    fx = x; fy = y;
-    tap.style.transform = "translate(" + (x - 15) + "px," + (y - 15) + "px)";
-    if (c >= p.e) { plan = null; si = (si + 1) % steps.length; }
-  }
-  function sync() {
-    var want = !stopped && vis && !hov && !foc && !d.hidden;
-    if (want && !live) {
-      live = 1;
-      if (pausedAt) shift += win.performance.now() - pausedAt;
-      pausedAt = 0; tap.style.willChange = "transform"; tap.classList.add("on");
-      raf = win.requestAnimationFrame(frame);
-    } else if (!want && live) {
-      live = 0; pausedAt = win.performance.now();
-      win.cancelAnimationFrame(raf); tap.classList.remove("on", "pr"); tap.style.willChange = "";
-    }
-  }
+  function tick() { pick((cur + 1) % M.length); arm(); }
   function stop(e) {
-    if (e.isTrusted === false || e.key === "Tab" || stopped) return;
-    if (plan && plan.pressed && plan.s.el && !plan.dropped) drop(plan);
-    stopped = 1; sync();
+    if (e.isTrusted === false || e.key === "Tab" || e.key === "Shift" || !auto) return;
+    auto = 0; win.clearTimeout(timer);
+    if (actLine) actLine.setAttribute("aria-live", "polite");
   }
+  if (actLine) actLine.setAttribute("aria-live", "off");
   if (!reduce) {
-    new win.IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; sync(); }, { threshold: 0.15 }).observe(demo);
-    d.addEventListener("visibilitychange", sync);
-    demo.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { hov = 1; sync(); } });
-    demo.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") { hov = 0; sync(); } });
-    demo.addEventListener("focusin", function (e) { try { foc = e.target.matches(":focus-visible"); } catch (x) { foc = 0; } sync(); });
-    demo.addEventListener("focusout", function () { foc = 0; sync(); });
+    new win.IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting ? 1 : 0; arm(); }, { threshold: 0.15 }).observe(demo);
+    d.addEventListener("visibilitychange", arm);
+    demo.addEventListener("focusin", function (e) { try { foc = e.target.matches(":focus-visible") ? 1 : 0; } catch (x) { foc = 0; } arm(); });
+    demo.addEventListener("focusout", function () { foc = 0; arm(); });
     demo.addEventListener("pointerdown", stop, true);
     demo.addEventListener("keydown", stop, true);
   }

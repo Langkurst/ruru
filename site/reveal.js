@@ -1,4 +1,5 @@
-// Scroll reveal. Sections and panels fade in and rise 12px once, when they first come into view.
+// Scroll reveal. Sections and panels fade in and rise 6px once, when they first come into view; panels that arrive
+// together follow 40ms apart.
 // Nothing is hidden unless this script has run, motion is allowed and IntersectionObserver exists, so the
 // page is complete without it. Add ?static to the address to switch it off.
 (function () {
@@ -12,9 +13,11 @@
     var items = [].slice.call(d.querySelectorAll(".sr"));
     var show = function (el, instant) { el.classList.add("in"); if (instant) el.classList.add("now"); };
     var io = new win.IntersectionObserver(function (entries) {
+      var n = 0;
       entries.forEach(function (e) {
         if (!e.isIntersecting) return;
         io.unobserve(e.target);
+        e.target.style.setProperty("--i", Math.min(n++, 6));
         show(e.target, false);
       });
     }, { threshold: 0.15 });
