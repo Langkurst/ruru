@@ -42,6 +42,7 @@ import io.github.langkurst.ruru.app.eq.FileDropState
 import io.github.langkurst.ruru.app.eq.LibraryException
 import io.github.langkurst.ruru.app.eq.LibraryModel
 import io.github.langkurst.ruru.app.eq.LibraryProfile
+import io.github.langkurst.ruru.app.eq.LibraryVersion
 import io.github.langkurst.ruru.app.eq.ProfilePrompter
 import io.github.langkurst.ruru.app.eq.PickedText
 import io.github.langkurst.ruru.app.settings.BackupModel
@@ -90,7 +91,7 @@ import kotlin.system.exitProcess
 
 /**
  * Renders the real app off-screen to a PNG, for checking the design and for README screenshots.
- * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
+ * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--library-view=<steps>] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
  * headphones like the app does and waits for them.
  */
 fun main(args: Array<String>) {
@@ -271,11 +272,31 @@ fun main(args: Array<String>) {
     // that has to be adjusted. All of them run on stand-ins, so nothing goes online and nothing is added.
     val libraryArg = args.firstOrNull { it.startsWith("--library=") }?.substringAfter('=')
     val library = libraryArg?.let {
-        val api = FakeLibraryApi(sampleLibrary(), failWith = if (it == "offline") LibraryException("offline") else null)
-        LibraryModel(api, MemorySettingsStore(), scope).also { m ->
+        val api = FakeLibraryApi(sampleLibrary(), failWith = if (it == "offline") LibraryException("offline") else null, weekFrom = "2026-11-26", versionsOf = sampleVersions())
+        // This install has already upvoted Warm evening and saved Podcast clear, and hid one row for itself: the page shows all three.
+        val settings = MemorySettingsStore().also { s ->
+            s.putString(LibraryModel.VOTED_KEY, "b2")
+            s.putString(LibraryModel.SAVED_KEY, "b3")
+            s.putString(LibraryModel.HIDDEN_KEY, "b5")
+        }
+        LibraryModel(api, settings, scope).also { m ->
             m.setHeadphones("Bose", "QuietComfort Ultra Headphones")
             // The page asks the library itself when it opens; "all" then lifts the narrowing a moment later.
             if (it == "all") scope.launch { kotlinx.coroutines.delay(400); m.setAllHeadphones(true) }
+            // --library-view=<steps>: what the person does a moment after the page opens, separated by commas (versions, saved, hidden, sort=trending, tag=bass, owner).
+            args.firstOrNull { a -> a.startsWith("--library-view=") }?.substringAfter('=')?.split(',')?.let { steps ->
+                scope.launch {
+                    kotlinx.coroutines.delay(500)
+                    for (step in steps) when {
+                        step == "versions" -> m.toggleVersions("b2")
+                        step == "saved" -> m.setShowSaved(true)
+                        step == "hidden" -> m.setShowHidden(true)
+                        step.startsWith("sort=") -> m.setSort(io.github.langkurst.ruru.app.eq.LibrarySort.entries.first { s -> s.wire == step.substringAfter('=') })
+                        step.startsWith("tag=") -> m.setTag(step.substringAfter('='))
+                        step == "owner" -> m.setOwner(OWNER_SAM, "Sam")
+                    }
+                }
+            }
         }
     }
     val drops = args.firstOrNull { it.startsWith("--drop=") }?.substringAfter('=')?.let {
@@ -326,22 +347,48 @@ fun main(args: Array<String>) {
     exitProcess(0)
 }
 
-/** A made-up library: a few profiles for the Bose headphones the demo shows and a few for others. */
+/** Made-up uploaders: their public owner tags (32 hex characters each), as the library sends them. */
+private const val OWNER_AROHA = "3f9a1c0d7b2e4a65c8d1e0f3a4b5c6d7"
+private const val OWNER_SAM = "9c4e2b7a1d5f08364ae9c1b2d3e4f5a6"
+
+/**
+ * A made-up library: a few profiles for the Bose headphones the demo shows and a few for others, with nicknames, tags, a profile that
+ * has three versions, and one the person has hidden for themselves.
+ */
 private fun sampleLibrary(): List<LibraryProfile> {
     fun code(name: String, maker: String, model: String, preamp: Double, vararg bands: ParametricBand) =
         EqProfile(name, RURU_VERSION, maker, model, EqProfileCurve.Parametric(preamp, bands.toList())).toCode()
-    fun profile(id: String, title: String, maker: String, model: String, votes: Int, source: String, credit: String?, note: String?, code: String) =
-        LibraryProfile(id, title, maker, model, null, note, votes, source, credit, code, "2026-11-30")
+    fun profile(
+        id: String, title: String, maker: String, model: String, votes: Int, source: String, credit: String?, note: String?, code: String,
+        name: String? = null, tags: List<String> = emptyList(), version: Int = 1, versions: Int = 1, owner: String? = null, created: String = "2026-11-12",
+    ) = LibraryProfile(id, title, maker, model, null, note, votes, source, credit, code, created, name, tags, version, versions, created, owner)
     return listOf(
         profile("b1", "Harman target", "Bose", "QuietComfort Ultra Headphones", 482, "autoeq", "oratory1990", "Closest to the Harman 2018 target.",
-            code("Harman target", "Bose", "QuietComfort Ultra Headphones", -4.5, ParametricBand(80.0, 4.5, 0.7, FilterType.LOW_SHELF), ParametricBand(2800.0, 2.5, 1.5), ParametricBand(8000.0, -3.0, 2.0))),
-        profile("b2", "Warm evening", "Bose", "QuietComfort Ultra Headphones", 213, "community", "Aroha", "Softer treble for late listening.",
-            code("Warm evening", "Bose", "QuietComfort Ultra Headphones", -3.0, ParametricBand(100.0, 3.0, 0.8, FilterType.LOW_SHELF), ParametricBand(6000.0, -4.0, 1.2), ParametricBand(12000.0, -2.5, 0.7, FilterType.HIGH_SHELF))),
+            code("Harman target", "Bose", "QuietComfort Ultra Headphones", -4.5, ParametricBand(80.0, 4.5, 0.7, FilterType.LOW_SHELF), ParametricBand(2800.0, 2.5, 1.5), ParametricBand(8000.0, -3.0, 2.0)),
+            tags = listOf("neutral")),
+        profile("b2", "Warm evening", "Bose", "QuietComfort Ultra Headphones", 213, "community", null, "Softer treble for late listening.",
+            code("Warm evening", "Bose", "QuietComfort Ultra Headphones", -3.0, ParametricBand(100.0, 3.0, 0.8, FilterType.LOW_SHELF), ParametricBand(6000.0, -4.0, 1.2), ParametricBand(12000.0, -2.5, 0.7, FilterType.HIGH_SHELF)),
+            name = "Aroha", tags = listOf("warm", "vocals"), version = 3, versions = 3, owner = OWNER_AROHA, created = "2026-11-30"),
         profile("b3", "Podcast clear", "Bose", "QuietComfort Ultra Headphones", 96, "community", null, null,
-            code("Podcast clear", "Bose", "QuietComfort Ultra Headphones", -2.0, ParametricBand(150.0, -3.0, 0.9, FilterType.LOW_SHELF), ParametricBand(2500.0, 2.0, 1.1))),
+            code("Podcast clear", "Bose", "QuietComfort Ultra Headphones", -2.0, ParametricBand(150.0, -3.0, 0.9, FilterType.LOW_SHELF), ParametricBand(2500.0, 2.0, 1.1)),
+            tags = listOf("podcasts")),
+        profile("b4", "Bass, but tidy", "Bose", "QuietComfort Ultra Headphones", 58, "community", null, "Weight in the low end without the boom.",
+            code("Bass, but tidy", "Bose", "QuietComfort Ultra Headphones", -4.0, ParametricBand(70.0, 5.0, 0.8, FilterType.LOW_SHELF), ParametricBand(250.0, -2.0, 1.0)),
+            name = "Sam", tags = listOf("bass", "gaming"), owner = OWNER_SAM, created = "2026-12-01"),
+        profile("b5", "Far too much bass", "Bose", "QuietComfort Ultra Headphones", 4, "community", null, null,
+            code("Far too much bass", "Bose", "QuietComfort Ultra Headphones", -8.0, ParametricBand(60.0, 9.0, 0.7, FilterType.LOW_SHELF)),
+            name = "Sam", tags = listOf("bass"), owner = OWNER_SAM, created = "2026-11-20"),
         profile("s1", "Neutral", "Sony", "WH-1000XM5", 640, "autoeq", "oratory1990", null,
-            code("Neutral", "Sony", "WH-1000XM5", -5.5, ParametricBand(60.0, 5.0, 0.7, FilterType.LOW_SHELF), ParametricBand(3500.0, 3.5, 1.6), ParametricBand(10000.0, -2.0, 0.7, FilterType.HIGH_SHELF))),
+            code("Neutral", "Sony", "WH-1000XM5", -5.5, ParametricBand(60.0, 5.0, 0.7, FilterType.LOW_SHELF), ParametricBand(3500.0, 3.5, 1.6), ParametricBand(10000.0, -2.0, 0.7, FilterType.HIGH_SHELF)),
+            tags = listOf("neutral")),
     )
+}
+
+/** The earlier versions of "Warm evening" (newest first, below the latest). */
+private fun sampleVersions(): Map<String, List<LibraryVersion>> {
+    fun code(name: String, bass: Double) =
+        EqProfile(name, RURU_VERSION, "Bose", "QuietComfort Ultra Headphones", EqProfileCurve.Parametric(-3.0, listOf(ParametricBand(100.0, bass, 0.8, FilterType.LOW_SHELF), ParametricBand(6000.0, -3.0, 1.2)))).toCode()
+    return mapOf("b2" to listOf(LibraryVersion(2, code("Warm evening", 2.0), "2026-11-21T09:30:00Z"), LibraryVersion(1, code("Warm evening", 1.0), "2026-11-12T20:05:00Z")))
 }
 
 /** An updater frozen in one state, to draw that state of the card. */

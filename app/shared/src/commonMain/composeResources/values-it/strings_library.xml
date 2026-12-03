@@ -11,17 +11,11 @@
     <string name="library_empty_search">Nessun profilo corrisponde alla ricerca.</string>
     <string name="library_show_more">Mostra altro</string>
     <string name="library_add">Aggiungi</string>
-    <string name="library_upvote">Vota</string>
-    <string name="library_upvoted">Votato</string>
     <string name="library_credit_autoeq">AutoEq</string>
     <string name="library_credit_autoeq_by">AutoEq, misurato da %1$s</string>
     <string name="library_credit_community">Condiviso da %1$s</string>
     <string name="library_credit_community_anon">Condiviso dalla community</string>
     <string name="library_vote_failed">Il voto non è stato inviato. Riprova.</string>
-    <plurals name="library_votes">
-        <item quantity="one">%1$d voto</item>
-        <item quantity="other">%1$d voti</item>
-    </plurals>
     <string name="library_curve_preview">Curva di %1$s</string>
     <string name="prompt_title">Aggiungere questo profilo?</string>
     <string name="prompt_source">Da %1$s</string>

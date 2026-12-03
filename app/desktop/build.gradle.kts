@@ -243,6 +243,7 @@ tasks.register<JavaExec>("snapshot") {
             // -Plibrary=fake gives the Library page (-Ppage=library, or -Ptab=library on a phone) a made-up library (-Plibrary=offline its one plain sentence), -Pdrop=profile|other
             // the drop zone over the curve, -Pprompt=1 the "Add this profile?" card for a made-up profile that needs adjusting.
             providers.gradleProperty("library").orNull?.let { "--library=$it" },
+            providers.gradleProperty("libraryView").orNull?.let { "--library-view=$it" },
             providers.gradleProperty("drop").orNull?.let { "--drop=$it" },
             providers.gradleProperty("prompt").orNull?.let { "--prompt=$it" },
         ),

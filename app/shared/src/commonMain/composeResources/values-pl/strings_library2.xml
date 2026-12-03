@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library page: sort tabs, tags, uploaders, versions, the row menu, reports and the vote control. %1$s and %1$d are filled in by the app: keep them. -->
+    <plurals name="library_vote_label">
+        <item quantity="one">Polub, %1$d osoba</item>
+        <item quantity="few">Polub, %1$d osoby</item>
+        <item quantity="many">Polub, %1$d osób</item>
+        <item quantity="other">Polub, %1$d osoby</item>
+    </plurals>
+    <string name="library_vote_remove">Cofnij swoje polubienie</string>
+    <string name="library_unvote_failed">Nie udało się cofnąć polubienia. Spróbuj ponownie.</string>
+    <string name="library_sort_label">Sortuj według</string>
+    <string name="library_sort_top">Najlepsze</string>
+    <string name="library_sort_trending">Na topie</string>
+    <string name="library_sort_new">Nowe</string>
+    <string name="library_sort_week">Ten tydzień</string>
+    <string name="library_chip_saved">Zapisane</string>
+    <string name="library_tag_bass">Bas</string>
+    <string name="library_tag_neutral">Neutralny</string>
+    <string name="library_tag_warm">Ciepły</string>
+    <string name="library_tag_bright">Jasny</string>
+    <string name="library_tag_vocals">Wokale</string>
+    <string name="library_tag_gaming">Gry</string>
+    <string name="library_tag_films">Filmy</string>
+    <string name="library_tag_podcasts">Podcasty</string>
+    <string name="library_more_from">Więcej od %1$s</string>
+    <string name="library_more_from_hint">%1$s. Pokaż więcej od tej osoby</string>
+    <string name="library_filter_remove">Usuń filtr</string>
+    <string name="library_yours">Twój</string>
+    <string name="library_version">Wersja %1$d</string>
+    <string name="library_earlier_versions">Wcześniejsze wersje (%1$d)</string>
+    <string name="library_hide_earlier">Ukryj wcześniejsze wersje</string>
+    <string name="library_versions_loading">Wczytywanie wcześniejszych wersji</string>
+    <string name="library_versions_failed">Ruru nie mógł wczytać wcześniejszych wersji.</string>
+    <string name="library_try">Wypróbuj na 30 sekund</string>
+    <string name="library_try_short">Wypróbuj</string>
+    <string name="library_menu">Więcej opcji</string>
+    <string name="library_manage">Zarządzaj</string>
+    <string name="library_share_link">Udostępnij link</string>
+    <string name="library_copy_code">Skopiuj kod</string>
+    <string name="library_save">Zapisz</string>
+    <string name="library_unsave">Usuń z zapisanych</string>
+    <string name="library_report">Zgłoś</string>
+    <string name="library_reported">Zgłoszono</string>
+    <string name="library_hide">Ukryj dla mnie</string>
+    <string name="library_unhide">Pokaż ponownie</string>
+    <string name="library_report_title">Dlaczego to zgłaszasz?</string>
+    <string name="library_reason_name">Niegrzeczna lub obraźliwa nazwa</string>
+    <string name="library_reason_sound">Brzmi źle</string>
+    <string name="library_reason_spam">Spam</string>
+    <string name="library_notice_link">Skopiowano link</string>
+    <string name="library_notice_code">Skopiowano kod</string>
+    <string name="library_notice_reported">Dziękujemy. Przyjrzymy się temu.</string>
+    <string name="library_notice_report_failed">Nie udało się wysłać zgłoszenia. Spróbuj ponownie.</string>
+    <string name="library_notice_hidden">Ukryto dla ciebie</string>
+    <string name="library_undo">Cofnij</string>
+    <string name="library_show_hidden">Pokaż ukryte (%1$d)</string>
+    <string name="library_hide_hidden">Ukryj ponownie</string>
+    <string name="library_empty_saved">Nic jeszcze nie zapisano. Otwórz menu profilu i wybierz Zapisz.</string>
+    <string name="library_leave_saved">Wróć do biblioteki</string>
+    <string name="library_empty_filter">Nie ma tu jeszcze profili.</string>
+    <string name="library_clear_filters">Wyczyść filtry</string>
+</resources>
