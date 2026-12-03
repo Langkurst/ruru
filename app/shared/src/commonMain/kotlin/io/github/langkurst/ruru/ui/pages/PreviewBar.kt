@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.ui.pages
 
+import io.github.langkurst.ruru.ui.Shapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -51,7 +52,7 @@ fun PreviewBar(model: ProEqModel, prompter: ProfilePrompter, modifier: Modifier 
     DisposableEffect(model) { onDispose { model.stopPreview() } }
     val p = ui.preview ?: return
     val c = Ruru.colors
-    val shape = RoundedCornerShape(11.dp)
+    val shape = Shapes.Panel
     Row(
         modifier
             .fillMaxWidth()

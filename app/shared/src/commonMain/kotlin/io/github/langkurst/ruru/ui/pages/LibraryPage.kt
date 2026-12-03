@@ -449,9 +449,9 @@ private fun SortTab(label: String, chosen: Boolean, enabled: Boolean, maxLines: 
         modifier
             .heightIn(min = if (LocalDesk.current) 32.dp else 48.dp)
             .focusRing(interaction, SegmentShape)
-            .clip(RoundedCornerShape(7.dp))
+            .clip(Shapes.Row)
             .background(fill.value)
-            .then(if (chosen) Modifier.border(1.dp, c.line, RoundedCornerShape(7.dp)) else Modifier)
+            .then(if (chosen) Modifier.border(1.dp, c.line, Shapes.Row) else Modifier)
             .clickable(enabled = enabled, role = Role.Tab, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
             .semantics { selected = chosen }
@@ -774,8 +774,8 @@ private fun RowMenu(
                 .then(if (touch) act.minTouch() else Modifier)
                 .pressSpring(interaction)
                 .size(32.dp)
-                .focusRing(interaction, RoundedCornerShape(7.dp))
-                .clip(RoundedCornerShape(7.dp))
+                .focusRing(interaction, Shapes.Row)
+                .clip(Shapes.Row)
                 .background(fill.value)
                 .then(if (touch) Modifier else act),
             contentAlignment = Alignment.Center,

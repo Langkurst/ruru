@@ -2,6 +2,7 @@
 
 package io.github.langkurst.ruru.ui.pages
 
+import io.github.langkurst.ruru.ui.Shapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -64,7 +65,7 @@ import io.github.langkurst.ruru.ui.res.mine_updated
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val FieldShape = RoundedCornerShape(7.dp)
+private val FieldShape = Shapes.Row
 
 private fun failureText(f: OwnerFailure): StringResource = when (f) {
     OwnerFailure.NOT_FOUND -> Res.string.mine_err_not_found
