@@ -10,7 +10,7 @@
     <string name="eq_apo_checking">Szukam Equalizer APO.</string>
     <string name="eq_apo_not_installed">Equalizer APO nie jest zainstalowany. To darmowy program, który w Windows zajmuje się filtrowaniem.</string>
     <string name="eq_apo_get">Pobierz Equalizer APO</string>
-    <string name="eq_apo_consent">Aby włączyć equalizer, Ruru zapisze plik ruru.txt w %1$s i doda do config.txt jedną linię: Include: ruru.txt. Zamieni też dwie przykładowe linie Equalizer APO, Preamp: -6 dB i Include: example.txt, w komentarze, żeby nie nakładały się na twoją krzywą. Po wyłączeniu wszystko wraca dokładnie tak, jak było. Nic więcej w config.txt się nie zmieni.</string>
+    <string name="eq_apo_consent">Aby włączyć equalizer, Ruru zapisze plik ruru.txt w %1$s i doda do config.txt jedną linię: Include: ruru.txt. Zamieni też dwie przykładowe linie Equalizer APO, Preamp: -6 dB i Include: example.txt, w komentarze, żeby nie nakładały się na twoją krzywą. Po wyłączeniu Ruru usuwa tę linię i ruru.txt. Linie przykładowe zostają komentarzami, więc po wyłączeniu dźwięk jest niezmieniony. Nic więcej w config.txt się nie zmieni.</string>
     <string name="eq_apo_allow">Zezwól</string>
     <string name="eq_apo_cant_write">Ruru nie może zapisywać w %1$s. Nadaj swojemu kontu Windows prawo zmiany tego folderu (prawy przycisk, Właściwości, Zabezpieczenia, Edytuj), a potem sprawdź ponownie.</string>
     <string name="eq_apo_no_config">Ruru znalazł folder Equalizer APO (%1$s), ale nie znalazł config.txt. Otwórz raz Configurator APO, a potem sprawdź ponownie.</string>
@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">Equalizer zresetowany</string>
     <string name="eq_undo">Cofnij</string>
     <string name="eq_apo_install">Pobierz i zainstaluj Equalizer APO</string>
-    <string name="eq_apo_install_note">Ruru łączy się z internetem tylko wtedy, gdy naciśniesz przycisk. Sprawdza plik, zanim go otworzy, a Windows prosi o zgodę przed instalacją. Naciskając przycisk, zgadzasz się też, by Ruru sam włączył equalizer, gdy Equalizer APO będzie gotowy: zapisze ruru.txt, doda do config.txt linię Include: ruru.txt i zamieni dwie przykładowe linie Equalizer APO, Preamp: -6 dB i Include: example.txt, w komentarze, żeby nie nakładały się na twoją krzywą. Po wyłączeniu wszystko wraca na miejsce.</string>
+    <string name="eq_apo_install_note">Ruru łączy się z internetem tylko wtedy, gdy naciśniesz przycisk. Sprawdza plik, zanim go otworzy, a Windows prosi o zgodę przed instalacją. Naciskając przycisk, zgadzasz się też, by Ruru sam włączył equalizer, gdy Equalizer APO będzie gotowy: zapisze ruru.txt, doda do config.txt linię Include: ruru.txt i zamieni dwie przykładowe linie Equalizer APO, Preamp: -6 dB i Include: example.txt, w komentarze, żeby nie nakładały się na twoją krzywą. Po wyłączeniu Ruru usuwa swoją linię i plik, a linie przykładowe zostają wyłączone.</string>
     <string name="eq_apo_guide_1">Zainstaluj z normalnymi opcjami.</string>
     <string name="eq_apo_guide_2">Gdy otworzy się Device Selector, w sekcji Playback devices zaznacz %1$s. Pozostałe zaznaczenia zostaw bez zmian.</string>
     <string name="eq_apo_guide_2_generic">Gdy otworzy się Device Selector, w sekcji Playback devices zaznacz wyjście, którego używają twoje słuchawki. Pozostałe zaznaczenia zostaw bez zmian.</string>
