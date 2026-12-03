@@ -71,8 +71,9 @@ object RegistryApoLocator : ApoLocator {
  * device system-wide. Ruru downloads and installs APO only when the person presses the button for it (see [ApoInstaller]). With the person's consent (asked on the first
  * switch-on) it writes `ruru.txt` in APO's config folder and adds one `Include: ruru.txt` line to `config.txt`;
  * switching off takes that line out and removes `ruru.txt`. APO has no limiter, so the file carries the headroom preamp.
- * APO's two stock sample lines (`Preamp: -6 dB`, `Include: example.txt`) are made comments while Ruru's curve is on, so
- * they do not stack on it, and put back when it is off (see [ApoConfigFile.withSampleOff]).
+ * APO's two stock sample lines (`Preamp: -6 dB`, `Include: example.txt`) are made comments when Ruru's curve is first
+ * switched on, so they do not stack on it, and they stay comments when it is off, so off is the plain sound (see
+ * [ApoConfigFile.withSampleOff]).
  *
  * Which output APO filters is chosen in APO's own Device Selector, not here, and Ruru never writes the registry to do it.
  * Ruru only reads which output the headphones are ([outputs]), says when APO is not on it, and opens the Device Selector
@@ -265,7 +266,9 @@ class ApoEqBackend(
         current.value = try {
             withContext(NonCancellable) {
                 val before = p.config.readBytes()
-                val after = ApoConfigFile.withSampleOn(ApoConfigFile.withoutInclude(before))
+                // The sample lines stay comments: putting APO's demo back made "off" sound like 6 dB down with a bass
+                // boost, so off and on sounded alike. The person can still turn them back on by hand.
+                val after = ApoConfigFile.withoutInclude(before)
                 if (!after.contentEquals(before)) write(p.config, after)
                 Files.deleteIfExists(File(p.dir, ApoConfigWriter.FILE_NAME).toPath())
                 sampleHandled = false

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Your own library uploads (Manage), Try for 30 seconds, and the tag names. -->
+    <string name="mine_title">Manage your profile</string>
+    <string name="mine_field_title">Title</string>
+    <string name="mine_field_note">Note</string>
+    <string name="mine_field_name">Your name, shown with the profile</string>
+    <string name="mine_tags">Tags, up to 3</string>
+    <string name="mine_save">Save changes</string>
+    <string name="mine_saved">Saved</string>
+    <string name="mine_close">Close</string>
+    <string name="mine_update_curve">Update to my current curve</string>
+    <string name="mine_update_hint">Adds the sound in your equaliser now as a new version. Votes, title and tags stay.</string>
+    <string name="mine_updated">New version added</string>
+    <string name="mine_delete">Delete</string>
+    <string name="mine_delete_ask">Delete this profile? This removes all its versions and votes and cannot be undone.</string>
+    <string name="mine_delete_yes">Delete for good</string>
+    <string name="mine_err_not_found">This profile could not be found under your key. It may already be deleted.</string>
+    <string name="mine_err_same_curve">This curve is already shared.</string>
+    <string name="mine_err_too_many">You have made too many changes today. Try again tomorrow.</string>
+    <string name="mine_err_offline">The library could not be reached, so this may not have gone through. Check it and try again.</string>
+    <string name="mine_err_refused">The library did not accept that change. Check the words you used and try again.</string>
+    <string name="mine_err_other">Could not confirm that. Check the library and try again.</string>
+    <string name="preview_trying">Trying %1$s, %2$d s left</string>
+    <string name="preview_keep">Keep</string>
+    <string name="preview_undo">Undo</string>
+    <string name="mine_use_name">Use %1$s</string>
+    <string name="backup_key_note">The backup file includes the key that manages your shared profiles. Keep it private.</string>
+    <string name="backup_key_changed">This backup has its own library key. Uploads from this install can no longer be managed from here.</string>
+</resources>

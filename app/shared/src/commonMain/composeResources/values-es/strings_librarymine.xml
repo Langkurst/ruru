@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Your own library uploads (Manage), Try for 30 seconds, and the tag names. -->
+    <string name="mine_title">Gestionar tu perfil</string>
+    <string name="mine_field_title">Título</string>
+    <string name="mine_field_note">Nota</string>
+    <string name="mine_field_name">Tu nombre, se muestra con el perfil</string>
+    <string name="mine_tags">Etiquetas, hasta 3</string>
+    <string name="mine_save">Guardar cambios</string>
+    <string name="mine_saved">Guardado</string>
+    <string name="mine_close">Cerrar</string>
+    <string name="mine_update_curve">Actualizar a mi curva actual</string>
+    <string name="mine_update_hint">Añade el sonido actual de tu ecualizador como una versión nueva. Los votos, el título y las etiquetas se mantienen.</string>
+    <string name="mine_updated">Versión nueva añadida</string>
+    <string name="mine_delete">Eliminar</string>
+    <string name="mine_delete_ask">¿Eliminar este perfil? Se quitan todas sus versiones y votos, y no se puede deshacer.</string>
+    <string name="mine_delete_yes">Eliminar definitivamente</string>
+    <string name="mine_err_not_found">No se encontró este perfil con tu clave. Puede que ya esté eliminado.</string>
+    <string name="mine_err_same_curve">Esta curva ya está compartida.</string>
+    <string name="mine_err_too_many">Has hecho demasiados cambios hoy. Inténtalo de nuevo mañana.</string>
+    <string name="mine_err_offline">No se pudo conectar con la biblioteca, así que puede que esto no se haya enviado. Compruébalo e inténtalo de nuevo.</string>
+    <string name="mine_err_refused">La biblioteca no aceptó ese cambio. Revisa lo que escribiste e inténtalo de nuevo.</string>
+    <string name="mine_err_other">No se pudo confirmar. Revisa la biblioteca e inténtalo de nuevo.</string>
+    <string name="preview_trying">Probando %1$s, quedan %2$d s</string>
+    <string name="preview_keep">Conservar</string>
+    <string name="preview_undo">Deshacer</string>
+    <string name="mine_use_name">Usar %1$s</string>
+    <string name="backup_key_note">El archivo de copia incluye la clave que gestiona tus perfiles compartidos. Mantenlo privado.</string>
+    <string name="backup_key_changed">Esta copia tiene su propia clave de la biblioteca. Las subidas de esta instalación ya no se pueden gestionar desde aquí.</string>
+</resources>

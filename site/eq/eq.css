@@ -51,3 +51,18 @@ h3 { font-size: 16px; line-height: 1.4; font-weight: 600; margin: 24px 0 8px; }
 .problem { max-width: 40rem; margin-top: 16px; padding: 10px 14px; border: 1px solid var(--eye); border-radius: 6px; color: var(--ink); background: color-mix(in srgb, var(--eye) 14%, transparent); }
 .share-done { padding-top: 24px; max-width: 40rem; }
 .share-done h2 { margin-bottom: 8px; }
+
+/* Sort tabs, tags and the nickname on a card */
+.eq-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+.eq-tabs .tab { cursor: pointer; background: transparent; color: var(--ink); font: inherit; font-size: 14px; }
+.eq-tabs .tab[aria-pressed="true"] { background: var(--raised); border-color: var(--ink-4); }
+.eq-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.eq-tags .tag { font-size: 12px; padding: 2px 8px; border: 1px solid var(--line); border-radius: 99px; color: var(--ink-2); }
+.eq-all { grid-column: 1 / -1; }
+.eq-all .file, #eq-all { cursor: pointer; background: transparent; color: var(--ink); font: inherit; font-size: 14px; }
+.share-form fieldset.tags { border: 0; padding: 0; margin: 0; min-width: 0; }
+.share-form fieldset.tags legend { padding: 0; margin-bottom: 6px; font-size: 14px; }
+.tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.tag-pick { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; font-size: 14px; cursor: pointer; }
+.tag-pick:has(input:checked) { border-color: var(--calm); color: var(--calm); }
+.tag-pick input { accent-color: var(--calm); }

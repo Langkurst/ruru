@@ -20,9 +20,9 @@
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>{{share.thanks}}</h2>
+    <h2 id="share-thanks">{{share.thanks}}</h2>
     <p>{{share.thanksMore}}</p>
-    <div class="actions"><a class="button" href="{{@home}}eq/">{{share.back}}</a></div>
+    <div class="actions"><a class="button" id="share-view" href="{{@home}}eq/" hidden>{{share.view}}</a><a class="button" href="{{@home}}eq/">{{share.back}}</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -43,6 +43,8 @@
       <div class="field"><label for="s-maker">{{share.fMaker}}</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">{{share.fModel}}</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">{{share.fGeneration}}</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">{{share.fName}}</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">{{share.nameHelp}}</p></div>
+      <fieldset class="field wide tags"><legend>{{share.fTags}}</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">{{share.fNote}}</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
       <p class="small wide">{{share.privacy}}</p>

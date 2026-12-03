@@ -76,6 +76,19 @@ class BackupModelTest {
     }
 
     @Test
+    fun `a restore that replaces the owner key says so in its result`() {
+        val other = MemorySettingsStore()
+        io.github.langkurst.ruru.app.eq.OwnerIdentity(other).key()
+        val store = MemorySettingsStore()
+        io.github.langkurst.ruru.app.eq.OwnerIdentity(store).key()
+        val m = model(store, FakeFiles(PickedText("b.json", Backup.export(other))), IntArray(1))
+        m.chooseRestore("Restore a backup")
+        m.await { it is BackupUi.Preview }
+        m.confirm()
+        assertTrue(assertIs<BackupUi.Restored>(m.ui.value).ownerKeyChanged)
+    }
+
+    @Test
     fun `cancelling the preview changes nothing`() {
         val store = MemorySettingsStore().also { it.putString("sleep.plan", "old") }
         val reloaded = IntArray(1)

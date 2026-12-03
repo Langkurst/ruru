@@ -30,8 +30,11 @@ class ShellResult(val started: Boolean, val errorCode: Int, val process: Long = 
 
 /** The two Windows calls the launcher needs, so a test can stand in for them. */
 interface ShellApi {
-    /** ShellExecuteEx with [verb] on [file]; with [showErrors] false Windows shows no error box of its own. */
-    fun execute(verb: String, file: String, showErrors: Boolean): ShellResult
+    /**
+     * ShellExecuteEx with [verb] on [file], started in [directory]; with [showErrors] false Windows shows no error box
+     * of its own.
+     */
+    fun execute(verb: String, file: String, directory: String?, showErrors: Boolean): ShellResult
 
     /** Wait for the process [handle] to end, then let go of it. */
     fun waitForExit(handle: Long)
@@ -48,7 +51,10 @@ class RunAsLauncher(
 ) : InstallerLauncher {
     override fun launch(file: Path): LaunchOutcome {
         val result = try {
-            shell.execute(VERB, file.toAbsolutePath().toString(), showErrors)
+            // Started in its own folder, like a Start menu shortcut does: Equalizer APO's Device Selector finds its Qt
+            // files from there, and runas would otherwise start it in System32.
+            val absolute = file.toAbsolutePath()
+            shell.execute(VERB, absolute.toString(), absolute.parent?.toString(), showErrors)
         } catch (e: Throwable) {
             // No Windows library at all (UnsatisfiedLinkError, a security program): report it like any other error.
             return LaunchOutcome.Error(UNKNOWN)
@@ -111,12 +117,13 @@ internal object JnaShell : ShellApi {
     private val shell32: Shell32 by lazy { Native.load("shell32", Shell32::class.java) }
     private val kernel32: Kernel32 by lazy { Native.load("kernel32", Kernel32::class.java) }
 
-    override fun execute(verb: String, file: String, showErrors: Boolean): ShellResult {
+    override fun execute(verb: String, file: String, directory: String?, showErrors: Boolean): ShellResult {
         val info = ShellExecuteInfo()
         info.cbSize = info.size()
         info.fMask = SEE_MASK_NOCLOSEPROCESS or (if (showErrors) 0 else SEE_MASK_FLAG_NO_UI)
         info.lpVerb = WString(verb)
         info.lpFile = WString(file)
+        if (directory != null) info.lpDirectory = WString(directory)
         info.nShow = SW_SHOWNORMAL
         return try {
             if (shell32.ShellExecuteExW(info)) ShellResult(true, 0, info.hProcess?.let { Pointer.nativeValue(it) } ?: 0L)

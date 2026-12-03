@@ -59,8 +59,15 @@ object EqLinks {
     /** The link that opens Ruru on [code]. */
     fun importLink(code: String): String = HEAD + code
 
-    /** The web page that shares [code]: the code is after the #, so nothing is sent until the person submits there. */
-    fun shareUrl(code: String): String = "$SITE/eq/share#$code"
+    /**
+     * The web page that shares [code]: the code is after the #, so nothing is sent until the person submits there. With [ownerKey]
+     * (this install's key, exactly 43 characters of A-Z a-z 0-9 - _) the page also gets `&k=<key>` after the code, so a first upload belongs
+     * to this install; the page removes the whole # part from the address bar at once. Any other key text is left out.
+     */
+    fun shareUrl(code: String, ownerKey: String? = null): String {
+        val k = ownerKey?.takeIf { it.length == 43 && it.all { c -> c in 'A'..'Z' || c in 'a'..'z' || c in '0'..'9' || c == '-' || c == '_' } }
+        return "$SITE/eq/share#$code" + if (k != null) "&k=$k" else ""
+    }
 
     /** Whether a dropped or opened file looks like one Ruru can read from its name: a `.ruru-eq` file or an AutoEq text file. */
     fun isProfileFileName(name: String?): Boolean {

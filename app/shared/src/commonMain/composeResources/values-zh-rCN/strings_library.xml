@@ -11,16 +11,11 @@
     <string name="library_empty_search">没有符合搜索的配置文件。</string>
     <string name="library_show_more">显示更多</string>
     <string name="library_add">添加</string>
-    <string name="library_upvote">点赞</string>
-    <string name="library_upvoted">已点赞</string>
     <string name="library_credit_autoeq">AutoEq</string>
     <string name="library_credit_autoeq_by">AutoEq，测量者 %1$s</string>
     <string name="library_credit_community">分享者 %1$s</string>
     <string name="library_credit_community_anon">社区分享</string>
     <string name="library_vote_failed">点赞没有发出去。请重试。</string>
-    <plurals name="library_votes">
-        <item quantity="other">%1$d 票</item>
-    </plurals>
     <string name="library_curve_preview">%1$s 的曲线</string>
     <string name="prompt_title">添加这个配置文件？</string>
     <string name="prompt_source">来自 %1$s</string>

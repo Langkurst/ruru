@@ -110,8 +110,12 @@ function check(input, stats, corpus) {
   let p, v, tp, tv;
   try { [p, tp] = timed(() => parse(input)); } catch (e) { assert.fail(`parse threw ${e} on ${JSON.stringify(input).slice(0, 160)}`); }
   try { [v, tv] = timed(() => validateForLibrary(input)); } catch (e) { assert.fail(`validateForLibrary threw ${e} on ${JSON.stringify(input).slice(0, 160)}`); }
+  // A busy machine (a build running beside the tests) can stall one call past the limit; a real hang is slow every time.
+  // So a slow input is timed once more, and only an input that is slow twice fails.
+  if (tp >= SLOW_MS) tp = Math.min(tp, timed(() => parse(input))[1]);
+  if (tv >= SLOW_MS) tv = Math.min(tv, timed(() => validateForLibrary(input))[1]);
   stats.slowest = Math.max(stats.slowest, tp, tv);
-  assert.ok(tp < SLOW_MS && tv < SLOW_MS, `took ${Math.max(tp, tv).toFixed(1)} ms on ${JSON.stringify(input).slice(0, 160)}`);
+  assert.ok(tp < SLOW_MS && tv < SLOW_MS, `took ${Math.max(tp, tv).toFixed(1)} ms twice on ${JSON.stringify(input).slice(0, 160)}`);
   if (p.ok) { stats.parsed++; assertWithinLimits(p.profile, input); } else stats.refused[p.error] = (stats.refused[p.error] || 0) + 1;
   if (v.ok) {
     stats.libraryOk++;

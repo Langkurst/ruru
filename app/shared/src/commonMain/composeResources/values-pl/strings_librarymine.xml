@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Your own library uploads (Manage), Try for 30 seconds, and the tag names. -->
+    <string name="mine_title">Zarządzaj profilem</string>
+    <string name="mine_field_title">Tytuł</string>
+    <string name="mine_field_note">Notatka</string>
+    <string name="mine_field_name">Twoje imię, widoczne przy profilu</string>
+    <string name="mine_tags">Tagi, do 3</string>
+    <string name="mine_save">Zapisz zmiany</string>
+    <string name="mine_saved">Zapisano</string>
+    <string name="mine_close">Zamknij</string>
+    <string name="mine_update_curve">Zaktualizuj do mojej bieżącej krzywej</string>
+    <string name="mine_update_hint">Dodaje obecne brzmienie Twojego korektora jako nową wersję. Głosy, tytuł i tagi zostają.</string>
+    <string name="mine_updated">Dodano nową wersję</string>
+    <string name="mine_delete">Usuń</string>
+    <string name="mine_delete_ask">Usunąć ten profil? Wszystkie jego wersje i głosy zostaną usunięte, a tego nie można cofnąć.</string>
+    <string name="mine_delete_yes">Usuń na stałe</string>
+    <string name="mine_err_not_found">Nie znaleziono tego profilu dla Twojego klucza. Może już został usunięty.</string>
+    <string name="mine_err_same_curve">Ta krzywa jest już udostępniona.</string>
+    <string name="mine_err_too_many">Wprowadzono dziś zbyt wiele zmian. Spróbuj jutro.</string>
+    <string name="mine_err_offline">Nie można połączyć się z biblioteką, więc to mogło nie dojść. Sprawdź i spróbuj ponownie.</string>
+    <string name="mine_err_refused">Biblioteka nie przyjęła tej zmiany. Sprawdź użyte słowa i spróbuj ponownie.</string>
+    <string name="mine_err_other">Nie udało się tego potwierdzić. Sprawdź bibliotekę i spróbuj ponownie.</string>
+    <string name="preview_trying">Próbujesz: %1$s, zostało %2$d s</string>
+    <string name="preview_keep">Zachowaj</string>
+    <string name="preview_undo">Cofnij</string>
+    <string name="mine_use_name">Użyj: %1$s</string>
+    <string name="backup_key_note">Plik kopii zawiera klucz, który zarządza Twoimi udostępnionymi profilami. Zachowaj go dla siebie.</string>
+    <string name="backup_key_changed">Ta kopia ma własny klucz biblioteki. Wysłanych z tej instalacji profili nie da się już stąd zarządzać.</string>
+</resources>

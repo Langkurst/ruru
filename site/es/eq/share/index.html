@@ -2,9 +2,9 @@
 <html lang="es">
 <head>
 <title>Compartir un perfil de EQ | Ruru</title>
-<meta name="description" content="Comparte un perfil de ecualizador con otros usuarios de Ruru. Se comprueba y se aprueba antes de aparecer en la biblioteca.">
+<meta name="description" content="Comparte un perfil de ecualizador con otros usuarios de Ruru. Se comprueba el volumen seguro y aparece enseguida en la biblioteca.">
 <meta property="og:title" content="Compartir un perfil de EQ | Ruru">
-<meta property="og:description" content="Comparte un perfil de ecualizador con otros usuarios de Ruru. Se comprueba y se aprueba antes de aparecer en la biblioteca.">
+<meta property="og:description" content="Comparte un perfil de ecualizador con otros usuarios de Ruru. Se comprueba el volumen seguro y aparece enseguida en la biblioteca.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/es/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -64,6 +64,21 @@
  "eq.curve": "Vista previa de la curva",
  "eq.voteError": "No se pudo contar tu voto. Inténtalo de nuevo más tarde.",
  "eq.rateLimited": "Demasiados intentos hoy. Inténtalo de nuevo mañana.",
+ "eq.by": "Compartido por {name}",
+ "eq.version": "Versión {n}",
+ "eq.shareLink": "Copiar enlace",
+ "eq.linkCopied": "Enlace copiado",
+ "eq.notFound": "Ese perfil ya no está en la biblioteca.",
+ "eq.showAll": "Mostrar todos los perfiles",
+ "eq.takeBack": "Quitar tu voto",
+ "tag.bass": "Graves",
+ "tag.neutral": "Neutro",
+ "tag.warm": "Cálido",
+ "tag.bright": "Brillante",
+ "tag.vocals": "Voces",
+ "tag.gaming": "Juegos",
+ "tag.films": "Películas",
+ "tag.podcasts": "Pódcasts",
  "share.peak": "Punto más alto tras el preamplificador: {peak} dB",
  "share.errCode": "Ese no es un código de perfil de Ruru válido.",
  "share.errPeak": "Esa curva supera 0 dB tras su preamplificador. Baja el preamplificador en Ruru e inténtalo de nuevo.",
@@ -75,8 +90,9 @@
  "share.errRate": "Demasiados intentos hoy. Inténtalo de nuevo mañana.",
  "share.errWords": "Mantén un tono amable. Parte de ese texto no está permitido.",
  "share.errLinks": "Quita los enlaces y las direcciones web.",
- "share.errDup": "Esa curva ya está en la biblioteca o espera su aprobación.",
+ "share.errDup": "Esa curva ya está en la biblioteca.",
  "share.errBusy": "Hay demasiados perfiles en espera. Inténtalo de nuevo en unos días.",
+ "share.held": "Gracias, aparecerá cuando se revise.",
  "share.errGeneric": "No ha funcionado. Inténtalo de nuevo más tarde.",
  "share.sending": "Enviando"
 }</script>
@@ -117,13 +133,13 @@
 <main id="top">
   <section class="eq-intro">
     <h1>Compartir un perfil</h1>
-    <p>Tu perfil se queda en tu navegador hasta que pulses Enviar. Después espera su aprobación, y solo entonces lo ven los demás.</p>
+    <p>Tu perfil se queda en tu navegador hasta que pulses Enviar. Después se comprueba y, si pasa, los demás lo ven enseguida.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>Gracias, aparecerá cuando se apruebe.</h2>
-    <p>Los perfiles nuevos se revisan a mano, así que puede tardar unos días.</p>
-    <div class="actions"><a class="button" href="/es/eq/">Volver a la biblioteca</a></div>
+    <h2 id="share-thanks">Gracias, ya está en la biblioteca.</h2>
+    <p>Puedes cambiarlo o añadir una versión nueva más tarde desde Ruru. Si lo denuncian, se oculta hasta que se revise.</p>
+    <div class="actions"><a class="button" id="share-view" href="/es/eq/" hidden>Ver tu perfil</a><a class="button" href="/es/eq/">Volver a la biblioteca</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -144,9 +160,11 @@
       <div class="field"><label for="s-maker">Marca de los auriculares</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Modelo de los auriculares</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generación (opcional)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">Apodo (opcional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Se muestra junto a tu perfil. Déjalo vacío para compartir sin nombre.</p></div>
+      <fieldset class="field wide tags"><legend>Etiquetas (hasta tres)</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">Nota (opcional)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Los perfiles compartidos son públicos. No llevan nombre ni correo electrónico, ni nada más sobre ti.</p>
+      <p class="small wide">Los perfiles compartidos son públicos. Llevan tu apodo si escribes uno, y nada más sobre ti.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Enviar</button></div>
     </form>
   </section>

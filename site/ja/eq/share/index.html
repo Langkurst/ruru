@@ -2,9 +2,9 @@
 <html lang="ja">
 <head>
 <title>EQプロファイルを共有 | Ruru</title>
-<meta name="description" content="イコライザープロファイルをほかのRuruユーザーと共有できます。確認と承認のあと、ライブラリに載ります。">
+<meta name="description" content="イコライザープロファイルをほかのRuruユーザーと共有できます。安全な音量かどうかを確認し、すぐにライブラリに載ります。">
 <meta property="og:title" content="EQプロファイルを共有 | Ruru">
-<meta property="og:description" content="イコライザープロファイルをほかのRuruユーザーと共有できます。確認と承認のあと、ライブラリに載ります。">
+<meta property="og:description" content="イコライザープロファイルをほかのRuruユーザーと共有できます。安全な音量かどうかを確認し、すぐにライブラリに載ります。">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/ja/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -64,6 +64,21 @@
  "eq.curve": "曲線のプレビュー",
  "eq.voteError": "高評価を数えられませんでした。しばらくしてからもう一度お試しください。",
  "eq.rateLimited": "今日は試行回数が多すぎます。明日もう一度お試しください。",
+ "eq.by": "共有：{name}",
+ "eq.version": "バージョン {n}",
+ "eq.shareLink": "リンクをコピー",
+ "eq.linkCopied": "リンクをコピーしました",
+ "eq.notFound": "このプロファイルはもうライブラリにありません。",
+ "eq.showAll": "すべてのプロファイルを表示",
+ "eq.takeBack": "高評価を取り消す",
+ "tag.bass": "低音",
+ "tag.neutral": "ニュートラル",
+ "tag.warm": "温かい",
+ "tag.bright": "明るい",
+ "tag.vocals": "ボーカル",
+ "tag.gaming": "ゲーム",
+ "tag.films": "映画",
+ "tag.podcasts": "ポッドキャスト",
  "share.peak": "プリアンプ後の最も大きい点：{peak} dB",
  "share.errCode": "Ruruの有効なプロファイルコードではありません。",
  "share.errPeak": "この曲線は、プリアンプ後に0 dBを超えています。Ruruでプリアンプを下げて、もう一度お試しください。",
@@ -75,8 +90,9 @@
  "share.errRate": "今日は試行回数が多すぎます。明日もう一度お試しください。",
  "share.errWords": "穏やかな言葉でお願いします。使えない言葉が含まれています。",
  "share.errLinks": "リンクやウェブアドレスは入れないでください。",
- "share.errDup": "この曲線はすでにライブラリにあるか、承認待ちです。",
+ "share.errDup": "この曲線はすでにライブラリにあります。",
  "share.errBusy": "承認待ちのプロファイルが多すぎます。数日後にもう一度お試しください。",
+ "share.held": "ありがとうございます。確認が終わると表示されます。",
  "share.errGeneric": "うまくいきませんでした。しばらくしてからもう一度お試しください。",
  "share.sending": "送信中"
 }</script>
@@ -117,13 +133,13 @@
 <main id="top">
   <section class="eq-intro">
     <h1>プロファイルを共有</h1>
-    <p>送信を押すまで、プロファイルはお使いのブラウザの中にあります。送信後は承認を待ち、そのあとでほかの人に見えるようになります。</p>
+    <p>送信を押すまで、プロファイルはお使いのブラウザの中にあります。送信後に確認し、問題がなければほかの人にすぐ見えるようになります。</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>ありがとうございます。承認されると表示されます。</h2>
-    <p>新しいプロファイルは手作業で確認するため、数日かかることがあります。</p>
-    <div class="actions"><a class="button" href="/ja/eq/">ライブラリに戻る</a></div>
+    <h2 id="share-thanks">ありがとうございます。ライブラリに載りました。</h2>
+    <p>あとからRuruで変更したり、新しいバージョンを追加したりできます。報告が集まると、確認が終わるまで非表示になります。</p>
+    <div class="actions"><a class="button" id="share-view" href="/ja/eq/" hidden>自分のプロファイルを見る</a><a class="button" href="/ja/eq/">ライブラリに戻る</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -144,9 +160,11 @@
       <div class="field"><label for="s-maker">ヘッドホンのメーカー</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">ヘッドホンのモデル</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">世代（任意）</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">ニックネーム（任意）</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">プロファイルの横に表示されます。空のままにすると名前なしで共有します。</p></div>
+      <fieldset class="field wide tags"><legend>タグ（最大3つ）</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">メモ（任意）</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">共有されたプロファイルは公開されます。名前もメールアドレスも、あなたに関するほかの情報も付きません。</p>
+      <p class="small wide">共有されたプロファイルは公開されます。ニックネームを入力した場合はそれが付き、あなたに関するほかの情報は付きません。</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">送信</button></div>
     </form>
   </section>

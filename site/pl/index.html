@@ -62,6 +62,21 @@
  "eq.curve": "Podgląd krzywej",
  "eq.voteError": "Nie udało się policzyć Twojego głosu. Spróbuj ponownie później.",
  "eq.rateLimited": "Dziś zbyt wiele prób. Spróbuj ponownie jutro.",
+ "eq.by": "Udostępnione przez {name}",
+ "eq.version": "Wersja {n}",
+ "eq.shareLink": "Kopiuj link",
+ "eq.linkCopied": "Skopiowano link",
+ "eq.notFound": "Tego profilu nie ma już w bibliotece.",
+ "eq.showAll": "Pokaż wszystkie profile",
+ "eq.takeBack": "Cofnij głos",
+ "tag.bass": "Bas",
+ "tag.neutral": "Neutralny",
+ "tag.warm": "Ciepły",
+ "tag.bright": "Jasny",
+ "tag.vocals": "Wokale",
+ "tag.gaming": "Gry",
+ "tag.films": "Filmy",
+ "tag.podcasts": "Podcasty",
  "share.peak": "Najgłośniejszy punkt po przedwzmacniaczu: {peak} dB",
  "share.errCode": "To nie jest prawidłowy kod profilu Ruru.",
  "share.errPeak": "Ta krzywa po przedwzmacniaczu jest głośniejsza niż 0 dB. Zmniejsz przedwzmocnienie w Ruru i spróbuj ponownie.",
@@ -73,8 +88,9 @@
  "share.errRate": "Dziś zbyt wiele prób. Spróbuj ponownie jutro.",
  "share.errWords": "Prosimy o życzliwy ton. Część tych słów jest niedozwolona.",
  "share.errLinks": "Usuń linki i adresy internetowe.",
- "share.errDup": "Ta krzywa jest już w bibliotece albo czeka na zatwierdzenie.",
+ "share.errDup": "Ta krzywa jest już w bibliotece.",
  "share.errBusy": "Zbyt wiele profili czeka na zatwierdzenie. Spróbuj ponownie za kilka dni.",
+ "share.held": "Dziękujemy, pojawi się po sprawdzeniu.",
  "share.errGeneric": "To się nie udało. Spróbuj ponownie później.",
  "share.sending": "Wysyłanie"
 }</script>
@@ -448,6 +464,7 @@
       <li>Eksperymentalne: zbudowane z opublikowanych badań i wirtualnego zestawu, jeszcze niewypróbowane na prawdziwym sprzęcie. Coś może nie działać.</li>
       <li>Tylko bateria: Ruru pokazuje baterię i niczego nie zmienia.</li>
       <li>Niemożliwe: iPhone nie otworzy usługi Bluetooth słuchawek Sony, Sennheiser, Soundcore i Skullcandy, a Apple nie pozwala aplikacji na Maca ani iPhone’a odczytać baterii AirPods ani Beats. Zestawy Logitech nie są jeszcze możliwe na Androidzie i iPhonie, bo Ruru łączy się z nimi przez USB z komputera.</li>
+      <li>Wkrótce: raport słuchawek w aplikacji. Pyta słuchawki, co obsługują, niczego nie zmienia, usuwa adres Bluetooth i numer seryjny i pokazuje cały raport, zanim zdecydujesz się go wysłać. Raporty od właścicieli zmienią oznaczenie marek z „Eksperymentalne” na „Przetestowane”.</li>
     </ul>
     </div>
   </section>
@@ -480,14 +497,16 @@
       <p>Biblioteka to jedyna część tej strony, która cokolwiek przechowuje. Oto wszystko, co zachowuje.</p>
       <p class="inv-head">Co jest przechowywane</p>
       <ul class="list">
-        <li>Każdy udostępniony profil: tytuł, producent, model i generacja słuchawek, notatka, krzywa equalizera i data udostępnienia.</li>
+        <li>Każdy udostępniony profil: tytuł, producent, model i generacja słuchawek, notatka, krzywa equalizera, do trzech tagów, pseudonim, jeśli został wpisany, i data udostępnienia. Jeśli dodasz nowszą wersję, krzywa i data każdej wersji są zachowane.</li>
         <li>Liczba głosów za każdym profilem.</li>
         <li>Przy każdym głosie zakodowany kod, utworzony z losowego identyfikatora, który Twoja przeglądarka lub aplikacja wymyśliła jeden raz. Sam identyfikator nigdy nie jest zapisywany, więc kod nie prowadzi do Ciebie.</li>
         <li>Krótkotrwałe liczniki, zakodowane kluczem zmieniającym się codziennie, aby jeden użytkownik nie mógł zalać biblioteki. Są usuwane w ciągu kilku dni.</li>
+        <li>Zakodowany kod, utworzony z losowego klucza, który Twoja aplikacja lub przeglądarka wymyśliła jeden raz. Dzięki niemu biblioteka wie, że profil jest Twój, więc tylko Ty możesz go zmienić lub usunąć. Sam klucz nigdy nie jest zapisywany.</li>
+        <li>Przy każdym zgłoszeniu zakodowany kod, utworzony z losowego identyfikatora, oraz wybrany powód (nazwa, brzmienie lub spam). Trzy różne zgłoszenia ukrywają profil do czasu sprawdzenia.</li>
       </ul>
       <p class="inv-head">Czego się nie przechowuje</p>
-      <p>Twojego adresu IP, konta, imienia i nazwiska, adresu e-mail, plików cookie ani danych o Twoim urządzeniu. Do udostępnionego profilu nic o Tobie nie trafia, a udostępnione profile są publiczne.</p>
-      <p>Tę stronę hostuje Cloudflare i widzi Twoje połączenie tak jak każdy host. Przy udostępnianiu profilu działa też Cloudflare Turnstile, szybka kontrola, że jesteś człowiekiem. Przeglądarka trzyma losowy identyfikator na Twoim urządzeniu, aby pamiętać, na co głosowałeś.</p>
+      <p>Twojego adresu IP, konta, prawdziwego imienia i nazwiska, adresu e-mail, plików cookie ani danych o Twoim urządzeniu. Pseudonim jest widoczny tylko wtedy, gdy go wpiszesz, a udostępnione profile są publiczne.</p>
+      <p>Tę stronę hostuje Cloudflare i widzi Twoje połączenie tak jak każdy host. Przy udostępnianiu profilu działa też Cloudflare Turnstile, szybka kontrola, że jesteś człowiekiem. Przeglądarka trzyma na Twoim urządzeniu losowy identyfikator, Twój pseudonim i klucz do Twoich wysłanych profili, aby pamiętać, na co głosowano, i pozwolić Ci zmieniać udostępnione profile.</p>
     </div>
   </section>
 

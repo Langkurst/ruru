@@ -62,6 +62,21 @@
  "eq.curve": "Vista previa de la curva",
  "eq.voteError": "No se pudo contar tu voto. Inténtalo de nuevo más tarde.",
  "eq.rateLimited": "Demasiados intentos hoy. Inténtalo de nuevo mañana.",
+ "eq.by": "Compartido por {name}",
+ "eq.version": "Versión {n}",
+ "eq.shareLink": "Copiar enlace",
+ "eq.linkCopied": "Enlace copiado",
+ "eq.notFound": "Ese perfil ya no está en la biblioteca.",
+ "eq.showAll": "Mostrar todos los perfiles",
+ "eq.takeBack": "Quitar tu voto",
+ "tag.bass": "Graves",
+ "tag.neutral": "Neutro",
+ "tag.warm": "Cálido",
+ "tag.bright": "Brillante",
+ "tag.vocals": "Voces",
+ "tag.gaming": "Juegos",
+ "tag.films": "Películas",
+ "tag.podcasts": "Pódcasts",
  "share.peak": "Punto más alto tras el preamplificador: {peak} dB",
  "share.errCode": "Ese no es un código de perfil de Ruru válido.",
  "share.errPeak": "Esa curva supera 0 dB tras su preamplificador. Baja el preamplificador en Ruru e inténtalo de nuevo.",
@@ -73,8 +88,9 @@
  "share.errRate": "Demasiados intentos hoy. Inténtalo de nuevo mañana.",
  "share.errWords": "Mantén un tono amable. Parte de ese texto no está permitido.",
  "share.errLinks": "Quita los enlaces y las direcciones web.",
- "share.errDup": "Esa curva ya está en la biblioteca o espera su aprobación.",
+ "share.errDup": "Esa curva ya está en la biblioteca.",
  "share.errBusy": "Hay demasiados perfiles en espera. Inténtalo de nuevo en unos días.",
+ "share.held": "Gracias, aparecerá cuando se revise.",
  "share.errGeneric": "No ha funcionado. Inténtalo de nuevo más tarde.",
  "share.sending": "Enviando"
 }</script>
@@ -448,6 +464,7 @@
       <li>Experimental: creado a partir de investigación publicada y un auricular virtual, aún no probado en hardware real. Puede que algo falle.</li>
       <li>Solo batería: Ruru muestra la batería y no cambia nada.</li>
       <li>No es posible: un iPhone no puede abrir el servicio Bluetooth que usan los auriculares de Sony, Sennheiser, Soundcore y Skullcandy, y Apple no deja que una app de Mac o iPhone lea la batería de AirPods o Beats. Los auriculares Logitech todavía no son posibles en Android ni en iPhone, porque Ruru llega a ellos por USB desde un ordenador.</li>
+      <li>Próximamente: un informe de auriculares en la app. Pregunta a tus auriculares qué admiten y no cambia nada, quita la dirección Bluetooth y el número de serie, y te muestra el informe completo antes de que decidas enviarlo. Los informes de los usuarios pasarán marcas de Experimental a Probado.</li>
     </ul>
     </div>
   </section>
@@ -480,14 +497,16 @@
       <p>La biblioteca es la única parte de este sitio que guarda algo. Esto es todo lo que conserva.</p>
       <p class="inv-head">Qué se guarda</p>
       <ul class="list">
-        <li>Cada perfil compartido: su título, la marca, el modelo y la generación de los auriculares, una nota, la curva del ecualizador y la fecha en que se compartió.</li>
+        <li>Cada perfil compartido: su título, la marca, el modelo y la generación de los auriculares, una nota, la curva del ecualizador, hasta tres etiquetas, un apodo si escribiste uno y la fecha en que se compartió. Si añades una versión más reciente, se guardan la curva y la fecha de cada versión.</li>
         <li>El número de votos de cada perfil.</li>
         <li>Por cada voto, un código codificado a partir de un identificador aleatorio que tu navegador o tu app inventó una vez. El identificador en sí nunca se guarda, así que el código no puede rastrearse hasta ti.</li>
         <li>Contadores de corta vida, codificados con una clave que cambia cada día, para que un solo visitante no pueda saturar la biblioteca. Se borran en un par de días.</li>
+        <li>Un código codificado a partir de una clave aleatoria que tu app o tu navegador inventó una vez. Así sabe la biblioteca que un perfil es tuyo, de modo que solo tú puedas cambiarlo o borrarlo. La clave en sí nunca se guarda.</li>
+        <li>Por cada denuncia, un código codificado a partir de un identificador aleatorio y el motivo elegido (nombre, sonido o spam). Tres denuncias distintas ocultan un perfil hasta que se revise.</li>
       </ul>
       <p class="inv-head">Qué no se guarda</p>
-      <p>Tu dirección IP, una cuenta, tu nombre, tu correo electrónico, cookies ni datos de tu dispositivo. Nada sobre ti acompaña a un perfil que compartes, y los perfiles compartidos son públicos.</p>
-      <p>Cloudflare aloja este sitio y ve tu conexión como cualquier proveedor de alojamiento. Al compartir un perfil también se ejecuta Cloudflare Turnstile, una comprobación rápida de que eres una persona. Tu navegador guarda el identificador aleatorio en tu propio dispositivo para recordar tus votos.</p>
+      <p>Tu dirección IP, una cuenta, tu nombre real, tu correo electrónico, cookies ni datos de tu dispositivo. Un apodo solo se muestra si escribes uno, y los perfiles compartidos son públicos.</p>
+      <p>Cloudflare aloja este sitio y ve tu conexión como cualquier proveedor de alojamiento. Al compartir un perfil también se ejecuta Cloudflare Turnstile, una comprobación rápida de que eres una persona. Tu navegador guarda en tu propio dispositivo el identificador aleatorio, tu apodo y la clave de lo que subes, para recordar tus votos y dejarte cambiar lo que compartiste.</p>
     </div>
   </section>
 

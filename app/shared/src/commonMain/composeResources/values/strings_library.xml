@@ -11,17 +11,11 @@
     <string name="library_empty_search">No profiles match that search.</string>
     <string name="library_show_more">Show more</string>
     <string name="library_add">Add</string>
-    <string name="library_upvote">Upvote</string>
-    <string name="library_upvoted">Upvoted</string>
     <string name="library_credit_autoeq">AutoEq</string>
     <string name="library_credit_autoeq_by">AutoEq, measured by %1$s</string>
     <string name="library_credit_community">Shared by %1$s</string>
     <string name="library_credit_community_anon">Shared by the community</string>
     <string name="library_vote_failed">That upvote didn't go through. Try again.</string>
-    <plurals name="library_votes">
-        <item quantity="one">%1$d upvote</item>
-        <item quantity="other">%1$d upvotes</item>
-    </plurals>
     <string name="library_curve_preview">Curve of %1$s</string>
     <string name="prompt_title">Add this profile?</string>
     <string name="prompt_source">From %1$s</string>

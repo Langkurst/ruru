@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <title>耳机 EQ 资源库 | Ruru</title>
-<meta name="description" content="免费的耳机均衡器配置文件，由 Ruru 社区共享，也有来自 AutoEq 的。每个配置文件都经过音量安全检查，并由人工批准。">
+<meta name="description" content="免费的耳机均衡器配置文件，由 Ruru 社区共享，也有来自 AutoEq 的。每个配置文件都经过音量安全检查，任何人都可以举报不合适的内容。">
 <meta property="og:title" content="耳机 EQ 资源库 | Ruru">
-<meta property="og:description" content="免费的耳机均衡器配置文件，由 Ruru 社区共享，也有来自 AutoEq 的。每个配置文件都经过音量安全检查，并由人工批准。">
+<meta property="og:description" content="免费的耳机均衡器配置文件，由 Ruru 社区共享，也有来自 AutoEq 的。每个配置文件都经过音量安全检查，任何人都可以举报不合适的内容。">
 <link rel="canonical" href="https://ruru-app.pages.dev/zh-CN/eq/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/">
@@ -63,6 +63,21 @@
  "eq.curve": "曲线预览",
  "eq.voteError": "你的点赞没能计入，请稍后再试。",
  "eq.rateLimited": "今天尝试次数太多，请明天再试。",
+ "eq.by": "共享者：{name}",
+ "eq.version": "版本 {n}",
+ "eq.shareLink": "复制链接",
+ "eq.linkCopied": "已复制链接",
+ "eq.notFound": "这个配置文件已不在资源库中。",
+ "eq.showAll": "显示所有配置文件",
+ "eq.takeBack": "取消点赞",
+ "tag.bass": "低音",
+ "tag.neutral": "中性",
+ "tag.warm": "温暖",
+ "tag.bright": "明亮",
+ "tag.vocals": "人声",
+ "tag.gaming": "游戏",
+ "tag.films": "电影",
+ "tag.podcasts": "播客",
  "share.peak": "前置放大后的最高点：{peak} dB",
  "share.errCode": "这不是有效的 Ruru 配置文件代码。",
  "share.errPeak": "这条曲线在前置放大后高于 0 dB。请在 Ruru 中调低前置放大，然后再试。",
@@ -74,8 +89,9 @@
  "share.errRate": "今天尝试次数太多，请明天再试。",
  "share.errWords": "请保持友善，其中有些用词不被允许。",
  "share.errLinks": "请不要包含链接和网址。",
- "share.errDup": "这条曲线已经在资源库中，或正在等待批准。",
+ "share.errDup": "这条曲线已经在资源库中。",
  "share.errBusy": "等待中的配置文件太多，请过几天再试。",
+ "share.held": "谢谢，审核后就会显示。",
  "share.errGeneric": "没有成功，请稍后再试。",
  "share.sending": "正在发送"
 }</script>
@@ -116,7 +132,7 @@
 <main id="top">
   <section class="eq-intro">
     <h1>EQ 资源库</h1>
-    <p>为你的耳机准备的均衡器配置文件，可在 Ruru 中免费使用。每个配置文件在出现在这里之前，都经过音量安全检查并由人工批准。</p>
+    <p>为你的耳机准备的均衡器配置文件，可在 Ruru 中免费使用。每个配置文件在出现在这里之前都经过音量安全检查，任何人都可以举报不合适的内容。</p>
     <div class="actions">
       <a class="button" href="/zh-CN/eq/share/">共享配置文件</a>
     </div>
@@ -128,8 +144,15 @@
     <div class="field"><label for="f-maker">品牌</label><select id="f-maker"><option value="">全部</option></select></div>
     <div class="field"><label for="f-model">型号</label><select id="f-model" disabled><option value="">全部</option></select></div>
     <div class="field"><label for="f-generation">代数</label><select id="f-generation" disabled><option value="">全部</option></select></div>
-    <div class="field"><label for="f-sort">排序方式</label><select id="f-sort"><option value="votes">点赞最多</option><option value="new">最新</option></select></div>
+    <div class="field"><label for="f-tag">标签</label><select id="f-tag"><option value="">全部</option></select></div>
   </section>
+
+  <div class="eq-tabs" role="group" aria-label="排序方式" id="eq-tabs">
+    <button class="file tab" type="button" data-sort="top" aria-pressed="true">热门</button>
+    <button class="file tab" type="button" data-sort="trending" aria-pressed="false">趋势</button>
+    <button class="file tab" type="button" data-sort="new" aria-pressed="false">最新</button>
+    <button class="file tab" type="button" data-sort="week" aria-pressed="false">本周</button>
+  </div>
 
   <section class="eq-results" aria-live="polite">
     <p class="small" id="eq-status">正在加载配置文件</p>

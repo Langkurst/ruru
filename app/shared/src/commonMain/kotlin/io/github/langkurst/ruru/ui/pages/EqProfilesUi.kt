@@ -53,6 +53,8 @@ import io.github.langkurst.ruru.ui.HintMaxWidth
 import io.github.langkurst.ruru.ui.LocalReduceMotion
 import io.github.langkurst.ruru.ui.OwlMark
 import io.github.langkurst.ruru.ui.QuietButton
+import io.github.langkurst.ruru.app.eq.OwnerIdentity
+import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.Txt
 import io.github.langkurst.ruru.ui.hoverSpec
@@ -200,7 +202,7 @@ internal fun ProfileButtons(ui: ProEqUi, model: ProEqModel, onCopied: () -> Unit
         clipboard.setText(AnnotatedString(model.exportCode()))
         onCopied()
     })
-    ShareButton { runCatching { uri.openUri(EqLinks.shareUrl(model.exportCode())) } }
+    ShareButton { runCatching { uri.openUri(OwnerIdentity(createSettingsStore()).shareUrl(model.exportCode())) } }
 }
 
 /** "Browse the shared library": goes to the Library page where this system has one, and opens the library page on the website where it does not. */
@@ -297,7 +299,7 @@ internal fun DeviceProfileRow(eq: HeadphoneEq, range: IntRange, controller: Head
                 tick += 1
             })
             QuietButton(stringResource(Res.string.eq_profile_paste), { paste() })
-            ShareButton { runCatching { uri.openUri(EqLinks.shareUrl(here().toCode())) } }
+            ShareButton { runCatching { uri.openUri(OwnerIdentity(createSettingsStore()).shareUrl(here().toCode())) } }
         }
         val m = msg
         val toast = when (m) {

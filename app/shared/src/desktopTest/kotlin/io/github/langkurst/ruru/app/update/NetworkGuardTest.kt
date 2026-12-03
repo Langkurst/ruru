@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
  * Equaliser page on Windows, Download and install Equalizer APO, and Browse (the shared profile library, everywhere) with its
  * Upvote. These checks keep it that way: the network code lives in one file (UpdateHttp.kt, which all of them use, so
  * a new button adds no second place that can open a connection and the file keeps refusing anything that is not
- * https), the apps never call any of them at start-up, and the library is asked for at its three addresses only and
+ * https), the apps never call any of them at start-up, and the library is asked for at its six addresses only and
  * only from its sheet. Phones get one network file each (Android HttpsURLConnection, iPhone NSURLSession) for that library
  * alone; Android asks for the internet permission and no other network one.
  */
@@ -131,6 +131,9 @@ class NetworkGuardTest {
         assertEquals("https://ruru-app.pages.dev/api/library", io.github.langkurst.ruru.app.eq.LibraryClient.LIST_URL)
         assertEquals("https://ruru-app.pages.dev/api/library/makers", io.github.langkurst.ruru.app.eq.LibraryClient.MAKERS_URL)
         assertEquals("https://ruru-app.pages.dev/api/vote", io.github.langkurst.ruru.app.eq.LibraryClient.VOTE_URL)
+        assertEquals("https://ruru-app.pages.dev/api/mine/edit", io.github.langkurst.ruru.app.eq.TransportLibraryOwnerApi.EDIT_URL)
+        assertEquals("https://ruru-app.pages.dev/api/mine/version", io.github.langkurst.ruru.app.eq.TransportLibraryOwnerApi.VERSION_URL)
+        assertEquals("https://ruru-app.pages.dev/api/mine/delete", io.github.langkurst.ruru.app.eq.TransportLibraryOwnerApi.DELETE_URL)
         // The only addresses a transport is handed are built here, from those constants; no transport writes one of its own.
         for (name in listOf("LibraryTransport.android.kt", "LibraryTransport.ios.kt", "LibraryTransport.desktop.kt", "TransportLibraryApi.kt", "LibraryTransport.kt")) {
             val file = sources().singleOrNull { it.name == name } ?: continue
@@ -150,16 +153,19 @@ class NetworkGuardTest {
         val posters = sources().filter { Regex("""\.postJson\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("LibraryTransport.desktop.kt"), posters)
         val transportCallers = sources().filter { Regex("""\btransport\.(get|post)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
-        assertEquals(listOf("LibraryTransport.kt"), transportCallers, "only TransportLibraryApi calls a transport")
+        assertEquals(listOf("LibraryOwner.kt", "LibraryTransport.kt"), transportCallers, "only TransportLibraryApi and the owner requests call a transport")
+        // The owner requests (edit, new version, delete) are made only by the manage sheet's model, after a button press.
+        val ownerCallers = sources().filter { Regex("""\bapi\.(edit|newVersion|delete)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibraryManage.kt"), ownerCallers, "only the manage sheet's model sends an owner request")
         val makers = sources().filter { it.name != "Library.kt" && it.name != "LibraryTransport.kt" && Regex("""\.makers\(""").containsMatchIn(it.readText()) }
         assertEquals(emptyList(), makers.map { it.name })
         // Only the model asks the library, and only opening the Library page, its controls and the Upvote button make it.
-        val askers = sources().filter { Regex("""\bapi\.(list|vote)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        val askers = sources().filter { Regex("""\bapi\.(list|vote|unvote|report|versions)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("Library.kt"), askers)
         val openers = sources().filter { Regex("""\b(library|model)\??\.open\(\)""").containsMatchIn(it.readText()) && "LibraryModel" in it.readText() }.map { it.name }.sorted()
         assertEquals(listOf("RuruScreen.kt"), openers, "only the screen opens the library, and it does so when the person opens the Library page")
-        val voters = sources().filter { Regex("""\bmodel\.vote\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
-        assertEquals(listOf("LibraryPage.kt"), voters, "only the Upvote button votes")
+        val voters = sources().filter { Regex("""\bmodel\.(toggleVote|vote|unvote)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibraryPage.kt"), voters, "only the vote pill votes")
         // Making the transport, the API or the model happens only at the apps' entry points, and they never press anything.
         val makesModel = sources().filter { Regex("""\bcreateLibraryModel\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("LibraryTransport.kt", "Main.kt", "MainViewController.kt", "RuruApplication.kt"), makesModel)

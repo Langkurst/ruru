@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library page: sort tabs, tags, uploaders, versions, the row menu, reports and the vote control. %1$s and %1$d are filled in by the app: keep them. -->
+    <plurals name="library_vote_label">
+        <item quantity="one">Upvote, %1$d person</item>
+        <item quantity="other">Upvote, %1$d people</item>
+    </plurals>
+    <string name="library_vote_remove">Remove your upvote</string>
+    <string name="library_unvote_failed">Your upvote could not be removed. Try again.</string>
+    <string name="library_sort_label">Sort by</string>
+    <string name="library_sort_top">Top</string>
+    <string name="library_sort_trending">Trending</string>
+    <string name="library_sort_new">New</string>
+    <string name="library_sort_week">This week</string>
+    <string name="library_chip_saved">Saved</string>
+    <string name="library_tag_bass">Bass</string>
+    <string name="library_tag_neutral">Neutral</string>
+    <string name="library_tag_warm">Warm</string>
+    <string name="library_tag_bright">Bright</string>
+    <string name="library_tag_vocals">Vocals</string>
+    <string name="library_tag_gaming">Gaming</string>
+    <string name="library_tag_films">Films</string>
+    <string name="library_tag_podcasts">Podcasts</string>
+    <string name="library_more_from">More from %1$s</string>
+    <string name="library_more_from_hint">%1$s. Show more from this person</string>
+    <string name="library_filter_remove">Remove filter</string>
+    <string name="library_yours">Yours</string>
+    <string name="library_version">Version %1$d</string>
+    <string name="library_earlier_versions">Earlier versions (%1$d)</string>
+    <string name="library_hide_earlier">Hide earlier versions</string>
+    <string name="library_versions_loading">Loading earlier versions</string>
+    <string name="library_versions_failed">Ruru couldn't load the earlier versions.</string>
+    <string name="library_try">Try for 30 seconds</string>
+    <string name="library_try_short">Try</string>
+    <string name="library_menu">More options</string>
+    <string name="library_manage">Manage</string>
+    <string name="library_share_link">Share link</string>
+    <string name="library_copy_code">Copy code</string>
+    <string name="library_save">Save</string>
+    <string name="library_unsave">Remove from Saved</string>
+    <string name="library_report">Report</string>
+    <string name="library_reported">Reported</string>
+    <string name="library_hide">Hide for me</string>
+    <string name="library_unhide">Show again</string>
+    <string name="library_report_title">Why are you reporting this?</string>
+    <string name="library_reason_name">Rude or offensive name</string>
+    <string name="library_reason_sound">Sounds wrong</string>
+    <string name="library_reason_spam">Spam</string>
+    <string name="library_notice_link">Link copied</string>
+    <string name="library_notice_code">Code copied</string>
+    <string name="library_notice_reported">Thanks. We'll take a look.</string>
+    <string name="library_notice_report_failed">That report didn't go through. Try again.</string>
+    <string name="library_notice_hidden">Hidden for you</string>
+    <string name="library_undo">Undo</string>
+    <string name="library_show_hidden">Show hidden (%1$d)</string>
+    <string name="library_hide_hidden">Hide them again</string>
+    <string name="library_empty_saved">Nothing saved yet. Open a profile's menu and choose Save.</string>
+    <string name="library_leave_saved">Back to the library</string>
+    <string name="library_empty_filter">No profiles here yet.</string>
+    <string name="library_clear_filters">Clear filters</string>
+    <string name="library_credit_someone">Shared by someone</string>
+</resources>

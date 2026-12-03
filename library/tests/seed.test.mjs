@@ -19,7 +19,7 @@ test('clean: spaces, control characters, non-strings', () => {
 test('profanity: whole words, look-alikes, and no false hits', () => {
   assert.equal(hasProfanity('what the fuck'), true);
   assert.equal(hasProfanity('SH1T'), true);
-  assert.equal(hasProfanity('f.u.c.k'), false); // obvious words only: spaced-out letters are not chased
+  assert.equal(hasProfanity('f.u.c.k'), true); // spaced-out letters are joined (the full list of cases is in wordfilter.test.mjs)
   assert.equal(hasProfanity('Scunthorpe', 'class', 'assess', 'cockpit', 'Bass boost'), false);
   assert.equal(hasLink('see www.x.com'), true);
   assert.equal(hasLink('mail me@x.io'), true);

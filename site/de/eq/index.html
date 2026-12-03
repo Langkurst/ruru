@@ -2,9 +2,9 @@
 <html lang="de">
 <head>
 <title>EQ-Bibliothek für Kopfhörer | Ruru</title>
-<meta name="description" content="Kostenlose Equalizer-Profile für Kopfhörer, von der Ruru-Community geteilt und aus AutoEq übernommen. Jedes Profil wird auf sichere Lautstärke geprüft und von Hand freigegeben.">
+<meta name="description" content="Kostenlose Equalizer-Profile für Kopfhörer, von der Ruru-Community geteilt und aus AutoEq übernommen. Jedes Profil wird auf sichere Lautstärke geprüft, und jeder kann Profile melden, die nicht passen.">
 <meta property="og:title" content="EQ-Bibliothek für Kopfhörer | Ruru">
-<meta property="og:description" content="Kostenlose Equalizer-Profile für Kopfhörer, von der Ruru-Community geteilt und aus AutoEq übernommen. Jedes Profil wird auf sichere Lautstärke geprüft und von Hand freigegeben.">
+<meta property="og:description" content="Kostenlose Equalizer-Profile für Kopfhörer, von der Ruru-Community geteilt und aus AutoEq übernommen. Jedes Profil wird auf sichere Lautstärke geprüft, und jeder kann Profile melden, die nicht passen.">
 <link rel="canonical" href="https://ruru-app.pages.dev/de/eq/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/">
@@ -63,6 +63,21 @@
  "eq.curve": "Kurvenvorschau",
  "eq.voteError": "Ihr Upvote konnte nicht gezählt werden. Bitte versuchen Sie es später noch einmal.",
  "eq.rateLimited": "Heute zu viele Versuche. Bitte versuchen Sie es morgen noch einmal.",
+ "eq.by": "Geteilt von {name}",
+ "eq.version": "Version {n}",
+ "eq.shareLink": "Link kopieren",
+ "eq.linkCopied": "Link kopiert",
+ "eq.notFound": "Dieses Profil ist nicht mehr in der Bibliothek.",
+ "eq.showAll": "Alle Profile anzeigen",
+ "eq.takeBack": "Upvote zurücknehmen",
+ "tag.bass": "Bass",
+ "tag.neutral": "Neutral",
+ "tag.warm": "Warm",
+ "tag.bright": "Hell",
+ "tag.vocals": "Gesang",
+ "tag.gaming": "Gaming",
+ "tag.films": "Filme",
+ "tag.podcasts": "Podcasts",
  "share.peak": "Lauteste Stelle nach dem Vorverstärker: {peak} dB",
  "share.errCode": "Das ist kein gültiger Ruru-Profilcode.",
  "share.errPeak": "Diese Kurve ist nach ihrem Vorverstärker lauter als 0 dB. Senken Sie den Vorverstärker in Ruru und versuchen Sie es erneut.",
@@ -74,8 +89,9 @@
  "share.errRate": "Heute zu viele Versuche. Bitte versuchen Sie es morgen noch einmal.",
  "share.errWords": "Bitte bleiben Sie freundlich. Ein Teil dieser Wörter ist nicht erlaubt.",
  "share.errLinks": "Bitte lassen Sie Links und Webadressen weg.",
- "share.errDup": "Diese Kurve ist schon in der Bibliothek oder wartet auf Freigabe.",
+ "share.errDup": "Diese Kurve ist schon in der Bibliothek.",
  "share.errBusy": "Zu viele Profile warten. Bitte versuchen Sie es in ein paar Tagen noch einmal.",
+ "share.held": "Danke, es erscheint, sobald es geprüft wurde.",
  "share.errGeneric": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.",
  "share.sending": "Wird gesendet"
 }</script>
@@ -116,7 +132,7 @@
 <main id="top">
   <section class="eq-intro">
     <h1>EQ-Bibliothek</h1>
-    <p>Equalizer-Profile für Ihre Kopfhörer, kostenlos in Ruru nutzbar. Jedes Profil wird auf sichere Lautstärke geprüft und von Hand freigegeben, bevor es hier erscheint.</p>
+    <p>Equalizer-Profile für Ihre Kopfhörer, kostenlos in Ruru nutzbar. Jedes Profil wird auf sichere Lautstärke geprüft, bevor es hier erscheint, und jeder kann eines melden, das nicht passt.</p>
     <div class="actions">
       <a class="button" href="/de/eq/share/">Profil teilen</a>
     </div>
@@ -128,8 +144,15 @@
     <div class="field"><label for="f-maker">Hersteller</label><select id="f-maker"><option value="">Alle</option></select></div>
     <div class="field"><label for="f-model">Modell</label><select id="f-model" disabled><option value="">Alle</option></select></div>
     <div class="field"><label for="f-generation">Generation</label><select id="f-generation" disabled><option value="">Alle</option></select></div>
-    <div class="field"><label for="f-sort">Sortieren nach</label><select id="f-sort"><option value="votes">Meiste Upvotes</option><option value="new">Neueste</option></select></div>
+    <div class="field"><label for="f-tag">Schlagwort</label><select id="f-tag"><option value="">Alle</option></select></div>
   </section>
+
+  <div class="eq-tabs" role="group" aria-label="Sortieren nach" id="eq-tabs">
+    <button class="file tab" type="button" data-sort="top" aria-pressed="true">Top</button>
+    <button class="file tab" type="button" data-sort="trending" aria-pressed="false">Im Trend</button>
+    <button class="file tab" type="button" data-sort="new" aria-pressed="false">Neu</button>
+    <button class="file tab" type="button" data-sort="week" aria-pressed="false">Diese Woche</button>
+  </div>
 
   <section class="eq-results" aria-live="polite">
     <p class="small" id="eq-status">Profile werden geladen</p>

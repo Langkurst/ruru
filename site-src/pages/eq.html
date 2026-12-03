@@ -27,8 +27,15 @@
     <div class="field"><label for="f-maker">{{eq.maker}}</label><select id="f-maker"><option value="">{{eq.all}}</option></select></div>
     <div class="field"><label for="f-model">{{eq.model}}</label><select id="f-model" disabled><option value="">{{eq.all}}</option></select></div>
     <div class="field"><label for="f-generation">{{eq.generation}}</label><select id="f-generation" disabled><option value="">{{eq.all}}</option></select></div>
-    <div class="field"><label for="f-sort">{{eq.sort}}</label><select id="f-sort"><option value="votes">{{eq.sortVotes}}</option><option value="new">{{eq.sortNew}}</option></select></div>
+    <div class="field"><label for="f-tag">{{eq.tag}}</label><select id="f-tag"><option value="">{{eq.all}}</option></select></div>
   </section>
+
+  <div class="eq-tabs" role="group" aria-label="{{eq.sort}}" id="eq-tabs">
+    <button class="file tab" type="button" data-sort="top" aria-pressed="true">{{eq.tabTop}}</button>
+    <button class="file tab" type="button" data-sort="trending" aria-pressed="false">{{eq.tabTrending}}</button>
+    <button class="file tab" type="button" data-sort="new" aria-pressed="false">{{eq.tabNew}}</button>
+    <button class="file tab" type="button" data-sort="week" aria-pressed="false">{{eq.tabWeek}}</button>
+  </div>
 
   <section class="eq-results" aria-live="polite">
     <p class="small" id="eq-status">{{eq.loading}}</p>

@@ -62,6 +62,21 @@
  "eq.curve": "Aperçu de la courbe",
  "eq.voteError": "Votre vote n'a pas pu être compté. Veuillez réessayer plus tard.",
  "eq.rateLimited": "Trop d'essais aujourd'hui. Veuillez réessayer demain.",
+ "eq.by": "Partagé par {name}",
+ "eq.version": "Version {n}",
+ "eq.shareLink": "Copier le lien",
+ "eq.linkCopied": "Lien copié",
+ "eq.notFound": "Ce profil n'est plus dans la bibliothèque.",
+ "eq.showAll": "Afficher tous les profils",
+ "eq.takeBack": "Retirer votre vote",
+ "tag.bass": "Basses",
+ "tag.neutral": "Neutre",
+ "tag.warm": "Chaud",
+ "tag.bright": "Brillant",
+ "tag.vocals": "Voix",
+ "tag.gaming": "Jeux",
+ "tag.films": "Films",
+ "tag.podcasts": "Podcasts",
  "share.peak": "Point le plus fort après le préampli : {peak} dB",
  "share.errCode": "Ce n'est pas un code de profil Ruru valide.",
  "share.errPeak": "Cette courbe dépasse 0 dB après son préampli. Baissez le préampli dans Ruru et réessayez.",
@@ -73,8 +88,9 @@
  "share.errRate": "Trop d'essais aujourd'hui. Veuillez réessayer demain.",
  "share.errWords": "Merci de rester courtois. Une partie de ces mots n'est pas autorisée.",
  "share.errLinks": "Veuillez retirer les liens et adresses web.",
- "share.errDup": "Cette courbe est déjà dans la bibliothèque ou attend son approbation.",
+ "share.errDup": "Cette courbe est déjà dans la bibliothèque.",
  "share.errBusy": "Trop de profils sont en attente. Veuillez réessayer dans quelques jours.",
+ "share.held": "Merci, il apparaîtra une fois examiné.",
  "share.errGeneric": "Cela n'a pas fonctionné. Veuillez réessayer plus tard.",
  "share.sending": "Envoi en cours"
 }</script>
@@ -448,6 +464,7 @@
       <li>Expérimental : conçu d’après des recherches publiées et un casque virtuel, pas encore essayé sur du vrai matériel. Quelque chose peut ne pas aller.</li>
       <li>Batterie seule : Ruru affiche la batterie et ne change rien.</li>
       <li>Impossible : un iPhone ne peut pas ouvrir le service Bluetooth des casques Sony, Sennheiser, Soundcore et Skullcandy, et Apple ne laisse pas une app Mac ou iPhone lire la batterie des AirPods ou Beats. Les casques Logitech ne sont pas encore possibles sur Android et iPhone, car Ruru y accède en USB depuis un ordinateur.</li>
+      <li>Bientôt : un rapport sur le casque dans l'app. Il demande à votre casque ce qu'il prend en charge sans rien modifier, retire l'adresse Bluetooth et le numéro de série, et vous montre tout le rapport avant que vous choisissiez de l'envoyer. Les rapports des propriétaires feront passer des marques d'Expérimental à Testé.</li>
     </ul>
     </div>
   </section>
@@ -480,14 +497,16 @@
       <p>La bibliothèque est la seule partie de ce site qui conserve des données. Voici tout ce qu'elle garde.</p>
       <p class="inv-head">Ce qui est conservé</p>
       <ul class="list">
-        <li>Chaque profil partagé : son titre, la marque, le modèle et la génération du casque, une note, la courbe de l'égaliseur et la date du partage.</li>
+        <li>Chaque profil partagé : son titre, la marque, le modèle et la génération du casque, une note, la courbe de l'égaliseur, jusqu'à trois étiquettes, un pseudo si vous en avez saisi un, et la date du partage. Si vous ajoutez une version plus récente, la courbe et la date de chaque version sont conservées.</li>
         <li>Le nombre de votes pour chaque profil.</li>
         <li>Pour chaque vote, un code brouillé, fabriqué à partir d'un identifiant aléatoire que votre navigateur ou votre appli a inventé une fois. L'identifiant lui-même n'est jamais conservé, donc le code ne mène pas jusqu'à vous.</li>
         <li>Des compteurs de courte durée, brouillés avec une clé qui change chaque jour, pour qu'un seul visiteur ne puisse pas inonder la bibliothèque. Ils sont supprimés au bout de quelques jours.</li>
+        <li>Un code brouillé, fabriqué à partir d'une clé aléatoire que votre appli ou votre navigateur a inventée une fois. C'est ainsi que la bibliothèque sait qu'un profil est le vôtre, pour que vous seul puissiez le modifier ou le supprimer. La clé elle-même n'est jamais conservée.</li>
+        <li>Pour chaque signalement, un code brouillé fabriqué à partir d'un identifiant aléatoire, et le motif choisi (nom, son ou spam). Trois signalements différents masquent un profil jusqu'à ce qu'il soit examiné.</li>
       </ul>
       <p class="inv-head">Ce qui n'est pas conservé</p>
-      <p>Votre adresse IP, un compte, votre nom, votre adresse e-mail, des cookies ou des détails sur votre appareil. Rien sur vous n'accompagne un profil que vous partagez, et les profils partagés sont publics.</p>
-      <p>Cloudflare héberge ce site et voit votre connexion comme n'importe quel hébergeur. Partager un profil lance aussi Cloudflare Turnstile, une vérification rapide que vous êtes une personne. Votre navigateur garde l'identifiant aléatoire sur votre appareil pour se souvenir de vos votes.</p>
+      <p>Votre adresse IP, un compte, votre vrai nom, votre adresse e-mail, des cookies ou des détails sur votre appareil. Un pseudo n'est affiché que si vous en saisissez un, et les profils partagés sont publics.</p>
+      <p>Cloudflare héberge ce site et voit votre connexion comme n'importe quel hébergeur. Partager un profil lance aussi Cloudflare Turnstile, une vérification rapide que vous êtes une personne. Votre navigateur garde sur votre appareil l'identifiant aléatoire, votre pseudo et la clé de vos envois, pour se souvenir de vos votes et vous laisser modifier ce que vous avez partagé.</p>
     </div>
   </section>
 
