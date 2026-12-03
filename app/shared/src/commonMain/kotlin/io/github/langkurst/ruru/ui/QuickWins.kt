@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -111,7 +110,7 @@ internal fun hasNowPlaying(h: HeadphoneState) = transportButtons(h).any || hasVo
 @Composable
 internal fun MicChip(modifier: Modifier = Modifier) {
     val c = Ruru.colors
-    val shape = RoundedCornerShape(7.dp)
+    val shape = Shapes.Row
     Box(modifier.clip(shape).background(c.bark).border(1.dp, c.line, shape).padding(horizontal = 7.dp, vertical = 1.dp)) {
         Txt(stringResource(Res.string.mic_muted_chip), Ruru.type.small, c.ink2, maxLines = 1)
     }
@@ -132,7 +131,7 @@ internal fun FavouriteStar(mode: String, favourite: Boolean, onAccent: Boolean, 
         Modifier
             .fillMaxHeight()
             .width(36.dp)
-            .focusRing(interaction, RoundedCornerShape(7.dp), if (onAccent) c.onEye else null)
+            .focusRing(interaction, Shapes.Row, if (onAccent) c.onEye else null)
             .toggleable(favourite, role = Role.Checkbox, interactionSource = interaction, indication = null, onValueChange = onChange)
             .hoverable(interaction)
             .semantics { contentDescription = label },
@@ -257,7 +256,7 @@ internal enum class TransportGlyph { Previous, Play, Pause, Next }
 @Composable
 private fun TransportButton(glyph: TransportGlyph, label: String, enabled: Boolean, onClick: () -> Unit) {
     val c = Ruru.colors
-    val shape = RoundedCornerShape(7.dp)
+    val shape = Shapes.Row
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()

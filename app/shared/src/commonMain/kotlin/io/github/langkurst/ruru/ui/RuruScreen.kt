@@ -365,7 +365,7 @@ private fun Battery(percent: Int, charging: Boolean, minutesLeft: Int?) {
 @Composable
 internal fun MessageBar(text: String, onDismiss: () -> Unit) {
     val c = Ruru.colors
-    val shape = RoundedCornerShape(11.dp)
+    val shape = Shapes.Panel
     Row(
         Modifier.fillMaxWidth().clip(shape).background(c.bough).border(1.dp, c.alarm.copy(alpha = 0.5f), shape).padding(horizontal = 16.dp, vertical = 10.dp)
             .semantics { liveRegion = LiveRegionMode.Polite }, // screen readers announce it when it appears
@@ -508,7 +508,7 @@ private fun ModeList(modes: List<ListeningMode>, current: Int?, onSelect: (Int) 
     val c = Ruru.colors
     val rowHeight = 40.dp
     val selectedRow = modes.indexOfFirst { it.index == current }
-    val shape = RoundedCornerShape(7.dp)
+    val shape = Shapes.Row
     Box(Modifier.fillMaxWidth().selectableGroup()) {
         if (selectedRow >= 0) {
             // One row high: it slides by whole rows in a graphics layer, so nothing is composed or measured per frame.
@@ -562,7 +562,7 @@ private fun modeSummary(mode: ListeningMode): String {
 private fun NewModeEditor(onSave: (String) -> Unit, onCancel: () -> Unit) {
     val c = Ruru.colors
     var name by remember { mutableStateOf("") }
-    val shape = RoundedCornerShape(7.dp)
+    val shape = Shapes.Row
     val focus = remember { FocusRequester() }
     val fieldLabel = stringResource(Res.string.modes_new_label)
     fun save() { if (name.isNotBlank()) onSave(name.trim()) }

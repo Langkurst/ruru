@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.ui.pages
 
+import io.github.langkurst.ruru.ui.Shapes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.hoverable
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -564,7 +564,7 @@ private fun ChipFlow(content: @Composable () -> Unit) {
 @Composable
 private fun Chip(text: String, on: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val c = Ruru.colors
-    val shape = RoundedCornerShape(7.dp)
+    val shape = Shapes.Row
     val interaction = remember { MutableInteractionSource() }
     Box(
         Modifier

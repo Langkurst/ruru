@@ -341,7 +341,7 @@ private fun SidebarBattery(percent: Int, charging: Boolean, minutesLeft: Int?) {
 @Composable
 private fun ReadyCard(state: UpdateState.Ready, updates: Updates) {
     val c = Ruru.colors
-    val shape = RoundedCornerShape(11.dp)
+    val shape = Shapes.Panel
     Column(
         Modifier
             .fillMaxWidth()
@@ -400,7 +400,7 @@ private fun LinkText(text: String, icon: NavIcon? = null, onClick: () -> Unit) {
 @Composable
 private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boolean = false, onClick: () -> Unit) {
     val c = Ruru.colors
-    val shape = RoundedCornerShape(7.dp)
+    val shape = Shapes.Row
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val fill = animateColorAsState(

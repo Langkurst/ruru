@@ -75,7 +75,7 @@ private fun explainSentence(tier: SupportTier): StringResource = when (tier) {
 @Composable
 internal fun SupportChip(tier: SupportTier, open: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Ruru.colors
-    val shape = RoundedCornerShape(7.dp)
+    val shape = Shapes.Row
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val word = stringResource(chipWord(tier))
@@ -104,7 +104,7 @@ internal fun SupportNote(tier: SupportTier, onCopyReport: () -> Unit, modifier: 
     val c = Ruru.colors
     val browser = LocalUriHandler.current
     var sent by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(11.dp)
+    val shape = Shapes.Panel
     Column(modifier.fillMaxWidth().clip(shape).background(c.bough).border(1.dp, c.line, shape).padding(horizontal = 12.dp, vertical = 10.dp)) {
         Txt(stringResource(explainSentence(tier)), Ruru.type.small, c.ink2)
         if (tier == SupportTier.EXPERIMENTAL) {

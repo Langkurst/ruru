@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -181,7 +180,7 @@ internal fun whyWord(w: Why): StringResource = when (w) {
     Why.TURNED_OFF -> Res.string.compat_why_turned_off
 }
 
-private val FieldShape = RoundedCornerShape(7.dp)
+private val FieldShape = Shapes.Row
 
 /** A one-line name box; Enter saves, Escape cancels. */
 @Composable

@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.ui.pages
 
+import io.github.langkurst.ruru.ui.Shapes
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
@@ -33,7 +34,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -98,9 +98,9 @@ internal val LocalLibrary = androidx.compose.runtime.staticCompositionLocalOf<Li
 /** Takes the person to the Library page (its row in the sidebar, or the phone's Library tab); null where there is no library to show. */
 internal val LocalOpenLibrary = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
-private val FieldShape = RoundedCornerShape(7.dp)
-private val RowCardShape = RoundedCornerShape(11.dp)
-private val ButtonShape = RoundedCornerShape(7.dp)
+private val FieldShape = Shapes.Row
+private val RowCardShape = Shapes.Panel
+private val ButtonShape = Shapes.Row
 
 /**
  * The Library page: shared equaliser profiles, most upvoted first, narrowed to the connected headphones until "All headphones"

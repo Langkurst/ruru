@@ -512,7 +512,7 @@ private enum class CardGlyph { Previous, Play, Pause, Next }
 @Composable
 private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
     val c = Ruru.colors
-    val shape = RoundedCornerShape(7.dp)
+    val shape = Shapes.Row
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()

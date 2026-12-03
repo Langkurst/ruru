@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.ui.pages
 
+import io.github.langkurst.ruru.ui.Shapes
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -15,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -129,7 +129,7 @@ internal fun rememberMorphedEq(ui: ProEqUi, model: ProEqModel): ProEqState {
 internal data class ToastText(val title: String, val note: String?)
 
 private val SlotHeight = 52.dp
-private val ToastShape = RoundedCornerShape(11.dp)
+private val ToastShape = Shapes.Panel
 
 /**
  * A slot of fixed height for the small message with Ruru's owl. It is always there, so showing or hiding the message moves nothing;

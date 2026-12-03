@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.ui.pages
 
+import io.github.langkurst.ruru.ui.Shapes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -26,7 +27,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -132,7 +132,7 @@ import kotlin.math.roundToInt
 internal val LocalProEq = staticCompositionLocalOf<ProEqModel?> { null }
 
 private val PageMaxWidth = 880.dp
-private val FieldShape = RoundedCornerShape(7.dp)
+private val FieldShape = Shapes.Row
 
 /**
  * Equaliser: the status of the filtering program with its one button and the on/off switch, the response
@@ -262,7 +262,7 @@ private fun StatusPanel(ui: ProEqUi, model: ProEqModel) {
 private fun InstallBlock(action: EqSetupAction?, install: EqInstallState, model: ProEqModel) {
     val c = Ruru.colors
     val uri = LocalUriHandler.current
-    val shape = RoundedCornerShape(11.dp)
+    val shape = Shapes.Panel
     val card = Modifier
         .fillMaxWidth()
         .widthIn(max = 520.dp)
