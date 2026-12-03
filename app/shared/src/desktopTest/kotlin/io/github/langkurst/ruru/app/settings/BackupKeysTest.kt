@@ -1,6 +1,7 @@
 package io.github.langkurst.ruru.app.settings
 
 import io.github.langkurst.ruru.app.eq.FakeEqBackend
+import io.github.langkurst.ruru.app.eq.OwnerIdentity
 import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.night.NightHeadset
 import io.github.langkurst.ruru.app.night.NightRunner
@@ -56,6 +57,10 @@ class BackupKeysTest {
             override suspend fun send(command: HeadsetCommand) = true
         })
         night.update { it.copy(on = true, bedtime = LocalTime(21, 15)) }
+
+        val owner = OwnerIdentity(store)
+        owner.key()
+        owner.nickname = "Kiwi"
     }
 
     @Test
@@ -105,6 +110,46 @@ class BackupKeysTest {
         assertEquals(LocalTime(21, 15), SleepStorage.decodeSchedule(fresh.getString("night.schedule")).bedtime)
         eq.close()
         eqBefore.close()
+    }
+
+    @Test
+    fun `the owner key is in a backup and comes back, so uploads stay manageable on a new install`() {
+        val store = MemorySettingsStore()
+        val key = OwnerIdentity(store).key()
+        val fresh = MemorySettingsStore()
+        assertIs<BackupImport.Valid>(Backup.import(fresh, Backup.export(store)))
+        assertEquals(key, OwnerIdentity(fresh).key())
+        assertEquals(OwnerIdentity(store).tag(), OwnerIdentity(fresh).tag())
+    }
+
+    @Test
+    fun `a backup made before the owner key existed still imports and leaves a key already there alone`() {
+        val old = Backup.encode(mapOf(ProEqModel.KEY_STATE to "x"), keys = BackupKeys.all.filter { it.key == ProEqModel.KEY_STATE })
+        val store = MemorySettingsStore()
+        val key = OwnerIdentity(store).key()
+        assertIs<BackupImport.Valid>(Backup.import(store, old))
+        assertEquals(key, OwnerIdentity(store).key())
+    }
+
+    @Test
+    fun `restoring a backup with a different owner key keeps the backup's key and says so`() {
+        val other = MemorySettingsStore()
+        val theirs = OwnerIdentity(other).key()
+        val mine = MemorySettingsStore()
+        val had = OwnerIdentity(mine).key()
+        val r = assertIs<BackupImport.Valid>(Backup.import(mine, Backup.export(other)))
+        assertTrue(r.ownerKeyChanged)
+        assertEquals(theirs, OwnerIdentity(mine).key())
+        assertTrue(had != theirs)
+    }
+
+    @Test
+    fun `restoring the same key, or onto an install with no key yet, reports no change`() {
+        val a = MemorySettingsStore()
+        OwnerIdentity(a).key()
+        assertFalse(assertIs<BackupImport.Valid>(Backup.import(a, Backup.export(a))).ownerKeyChanged)
+        val fresh = MemorySettingsStore()
+        assertFalse(assertIs<BackupImport.Valid>(Backup.import(fresh, Backup.export(a))).ownerKeyChanged)
     }
 
     @Test

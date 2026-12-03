@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Your own library uploads (Manage), Try for 30 seconds, and the tag names. -->
+    <string name="mine_title">Dein Profil verwalten</string>
+    <string name="mine_field_title">Titel</string>
+    <string name="mine_field_note">Notiz</string>
+    <string name="mine_field_name">Dein Name, wird beim Profil angezeigt</string>
+    <string name="mine_tags">Tags, bis zu 3</string>
+    <string name="mine_save">Änderungen speichern</string>
+    <string name="mine_saved">Gespeichert</string>
+    <string name="mine_close">Schließen</string>
+    <string name="mine_update_curve">Auf meine aktuelle Kurve aktualisieren</string>
+    <string name="mine_update_hint">Fügt den aktuellen Klang deines Equalizers als neue Version hinzu. Stimmen, Titel und Tags bleiben.</string>
+    <string name="mine_updated">Neue Version hinzugefügt</string>
+    <string name="mine_delete">Löschen</string>
+    <string name="mine_delete_ask">Dieses Profil löschen? Alle Versionen und Stimmen werden entfernt, das lässt sich nicht rückgängig machen.</string>
+    <string name="mine_delete_yes">Endgültig löschen</string>
+    <string name="mine_err_not_found">Dieses Profil wurde mit deinem Schlüssel nicht gefunden. Vielleicht ist es schon gelöscht.</string>
+    <string name="mine_err_same_curve">Diese Kurve ist schon geteilt.</string>
+    <string name="mine_err_too_many">Du hast heute zu viele Änderungen gemacht. Versuche es morgen wieder.</string>
+    <string name="mine_err_offline">Die Bibliothek ist nicht erreichbar, daher kam das vielleicht nicht an. Prüfe es und versuche es erneut.</string>
+    <string name="mine_err_refused">Die Bibliothek hat diese Änderung nicht angenommen. Prüfe deine Eingaben und versuche es erneut.</string>
+    <string name="mine_err_other">Das konnte nicht bestätigt werden. Prüfe die Bibliothek und versuche es erneut.</string>
+    <string name="preview_trying">Probe: %1$s, noch %2$d s</string>
+    <string name="preview_keep">Behalten</string>
+    <string name="preview_undo">Rückgängig</string>
+    <string name="library_try">30 Sekunden ausprobieren</string>
+    <string name="library_manage">Verwalten</string>
+    <string name="tag_bass">Bass</string>
+    <string name="tag_neutral">Neutral</string>
+    <string name="tag_warm">Warm</string>
+    <string name="tag_bright">Hell</string>
+    <string name="tag_vocals">Gesang</string>
+    <string name="tag_gaming">Gaming</string>
+    <string name="tag_films">Filme</string>
+    <string name="tag_podcasts">Podcasts</string>
+    <string name="mine_use_name">%1$s verwenden</string>
+    <string name="backup_key_note">Die Sicherungsdatei enthält den Schlüssel, der deine geteilten Profile verwaltet. Halte sie privat.</string>
+    <string name="backup_key_changed">Diese Sicherung hat einen eigenen Bibliotheksschlüssel. Uploads dieser Installation lassen sich von hier aus nicht mehr verwalten.</string>
+</resources>

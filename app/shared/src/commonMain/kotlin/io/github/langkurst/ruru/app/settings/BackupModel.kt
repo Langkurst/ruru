@@ -27,7 +27,7 @@ sealed interface BackupUi {
     class Invalid(val errors: List<String>) : BackupUi
 
     /** The settings were put back and the app shows them. */
-    class Restored(val count: Int) : BackupUi
+    class Restored(val count: Int, val ownerKeyChanged: Boolean = false) : BackupUi
 }
 
 /**
@@ -80,7 +80,7 @@ class BackupModel(
             is BackupImport.Invalid -> BackupUi.Invalid(r.errors)
             is BackupImport.Valid -> {
                 reload()
-                BackupUi.Restored(r.values.size)
+                BackupUi.Restored(r.values.size, r.ownerKeyChanged)
             }
         }
     }
