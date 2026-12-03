@@ -90,7 +90,6 @@ export function adoptOwnerKey(k) {
 
 export const shareUrl = (id) => location.origin + location.pathname.replace(/index\.html$/, '') + '#p=' + encodeURIComponent(id);
 
-const SVG = 'http://www.w3.org/2000/svg';
 /** A small picture of the curve (preamp included), drawn from the code itself. Returns null if the code does not read. */
 export function curveSvg(code, width, height) {
   const r = parse(code);

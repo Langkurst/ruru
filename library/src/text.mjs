@@ -139,3 +139,7 @@ export function hasProfanity(...texts) {
 export function hasLink(...texts) {
   return texts.some((t) => typeof t === 'string' && /(https?:\/\/|www\.|[a-z0-9-]+\.(com|net|org|io|ru|cn|xyz|top|info)\b|@[a-z0-9-]+\.)/i.test(t));
 }
+
+// Compile every pattern now, while the module loads: V8 compiles a regex on its first use, which made the first check on a
+// fresh server process take 11-14 ms against the 10 ms CPU allowance of a request.
+hasProfanity('Warm and clear bass', 'Bose', 'QC Ultra', 'Gen 1', 'A gentle lift for the commute.', 'Kiri');
