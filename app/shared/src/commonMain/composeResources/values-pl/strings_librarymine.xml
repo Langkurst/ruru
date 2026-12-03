@@ -24,16 +24,6 @@
     <string name="preview_trying">Próbujesz: %1$s, zostało %2$d s</string>
     <string name="preview_keep">Zachowaj</string>
     <string name="preview_undo">Cofnij</string>
-    <string name="library_try">Wypróbuj przez 30 sekund</string>
-    <string name="library_manage">Zarządzaj</string>
-    <string name="tag_bass">Bas</string>
-    <string name="tag_neutral">Neutralny</string>
-    <string name="tag_warm">Ciepły</string>
-    <string name="tag_bright">Jasny</string>
-    <string name="tag_vocals">Wokal</string>
-    <string name="tag_gaming">Gry</string>
-    <string name="tag_films">Filmy</string>
-    <string name="tag_podcasts">Podcasty</string>
     <string name="mine_use_name">Użyj: %1$s</string>
     <string name="backup_key_note">Plik kopii zawiera klucz, który zarządza Twoimi udostępnionymi profilami. Zachowaj go dla siebie.</string>
     <string name="backup_key_changed">Ta kopia ma własny klucz biblioteki. Wysłanych z tej instalacji profili nie da się już stąd zarządzać.</string>

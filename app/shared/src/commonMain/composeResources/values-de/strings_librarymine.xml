@@ -24,16 +24,6 @@
     <string name="preview_trying">Probe: %1$s, noch %2$d s</string>
     <string name="preview_keep">Behalten</string>
     <string name="preview_undo">Rückgängig</string>
-    <string name="library_try">30 Sekunden ausprobieren</string>
-    <string name="library_manage">Verwalten</string>
-    <string name="tag_bass">Bass</string>
-    <string name="tag_neutral">Neutral</string>
-    <string name="tag_warm">Warm</string>
-    <string name="tag_bright">Hell</string>
-    <string name="tag_vocals">Gesang</string>
-    <string name="tag_gaming">Gaming</string>
-    <string name="tag_films">Filme</string>
-    <string name="tag_podcasts">Podcasts</string>
     <string name="mine_use_name">%1$s verwenden</string>
     <string name="backup_key_note">Die Sicherungsdatei enthält den Schlüssel, der deine geteilten Profile verwaltet. Halte sie privat.</string>
     <string name="backup_key_changed">Diese Sicherung hat einen eigenen Bibliotheksschlüssel. Uploads dieser Installation lassen sich von hier aus nicht mehr verwalten.</string>

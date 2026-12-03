@@ -61,32 +61,10 @@ import io.github.langkurst.ruru.ui.res.mine_use_name
 import io.github.langkurst.ruru.ui.res.mine_update_curve
 import io.github.langkurst.ruru.ui.res.mine_update_hint
 import io.github.langkurst.ruru.ui.res.mine_updated
-import io.github.langkurst.ruru.ui.res.tag_bass
-import io.github.langkurst.ruru.ui.res.tag_bright
-import io.github.langkurst.ruru.ui.res.tag_films
-import io.github.langkurst.ruru.ui.res.tag_gaming
-import io.github.langkurst.ruru.ui.res.tag_neutral
-import io.github.langkurst.ruru.ui.res.tag_podcasts
-import io.github.langkurst.ruru.ui.res.tag_vocals
-import io.github.langkurst.ruru.ui.res.tag_warm
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val FieldShape = RoundedCornerShape(7.dp)
-
-/** The translated word for a tag slug, or the slug itself for one this version does not know. */
-@Composable
-internal fun tagLabel(slug: String): String = when (slug) {
-    "bass" -> stringResource(Res.string.tag_bass)
-    "neutral" -> stringResource(Res.string.tag_neutral)
-    "warm" -> stringResource(Res.string.tag_warm)
-    "bright" -> stringResource(Res.string.tag_bright)
-    "vocals" -> stringResource(Res.string.tag_vocals)
-    "gaming" -> stringResource(Res.string.tag_gaming)
-    "films" -> stringResource(Res.string.tag_films)
-    "podcasts" -> stringResource(Res.string.tag_podcasts)
-    else -> slug
-}
 
 private fun failureText(f: OwnerFailure): StringResource = when (f) {
     OwnerFailure.NOT_FOUND -> Res.string.mine_err_not_found

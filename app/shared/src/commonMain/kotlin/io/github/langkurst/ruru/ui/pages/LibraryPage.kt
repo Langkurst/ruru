@@ -380,7 +380,7 @@ private fun Controls(ui: LibraryUi, model: LibraryModel) {
 }
 
 @Composable
-private fun tagLabel(tag: String): String = when (tag) {
+internal fun tagLabel(tag: String): String = when (tag) {
     "bass" -> stringResource(Res.string.library_tag_bass)
     "neutral" -> stringResource(Res.string.library_tag_neutral)
     "warm" -> stringResource(Res.string.library_tag_warm)

@@ -24,16 +24,6 @@
     <string name="preview_trying">Prova di %1$s, ancora %2$d s</string>
     <string name="preview_keep">Tieni</string>
     <string name="preview_undo">Annulla</string>
-    <string name="library_try">Prova per 30 secondi</string>
-    <string name="library_manage">Gestisci</string>
-    <string name="tag_bass">Bassi</string>
-    <string name="tag_neutral">Neutro</string>
-    <string name="tag_warm">Caldo</string>
-    <string name="tag_bright">Brillante</string>
-    <string name="tag_vocals">Voci</string>
-    <string name="tag_gaming">Giochi</string>
-    <string name="tag_films">Film</string>
-    <string name="tag_podcasts">Podcast</string>
     <string name="mine_use_name">Usa %1$s</string>
     <string name="backup_key_note">Il file di backup contiene la chiave che gestisce i tuoi profili condivisi. Tienilo privato.</string>
     <string name="backup_key_changed">Questo backup ha una propria chiave della libreria. I caricamenti di questa installazione non si possono più gestire da qui.</string>

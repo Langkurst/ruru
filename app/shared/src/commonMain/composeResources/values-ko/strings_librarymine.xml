@@ -24,16 +24,6 @@
     <string name="preview_trying">%1$s 체험 중, %2$d초 남음</string>
     <string name="preview_keep">유지</string>
     <string name="preview_undo">실행 취소</string>
-    <string name="library_try">30초 동안 써 보기</string>
-    <string name="library_manage">관리</string>
-    <string name="tag_bass">저음</string>
-    <string name="tag_neutral">중립</string>
-    <string name="tag_warm">따뜻함</string>
-    <string name="tag_bright">밝음</string>
-    <string name="tag_vocals">보컬</string>
-    <string name="tag_gaming">게임</string>
-    <string name="tag_films">영화</string>
-    <string name="tag_podcasts">팟캐스트</string>
     <string name="mine_use_name">%1$s 사용</string>
     <string name="backup_key_note">백업 파일에는 공유한 프로필을 관리하는 키가 들어 있습니다. 다른 사람에게 보여 주지 마세요.</string>
     <string name="backup_key_changed">이 백업에는 자체 라이브러리 키가 있습니다. 이 설치에서 올린 항목은 더 이상 여기서 관리할 수 없습니다.</string>

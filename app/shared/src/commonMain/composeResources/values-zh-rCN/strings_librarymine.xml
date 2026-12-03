@@ -24,16 +24,6 @@
     <string name="preview_trying">正在试听 %1$s,还剩 %2$d 秒</string>
     <string name="preview_keep">保留</string>
     <string name="preview_undo">撤销</string>
-    <string name="library_try">试听 30 秒</string>
-    <string name="library_manage">管理</string>
-    <string name="tag_bass">低音</string>
-    <string name="tag_neutral">中性</string>
-    <string name="tag_warm">温暖</string>
-    <string name="tag_bright">明亮</string>
-    <string name="tag_vocals">人声</string>
-    <string name="tag_gaming">游戏</string>
-    <string name="tag_films">电影</string>
-    <string name="tag_podcasts">播客</string>
     <string name="mine_use_name">使用 %1$s</string>
     <string name="backup_key_note">备份文件包含管理你所分享配置的密钥,请妥善保管。</string>
     <string name="backup_key_changed">此备份有自己的资料库密钥。本次安装上传的内容将无法再在这里管理。</string>

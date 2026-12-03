@@ -24,16 +24,6 @@
     <string name="preview_trying">%1$s を試聴中、残り %2$d 秒</string>
     <string name="preview_keep">保持</string>
     <string name="preview_undo">元に戻す</string>
-    <string name="library_try">30秒間試す</string>
-    <string name="library_manage">管理</string>
-    <string name="tag_bass">低音</string>
-    <string name="tag_neutral">ニュートラル</string>
-    <string name="tag_warm">暖かい</string>
-    <string name="tag_bright">明るい</string>
-    <string name="tag_vocals">ボーカル</string>
-    <string name="tag_gaming">ゲーム</string>
-    <string name="tag_films">映画</string>
-    <string name="tag_podcasts">ポッドキャスト</string>
     <string name="mine_use_name">%1$s を使う</string>
     <string name="backup_key_note">バックアップファイルには、共有したプロファイルを管理するキーが含まれます。他の人に渡さないでください。</string>
     <string name="backup_key_changed">このバックアップには独自のライブラリキーがあります。この端末からのアップロードは、ここからは管理できなくなります。</string>

@@ -24,16 +24,6 @@
     <string name="preview_trying">Probando %1$s, quedan %2$d s</string>
     <string name="preview_keep">Conservar</string>
     <string name="preview_undo">Deshacer</string>
-    <string name="library_try">Probar durante 30 segundos</string>
-    <string name="library_manage">Gestionar</string>
-    <string name="tag_bass">Graves</string>
-    <string name="tag_neutral">Neutro</string>
-    <string name="tag_warm">Cálido</string>
-    <string name="tag_bright">Brillante</string>
-    <string name="tag_vocals">Voces</string>
-    <string name="tag_gaming">Juegos</string>
-    <string name="tag_films">Películas</string>
-    <string name="tag_podcasts">Pódcast</string>
     <string name="mine_use_name">Usar %1$s</string>
     <string name="backup_key_note">El archivo de copia incluye la clave que gestiona tus perfiles compartidos. Mantenlo privado.</string>
     <string name="backup_key_changed">Esta copia tiene su propia clave de la biblioteca. Las subidas de esta instalación ya no se pueden gestionar desde aquí.</string>

@@ -24,16 +24,6 @@
     <string name="preview_trying">Trying %1$s, %2$d s left</string>
     <string name="preview_keep">Keep</string>
     <string name="preview_undo">Undo</string>
-    <string name="library_try">Try for 30 seconds</string>
-    <string name="library_manage">Manage</string>
-    <string name="tag_bass">Bass</string>
-    <string name="tag_neutral">Neutral</string>
-    <string name="tag_warm">Warm</string>
-    <string name="tag_bright">Bright</string>
-    <string name="tag_vocals">Vocals</string>
-    <string name="tag_gaming">Gaming</string>
-    <string name="tag_films">Films</string>
-    <string name="tag_podcasts">Podcasts</string>
     <string name="mine_use_name">Use %1$s</string>
     <string name="backup_key_note">The backup file includes the key that manages your shared profiles. Keep it private.</string>
     <string name="backup_key_changed">This backup has its own library key. Uploads from this install can no longer be managed from here.</string>

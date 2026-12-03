@@ -24,16 +24,6 @@
     <string name="preview_trying">Essai de %1$s, encore %2$d s</string>
     <string name="preview_keep">Garder</string>
     <string name="preview_undo">Annuler</string>
-    <string name="library_try">Essayer 30 secondes</string>
-    <string name="library_manage">Gérer</string>
-    <string name="tag_bass">Basses</string>
-    <string name="tag_neutral">Neutre</string>
-    <string name="tag_warm">Chaud</string>
-    <string name="tag_bright">Brillant</string>
-    <string name="tag_vocals">Voix</string>
-    <string name="tag_gaming">Jeux</string>
-    <string name="tag_films">Films</string>
-    <string name="tag_podcasts">Podcasts</string>
     <string name="mine_use_name">Utiliser %1$s</string>
     <string name="backup_key_note">Le fichier de sauvegarde contient la clé qui gère vos profils partagés. Gardez-le privé.</string>
     <string name="backup_key_changed">Cette sauvegarde a sa propre clé de bibliothèque. Les envois de cette installation ne peuvent plus être gérés d’ici.</string>

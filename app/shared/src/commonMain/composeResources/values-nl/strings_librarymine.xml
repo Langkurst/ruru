@@ -24,16 +24,6 @@
     <string name="preview_trying">%1$s uitproberen, nog %2$d s</string>
     <string name="preview_keep">Houden</string>
     <string name="preview_undo">Ongedaan maken</string>
-    <string name="library_try">30 seconden proberen</string>
-    <string name="library_manage">Beheren</string>
-    <string name="tag_bass">Bas</string>
-    <string name="tag_neutral">Neutraal</string>
-    <string name="tag_warm">Warm</string>
-    <string name="tag_bright">Helder</string>
-    <string name="tag_vocals">Zang</string>
-    <string name="tag_gaming">Gamen</string>
-    <string name="tag_films">Films</string>
-    <string name="tag_podcasts">Podcasts</string>
     <string name="mine_use_name">%1$s gebruiken</string>
     <string name="backup_key_note">Het back-upbestand bevat de sleutel waarmee je gedeelde profielen worden beheerd. Houd het privé.</string>
     <string name="backup_key_changed">Deze back-up heeft een eigen bibliotheeksleutel. Uploads van deze installatie kunnen hier niet meer worden beheerd.</string>

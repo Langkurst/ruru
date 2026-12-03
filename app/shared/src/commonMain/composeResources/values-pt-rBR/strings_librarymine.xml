@@ -24,16 +24,6 @@
     <string name="preview_trying">Testando %1$s, faltam %2$d s</string>
     <string name="preview_keep">Manter</string>
     <string name="preview_undo">Desfazer</string>
-    <string name="library_try">Testar por 30 segundos</string>
-    <string name="library_manage">Gerenciar</string>
-    <string name="tag_bass">Graves</string>
-    <string name="tag_neutral">Neutro</string>
-    <string name="tag_warm">Quente</string>
-    <string name="tag_bright">Brilhante</string>
-    <string name="tag_vocals">Vocais</string>
-    <string name="tag_gaming">Jogos</string>
-    <string name="tag_films">Filmes</string>
-    <string name="tag_podcasts">Podcasts</string>
     <string name="mine_use_name">Usar %1$s</string>
     <string name="backup_key_note">O arquivo de backup inclui a chave que gerencia seus perfis compartilhados. Mantenha-o privado.</string>
     <string name="backup_key_changed">Este backup tem a própria chave da biblioteca. Os envios desta instalação não podem mais ser gerenciados daqui.</string>
