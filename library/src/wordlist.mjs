@@ -62,7 +62,7 @@ export const PHRASES = [
   ['sieg', 'heil'], ['heil', 'hitler'], ['white', 'power'], ['white', 'pride'], ['white', 'supremacy'], ['white', 'genocide'], ['white', 'lives', 'matter'], ['mein', 'kampf'],
   ['blood', 'and', 'soil'], ['gas', 'chambers'], ['kill', 'yourself'], ['kill', 'urself'], ['kill', 'your', 'self'], ['go', 'die'], ['kill', 'you'],
   ['fourteen', 'words'], ['nigger', 'lover'], ['race', 'traitor'], ['race', 'war'], ['master', 'race'], ['great', 'replacement'],
-  ['dick', 'pic'], ['dick', 'pics'], ['big', 'dick'], ['small', 'dick'], ['cp', 'links'], ['neck', 'yourself'], ['hang', 'yourself'], ['shoot', 'yourself'], ['proud', 'boys'], ['day', 'of', 'the', 'rope'], ['remove', 'kebab'],
+  ['dick', 'pic'], ['dick', 'pics'], ['suck', 'my', 'dick'], ['suck', 'my', 'cock'], ['suck', 'my', 'balls'], ['suck', 'dick'], ['sucks', 'dick'], ['big', 'dick'], ['small', 'dick'], ['cp', 'links'], ['neck', 'yourself'], ['hang', 'yourself'], ['shoot', 'yourself'], ['proud', 'boys'], ['day', 'of', 'the', 'rope'], ['remove', 'kebab'],
   ['bin', 'laden'], ['al', 'qaeda'], ['islamic', 'state'], ['ku', 'klux'], ['child', 'porn'], ['cotton', 'picker'], ['camel', 'jockey'], ['sand', 'nigger'],
 ];
 
@@ -77,6 +77,7 @@ export const GROUPS = [
   'jew', 'jews', 'jewish', 'blacks', 'whites', 'muslim', 'muslims', 'arabs', 'asians', 'mexicans', 'chinese', 'indians', 'africans', 'immigrants', 'refugees', 'foreigners', 'migrants',
   'gays', 'gay', 'lesbians', 'queers', 'transgender', 'women', 'woman', 'girls', 'men', 'christians', 'catholics', 'hindus', 'sikhs', 'buddhists', 'atheists', 'disabled',
   'america', 'americans', 'israel', 'israelis', 'cops', 'police', 'people', 'children', 'kids', 'babies', 'niggers', 'faggots', 'fags', 'spics', 'kikes', 'chinks', 'gooks', 'retards',
+  'infidel', 'infidels', 'kafir', 'kafirs', 'kuffar', 'unbelievers', 'nonbelievers', 'apostates', 'heretics',
 ];
 export const FILLERS = ['all', 'every', 'the', 'those', 'these', 'that', 'them', 'of', 'your', 'dirty', 'filthy', 'damn', 'fucking', 'black', 'white', 'brown', 'little', 'stupid', 'evil', 'lazy', 'to'];
 

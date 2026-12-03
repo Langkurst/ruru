@@ -197,16 +197,24 @@ const DAY = 86400;
  * Trending counts the votes of the last seven days. profiles.trend holds that count as of profiles.trend_day and is recomputed
  * by every counted vote and unvote; votes that have aged out since do not change it until someone looks. So the first Trending
  * read of each day recomputes the profiles that have a trend above zero (those voted for in the last week or so), once.
+ * The first reader claims the day before rolling, so readers that arrive together do not each roll; the others read the
+ * trend as it stood (at most a day behind on votes that aged out). If the roll fails, the claim is given back.
  */
 async function rollTrend(env, today) {
   const key = `trend-roll|${today}`;
   if (await env.DB.prepare('SELECT 1 AS ok FROM rate_hits WHERE key = ?1').bind(key).first()) return;
+  const claim = await env.DB.prepare('INSERT OR IGNORE INTO rate_hits (key, expires_at, count) VALUES (?1, ?2, 1)').bind(key, (today + 3) * DAY).run();
+  if (!claim.meta || claim.meta.changes !== 1) return; // someone else is rolling today
   const sum = 'COALESCE((SELECT SUM(n) FROM vote_days WHERE profile_id = %ID% AND day >= ?1 - 6), 0)';
-  await env.DB.batch([
-    env.DB.prepare(`UPDATE profiles SET trend = ${sum.replace('%ID%', 'profiles.id')}, trend_day = ?1 WHERE status IN ('approved', 'hidden', 'pending', 'rejected') AND trend > 0 AND trend_day < ?1 AND trend <> ${sum.replace('%ID%', 'profiles.id')}`).bind(today),
-    env.DB.prepare(`UPDATE profile_tags SET trend = (SELECT trend FROM profiles WHERE id = profile_tags.profile_id) WHERE tag IN (${TAGS.map((t) => `'${t}'`).join(',')}) AND trend > 0 AND trend <> (SELECT trend FROM profiles WHERE id = profile_tags.profile_id)`),
-    env.DB.prepare('INSERT OR IGNORE INTO rate_hits (key, expires_at, count) VALUES (?1, ?2, 1)').bind(key, (today + 3) * DAY),
-  ]);
+  try {
+    await env.DB.batch([
+      env.DB.prepare(`UPDATE profiles SET trend = ${sum.replace('%ID%', 'profiles.id')}, trend_day = ?1 WHERE status IN ('approved', 'hidden', 'pending', 'rejected') AND trend > 0 AND trend_day < ?1 AND trend <> ${sum.replace('%ID%', 'profiles.id')}`).bind(today),
+      env.DB.prepare(`UPDATE profile_tags SET trend = (SELECT trend FROM profiles WHERE id = profile_tags.profile_id) WHERE tag IN (${TAGS.map((t) => `'${t}'`).join(',')}) AND trend > 0 AND trend <> (SELECT trend FROM profiles WHERE id = profile_tags.profile_id)`),
+    ]);
+  } catch (e) {
+    await env.DB.prepare('DELETE FROM rate_hits WHERE key = ?1').bind(key).run();
+    throw e;
+  }
 }
 
 async function listLibrary(request, env, deps) {
@@ -238,7 +246,7 @@ async function listLibrary(request, env, deps) {
   // This week is read one day at a time (below) and filters by tag with a lookup instead.
   const byTag = Boolean(tag) && sort !== 'week';
   const K = byTag ? { votes: 't.votes', created: 't.created_at', id: 't.profile_id', trend: 't.trend' } : { votes: 'p.votes', created: 'p.created_at', id: 'p.id', trend: 'p.trend' };
-  const from = byTag ? 'profile_tags t JOIN profiles p ON p.id = t.profile_id' : owner && sort !== 'week' ? 'profiles p INDEXED BY profiles_by_owner' : 'profiles p';
+  let from = byTag ? 'profile_tags t JOIN profiles p ON p.id = t.profile_id' : owner && sort !== 'week' ? 'profiles p INDEXED BY profiles_by_owner' : 'profiles p';
   const keys = `${K.votes} AS kv, ${K.created} AS kc, ${K.id} AS ki, ${K.trend} AS kt`;
 
   // The filters every list shares.
@@ -252,7 +260,8 @@ async function listLibrary(request, env, deps) {
     for (const word of q.split(' ').filter(Boolean).slice(0, 5)) {
       b.add("lower(p.title || ' ' || p.maker || ' ' || p.model || ' ' || p.generation || ' ' || p.credit || ' ' || p.name) LIKE ? ESCAPE '\\'", `%${likeEscape(word)}%`);
     }
-    if (tag && !byTag) b.add('p.id IN (SELECT profile_id FROM profile_tags WHERE tag = ?)', tag);
+    // One key lookup per row the day's index range gives (profile_tags' key is tag, profile_id), not the whole tag list per day.
+    if (tag && !byTag) b.add('EXISTS (SELECT 1 FROM profile_tags pt WHERE pt.tag = ? AND pt.profile_id = p.id)', tag);
     if (owner) b.add('p.owner = ?', owner);
   };
   // After the page marker: a row-value comparison, so the index is read from where the last page stopped.
@@ -260,7 +269,17 @@ async function listLibrary(request, env, deps) {
     if (v.length !== cols.length || !v.every((x, i) => (i === cols.length - 1 && last === 'text' ? typeof x === 'string' : isInt(x)))) throw badCursor();
     b.where.push(`(${cols.join(', ')}) < (${v.map((x) => b.arg(x)).join(', ')})`);
   };
-  const select = (b, order, n, extra = '') => env.DB.prepare(`SELECT ${PCOLS}, ${keys} FROM ${from} WHERE ${b.where.join(' AND ')}${extra} ORDER BY ${order} LIMIT ${n}`).bind(...b.args);
+  const select = (b, order, n, extra = '') => {
+    const st = () => env.DB.prepare(`SELECT ${PCOLS}, ${keys} FROM ${from} WHERE ${b.where.join(' AND ')}${extra} ORDER BY ${order} LIMIT ${n}`).bind(...b.args);
+    if (!from.includes('INDEXED BY')) return st();
+    // The owner index comes with migration 0002; if it is ever missing, the list still answers (slower) instead of failing.
+    const indexed = st();
+    return { all: () => indexed.all().catch((e) => {
+      if (!/no such index/i.test(String(e && e.message))) throw e;
+      from = 'profiles p';
+      return st().all();
+    }) };
+  };
   const nextOf = (rows, page) => {
     const last = page[page.length - 1];
     if (rows.length <= limit || !last) return null;
@@ -622,8 +641,10 @@ async function mineEdit(request, env, deps) {
       statements.push(env.DB.prepare('UPDATE profile_versions SET code = ?1 WHERE profile_id = ?2 AND version = ?3').bind(code, row.id, row.version));
     }
   }
-  // With the hold on, a changed profile waits for the site owner again, like a new upload.
-  if (sets.length && hold) sets.push("status = 'pending'", 'decided_at = NULL');
+  // With the hold on, a changed listed profile waits for the site owner again, like a new upload. A hidden one stays hidden:
+  // its reports are what the site owner looks at, and an edit must not move it out of that queue.
+  const toPending = hold && row.status === 'approved';
+  if (sets.length && toPending) sets.push("status = 'pending'", 'decided_at = NULL');
   if (sets.length) {
     statements.unshift(env.DB.prepare(`UPDATE profiles SET ${sets.join(', ')} WHERE id = ?${vals.length + 1}`).bind(...vals, row.id));
   }
@@ -632,12 +653,12 @@ async function mineEdit(request, env, deps) {
     for (const t of tags) statements.push(env.DB.prepare('INSERT INTO profile_tags (tag, profile_id, votes, trend, created_at) SELECT ?1, id, votes, trend, created_at FROM profiles WHERE id = ?2').bind(t, row.id));
   }
   if (statements.length) await env.DB.batch(statements);
-  return json({ ok: true, status: sets.length && hold ? 'pending' : row.status });
+  return json({ ok: true, status: sets.length && toPending ? 'pending' : row.status });
 }
 
 async function mineVersion(request, env, deps) {
   const { body, row, now } = await mineProfile(request, env, deps, 'mineVersionOwner', { writable: true });
-  const hold = isHold(env);
+  const hold = isHold(env) && row.status === 'approved'; // a hidden profile stays hidden (see mineEdit)
   const v = checkCode(body.code);
   const hash = await sha256Hex(curveJson(v.profile.curve));
   if (hash === row.code_hash) throw ALREADY();
