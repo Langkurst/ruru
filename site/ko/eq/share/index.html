@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <title>EQ 프로필 공유 | Ruru</title>
-<meta name="description" content="이퀄라이저 프로필을 다른 Ruru 사용자와 공유하세요. 확인과 승인을 거친 뒤 라이브러리에 나타납니다.">
+<meta name="description" content="이퀄라이저 프로필을 다른 Ruru 사용자와 공유하세요. 안전한 볼륨인지 확인한 뒤 바로 라이브러리에 나타납니다.">
 <meta property="og:title" content="EQ 프로필 공유 | Ruru">
-<meta property="og:description" content="이퀄라이저 프로필을 다른 Ruru 사용자와 공유하세요. 확인과 승인을 거친 뒤 라이브러리에 나타납니다.">
+<meta property="og:description" content="이퀄라이저 프로필을 다른 Ruru 사용자와 공유하세요. 안전한 볼륨인지 확인한 뒤 바로 라이브러리에 나타납니다.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/ko/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -22,14 +22,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0B0C0A" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F5F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
 <meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/eq/eq.css">
 <script id="strings" type="application/json">{
@@ -48,6 +48,7 @@
  "windBlock": "Wind Block",
  "immersive": "이머시브",
  "join": ", ",
+ "switching": "전환 중",
  "eq.upvote": "추천",
  "eq.upvoted": "추천함",
  "eq.open": "Ruru에서 열기",
@@ -63,6 +64,21 @@
  "eq.curve": "곡선 미리보기",
  "eq.voteError": "추천을 집계하지 못했습니다. 나중에 다시 시도해 주세요.",
  "eq.rateLimited": "오늘은 시도 횟수가 너무 많습니다. 내일 다시 시도해 주세요.",
+ "eq.by": "공유한 사람: {name}",
+ "eq.version": "버전 {n}",
+ "eq.shareLink": "링크 복사",
+ "eq.linkCopied": "링크를 복사했습니다",
+ "eq.notFound": "이 프로필은 더 이상 라이브러리에 없습니다.",
+ "eq.showAll": "모든 프로필 보기",
+ "eq.takeBack": "추천 취소",
+ "tag.bass": "저음",
+ "tag.neutral": "중립",
+ "tag.warm": "따뜻함",
+ "tag.bright": "밝음",
+ "tag.vocals": "보컬",
+ "tag.gaming": "게임",
+ "tag.films": "영화",
+ "tag.podcasts": "팟캐스트",
  "share.peak": "프리앰프 적용 후 가장 큰 지점: {peak} dB",
  "share.errCode": "올바른 Ruru 프로필 코드가 아닙니다.",
  "share.errPeak": "이 곡선은 프리앰프 적용 후 0 dB보다 큽니다. Ruru에서 프리앰프를 낮추고 다시 시도해 주세요.",
@@ -74,8 +90,9 @@
  "share.errRate": "오늘은 시도 횟수가 너무 많습니다. 내일 다시 시도해 주세요.",
  "share.errWords": "친절한 표현을 써 주세요. 허용되지 않는 단어가 있습니다.",
  "share.errLinks": "링크와 웹 주소는 빼 주세요.",
- "share.errDup": "이 곡선은 이미 라이브러리에 있거나 승인을 기다리고 있습니다.",
+ "share.errDup": "이 곡선은 이미 라이브러리에 있습니다.",
  "share.errBusy": "대기 중인 프로필이 너무 많습니다. 며칠 뒤 다시 시도해 주세요.",
+ "share.held": "감사합니다. 확인이 끝나면 표시됩니다.",
  "share.errGeneric": "잘되지 않았습니다. 나중에 다시 시도해 주세요.",
  "share.sending": "보내는 중"
 }</script>
@@ -86,10 +103,11 @@
 <header class="header">
   <a class="brand" href="/ko/"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
-    <a class="optional" href="/ko/#download">다운로드</a>
     <a href="/ko/eq/" aria-current="page">라이브러리</a>
     <a class="optional" href="/ko/#privacy">개인정보</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </nav>
+  <div class="tools">
     <div class="lang">
       <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
       <select id="lang" aria-label="언어">
@@ -106,20 +124,22 @@
         <option value="/pl/eq/share/" lang="pl">Polski</option>
       </select>
     </div>
-  </nav>
+    <a class="pill optional" href="/ko/#support">후원</a>
+    <a class="pill primary" href="/ko/#download">다운로드</a>
+  </div>
 </header>
 
 
 <main id="top">
   <section class="eq-intro">
     <h1>프로필 공유</h1>
-    <p>제출을 누르기 전까지 프로필은 브라우저에만 있습니다. 제출하면 승인을 기다리고, 그 뒤에야 다른 사람이 볼 수 있습니다.</p>
+    <p>제출을 누르기 전까지 프로필은 브라우저에만 있습니다. 제출하면 확인을 거치고, 통과하면 다른 사람이 바로 볼 수 있습니다.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>감사합니다. 승인되면 표시됩니다.</h2>
-    <p>새 프로필은 직접 확인하므로 며칠 걸릴 수 있습니다.</p>
-    <div class="actions"><a class="button" href="/ko/eq/">라이브러리로 돌아가기</a></div>
+    <h2 id="share-thanks">감사합니다. 이제 라이브러리에 있습니다.</h2>
+    <p>나중에 Ruru에서 바꾸거나 새 버전을 추가할 수 있습니다. 신고가 들어오면 확인이 끝날 때까지 숨겨집니다.</p>
+    <div class="actions"><a class="button" id="share-view" href="/ko/eq/" hidden>내 프로필 보기</a><a class="button" href="/ko/eq/">라이브러리로 돌아가기</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -140,9 +160,11 @@
       <div class="field"><label for="s-maker">헤드폰 제조사</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">헤드폰 모델</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">세대(선택)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">닉네임(선택)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">프로필 옆에 표시됩니다. 비워 두면 이름 없이 공유합니다.</p></div>
+      <fieldset class="field wide tags"><legend>태그(최대 세 개)</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">메모(선택)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">공유된 프로필은 공개됩니다. 이름이나 이메일 주소, 그 밖에 당신에 관한 정보는 붙지 않습니다.</p>
+      <p class="small wide">공유된 프로필은 공개됩니다. 닉네임을 입력했다면 닉네임이 붙고, 그 밖에 당신에 관한 정보는 붙지 않습니다.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">제출</button></div>
     </form>
   </section>

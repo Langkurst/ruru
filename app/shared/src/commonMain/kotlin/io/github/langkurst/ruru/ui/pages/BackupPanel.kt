@@ -44,12 +44,16 @@ internal fun BackupPanel() {
     val restoreTitle = stringResource(Res.string.backup_restore)
     Panel(stringResource(Res.string.panel_backup)) {
         Txt(stringResource(Res.string.backup_hint), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
+        Txt(stringResource(Res.string.backup_key_note), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth).padding(top = 4.dp))
         Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (val u = ui) {
                 BackupUi.Idle -> Unit
                 BackupUi.Saved -> Note(stringResource(Res.string.backup_saved))
                 BackupUi.Empty -> Note(stringResource(Res.string.backup_empty))
-                is BackupUi.Restored -> Note(stringResource(Res.string.backup_restored, u.count))
+                is BackupUi.Restored -> {
+                    Note(stringResource(Res.string.backup_restored, u.count))
+                    if (u.ownerKeyChanged) Note(stringResource(Res.string.backup_key_changed))
+                }
                 is BackupUi.Invalid -> {
                     Note(stringResource(Res.string.backup_invalid))
                     for (e in u.errors) Note(e)

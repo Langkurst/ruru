@@ -11,19 +11,11 @@
     <string name="library_empty_search">Żaden profil nie pasuje do wyszukiwania.</string>
     <string name="library_show_more">Pokaż więcej</string>
     <string name="library_add">Dodaj</string>
-    <string name="library_upvote">Polub</string>
-    <string name="library_upvoted">Polubiono</string>
     <string name="library_credit_autoeq">AutoEq</string>
     <string name="library_credit_autoeq_by">AutoEq, pomiar: %1$s</string>
     <string name="library_credit_community">Udostępnił(a) %1$s</string>
     <string name="library_credit_community_anon">Udostępnione przez społeczność</string>
     <string name="library_vote_failed">Nie udało się wysłać głosu. Spróbuj ponownie.</string>
-    <plurals name="library_votes">
-        <item quantity="one">%1$d głos</item>
-        <item quantity="few">%1$d głosy</item>
-        <item quantity="many">%1$d głosów</item>
-        <item quantity="other">%1$d głosu</item>
-    </plurals>
     <string name="library_curve_preview">Krzywa: %1$s</string>
     <string name="prompt_title">Dodać ten profil?</string>
     <string name="prompt_source">Od: %1$s</string>

@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
@@ -45,7 +46,9 @@ class ApoEqBackendRoutingTest {
 
     @AfterTest
     fun tearDown() {
-        scope.cancel()
+        // Wait for the backend's background work to stop before the folder goes: a job still writing into a deleted folder throws on another thread, and that
+        // uncaught exception is reported against whichever test happens to be running then (it showed up in NightRunnerTest).
+        runBlocking { scope.coroutineContext[kotlinx.coroutines.Job]?.cancelAndJoin() }
         root.deleteRecursively()
     }
 
@@ -63,7 +66,7 @@ class ApoEqBackendRoutingTest {
     // ---- the sample lines
 
     @Test
-    fun `switching on turns APO's two sample lines into comments, and switching off puts the file back byte for byte`() = runBlocking {
+    fun `switching on turns APO's two sample lines into comments, and switching off leaves them off so off is the plain sound`() = runBlocking {
         settings.putBoolean(ApoEqBackend.CONSENT_KEY, true)
         val b = backend()
         b.apply(on)
@@ -71,8 +74,11 @@ class ApoEqBackendRoutingTest {
             "Include: ruru.txt\r\n# Preamp: -6 dB (turned off by Ruru)\r\n# Include: example.txt (turned off by Ruru)\r\nGraphicEQ: 25 0; 40 0; 16000 0\r\n",
             String(config.readBytes()),
         )
+        // Putting the sample back on switch-off made "off" sound like APO's demo (6 dB down and a bass boost), so
+        // Ruru's off and on sounded alike. Off takes out only Ruru's own line.
+        val sampleOff = "# Preamp: -6 dB (turned off by Ruru)\r\n# Include: example.txt (turned off by Ruru)\r\nGraphicEQ: 25 0; 40 0; 16000 0\r\n"
         b.off()
-        assertContentEquals(stock, config.readBytes())
+        assertEquals(sampleOff, String(config.readBytes()))
         // On, off, on again is stable: the second switch-on gives the same file as the first.
         b.apply(on)
         val firstOn = config.readBytes()
@@ -80,7 +86,7 @@ class ApoEqBackendRoutingTest {
         b.apply(on)
         assertContentEquals(firstOn, config.readBytes())
         b.off()
-        assertContentEquals(stock, config.readBytes())
+        assertEquals(sampleOff, String(config.readBytes()))
     }
 
     @Test

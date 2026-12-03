@@ -2,9 +2,9 @@
 <html lang="ja">
 <head>
 <title>EQプロファイルを共有 | Ruru</title>
-<meta name="description" content="イコライザープロファイルをほかのRuruユーザーと共有できます。確認と承認のあと、ライブラリに載ります。">
+<meta name="description" content="イコライザープロファイルをほかのRuruユーザーと共有できます。安全な音量かどうかを確認し、すぐにライブラリに載ります。">
 <meta property="og:title" content="EQプロファイルを共有 | Ruru">
-<meta property="og:description" content="イコライザープロファイルをほかのRuruユーザーと共有できます。確認と承認のあと、ライブラリに載ります。">
+<meta property="og:description" content="イコライザープロファイルをほかのRuruユーザーと共有できます。安全な音量かどうかを確認し、すぐにライブラリに載ります。">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/ja/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -22,14 +22,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0B0C0A" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F5F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
 <meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/eq/eq.css">
 <script id="strings" type="application/json">{
@@ -48,6 +48,7 @@
  "windBlock": "Wind Block",
  "immersive": "イマーシブ",
  "join": "、",
+ "switching": "切り替え中",
  "eq.upvote": "高評価",
  "eq.upvoted": "高評価済み",
  "eq.open": "Ruruで開く",
@@ -63,6 +64,21 @@
  "eq.curve": "曲線のプレビュー",
  "eq.voteError": "高評価を数えられませんでした。しばらくしてからもう一度お試しください。",
  "eq.rateLimited": "今日は試行回数が多すぎます。明日もう一度お試しください。",
+ "eq.by": "共有：{name}",
+ "eq.version": "バージョン {n}",
+ "eq.shareLink": "リンクをコピー",
+ "eq.linkCopied": "リンクをコピーしました",
+ "eq.notFound": "このプロファイルはもうライブラリにありません。",
+ "eq.showAll": "すべてのプロファイルを表示",
+ "eq.takeBack": "高評価を取り消す",
+ "tag.bass": "低音",
+ "tag.neutral": "ニュートラル",
+ "tag.warm": "温かい",
+ "tag.bright": "明るい",
+ "tag.vocals": "ボーカル",
+ "tag.gaming": "ゲーム",
+ "tag.films": "映画",
+ "tag.podcasts": "ポッドキャスト",
  "share.peak": "プリアンプ後の最も大きい点：{peak} dB",
  "share.errCode": "Ruruの有効なプロファイルコードではありません。",
  "share.errPeak": "この曲線は、プリアンプ後に0 dBを超えています。Ruruでプリアンプを下げて、もう一度お試しください。",
@@ -74,8 +90,9 @@
  "share.errRate": "今日は試行回数が多すぎます。明日もう一度お試しください。",
  "share.errWords": "穏やかな言葉でお願いします。使えない言葉が含まれています。",
  "share.errLinks": "リンクやウェブアドレスは入れないでください。",
- "share.errDup": "この曲線はすでにライブラリにあるか、承認待ちです。",
+ "share.errDup": "この曲線はすでにライブラリにあります。",
  "share.errBusy": "承認待ちのプロファイルが多すぎます。数日後にもう一度お試しください。",
+ "share.held": "ありがとうございます。確認が終わると表示されます。",
  "share.errGeneric": "うまくいきませんでした。しばらくしてからもう一度お試しください。",
  "share.sending": "送信中"
 }</script>
@@ -86,10 +103,11 @@
 <header class="header">
   <a class="brand" href="/ja/"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
-    <a class="optional" href="/ja/#download">ダウンロード</a>
     <a href="/ja/eq/" aria-current="page">ライブラリ</a>
     <a class="optional" href="/ja/#privacy">プライバシー</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </nav>
+  <div class="tools">
     <div class="lang">
       <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
       <select id="lang" aria-label="言語">
@@ -106,20 +124,22 @@
         <option value="/pl/eq/share/" lang="pl">Polski</option>
       </select>
     </div>
-  </nav>
+    <a class="pill optional" href="/ja/#support">応援</a>
+    <a class="pill primary" href="/ja/#download">ダウンロード</a>
+  </div>
 </header>
 
 
 <main id="top">
   <section class="eq-intro">
     <h1>プロファイルを共有</h1>
-    <p>送信を押すまで、プロファイルはお使いのブラウザの中にあります。送信後は承認を待ち、そのあとでほかの人に見えるようになります。</p>
+    <p>送信を押すまで、プロファイルはお使いのブラウザの中にあります。送信後に確認し、問題がなければほかの人にすぐ見えるようになります。</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>ありがとうございます。承認されると表示されます。</h2>
-    <p>新しいプロファイルは手作業で確認するため、数日かかることがあります。</p>
-    <div class="actions"><a class="button" href="/ja/eq/">ライブラリに戻る</a></div>
+    <h2 id="share-thanks">ありがとうございます。ライブラリに載りました。</h2>
+    <p>あとからRuruで変更したり、新しいバージョンを追加したりできます。報告が集まると、確認が終わるまで非表示になります。</p>
+    <div class="actions"><a class="button" id="share-view" href="/ja/eq/" hidden>自分のプロファイルを見る</a><a class="button" href="/ja/eq/">ライブラリに戻る</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -140,9 +160,11 @@
       <div class="field"><label for="s-maker">ヘッドホンのメーカー</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">ヘッドホンのモデル</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">世代（任意）</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">ニックネーム（任意）</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">プロファイルの横に表示されます。空のままにすると名前なしで共有します。</p></div>
+      <fieldset class="field wide tags"><legend>タグ（最大3つ）</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">メモ（任意）</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">共有されたプロファイルは公開されます。名前もメールアドレスも、あなたに関するほかの情報も付きません。</p>
+      <p class="small wide">共有されたプロファイルは公開されます。ニックネームを入力した場合はそれが付き、あなたに関するほかの情報は付きません。</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">送信</button></div>
     </form>
   </section>

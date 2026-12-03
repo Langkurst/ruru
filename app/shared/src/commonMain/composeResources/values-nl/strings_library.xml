@@ -11,17 +11,11 @@
     <string name="library_empty_search">Geen profielen gevonden voor deze zoekopdracht.</string>
     <string name="library_show_more">Meer tonen</string>
     <string name="library_add">Toevoegen</string>
-    <string name="library_upvote">Upvoten</string>
-    <string name="library_upvoted">Geupvote</string>
     <string name="library_credit_autoeq">AutoEq</string>
     <string name="library_credit_autoeq_by">AutoEq, gemeten door %1$s</string>
     <string name="library_credit_community">Gedeeld door %1$s</string>
     <string name="library_credit_community_anon">Gedeeld door de community</string>
     <string name="library_vote_failed">De stem is niet aangekomen. Probeer het opnieuw.</string>
-    <plurals name="library_votes">
-        <item quantity="one">%1$d stem</item>
-        <item quantity="other">%1$d stemmen</item>
-    </plurals>
     <string name="library_curve_preview">Curve van %1$s</string>
     <string name="prompt_title">Dit profiel toevoegen?</string>
     <string name="prompt_source">Van %1$s</string>

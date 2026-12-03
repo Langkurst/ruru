@@ -10,7 +10,7 @@
     <string name="eq_apo_checking">正在查找 Equalizer APO。</string>
     <string name="eq_apo_not_installed">尚未安装 Equalizer APO。它是一款免费程序，在 Windows 上负责过滤声音。</string>
     <string name="eq_apo_get">获取 Equalizer APO</string>
-    <string name="eq_apo_consent">要开启均衡器，Ruru 会在 %1$s 中保存一个名为 ruru.txt 的文件，并在 config.txt 中添加一行：Include: ruru.txt。Ruru 还会把 Equalizer APO 自带的两行示例 Preamp: -6 dB 和 Include: example.txt 改成注释，避免叠加在你的曲线上。关闭时一切都会恢复原样。config.txt 的其他内容不会改变。</string>
+    <string name="eq_apo_consent">要开启均衡器，Ruru 会在 %1$s 中保存一个名为 ruru.txt 的文件，并在 config.txt 中添加一行：Include: ruru.txt。Ruru 还会把 Equalizer APO 自带的两行示例 Preamp: -6 dB 和 Include: example.txt 改成注释，避免叠加在你的曲线上。关闭时，Ruru 会删除这一行和 ruru.txt。示例行保持为注释，所以关闭后就是原本的声音。config.txt 的其他内容不会改变。</string>
     <string name="eq_apo_allow">允许</string>
     <string name="eq_apo_cant_write">Ruru 无法写入 %1$s。请给你的 Windows 账户修改该文件夹的权限（右键、属性、安全、编辑），然后重新检查。</string>
     <string name="eq_apo_no_config">Ruru 找到了 Equalizer APO 的文件夹（%1$s），但没有找到 config.txt。请先打开一次 APO 的 Configurator，然后重新检查。</string>
@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">均衡器已重置</string>
     <string name="eq_undo">撤销</string>
     <string name="eq_apo_install">下载并安装 Equalizer APO</string>
-    <string name="eq_apo_install_note">只有在你按下按钮时，Ruru 才会联网。它会先检查文件再打开，安装前 Windows 也会征求你的许可。按下按钮也表示你允许 Ruru 在 Equalizer APO 就绪后自动开启均衡器：Ruru 会保存 ruru.txt，在 config.txt 中添加 Include: ruru.txt 一行，并把 Equalizer APO 自带的两行示例 Preamp: -6 dB 和 Include: example.txt 改成注释，避免叠加在你的曲线上。关闭时一切都会恢复原样。</string>
+    <string name="eq_apo_install_note">只有在你按下按钮时，Ruru 才会联网。它会先检查文件再打开，安装前 Windows 也会征求你的许可。按下按钮也表示你允许 Ruru 在 Equalizer APO 就绪后自动开启均衡器：Ruru 会保存 ruru.txt，在 config.txt 中添加 Include: ruru.txt 一行，并把 Equalizer APO 自带的两行示例 Preamp: -6 dB 和 Include: example.txt 改成注释，避免叠加在你的曲线上。关闭时，Ruru 会删除自己的那一行和文件，示例行保持关闭。</string>
     <string name="eq_apo_guide_1">使用常规选项安装。</string>
     <string name="eq_apo_guide_2">Device Selector 打开后，在 Playback devices 下勾选 %1$s。其他勾选项保持不变。</string>
     <string name="eq_apo_guide_2_generic">Device Selector 打开后，在 Playback devices 下勾选你的耳机所使用的输出。其他勾选项保持不变。</string>

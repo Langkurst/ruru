@@ -1,12 +1,15 @@
-// The library page: filters, search, sort and the cards.
+// The library page: filters, search, sort tabs, tag filter, the cards, and one profile on its own (#p=<id>).
 import { parse, toFileText } from './eqcore.js';
-import { t, h, api, installId, votedIds, rememberVote, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
+import { sourceLine } from './cardtext.js';
+import { t, h, owlIcon, api, installId, votedIds, rememberVote, forgetVote, TAGS, shareUrl, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 const grid = $('eq-grid'), statusEl = $('eq-status'), moreBtn = $('eq-more');
-const fMaker = $('f-maker'), fModel = $('f-model'), fGen = $('f-generation'), fSort = $('f-sort'), fQ = $('f-q');
+const fMaker = $('f-maker'), fModel = $('f-model'), fGen = $('f-generation'), fTag = $('f-tag'), fQ = $('f-q');
+const tabs = [...document.querySelectorAll('#eq-tabs .tab')];
 const loadingText = statusEl.textContent;
-let tree = [], next = null, ticket = 0, voted = votedIds();
+const SORTS = ['top', 'trending', 'new', 'week'];
+let tree = [], next = null, ticket = 0, voted = votedIds(), sort = 'top', single = '';
 
 initLanguageMenu();
 
@@ -17,6 +20,12 @@ function fillSelect(select, values, keep) {
   select.disabled = values.length === 0;
 }
 
+function fillTags(keep) {
+  const first = fTag.options[0];
+  fTag.replaceChildren(first, ...TAGS.map((v) => h('option', { value: v }, t('js.tag.' + v))));
+  fTag.value = TAGS.includes(keep) ? keep : '';
+}
+
 function syncFilters(keep = {}) {
   const maker = tree.find((m) => m.maker === fMaker.value);
   fillSelect(fModel, maker ? maker.models.map((m) => m.model) : [], keep.model);
@@ -24,13 +33,19 @@ function syncFilters(keep = {}) {
   fillSelect(fGen, model ? model.generations : [], keep.generation);
 }
 
+function setSort(value) {
+  sort = SORTS.includes(value) ? value : 'top';
+  for (const b of tabs) b.setAttribute('aria-pressed', String(b.dataset.sort === sort));
+}
+
 function paramsNow() {
   const p = new URLSearchParams();
   if (fMaker.value) p.set('maker', fMaker.value);
   if (fModel.value) p.set('model', fModel.value);
   if (fGen.value) p.set('generation', fGen.value);
+  if (fTag.value) p.set('tag', fTag.value);
   if (fQ.value.trim()) p.set('q', fQ.value.trim());
-  if (fSort.value !== 'votes') p.set('sort', fSort.value);
+  if (sort !== 'top') p.set('sort', sort);
   return p;
 }
 
@@ -38,20 +53,27 @@ function card(p) {
   const profile = parse(p.code);
   const made = [p.maker, p.model, p.generation].filter(Boolean).join(' ');
   const countEl = h('span', { class: 'count' }, String(p.votes));
-  const up = h('button', { type: 'button', class: 'file up', 'aria-pressed': voted.has(p.id) }, h('span', { 'aria-hidden': 'true' }, '▲'), h('span', {}, voted.has(p.id) ? t('js.eq.upvoted') : t('js.eq.upvote')), countEl);
+  const label = h('span', {}, voted.has(p.id) ? t('js.eq.upvoted') : t('js.eq.upvote'));
+  const up = h('button', { type: 'button', class: 'file up', 'aria-pressed': voted.has(p.id) }, owlIcon(voted.has(p.id)), label, countEl);
   up.setAttribute('aria-label', t('js.eq.votes', { n: p.votes }));
-  if (voted.has(p.id)) up.disabled = true;
+  const showVote = (on, n) => {
+    countEl.textContent = String(n);
+    label.textContent = on ? t('js.eq.upvoted') : t('js.eq.upvote');
+    up.setAttribute('aria-pressed', String(on));
+    up.firstChild.replaceWith(owlIcon(on));
+    up.setAttribute('aria-label', on ? t('js.eq.takeBack') + ' (' + t('js.eq.votes', { n }) + ')' : t('js.eq.votes', { n }));
+  };
+  if (voted.has(p.id)) showVote(true, p.votes);
+  // One tap votes; a second tap takes it back (the server removes it with /api/unvote).
   up.addEventListener('click', async () => {
+    const was = voted.has(p.id);
     up.disabled = true;
-    const r = await api('/api/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, install: installId() }) });
+    const r = await api(was ? '/api/unvote' : '/api/vote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: p.id, install: installId() }) });
+    up.disabled = false;
     if (r.ok) {
-      rememberVote(p.id); voted.add(p.id);
-      countEl.textContent = String(r.body.votes);
-      up.firstChild.nextSibling.textContent = t('js.eq.upvoted');
-      up.setAttribute('aria-pressed', 'true');
-      up.setAttribute('aria-label', t('js.eq.votes', { n: r.body.votes }));
+      if (was) { forgetVote(p.id); voted.delete(p.id); } else { rememberVote(p.id); voted.add(p.id); }
+      showVote(!was, r.body.votes);
     } else {
-      up.disabled = false;
       note.textContent = r.status === 429 ? t('js.eq.rateLimited') : t('js.eq.voteError');
     }
   });
@@ -63,16 +85,20 @@ function card(p) {
   const file = h('button', { type: 'button', class: 'file' }, t('js.eq.download'));
   file.addEventListener('click', () => { if (profile.ok) download(fileName(p.title), toFileText(profile.profile)); });
   const open = h('a', { class: 'file', href: 'ruru://eq/import?code=' + encodeURIComponent(p.code) }, t('js.eq.open'));
+  const link = h('button', { type: 'button', class: 'file' }, t('js.eq.shareLink'));
+  link.addEventListener('click', async () => {
+    if (await copyText(shareUrl(p.id))) { link.textContent = t('js.eq.linkCopied'); setTimeout(() => { link.textContent = t('js.eq.shareLink'); }, 1800); }
+  });
 
   const note = h('p', { class: 'small eq-note' }, p.note || '');
-  const source = p.source === 'autoeq' ? t('js.eq.sourceAutoeq') : t('js.eq.sourceCommunity');
   return h('li', { class: 'eq-card' },
     h('h3', {}, p.title),
     h('p', { class: 'small eq-made' }, made),
     curveSvg(p.code, 160, 48),
-    h('p', { class: 'small eq-source' }, source + (p.credit ? ' · ' + t('js.eq.credit', { credit: p.credit }) : '')),
+    p.tags && p.tags.length ? h('p', { class: 'eq-tags' }, p.tags.map((x) => h('span', { class: 'tag' }, t('js.tag.' + x)))) : null,
+    h('p', { class: 'small eq-source' }, sourceLine(p, t)),
     note,
-    h('div', { class: 'eq-actions' }, up, open, copy, file));
+    h('div', { class: 'eq-actions' }, up, open, copy, file, link));
 }
 
 async function load(append) {
@@ -93,19 +119,40 @@ async function load(append) {
   if (!grid.children.length) statusEl.textContent = t('js.eq.empty');
 }
 
+/** One profile from a share link (#p=<id>), with a way back to the whole list. */
+async function showOne(id) {
+  const mine = ++ticket;
+  single = id;
+  statusEl.textContent = loadingText; statusEl.hidden = false; moreBtn.hidden = true; grid.replaceChildren();
+  const r = await api('/api/library?ids=' + encodeURIComponent(id)).catch(() => ({ ok: false }));
+  if (mine !== ticket) return;
+  if (!r.ok) { statusEl.textContent = t('js.eq.error'); return; }
+  const p = r.body.profiles[0];
+  const back = h('button', { type: 'button', class: 'file', id: 'eq-all' }, t('js.eq.showAll'));
+  back.addEventListener('click', () => { history.replaceState(null, '', location.pathname + location.search); single = ''; load(false); });
+  if (!p) { statusEl.textContent = t('js.eq.notFound'); grid.replaceChildren(h('li', {}, back)); return; }
+  statusEl.hidden = true;
+  grid.replaceChildren(card(p), h('li', { class: 'eq-all' }, back));
+}
+
 function refresh() {
   const qs = paramsNow().toString();
   history.replaceState(null, '', location.pathname + (qs ? '?' + qs : ''));
+  single = '';
   load(false);
 }
 
+const wanted = () => { const m = /^#p=([A-Za-z0-9_-]{1,64})$/.exec(location.hash); return m ? m[1] : ''; };
+
 let timer = 0;
 fQ.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(refresh, 250); });
-fSort.addEventListener('change', refresh);
+fTag.addEventListener('change', refresh);
+for (const b of tabs) b.addEventListener('click', () => { setSort(b.dataset.sort); refresh(); });
 fMaker.addEventListener('change', () => { syncFilters(); refresh(); });
 fModel.addEventListener('change', () => { syncFilters({ model: fModel.value }); refresh(); });
 fGen.addEventListener('change', refresh);
 moreBtn.addEventListener('click', () => load(true));
+window.addEventListener('hashchange', () => { const id = wanted(); if (id) showOne(id); else if (single) { single = ''; load(false); } });
 
 (async function start() {
   const want = new URLSearchParams(location.search);
@@ -116,7 +163,9 @@ moreBtn.addEventListener('click', () => load(true));
     syncFilters({ model: want.get('model') || '', generation: want.get('generation') || '' });
     if (want.get('model') && fModel.value !== want.get('model')) syncFilters();
   }
+  fillTags(want.get('tag') || '');
   fQ.value = want.get('q') || '';
-  fSort.value = want.get('sort') === 'new' ? 'new' : 'votes';
-  load(false);
+  setSort(want.get('sort') === 'votes' ? 'top' : want.get('sort')); // the old address ?sort=votes still works
+  const id = wanted();
+  if (id) showOne(id); else load(false);
 })();

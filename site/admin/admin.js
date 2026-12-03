@@ -3,6 +3,7 @@
 // header. (localStorage would keep it on the computer with no end date.)
 import { validateForLibrary } from '/eq/eqcore.js';
 import { h, curveSvg } from '/eq/lib.js';
+import { adminLines } from '/eq/cardtext.js';
 
 const KEY = 'ruru-admin-token';
 const $ = (id) => document.getElementById(id);
@@ -28,10 +29,12 @@ function signedOut(text) {
   if (text) { const p = h('p', { class: 'problem', role: 'alert' }, text); login.querySelector('.problem')?.remove(); login.prepend(p); }
 }
 
+const DONE = { approve: 'Approved', reject: 'Rejected', restore: 'Restored', delete: 'Deleted' };
+
 async function decide(id, action, row) {
   row.querySelectorAll('button').forEach((b) => { b.disabled = true; });
   const r = await call('/api/admin/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id, action }) });
-  if (r.ok) { row.remove(); msg.textContent = `${action === 'approve' ? 'Approved' : 'Rejected'}. ${list.children.length} left in this list.`; }
+  if (r.ok) { row.remove(); msg.textContent = `${DONE[action] || 'Done'}. ${list.children.length} left in this list.`; }
   else { row.querySelectorAll('button').forEach((b) => { b.disabled = false; }); msg.textContent = (r.body && r.body.message) || 'That did not work.'; if (r.status === 401) signedOut('That token is not right.'); }
 }
 
@@ -41,11 +44,17 @@ function row(p) {
   const peak = v.ok ? `Peak ${v.peakDb.toFixed(1)} dB after preamp` : `Fails the safety rule (${v.error})`;
   const buttons = [];
   const li = h('li', { class: 'eq-card' });
-  if (status !== 'approved') { const b = h('button', { type: 'button', class: 'decide yes' }, 'Approve'); b.addEventListener('click', () => decide(p.id, 'approve', li)); buttons.push(b); }
-  if (status !== 'rejected') { const b = h('button', { type: 'button', class: 'decide no' }, status === 'approved' ? 'Remove' : 'Reject'); b.addEventListener('click', () => decide(p.id, 'reject', li)); buttons.push(b); }
+  const add = (label, action, cls) => { const b = h('button', { type: 'button', class: 'decide ' + cls }, label); b.addEventListener('click', () => { if (action === 'delete' && !window.confirm('Delete this profile and its votes for good?')) return; decide(p.id, action, li); }); buttons.push(b); };
+  if (status === 'hidden') add('Restore', 'restore', 'yes');
+  else if (status !== 'approved') add('Approve', 'approve', 'yes');
+  if (status !== 'rejected') add(status === 'approved' || status === 'hidden' ? 'Remove' : 'Reject', 'reject', 'no');
+  if (status === 'rejected' || status === 'hidden') add('Delete for good', 'delete', 'no');
+  const rep = p.reports || { open: 0, total: 0, reasons: {} };
+  const reasons = Object.entries(rep.reasons || {}).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(', ');
+  const reported = rep.total ? `Reports: ${rep.open} open of ${rep.total}${reasons ? ' (' + reasons + ')' : ''}` : '';
   li.append(
     h('h3', {}, p.title), h('p', { class: 'small eq-made' }, made), curveSvg(p.code, 160, 48),
-    h('p', { class: 'small' }, `${peak} · ${p.votes} upvotes · ${p.source}`), h('p', { class: 'small eq-note' }, p.note || ''),
+    ...adminLines(p, peak, reported).map((l) => h('p', { class: 'small' + (l.cls ? ' ' + l.cls : '') }, l.text)),
     h('div', { class: 'eq-actions' }, buttons));
   return li;
 }

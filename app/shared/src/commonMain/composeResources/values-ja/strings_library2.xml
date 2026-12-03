@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library page: sort tabs, tags, uploaders, versions, the row menu, reports and the vote control. %1$s and %1$d are filled in by the app: keep them. -->
+    <plurals name="library_vote_label">
+        <item quantity="other">高評価、%1$d人</item>
+    </plurals>
+    <string name="library_vote_remove">高評価を取り消す</string>
+    <string name="library_unvote_failed">高評価を取り消せませんでした。もう一度お試しください。</string>
+    <string name="library_sort_label">並べ替え</string>
+    <string name="library_sort_top">人気</string>
+    <string name="library_sort_trending">急上昇</string>
+    <string name="library_sort_new">新着</string>
+    <string name="library_sort_week">今週</string>
+    <string name="library_chip_saved">保存済み</string>
+    <string name="library_tag_bass">低音</string>
+    <string name="library_tag_neutral">ニュートラル</string>
+    <string name="library_tag_warm">ウォーム</string>
+    <string name="library_tag_bright">明るい</string>
+    <string name="library_tag_vocals">ボーカル</string>
+    <string name="library_tag_gaming">ゲーム</string>
+    <string name="library_tag_films">映画</string>
+    <string name="library_tag_podcasts">ポッドキャスト</string>
+    <string name="library_more_from">%1$s のほかの投稿</string>
+    <string name="library_more_from_hint">%1$s。この人のほかの投稿を表示</string>
+    <string name="library_filter_remove">絞り込みを解除</string>
+    <string name="library_yours">自分の</string>
+    <string name="library_version">バージョン %1$d</string>
+    <string name="library_earlier_versions">以前のバージョン (%1$d)</string>
+    <string name="library_hide_earlier">以前のバージョンを隠す</string>
+    <string name="library_versions_loading">以前のバージョンを読み込み中</string>
+    <string name="library_versions_failed">以前のバージョンを読み込めませんでした。</string>
+    <string name="library_try">30秒だけ試す</string>
+    <string name="library_try_short">試す</string>
+    <string name="library_menu">その他の操作</string>
+    <string name="library_manage">管理</string>
+    <string name="library_share_link">リンクを共有</string>
+    <string name="library_copy_code">コードをコピー</string>
+    <string name="library_save">保存</string>
+    <string name="library_unsave">保存を解除</string>
+    <string name="library_report">報告</string>
+    <string name="library_reported">報告済み</string>
+    <string name="library_hide">自分には隠す</string>
+    <string name="library_unhide">再表示</string>
+    <string name="library_report_title">報告の理由は何ですか？</string>
+    <string name="library_reason_name">失礼または不快な名前</string>
+    <string name="library_reason_sound">音がおかしい</string>
+    <string name="library_reason_spam">スパム</string>
+    <string name="library_notice_link">リンクをコピーしました</string>
+    <string name="library_notice_code">コードをコピーしました</string>
+    <string name="library_notice_reported">ありがとうございます。確認します。</string>
+    <string name="library_notice_report_failed">報告を送信できませんでした。もう一度お試しください。</string>
+    <string name="library_notice_hidden">非表示にしました</string>
+    <string name="library_undo">元に戻す</string>
+    <string name="library_show_hidden">非表示を表示 (%1$d)</string>
+    <string name="library_hide_hidden">もう一度隠す</string>
+    <string name="library_empty_saved">まだ何も保存していません。プロファイルのメニューから保存を選んでください。</string>
+    <string name="library_leave_saved">ライブラリに戻る</string>
+    <string name="library_empty_filter">ここにはまだプロファイルがありません。</string>
+    <string name="library_clear_filters">絞り込みをクリア</string>
+    <string name="library_credit_someone">だれかが共有</string>
+</resources>

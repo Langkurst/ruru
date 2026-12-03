@@ -161,6 +161,9 @@ for (const c of built) {
 const EQCORE_FROM = path.join(here, '..', 'library', 'src', 'eqcore.mjs');
 const EQCORE_TO = 'eq/eqcore.js';
 const eqcore = '// Copied from library/src/eqcore.mjs by site-src/build.mjs. Do not edit here.\n' + read(EQCORE_FROM);
+const CARDTEXT_FROM = path.join(here, '..', 'library', 'src', 'cardtext.mjs');
+const CARDTEXT_TO = 'eq/cardtext.js';
+const cardtext = '// Copied from library/src/cardtext.mjs by site-src/build.mjs. Do not edit here.\n' + read(CARDTEXT_FROM);
 
 // Pages of languages that are pending (or gone) must not stay in the site.
 const stale = [];
@@ -181,6 +184,8 @@ if (flag('--check')) {
   for (const rel of stale) bad.push(`${rel} should not exist`);
   if (!fs.existsSync(path.join(OUT, EQCORE_TO))) bad.push(`${EQCORE_TO} is missing`);
   else if (read(path.join(OUT, EQCORE_TO)) !== eqcore) bad.push(`${EQCORE_TO} is out of date`);
+  if (!fs.existsSync(path.join(OUT, CARDTEXT_TO))) bad.push(`${CARDTEXT_TO} is missing`);
+  else if (read(path.join(OUT, CARDTEXT_TO)) !== cardtext) bad.push(`${CARDTEXT_TO} is out of date`);
   if (bad.length) { console.error('site/ is not what the build gives:\n  ' + bad.join('\n  ') + '\nRun: node site-src/build.mjs'); process.exit(1); }
   console.log(`site/ is up to date (${built.join(', ')})`);
 } else {
@@ -191,6 +196,7 @@ if (flag('--check')) {
   }
   fs.mkdirSync(path.join(OUT, 'eq'), { recursive: true });
   fs.writeFileSync(path.join(OUT, EQCORE_TO), eqcore);
+  fs.writeFileSync(path.join(OUT, CARDTEXT_TO), cardtext);
   for (const rel of stale) {
     fs.rmSync(path.join(OUT, rel));
     try { fs.rmdirSync(path.dirname(path.join(OUT, rel))); } catch { /* not empty: leave it */ }

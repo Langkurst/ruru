@@ -216,7 +216,7 @@ fun Modifier.fillBehind(colour: State<Color>, shape: Shape = RectangleShape): Mo
 }
 
 @Composable
-fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled: Boolean = true) {
+fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled: Boolean = true, touchTarget: Boolean = false) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     // Both are read while drawing (the thumb through a graphics layer), so a flip repaints the switch and composes nothing.
@@ -224,8 +224,13 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
     val track = animateColorAsState(if (checked) c.ink else c.bark, hoverSpec())
     val edge = animateColorAsState(if (checked) Color.Transparent else c.line, hoverSpec())
     val thumb = animateColorAsState(if (checked) c.night else c.ink3, hoverSpec())
+    val switch = Modifier
+        .toggleable(value = checked, enabled = enabled, role = Role.Switch, interactionSource = interaction, indication = null, onValueChange = onChange)
+        .semantics { contentDescription = label }
     Box(
+        // [touchTarget] (a phone): the tappable area is at least 48 dp each way, the switch is drawn as before.
         Modifier
+            .then(if (touchTarget) switch.minTouch() else Modifier)
             .size(width = 34.dp, height = 20.dp)
             .focusRing(interaction, CircleShape, outside = true)
             .clip(CircleShape)
@@ -237,8 +242,7 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
                 val w = 1.dp.toPx()
                 drawRoundRect(e.copy(alpha = e.alpha * fade), Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius((size.height - w) / 2), Stroke(w))
             }
-            .toggleable(value = checked, enabled = enabled, role = Role.Switch, interactionSource = interaction, indication = null, onValueChange = onChange)
-            .semantics { contentDescription = label }
+            .then(if (touchTarget) Modifier else switch)
             .padding(3.dp),
     ) {
         Box(Modifier.size(14.dp).graphicsLayer { translationX = 14.dp.toPx() * slide.value }.drawBehind { drawCircle(thumb.value) })
@@ -563,7 +567,7 @@ fun QuietButton(
 
 /** The one button on a card that the person is expected to press: ink fill, night text. */
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, small: Boolean = false) {
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, touchTarget: Boolean = false, small: Boolean = false) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
@@ -572,14 +576,17 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
         if (!enabled) c.ink4 else if (pressed) c.ink.copy(alpha = 0.78f) else if (hovered) c.ink.copy(alpha = 0.88f) else c.ink,
         hoverSpec(),
     )
+    val click = Modifier.clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
     Box(
+        // [touchTarget] (a phone): the tappable area is at least 48 dp each way, while the button is drawn as before.
         modifier
+            .then(if (touchTarget) click.minTouch() else Modifier)
             .pressSpring(interaction, enabled)
             .heightIn(min = if (small) 26.dp else 32.dp)
             .focusRing(interaction, Shapes.Pill)
             .clip(Shapes.Pill)
             .fillBehind(fill)
-            .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
+            .then(if (touchTarget) Modifier else click)
             .hoverable(interaction)
             .padding(horizontal = if (small) 10.dp else 16.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,

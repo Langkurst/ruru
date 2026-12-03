@@ -2,9 +2,9 @@
 <html lang="nl">
 <head>
 <title>Deel een EQ-profiel | Ruru</title>
-<meta name="description" content="Deel een equalizerprofiel met andere Ruru-gebruikers. Het wordt gecontroleerd en goedgekeurd voordat het in de bibliotheek verschijnt.">
+<meta name="description" content="Deel een equalizerprofiel met andere Ruru-gebruikers. Het wordt gecontroleerd op een veilig volume en staat meteen in de bibliotheek.">
 <meta property="og:title" content="Deel een EQ-profiel | Ruru">
-<meta property="og:description" content="Deel een equalizerprofiel met andere Ruru-gebruikers. Het wordt gecontroleerd en goedgekeurd voordat het in de bibliotheek verschijnt.">
+<meta property="og:description" content="Deel een equalizerprofiel met andere Ruru-gebruikers. Het wordt gecontroleerd op een veilig volume en staat meteen in de bibliotheek.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/nl/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -22,14 +22,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0B0C0A" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F5F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
 <meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/eq/eq.css">
 <script id="strings" type="application/json">{
@@ -48,6 +48,7 @@
  "windBlock": "Wind Block",
  "immersive": "Immersive",
  "join": ", ",
+ "switching": "Overschakelen",
  "eq.upvote": "Upvote",
  "eq.upvoted": "Geupvoted",
  "eq.open": "Openen in Ruru",
@@ -63,6 +64,21 @@
  "eq.curve": "Voorbeeld van de curve",
  "eq.voteError": "Je upvote kon niet worden geteld. Probeer het later opnieuw.",
  "eq.rateLimited": "Vandaag te veel pogingen. Probeer het morgen opnieuw.",
+ "eq.by": "Gedeeld door {name}",
+ "eq.version": "Versie {n}",
+ "eq.shareLink": "Link kopiëren",
+ "eq.linkCopied": "Link gekopieerd",
+ "eq.notFound": "Dat profiel staat niet meer in de bibliotheek.",
+ "eq.showAll": "Alle profielen tonen",
+ "eq.takeBack": "Je upvote intrekken",
+ "tag.bass": "Bas",
+ "tag.neutral": "Neutraal",
+ "tag.warm": "Warm",
+ "tag.bright": "Helder",
+ "tag.vocals": "Zang",
+ "tag.gaming": "Gaming",
+ "tag.films": "Films",
+ "tag.podcasts": "Podcasts",
  "share.peak": "Luidste punt na de voorversterker: {peak} dB",
  "share.errCode": "Dit is geen geldige Ruru-profielcode.",
  "share.errPeak": "Deze curve is na de voorversterker luider dan 0 dB. Verlaag de voorversterker in Ruru en probeer het opnieuw.",
@@ -74,8 +90,9 @@
  "share.errRate": "Vandaag te veel pogingen. Probeer het morgen opnieuw.",
  "share.errWords": "Houd het vriendelijk. Een deel van die woorden is niet toegestaan.",
  "share.errLinks": "Laat links en webadressen weg.",
- "share.errDup": "Deze curve staat al in de bibliotheek of wacht op goedkeuring.",
+ "share.errDup": "Deze curve staat al in de bibliotheek.",
  "share.errBusy": "Er wachten te veel profielen. Probeer het over een paar dagen opnieuw.",
+ "share.held": "Bedankt, het verschijnt zodra het is bekeken.",
  "share.errGeneric": "Dat is niet gelukt. Probeer het later opnieuw.",
  "share.sending": "Verzenden"
 }</script>
@@ -86,10 +103,11 @@
 <header class="header">
   <a class="brand" href="/nl/"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
-    <a class="optional" href="/nl/#download">Downloaden</a>
     <a href="/nl/eq/" aria-current="page">Bibliotheek</a>
     <a class="optional" href="/nl/#privacy">Privacy</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </nav>
+  <div class="tools">
     <div class="lang">
       <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
       <select id="lang" aria-label="Taal">
@@ -106,20 +124,22 @@
         <option value="/pl/eq/share/" lang="pl">Polski</option>
       </select>
     </div>
-  </nav>
+    <a class="pill optional" href="/nl/#support">Steun</a>
+    <a class="pill primary" href="/nl/#download">Downloaden</a>
+  </div>
 </header>
 
 
 <main id="top">
   <section class="eq-intro">
     <h1>Deel een profiel</h1>
-    <p>Je profiel blijft in je browser tot je op Verzenden drukt. Daarna wacht het op goedkeuring, en pas dan kunnen anderen het zien.</p>
+    <p>Je profiel blijft in je browser tot je op Verzenden drukt. Daarna wordt het gecontroleerd en kunnen anderen het meteen zien als het erdoor komt.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>Bedankt, het verschijnt zodra het is goedgekeurd.</h2>
-    <p>Nieuwe profielen worden met de hand bekeken, dus het kan een paar dagen duren.</p>
-    <div class="actions"><a class="button" href="/nl/eq/">Terug naar de bibliotheek</a></div>
+    <h2 id="share-thanks">Bedankt, het staat nu in de bibliotheek.</h2>
+    <p>Je kunt het later in Ruru wijzigen of een nieuwe versie toevoegen. Als mensen het melden, wordt het verborgen tot het is bekeken.</p>
+    <div class="actions"><a class="button" id="share-view" href="/nl/eq/" hidden>Bekijk je profiel</a><a class="button" href="/nl/eq/">Terug naar de bibliotheek</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -140,9 +160,11 @@
       <div class="field"><label for="s-maker">Merk koptelefoon</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Model koptelefoon</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generatie (optioneel)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">Bijnaam (optioneel)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Wordt naast je profiel getoond. Laat leeg om zonder naam te delen.</p></div>
+      <fieldset class="field wide tags"><legend>Tags (maximaal drie)</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">Notitie (optioneel)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Gedeelde profielen zijn openbaar. Ze dragen geen naam of e-mailadres, en niets anders over jou.</p>
+      <p class="small wide">Gedeelde profielen zijn openbaar. Ze dragen je bijnaam als je er een typt, en niets anders over jou.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Verzenden</button></div>
     </form>
   </section>

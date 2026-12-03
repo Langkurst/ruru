@@ -10,7 +10,7 @@
     <string name="eq_apo_checking">Equalizer APO を探しています。</string>
     <string name="eq_apo_not_installed">Equalizer APO がインストールされていません。Windows で音のフィルターを行う無料のプログラムです。</string>
     <string name="eq_apo_get">Equalizer APO を入手</string>
-    <string name="eq_apo_consent">イコライザーをオンにするため、Ruru は %1$s に ruru.txt というファイルを保存し、config.txt に「Include: ruru.txt」の1行を追加します。また、Equalizer APO のサンプル行 Preamp: -6 dB と Include: example.txt をコメントにして、カーブに重ならないようにします。オフにするとすべて元の状態に戻ります。config.txt のほかの部分は変わりません。</string>
+    <string name="eq_apo_consent">イコライザーをオンにするため、Ruru は %1$s に ruru.txt というファイルを保存し、config.txt に「Include: ruru.txt」の1行を追加します。また、Equalizer APO のサンプル行 Preamp: -6 dB と Include: example.txt をコメントにして、カーブに重ならないようにします。オフにすると、その1行と ruru.txt を取り除きます。サンプル行はコメントのままなので、オフのときは元の音になります。config.txt のほかの部分は変わりません。</string>
     <string name="eq_apo_allow">許可</string>
     <string name="eq_apo_cant_write">Ruru は %1$s に書き込めません。そのフォルダーを変更できる権限を Windows アカウントに与えてから（右クリック、プロパティ、セキュリティ、編集）、もう一度確認してください。</string>
     <string name="eq_apo_no_config">Equalizer APO のフォルダー（%1$s）は見つかりましたが、config.txt がありません。APO の Configurator を一度開いてから、もう一度確認してください。</string>
@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">イコライザーをリセットしました</string>
     <string name="eq_undo">元に戻す</string>
     <string name="eq_apo_install">Equalizer APO をダウンロードしてインストール</string>
-    <string name="eq_apo_install_note">Ruru がインターネットに接続するのは、このボタンを押したときだけです。ファイルは開く前に確認され、インストールの前に Windows が許可を求めます。このボタンを押すと、Equalizer APO の準備ができたあとで Ruru がイコライザーを自動でオンにすることにも同意したことになります。Ruru は ruru.txt を保存し、config.txt に Include: ruru.txt の行を追加し、Equalizer APO のサンプル行 Preamp: -6 dB と Include: example.txt をコメントにして、カーブに重ならないようにします。オフにするとすべて元に戻ります。</string>
+    <string name="eq_apo_install_note">Ruru がインターネットに接続するのは、このボタンを押したときだけです。ファイルは開く前に確認され、インストールの前に Windows が許可を求めます。このボタンを押すと、Equalizer APO の準備ができたあとで Ruru がイコライザーを自動でオンにすることにも同意したことになります。Ruru は ruru.txt を保存し、config.txt に Include: ruru.txt の行を追加し、Equalizer APO のサンプル行 Preamp: -6 dB と Include: example.txt をコメントにして、カーブに重ならないようにします。オフにすると Ruru の行とファイルを取り除き、サンプル行はオフのままです。</string>
     <string name="eq_apo_guide_1">通常のオプションでインストールします。</string>
     <string name="eq_apo_guide_2">Device Selector が開いたら、Playback devices の下で %1$s にチェックを入れます。ほかのチェックはそのままにします。</string>
     <string name="eq_apo_guide_2_generic">Device Selector が開いたら、Playback devices の下で、ヘッドホンが使う出力にチェックを入れます。ほかのチェックはそのままにします。</string>

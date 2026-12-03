@@ -20,7 +20,7 @@ alpha text ramp (secondary text is the ink colour at lower alpha, not a separate
 - **EB Garamond** (SIL OFL 1.1, cut down): page titles only (26sp on a computer, 24sp on a phone, Regular),
   the phone header's device name, and the no-headphones title. Never in a button, a row or a sentence.
 - Sizes (sp): page title 26 serif; device name 15 / 600 (sidebar) or 24 serif (phone header); panel title
-  14 / 500 in ink; group label 11 / 500 uppercase, letter spacing 0.08em, ink-4, with its count in mono;
+  14 / 500 in ink; group label 11 / 500 uppercase, letter spacing 0.08em, ink-3 (it is a heading, so it must pass contrast), with its count in mono;
   body 14 / 400, line height 20, tracking +0.2sp; small 12 / 400 in ink-3; mono 12.5 / 400.
 - Figures sit in fixed-width, end-aligned slots, so nothing jumps as they change.
 - Uppercase only for group labels. No italics.
@@ -38,7 +38,7 @@ warm (brown-black), never blue-black.
 | hover | `#201F19` | `#F1F0EA` | hover and press tint on rows |
 | frame | `#2A2923` | `#E6E4DC` | the recessed frame round app windows on the website |
 | ink | `#EDECE6` | `#1A1914` | main text; never `#000` or `#FFF` |
-| ink-2 / ink-3 / ink-4 | ink at 72% / 50% / 30% | ink at 74% / 54% / 36% | secondary text, hints, inactive tracks, group labels |
+| ink-2 / ink-3 / ink-4 | ink at 72% / 50% / 30% | ink at 74% / 62% / 36% | ink-2 secondary text; ink-3 hints and group labels (at least 4.5:1, checked by ThemeContrastTest); ink-4 only for decoration that is not needed to read the page: shortcut hints, slider ticks, idle rings |
 | line | white 8% | black 9% | 1px panel borders |
 | line-soft | white 5% | black 5% | dividers inside a panel |
 | eye (accent) | `#E8C547` | `#D9AE12` | the active listening mode's dot, the active device's dot, links on the website, the owl's eyes |

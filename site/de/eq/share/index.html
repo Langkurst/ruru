@@ -2,9 +2,9 @@
 <html lang="de">
 <head>
 <title>EQ-Profil teilen | Ruru</title>
-<meta name="description" content="Teilen Sie ein Equalizer-Profil mit anderen Ruru-Nutzern. Es wird geprüft und freigegeben, bevor es in der Bibliothek erscheint.">
+<meta name="description" content="Teilen Sie ein Equalizer-Profil mit anderen Ruru-Nutzern. Es wird auf sichere Lautstärke geprüft und erscheint sofort in der Bibliothek.">
 <meta property="og:title" content="EQ-Profil teilen | Ruru">
-<meta property="og:description" content="Teilen Sie ein Equalizer-Profil mit anderen Ruru-Nutzern. Es wird geprüft und freigegeben, bevor es in der Bibliothek erscheint.">
+<meta property="og:description" content="Teilen Sie ein Equalizer-Profil mit anderen Ruru-Nutzern. Es wird auf sichere Lautstärke geprüft und erscheint sofort in der Bibliothek.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/de/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -22,14 +22,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0B0C0A" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F5F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
 <meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/eq/eq.css">
 <script id="strings" type="application/json">{
@@ -48,6 +48,7 @@
  "windBlock": "Wind Block",
  "immersive": "Immersive",
  "join": ", ",
+ "switching": "Wechsel läuft",
  "eq.upvote": "Upvote",
  "eq.upvoted": "Upvote gegeben",
  "eq.open": "In Ruru öffnen",
@@ -63,6 +64,21 @@
  "eq.curve": "Kurvenvorschau",
  "eq.voteError": "Ihr Upvote konnte nicht gezählt werden. Bitte versuchen Sie es später noch einmal.",
  "eq.rateLimited": "Heute zu viele Versuche. Bitte versuchen Sie es morgen noch einmal.",
+ "eq.by": "Geteilt von {name}",
+ "eq.version": "Version {n}",
+ "eq.shareLink": "Link kopieren",
+ "eq.linkCopied": "Link kopiert",
+ "eq.notFound": "Dieses Profil ist nicht mehr in der Bibliothek.",
+ "eq.showAll": "Alle Profile anzeigen",
+ "eq.takeBack": "Upvote zurücknehmen",
+ "tag.bass": "Bass",
+ "tag.neutral": "Neutral",
+ "tag.warm": "Warm",
+ "tag.bright": "Hell",
+ "tag.vocals": "Gesang",
+ "tag.gaming": "Gaming",
+ "tag.films": "Filme",
+ "tag.podcasts": "Podcasts",
  "share.peak": "Lauteste Stelle nach dem Vorverstärker: {peak} dB",
  "share.errCode": "Das ist kein gültiger Ruru-Profilcode.",
  "share.errPeak": "Diese Kurve ist nach ihrem Vorverstärker lauter als 0 dB. Senken Sie den Vorverstärker in Ruru und versuchen Sie es erneut.",
@@ -74,8 +90,9 @@
  "share.errRate": "Heute zu viele Versuche. Bitte versuchen Sie es morgen noch einmal.",
  "share.errWords": "Bitte bleiben Sie freundlich. Ein Teil dieser Wörter ist nicht erlaubt.",
  "share.errLinks": "Bitte lassen Sie Links und Webadressen weg.",
- "share.errDup": "Diese Kurve ist schon in der Bibliothek oder wartet auf Freigabe.",
+ "share.errDup": "Diese Kurve ist schon in der Bibliothek.",
  "share.errBusy": "Zu viele Profile warten. Bitte versuchen Sie es in ein paar Tagen noch einmal.",
+ "share.held": "Danke, es erscheint, sobald es geprüft wurde.",
  "share.errGeneric": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.",
  "share.sending": "Wird gesendet"
 }</script>
@@ -86,10 +103,11 @@
 <header class="header">
   <a class="brand" href="/de/"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
-    <a class="optional" href="/de/#download">Download</a>
     <a href="/de/eq/" aria-current="page">Bibliothek</a>
     <a class="optional" href="/de/#privacy">Datenschutz</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </nav>
+  <div class="tools">
     <div class="lang">
       <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
       <select id="lang" aria-label="Sprache">
@@ -106,20 +124,22 @@
         <option value="/pl/eq/share/" lang="pl">Polski</option>
       </select>
     </div>
-  </nav>
+    <a class="pill optional" href="/de/#support">Unterstützen</a>
+    <a class="pill primary" href="/de/#download">Download</a>
+  </div>
 </header>
 
 
 <main id="top">
   <section class="eq-intro">
     <h1>Profil teilen</h1>
-    <p>Ihr Profil bleibt in Ihrem Browser, bis Sie auf Absenden drücken. Danach wartet es auf Freigabe, und erst dann können andere es sehen.</p>
+    <p>Ihr Profil bleibt in Ihrem Browser, bis Sie auf Absenden drücken. Danach wird es geprüft und, wenn es besteht, können andere es sofort sehen.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>Danke, es erscheint nach der Freigabe.</h2>
-    <p>Neue Profile werden von Hand angesehen, das kann ein paar Tage dauern.</p>
-    <div class="actions"><a class="button" href="/de/eq/">Zurück zur Bibliothek</a></div>
+    <h2 id="share-thanks">Danke, es ist jetzt in der Bibliothek.</h2>
+    <p>Sie können es später in Ruru ändern oder eine neue Version hinzufügen. Wenn andere es melden, wird es ausgeblendet, bis es geprüft wurde.</p>
+    <div class="actions"><a class="button" id="share-view" href="/de/eq/" hidden>Ihr Profil ansehen</a><a class="button" href="/de/eq/">Zurück zur Bibliothek</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -140,9 +160,11 @@
       <div class="field"><label for="s-maker">Kopfhörer-Hersteller</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Kopfhörer-Modell</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generation (optional)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">Spitzname (optional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Wird neben Ihrem Profil angezeigt. Lassen Sie das Feld leer, um ohne Namen zu teilen.</p></div>
+      <fieldset class="field wide tags"><legend>Schlagwörter (bis zu drei)</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">Notiz (optional)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Geteilte Profile sind öffentlich. Sie tragen weder Namen noch E-Mail-Adresse und nichts sonst über Sie.</p>
+      <p class="small wide">Geteilte Profile sind öffentlich. Sie tragen Ihren Spitznamen, falls Sie einen eingeben, und nichts sonst über Sie.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Absenden</button></div>
     </form>
   </section>

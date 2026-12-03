@@ -335,9 +335,11 @@ class ApoInstallerTest {
     /** Windows, replaced: records what was asked and answers as set. */
     private class FakeShell(var answer: ShellResult) : ShellApi {
         val asked = mutableListOf<Triple<String, String, Boolean>>()
+        val folders = mutableListOf<String?>()
         val waited = mutableListOf<Long>()
-        override fun execute(verb: String, file: String, showErrors: Boolean): ShellResult {
+        override fun execute(verb: String, file: String, directory: String?, showErrors: Boolean): ShellResult {
             asked += Triple(verb, file, showErrors)
+            folders += directory
             return answer
         }
         override fun waitForExit(handle: Long) { waited += handle }
@@ -355,11 +357,21 @@ class ApoInstallerTest {
     }
 
     @Test
+    fun `the program starts in its own folder, so Equalizer APO's Device Selector finds its Qt files`() {
+        // Device Selector looks for its qt folder from the folder it is started in; started from System32 (Windows'
+        // default for runas) it stopped with "no Qt platform plugin could be initialized" on a real PC.
+        val shell = FakeShell(ShellResult(started = true, errorCode = 0, process = 1))
+        val exe = Path.of("Program Files", "EqualizerAPO", "DeviceSelector.exe")
+        RunAsLauncher(shell).launch(exe)
+        assertEquals(exe.toAbsolutePath().parent.toString(), shell.folders.single())
+    }
+
+    @Test
     fun `Windows error 1223 is the person choosing No and any other number is an error with that number`() {
         assertEquals(LaunchOutcome.Declined, RunAsLauncher(FakeShell(ShellResult(false, 1223))).launch(Path.of("x.exe")))
         assertEquals(LaunchOutcome.Error(5), RunAsLauncher(FakeShell(ShellResult(false, 5))).launch(Path.of("x.exe")))
         val broken = object : ShellApi {
-            override fun execute(verb: String, file: String, showErrors: Boolean): ShellResult = throw UnsatisfiedLinkError("no shell32")
+            override fun execute(verb: String, file: String, directory: String?, showErrors: Boolean): ShellResult = throw UnsatisfiedLinkError("no shell32")
             override fun waitForExit(handle: Long) = Unit
         }
         assertEquals(LaunchOutcome.Error(RunAsLauncher.UNKNOWN), RunAsLauncher(broken).launch(Path.of("x.exe")))

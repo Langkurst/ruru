@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <title>共享 EQ 配置文件 | Ruru</title>
-<meta name="description" content="与其他 Ruru 用户共享均衡器配置文件。它会先经过检查和批准，才会出现在资源库里。">
+<meta name="description" content="与其他 Ruru 用户共享均衡器配置文件。它会先经过音量安全检查，并立刻出现在资源库里。">
 <meta property="og:title" content="共享 EQ 配置文件 | Ruru">
-<meta property="og:description" content="与其他 Ruru 用户共享均衡器配置文件。它会先经过检查和批准，才会出现在资源库里。">
+<meta property="og:description" content="与其他 Ruru 用户共享均衡器配置文件。它会先经过音量安全检查，并立刻出现在资源库里。">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/zh-CN/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -22,14 +22,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0B0C0A" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F5F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
 <meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/eq/eq.css">
 <script id="strings" type="application/json">{
@@ -48,6 +48,7 @@
  "windBlock": "Wind Block",
  "immersive": "Immersive",
  "join": "，",
+ "switching": "切换中",
  "eq.upvote": "点赞",
  "eq.upvoted": "已点赞",
  "eq.open": "在 Ruru 中打开",
@@ -63,6 +64,21 @@
  "eq.curve": "曲线预览",
  "eq.voteError": "你的点赞没能计入，请稍后再试。",
  "eq.rateLimited": "今天尝试次数太多，请明天再试。",
+ "eq.by": "共享者：{name}",
+ "eq.version": "版本 {n}",
+ "eq.shareLink": "复制链接",
+ "eq.linkCopied": "已复制链接",
+ "eq.notFound": "这个配置文件已不在资源库中。",
+ "eq.showAll": "显示所有配置文件",
+ "eq.takeBack": "取消点赞",
+ "tag.bass": "低音",
+ "tag.neutral": "中性",
+ "tag.warm": "温暖",
+ "tag.bright": "明亮",
+ "tag.vocals": "人声",
+ "tag.gaming": "游戏",
+ "tag.films": "电影",
+ "tag.podcasts": "播客",
  "share.peak": "前置放大后的最高点：{peak} dB",
  "share.errCode": "这不是有效的 Ruru 配置文件代码。",
  "share.errPeak": "这条曲线在前置放大后高于 0 dB。请在 Ruru 中调低前置放大，然后再试。",
@@ -74,8 +90,9 @@
  "share.errRate": "今天尝试次数太多，请明天再试。",
  "share.errWords": "请保持友善，其中有些用词不被允许。",
  "share.errLinks": "请不要包含链接和网址。",
- "share.errDup": "这条曲线已经在资源库中，或正在等待批准。",
+ "share.errDup": "这条曲线已经在资源库中。",
  "share.errBusy": "等待中的配置文件太多，请过几天再试。",
+ "share.held": "谢谢，审核后就会显示。",
  "share.errGeneric": "没有成功，请稍后再试。",
  "share.sending": "正在发送"
 }</script>
@@ -86,10 +103,11 @@
 <header class="header">
   <a class="brand" href="/zh-CN/"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
-    <a class="optional" href="/zh-CN/#download">下载</a>
     <a href="/zh-CN/eq/" aria-current="page">资源库</a>
     <a class="optional" href="/zh-CN/#privacy">隐私</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </nav>
+  <div class="tools">
     <div class="lang">
       <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
       <select id="lang" aria-label="语言">
@@ -106,20 +124,22 @@
         <option value="/pl/eq/share/" lang="pl">Polski</option>
       </select>
     </div>
-  </nav>
+    <a class="pill optional" href="/zh-CN/#support">支持</a>
+    <a class="pill primary" href="/zh-CN/#download">下载</a>
+  </div>
 </header>
 
 
 <main id="top">
   <section class="eq-intro">
     <h1>共享配置文件</h1>
-    <p>在你点击提交之前，配置文件只留在你的浏览器里。提交后它会等待批准，之后其他人才能看到。</p>
+    <p>在你点击提交之前，配置文件只留在你的浏览器里。提交后会先检查，通过的话，其他人马上就能看到。</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>谢谢，批准后就会显示。</h2>
-    <p>新配置文件由人工查看，可能需要几天。</p>
-    <div class="actions"><a class="button" href="/zh-CN/eq/">返回资源库</a></div>
+    <h2 id="share-thanks">谢谢，它已经在资源库里了。</h2>
+    <p>之后你可以在 Ruru 里修改它或添加新版本。如果有人举报，它会在审核之前被隐藏。</p>
+    <div class="actions"><a class="button" id="share-view" href="/zh-CN/eq/" hidden>查看你的配置文件</a><a class="button" href="/zh-CN/eq/">返回资源库</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -140,9 +160,11 @@
       <div class="field"><label for="s-maker">耳机品牌</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">耳机型号</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">代数（可选）</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">昵称（可选）</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">显示在你的配置文件旁边。留空则不带名字共享。</p></div>
+      <fieldset class="field wide tags"><legend>标签（最多三个）</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">备注（可选）</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">共享的配置文件是公开的。它们不带姓名或电子邮件地址，也不带任何其他关于你的信息。</p>
+      <p class="small wide">共享的配置文件是公开的。如果你填写了昵称，它会带上昵称，不带任何其他关于你的信息。</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">提交</button></div>
     </form>
   </section>

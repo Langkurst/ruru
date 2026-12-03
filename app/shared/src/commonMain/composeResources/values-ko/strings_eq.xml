@@ -10,7 +10,7 @@
     <string name="eq_apo_checking">Equalizer APO를 찾는 중입니다.</string>
     <string name="eq_apo_not_installed">Equalizer APO가 설치되어 있지 않습니다. Windows에서 소리 필터링을 맡는 무료 프로그램입니다.</string>
     <string name="eq_apo_get">Equalizer APO 받기</string>
-    <string name="eq_apo_consent">이퀄라이저를 켜기 위해 Ruru가 %1$s에 ruru.txt 파일을 저장하고, config.txt에 Include: ruru.txt 한 줄을 추가합니다. 또 Equalizer APO의 예시 줄 Preamp: -6 dB와 Include: example.txt를 주석으로 바꿔 곡선에 겹치지 않게 합니다. 끄면 모두 원래대로 돌아옵니다. config.txt의 다른 내용은 바뀌지 않습니다.</string>
+    <string name="eq_apo_consent">이퀄라이저를 켜기 위해 Ruru가 %1$s에 ruru.txt 파일을 저장하고, config.txt에 Include: ruru.txt 한 줄을 추가합니다. 또 Equalizer APO의 예시 줄 Preamp: -6 dB와 Include: example.txt를 주석으로 바꿔 곡선에 겹치지 않게 합니다. 끄면 그 줄과 ruru.txt를 다시 지웁니다. 예시 줄은 주석으로 남아 있어 꺼져 있을 때는 원래 소리가 납니다. config.txt의 다른 내용은 바뀌지 않습니다.</string>
     <string name="eq_apo_allow">허용</string>
     <string name="eq_apo_cant_write">Ruru가 %1$s에 쓸 수 없습니다. 그 폴더를 변경할 수 있는 권한을 Windows 계정에 준 다음(마우스 오른쪽 버튼, 속성, 보안, 편집) 다시 확인하세요.</string>
     <string name="eq_apo_no_config">Equalizer APO 폴더(%1$s)는 찾았지만 config.txt가 없습니다. APO의 Configurator를 한 번 연 다음 다시 확인하세요.</string>
@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">이퀄라이저를 초기화했습니다</string>
     <string name="eq_undo">실행 취소</string>
     <string name="eq_apo_install">Equalizer APO 내려받고 설치</string>
-    <string name="eq_apo_install_note">Ruru는 이 버튼을 누를 때만 인터넷에 연결합니다. 파일을 열기 전에 확인하며, 설치하기 전에 Windows가 허락을 묻습니다. 버튼을 누르면 Equalizer APO가 준비된 뒤 Ruru가 이퀄라이저를 자동으로 켜는 것에도 동의하는 것입니다. Ruru는 ruru.txt를 저장하고, config.txt에 Include: ruru.txt 줄을 추가하고, Equalizer APO의 예시 줄 Preamp: -6 dB와 Include: example.txt를 주석으로 바꿔 곡선에 겹치지 않게 합니다. 끄면 모두 원래대로 돌아옵니다.</string>
+    <string name="eq_apo_install_note">Ruru는 이 버튼을 누를 때만 인터넷에 연결합니다. 파일을 열기 전에 확인하며, 설치하기 전에 Windows가 허락을 묻습니다. 버튼을 누르면 Equalizer APO가 준비된 뒤 Ruru가 이퀄라이저를 자동으로 켜는 것에도 동의하는 것입니다. Ruru는 ruru.txt를 저장하고, config.txt에 Include: ruru.txt 줄을 추가하고, Equalizer APO의 예시 줄 Preamp: -6 dB와 Include: example.txt를 주석으로 바꿔 곡선에 겹치지 않게 합니다. 끄면 Ruru의 줄과 파일을 지우고, 예시 줄은 꺼진 채로 둡니다.</string>
     <string name="eq_apo_guide_1">기본 옵션으로 설치하세요.</string>
     <string name="eq_apo_guide_2">Device Selector가 열리면 Playback devices에서 %1$s 항목을 체크하세요. 다른 체크는 그대로 두세요.</string>
     <string name="eq_apo_guide_2_generic">Device Selector가 열리면 Playback devices에서 헤드폰이 쓰는 출력을 체크하세요. 다른 체크는 그대로 두세요.</string>

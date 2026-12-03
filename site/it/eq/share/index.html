@@ -2,9 +2,9 @@
 <html lang="it">
 <head>
 <title>Condividi un profilo EQ | Ruru</title>
-<meta name="description" content="Condividi un profilo di equalizzatore con altri utenti di Ruru. Viene controllato e approvato prima di comparire nella libreria.">
+<meta name="description" content="Condividi un profilo di equalizzatore con altri utenti di Ruru. Viene controllato per un volume sicuro e compare subito nella libreria.">
 <meta property="og:title" content="Condividi un profilo EQ | Ruru">
-<meta property="og:description" content="Condividi un profilo di equalizzatore con altri utenti di Ruru. Viene controllato e approvato prima di comparire nella libreria.">
+<meta property="og:description" content="Condividi un profilo di equalizzatore con altri utenti di Ruru. Viene controllato per un volume sicuro e compare subito nella libreria.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/it/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -22,14 +22,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#0B0C0A" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F4F5F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#13120D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
 <meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/MonaSans-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/eq/eq.css">
 <script id="strings" type="application/json">{
@@ -48,6 +48,7 @@
  "windBlock": "Wind Block",
  "immersive": "Immersivo",
  "join": ", ",
+ "switching": "Cambio in corso",
  "eq.upvote": "Vota",
  "eq.upvoted": "Votato",
  "eq.open": "Apri in Ruru",
@@ -63,6 +64,21 @@
  "eq.curve": "Anteprima della curva",
  "eq.voteError": "Non è stato possibile contare il tuo voto. Riprova più tardi.",
  "eq.rateLimited": "Troppi tentativi oggi. Riprova domani.",
+ "eq.by": "Condiviso da {name}",
+ "eq.version": "Versione {n}",
+ "eq.shareLink": "Copia il link",
+ "eq.linkCopied": "Link copiato",
+ "eq.notFound": "Questo profilo non è più nella libreria.",
+ "eq.showAll": "Mostra tutti i profili",
+ "eq.takeBack": "Ritira il tuo voto",
+ "tag.bass": "Bassi",
+ "tag.neutral": "Neutro",
+ "tag.warm": "Caldo",
+ "tag.bright": "Brillante",
+ "tag.vocals": "Voci",
+ "tag.gaming": "Giochi",
+ "tag.films": "Film",
+ "tag.podcasts": "Podcast",
  "share.peak": "Punto più alto dopo il preamplificatore: {peak} dB",
  "share.errCode": "Non è un codice profilo Ruru valido.",
  "share.errPeak": "Questa curva supera 0 dB dopo il suo preamplificatore. Abbassa il preamplificatore in Ruru e riprova.",
@@ -74,8 +90,9 @@
  "share.errRate": "Troppi tentativi oggi. Riprova domani.",
  "share.errWords": "Mantieni un tono cordiale. Parte di quelle parole non è consentita.",
  "share.errLinks": "Togli i link e gli indirizzi web.",
- "share.errDup": "Questa curva è già nella libreria o in attesa di approvazione.",
+ "share.errDup": "Questa curva è già nella libreria.",
  "share.errBusy": "Ci sono troppi profili in attesa. Riprova tra qualche giorno.",
+ "share.held": "Grazie, comparirà una volta controllato.",
  "share.errGeneric": "Non ha funzionato. Riprova più tardi.",
  "share.sending": "Invio in corso"
 }</script>
@@ -86,10 +103,11 @@
 <header class="header">
   <a class="brand" href="/it/"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
-    <a class="optional" href="/it/#download">Scarica</a>
     <a href="/it/eq/" aria-current="page">Libreria</a>
     <a class="optional" href="/it/#privacy">Privacy</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </nav>
+  <div class="tools">
     <div class="lang">
       <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
       <select id="lang" aria-label="Lingua">
@@ -106,20 +124,22 @@
         <option value="/pl/eq/share/" lang="pl">Polski</option>
       </select>
     </div>
-  </nav>
+    <a class="pill optional" href="/it/#support">Sostegno</a>
+    <a class="pill primary" href="/it/#download">Scarica</a>
+  </div>
 </header>
 
 
 <main id="top">
   <section class="eq-intro">
     <h1>Condividi un profilo</h1>
-    <p>Il tuo profilo resta nel tuo browser finché non premi Invia. Poi aspetta l'approvazione, e solo allora gli altri possono vederlo.</p>
+    <p>Il tuo profilo resta nel tuo browser finché non premi Invia. Poi viene controllato e, se passa, gli altri possono vederlo subito.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>Grazie, comparirà una volta approvato.</h2>
-    <p>I nuovi profili vengono guardati a mano, quindi può volerci qualche giorno.</p>
-    <div class="actions"><a class="button" href="/it/eq/">Torna alla libreria</a></div>
+    <h2 id="share-thanks">Grazie, ora è nella libreria.</h2>
+    <p>Puoi modificarlo o aggiungere una nuova versione più tardi da Ruru. Se qualcuno lo segnala, resta nascosto finché non viene controllato.</p>
+    <div class="actions"><a class="button" id="share-view" href="/it/eq/" hidden>Vedi il tuo profilo</a><a class="button" href="/it/eq/">Torna alla libreria</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -140,9 +160,11 @@
       <div class="field"><label for="s-maker">Marca delle cuffie</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Modello delle cuffie</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generazione (facoltativo)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">Nickname (facoltativo)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Mostrato accanto al tuo profilo. Lascialo vuoto per condividere senza nome.</p></div>
+      <fieldset class="field wide tags"><legend>Tag (fino a tre)</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">Nota (facoltativo)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">I profili condivisi sono pubblici. Non portano né nome né indirizzo e-mail, e nient'altro su di te.</p>
+      <p class="small wide">I profili condivisi sono pubblici. Portano il tuo nickname se ne scrivi uno, e nient'altro su di te.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Invia</button></div>
     </form>
   </section>

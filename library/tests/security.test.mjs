@@ -16,7 +16,7 @@ const code = (preamp = -5, bands = [pk(1000, 4), pk(100, -2)]) =>
 
 function setup({ siteverify = () => ({ success: true, hostname: 'ruru.test' }), origin = ORIGIN, turnstileSecret = 'ts' } = {}) {
   const DB = fakeD1();
-  const env = { DB, LIBRARY_SECRET: 'sec-review-secret-0123456789', TURNSTILE_SECRET: turnstileSecret, TURNSTILE_SITEKEY: 'k', ADMIN_TOKEN: ADMIN };
+  const env = { DB, LIBRARY_SECRET: 'sec-review-secret-0123456789', TURNSTILE_SECRET: turnstileSecret, TURNSTILE_SITEKEY: 'k', ADMIN_TOKEN: ADMIN, LIBRARY_HOLD: '1' };
   let clock = T0;
   const deps = { now: () => clock, fetch: async () => ({ json: async () => siteverify() }) };
   const call = (method, path, { body, headers = {}, ip = '203.0.113.7' } = {}) => route(

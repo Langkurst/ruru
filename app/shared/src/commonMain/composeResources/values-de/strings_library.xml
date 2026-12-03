@@ -11,17 +11,11 @@
     <string name="library_empty_search">Kein Profil passt zu dieser Suche.</string>
     <string name="library_show_more">Mehr anzeigen</string>
     <string name="library_add">Hinzufügen</string>
-    <string name="library_upvote">Positiv bewerten</string>
-    <string name="library_upvoted">Bewertet</string>
     <string name="library_credit_autoeq">AutoEq</string>
     <string name="library_credit_autoeq_by">AutoEq, gemessen von %1$s</string>
     <string name="library_credit_community">Geteilt von %1$s</string>
     <string name="library_credit_community_anon">Von der Community geteilt</string>
     <string name="library_vote_failed">Die Bewertung ist nicht angekommen. Versuche es erneut.</string>
-    <plurals name="library_votes">
-        <item quantity="one">%1$d Stimme</item>
-        <item quantity="other">%1$d Stimmen</item>
-    </plurals>
     <string name="library_curve_preview">Kurve von %1$s</string>
     <string name="prompt_title">Dieses Profil hinzufügen?</string>
     <string name="prompt_source">Von %1$s</string>
