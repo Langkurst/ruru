@@ -2,9 +2,24 @@
 
 package io.github.langkurst.ruru.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -72,6 +87,17 @@ class LibraryV2PageTest {
 
         fun all(): List<String> = nodes().flatMap(::words)
 
+        /** The texts that were cut short with "...". */
+        fun ellipsized(): List<String> = nodes().mapNotNull { n ->
+            val get = n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action ?: return@mapNotNull null
+            val layouts = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
+            if (get(layouts) && layouts.isNotEmpty() && layouts[0].let { l -> l.getLineEnd(l.lineCount - 1, visibleEnd = true) < l.layoutInput.text.text.trimEnd().length }) layouts[0].layoutInput.text.text else null
+        }
+
+        fun top(text: String): Float = nodes().first { n -> words(n).any { it == text } }.boundsInRoot.top
+
+        fun height(text: String): Float = nodes().first { n -> words(n).any { it == text } }.boundsInRoot.height
+
         fun has(text: String) = all().any { it == text }
 
         fun find(text: String): List<SemanticsNode> = nodes().filter { n -> words(n).any { it == text } && n.config.getOrNull(SemanticsActions.OnClick) != null }
@@ -92,10 +118,24 @@ class LibraryV2PageTest {
     private class Taps {
         val tried = ArrayList<String>()
         val managed = ArrayList<String>()
+        var escapes = 0
     }
 
-    private fun withPage(ownerTag: String? = null, withHooks: Boolean = false, block: (Rig, Taps) -> Unit) {
-        Locale.setDefault(Locale.ENGLISH)
+    private fun withPage(
+        ownerTag: String? = null,
+        withHooks: Boolean = false,
+        rows: List<LibraryProfile>? = null,
+        hide: String? = "b5",
+        width: Int = 1000,
+        height: Int = 2400,
+        fontScale: Float = 1f,
+        dark: Boolean = true,
+        locale: Locale = Locale.ENGLISH,
+        waitFor: String = "Warm evening",
+        shot: String? = null,
+        block: (Rig, Taps) -> Unit,
+    ) {
+        Locale.setDefault(locale)
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val model = AppModel(DemoPlatform(), scope, startInDemo = true)
         val taps = Taps()
@@ -103,7 +143,7 @@ class LibraryV2PageTest {
             "b2" to listOf(LibraryVersion(2, code("v2"), "2026-11-21T09:30:00Z"), LibraryVersion(1, code("v1"), "2026-11-12T20:05:00Z")),
         )
         val api = FakeLibraryApi(
-            listOf(
+            rows ?: listOf(
                 entry("b1", "Harman target", 482, tags = listOf("neutral")),
                 entry("b2", "Warm evening", 213, name = "Aroha", tags = listOf("warm", "vocals"), owner = ownerA, version = 3, versions = 3),
                 entry("b4", "Bass, but tidy", 58, name = "Sam", tags = listOf("bass"), owner = ownerB),
@@ -114,7 +154,7 @@ class LibraryV2PageTest {
         )
         val settings = MemorySettingsStore().also {
             it.putString(LibraryModel.VOTED_KEY, "b2")
-            it.putString(LibraryModel.HIDDEN_KEY, "b5")
+            if (hide != null) it.putString(LibraryModel.HIDDEN_KEY, hide)
         }
         val library = LibraryModel(api, settings, scope, searchPauseMs = 20)
         library.setHeadphones("Bose", "QuietComfort Ultra Headphones")
@@ -124,14 +164,23 @@ class LibraryV2PageTest {
             val controller = model.controller.value
             val state = controller.state.value
             val scene = try {
-                ImageComposeScene(width = 1000, height = 2400, density = Density(1f)) {
-                    RuruTheme(dark = true) {
+                ImageComposeScene(width = width, height = height, density = Density(1f, fontScale)) {
+                    RuruTheme(dark = dark) {
                         CompositionLocalProvider(LocalLibrary provides library, LocalProfilePrompter provides ProfilePrompter()) {
+                            // Stands for the desktop's own handler, which goes back from the Library page on Escape: the test counts the Escapes that reach it.
+                            val focus = remember { FocusRequester() }
+                            LaunchedEffect(Unit) { focus.requestFocus() }
+                            Box(
+                                Modifier.background(Ruru.colors.bough).focusRequester(focus).focusable().onKeyEvent {
+                                    if (it.key == Key.Escape && it.type == KeyEventType.KeyDown) { taps.escapes++; true } else false
+                                },
+                            ) {
                             LibraryPageHost(
                                 state, controller, ownerTag = ownerTag,
                                 onTry = if (withHooks) ({ taps.tried += it.id }) else null,
                                 onManage = if (withHooks) ({ taps.managed += it.id }) else null,
                             )
+}
                         }
                     }
                 }
@@ -142,9 +191,13 @@ class LibraryV2PageTest {
             try {
                 val rig = Rig(scene, api, library)
                 library.open()
-                rig.until("the rows") { rig.has("Warm evening") && rig.has("Harman target") }
+                rig.until("the rows") { rig.has(waitFor) }
                 rig.frames(20)
                 block(rig, taps)
+                if (shot != null) {
+                    val dir = java.io.File(System.getProperty("ruru.shots") ?: "build/page-shots").also { it.mkdirs() }
+                    java.io.File(dir, "$shot.png").writeBytes(scene.render(rig.t).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)!!.bytes)
+                }
             } finally {
                 scene.close()
             }
@@ -266,5 +319,115 @@ class LibraryV2PageTest {
         assertFalse(r.has("Manage"))
         r.click("Try for 30 seconds")
         assertEquals(listOf("b1"), taps.tried)
+    }
+
+    // ---- First review round ----
+
+    private fun manyRows() = (1..25).map { i -> entry("r%02d".format(i), "Row %02d".format(i), 100 - i) }
+
+    @Test
+    fun `when every row loaded is hidden but there is more, the next page is asked for instead of saying nothing is there`() =
+        withPage(rows = manyRows(), hide = (1..20).joinToString(",") { "r%02d".format(it) }, waitFor = "Row 21") { r, _ ->
+            assertTrue(r.has("Row 25"))
+            assertFalse(r.has("There are no profiles for these headphones yet. Turn on All headphones to see the rest."), "there are rows, so nothing is said to be missing")
+            assertTrue(r.has("Show hidden (20)"))
+        }
+
+    @Test
+    fun `Escape with the row menu open closes the menu only, and with it closed the Escape goes on`() = withPage { r, taps ->
+        r.scene.sendKeyEvent(KeyEvent(Key.Escape, KeyEventType.KeyDown))
+        r.scene.sendKeyEvent(KeyEvent(Key.Escape, KeyEventType.KeyUp))
+        r.frames(3)
+        assertEquals(1, taps.escapes, "the test's own handler does get an Escape when no menu is open")
+        r.click("More options", nth = 0)
+        r.until("menu") { r.has("Share link") }
+        r.frames(5)
+        r.scene.sendKeyEvent(KeyEvent(Key.Escape, KeyEventType.KeyDown))
+        r.scene.sendKeyEvent(KeyEvent(Key.Escape, KeyEventType.KeyUp))
+        r.until("menu closed") { !r.has("Share link") }
+        assertEquals(1, taps.escapes, "the Escape that closed the menu did not also leave the page")
+    }
+
+    @Test
+    fun `the report reasons have a Back, and an AutoEq row has no Report at all`() {
+        val rows = listOf(entry("b1", "Harman target", 482).copy(source = "autoeq"), entry("b2", "Warm evening", 213, name = "Aroha", owner = ownerA))
+        withPage(rows = rows, hide = null) { r, _ ->
+            r.click("More options", nth = 0)
+            r.until("menu") { r.has("Share link") }
+            assertFalse(r.has("Report"), "AutoEq profiles have no uploader to report")
+            assertTrue(r.has("Hide for me"))
+            r.click("Hide for me")
+            r.until("hidden") { r.has("Hidden for you") }
+            r.click("More options", nth = 0)
+            r.until("menu 2") { r.has("Report") }
+            r.click("Report")
+            r.until("reasons") { r.has("Spam") && r.has("Back") }
+            r.click("Back")
+            r.until("menu again") { r.has("Share link") && r.has("Report") }
+            assertFalse(r.has("Spam"))
+        }
+    }
+
+    @Test
+    fun `a notice never moves the list`() = withPage { r, _ ->
+        val before = r.top("Warm evening")
+        r.click("More options", nth = 0)
+        r.until("menu") { r.has("Share link") }
+        r.click("Share link")
+        r.until("copied") { r.has("Link copied") }
+        r.frames(10)
+        assertEquals(before, r.top("Warm evening"), "the notice has its own place under the list")
+    }
+
+    @Test
+    fun `an uploader with no nickname is Shared by someone, and not a button`() {
+        val rows = listOf(entry("b1", "Harman target", 482, owner = ownerA), entry("b2", "Warm evening", 213, name = "Aroha", owner = ownerB))
+        withPage(rows = rows, hide = null) { r, _ ->
+            assertTrue(r.has("Shared by someone"))
+            assertFalse(r.all().any { it.startsWith("Shared by someone.") }, "no nickname, nothing to filter by")
+            assertTrue(r.all().any { it == "Shared by Aroha. Show more from this person" })
+        }
+    }
+
+    private fun phoneRows() = listOf(
+        entry("b1", "Harman target with a rather long title for checking wrapping", 482, tags = listOf("neutral")),
+        entry("b2", "Warm evening", 213, name = "Aroha Whakamoemiti-Williams", tags = listOf("warm", "vocals", "podcasts"), owner = ownerA, version = 3, versions = 3),
+        entry("b4", "Bass, but tidy", 12345, name = "Sam", tags = listOf("bass"), owner = ownerB),
+    )
+
+    @Test
+    fun `on a 360 dp phone the sort tabs, the byline and Earlier versions are never cut short, in English and German at normal and double text`() {
+        for ((locale, tabs) in listOf(Locale.ENGLISH to listOf("Top", "Trending", "New", "This week"), Locale.GERMAN to listOf("Top", "Im Trend", "Neu", "Diese Woche"))) {
+            for (fs in listOf(1f, 2f)) {
+                withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, fontScale = fs, locale = locale) { r, _ ->
+                    val cut = r.ellipsized()
+                    if (fs == 2f) assertTrue(cut.any { it.startsWith("Harman target") }, "the check itself must see a title that is cut at two lines: $cut")
+                    for (t in tabs) assertFalse(t in cut, "$t is cut short ($locale, text x$fs)")
+                    assertTrue(cut.none { it.startsWith("Shared by") || it.startsWith("Geteilt von") }, "a byline is cut short ($locale, text x$fs): $cut")
+                    assertTrue(cut.none { it.startsWith("Earlier versions") || it.startsWith("Frühere Versionen") }, "Earlier versions is cut short ($locale, text x$fs): $cut")
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `the vote pill grows with the text size, so the count is never clipped`() {
+        var normal = 0f
+        var big = 0f
+        withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, fontScale = 1f) { r, _ -> normal = r.height("Upvote, 482 people") }
+        withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, fontScale = 2f) { r, _ -> big = r.height("Upvote, 482 people") }
+        assertTrue(normal >= 32f, "at least 32 dp tall at normal text: $normal")
+        assertTrue(big > normal + 8f, "taller with double text: $normal -> $big")
+    }
+
+    @Test
+    fun `phone screenshots at 360 dp, English and German, normal and double text, light and dark`() {
+        for ((locale, code) in listOf(Locale.ENGLISH to "en", Locale.GERMAN to "de")) {
+            for (fs in listOf(1f, 2f)) {
+                for (dark in listOf(true, false)) {
+                    withPage(rows = phoneRows(), hide = null, width = 360, height = 2800, fontScale = fs, dark = dark, locale = locale, shot = "phone-$code-x${fs.toInt()}-${if (dark) "dark" else "light"}") { _, _ -> }
+                }
+            }
+        }
     }
 }

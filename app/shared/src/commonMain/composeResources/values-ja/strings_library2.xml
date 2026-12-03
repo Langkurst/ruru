@@ -57,4 +57,5 @@
     <string name="library_leave_saved">ライブラリに戻る</string>
     <string name="library_empty_filter">ここにはまだプロファイルがありません。</string>
     <string name="library_clear_filters">絞り込みをクリア</string>
+    <string name="library_credit_someone">だれかが共有</string>
 </resources>

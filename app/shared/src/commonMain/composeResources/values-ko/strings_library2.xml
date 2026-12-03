@@ -57,4 +57,5 @@
     <string name="library_leave_saved">라이브러리로 돌아가기</string>
     <string name="library_empty_filter">여기에는 아직 프로필이 없습니다.</string>
     <string name="library_clear_filters">필터 지우기</string>
+    <string name="library_credit_someone">누군가 공유함</string>
 </resources>

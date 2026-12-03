@@ -131,8 +131,13 @@ class VotePillTest {
     @Test
     fun `big counts are written short so a row never has to wrap`() {
         assertEquals("12", compactCount(12))
-        assertEquals("9999", compactCount(9999))
+        assertEquals("999", compactCount(999))
+        assertEquals("1k", compactCount(1000))
+        assertEquals("1.2k", compactCount(1234))
+        assertEquals("9.9k", compactCount(9999))
         assertEquals("12k", compactCount(12_345))
+        assertEquals("999k", compactCount(999_999))
         assertEquals("3m", compactCount(3_000_000))
+        assertEquals("1.2m", compactCount(1_250_000))
     }
 }

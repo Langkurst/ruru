@@ -58,4 +58,5 @@
     <string name="library_leave_saved">Torna alla libreria</string>
     <string name="library_empty_filter">Ancora nessun profilo qui.</string>
     <string name="library_clear_filters">Cancella filtri</string>
+    <string name="library_credit_someone">Condiviso da qualcuno</string>
 </resources>

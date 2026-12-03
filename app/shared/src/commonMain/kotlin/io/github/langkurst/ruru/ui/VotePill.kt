@@ -16,7 +16,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -86,7 +86,7 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
     Row(
         modifier
             .pressSpring(interaction)
-            .height(32.dp)
+            .heightIn(min = 32.dp)
             .focusRing(interaction, PillShape)
             .clip(PillShape)
             .background(fill.value)
@@ -98,7 +98,7 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
                 role = Role.Button
                 onClick { onClick(); true }
             }
-            .padding(start = 8.dp, end = 12.dp),
+            .padding(start = 8.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         VoteOwl(voted, Modifier.size(22.dp))
@@ -151,11 +151,14 @@ private fun RollingCount(votes: Int, colour: Color) {
     }
 }
 
-/** 12, 999, 1,200 -> "1.2k", so a long count never pushes the row. */
-internal fun compactCount(n: Int): String = when {
-    n < 10_000 -> n.toString()
-    n < 1_000_000 -> "${n / 1000}k"
-    else -> "${n / 1_000_000}m"
+/** 12 and 999 as they are; 1,234 -> "1.2k", 12,345 -> "12k", 1,250,000 -> "1.2m": a long count never pushes the row. */
+internal fun compactCount(n: Int): String {
+    fun short(whole: Int, tenth: Int, unit: String) = if (whole < 10 && tenth > 0) "$whole.$tenth$unit" else "$whole$unit"
+    return when {
+        n < 1_000 -> n.toString()
+        n < 1_000_000 -> short(n / 1_000, (n % 1_000) / 100, "k")
+        else -> short(n / 1_000_000, (n % 1_000_000) / 100_000, "m")
+    }
 }
 
 /**

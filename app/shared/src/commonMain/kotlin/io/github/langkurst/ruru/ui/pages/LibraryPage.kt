@@ -10,6 +10,12 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -41,6 +47,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -177,8 +191,11 @@ internal fun LibraryPage(
             Spacer(Modifier.width(12.dp))
             RuruOwl(40.dp, hop = hops)
         }
-        ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) }
-        PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { credit, code -> prompter.proposeText(code, source = credit) })
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+            PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { credit, code -> prompter.proposeText(code, source = credit) })
+        }
+        // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
+        Box(Modifier.fillMaxWidth().heightIn(min = 44.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
     }
 }
 
@@ -207,6 +224,10 @@ private fun PageBody(
 ) {
     val c = Ruru.colors
     val clipboard = LocalClipboardManager.current
+    // No visible row yet but more to ask for: ask (one page at a time; a failed ask stops here and offers Try again).
+    LaunchedEffect(ui.next, ui.loadingMore, ui.moreFailed, ui.profiles.isEmpty(), ui.loading, ui.answered) {
+        if (ui.answered && !ui.loading && ui.profiles.isEmpty() && ui.next != null && !ui.loadingMore && !ui.moreFailed) model.loadMore()
+    }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item(key = "controls") { Controls(ui, model) }
         when {
@@ -215,6 +236,11 @@ private fun PageBody(
             }
             !ui.answered || (ui.loading && ui.profiles.isEmpty()) -> item(key = "state") {
                 Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
+            }
+            // Everything asked for so far is hidden (or filtered out here) but the library has more: ask for the next page rather than saying there is nothing.
+            ui.profiles.isEmpty() && ui.next != null -> item(key = "state") {
+                if (ui.moreFailed) EmptyState(stringResource(Res.string.library_offline), stringResource(Res.string.action_try_again), model::loadMore)
+                else Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
             }
             ui.profiles.isEmpty() -> item(key = "state") {
                 when {
@@ -263,9 +289,9 @@ private fun PageBody(
                         onManage = if (mine) onManage else null,
                     )
                 }
-                if (ui.next != null || ui.failed) item(key = "more") {
+                if (ui.next != null || ui.moreFailed) item(key = "more") {
                     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center) {
-                        if (ui.failed) QuietButton(stringResource(Res.string.action_try_again), model::loadMore)
+                        if (ui.moreFailed) QuietButton(stringResource(Res.string.action_try_again), model::loadMore)
                         else QuietButton(stringResource(Res.string.library_show_more), model::loadMore, enabled = !ui.loadingMore)
                     }
                 }
@@ -329,50 +355,74 @@ private fun tagLabel(tag: String): String = when (tag) {
     else -> tag
 }
 
-/** Top, Trending, New, This week: one row of four equal segments; the chosen one is lifted on a lighter fill. */
+/**
+ * Top, Trending, New, This week: one row of four equal segments when every label fits its segment on one line; when it does not (a narrow
+ * phone, a long word in another language, large text) the same control becomes two rows of two and a label may wrap to a second line.
+ * The chosen one is lifted on a lighter fill.
+ */
 @Composable
 private fun SortTabs(sort: LibrarySort, enabled: Boolean, onSort: (LibrarySort) -> Unit) {
     val c = Ruru.colors
     val group = stringResource(Res.string.library_sort_label)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .clip(SegmentShape)
-            .background(c.lineSoft)
-            .border(1.dp, c.line, SegmentShape)
-            .padding(2.dp)
-            .alpha(if (enabled) 1f else 0.45f)
-            .semantics { contentDescription = group },
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
-    ) {
-        for (s in LibrarySort.entries) {
-            val chosen = s == sort
-            val interaction = remember { MutableInteractionSource() }
-            val hovered by interaction.collectIsHoveredAsState()
-            val fill = animateColorAsState(if (chosen) c.bark else if (hovered && enabled) c.lineSoft else Color.Transparent, hoverSpec())
-            val label = when (s) {
-                LibrarySort.TOP -> stringResource(Res.string.library_sort_top)
-                LibrarySort.TRENDING -> stringResource(Res.string.library_sort_trending)
-                LibrarySort.NEW -> stringResource(Res.string.library_sort_new)
-                LibrarySort.WEEK -> stringResource(Res.string.library_sort_week)
-            }
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 32.dp)
-                    .focusRing(interaction, SegmentShape)
-                    .clip(RoundedCornerShape(7.dp))
-                    .background(fill.value)
-                    .then(if (chosen) Modifier.border(1.dp, c.line, RoundedCornerShape(7.dp)) else Modifier)
-                    .clickable(enabled = enabled, role = Role.Tab, interactionSource = interaction, indication = null) { onSort(s) }
-                    .hoverable(interaction)
-                    .semantics { selected = chosen }
-                    .padding(horizontal = 4.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Txt(label, if (chosen) Ruru.type.bodyMedium else Ruru.type.body, if (chosen) c.ink else c.ink2, maxLines = 1, align = TextAlign.Center)
+    val labels = LibrarySort.entries.map {
+        when (it) {
+            LibrarySort.TOP -> stringResource(Res.string.library_sort_top)
+            LibrarySort.TRENDING -> stringResource(Res.string.library_sort_trending)
+            LibrarySort.NEW -> stringResource(Res.string.library_sort_new)
+            LibrarySort.WEEK -> stringResource(Res.string.library_sort_week)
+        }
+    }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = Ruru.type.bodyMedium
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Four segments share the width inside the 2 dp frame and three 2 dp gaps; each keeps 8 dp either side of its label.
+        val cellPx = with(density) { ((maxWidth - 10.dp) / 4).toPx() }
+        val padPx = with(density) { 16.dp.toPx() }
+        val oneRow = labels.all { measurer.measure(it, style, maxLines = 1).size.width + padPx <= cellPx }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(SegmentShape)
+                .background(c.lineSoft)
+                .border(1.dp, c.line, SegmentShape)
+                .padding(2.dp)
+                .alpha(if (enabled) 1f else 0.45f)
+                .semantics { contentDescription = group },
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            val rows = if (oneRow) listOf(LibrarySort.entries) else LibrarySort.entries.chunked(2)
+            for (row in rows) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    for (s in row) {
+                        SortTab(labels[s.ordinal], s == sort, enabled, if (oneRow) 1 else 2, Modifier.weight(1f).fillMaxHeight()) { onSort(s) }
+                    }
+                }
             }
         }
+    }
+}
+
+@Composable
+private fun SortTab(label: String, chosen: Boolean, enabled: Boolean, maxLines: Int, modifier: Modifier, onClick: () -> Unit) {
+    val c = Ruru.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val fill = animateColorAsState(if (chosen) c.bark else if (hovered && enabled) c.lineSoft else Color.Transparent, hoverSpec())
+    Box(
+        modifier
+            .heightIn(min = 32.dp)
+            .focusRing(interaction, SegmentShape)
+            .clip(RoundedCornerShape(7.dp))
+            .background(fill.value)
+            .then(if (chosen) Modifier.border(1.dp, c.line, RoundedCornerShape(7.dp)) else Modifier)
+            .clickable(enabled = enabled, role = Role.Tab, interactionSource = interaction, indication = null, onClick = onClick)
+            .hoverable(interaction)
+            .semantics { selected = chosen }
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Txt(label, if (chosen) Ruru.type.bodyMedium else Ruru.type.body, if (chosen) c.ink else c.ink2, maxLines = maxLines, align = TextAlign.Center)
     }
 }
 
@@ -464,7 +514,8 @@ internal fun creditText(p: LibraryProfile): String = when {
     p.source == "autoeq" && p.credit != null -> stringResource(Res.string.library_credit_autoeq_by, p.credit)
     p.source == "autoeq" -> stringResource(Res.string.library_credit_autoeq)
     p.sharedBy != null -> stringResource(Res.string.library_credit_community, p.sharedBy!!)
-    else -> stringResource(Res.string.library_credit_community_anon)
+    p.owner != null -> stringResource(Res.string.library_credit_someone)
+    else ->stringResource(Res.string.library_credit_community_anon)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -541,7 +592,7 @@ private fun ProfileRow(
 private fun Byline(text: String, onClick: (() -> Unit)?) {
     val c = Ruru.colors
     if (onClick == null) {
-        Txt(text, Ruru.type.small, c.ink2, maxLines = 1)
+        Txt(text, Ruru.type.small, c.ink2)
         return
     }
     val hint = stringResource(Res.string.library_more_from_hint, text)
@@ -553,7 +604,7 @@ private fun Byline(text: String, onClick: (() -> Unit)?) {
             .hoverable(interaction)
             .semantics { contentDescription = hint },
     ) {
-        Txt(text, Ruru.type.small.copy(textDecoration = TextDecoration.Underline), c.ink2, maxLines = 1)
+        Txt(text, Ruru.type.small.copy(textDecoration = TextDecoration.Underline), c.ink2)
     }
 }
 
@@ -585,9 +636,8 @@ private fun VersionsBlock(
     val open = list?.open == true
     val earlierCount = (p.versions - 1).coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
             Txt(stringResource(Res.string.library_version, p.version), Ruru.type.small, c.ink2, maxLines = 1)
-            Spacer(Modifier.width(10.dp))
             val interaction = remember { MutableInteractionSource() }
             Row(
                 Modifier
@@ -599,7 +649,7 @@ private fun VersionsBlock(
             ) {
                 Txt(
                     if (open) stringResource(Res.string.library_hide_earlier) else stringResource(Res.string.library_earlier_versions, earlierCount),
-                    Ruru.type.small.copy(textDecoration = TextDecoration.Underline), c.ink2, maxLines = 1,
+                    Ruru.type.small.copy(textDecoration = TextDecoration.Underline), c.ink2, maxLines = 2, modifier = Modifier.weight(1f, fill = false),
                 )
                 Spacer(Modifier.width(5.dp))
                 Canvas(Modifier.size(8.dp, 5.dp)) {
@@ -636,7 +686,7 @@ private fun EarlierVersionRow(p: LibraryProfile, v: LibraryVersion, onAdd: (cred
     val credit = creditText(p)
     Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Txt(stringResource(Res.string.library_version, v.version), Ruru.type.bodyMedium, c.ink, maxLines = 1)
-        Txt(LibraryClient.dateOf(v.createdAt) ?: "", Ruru.type.small, c.ink3, Modifier.weight(1f), maxLines = 1)
+        Txt(LibraryClient.dateOf(v.createdAt) ?: "", Ruru.type.small, c.ink3, Modifier.weight(1f), maxLines = 2)
         if (onTry != null) QuietButton(stringResource(Res.string.library_try_short), { onTry(p.copy(code = v.code, version = v.version)) })
         QuietButton(stringResource(Res.string.library_add), { onAdd(credit, v.code) })
     }
@@ -684,7 +734,10 @@ private fun RowMenu(
             }
         }
         if (open) {
+            val menuFocus = remember { FocusRequester() }
             Popup(popupPositionProvider = MenuPosition, onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
+                // Escape closes the menu and nothing else: the key is taken here, so the page behind it (which goes back on Escape) never sees it.
+                LaunchedEffect(Unit) { runCatching { menuFocus.requestFocus() } }
                 Column(
                     Modifier
                         .widthIn(min = 200.dp, max = 260.dp)
@@ -692,6 +745,14 @@ private fun RowMenu(
                         .clip(MenuShape)
                         .background(c.bough)
                         .border(1.dp, c.line, MenuShape)
+                        .onPreviewKeyEvent { e ->
+                            if (e.key == Key.Escape) {
+                                if (e.type == KeyEventType.KeyDown) { open = false; reporting = false }
+                                true
+                            } else false
+                        }
+                        .focusRequester(menuFocus)
+                        .focusable()
                         .padding(vertical = 6.dp),
                 ) {
                     val close = { open = false }
@@ -700,6 +761,7 @@ private fun RowMenu(
                         MenuItem(stringResource(Res.string.library_reason_name)) { close(); onReport(LibraryReason.NAME) }
                         MenuItem(stringResource(Res.string.library_reason_sound)) { close(); onReport(LibraryReason.SOUND) }
                         MenuItem(stringResource(Res.string.library_reason_spam)) { close(); onReport(LibraryReason.SPAM) }
+                        MenuItem(stringResource(Res.string.library_back)) { reporting = false }
                     } else {
                         if (onTry != null) MenuItem(stringResource(Res.string.library_try)) { close(); onTry(p) }
                         MenuItem(stringResource(Res.string.library_share_link)) { close(); onShare() }
@@ -707,8 +769,11 @@ private fun RowMenu(
                         MenuItem(if (saved) stringResource(Res.string.library_unsave) else stringResource(Res.string.library_save)) { close(); onSave() }
                         if (onManage != null) MenuItem(stringResource(Res.string.library_manage)) { close(); onManage(p) }
                         if (!mine) {
-                            if (reported) MenuItem(stringResource(Res.string.library_reported), enabled = false) { }
-                            else MenuItem(stringResource(Res.string.library_report)) { reporting = true }
+                            // AutoEq rows have no uploader to report: only the community's profiles can be reported.
+                            if (p.source != "autoeq") {
+                                if (reported) MenuItem(stringResource(Res.string.library_reported), enabled = false) { }
+                                else MenuItem(stringResource(Res.string.library_report)) { reporting = true }
+                            }
                             MenuItem(if (hidden) stringResource(Res.string.library_unhide) else stringResource(Res.string.library_hide)) { close(); onHide() }
                         }
                     }

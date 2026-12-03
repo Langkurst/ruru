@@ -379,6 +379,8 @@ data class LibraryUi(
     val profiles: List<LibraryProfile> = emptyList(),
     val next: String? = null,
     val loadingMore: Boolean = false,
+    /** Asking for the next page failed: the page offers Try again in place of Show more, and the rows already there stay. */
+    val moreFailed: Boolean = false,
     val search: String = "",
     val allHeadphones: Boolean = false,
     /** The headphones the sheet narrows to, as "Sony WH-1000XM5", or null when none are connected. */
@@ -475,6 +477,8 @@ class LibraryModel(
     private var job: Job? = null
     private var searchJob: Job? = null
     private var generation = 0L
+    /** Goes up when the page is opened again (versions asked for before that are no longer wanted); a reload of the list does not change it. */
+    private var versionsEpoch = 0L
 
     /** The connected headphones (their maker and model), which the sheet narrows to. Does nothing on its own. */
     fun setHeadphones(maker: String?, model: String?) {
@@ -486,6 +490,7 @@ class LibraryModel(
 
     /** The person opened the Library page: ask the library (the only way it is ever asked). */
     fun open() {
+        versionsEpoch++
         val narrow = BrowseFilter.canNarrow(maker, model)
         set {
             it.copy(
@@ -558,23 +563,41 @@ class LibraryModel(
         val cursor = ui.next ?: return
         if (ui.loading || ui.loadingMore) return
         val gen = generation
-        set { it.copy(loadingMore = true) }
+        set { it.copy(loadingMore = true, moreFailed = false) }
         job = scope.launch {
             try {
                 val page = api.list(queryFor(ui, cursor))
                 if (gen != generation) return@launch
-                set { it.copy(loadingMore = false, loaded = (it.loaded + page.profiles).distinctBy { p -> p.id }, next = page.next) }
+                set { cur ->
+                    val more = cur.copy(loadingMore = false, moreFailed = false, loaded = (cur.loaded + page.profiles).distinctBy { p -> p.id })
+                    if (ui.showSaved) pruneSaved(more, cursor.toIntOrNull() ?: 0, page) else more.copy(next = page.next)
+                }
+                if (ui.showSaved) saveList(SAVED_KEY, current.value.saved, MAX_REMEMBERED)
             } catch (e: Exception) {
                 if (gen != generation) return@launch
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                set { it.copy(loadingMore = false, failed = true) }
+                set { it.copy(loadingMore = false, moreFailed = true) }
             }
         }
     }
 
+    /** What is asked for: the saved ids go in chunks of [LibraryClient.MAX_IDS] (the cursor is where the chunk starts), the library by its own cursor. */
     private fun queryFor(ui: LibraryUi, cursor: String? = null): LibraryQuery =
-        if (ui.showSaved) LibraryQuery(ids = ui.saved.take(LibraryClient.MAX_IDS))
+        if (ui.showSaved) LibraryQuery(ids = ui.saved.drop(cursor?.toIntOrNull() ?: 0).take(LibraryClient.MAX_IDS))
         else BrowseFilter.query(maker, model, ui.allHeadphones, ui.search, cursor, ui.sort, ui.tag, ui.owner)
+
+    /**
+     * The library answered for one chunk of the saved ids starting at [start]: every id of that chunk it did not send back (deleted, or hidden by the
+     * library) is dropped from the Saved list so it stops taking a place, and [LibraryUi.next] points at the following chunk, or is null at the end.
+     */
+    private fun pruneSaved(ui: LibraryUi, start: Int, page: LibraryPage): LibraryUi {
+        val asked = ui.saved.drop(start).take(LibraryClient.MAX_IDS)
+        val got = page.profiles.map { it.id }.toSet()
+        val kept = asked.filter { it in got }
+        val saved = ui.saved.filter { it !in asked || it in got }
+        val after = if (kept.isEmpty()) start else saved.indexOf(kept.last()).let { if (it < 0) start else it + 1 }
+        return ui.copy(saved = saved, next = if (after < saved.size) after.toString() else null)
+    }
 
     private fun reload() {
         job?.cancel()
@@ -585,12 +608,16 @@ class LibraryModel(
             set { it.copy(loading = false, failed = false, loadingMore = false, answered = true, loaded = emptyList(), next = null) }
             return
         }
-        set { it.copy(loading = true, failed = false, loadingMore = false) }
+        set { it.copy(loading = true, failed = false, loadingMore = false, moreFailed = false) }
         job = scope.launch {
             try {
                 val page = api.list(queryFor(ui))
                 if (gen != generation) return@launch
-                set { it.copy(loading = false, failed = false, answered = true, loaded = page.profiles, next = page.next) }
+                set { cur ->
+                    val loaded = cur.copy(loading = false, failed = false, answered = true, loaded = page.profiles, next = page.next)
+                    if (ui.showSaved) pruneSaved(loaded, 0, page) else loaded
+                }
+                if (ui.showSaved) saveList(SAVED_KEY, current.value.saved, MAX_REMEMBERED)
             } catch (e: Exception) {
                 if (gen != generation) return@launch
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -615,7 +642,6 @@ class LibraryModel(
     fun vote(id: String) {
         val now = current.value
         if (id in now.voted || id in now.removing) return
-        val loadedIn = generation
         set { it.copy(voteFailed = null, unvoteFailed = null, pending = it.pending + id) }
         scope.launch {
             try {
@@ -623,11 +649,11 @@ class LibraryModel(
                 var remember = emptySet<String>()
                 set { ui ->
                     remember = ui.confirmed + id
-                    // The library's own count replaces the guess, unless the list has been loaded again since (that load already has it).
+                    // The library's own count replaces the guess, in the rows now showing too (a reload that began before this answer may carry an older figure).
                     ui.copy(
                         confirmed = remember,
                         pending = ui.pending - id,
-                        loaded = if (loadedIn == generation) ui.loaded.map { if (it.id == id) it.copy(votes = votes) else it } else ui.loaded,
+                        loaded = ui.loaded.map { if (it.id == id) it.copy(votes = votes) else it },
                     )
                 }
                 saveList(VOTED_KEY, remember.toList(), MAX_VOTED)
@@ -646,7 +672,6 @@ class LibraryModel(
     fun unvote(id: String) {
         val now = current.value
         if (id !in now.voted || id in now.pending || id in now.removing) return
-        val loadedIn = generation
         set { it.copy(voteFailed = null, unvoteFailed = null, removing = it.removing + id) }
         scope.launch {
             try {
@@ -657,7 +682,7 @@ class LibraryModel(
                     ui.copy(
                         confirmed = remember,
                         removing = ui.removing - id,
-                        loaded = if (loadedIn == generation) ui.loaded.map { if (it.id == id) it.copy(votes = votes) else it } else ui.loaded,
+                        loaded = ui.loaded.map { if (it.id == id) it.copy(votes = votes) else it },
                     )
                 }
                 saveList(VOTED_KEY, remember.toList(), MAX_VOTED)
@@ -675,6 +700,8 @@ class LibraryModel(
     fun report(id: String, reason: LibraryReason) {
         val now = current.value
         if (id in now.reported || id in now.reporting) return
+        // AutoEq profiles have no uploader: nothing to report.
+        if (now.loaded.firstOrNull { it.id == id }?.source == "autoeq") return
         set { it.copy(reporting = it.reporting + id) }
         scope.launch {
             try {
@@ -755,15 +782,15 @@ class LibraryModel(
     fun retryVersions(id: String) = loadVersions(id)
 
     private fun loadVersions(id: String) {
-        val gen = generation
+        val gen = versionsEpoch
         set { it.copy(versionLists = it.versionLists + (id to VersionList(open = true, loading = true))) }
         scope.launch {
             try {
                 val items = api.versions(id)
-                if (gen != generation) return@launch
+                if (gen != versionsEpoch) return@launch
                 set { it.copy(versionLists = it.versionLists + (id to VersionList(open = true, items = items))) }
             } catch (e: Exception) {
-                if (gen != generation) return@launch
+                if (gen != versionsEpoch) return@launch
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 set { it.copy(versionLists = it.versionLists + (id to VersionList(open = true, failed = true))) }
             }

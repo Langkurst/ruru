@@ -57,4 +57,5 @@
     <string name="library_leave_saved">返回资料库</string>
     <string name="library_empty_filter">这里还没有配置文件。</string>
     <string name="library_clear_filters">清除筛选</string>
+    <string name="library_credit_someone">由某人分享</string>
 </resources>

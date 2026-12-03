@@ -7,6 +7,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.runBlocking
@@ -45,7 +46,9 @@ class ApoEqBackendRoutingTest {
 
     @AfterTest
     fun tearDown() {
-        scope.cancel()
+        // Wait for the backend's background work to stop before the folder goes: a job still writing into a deleted folder throws on another thread, and that
+        // uncaught exception is reported against whichever test happens to be running then (it showed up in NightRunnerTest).
+        runBlocking { scope.coroutineContext[kotlinx.coroutines.Job]?.cancelAndJoin() }
         root.deleteRecursively()
     }
 

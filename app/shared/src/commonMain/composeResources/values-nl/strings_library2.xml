@@ -58,4 +58,5 @@
     <string name="library_leave_saved">Terug naar de bibliotheek</string>
     <string name="library_empty_filter">Hier zijn nog geen profielen.</string>
     <string name="library_clear_filters">Filters wissen</string>
+    <string name="library_credit_someone">Gedeeld door iemand</string>
 </resources>
