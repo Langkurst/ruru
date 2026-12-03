@@ -1,5 +1,34 @@
 # Changelog
 
+## 0.3.7 (4 December 2026)
+
+### Shared library
+
+- Sort the library by Top, Trending, New or This week, and filter by tags such as Bass, Neutral or Gaming.
+- Save a profile to your Saved list, hide one you don't want to see, or report one that breaks the rules. Hiding is
+  only for you and has Undo.
+- Try for 30 seconds plays a profile without saving anything. Keep adds it the usual way, and Undo or leaving the
+  page puts your own sound back.
+- Profiles you upload show Yours, with Manage to change the title, note, name and tags, send your current sound as a
+  new version, or delete it. Earlier versions stay listed under the profile.
+- Upvotes use the owl. Press it again to take your upvote back.
+- You can put a nickname on what you share. A word filter checks titles, names and notes.
+- Your Saved and Hidden lists, and the key that proves which uploads are yours, are in Settings backups, so a new
+  phone or PC can still manage them.
+
+### Equaliser on Windows
+
+- Switching Ruru's equaliser off now gives the plain sound. Before, it put back Equalizer APO's sample bass boost, so
+  off and on could sound alike.
+- Open Device Selector now starts it the way the Start menu does. Started from the wrong folder it stopped with a
+  "no Qt platform plugin" message.
+- The line under the switch no longer says On while the switch is off.
+
+### Website
+
+- The headphones table says a Headphone report is coming: it will read what your headphones support, change
+  nothing, take out the Bluetooth address and serial number, and show you the report before you send it.
+
 ## 0.3.6 (3 December 2026)
 
 ### Shared library
