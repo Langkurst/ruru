@@ -20,6 +20,7 @@ import io.github.langkurst.ruru.dsp.ProEqPreset
 import io.github.langkurst.ruru.dsp.ProEqState
 import io.github.langkurst.ruru.link.Words
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -123,6 +124,16 @@ class ProEqModel(
      */
     private val previewLock = kotlinx.coroutines.sync.Mutex()
     private var previewGen = 0
+
+    /** Bumped on every start and end; [reconcilePreview] uses it to see that another caller moved on while it was writing. */
+    private var previewVersion = 0
+
+    /** What the page should show for the latest start or end (written under the lock, applied to the page after it is released). */
+    private var wantedEq: ProEqState? = null
+    private var wantedPreview: PreviewUi? = null
+
+    /** How many [reconcilePreview] calls are writing right now; the wanted sound is only forgotten by the last one out. */
+    private var reconciling = 0
 
     private inline fun <T> withPreviewLock(block: () -> T): T {
         while (!previewLock.tryLock()) { /* another thread is in its short critical section */ }
@@ -243,28 +254,38 @@ class ProEqModel(
         val profile = (EqProfileCodec.parse(code) as? EqProfileParse.Ok)?.profile ?: return false
         val safe = EqSafety.check(profile, false)
         if (safe.refused) return false
-        withPreviewLock {
-            val original = previewBefore ?: current.value.eq
-            val sound = EqProfiles.applyTo(safe.profile, original).copy(enabled = true)
-            previewBefore = original
-            val mine = ++previewGen
-            // Written first: if Ruru is killed during the trial, the next start sees it and puts the backend back.
-            settings.putBoolean(KEY_PREVIEWING, true)
-            current.update { it.copy(eq = sound, preview = PreviewUi(title, code, secondsFor(previewMs))) }
-            scheduleApply(immediate = true)
-            previewJob?.cancel()
-            previewJob = scope.launch {
-                var left = previewMs
-                while (left > 0) {
-                    val step = minOf(previewTickMs, left)
-                    delay(step)
-                    left -= step
-                    if (left > 0) current.update { ui -> ui.preview?.let { ui.copy(preview = it.copy(secondsLeft = secondsFor(left))) } ?: ui }
-                }
-                // Only the trial this timer was started for: a later trial has its own timer.
-                endPreview(restore = true, onlyGen = mine)
+        // Inside the lock: only plain reads and writes of the trial's fields. Everything that can run other code (the page
+        // state, the backend, the timer) happens after it is released, so an eager dispatcher cannot come back into the lock.
+        var mine = 0
+        var old: Job? = null
+        val timer = scope.launch(start = CoroutineStart.LAZY) {
+            var left = previewMs
+            while (left > 0) {
+                val step = minOf(previewTickMs, left)
+                delay(step)
+                left -= step
+                if (left > 0) current.update { ui -> ui.preview?.let { ui.copy(preview = it.copy(secondsLeft = secondsFor(left))) } ?: ui }
             }
+            // Only the trial this timer was started for: a later trial has its own timer.
+            endPreview(restore = true, onlyGen = mine)
         }
+        withPreviewLock {
+            // A restore another caller has decided but not yet put on the page is still the sound the person has.
+            val original = previewBefore ?: wantedEq ?: current.value.eq
+            previewBefore = original
+            mine = ++previewGen
+            previewVersion++
+            wantedEq = EqProfiles.applyTo(safe.profile, original).copy(enabled = true)
+            wantedPreview = PreviewUi(title, code, secondsFor(previewMs))
+            old = previewJob
+            previewJob = timer
+        }
+        // Written first: if Ruru is killed during the trial, the next start sees it and puts the backend back.
+        settings.putBoolean(KEY_PREVIEWING, true)
+        reconcilePreview()
+        scheduleApply(immediate = true)
+        old?.cancel()
+        timer.start()
         return true
     }
 
@@ -300,16 +321,54 @@ class ProEqModel(
     private fun secondsFor(ms: Long): Int = ((ms + 999) / 1000).toInt()
 
     /** Ends a preview: with [restore] the sound from before is put back (in the page and in the backend); without, the sound now is left as it is. */
-    private fun endPreview(restore: Boolean, onlyGen: Int? = null): ProEqState? = withPreviewLock {
-        val before = previewBefore
-        if (before == null || (onlyGen != null && onlyGen != previewGen)) {
-            null
-        } else {
-            previewBefore = null
-            previewJob?.cancel()
-            current.update { it.copy(eq = if (restore) before else it.eq, preview = null) }
-            if (restore) scheduleApply(immediate = true)
-            before
+    private fun endPreview(restore: Boolean, onlyGen: Int? = null): ProEqState? {
+        var before: ProEqState? = null
+        var job: Job? = null
+        withPreviewLock {
+            val b = previewBefore
+            if (b != null && (onlyGen == null || onlyGen == previewGen)) {
+                before = b
+                job = previewJob
+                previewBefore = null
+                previewJob = null
+                previewVersion++
+                wantedEq = if (restore) b else null
+                wantedPreview = null
+            }
+        }
+        val ended = before ?: return null
+        job?.cancel()
+        reconcilePreview()
+        if (restore) scheduleApply(immediate = true)
+        return ended
+    }
+
+    /**
+     * Puts what the latest start or end wants on the page. Nothing here holds the lock while the page changes; if another
+     * caller started or ended a trial meanwhile, it is written again, so the last transition always decides what is shown.
+     */
+    private fun reconcilePreview() {
+        withPreviewLock { reconciling++ }
+        while (true) {
+            var version = 0
+            var eq: ProEqState? = null
+            var preview: PreviewUi? = null
+            withPreviewLock {
+                version = previewVersion
+                eq = wantedEq
+                preview = wantedPreview
+            }
+            current.update { ui -> ui.copy(eq = eq ?: ui.eq, preview = preview) }
+            var settled = false
+            withPreviewLock {
+                if (version == previewVersion) {
+                    // A write that is still going on may land after ours, so only the last one out forgets the wanted sound.
+                    if (reconciling == 1) wantedEq = null
+                    reconciling--
+                    settled = true
+                }
+            }
+            if (settled) return
         }
     }
 
@@ -684,7 +743,9 @@ class ProEqModel(
             if (s.enabled) b.apply(s) else b.off()
             // The status flow reaches the screen a moment later on its own; this makes it true as soon as the backend has answered.
             current.update { it.copy(status = b.status.value) }
-            if (withPreviewLock { previewBefore } == null && settings.getBoolean(KEY_PREVIEWING, false)) settings.remove(KEY_PREVIEWING)
+            // The crash marker follows the trial as it is now, whatever order callers wrote it in.
+            val trial = withPreviewLock { previewBefore } != null
+            if (trial) settings.putBoolean(KEY_PREVIEWING, true) else if (settings.getBoolean(KEY_PREVIEWING, false)) settings.remove(KEY_PREVIEWING)
         }
     }
 
