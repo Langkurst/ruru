@@ -48,9 +48,9 @@ class SliderFluidityTest {
             val bitmap = image.toComposeImageBitmap()
             val row = IntArray(width)
             bitmap.readPixels(row, startX = 0, startY = rowY, width = width, height = 1)
-            // The thumb is the last bright (ink) pixel on the row: the bar's fill ends at the thumb's centre, the thumb is 8 px either side.
+            // The thumb is the last bright (ink) pixel on the row: the bar's fill ends at the thumb's centre, the thumb is 7 px either side.
             val last = row.indexOfLast { p -> (p ushr 24) > 200 && ((p shr 16) and 0xFF) > 200 }
-            return if (last < 0) -1.0 else last - 6.5
+            return if (last < 0) -1.0 else last - 5.5
         }
 
         fun frames(n: Int): List<Double> = List(n) { frame() }
@@ -82,8 +82,8 @@ class SliderFluidityTest {
         }
     }
 
-    /** x of the thumb for [step] of 0..30 on this 300 dp slider: 8 px in at each end. */
-    private fun xOf(step: Int) = 8.0 + 284.0 * step / 30
+    /** x of the thumb for [step] of 0..30 on this 300 dp slider: 7 px in at each end. */
+    private fun xOf(step: Int) = 7.0 + 286.0 * step / 30
 
     @Test
     fun `the thumb is under the pointer on the press and follows it to the pixel, not step by step`() {
@@ -108,11 +108,11 @@ class SliderFluidityTest {
             }
             val composed = RecomposeProbe.count - before
             assertTrue(positions.toSet().size >= 120, "the thumb hopped between steps: only ${positions.toSet().size} distinct places in 160 moves")
-            val stepsCrossed = ((200 - 40) / (284.0 / 30)).toInt() + 2
+            val stepsCrossed = ((200 - 40) / (286.0 / 30)).toInt() + 2
             assertTrue(composed <= stepsCrossed + 2, "composed again $composed times in 160 moves; a step change may, a move may not (steps crossed: $stepsCrossed)")
             // What was sent: whole steps, once each, in order, the last the one under the pointer.
             assertTrue(sent.zipWithNext().all { (a, b) -> abs(b - a) == 1 }, "sent $sent")
-            assertEquals(((200 - 8) / 284.0 * 30).roundToInt(), sent.last())
+            assertEquals(((200 - 7) / 286.0 * 30).roundToInt(), sent.last())
             release(200f)
         }
     }
@@ -128,7 +128,7 @@ class SliderFluidityTest {
             move(130f)
             frame()
             release(130f)
-            val step = ((130 - 8) / 284.0 * 30).roundToInt()
+            val step = ((130 - 7) / 286.0 * 30).roundToInt()
             val target = xOf(step)
             val after = frames(60)
             assertEquals(target, after.last(), 1.0, "it ends on the step")
@@ -167,7 +167,7 @@ class SliderFluidityTest {
         }) {
             press(150f)
             release(150f)
-            val step = ((150 - 8) / 284.0 * 30).roundToInt()
+            val step = ((150 - 7) / 286.0 * 30).roundToInt()
             assertEquals(step, sent.last(), "a tap is a press and a release")
             frames(60)
             sent.clear()

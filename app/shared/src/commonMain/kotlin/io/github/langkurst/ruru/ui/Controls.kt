@@ -35,7 +35,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -81,7 +80,9 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.langkurst.ruru.ui.res.Res
 import io.github.langkurst.ruru.ui.res.choice_not_set
 import org.jetbrains.compose.resources.stringResource
@@ -89,12 +90,6 @@ import kotlinx.coroutines.delay
 import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.roundToInt
-
-private val PanelShape = RoundedCornerShape(11.dp)
-private val RowShape = RoundedCornerShape(7.dp)
-
-/** A panel on the white content area of the light desktop layout: a shade off white, as in the approved mockup. */
-private val DeskLightPanel = Color(0xFFFAFBF9)
 
 @Composable
 fun Txt(
@@ -166,19 +161,28 @@ fun Modifier.pressSpring(interaction: InteractionSource, enabled: Boolean = true
 }
 
 @Composable
-fun Panel(title: String?, modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+fun Panel(
+    title: String?,
+    modifier: Modifier = Modifier,
+    /** Drawn at the end of the title row (a count, a small button). Needs a [title]. */
+    trailing: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val c = Ruru.colors
     val desk = LocalDesk.current
     Column(
         modifier
             .fillMaxWidth()
-            .clip(PanelShape)
-            .background(if (!desk) c.bough else if (c.isDark) c.night else DeskLightPanel)
-            .border(1.dp, c.line, PanelShape)
+            .clip(Shapes.Panel)
+            .background(if (desk) c.night else c.bough)
+            .border(1.dp, c.line, Shapes.Panel)
             .padding(horizontal = 16.dp, vertical = if (desk) 16.dp else 14.dp),
     ) {
         if (title != null) {
-            Txt(title, Ruru.type.section, c.ink2, Modifier.semantics { heading() })
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Txt(title, Ruru.type.section, c.ink, Modifier.weight(1f).semantics { heading() })
+                if (trailing != null) trailing()
+            }
             Spacer(Modifier.height(8.dp))
         }
         content()
@@ -217,21 +221,27 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
     val interaction = remember { MutableInteractionSource() }
     // Both are read while drawing (the thumb through a graphics layer), so a flip repaints the switch and composes nothing.
     val slide = animateFloatAsState(if (checked) 1f else 0f, moveSpec())
-    val track = animateColorAsState(if (checked) c.ink else c.ink4, hoverSpec())
+    val track = animateColorAsState(if (checked) c.ink else c.bark, hoverSpec())
+    val edge = animateColorAsState(if (checked) Color.Transparent else c.line, hoverSpec())
+    val thumb = animateColorAsState(if (checked) c.night else c.ink3, hoverSpec())
     Box(
         Modifier
-            .size(width = 36.dp, height = 20.dp)
+            .size(width = 34.dp, height = 20.dp)
             .focusRing(interaction, CircleShape, outside = true)
             .clip(CircleShape)
             .drawBehind {
                 val t = track.value
-                drawRect(if (enabled) t else t.copy(alpha = t.alpha * 0.5f))
+                val fade = if (enabled) 1f else 0.5f
+                drawRect(t.copy(alpha = t.alpha * fade))
+                val e = edge.value
+                val w = 1.dp.toPx()
+                drawRoundRect(e.copy(alpha = e.alpha * fade), Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius((size.height - w) / 2), Stroke(w))
             }
             .toggleable(value = checked, enabled = enabled, role = Role.Switch, interactionSource = interaction, indication = null, onValueChange = onChange)
             .semantics { contentDescription = label }
-            .padding(2.dp),
+            .padding(3.dp),
     ) {
-        Box(Modifier.size(16.dp).graphicsLayer { translationX = 16.dp.toPx() * slide.value }.clip(CircleShape).background(if (checked) c.night else c.bough))
+        Box(Modifier.size(14.dp).graphicsLayer { translationX = 14.dp.toPx() * slide.value }.drawBehind { drawCircle(thumb.value) })
     }
 }
 
@@ -316,7 +326,7 @@ fun LevelSlider(
     }
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val thumbRadius = with(LocalDensity.current) { 8.dp.toPx() }
+    val thumbRadius = with(LocalDensity.current) { 7.dp.toPx() }
     val active = if (enabled) c.ink else c.ink4
     val inactive = c.ink4.copy(alpha = c.ink4.alpha * 0.6f)
     val ring = c.bough
@@ -354,7 +364,7 @@ fun LevelSlider(
             val y = size.height / 2f
             val start = thumbRadius
             val end = size.width - thumbRadius
-            val track = 4.dp.toPx()
+            val track = 2.dp.toPx()
             // The only read of the thumb's place: this draw lambda, so a drag redraws and nothing else.
             val x = start + (end - start) * scrub.fraction.floatValue
             val bipolar = range.first < 0 && range.last > 0
@@ -387,16 +397,16 @@ private const val HOLD_LIMIT_MS = 3_000L
 fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit, label: String, enabled: Boolean = true) {
     val c = Ruru.colors
     val index = options.indexOfFirst { it.first == selected }
-    val outer = RoundedCornerShape(7.dp)
-    val inner = RoundedCornerShape(5.dp)
+    val outer = Shapes.Pill
+    val inner = Shapes.Pill
     Box(
         Modifier
             .fillMaxWidth()
             .height(32.dp)
             .clip(outer)
             .background(if (LocalDesk.current) c.lineSoft else c.night)
-            .border(1.dp, c.lineSoft, outer)
-            .padding(2.dp)
+            .border(1.dp, c.line, outer)
+            .padding(3.dp)
             .selectableGroup()
             .semantics { contentDescription = label },
     ) {
@@ -444,8 +454,8 @@ fun <T> ChoiceRow(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 40.dp)
-                .focusRing(interaction, RowShape)
-                .clip(RowShape)
+                .focusRing(interaction, Shapes.Row)
+                .clip(Shapes.Row)
                 .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null) { open = !open }
                 .padding(vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -479,8 +489,8 @@ fun <T> ChoiceRow(
                             .fillMaxWidth()
                             .height(36.dp)
                             .pressSpring(rowInteraction, enabled, ROW_PRESS_SCALE)
-                            .focusRing(rowInteraction, RowShape)
-                            .clip(RowShape)
+                            .focusRing(rowInteraction, Shapes.Row)
+                            .clip(Shapes.Row)
                             .fillBehind(tint)
                             .selectable(isSelected, enabled = enabled, role = Role.RadioButton, interactionSource = rowInteraction, indication = null) {
                                 onSelect(value)
@@ -518,23 +528,26 @@ fun QuietButton(
     danger: Boolean = false,
     /** A small icon before the text, drawn in the text's colour. */
     leading: (@Composable (Color) -> Unit)? = null,
+    /** The 26dp pill for tight places (a panel's title row, a list row's end). */
+    small: Boolean = false,
 ) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val bg = animateColorAsState(if ((hovered || pressed) && enabled) c.bark else Color.Transparent, hoverSpec())
+    val tinted = c.ink.copy(alpha = 0.06f).compositeOver(c.bark)
+    val bg = animateColorAsState(if ((hovered || pressed) && enabled) tinted else c.bark, hoverSpec())
     Box(
         modifier
             .pressSpring(interaction, enabled)
-            .heightIn(min = 32.dp)
-            .focusRing(interaction, RowShape)
-            .clip(RowShape)
+            .heightIn(min = if (small) 26.dp else 32.dp)
+            .focusRing(interaction, Shapes.Pill)
+            .clip(Shapes.Pill)
             .fillBehind(bg)
-            .border(1.dp, if (danger) c.alarm.copy(alpha = 0.6f) else c.line, RowShape)
+            .border(1.dp, if (danger) c.alarm.copy(alpha = 0.6f) else c.line, Shapes.Pill)
             .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = if (small) 10.dp else 14.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         val ink = if (!enabled) c.ink3 else if (danger) c.alarm else c.ink
@@ -543,14 +556,14 @@ fun QuietButton(
                 leading(ink)
                 Spacer(Modifier.width(6.dp))
             }
-            Txt(text, Ruru.type.bodyMedium, ink, maxLines = 1)
+            Txt(text, if (small) Ruru.type.bodyMedium.copy(fontSize = 12.sp, lineHeight = 16.sp) else Ruru.type.bodyMedium, ink, maxLines = 1)
         }
     }
 }
 
 /** The one button on a card that the person is expected to press: ink fill, night text. */
 @Composable
-fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, small: Boolean = false) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
@@ -562,16 +575,16 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     Box(
         modifier
             .pressSpring(interaction, enabled)
-            .heightIn(min = 32.dp)
-            .focusRing(interaction, RowShape)
-            .clip(RowShape)
+            .heightIn(min = if (small) 26.dp else 32.dp)
+            .focusRing(interaction, Shapes.Pill)
+            .clip(Shapes.Pill)
             .fillBehind(fill)
             .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = if (small) 10.dp else 16.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Txt(text, Ruru.type.bodyMedium, c.night, maxLines = 1)
+        Txt(text, if (small) Ruru.type.bodyMedium.copy(fontSize = 12.sp, lineHeight = 16.sp) else Ruru.type.bodyMedium, c.night, maxLines = 1)
     }
 }
 
