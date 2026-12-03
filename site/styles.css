@@ -33,6 +33,7 @@
   --serif: "EB Garamond", Georgia, serif;
   --ease: cubic-bezier(.23, 1, .32, 1);
   --gutter: 20px;
+  --bezel: #0D0C09;
 }
 @media (prefers-color-scheme: light) {
   :root {
@@ -49,6 +50,7 @@
     --line-soft: rgba(0, 0, 0, .05);
     --eye: #D9AE12;
     --calm: #1E8A5A;
+    --bezel: #3A382F;
   }
 }
 
@@ -191,7 +193,7 @@ section { scroll-margin-top: 16px; }
 .phone {
   position: absolute; left: 50%; top: calc(48px + 150px * var(--k)); width: 390px; height: 844px;
   transform-origin: 0 0; transform: translateX(calc(550px * var(--k) - 390px * var(--pk) - 8px)) scale(var(--pk));
-  background: var(--night); border: 1px solid var(--line); border-radius: 38px; outline: 10px solid #0D0C09; overflow: hidden;
+  background: var(--night); border: 1px solid var(--line); border-radius: 38px; outline: 10px solid var(--bezel); overflow: hidden;
   font: 14px/20px var(--sans); letter-spacing: .014em; color: var(--ink); contain: layout paint;
 }
 .appwin p, .phone p { margin: 0; }
@@ -379,7 +381,7 @@ section { scroll-margin-top: 16px; }
 @media (max-width: 719px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile:last-child { grid-column: 1 / -1; } .works { margin-top: 32px; } }
 
 /* Sections: a bough panel, the heading at the lower left in two tones, the content at the right */
-.sec { display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: 20px 40px; margin-top: 12px; padding: 20px; min-height: 280px; background: var(--bough); border: 1px solid var(--line-soft); border-radius: 4px; content-visibility: auto; contain-intrinsic-size: auto 420px; }
+.sec { display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: 20px 40px; align-items: end; margin-top: 12px; padding: 20px; background: var(--bough); border: 1px solid var(--line-soft); border-radius: 4px; content-visibility: auto; contain-intrinsic-size: auto 420px; }
 .works + .sec { margin-top: 48px; }
 .sec-head { display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; }
 .sec h2 { font-size: 21px; line-height: 28px; font-weight: 400; letter-spacing: 0; }
@@ -392,7 +394,7 @@ section { scroll-margin-top: 16px; }
 .sec h3 { margin: 24px 0 8px; font-size: 16px; line-height: 1.4; font-weight: 500; }
 .inv-head { font-weight: 500; margin-bottom: 8px; }
 @media (max-width: 859px) {
-  .sec { grid-template-columns: minmax(0, 1fr); min-height: 0; padding: 16px; }
+  .sec { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 16px; }
   .sec-head { justify-content: flex-start; }
   .works + .sec { margin-top: 32px; }
 }

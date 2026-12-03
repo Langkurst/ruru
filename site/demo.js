@@ -208,7 +208,8 @@
   // Autoplay: while the window is on screen and nobody has touched it, the next listening mode is chosen every 3.5 s.
   // Any pointer or key input in the window stops it for good. It also waits while the tab is hidden, the window is off
   // screen or a control has keyboard focus. With reduced motion it never starts.
-  var STEP = 3500, auto = !reduce, vis = 0, foc = 0, timer = 0;
+  var still = /[?&]static(&|$)/.test(win.location.search);
+  var STEP = 3500, auto = !reduce && !still, vis = 0, foc = 0, timer = 0;
   var actLine = $(".act", demo);
   function arm() {
     win.clearTimeout(timer);
@@ -221,7 +222,7 @@
     if (actLine) actLine.setAttribute("aria-live", "polite");
   }
   if (actLine) actLine.setAttribute("aria-live", "off");
-  if (!reduce) {
+  if (!reduce && !still) {
     new win.IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting ? 1 : 0; arm(); }, { threshold: 0.15 }).observe(demo);
     d.addEventListener("visibilitychange", arm);
     demo.addEventListener("focusin", function (e) { try { foc = e.target.matches(":focus-visible") ? 1 : 0; } catch (x) { foc = 0; } arm(); });
