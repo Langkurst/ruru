@@ -11,16 +11,11 @@
     <string name="library_empty_search">検索に合うプロファイルはありません。</string>
     <string name="library_show_more">もっと見る</string>
     <string name="library_add">追加</string>
-    <string name="library_upvote">高評価</string>
-    <string name="library_upvoted">高評価済み</string>
     <string name="library_credit_autoeq">AutoEq</string>
     <string name="library_credit_autoeq_by">AutoEq、測定: %1$s</string>
     <string name="library_credit_community">共有: %1$s</string>
     <string name="library_credit_community_anon">コミュニティが共有</string>
     <string name="library_vote_failed">高評価を送信できませんでした。もう一度お試しください。</string>
-    <plurals name="library_votes">
-        <item quantity="other">%1$d 票</item>
-    </plurals>
     <string name="library_curve_preview">%1$s のカーブ</string>
     <string name="prompt_title">このプロファイルを追加しますか？</string>
     <string name="prompt_source">提供元: %1$s</string>

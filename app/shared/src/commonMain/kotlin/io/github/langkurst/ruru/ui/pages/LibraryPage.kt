@@ -1,27 +1,24 @@
 package io.github.langkurst.ruru.ui.pages
 
-import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.ContentTransform
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutVertically
-import androidx.compose.animation.togetherWith
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -42,11 +39,22 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -54,28 +62,46 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.HeadsetController
+import io.github.langkurst.ruru.app.eq.LibraryClient
 import io.github.langkurst.ruru.app.eq.LibraryModel
+import io.github.langkurst.ruru.app.eq.LibraryNotice
 import io.github.langkurst.ruru.app.eq.LibraryProfile
+import io.github.langkurst.ruru.app.eq.LibraryReason
+import io.github.langkurst.ruru.app.eq.LibrarySort
+import io.github.langkurst.ruru.app.eq.LibraryTags
 import io.github.langkurst.ruru.app.eq.LibraryUi
+import io.github.langkurst.ruru.app.eq.LibraryVersion
 import io.github.langkurst.ruru.app.eq.ProfilePrompter
+import io.github.langkurst.ruru.app.eq.VersionList
 import io.github.langkurst.ruru.dsp.EqProfileCodec
 import io.github.langkurst.ruru.dsp.EqProfileParse
 import io.github.langkurst.ruru.dsp.EqResponse
 import io.github.langkurst.ruru.dsp.ProEq
 import io.github.langkurst.ruru.ui.LocalDesk
-import io.github.langkurst.ruru.ui.LocalReduceMotion
 import io.github.langkurst.ruru.ui.MessageBar
 import io.github.langkurst.ruru.ui.PrimaryButton
 import io.github.langkurst.ruru.ui.QuietButton
@@ -84,10 +110,14 @@ import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.RuruOwl
 import io.github.langkurst.ruru.ui.Toggle
 import io.github.langkurst.ruru.ui.Txt
+import io.github.langkurst.ruru.ui.VotePill
 import io.github.langkurst.ruru.ui.focusRing
+import io.github.langkurst.ruru.ui.hoverSpec
+import io.github.langkurst.ruru.ui.minTouch
 import io.github.langkurst.ruru.ui.pressSpring
 import io.github.langkurst.ruru.ui.res.*
 import io.github.langkurst.ruru.ui.text
+import kotlinx.coroutines.delay
 import kotlin.math.ln
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -100,18 +130,33 @@ internal val LocalOpenLibrary = androidx.compose.runtime.staticCompositionLocalO
 
 private val FieldShape = RoundedCornerShape(7.dp)
 private val RowCardShape = RoundedCornerShape(11.dp)
-private val ButtonShape = RoundedCornerShape(7.dp)
+private val MenuShape = RoundedCornerShape(10.dp)
+private val ChipShape = RoundedCornerShape(50)
+private val SegmentShape = RoundedCornerShape(9.dp)
 
 /**
- * The Library page: shared equaliser profiles, most upvoted first, narrowed to the connected headphones until "All headphones"
- * is on. The library is asked when the page is opened (the screen does that, once, whatever the window's width does) and when a person
- * searches, switches the filter or presses Try again, never before. Add hands the profile to [prompter], whose card shows the curve before anything is
+ * The Library page: shared equaliser profiles, most upvoted first (or Trending, New, This week), narrowed to the connected headphones until
+ * "All headphones" is on, with a Saved list, eight tags and "More from <name>" for one uploader. The library is asked when the page is opened
+ * (the screen does that, once, whatever the window's width does) and when a person searches, switches the filter, a tab or a tag, or presses Try
+ * again, never before. Add hands the profile to [prompter], whose card shows the curve before anything is
  * applied. On a phone [onBack] is the Back button (the page is a step in from the Sound tab); on a computer it is null, the sidebar is the way out.
+ *
+ * Each row has one main button (Add) and a menu for the rest. [ownerTag] is this install's public owner tag: rows with that owner are "Yours".
+ * [onTry] (when given) adds "Try for 30 seconds" to the menu and to earlier versions, and [onManage] adds "Manage" (edit and delete) to your own rows.
  *
  * Ruru the owl sits by the title and hops once when a profile has been added (after it is confirmed); in an empty or offline state it is bigger and blinks slowly.
  */
 @Composable
-internal fun LibraryPage(model: LibraryModel, prompter: ProfilePrompter, state: AppState, controller: HeadsetController, onBack: (() -> Unit)? = null) {
+internal fun LibraryPage(
+    model: LibraryModel,
+    prompter: ProfilePrompter,
+    state: AppState,
+    controller: HeadsetController,
+    onBack: (() -> Unit)? = null,
+    ownerTag: String? = null,
+    onTry: ((LibraryProfile) -> Unit)? = null,
+    onManage: ((LibraryProfile) -> Unit)? = null,
+) {
     val ui by model.ui.collectAsState()
     val c = Ruru.colors
     val desk = LocalDesk.current
@@ -124,6 +169,12 @@ internal fun LibraryPage(model: LibraryModel, prompter: ProfilePrompter, state: 
             seenAdded = added
             hops++
         }
+    }
+    // A notice ("Link copied") stays a few seconds, then goes; Hidden stays a little longer so Undo can be found.
+    LaunchedEffect(ui.noticeSeq) {
+        val n = ui.notice ?: return@LaunchedEffect
+        delay(if (n == LibraryNotice.HIDDEN) 8000 else 3500)
+        model.dismissNotice(ui.noticeSeq)
     }
     Column(
         Modifier
@@ -141,59 +192,310 @@ internal fun LibraryPage(model: LibraryModel, prompter: ProfilePrompter, state: 
             Spacer(Modifier.width(12.dp))
             RuruOwl(40.dp, hop = hops)
         }
-        SearchField(ui.search, model::setSearch)
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            val label = stringResource(Res.string.library_all_headphones)
-            Toggle(ui.allHeadphones, model::setAllHeadphones, label, enabled = ui.headphones != null)
-            Spacer(Modifier.size(10.dp))
-            Column(Modifier.weight(1f)) {
-                Txt(label, Ruru.type.body, c.ink)
-                Txt(
-                    if (!ui.allHeadphones && ui.headphones != null) stringResource(Res.string.library_showing_for, ui.headphones!!) else " ",
-                    Ruru.type.small, c.ink3, maxLines = 1,
-                )
-            }
-        }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            PageBody(ui, model, onAdd = { credit, p ->
-                prompter.proposeText(p.code, source = credit)
-            })
+            PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { credit, code -> prompter.proposeText(code, source = credit) })
         }
+        // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
+        Box(Modifier.fillMaxWidth().heightIn(min = 44.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
     }
 }
 
 /** The Library page for the sidebar layout: the library and the profile card come from the screen, the page itself is [LibraryPage]. */
 @Composable
-internal fun LibraryPageHost(state: AppState, controller: HeadsetController, onBack: (() -> Unit)? = null) {
+internal fun LibraryPageHost(
+    state: AppState,
+    controller: HeadsetController,
+    onBack: (() -> Unit)? = null,
+    ownerTag: String? = null,
+    onTry: ((LibraryProfile) -> Unit)? = null,
+    onManage: ((LibraryProfile) -> Unit)? = null,
+) {
     val model = LocalLibrary.current ?: return
-    LibraryPage(model, LocalProfilePrompter.current, state, controller, onBack)
+    LibraryPage(model, LocalProfilePrompter.current, state, controller, onBack, ownerTag, onTry, onManage)
 }
 
 @Composable
-private fun PageBody(ui: LibraryUi, model: LibraryModel, onAdd: (credit: String, profile: LibraryProfile) -> Unit) {
+private fun PageBody(
+    ui: LibraryUi,
+    model: LibraryModel,
+    ownerTag: String?,
+    onTry: ((LibraryProfile) -> Unit)?,
+    onManage: ((LibraryProfile) -> Unit)?,
+    onAdd: (credit: String, code: String) -> Unit,
+) {
     val c = Ruru.colors
-    when {
-        ui.failed && ui.profiles.isEmpty() ->
-            EmptyState(stringResource(Res.string.library_offline), stringResource(Res.string.action_try_again), model::retry)
-        !ui.answered || (ui.loading && ui.profiles.isEmpty()) ->
-            Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
-        ui.profiles.isEmpty() -> {
-            if (!ui.allHeadphones && ui.search.isBlank() && ui.headphones != null) {
-                EmptyState(stringResource(Res.string.library_empty_for), stringResource(Res.string.library_show_all)) { model.setAllHeadphones(true) }
-            } else {
-                EmptyState(stringResource(Res.string.library_empty_search), stringResource(Res.string.library_clear_search)) { model.setSearch("") }
+    val clipboard = LocalClipboardManager.current
+    // No visible row yet but more to ask for: ask (one page at a time; a failed ask stops here and offers Try again).
+    LaunchedEffect(ui.next, ui.loadingMore, ui.moreFailed, ui.profiles.isEmpty(), ui.loading, ui.answered, ui.loadCount) {
+        if (ui.answered && !ui.loading && ui.profiles.isEmpty() && ui.next != null && !ui.loadingMore && !ui.moreFailed) model.loadMore()
+    }
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        item(key = "controls") { Controls(ui, model) }
+        when {
+            ui.failed && ui.profiles.isEmpty() -> item(key = "state") {
+                EmptyState(stringResource(Res.string.library_offline), stringResource(Res.string.action_try_again), model::retry)
             }
-        }
-        else -> LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(ui.profiles, key = { it.id }) { p ->
-                ProfileRow(p, voted = p.id in ui.voted, voteFailed = ui.voteFailed == p.id, onAdd = { credit -> onAdd(credit, p) }, onVote = { model.vote(p.id) })
+            !ui.answered || (ui.loading && ui.profiles.isEmpty()) -> item(key = "state") {
+                Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
             }
-            if (ui.next != null || ui.failed) item {
-                Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center) {
-                    if (ui.failed) QuietButton(stringResource(Res.string.action_try_again), model::loadMore)
-                    else QuietButton(stringResource(Res.string.library_show_more), model::loadMore, enabled = !ui.loadingMore)
+            // Everything asked for so far is hidden (or filtered out here) but the library has more: ask for the next page rather than saying there is nothing.
+            ui.profiles.isEmpty() && ui.next != null -> item(key = "state") {
+                if (ui.moreFailed) EmptyState(stringResource(Res.string.library_offline), stringResource(Res.string.action_try_again), model::loadMore)
+                else Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
+            }
+            ui.profiles.isEmpty() -> item(key = "state") {
+                when {
+                    ui.showSaved && ui.saved.isEmpty() ->
+                        EmptyState(stringResource(Res.string.library_empty_saved), stringResource(Res.string.library_leave_saved)) { model.setShowSaved(false) }
+                    ui.showSaved ->
+                        EmptyState(stringResource(Res.string.library_empty_search), stringResource(Res.string.library_clear_search)) { model.setSearch("") }
+                    ui.tag != null || ui.owner != null ->
+                        EmptyState(stringResource(Res.string.library_empty_filter), stringResource(Res.string.library_clear_filters), model::clearFilters)
+                    !ui.allHeadphones && ui.search.isBlank() && ui.headphones != null ->
+                        EmptyState(stringResource(Res.string.library_empty_for), stringResource(Res.string.library_show_all)) { model.setAllHeadphones(true) }
+                    else ->
+                        EmptyState(stringResource(Res.string.library_empty_search), stringResource(Res.string.library_clear_search)) { model.setSearch("") }
                 }
             }
+            else -> {
+                items(ui.profiles, key = { it.id }) { p ->
+                    val mine = ownerTag != null && p.owner == ownerTag
+                    ProfileRow(
+                        p,
+                        voted = p.id in ui.voted,
+                        voteFailed = ui.voteFailed == p.id,
+                        unvoteFailed = ui.unvoteFailed == p.id,
+                        mine = mine,
+                        saved = p.id in ui.saved,
+                        hidden = p.id in ui.hidden,
+                        reported = p.id in ui.reported,
+                        versionList = ui.versionLists[p.id],
+                        onAdd = onAdd,
+                        onVote = { model.toggleVote(p.id) },
+                        onUploader = if (p.owner != null && p.sharedBy != null && !mine) ({ model.setOwner(p.owner, p.sharedBy) }) else null,
+                        onToggleVersions = { model.toggleVersions(p.id) },
+                        onRetryVersions = { model.retryVersions(p.id) },
+                        onShare = {
+                            clipboard.setText(AnnotatedString(LibraryClient.profileLink(p.id)))
+                            model.copied(link = true)
+                        },
+                        onCopyCode = {
+                            clipboard.setText(AnnotatedString(p.code))
+                            model.copied(link = false)
+                        },
+                        onSave = { model.toggleSaved(p.id) },
+                        onReport = { reason -> model.report(p.id, reason) },
+                        onHide = { if (p.id in ui.hidden) model.unhide(p.id) else model.hide(p.id) },
+                        onTry = onTry,
+                        onManage = if (mine) onManage else null,
+                    )
+                }
+                if (ui.next != null || ui.moreFailed) item(key = "more") {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center) {
+                        if (ui.moreFailed) QuietButton(stringResource(Res.string.action_try_again), model::loadMore)
+                        else QuietButton(stringResource(Res.string.library_show_more), model::loadMore, enabled = !ui.loadingMore)
+                    }
+                }
+            }
+        }
+        if (ui.hiddenCount > 0) item(key = "hidden") {
+            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center) {
+                QuietButton(
+                    if (ui.showHidden) stringResource(Res.string.library_hide_hidden) else stringResource(Res.string.library_show_hidden, ui.hiddenCount),
+                    { model.setShowHidden(!ui.showHidden) },
+                )
+            }
+        }
+    }
+}
+
+/** Search, the four sort tabs, the chips (Saved and the tags) and the All headphones switch: what narrows the list. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun Controls(ui: LibraryUi, model: LibraryModel) {
+    val c = Ruru.colors
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        SearchField(ui.search, model::setSearch)
+        SortTabs(ui.sort, enabled = !ui.showSaved, onSort = model::setSort)
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (ui.owner != null) {
+                val text = stringResource(Res.string.library_more_from, ui.ownerName ?: stringResource(Res.string.library_credit_community_anon))
+                FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
+            }
+            FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
+            for (tag in LibraryTags.ALL) {
+                FilterChip(tagLabel(tag), ui.tag == tag, { model.setTag(if (ui.tag == tag) null else tag) })
+            }
+        }
+        val narrowing = !ui.showSaved && ui.owner == null
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            val label = stringResource(Res.string.library_all_headphones)
+            Toggle(ui.allHeadphones || !narrowing, model::setAllHeadphones, label, enabled = ui.headphones != null && narrowing, touchTarget = !LocalDesk.current)
+            Spacer(Modifier.size(10.dp))
+            Column(Modifier.weight(1f)) {
+                Txt(label, Ruru.type.body, c.ink)
+                Txt(
+                    if (narrowing && !ui.allHeadphones && ui.headphones != null) stringResource(Res.string.library_showing_for, ui.headphones) else " ",
+                    Ruru.type.small, c.ink3, maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun tagLabel(tag: String): String = when (tag) {
+    "bass" -> stringResource(Res.string.library_tag_bass)
+    "neutral" -> stringResource(Res.string.library_tag_neutral)
+    "warm" -> stringResource(Res.string.library_tag_warm)
+    "bright" -> stringResource(Res.string.library_tag_bright)
+    "vocals" -> stringResource(Res.string.library_tag_vocals)
+    "gaming" -> stringResource(Res.string.library_tag_gaming)
+    "films" -> stringResource(Res.string.library_tag_films)
+    "podcasts" -> stringResource(Res.string.library_tag_podcasts)
+    else -> tag
+}
+
+/**
+ * Top, Trending, New, This week: one row of four equal segments when every label fits its segment on one line; when it does not (a narrow
+ * phone, a long word in another language, large text) the same control becomes two rows of two and a label may wrap to a second line.
+ * The chosen one is lifted on a lighter fill.
+ */
+@Composable
+private fun SortTabs(sort: LibrarySort, enabled: Boolean, onSort: (LibrarySort) -> Unit) {
+    val c = Ruru.colors
+    val group = stringResource(Res.string.library_sort_label)
+    val labels = LibrarySort.entries.map {
+        when (it) {
+            LibrarySort.TOP -> stringResource(Res.string.library_sort_top)
+            LibrarySort.TRENDING -> stringResource(Res.string.library_sort_trending)
+            LibrarySort.NEW -> stringResource(Res.string.library_sort_new)
+            LibrarySort.WEEK -> stringResource(Res.string.library_sort_week)
+        }
+    }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = Ruru.type.bodyMedium
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        // Four segments share the width inside the 2 dp frame and three 2 dp gaps; each keeps 8 dp either side of its label.
+        val cellPx = with(density) { ((maxWidth - 10.dp) / 4).toPx() }
+        val padPx = with(density) { 16.dp.toPx() }
+        val oneRow = labels.all { measurer.measure(it, style, maxLines = 1).size.width + padPx <= cellPx }
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .clip(SegmentShape)
+                .background(c.lineSoft)
+                .border(1.dp, c.line, SegmentShape)
+                .padding(2.dp)
+                .alpha(if (enabled) 1f else 0.45f)
+                .semantics { contentDescription = group },
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            val rows = if (oneRow) listOf(LibrarySort.entries) else LibrarySort.entries.chunked(2)
+            for (row in rows) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    for (s in row) {
+                        SortTab(labels[s.ordinal], s == sort, enabled, if (oneRow) 1 else 2, Modifier.weight(1f).fillMaxHeight()) { onSort(s) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SortTab(label: String, chosen: Boolean, enabled: Boolean, maxLines: Int, modifier: Modifier, onClick: () -> Unit) {
+    val c = Ruru.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val fill = animateColorAsState(if (chosen) c.bark else if (hovered && enabled) c.lineSoft else Color.Transparent, hoverSpec())
+    Box(
+        // A phone's thumb needs 48 dp; the tabs are that tall there (and the frame around them with them).
+        modifier
+            .heightIn(min = if (LocalDesk.current) 32.dp else 48.dp)
+            .focusRing(interaction, SegmentShape)
+            .clip(RoundedCornerShape(7.dp))
+            .background(fill.value)
+            .then(if (chosen) Modifier.border(1.dp, c.line, RoundedCornerShape(7.dp)) else Modifier)
+            .clickable(enabled = enabled, role = Role.Tab, interactionSource = interaction, indication = null, onClick = onClick)
+            .hoverable(interaction)
+            .semantics { selected = chosen }
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Txt(label, if (chosen) Ruru.type.bodyMedium else Ruru.type.body, if (chosen) c.ink else c.ink2, maxLines = maxLines, align = TextAlign.Center)
+    }
+}
+
+/** A filter chip: pill, 30 dp tall. Chosen is the ink fill (like the main button); [removable] adds a small cross. */
+@Composable
+private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, removable: Boolean = false, hint: String? = null) {
+    val c = Ruru.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val fill = animateColorAsState(if (selected) c.ink else if (hovered) c.bark else Color.Transparent, hoverSpec())
+    val ink = if (selected) c.night else c.ink2
+    val touch = !LocalDesk.current
+    val act = Modifier
+        .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
+        .hoverable(interaction)
+        .semantics {
+            this.selected = selected
+            if (hint != null) contentDescription = "$text. $hint"
+        }
+    Row(
+        // On a phone the tappable area is at least 48 dp each way; the chip is drawn as before.
+        Modifier
+            .then(if (touch) act.minTouch() else Modifier)
+            .heightIn(min = 30.dp)
+            .focusRing(interaction, ChipShape)
+            .clip(ChipShape)
+            .background(fill.value)
+            .border(1.dp, if (selected) c.ink else c.line, ChipShape)
+            .then(if (touch) Modifier else act)
+            .padding(horizontal = 12.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Txt(text, Ruru.type.small, ink, maxLines = 1)
+        if (removable) {
+            Spacer(Modifier.width(6.dp))
+            Canvas(Modifier.size(8.dp)) {
+                val p = Path().apply {
+                    moveTo(0f, 0f); lineTo(size.width, size.height)
+                    moveTo(size.width, 0f); lineTo(0f, size.height)
+                }
+                drawPath(p, ink, style = Stroke(1.4.dp.toPx(), cap = StrokeCap.Round))
+            }
+        }
+    }
+}
+
+/** The short message above the list. Never over a row; the person's last action is the only thing it says. */
+@Composable
+private fun NoticeBar(notice: LibraryNotice, onUndo: () -> Unit) {
+    val c = Ruru.colors
+    val text = when (notice) {
+        LibraryNotice.LINK_COPIED -> stringResource(Res.string.library_notice_link)
+        LibraryNotice.CODE_COPIED -> stringResource(Res.string.library_notice_code)
+        LibraryNotice.REPORTED -> stringResource(Res.string.library_notice_reported)
+        LibraryNotice.REPORT_FAILED -> stringResource(Res.string.library_notice_report_failed)
+        LibraryNotice.HIDDEN -> stringResource(Res.string.library_notice_hidden)
+    }
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(MenuShape)
+            .background(c.bark)
+            .border(1.dp, c.line, MenuShape)
+            .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Txt(text, Ruru.type.body, c.ink, Modifier.weight(1f))
+        if (notice == LibraryNotice.HIDDEN) {
+            Spacer(Modifier.width(8.dp))
+            QuietButton(stringResource(Res.string.library_undo), onUndo)
         }
     }
 }
@@ -218,108 +520,316 @@ private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
 internal fun creditText(p: LibraryProfile): String = when {
     p.source == "autoeq" && p.credit != null -> stringResource(Res.string.library_credit_autoeq_by, p.credit)
     p.source == "autoeq" -> stringResource(Res.string.library_credit_autoeq)
-    p.credit != null -> stringResource(Res.string.library_credit_community, p.credit)
+    p.sharedBy != null -> stringResource(Res.string.library_credit_community, p.sharedBy!!)
+    p.owner != null -> stringResource(Res.string.library_credit_someone)
     else -> stringResource(Res.string.library_credit_community_anon)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun ProfileRow(p: LibraryProfile, voted: Boolean, voteFailed: Boolean, onAdd: (credit: String) -> Unit, onVote: () -> Unit) {
+private fun ProfileRow(
+    p: LibraryProfile,
+    voted: Boolean,
+    voteFailed: Boolean,
+    unvoteFailed: Boolean,
+    mine: Boolean,
+    saved: Boolean,
+    hidden: Boolean,
+    reported: Boolean,
+    versionList: VersionList?,
+    onAdd: (credit: String, code: String) -> Unit,
+    onVote: () -> Unit,
+    onUploader: (() -> Unit)?,
+    onToggleVersions: () -> Unit,
+    onRetryVersions: () -> Unit,
+    onShare: () -> Unit,
+    onCopyCode: () -> Unit,
+    onSave: () -> Unit,
+    onReport: (LibraryReason) -> Unit,
+    onHide: () -> Unit,
+    onTry: ((LibraryProfile) -> Unit)?,
+    onManage: ((LibraryProfile) -> Unit)?,
+) {
     val c = Ruru.colors
     val credit = creditText(p)
     // The curve is read once per profile; a code that cannot be read just has no preview (Add will say why).
     val bands = remember(p.code) { (EqProfileCodec.parse(p.code) as? EqProfileParse.Ok)?.profile?.bands() }
     Column(
-        Modifier.fillMaxWidth().clip(RowCardShape).border(1.dp, c.line, RowCardShape).padding(12.dp),
+        Modifier
+            .fillMaxWidth()
+            .alpha(if (hidden) 0.55f else 1f)
+            .clip(RowCardShape)
+            .border(1.dp, c.line, RowCardShape)
+            .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Txt(p.title, Ruru.type.bodyMedium, c.ink, maxLines = 2)
                 p.headphones?.let { Txt(it, Ruru.type.small, c.ink2, maxLines = 1) }
-                Txt(credit, Ruru.type.small, c.ink3, maxLines = 1)
+                Byline(credit, onUploader)
             }
             if (bands != null) {
                 Spacer(Modifier.size(12.dp))
                 MiniCurve(bands, p.title, Modifier.size(width = 112.dp, height = 40.dp))
             }
         }
+        if (p.tags.isNotEmpty() || mine) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (mine) TagChip(stringResource(Res.string.library_yours), strong = true)
+                for (t in p.tags) TagChip(tagLabel(t), strong = false)
+            }
+        }
         p.note?.let { Txt(it, Ruru.type.small, c.ink3, maxLines = 2) }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                VoteCount(p.votes)
-                // A small owl by the count once this install has upvoted the profile; it blinks as the upvote goes in.
-                Spacer(Modifier.width(6.dp))
-                val seen = animateFloatAsState(if (voted) 1f else 0f, tween(if (LocalReduceMotion.current) 0 else 160), label = "voted owl")
-                RuruOwl(18.dp, Modifier.graphicsLayer { alpha = seen.value }, blink = if (voted) 1 else 0)
+        if (p.versions > 1) VersionsBlock(p, versionList, onToggleVersions, onRetryVersions, onAdd, onTry)
+        // One line when it fits; when the text is large and the screen narrow, the menu and Add go to a second line instead of Add being cut short.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            VotePill(p.votes, voted, onVote, touchTarget = !LocalDesk.current)
+            Box(Modifier.weight(1f)) {
+                if (voteFailed) Txt(stringResource(Res.string.library_vote_failed), Ruru.type.small, c.alarm, maxLines = 2)
+                else if (unvoteFailed) Txt(stringResource(Res.string.library_unvote_failed), Ruru.type.small, c.alarm, maxLines = 2)
             }
-            if (voteFailed) Txt(stringResource(Res.string.library_vote_failed), Ruru.type.small, c.alarm, maxLines = 2, modifier = Modifier.weight(2f))
-            UpvoteButton(voted, onVote)
-            PrimaryButton(stringResource(Res.string.library_add), { onAdd(credit) })
+            RowMenu(p, mine, saved, hidden, reported, onShare, onCopyCode, onSave, onReport, onHide, onTry, onManage)
+            PrimaryButton(stringResource(Res.string.library_add), { onAdd(credit, p.code) }, touchTarget = !LocalDesk.current)
         }
     }
 }
 
-/** "12 upvotes". When the number changes (a vote lands) the old one slides up and out and the new one rises in; reduced motion just swaps it. */
+/** "Shared by Sam", or the AutoEq credit. With an uploader it is a button that filters to their profiles, drawn underlined. */
 @Composable
-private fun VoteCount(votes: Int) {
+private fun Byline(text: String, onClick: (() -> Unit)?) {
     val c = Ruru.colors
-    val reduce = LocalReduceMotion.current
-    AnimatedContent(
-        targetState = votes,
-        transitionSpec = {
-            if (reduce) ContentTransform(EnterTransition.None, ExitTransition.None)
-            else (slideInVertically(tween(180)) { it / 2 } + fadeIn(tween(180))) togetherWith (slideOutVertically(tween(140)) { -it / 2 } + fadeOut(tween(100)))
-        },
-        label = "votes",
-    ) { v ->
-        Txt(pluralStringResource(Res.plurals.library_votes, v, v), Ruru.type.small, c.ink2, maxLines = 1)
+    if (onClick == null) {
+        Txt(text, Ruru.type.small, c.ink2)
+        return
     }
-}
-
-/**
- * Upvote: an outlined button with an up arrow until this install has upvoted, then a filled one that says "Upvoted" (and does nothing
- * more). On the press the arrow pops (a short spring, drawn in a graphics layer), and the button dips like every other one.
- */
-@Composable
-private fun UpvoteButton(voted: Boolean, onClick: () -> Unit) {
-    val c = Ruru.colors
-    val reduce = LocalReduceMotion.current
+    val hint = stringResource(Res.string.library_more_from_hint, text)
     val interaction = remember { MutableInteractionSource() }
-    val pop = remember { Animatable(1f) }
-    val first = remember { voted }
-    LaunchedEffect(voted) {
-        if (voted != first && !reduce) {
-            pop.animateTo(1.45f, tween(80))
-            pop.animateTo(1f, spring(dampingRatio = 0.35f, stiffness = 500f))
+    Box(
+        Modifier
+            .focusRing(interaction, RoundedCornerShape(4.dp))
+            .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
+            .hoverable(interaction)
+            .semantics { contentDescription = hint },
+    ) {
+        Txt(text, Ruru.type.small.copy(textDecoration = TextDecoration.Underline), c.ink2)
+    }
+}
+
+/** A tag under the title: small, quiet, not a button. "Yours" is a little stronger. */
+@Composable
+private fun TagChip(text: String, strong: Boolean) {
+    val c = Ruru.colors
+    Box(
+        Modifier
+            .clip(ChipShape)
+            .background(if (strong) c.eye.copy(alpha = 0.18f) else c.lineSoft)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    ) {
+        Txt(text, Ruru.type.small, if (strong) c.ink else c.ink2, maxLines = 1)
+    }
+}
+
+/** "Version 3" and a quiet "Earlier versions (2)" that opens the older ones in place: when each was added, Add, and Try when it is offered. */
+@Composable
+private fun VersionsBlock(
+    p: LibraryProfile,
+    list: VersionList?,
+    onToggle: () -> Unit,
+    onRetry: () -> Unit,
+    onAdd: (credit: String, code: String) -> Unit,
+    onTry: ((LibraryProfile) -> Unit)?,
+) {
+    val c = Ruru.colors
+    val open = list?.open == true
+    val earlierCount = (p.versions - 1).coerceAtLeast(1)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            Txt(stringResource(Res.string.library_version, p.version), Ruru.type.small, c.ink2, maxLines = 1)
+            val interaction = remember { MutableInteractionSource() }
+            Row(
+                Modifier
+                    .focusRing(interaction, RoundedCornerShape(4.dp))
+                    .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onToggle)
+                    .hoverable(interaction)
+                    .padding(vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Txt(
+                    if (open) stringResource(Res.string.library_hide_earlier) else stringResource(Res.string.library_earlier_versions, earlierCount),
+                    Ruru.type.small.copy(textDecoration = TextDecoration.Underline), c.ink2, maxLines = 2, modifier = Modifier.weight(1f, fill = false),
+                )
+                Spacer(Modifier.width(5.dp))
+                Canvas(Modifier.size(8.dp, 5.dp)) {
+                    val path = Path().apply {
+                        if (open) { moveTo(0f, size.height); lineTo(size.width / 2f, 0f); lineTo(size.width, size.height) }
+                        else { moveTo(0f, 0f); lineTo(size.width / 2f, size.height); lineTo(size.width, 0f) }
+                    }
+                    drawPath(path, c.ink2, style = Stroke(1.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+            }
+        }
+        if (list != null && list.open) {
+            val earlier = list.items.filter { it.version < p.version }
+            when {
+                list.loading -> Txt(stringResource(Res.string.library_versions_loading), Ruru.type.small, c.ink3, Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                list.failed -> Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Txt(stringResource(Res.string.library_versions_failed), Ruru.type.small, c.alarm, Modifier.weight(1f, fill = false))
+                    QuietButton(stringResource(Res.string.action_try_again), onRetry)
+                }
+                else -> Column(
+                    Modifier.fillMaxWidth().clip(SegmentShape).background(c.lineSoft).padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    for (v in earlier) EarlierVersionRow(p, v, onAdd, onTry)
+                }
+            }
         }
     }
-    val fill = if (voted) c.ink else Color.Transparent
-    val ink = if (voted) c.night else c.ink
-    Row(
-        Modifier
-            .pressSpring(interaction, !voted)
-            .heightIn(min = 32.dp)
-            .focusRing(interaction, ButtonShape)
-            .clip(ButtonShape)
-            .background(fill)
-            .border(1.dp, if (voted) c.ink else c.line, ButtonShape)
-            .clickable(enabled = !voted, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
-            .hoverable(interaction)
-            .padding(horizontal = 12.dp, vertical = 6.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Canvas(Modifier.size(12.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }) {
-            val s = size.width
-            val arrow = Path().apply {
-                moveTo(s * 0.5f, s * 0.08f)
-                lineTo(s * 0.94f, s * 0.86f)
-                lineTo(s * 0.06f, s * 0.86f)
-                close()
+}
+
+@Composable
+private fun EarlierVersionRow(p: LibraryProfile, v: LibraryVersion, onAdd: (credit: String, code: String) -> Unit, onTry: ((LibraryProfile) -> Unit)?) {
+    val c = Ruru.colors
+    val credit = creditText(p)
+    Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Txt(stringResource(Res.string.library_version, v.version), Ruru.type.bodyMedium, c.ink, maxLines = 1)
+        Txt(LibraryClient.dateOf(v.createdAt) ?: "", Ruru.type.small, c.ink3, Modifier.weight(1f), maxLines = 2)
+        if (onTry != null) QuietButton(stringResource(Res.string.library_try_short), { onTry(p.copy(code = v.code, version = v.version)) })
+        QuietButton(stringResource(Res.string.library_add), { onAdd(credit, v.code) })
+    }
+}
+
+/** The one menu button on a row and what it opens. */
+@Composable
+private fun RowMenu(
+    p: LibraryProfile,
+    mine: Boolean,
+    saved: Boolean,
+    hidden: Boolean,
+    reported: Boolean,
+    onShare: () -> Unit,
+    onCopyCode: () -> Unit,
+    onSave: () -> Unit,
+    onReport: (LibraryReason) -> Unit,
+    onHide: () -> Unit,
+    onTry: ((LibraryProfile) -> Unit)?,
+    onManage: ((LibraryProfile) -> Unit)?,
+) {
+    val c = Ruru.colors
+    var open by remember { mutableStateOf(false) }
+    var reporting by remember { mutableStateOf(false) }
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val fill = animateColorAsState(if (hovered || open) c.bark else Color.Transparent, hoverSpec())
+    val label = stringResource(Res.string.library_menu)
+    val touch = !LocalDesk.current
+    val act = Modifier
+        .clickable(role = Role.Button, interactionSource = interaction, indication = null) { reporting = false; open = !open }
+        .hoverable(interaction)
+        .semantics { contentDescription = label }
+    Box {
+        Box(
+            // On a phone the tappable area is at least 48 dp each way; the button is drawn as before.
+            Modifier
+                .then(if (touch) act.minTouch() else Modifier)
+                .pressSpring(interaction)
+                .size(32.dp)
+                .focusRing(interaction, RoundedCornerShape(7.dp))
+                .clip(RoundedCornerShape(7.dp))
+                .background(fill.value)
+                .then(if (touch) Modifier else act),
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(Modifier.size(16.dp)) {
+                val r = 1.6.dp.toPx()
+                for (i in 0..2) drawCircle(c.ink2, r, Offset(size.width * (0.18f + 0.32f * i), size.height / 2f))
             }
-            if (voted) drawPath(arrow, ink) else drawPath(arrow, ink, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
-        Spacer(Modifier.width(6.dp))
-        Txt(stringResource(if (voted) Res.string.library_upvoted else Res.string.library_upvote), Ruru.type.bodyMedium, ink, maxLines = 1)
+        if (open) {
+            val menuFocus = remember { FocusRequester() }
+            Popup(popupPositionProvider = MenuPosition, onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
+                // Escape closes the menu and nothing else: the key is taken here, so the page behind it (which goes back on Escape) never sees it.
+                LaunchedEffect(Unit) { runCatching { menuFocus.requestFocus() } }
+                Column(
+                    Modifier
+                        .widthIn(min = 200.dp, max = 260.dp)
+                        .shadow(10.dp, MenuShape)
+                        .clip(MenuShape)
+                        .background(c.bough)
+                        .border(1.dp, c.line, MenuShape)
+                        .onPreviewKeyEvent { e ->
+                            if (e.key == Key.Escape) {
+                                if (e.type == KeyEventType.KeyDown) { open = false; reporting = false }
+                                true
+                            } else false
+                        }
+                        .focusRequester(menuFocus)
+                        .focusable()
+                        .padding(vertical = 6.dp),
+                ) {
+                    val close = { open = false }
+                    if (reporting) {
+                        Txt(stringResource(Res.string.library_report_title), Ruru.type.small, c.ink3, Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
+                        MenuItem(stringResource(Res.string.library_reason_name)) { close(); onReport(LibraryReason.NAME) }
+                        MenuItem(stringResource(Res.string.library_reason_sound)) { close(); onReport(LibraryReason.SOUND) }
+                        MenuItem(stringResource(Res.string.library_reason_spam)) { close(); onReport(LibraryReason.SPAM) }
+                        MenuItem(stringResource(Res.string.library_back)) { reporting = false }
+                    } else {
+                        if (onTry != null) MenuItem(stringResource(Res.string.library_try)) { close(); onTry(p) }
+                        MenuItem(stringResource(Res.string.library_share_link)) { close(); onShare() }
+                        MenuItem(stringResource(Res.string.library_copy_code)) { close(); onCopyCode() }
+                        MenuItem(if (saved) stringResource(Res.string.library_unsave) else stringResource(Res.string.library_save)) { close(); onSave() }
+                        if (onManage != null) MenuItem(stringResource(Res.string.library_manage)) { close(); onManage(p) }
+                        if (!mine) {
+                            // AutoEq rows have no uploader to report: only the community's profiles can be reported.
+                            if (p.source != "autoeq") {
+                                if (reported) MenuItem(stringResource(Res.string.library_reported), enabled = false) { }
+                                else MenuItem(stringResource(Res.string.library_report)) { reporting = true }
+                            }
+                            MenuItem(if (hidden) stringResource(Res.string.library_unhide) else stringResource(Res.string.library_hide)) { close(); onHide() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuItem(text: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val c = Ruru.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val fill = animateColorAsState(if (hovered && enabled) c.bark else Color.Transparent, hoverSpec())
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 40.dp)
+            .focusRing(interaction, RoundedCornerShape(6.dp))
+            .background(fill.value)
+            .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
+            .hoverable(interaction)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        contentAlignment = Alignment.CenterStart,
+    ) {
+        Txt(text, Ruru.type.body, if (enabled) c.ink else c.ink3, maxLines = 2)
+    }
+}
+
+/** Under the button, right edges together; above it when there is no room below; always inside the window. */
+private object MenuPosition : PopupPositionProvider {
+    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+        val gap = 4
+        val x = (anchorBounds.right - popupContentSize.width).coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
+        var y = anchorBounds.bottom + gap
+        if (y + popupContentSize.height > windowSize.height) y = anchorBounds.top - popupContentSize.height - gap
+        return IntOffset(x, y.coerceIn(0, (windowSize.height - popupContentSize.height).coerceAtLeast(0)))
     }
 }
 

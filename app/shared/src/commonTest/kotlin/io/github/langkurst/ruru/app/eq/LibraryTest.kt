@@ -122,9 +122,9 @@ class LibraryTest {
 
     @Test
     fun `the request carries only what is set, percent-encoded`() {
-        assertEquals("sort=votes&limit=20", LibraryQuery().toQueryString())
+        assertEquals("sort=top&limit=20", LibraryQuery().toQueryString())
         val q = LibraryQuery(maker = "Sony", model = "WH-1000XM5", text = "warm & bright é", cursor = "a/b=c")
-        assertEquals("maker=Sony&model=WH-1000XM5&q=warm%20%26%20bright%20%C3%A9&sort=votes&limit=20&cursor=a%2Fb%3Dc", q.toQueryString())
+        assertEquals("maker=Sony&model=WH-1000XM5&q=warm%20%26%20bright%20%C3%A9&sort=top&limit=20&cursor=a%2Fb%3Dc", q.toQueryString())
         assertEquals("https://ruru-app.pages.dev/api/library?sort=new&limit=50", LibraryClient.listUrl(LibraryQuery(sort = LibrarySort.NEW, limit = 999)))
         assertEquals("""{"id":"p1","install":"abc"}""", LibraryClient.voteBody("p1", "abc"))
         assertEquals("https://ruru-app.pages.dev/api/vote", LibraryClient.VOTE_URL)

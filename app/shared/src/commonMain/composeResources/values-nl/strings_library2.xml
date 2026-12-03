@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library page: sort tabs, tags, uploaders, versions, the row menu, reports and the vote control. %1$s and %1$d are filled in by the app: keep them. -->
+    <plurals name="library_vote_label">
+        <item quantity="one">Upvoten, %1$d persoon</item>
+        <item quantity="other">Upvoten, %1$d personen</item>
+    </plurals>
+    <string name="library_vote_remove">Je upvote intrekken</string>
+    <string name="library_unvote_failed">Je upvote kon niet worden ingetrokken. Probeer het opnieuw.</string>
+    <string name="library_sort_label">Sorteren op</string>
+    <string name="library_sort_top">Top</string>
+    <string name="library_sort_trending">Trending</string>
+    <string name="library_sort_new">Nieuw</string>
+    <string name="library_sort_week">Deze week</string>
+    <string name="library_chip_saved">Bewaard</string>
+    <string name="library_tag_bass">Bas</string>
+    <string name="library_tag_neutral">Neutraal</string>
+    <string name="library_tag_warm">Warm</string>
+    <string name="library_tag_bright">Helder</string>
+    <string name="library_tag_vocals">Zang</string>
+    <string name="library_tag_gaming">Gaming</string>
+    <string name="library_tag_films">Films</string>
+    <string name="library_tag_podcasts">Podcasts</string>
+    <string name="library_more_from">Meer van %1$s</string>
+    <string name="library_more_from_hint">%1$s. Meer van deze persoon tonen</string>
+    <string name="library_filter_remove">Filter verwijderen</string>
+    <string name="library_yours">Van jou</string>
+    <string name="library_version">Versie %1$d</string>
+    <string name="library_earlier_versions">Eerdere versies (%1$d)</string>
+    <string name="library_hide_earlier">Eerdere versies verbergen</string>
+    <string name="library_versions_loading">Eerdere versies laden</string>
+    <string name="library_versions_failed">Ruru kon de eerdere versies niet laden.</string>
+    <string name="library_try">30 seconden proberen</string>
+    <string name="library_try_short">Proberen</string>
+    <string name="library_menu">Meer opties</string>
+    <string name="library_manage">Beheren</string>
+    <string name="library_share_link">Link delen</string>
+    <string name="library_copy_code">Code kopiëren</string>
+    <string name="library_save">Bewaren</string>
+    <string name="library_unsave">Uit Bewaard halen</string>
+    <string name="library_report">Melden</string>
+    <string name="library_reported">Gemeld</string>
+    <string name="library_hide">Voor mij verbergen</string>
+    <string name="library_unhide">Weer tonen</string>
+    <string name="library_report_title">Waarom meld je dit?</string>
+    <string name="library_reason_name">Grove of beledigende naam</string>
+    <string name="library_reason_sound">Klinkt verkeerd</string>
+    <string name="library_reason_spam">Spam</string>
+    <string name="library_notice_link">Link gekopieerd</string>
+    <string name="library_notice_code">Code gekopieerd</string>
+    <string name="library_notice_reported">Bedankt. We kijken ernaar.</string>
+    <string name="library_notice_report_failed">De melding is niet aangekomen. Probeer het opnieuw.</string>
+    <string name="library_notice_hidden">Voor jou verborgen</string>
+    <string name="library_undo">Ongedaan maken</string>
+    <string name="library_show_hidden">Verborgen tonen (%1$d)</string>
+    <string name="library_hide_hidden">Weer verbergen</string>
+    <string name="library_empty_saved">Nog niets bewaard. Open het menu van een profiel en kies Bewaren.</string>
+    <string name="library_leave_saved">Terug naar de bibliotheek</string>
+    <string name="library_empty_filter">Hier zijn nog geen profielen.</string>
+    <string name="library_clear_filters">Filters wissen</string>
+    <string name="library_credit_someone">Gedeeld door iemand</string>
+</resources>

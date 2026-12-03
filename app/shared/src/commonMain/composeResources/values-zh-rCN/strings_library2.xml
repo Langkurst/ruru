@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library page: sort tabs, tags, uploaders, versions, the row menu, reports and the vote control. %1$s and %1$d are filled in by the app: keep them. -->
+    <plurals name="library_vote_label">
+        <item quantity="other">点赞，%1$d 人</item>
+    </plurals>
+    <string name="library_vote_remove">取消点赞</string>
+    <string name="library_unvote_failed">无法取消点赞。请重试。</string>
+    <string name="library_sort_label">排序方式</string>
+    <string name="library_sort_top">热门</string>
+    <string name="library_sort_trending">趋势</string>
+    <string name="library_sort_new">最新</string>
+    <string name="library_sort_week">本周</string>
+    <string name="library_chip_saved">已收藏</string>
+    <string name="library_tag_bass">低音</string>
+    <string name="library_tag_neutral">中性</string>
+    <string name="library_tag_warm">温暖</string>
+    <string name="library_tag_bright">明亮</string>
+    <string name="library_tag_vocals">人声</string>
+    <string name="library_tag_gaming">游戏</string>
+    <string name="library_tag_films">电影</string>
+    <string name="library_tag_podcasts">播客</string>
+    <string name="library_more_from">%1$s 的更多</string>
+    <string name="library_more_from_hint">%1$s。查看此人的更多内容</string>
+    <string name="library_filter_remove">移除筛选</string>
+    <string name="library_yours">我的</string>
+    <string name="library_version">版本 %1$d</string>
+    <string name="library_earlier_versions">早期版本 (%1$d)</string>
+    <string name="library_hide_earlier">隐藏早期版本</string>
+    <string name="library_versions_loading">正在加载早期版本</string>
+    <string name="library_versions_failed">Ruru 无法加载早期版本。</string>
+    <string name="library_try">试用 30 秒</string>
+    <string name="library_try_short">试用</string>
+    <string name="library_menu">更多选项</string>
+    <string name="library_manage">管理</string>
+    <string name="library_share_link">分享链接</string>
+    <string name="library_copy_code">复制代码</string>
+    <string name="library_save">收藏</string>
+    <string name="library_unsave">取消收藏</string>
+    <string name="library_report">举报</string>
+    <string name="library_reported">已举报</string>
+    <string name="library_hide">对我隐藏</string>
+    <string name="library_unhide">重新显示</string>
+    <string name="library_report_title">为什么举报？</string>
+    <string name="library_reason_name">名称不礼貌或冒犯</string>
+    <string name="library_reason_sound">听起来不对</string>
+    <string name="library_reason_spam">垃圾信息</string>
+    <string name="library_notice_link">已复制链接</string>
+    <string name="library_notice_code">已复制代码</string>
+    <string name="library_notice_reported">谢谢。我们会查看。</string>
+    <string name="library_notice_report_failed">举报没有发出去。请重试。</string>
+    <string name="library_notice_hidden">已对你隐藏</string>
+    <string name="library_undo">撤销</string>
+    <string name="library_show_hidden">显示已隐藏 (%1$d)</string>
+    <string name="library_hide_hidden">再次隐藏</string>
+    <string name="library_empty_saved">还没有收藏。打开某个配置文件的菜单，选择收藏。</string>
+    <string name="library_leave_saved">返回资料库</string>
+    <string name="library_empty_filter">这里还没有配置文件。</string>
+    <string name="library_clear_filters">清除筛选</string>
+    <string name="library_credit_someone">由某人分享</string>
+</resources>

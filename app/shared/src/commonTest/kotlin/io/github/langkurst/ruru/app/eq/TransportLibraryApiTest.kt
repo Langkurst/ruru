@@ -23,7 +23,7 @@ class TransportLibraryApiTest {
         val result = TransportLibraryApi(t).list(LibraryQuery(maker = "Sony", model = "WH-1000XM5"))
         assertEquals(emptyList(), result.profiles)
         assertEquals(1, t.gets.size)
-        assertEquals("https://ruru-app.pages.dev/api/library?maker=Sony&model=WH-1000XM5&sort=votes&limit=20", t.gets[0].first)
+        assertEquals("https://ruru-app.pages.dev/api/library?maker=Sony&model=WH-1000XM5&sort=top&limit=20", t.gets[0].first)
         assertEquals(TransportLibraryApi.LIST_MAX_BYTES, t.gets[0].second)
         assertEquals(0, t.posts.size)
     }

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library page: sort tabs, tags, uploaders, versions, the row menu, reports and the vote control. %1$s and %1$d are filled in by the app: keep them. -->
+    <plurals name="library_vote_label">
+        <item quantity="other">추천, %1$d명</item>
+    </plurals>
+    <string name="library_vote_remove">추천 취소</string>
+    <string name="library_unvote_failed">추천을 취소하지 못했습니다. 다시 시도하세요.</string>
+    <string name="library_sort_label">정렬</string>
+    <string name="library_sort_top">인기</string>
+    <string name="library_sort_trending">급상승</string>
+    <string name="library_sort_new">최신</string>
+    <string name="library_sort_week">이번 주</string>
+    <string name="library_chip_saved">저장됨</string>
+    <string name="library_tag_bass">베이스</string>
+    <string name="library_tag_neutral">뉴트럴</string>
+    <string name="library_tag_warm">따뜻함</string>
+    <string name="library_tag_bright">밝음</string>
+    <string name="library_tag_vocals">보컬</string>
+    <string name="library_tag_gaming">게임</string>
+    <string name="library_tag_films">영화</string>
+    <string name="library_tag_podcasts">팟캐스트</string>
+    <string name="library_more_from">%1$s 님의 다른 프로필</string>
+    <string name="library_more_from_hint">%1$s. 이 사람의 다른 프로필 보기</string>
+    <string name="library_filter_remove">필터 해제</string>
+    <string name="library_yours">내 프로필</string>
+    <string name="library_version">버전 %1$d</string>
+    <string name="library_earlier_versions">이전 버전 (%1$d)</string>
+    <string name="library_hide_earlier">이전 버전 숨기기</string>
+    <string name="library_versions_loading">이전 버전을 불러오는 중</string>
+    <string name="library_versions_failed">이전 버전을 불러오지 못했습니다.</string>
+    <string name="library_try">30초 동안 써 보기</string>
+    <string name="library_try_short">써 보기</string>
+    <string name="library_menu">옵션 더 보기</string>
+    <string name="library_manage">관리</string>
+    <string name="library_share_link">링크 공유</string>
+    <string name="library_copy_code">코드 복사</string>
+    <string name="library_save">저장</string>
+    <string name="library_unsave">저장 해제</string>
+    <string name="library_report">신고</string>
+    <string name="library_reported">신고함</string>
+    <string name="library_hide">나에게 숨기기</string>
+    <string name="library_unhide">다시 표시</string>
+    <string name="library_report_title">신고하는 이유가 무엇인가요?</string>
+    <string name="library_reason_name">무례하거나 불쾌한 이름</string>
+    <string name="library_reason_sound">소리가 이상함</string>
+    <string name="library_reason_spam">스팸</string>
+    <string name="library_notice_link">링크를 복사했습니다</string>
+    <string name="library_notice_code">코드를 복사했습니다</string>
+    <string name="library_notice_reported">감사합니다. 확인해 보겠습니다.</string>
+    <string name="library_notice_report_failed">신고를 보내지 못했습니다. 다시 시도하세요.</string>
+    <string name="library_notice_hidden">숨겼습니다</string>
+    <string name="library_undo">실행 취소</string>
+    <string name="library_show_hidden">숨긴 항목 보기 (%1$d)</string>
+    <string name="library_hide_hidden">다시 숨기기</string>
+    <string name="library_empty_saved">아직 저장한 것이 없습니다. 프로필 메뉴에서 저장을 선택하세요.</string>
+    <string name="library_leave_saved">라이브러리로 돌아가기</string>
+    <string name="library_empty_filter">여기에는 아직 프로필이 없습니다.</string>
+    <string name="library_clear_filters">필터 지우기</string>
+    <string name="library_credit_someone">누군가 공유함</string>
+</resources>

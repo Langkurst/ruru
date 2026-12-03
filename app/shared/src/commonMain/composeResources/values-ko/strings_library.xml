@@ -11,16 +11,11 @@
     <string name="library_empty_search">검색과 맞는 프로필이 없습니다.</string>
     <string name="library_show_more">더 보기</string>
     <string name="library_add">추가</string>
-    <string name="library_upvote">추천</string>
-    <string name="library_upvoted">추천함</string>
     <string name="library_credit_autoeq">AutoEq</string>
     <string name="library_credit_autoeq_by">AutoEq, 측정: %1$s</string>
     <string name="library_credit_community">공유: %1$s</string>
     <string name="library_credit_community_anon">커뮤니티가 공유함</string>
     <string name="library_vote_failed">추천을 보내지 못했습니다. 다시 시도하세요.</string>
-    <plurals name="library_votes">
-        <item quantity="other">%1$d표</item>
-    </plurals>
     <string name="library_curve_preview">%1$s 곡선</string>
     <string name="prompt_title">이 프로필을 추가할까요?</string>
     <string name="prompt_source">출처: %1$s</string>
