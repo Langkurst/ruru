@@ -289,4 +289,8 @@
     <string name="transfer_of">%1$s / %2$s %3$s</string>
     <string name="transfer_decimal">.</string>
     <string name="transfer_left_seconds">残り約%1$d秒</string>
+    <!-- Pending changes: the spinner row's second line, and the line under the modes once the headphones confirm (the time uses transfer_decimal) -->
+    <string name="status_switching">切り替え中</string>
+    <string name="mode_confirmed">ヘッドホンが%1$sを確認しました</string>
+    <string name="seconds_short">%1$s 秒</string>
 </resources>

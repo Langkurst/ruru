@@ -293,4 +293,8 @@
     <string name="transfer_of">%1$s de %2$s %3$s</string>
     <string name="transfer_decimal">,</string>
     <string name="transfer_left_seconds">restam cerca de %1$d s</string>
+    <!-- Pending changes: the spinner row's second line, and the line under the modes once the headphones confirm (the time uses transfer_decimal) -->
+    <string name="status_switching">Trocando</string>
+    <string name="mode_confirmed">%1$s confirmado pelos fones de ouvido</string>
+    <string name="seconds_short">%1$s s</string>
 </resources>
