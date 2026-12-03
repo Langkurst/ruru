@@ -1,0 +1,38 @@
+package io.github.langkurst.ruru.ui
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
+import kotlin.math.pow
+import kotlin.test.Test
+import kotlin.test.assertTrue
+
+/** WCAG contrast of the ink ramp on the page (night) and on panels (bough), both themes: ink and ink-2 at least 7, ink-3 at least 4.5. */
+class ThemeContrastTest {
+    private fun channel(v: Float): Double = if (v <= 0.03928f) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
+
+    private fun luminance(c: Color): Double = 0.2126 * channel(c.red) + 0.7152 * channel(c.green) + 0.0722 * channel(c.blue)
+
+    private fun contrast(fg: Color, bg: Color): Double {
+        val a = luminance(fg.compositeOver(bg))
+        val b = luminance(bg)
+        return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+    }
+
+    private fun check(name: String, colours: RuruColors) {
+        for ((surface, bg) in listOf("night" to colours.night, "bough" to colours.bough)) {
+            val ink = contrast(colours.ink, bg)
+            val ink2 = contrast(colours.ink2, bg)
+            val ink3 = contrast(colours.ink3, bg)
+            println("contrast $name on $surface: ink %.2f, ink-2 %.2f, ink-3 %.2f".format(ink, ink2, ink3))
+            assertTrue(ink >= 7.0, "$name ink on $surface is $ink")
+            assertTrue(ink2 >= 7.0, "$name ink-2 on $surface is $ink2")
+            assertTrue(ink3 >= 4.5, "$name ink-3 on $surface is $ink3")
+        }
+    }
+
+    @Test
+    fun `dark ink ramp is readable on night and bough`() = check("dark", DarkColors)
+
+    @Test
+    fun `light ink ramp is readable on night and bough`() = check("light", LightColors)
+}
