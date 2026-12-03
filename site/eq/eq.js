@@ -1,6 +1,7 @@
 // The library page: filters, search, sort tabs, tag filter, the cards, and one profile on its own (#p=<id>).
 import { parse, toFileText } from './eqcore.js';
-import { t, h, api, installId, votedIds, rememberVote, forgetVote, TAGS, shareUrl, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
+import { sourceLine } from './cardtext.js';
+import { t, h, owlIcon, api, installId, votedIds, rememberVote, forgetVote, TAGS, shareUrl, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 const grid = $('eq-grid'), statusEl = $('eq-status'), moreBtn = $('eq-more');
@@ -53,12 +54,13 @@ function card(p) {
   const made = [p.maker, p.model, p.generation].filter(Boolean).join(' ');
   const countEl = h('span', { class: 'count' }, String(p.votes));
   const label = h('span', {}, voted.has(p.id) ? t('js.eq.upvoted') : t('js.eq.upvote'));
-  const up = h('button', { type: 'button', class: 'file up', 'aria-pressed': voted.has(p.id) }, h('span', { 'aria-hidden': 'true' }, '▲'), label, countEl);
+  const up = h('button', { type: 'button', class: 'file up', 'aria-pressed': voted.has(p.id) }, owlIcon(voted.has(p.id)), label, countEl);
   up.setAttribute('aria-label', t('js.eq.votes', { n: p.votes }));
   const showVote = (on, n) => {
     countEl.textContent = String(n);
     label.textContent = on ? t('js.eq.upvoted') : t('js.eq.upvote');
     up.setAttribute('aria-pressed', String(on));
+    up.firstChild.replaceWith(owlIcon(on));
     up.setAttribute('aria-label', on ? t('js.eq.takeBack') + ' (' + t('js.eq.votes', { n }) + ')' : t('js.eq.votes', { n }));
   };
   if (voted.has(p.id)) showVote(true, p.votes);
@@ -89,15 +91,12 @@ function card(p) {
   });
 
   const note = h('p', { class: 'small eq-note' }, p.note || '');
-  const source = p.source === 'autoeq' ? t('js.eq.sourceAutoeq') : t('js.eq.sourceCommunity');
-  const by = p.name ? t('js.eq.by', { name: p.name }) : '';
-  const version = p.versions > 1 ? t('js.eq.version', { n: p.version }) : '';
   return h('li', { class: 'eq-card' },
     h('h3', {}, p.title),
     h('p', { class: 'small eq-made' }, made),
     curveSvg(p.code, 160, 48),
     p.tags && p.tags.length ? h('p', { class: 'eq-tags' }, p.tags.map((x) => h('span', { class: 'tag' }, t('js.tag.' + x)))) : null,
-    h('p', { class: 'small eq-source' }, [source, p.credit ? t('js.eq.credit', { credit: p.credit }) : '', by, version].filter(Boolean).join(' · ')),
+    h('p', { class: 'small eq-source' }, sourceLine(p, t)),
     note,
     h('div', { class: 'eq-actions' }, up, open, copy, file, link));
 }

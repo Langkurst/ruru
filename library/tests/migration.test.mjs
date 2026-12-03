@@ -71,7 +71,12 @@ test('0002: the indexes are back, the unique curve rule still holds, "hidden" is
   const db = liveLikeDb();
   db.exec(read('0002_community_v2.sql'));
   const idx = dump(db, "SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'profiles'").map((r) => r.name);
-  for (const n of ['profiles_code_hash', 'profiles_by_votes', 'profiles_by_new', 'profiles_by_model', 'profiles_by_owner']) assert.ok(idx.includes(n), n);
+  for (const n of ['profiles_code_hash', 'profiles_by_votes', 'profiles_by_new', 'profiles_by_model', 'profiles_by_owner', 'profiles_by_trend', 'profiles_by_cday']) assert.ok(idx.includes(n), n);
+  // trend is the last seven days of votes as of today; cday is the day a profile was shared (a generated column)
+  const today = Math.floor(NOW / 86400);
+  const a = db.prepare("SELECT trend, trend_day, cday FROM profiles WHERE id = 'aaaaaaaaaaaa'").get();
+  assert.deepEqual({ ...a }, { trend: 2, trend_day: today, cday: Math.floor(1000 / 86400) });
+  assert.equal(db.prepare("SELECT trend FROM profiles WHERE id = 'bbbbbbbbbbbb'").get().trend, 2);
   const ins = (id, hash, status) => db.prepare("INSERT INTO profiles (id, title, maker, model, code, code_hash, source, status, created_at) VALUES (?, 't', 'm', 'm', 'c', ?, 'community', ?, 1)").run(id, hash, status);
   assert.throws(() => ins('eeeeeeeeeeee', 'hash-b', 'approved'), /UNIQUE/);
   ins('eeeeeeeeeeee', 'hash-d', 'approved');                        // a rejected row's curve may be shared again, as before

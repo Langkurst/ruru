@@ -57,7 +57,11 @@ const fail = (status, error, message) => json({ error, message }, status);
 
 class Refusal extends Error { constructor(status, error, message) { super(error); this.status = status; this.error = error; this.msg = message || error; } }
 
-const isHold = (env) => env.LIBRARY_HOLD === '1' || env.LIBRARY_HOLD === 1 || env.LIBRARY_HOLD === 'true';
+/** The hold switch: 1, true or yes (any case, spaces ignored) means new uploads, edits and versions wait for the site owner. */
+const isHold = (env) => {
+  const v = env.LIBRARY_HOLD;
+  return v === true || v === 1 || (typeof v === 'string' && ['1', 'true', 'yes'].includes(v.trim().toLowerCase()));
+};
 
 // ---------------------------------------------------------------- helpers
 
@@ -186,16 +190,36 @@ function builder() {
 
 // ---------------------------------------------------------------- reading
 
+const PCOLS = COLS.split(', ').map((c) => 'p.' + c).join(', ');
+const DAY = 86400;
+
+/**
+ * Trending counts the votes of the last seven days. profiles.trend holds that count as of profiles.trend_day and is recomputed
+ * by every counted vote and unvote; votes that have aged out since do not change it until someone looks. So the first Trending
+ * read of each day recomputes the profiles that have a trend above zero (those voted for in the last week or so), once.
+ */
+async function rollTrend(env, today) {
+  const key = `trend-roll|${today}`;
+  if (await env.DB.prepare('SELECT 1 AS ok FROM rate_hits WHERE key = ?1').bind(key).first()) return;
+  const sum = 'COALESCE((SELECT SUM(n) FROM vote_days WHERE profile_id = %ID% AND day >= ?1 - 6), 0)';
+  await env.DB.batch([
+    env.DB.prepare(`UPDATE profiles SET trend = ${sum.replace('%ID%', 'profiles.id')}, trend_day = ?1 WHERE status IN ('approved', 'hidden', 'pending', 'rejected') AND trend > 0 AND trend_day < ?1 AND trend <> ${sum.replace('%ID%', 'profiles.id')}`).bind(today),
+    env.DB.prepare(`UPDATE profile_tags SET trend = (SELECT trend FROM profiles WHERE id = profile_tags.profile_id) WHERE tag IN (${TAGS.map((t) => `'${t}'`).join(',')}) AND trend > 0 AND trend <> (SELECT trend FROM profiles WHERE id = profile_tags.profile_id)`),
+    env.DB.prepare('INSERT OR IGNORE INTO rate_hits (key, expires_at, count) VALUES (?1, ?2, 1)').bind(key, (today + 3) * DAY),
+  ]);
+}
+
 async function listLibrary(request, env, deps) {
   if (!env.DB) throw new Refusal(503, 'not_set_up', 'The library is not set up yet.');
   const u = new URL(request.url).searchParams;
   const now = Math.floor(deps.now() / 1000);
+  const today = Math.floor(now / DAY);
 
   // A set of ids (the Saved list, a share link): those that are approved, any order; nothing else applies.
   if (u.has('ids')) {
     const ids = [...new Set((u.get('ids') || '').split(',').map((s) => s.trim()).filter((s) => ID_RE.test(s)))].slice(0, IDS_MAX);
     if (!ids.length) return etagged(request, JSON.stringify({ profiles: [], next: null }), 60);
-    const { results } = await env.DB.prepare(`SELECT ${COLS} FROM profiles WHERE status = 'approved' AND id IN (${ids.map((_, i) => `?${i + 1}`).join(',')}) ORDER BY id`).bind(...ids).all();
+    const { results } = await env.DB.prepare(`SELECT ${COLS} FROM profiles WHERE id IN (${ids.map((_, i) => `?${i + 1}`).join(',')}) AND +status = 'approved' ORDER BY id`).bind(...ids).all();
     return etagged(request, JSON.stringify({ profiles: results.map(rowToProfile), next: null }), 60);
   }
 
@@ -210,79 +234,70 @@ async function listLibrary(request, env, deps) {
   const cur = u.get('cursor') ? b64d(u.get('cursor')) : null;
   if (u.get('cursor') && !cur) throw badCursor();
 
+  // A tag list is read from the tag rows, which carry copies of the sort keys, so its page comes straight off an index.
+  // This week is read one day at a time (below) and filters by tag with a lookup instead.
+  const byTag = Boolean(tag) && sort !== 'week';
+  const K = byTag ? { votes: 't.votes', created: 't.created_at', id: 't.profile_id', trend: 't.trend' } : { votes: 'p.votes', created: 'p.created_at', id: 'p.id', trend: 'p.trend' };
+  const from = byTag ? 'profile_tags t JOIN profiles p ON p.id = t.profile_id' : owner && sort !== 'week' ? 'profiles p INDEXED BY profiles_by_owner' : 'profiles p';
+  const keys = `${K.votes} AS kv, ${K.created} AS kc, ${K.id} AS ki, ${K.trend} AS kt`;
+
   // The filters every list shares.
   const filters = (b) => {
-    b.where.push("status = 'approved'");
+    if (byTag) b.add('t.tag = ?', tag);
+    b.where.push("p.status = 'approved'");
     for (const k of ['maker', 'model', 'generation']) {
       const v = clean(u.get(k) || '');
-      if (v) b.add(`${k} = ? COLLATE NOCASE`, v.slice(0, 60));
+      if (v) b.add(`p.${k} = ? COLLATE NOCASE`, v.slice(0, 60));
     }
     for (const word of q.split(' ').filter(Boolean).slice(0, 5)) {
-      b.add("lower(title || ' ' || maker || ' ' || model || ' ' || generation || ' ' || credit || ' ' || name) LIKE ? ESCAPE '\\'", `%${likeEscape(word)}%`);
+      b.add("lower(p.title || ' ' || p.maker || ' ' || p.model || ' ' || p.generation || ' ' || p.credit || ' ' || p.name) LIKE ? ESCAPE '\\'", `%${likeEscape(word)}%`);
     }
-    if (tag) b.add('id IN (SELECT profile_id FROM profile_tags WHERE tag = ?)', tag);
-    if (owner) b.add('owner = ?', owner);
+    if (tag && !byTag) b.add('p.id IN (SELECT profile_id FROM profile_tags WHERE tag = ?)', tag);
+    if (owner) b.add('p.owner = ?', owner);
   };
-  const keyset = (b, v, wn) => { // after (votes, created_at, id) = v; for Trending also after the week's count wn
-    if (v.length !== 3 || !isInt(v[0]) || !isInt(v[1]) || typeof v[2] !== 'string') throw badCursor();
-    const [x, y, z] = [b.arg(v[0]), b.arg(v[1]), b.arg(v[2])];
-    const rest = `(votes < ${x} OR (votes = ${x} AND (created_at < ${y} OR (created_at = ${y} AND id < ${z}))))`;
-    if (wn === undefined) b.where.push(rest);
-    else { const w = b.arg(wn); b.where.push(`(wn < ${w} OR (wn = ${w} AND ${rest}))`); }
+  // After the page marker: a row-value comparison, so the index is read from where the last page stopped.
+  const after = (b, cols, v, last) => {
+    if (v.length !== cols.length || !v.every((x, i) => (i === cols.length - 1 && last === 'text' ? typeof x === 'string' : isInt(x)))) throw badCursor();
+    b.where.push(`(${cols.join(', ')}) < (${v.map((x) => b.arg(x)).join(', ')})`);
   };
-  const run = async (b, sql, n) => (await env.DB.prepare(`SELECT ${COLS}${sql.select || ''} FROM ${sql.from || 'profiles'} WHERE ${b.where.join(' AND ')} ORDER BY ${sql.order} LIMIT ${n}`).bind(...b.args).all()).results;
+  const select = (b, order, n, extra = '') => env.DB.prepare(`SELECT ${PCOLS}, ${keys} FROM ${from} WHERE ${b.where.join(' AND ')}${extra} ORDER BY ${order} LIMIT ${n}`).bind(...b.args);
+  const nextOf = (rows, page) => {
+    const last = page[page.length - 1];
+    if (rows.length <= limit || !last) return null;
+    if (sort === 'new') return b64e([last.kc, last.ki]);
+    if (sort === 'trending') return b64e([last.kt, last.kv, last.kc, last.ki]);
+    return b64e([last.kv, last.kc, last.ki]);
+  };
 
-  let page, next = null;
+  let rows;
   if (sort === 'new') {
     const b = builder(); filters(b);
-    if (cur) {
-      if (cur.length !== 2 || !isInt(cur[0]) || typeof cur[1] !== 'string') throw badCursor();
-      const [x, y] = [b.arg(cur[0]), b.arg(cur[1])];
-      b.where.push(`(created_at < ${x} OR (created_at = ${x} AND id < ${y}))`);
-    }
-    const rows = await run(b, { order: 'created_at DESC, id DESC' }, limit + 1);
-    page = rows.slice(0, limit);
-    const last = page[page.length - 1];
-    if (rows.length > limit && last) next = b64e([last.created_at, last.id]);
-  } else if (sort === 'top' || sort === 'week') {
+    if (cur) after(b, [K.created, K.id], cur, 'text');
+    rows = (await select(b, `${K.created} DESC, ${K.id} DESC`, limit + 1).all()).results;
+  } else if (sort === 'top') {
     const b = builder(); filters(b);
-    if (sort === 'week') b.where.push(`created_at >= ${b.arg(now - WEEK)}`);
-    if (cur) keyset(b, cur);
-    const rows = await run(b, { order: 'votes DESC, created_at DESC, id DESC' }, limit + 1);
-    page = rows.slice(0, limit);
-    const last = page[page.length - 1];
-    if (rows.length > limit && last) next = b64e([last.votes, last.created_at, last.id]);
+    if (cur) after(b, [K.votes, K.created, K.id], cur, 'text');
+    rows = (await select(b, `${K.votes} DESC, ${K.created} DESC, ${K.id} DESC`, limit + 1).all()).results;
+  } else if (sort === 'trending') {
+    await rollTrend(env, today);
+    const b = builder(); filters(b);
+    if (cur) after(b, [K.trend, K.votes, K.created, K.id], cur, 'text');
+    rows = (await select(b, `${K.trend} DESC, ${K.votes} DESC, ${K.created} DESC, ${K.id} DESC`, limit + 1).all()).results;
   } else {
-    // Trending: the most votes in the last seven days (from vote_days, a few rows), then ties by total votes and newest; the
-    // profiles with no vote that week follow in the Top order. Two cheap queries, never a pass over every vote.
-    const dayFrom = Math.floor(now / 86400) - 6;
-    const phase = cur ? cur[0] : 1;
-    if (cur && phase !== 1 && phase !== 2) throw badCursor();
-    let rows = [];
-    if (phase === 1) {
+    // This week: what was shared in the last seven days (today and the six days before), most votes first. One index range per
+    // day (status, day, votes), each cut off after one page, merged here: a page costs a few rows a day, not every row of the week.
+    const batch = [];
+    for (let d = today; d > today - 7; d--) {
       const b = builder(); filters(b);
-      const d = b.arg(dayFrom);
-      if (cur) {
-        if (cur.length !== 5 || !isInt(cur[1])) throw badCursor();
-        keyset(b, cur.slice(2), cur[1]);
-      }
-      rows = (await run(b, {
-        select: ', wn', from: `profiles JOIN (SELECT profile_id AS pid, SUM(n) AS wn FROM vote_days WHERE day >= ${d} GROUP BY profile_id) t ON t.pid = profiles.id`,
-        order: 'wn DESC, votes DESC, created_at DESC, id DESC',
-      }, limit + 1)).map((r) => ({ ...r, phase: 1 }));
+      b.add('p.cday = ?', d);
+      if (cur) after(b, [K.votes, K.created, K.id], cur, 'text');
+      batch.push(select(b, `${K.votes} DESC, ${K.created} DESC, ${K.id} DESC`, limit + 1));
     }
-    if (rows.length < limit + 1) {
-      const b = builder(); filters(b);
-      b.where.push(`id NOT IN (SELECT profile_id FROM vote_days WHERE day >= ${b.arg(dayFrom)})`);
-      if (cur && phase === 2) { if (cur.length !== 4) throw badCursor(); keyset(b, cur.slice(1)); }
-      const more = await run(b, { order: 'votes DESC, created_at DESC, id DESC' }, limit + 1 - rows.length);
-      rows = rows.concat(more.map((r) => ({ ...r, phase: 2 })));
-    }
-    page = rows.slice(0, limit);
-    const last = page[page.length - 1];
-    if (rows.length > limit && last) next = b64e(last.phase === 1 ? [1, last.wn, last.votes, last.created_at, last.id] : [2, last.votes, last.created_at, last.id]);
+    const parts = await env.DB.batch(batch);
+    rows = parts.flatMap((r) => r.results).sort((x, y) => y.kv - x.kv || y.kc - x.kc || (x.ki < y.ki ? 1 : x.ki > y.ki ? -1 : 0)).slice(0, limit + 1);
   }
-  return etagged(request, JSON.stringify({ profiles: page.map(rowToProfile), next }), 60);
+  const page = rows.slice(0, limit);
+  return etagged(request, JSON.stringify({ profiles: page.map(rowToProfile), next: nextOf(rows, page) }), 60);
 }
 
 async function makers(request, env) {
@@ -328,6 +343,13 @@ async function installAndId(request, env) {
   return { body, id, install };
 }
 
+// Copies the profile's current vote count and trend to its tag rows (they hold them for the tag lists). Safe to run any time.
+const syncTags = (db, id) => db.prepare('UPDATE profile_tags SET votes = (SELECT votes FROM profiles WHERE id = ?1), trend = (SELECT trend FROM profiles WHERE id = ?1) WHERE profile_id = ?1').bind(id);
+const trendOf = (id, day) => `COALESCE((SELECT SUM(n) FROM vote_days WHERE profile_id = ${id} AND day >= ${day} - 6), 0)`;
+
+// D1 runs a batch as one transaction, one statement after another, and changes() is the number of rows the statement before changed.
+// So a later statement can depend on an earlier one having really inserted or deleted something: "WHERE changes() > 0". Two requests
+// that read "not voted yet" at the same moment still cannot both count, because the first statement of each batch claims the place.
 async function vote(request, env, deps) {
   const { id, install } = await installAndId(request, env);
   const now = Math.floor(deps.now() / 1000);
@@ -336,22 +358,25 @@ async function vote(request, env, deps) {
   if (!exists) throw new Refusal(404, 'not_found', 'There is no such profile.');
   const voter = await hmacHex(await derive(env.LIBRARY_SECRET, 'vote'), install);
   // One vote per install per profile, and one per address prefix per profile per day, so install ids made up on one
-  // connection add nothing. Both are read first: a vote that does not count writes nothing.
+  // connection add nothing. Both are read first, so a repeat usually writes nothing at all ...
   const mark = await rateKey(env, `${day}|vote-once|${id}|${ip}`);
   const [already, sameAddress] = await Promise.all([
     env.DB.prepare('SELECT 1 AS ok FROM votes WHERE profile_id = ?1 AND voter_hash = ?2').bind(id, voter).first(),
     env.DB.prepare('SELECT 1 AS ok FROM rate_hits WHERE key = ?1').bind(mark).first(),
   ]);
   if (already || sameAddress) return json({ votes: exists.votes, counted: false });
+  // ... and the batch does it again as one step: the address's place is claimed first, the vote is inserted only if that worked,
+  // and the counters (the week's count, the profile's votes and trend, the tag rows) change only if the vote row really went in.
   const results = await env.DB.batch([
-    env.DB.prepare('INSERT OR IGNORE INTO votes (profile_id, voter_hash, created_at) VALUES (?1, ?2, ?3)').bind(id, voter, now),
-    env.DB.prepare('INSERT OR IGNORE INTO rate_hits (key, expires_at, count) VALUES (?1, ?2, 1)').bind(mark, (day + 2) * 86400),
-    // the week's count for Trending; day buckets older than eight days are dropped here, a few rows at most
-    env.DB.prepare('INSERT INTO vote_days (profile_id, day, n) VALUES (?1, ?2, 1) ON CONFLICT (profile_id, day) DO UPDATE SET n = n + 1').bind(id, day),
     env.DB.prepare('DELETE FROM vote_days WHERE day < ?1').bind(day - 8),
-    env.DB.prepare('UPDATE profiles SET votes = (SELECT COUNT(*) FROM votes WHERE profile_id = ?1) WHERE id = ?1 RETURNING votes').bind(id),
+    env.DB.prepare('INSERT OR IGNORE INTO rate_hits (key, expires_at, count) VALUES (?1, ?2, 1)').bind(mark, (day + 2) * 86400),
+    env.DB.prepare('INSERT OR IGNORE INTO votes (profile_id, voter_hash, created_at) SELECT ?1, ?2, ?3 WHERE changes() > 0').bind(id, voter, now),
+    env.DB.prepare('INSERT INTO vote_days (profile_id, day, n) SELECT ?1, ?2, 1 WHERE changes() > 0 ON CONFLICT (profile_id, day) DO UPDATE SET n = n + 1').bind(id, day),
+    env.DB.prepare(`UPDATE profiles SET votes = votes + 1, trend = ${trendOf('?1', '?2')}, trend_day = ?2 WHERE id = ?1 AND changes() > 0`).bind(id, day),
+    syncTags(env.DB, id),
+    env.DB.prepare('SELECT votes FROM profiles WHERE id = ?1').bind(id),
   ]);
-  return json({ votes: results[4].results[0].votes, counted: (results[0].meta?.changes ?? 0) > 0 });
+  return json({ votes: results[6].results[0].votes, counted: (results[2].meta?.changes ?? 0) > 0 });
 }
 
 async function unvote(request, env, deps) {
@@ -366,14 +391,18 @@ async function unvote(request, env, deps) {
   const votedDay = Math.floor(mine.created_at / 86400);
   // Taking the vote back also frees the same-address mark of that day (and of today), so voting again later counts.
   const marks = await Promise.all([...new Set([day, votedDay])].map((d) => rateKey(env, `${d}|vote-once|${id}|${ip}`)));
+  // As in vote(): the counters change only if this request's DELETE really removed the vote (two at once remove it once).
   const results = await env.DB.batch([
     env.DB.prepare('DELETE FROM votes WHERE profile_id = ?1 AND voter_hash = ?2').bind(id, voter),
-    ...marks.map((m) => env.DB.prepare('DELETE FROM rate_hits WHERE key = ?1').bind(m)),
-    env.DB.prepare('UPDATE vote_days SET n = MAX(n - 1, 0) WHERE profile_id = ?1 AND day = ?2').bind(id, votedDay),
+    env.DB.prepare('UPDATE profiles SET votes = MAX(votes - 1, 0) WHERE id = ?1 AND changes() > 0').bind(id),
+    env.DB.prepare('UPDATE vote_days SET n = MAX(n - 1, 0) WHERE profile_id = ?1 AND day = ?2 AND changes() > 0').bind(id, votedDay),
     env.DB.prepare('DELETE FROM vote_days WHERE profile_id = ?1 AND day = ?2 AND n <= 0').bind(id, votedDay),
-    env.DB.prepare('UPDATE profiles SET votes = (SELECT COUNT(*) FROM votes WHERE profile_id = ?1) WHERE id = ?1 RETURNING votes').bind(id),
+    env.DB.prepare(`UPDATE profiles SET trend = ${trendOf('?1', '?2')}, trend_day = ?2 WHERE id = ?1`).bind(id, day),
+    syncTags(env.DB, id),
+    ...marks.map((m) => env.DB.prepare('DELETE FROM rate_hits WHERE key = ?1 AND NOT EXISTS (SELECT 1 FROM votes WHERE profile_id = ?2 AND voter_hash = ?3)').bind(m, id, voter)),
+    env.DB.prepare('SELECT votes FROM profiles WHERE id = ?1').bind(id),
   ]);
-  return json({ votes: results[results.length - 1].results[0].votes, removed: true });
+  return json({ votes: results[results.length - 1].results[0].votes, removed: (results[0].meta?.changes ?? 0) > 0 });
 }
 
 // ---------------------------------------------------------------- reports
@@ -385,7 +414,7 @@ async function report(request, env, deps) {
   const { ip, day } = await rateLimit(env, request, 'report', now);
   // The answer is always the same, so a report never shows whether it did anything or how many there are.
   const ok = () => json({ ok: true });
-  const p = await env.DB.prepare('SELECT status, source, restored FROM profiles WHERE id = ?1').bind(id).first();
+  const p = await env.DB.prepare('SELECT status, source FROM profiles WHERE id = ?1').bind(id).first();
   if (!p || p.status !== 'approved' || p.source !== 'community') return ok(); // AutoEq rows are the site owner's; reports cannot hide them
   const reporter = await hmacHex(await derive(env.LIBRARY_SECRET, 'report'), install);
   const mark = await rateKey(env, `${day}|report-once|${id}|${ip}`);
@@ -394,14 +423,15 @@ async function report(request, env, deps) {
     env.DB.prepare('SELECT 1 AS ok FROM rate_hits WHERE key = ?1').bind(mark).first(),
   ]);
   if (already || sameAddress) return ok();
+  // One step, as in vote(): the address's place is claimed first and the report is stored only if that worked, so several at once
+  // from one address add one report; the hide happens in the same step, from the count as it stands then (more after a restore).
   await env.DB.batch([
-    env.DB.prepare('INSERT OR IGNORE INTO reports (profile_id, reporter_hash, reason, created_at, reviewed) VALUES (?1, ?2, ?3, ?4, 0)').bind(id, reporter, body.reason, now),
     env.DB.prepare('INSERT OR IGNORE INTO rate_hits (key, expires_at, count) VALUES (?1, ?2, 1)').bind(mark, (day + 2) * 86400),
+    env.DB.prepare('INSERT OR IGNORE INTO reports (profile_id, reporter_hash, reason, created_at, reviewed) SELECT ?1, ?2, ?3, ?4, 0 WHERE changes() > 0').bind(id, reporter, body.reason, now),
+    env.DB.prepare(
+      "UPDATE profiles SET status = 'hidden', decided_at = ?4 WHERE id = ?1 AND status = 'approved' AND (SELECT COUNT(*) FROM reports WHERE profile_id = ?1 AND reviewed = 0) >= CASE restored WHEN 1 THEN ?3 ELSE ?2 END",
+    ).bind(id, HIDE_AFTER, HIDE_AFTER_RESTORE, now),
   ]);
-  const open = await env.DB.prepare('SELECT COUNT(*) AS n FROM reports WHERE profile_id = ?1 AND reviewed = 0').bind(id).first();
-  if (open.n >= (p.restored ? HIDE_AFTER_RESTORE : HIDE_AFTER)) {
-    await env.DB.prepare("UPDATE profiles SET status = 'hidden', decided_at = ?1 WHERE id = ?2 AND status = 'approved'").bind(now, id).run();
-  }
   return ok();
 }
 
@@ -501,7 +531,8 @@ function checkCode(code) {
 
 /** The code to store: re-written from the checked profile, named for the title and the headphones. */
 export function canonicalCode(profile, fields) {
-  const p = { ...profile, name: fields.title.slice(0, 40).trim(), maker: fields.maker, model: fields.model };
+  // The free-text app field of a code is not checked by anything, so it is not kept: it would go public unreviewed (the app reads a code without it).
+  const p = { ...profile, name: fields.title.slice(0, 40).trim(), maker: fields.maker, model: fields.model, app: null };
   return toCode(p);
 }
 
@@ -538,7 +569,7 @@ async function submit(request, env, deps) {
         "INSERT INTO profiles (id, title, maker, model, generation, note, code, code_hash, source, credit, status, votes, created_at, decided_at, name, tags, owner, version, versions, updated_at, restored) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, 'community', '', ?9, 0, ?10, ?11, ?12, ?13, ?14, 1, 1, ?10, 0)",
       ).bind(id, f.title, f.maker, f.model, f.generation, f.note, code, codeHash, status, now, hold ? null : now, name, tags.join(','), owner),
       env.DB.prepare('INSERT INTO profile_versions (profile_id, version, code, code_hash, created_at) VALUES (?1, 1, ?2, ?3, ?4)').bind(id, code, codeHash, now),
-      ...tags.map((t) => env.DB.prepare('INSERT INTO profile_tags (tag, profile_id) VALUES (?1, ?2)').bind(t, id)),
+      ...tags.map((t) => env.DB.prepare('INSERT INTO profile_tags (tag, profile_id, votes, trend, created_at) VALUES (?1, ?2, 0, 0, ?3)').bind(t, id, now)),
     ]);
   } catch (e) {
     if (isUnique(e)) throw ALREADY();
@@ -570,6 +601,7 @@ async function mineProfile(request, env, deps, bucket, { writable }) {
 
 async function mineEdit(request, env, deps) {
   const { body, row } = await mineProfile(request, env, deps, 'mineEditOwner', { writable: true });
+  const hold = isHold(env);
   const sets = [], vals = [];
   const set = (col, v) => { sets.push(`${col} = ?${vals.length + 1}`); vals.push(v); };
   const statements = [];
@@ -590,19 +622,22 @@ async function mineEdit(request, env, deps) {
       statements.push(env.DB.prepare('UPDATE profile_versions SET code = ?1 WHERE profile_id = ?2 AND version = ?3').bind(code, row.id, row.version));
     }
   }
+  // With the hold on, a changed profile waits for the site owner again, like a new upload.
+  if (sets.length && hold) sets.push("status = 'pending'", 'decided_at = NULL');
   if (sets.length) {
     statements.unshift(env.DB.prepare(`UPDATE profiles SET ${sets.join(', ')} WHERE id = ?${vals.length + 1}`).bind(...vals, row.id));
   }
   if (tags) {
     statements.push(env.DB.prepare('DELETE FROM profile_tags WHERE profile_id = ?1').bind(row.id));
-    for (const t of tags) statements.push(env.DB.prepare('INSERT INTO profile_tags (tag, profile_id) VALUES (?1, ?2)').bind(t, row.id));
+    for (const t of tags) statements.push(env.DB.prepare('INSERT INTO profile_tags (tag, profile_id, votes, trend, created_at) SELECT ?1, id, votes, trend, created_at FROM profiles WHERE id = ?2').bind(t, row.id));
   }
   if (statements.length) await env.DB.batch(statements);
-  return json({ ok: true });
+  return json({ ok: true, status: sets.length && hold ? 'pending' : row.status });
 }
 
 async function mineVersion(request, env, deps) {
   const { body, row, now } = await mineProfile(request, env, deps, 'mineVersionOwner', { writable: true });
+  const hold = isHold(env);
   const v = checkCode(body.code);
   const hash = await sha256Hex(curveJson(v.profile.curve));
   if (hash === row.code_hash) throw ALREADY();
@@ -612,13 +647,13 @@ async function mineVersion(request, env, deps) {
   try {
     await env.DB.batch([
       env.DB.prepare('INSERT INTO profile_versions (profile_id, version, code, code_hash, created_at) VALUES (?1, ?2, ?3, ?4, ?5)').bind(row.id, n, code, hash, now),
-      env.DB.prepare('UPDATE profiles SET code = ?1, code_hash = ?2, version = ?3, versions = versions + 1, updated_at = ?4 WHERE id = ?5').bind(code, hash, n, now, row.id),
+      env.DB.prepare(`UPDATE profiles SET code = ?1, code_hash = ?2, version = ?3, versions = versions + 1, updated_at = ?4${hold ? ", status = 'pending', decided_at = NULL" : ''} WHERE id = ?5`).bind(code, hash, n, now, row.id),
     ]);
   } catch (e) {
     if (isUnique(e)) throw ALREADY();
     throw e;
   }
-  return json({ version: n });
+  return json({ version: n, status: hold ? 'pending' : row.status });
 }
 
 const wipe = (db, id) => [

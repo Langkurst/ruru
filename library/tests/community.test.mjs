@@ -316,9 +316,9 @@ test('versions: a new version keeps the id, votes, title, name and tags, and the
   await votes(s, id, 2);
   s.advance(3600 * 1000);
   const r = await s.call('POST', '/api/mine/version', { body: { id, ownerKey: KEY_A, code: nth(90) } });
-  assert.equal(r.status, 200); assert.deepEqual(await j(r), { version: 2 });
+  assert.equal(r.status, 200); assert.deepEqual(await j(r), { version: 2, status: 'approved' });
   s.advance(3600 * 1000);
-  assert.deepEqual(await j(await s.call('POST', '/api/mine/version', { body: { id, ownerKey: KEY_A, code: nth(91) } })), { version: 3 });
+  assert.deepEqual(await j(await s.call('POST', '/api/mine/version', { body: { id, ownerKey: KEY_A, code: nth(91) } })), { version: 3, status: 'approved' });
   const p = (await list(s)).profiles[0];
   assert.equal(p.id, id); assert.equal(p.votes, 2); assert.equal(p.title, 'Profile 0'); assert.equal(p.name, 'Kiri'); assert.deepEqual(p.tags, ['warm']);
   assert.equal(p.version, 3); assert.equal(p.versions, 3);
@@ -383,7 +383,7 @@ test('mine/edit: the right key changes title, note, name and tags; the code carr
   const s = setup();
   const id = await upload(s, 0, { ownerKey: KEY_A, tags: ['bass'], name: 'Kiri' });
   const r = await s.call('POST', '/api/mine/edit', { body: { id, ownerKey: KEY_A, title: '  A better   name ', note: 'Rewritten', name: 'Kiri R', tags: ['films', 'warm'] } });
-  assert.equal(r.status, 200); assert.deepEqual(await j(r), { ok: true });
+  assert.equal(r.status, 200); assert.deepEqual(await j(r), { ok: true, status: 'approved' });
   const p = (await list(s)).profiles[0];
   assert.equal(p.title, 'A better name'); assert.equal(p.note, 'Rewritten'); assert.equal(p.name, 'Kiri R'); assert.deepEqual(p.tags, ['films', 'warm']);
   assert.equal(validateForLibrary(p.code).profile.name, 'A better name');

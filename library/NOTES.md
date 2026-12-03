@@ -195,7 +195,7 @@ the rate-limit check removed (4 failed). `node site-src/test.mjs` runs the libra
 Built on branch `library-v2-server`; nothing deployed. Migration `0002_community_v2.sql` must be applied first (below).
 
 **Publishing.** A submission that passes the checks (Turnstile, safety rule, word filter, no links, not a repeat curve) is `approved` at once with `decided_at` set and answers
-201 `{"status":"approved","id":"..."}`. With the variable `LIBRARY_HOLD` set to `1` (or `true`) in the Pages settings, uploads wait as `pending` again (answer `{"status":"pending","id":"..."}`),
+201 `{"status":"approved","id":"..."}`. With the variable `LIBRARY_HOLD` set to `1`, `true` or `yes` (trimmed, any case) in the Pages settings, uploads wait as `pending` again (answer `{"status":"pending","id":"..."}`), and so do edits and new versions (the profile leaves the list until approved; the answer says `status: "pending"`),
 the 200-pending cap applies, and the admin approves by hand: that is the switch to throw if the library is abused. Statuses: approved, hidden (reports), rejected, pending (hold only).
 
 **Endpoints added or changed** (all errors are `{error, message}`):
@@ -209,7 +209,7 @@ the 200-pending cap applies, and the admin approves by hand: that is the switch 
 - `POST /api/submit` also takes `name` (32 characters, the same word filter; refusal: "Please choose another name."), `tags` (up to 3 of bass, neutral, warm, bright, vocals, gaming, films, podcasts) and `ownerKey`
   (43 characters, base64url). 5 a day per address and 5 a day per owner.
 - `POST /api/mine/edit | version | delete` with `{id, ownerKey, ...}`: a wrong key and no such profile give the same 404. A new version needs a passing curve (10 versions a day per owner, at most 50 per profile);
-  the stored curve is the newest version and old versions stay readable. A rejected profile cannot be edited, but its owner can delete it. New versions are not held under `LIBRARY_HOLD`; the unique-curve rule covers only each profile's current version.
+  the stored curve is the newest version and old versions stay readable. A rejected profile cannot be edited, but its owner can delete it. Under `LIBRARY_HOLD` an edit or new version sets the profile back to `pending`. The unique-curve rule covers only each profile's current version.
 - Admin: `GET /api/admin/list?status=pending|approved|hidden|rejected` adds `reports: {open, total, reasons}` per profile; `decide` takes approve, reject, restore (hidden only, else 409) and delete.
   Approving or restoring marks the open reports as looked at. `/admin/` has a Hidden tab with Restore, Remove and Delete for good.
 
@@ -219,8 +219,7 @@ Test vector: the key `A` repeated 43 times gives the owner tag `6312a15e4c9a1217
 
 **Trending, kept cheap.** The free tier gives 10 ms of CPU a request and 5 million rows read and 100,000 written a day. Options: (a) count recent votes with a join on the `votes` table on every request: reads grow with every vote ever cast;
 (b) a hot score written back on every vote: an extra write per vote and a score that goes stale; (c) a small table `vote_days (profile_id, day, n)`: one upsert per counted vote, and a week is a sum over at most 8 rows per profile.
-Chosen: (c). Trending and This week order by the last seven days' votes, then total votes, then newest, then id, and then (in the same request) fill with profiles that had no vote that week in Top order, so a young library still lists everything. The cursor is
-`[1,week,votes,created,id]` in the first part and `[2,votes,created,id]` in the second, so paging neither repeats nor skips. Days older than 8 are deleted in the vote's own batch. A test shows that a list request never reads the `votes` table.
+Chosen: (c), now read through a stored column (see "Fix round 1" below for the final design and the measured rows). A test shows that a list request never reads the `votes` table.
 Not measured: real CPU time on Cloudflare (only the shape of the queries was checked).
 
 **Optional edge cache.** `front()` in api.mjs puts `caches.default` in front of the GET list, makers and versions answers (key: the URL; only 200s are stored). When a cached copy exists the request costs no D1 reads. It does not change what any answer says,
@@ -229,8 +228,7 @@ If they do not, nothing is lost: the browser's ETag and `max-age=60` still apply
 
 **Word filter.** The data is in `library/src/wordlist.mjs` (slurs, profanity, sexual and hate words, phrases, threat verbs and groups). `text.mjs` reads each text several ways: symbols and digits as separators; leet (1 as i, and as l);
 a star as any vowel; accents, full-width and Cyrillic or Greek look-alikes folded; invisible characters removed. It then looks for whole words (repeated letters allowed), distinctive words hidden inside one run-together word, spread-out letters (`f.u.c.k`, `f u c k`),
-phrases (`sieg heil`), threats (`kill all the ...`) and the codes 1488 and 14/88. Real words that hold a refused one (Scunthorpe, Essex, cocktail, Dickens, snigger) pass; `wordfilter.test.mjs` holds about 150 of them plus every title in the seed. Known limits: a word split in two across ordinary words ("sh it"),
-spellings that only sound like a word, and other languages. A few words were left off the list because they would refuse honest titles (cracker, prick, slag, lynch, trans, and others).
+phrases (`sieg heil`), threats (`kill all the ...`) and the codes 1488, 14 88, 14/88 and HH 88 (not 1488 Hz). Real words that hold a refused one (Scunthorpe, Essex, cocktail, Dickens, snigger) pass; `wordfilter.test.mjs` holds about 150 of them plus every title in the seed. Known limits: spellings that only sound like a word, and most other languages (a short list of common words in a few of them is refused). A few words were left off the list because they would refuse honest titles (cracker, prick, slag, lynch, trans, and others).
 
 **Rate limits** (per day unless noted, keyed on an HMAC of the address prefix or the owner tag, so nothing readable is stored): vote, unvote and mine/* 60; report 30; submit 5 per address and 5 per owner; versions 10 per owner; edit 30 per owner; delete 20 per owner; wrong admin token 10 an hour.
 
@@ -245,8 +243,45 @@ npx wrangler@4 d1 migrations apply ruru-library --remote
 Checked: on the fake D1 with 4 profiles in every status, 5 votes and a rate row (nothing lost; ids, counters, indexes and the unique curve rule intact; foreign keys on), and on a local Miniflare D1 with wrangler 4.170.0 (0001, rows added, then 0002: 2 profiles, 3 votes, 2 versions and the rate row intact).
 Not checked: the remote database itself. An old app keeps working: the old fields are unchanged, `sort=votes` still works, and the seed import's statements still run on the new table.
 
+### Fix round 1 (independent review of b3a8234)
+
+**Votes and reports are claimed first, in one batch (races).** D1 has no locks between queries, so reading "not voted yet" and then writing let parallel requests all pass. Now the pre-reads stay as a cheap path that writes nothing,
+and the write is one batch whose first statements claim the place: `INSERT OR IGNORE` of the per-address mark, then the vote row `SELECT ... WHERE changes() > 0`, and then every counter (`vote_days`, `profiles.votes`, `profiles.trend`, the tag rows)
+`WHERE changes() > 0`. A counter therefore moves only when its row was really inserted. Unvote is the same the other way round (delete the vote; counters change only if a row was deleted). A report claims the address mark, then inserts the report, then hides in the
+same batch from the count as it then stands. Proof: `round1.test.mjs` fires the requests at once against a fake D1 with 1-6 ms of delay per query, and `probe-races-d1.mjs` does it against a real local D1 (workerd): 30 parallel votes from one install give votes 1 and vote_days 1;
+20 installs from one address give 1 vote; 3 reports from one address give 1 report and the profile stays approved.
+
+**The cheap sorts (rows read per uncached request, 8,000 profiles, 60,000 votes, ANALYZE run as the platform does; `probe-cost.mjs`).**
+
+| request | before | now |
+|---|---|---|
+| top, new | 25 | 25 |
+| This week | 1,041 | 152 |
+| Trending | 8,667 | 26 (27 for page 2) |
+| tag=bass (common) | 1,713 | 50 |
+| tag=podcasts (rare) | | 11 |
+| owner= (5 uploads) | 8,000 | 10 |
+| ids= (50) | | 100 |
+
+Design. `profiles.trend` holds the votes of the last seven days as of `profiles.trend_day`; a counted vote or unvote recomputes it for that profile from `vote_days`, so Trending is an index range (`profiles_by_trend`). Votes age out without anyone voting, so the first Trending read of each UTC day
+runs `rollTrend`: one batch that recomputes only the profiles with `trend > 0` that are older than today, guarded by a marker row in `rate_hits`. That read costs about 10,200 rows once a day (3 queries; about 0.2 percent of the 5 million daily reads), so the first Trending read of a day is above the
+~300-row target; every other read is 26. This week uses a generated column `cday = created_at / 86400` and the index `profiles_by_cday`: one index range per day for seven days, each cut off after one page, merged in the Worker (152 rows, not the whole week). Tag lists read `profile_tags`,
+whose rows carry copies of `votes`, `trend` and `created_at` with their own indexes, so a page of one tag comes straight off an index. `owner=` uses the plain index `profiles_by_owner (owner, created_at DESC)` (the earlier partial index was not used by the planner; a test checks the plan with EXPLAIN QUERY PLAN).
+`ids=` filters status with `+status` so the planner looks the ids up by key (without it, it walked the status index: 8,050 rows). Cursors are row-value comparisons, so the index is read from where the last page stopped. Still large and outside this round: the maker filter (1,255) and `/api/makers` (16,000, cached).
+
+**The price: writes.** A counted vote now writes more rows because the tag rows (and their indexes) and `profiles.trend` are kept in step. Measured on a local D1 with `probe-writes.mjs` (`meta.rows_written`): a counted vote on a profile with 3 tags writes 18 rows (9 with no tags), an unvote 19, a report 3, a repeat vote 0.
+On the 100,000-writes-a-day free limit that is about 5,500 counted votes a day (it was about 20,000 before). If that ever binds, the options are to stop copying `votes` to the tag rows (tag lists would then sort by creation date), or to refresh the copies on the daily roll instead of per vote.
+
+**Word filter.** The reviewer's lists are tests (`tests/wordfilter-lists.mjs`, `wordfilter2.test.mjs`): 294 ordinary texts and 214 attack texts. Result: 4 of the 294 are still refused and 10 of the 214 get through (204 of 214 caught, 95.3 percent); the worst case is 1.6 ms for all six fields (limit 5 ms, 10 ms free tier).
+Added: context words (coon, zog, jew, goyim), vowel swaps (v and 0 read as u, so `fvck`, `sl00t`), a strong word split by one space (`nig ger`), a short bad word run together with audio words (`shitbass`), Cyrillic read as it sounds, `(((word)))`, `14 88`, `HH 88`, `death to ...`, `neck yourself`,
+extremist and group names, and a few common words of other languages. Ordinary phrases that hold a refused word are set aside first (Sex Pistols, Mong Kok, Maine Coon, Homo sapiens, Jew's harp). **Where I disagree with the reviewer's lists:** `Jap Jap`, `Gook-free` and `Paki` are slurs wherever they appear and stay refused;
+`Mix 14/88` holds the hate code the contract names and stays refused (`1488 Hz` passes). Not caught on purpose: `dick` and `d1ck` (the same list has `Dick` as an ordinary name), `88` and `die` alone, `autist`, `downie`, `boogaloo`, `Allahu akbar kill`, `oy vey shut it down`, and the sentence `triple parentheses`.
+
+**Smaller fixes.** `LIBRARY_HOLD` also holds edits and versions (above). The admin page no longer writes the word "null" for a profile without a name, tags or note. The card shows one line, "Shared by Kiri" or "Shared by the community", not both. German calls the tag filter "Schlagwort" (it read as "Tag" = day); the other
+languages use Etiqueta, Étiquette, tag or a loan word that is not their word for day. When the server rewrites a code it sets the free-text `app` field to nothing; the Kotlin parser accepts a code without it (checked by reading `core/dsp EqProfile.kt`, not by running it). The vote button carries a small inline owl in the site colours (filled when voted) instead of the triangle, with the same accessible label.
+
 ## 11. What the v2 tests prove, and what they do not
 
 `community.test.mjs` (the owner-tag vector, auto-publish, HOLD, validation, rate limits, old-app compatibility, week and trending ordering and paging, query cost, vote_days pruning, tag, owner and ids filters, the cache, versions, mine/*, unvote, reports, restore, admin, privacy),
-`migration.test.mjs` (0002 on existing data), `wordfilter.test.mjs` (clean words must pass, evasions must be caught). The privacy test also searches every table for a raw owner key.
+`migration.test.mjs` (0002 on existing data), `wordfilter.test.mjs` (clean words must pass, evasions must be caught), `round1.test.mjs` (races, plans, trend, HOLD), `wordfilter2.test.mjs` (the reviewer's lists), `cards.test.mjs` (card lines, admin, German, owl). 148 library tests. The privacy test also searches every table for a raw owner key.
 Not covered: the real Cloudflare runtime, the real Turnstile, `caches.default` on `pages.dev`, and the Kotlin app side of the contract (another builder's job).

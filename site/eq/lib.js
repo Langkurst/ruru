@@ -20,6 +20,23 @@ export function h(tag, attrs, ...kids) {
   return el;
 }
 
+const SVG = 'http://www.w3.org/2000/svg';
+/**
+ * A small ruru owl for the upvote button: round head with two ear tufts, two eyes, a beak. Drawn with currentColor so it takes the
+ * site's colours; filled when the profile is upvoted, an outline when not. Decoration only: the button keeps its own label.
+ */
+export function owlIcon(filled) {
+  const svg = document.createElementNS(SVG, 'svg');
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: '16', height: '16', 'aria-hidden': 'true', focusable: 'false', class: 'owl' })) svg.setAttribute(k, v);
+  const add = (tag, attrs) => { const el = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); svg.append(el); return el; };
+  add('path', { d: 'M5 3.5 9 6.2c1-.4 2-.6 3-.6s2 .2 3 .6l4-2.7c.4 3.2 0 5.3-.9 6.6.6 1 .9 2.2.9 3.4 0 4.6-3 8-7 8s-7-3.4-7-8c0-1.2.3-2.4.9-3.4C5 8.8 4.6 6.7 5 3.5Z', fill: filled ? 'currentColor' : 'none', stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linejoin': 'round' });
+  const eye = filled ? 'var(--bg, #fff)' : 'currentColor';
+  add('circle', { cx: '9.2', cy: '12', r: '1.7', fill: eye });
+  add('circle', { cx: '14.8', cy: '12', r: '1.7', fill: eye });
+  add('path', { d: 'm12 14.2-1.100 1.800h2.200Z', fill: eye });
+  return svg;
+}
+
 function store(fn) { try { return fn(window.localStorage); } catch (e) { return null; } }
 
 /** A random id this browser makes up once. The server keeps only a scrambled form of it. */

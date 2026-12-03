@@ -3,6 +3,7 @@
 // header. (localStorage would keep it on the computer with no end date.)
 import { validateForLibrary } from '/eq/eqcore.js';
 import { h, curveSvg } from '/eq/lib.js';
+import { adminLines } from '/eq/cardtext.js';
 
 const KEY = 'ruru-admin-token';
 const $ = (id) => document.getElementById(id);
@@ -51,13 +52,9 @@ function row(p) {
   const rep = p.reports || { open: 0, total: 0, reasons: {} };
   const reasons = Object.entries(rep.reasons || {}).filter(([, n]) => n > 0).map(([k, n]) => `${k} ${n}`).join(', ');
   const reported = rep.total ? `Reports: ${rep.open} open of ${rep.total}${reasons ? ' (' + reasons + ')' : ''}` : '';
-  const who = [p.name ? 'by ' + p.name : '', (p.tags || []).join(', ')].filter(Boolean).join(' · ');
   li.append(
     h('h3', {}, p.title), h('p', { class: 'small eq-made' }, made), curveSvg(p.code, 160, 48),
-    h('p', { class: 'small' }, `${peak} · ${p.votes} upvotes · ${p.source}`),
-    who ? h('p', { class: 'small' }, who) : null,
-    reported ? h('p', { class: 'small problem' }, reported) : null,
-    h('p', { class: 'small eq-note' }, p.note || ''),
+    ...adminLines(p, peak, reported).map((l) => h('p', { class: 'small' + (l.cls ? ' ' + l.cls : '') }, l.text)),
     h('div', { class: 'eq-actions' }, buttons));
   return li;
 }
