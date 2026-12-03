@@ -1,6 +1,7 @@
 package io.github.langkurst.ruru.app.settings
 
 import io.github.langkurst.ruru.app.RURU_VERSION
+import io.github.langkurst.ruru.app.eq.OwnerIdentity
 import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.sleep.SleepStorage
 
@@ -23,6 +24,9 @@ object BackupKeys {
         BackupKey(SleepStorage.SLEEP_PLAN_KEY, SettingType.STRING),
         BackupKey(SleepStorage.SLEEP_ALARMS_KEY, SettingType.STRING),
         BackupKey(SleepStorage.SLEEP_MIXES_KEY, SettingType.STRING),
+        // The key that proves which library uploads are this person's (and the name last used on one), so a new phone can still manage them.
+        BackupKey(OwnerIdentity.KEY, SettingType.STRING),
+        BackupKey(OwnerIdentity.NICKNAME_KEY, SettingType.STRING),
     )
 }
 

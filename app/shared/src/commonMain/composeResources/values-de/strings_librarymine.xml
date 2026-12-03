@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Your own library uploads (Manage), Try for 30 seconds, and the tag names. -->
+    <string name="mine_title">Dein Profil verwalten</string>
+    <string name="mine_field_title">Titel</string>
+    <string name="mine_field_note">Notiz</string>
+    <string name="mine_field_name">Dein Name, wird beim Profil angezeigt</string>
+    <string name="mine_tags">Tags, bis zu 3</string>
+    <string name="mine_save">Änderungen speichern</string>
+    <string name="mine_saved">Gespeichert</string>
+    <string name="mine_close">Schließen</string>
+    <string name="mine_update_curve">Auf meine aktuelle Kurve aktualisieren</string>
+    <string name="mine_update_hint">Fügt den aktuellen Klang deines Equalizers als neue Version hinzu. Stimmen, Titel und Tags bleiben.</string>
+    <string name="mine_updated">Neue Version hinzugefügt</string>
+    <string name="mine_delete">Löschen</string>
+    <string name="mine_delete_ask">Dieses Profil löschen? Alle Versionen und Stimmen werden entfernt, das lässt sich nicht rückgängig machen.</string>
+    <string name="mine_delete_yes">Endgültig löschen</string>
+    <string name="mine_err_not_found">Dieses Profil wurde mit deinem Schlüssel nicht gefunden. Vielleicht ist es schon gelöscht.</string>
+    <string name="mine_err_same_curve">Diese Kurve ist schon geteilt.</string>
+    <string name="mine_err_too_many">Du hast heute zu viele Änderungen gemacht. Versuche es morgen wieder.</string>
+    <string name="mine_err_offline">Die Bibliothek ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="mine_err_refused">Das wurde nicht angenommen. Bitte wähle einen anderen Namen oder Titel.</string>
+    <string name="mine_err_other">Etwas ist schiefgegangen, es wurde nichts geändert.</string>
+    <string name="preview_trying">Probe: %1$s, noch %2$d s</string>
+    <string name="preview_keep">Behalten</string>
+    <string name="preview_undo">Rückgängig</string>
+    <string name="library_try">30 Sekunden ausprobieren</string>
+    <string name="library_manage">Verwalten</string>
+    <string name="tag_bass">Bass</string>
+    <string name="tag_neutral">Neutral</string>
+    <string name="tag_warm">Warm</string>
+    <string name="tag_bright">Hell</string>
+    <string name="tag_vocals">Stimmen</string>
+    <string name="tag_gaming">Gaming</string>
+    <string name="tag_films">Filme</string>
+    <string name="tag_podcasts">Podcasts</string>
+</resources>

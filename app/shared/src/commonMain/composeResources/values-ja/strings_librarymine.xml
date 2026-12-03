@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Your own library uploads (Manage), Try for 30 seconds, and the tag names. -->
+    <string name="mine_title">プロファイルを管理</string>
+    <string name="mine_field_title">タイトル</string>
+    <string name="mine_field_note">メモ</string>
+    <string name="mine_field_name">表示される名前</string>
+    <string name="mine_tags">タグ(最大3つ)</string>
+    <string name="mine_save">変更を保存</string>
+    <string name="mine_saved">保存しました</string>
+    <string name="mine_close">閉じる</string>
+    <string name="mine_update_curve">現在のカーブに更新</string>
+    <string name="mine_update_hint">今のイコライザーの音を新しいバージョンとして追加します。投票、タイトル、タグはそのままです。</string>
+    <string name="mine_updated">新しいバージョンを追加しました</string>
+    <string name="mine_delete">削除</string>
+    <string name="mine_delete_ask">このプロファイルを削除しますか。すべてのバージョンと投票が消え、元に戻せません。</string>
+    <string name="mine_delete_yes">完全に削除</string>
+    <string name="mine_err_not_found">お使いのキーでこのプロファイルが見つかりません。すでに削除されている可能性があります。</string>
+    <string name="mine_err_same_curve">このカーブはすでに共有されています。</string>
+    <string name="mine_err_too_many">今日は変更が多すぎます。明日もう一度お試しください。</string>
+    <string name="mine_err_offline">ライブラリに接続できません。接続を確認してもう一度お試しください。</string>
+    <string name="mine_err_refused">受け付けられませんでした。別の名前かタイトルにしてください。</string>
+    <string name="mine_err_other">問題が発生し、何も変更されませんでした。</string>
+    <string name="preview_trying">%1$s を試聴中、残り %2$d 秒</string>
+    <string name="preview_keep">保持</string>
+    <string name="preview_undo">元に戻す</string>
+    <string name="library_try">30秒間試す</string>
+    <string name="library_manage">管理</string>
+    <string name="tag_bass">低音</string>
+    <string name="tag_neutral">ニュートラル</string>
+    <string name="tag_warm">暖かい</string>
+    <string name="tag_bright">明るい</string>
+    <string name="tag_vocals">ボーカル</string>
+    <string name="tag_gaming">ゲーム</string>
+    <string name="tag_films">映画</string>
+    <string name="tag_podcasts">ポッドキャスト</string>
+</resources>

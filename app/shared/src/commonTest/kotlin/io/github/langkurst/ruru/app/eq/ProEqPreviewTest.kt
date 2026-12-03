@@ -1,0 +1,238 @@
+package io.github.langkurst.ruru.app.eq
+
+import io.github.langkurst.ruru.app.settings.MemorySettingsStore
+import io.github.langkurst.ruru.dsp.EqProfile
+import io.github.langkurst.ruru.dsp.EqProfileCurve
+import io.github.langkurst.ruru.dsp.FilterType
+import io.github.langkurst.ruru.dsp.ParametricBand
+import io.github.langkurst.ruru.link.Words
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.runBlocking
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** "Try for 30 seconds": the profile plays, nothing is saved, and the sound from before comes back exactly. */
+class ProEqPreviewTest {
+    private lateinit var scope: CoroutineScope
+    private val settings = MemorySettingsStore()
+    private val backend = FakeEqBackend()
+
+    @BeforeTest
+    fun setUp() {
+        scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    }
+
+    @AfterTest
+    fun tearDown() = scope.cancel()
+
+    private fun model(previewMs: Long = 30_000, be: EqBackend = backend) =
+        ProEqModel(settings, scope, be, demoBackend = { FakeEqBackend() }, debounceMs = 0, saveMs = 10, previewMs = previewMs, previewTickMs = 50)
+
+    private fun code(gain: Double, freq: Double = 1000.0, name: String = "Tried") =
+        EqProfile(name, null, null, null, EqProfileCurve.Parametric(-3.0, listOf(ParametricBand(freq, gain, 1.0, FilterType.PEAK)))).toCode()
+
+    private val warm get() = code(4.0, 100.0, "Warm")
+    private val bright get() = code(5.0, 8000.0, "Bright")
+
+    @Test
+    fun `trying plays the profile on and shows it, and the sound saved does not change`() = runBlocking {
+        val m = model()
+        m.setGraphicGain(2, 3.0)
+        m.setEnabled(true)
+        m.settle()
+        m.flushSave()
+        val before = m.ui.value.eq
+        val savedBefore = settings.getString(ProEqModel.KEY_STATE)
+
+        assertTrue(m.startPreview(warm, "Warm one"))
+        m.settle()
+        assertNotEquals(before, m.ui.value.eq)
+        assertEquals("Warm one", m.ui.value.preview?.title)
+        assertEquals(30, m.ui.value.preview?.secondsLeft)
+        assertTrue(backend.applied.last().enabled)
+        assertEquals(m.ui.value.eq, backend.applied.last())
+
+        m.flushSave()
+        delay(60) // a save that was waiting
+        m.flushSave()
+        assertEquals(savedBefore, settings.getString(ProEqModel.KEY_STATE), "what is saved is the sound from before, not the one being tried")
+        m.close()
+    }
+
+    @Test
+    fun `undo puts back exactly the curve, preamp and switch from before`() = runBlocking {
+        val m = model()
+        m.setGraphicGain(4, -2.0)
+        m.setAutoPreamp(false)
+        m.setPreampDb(-4.0)
+        m.setEnabled(true)
+        m.settle()
+        val before = m.ui.value.eq
+        m.startPreview(warm, "Warm")
+        m.settle()
+        m.undoPreview()
+        m.settle()
+        assertEquals(before, m.ui.value.eq)
+        assertNull(m.ui.value.preview)
+        assertEquals(before, backend.applied.last(), "the backend has the old sound again")
+        m.close()
+    }
+
+    @Test
+    fun `when the time runs out the sound goes back by itself`() = runBlocking {
+        val m = model(previewMs = 200)
+        m.setGraphicGain(1, 2.0)
+        m.setEnabled(true)
+        m.settle()
+        val before = m.ui.value.eq
+        m.startPreview(warm, "Warm")
+        delay(120)
+        assertEquals("Warm", m.ui.value.preview?.title, "still trying part way through")
+        delay(400)
+        m.settle()
+        assertNull(m.ui.value.preview)
+        assertEquals(before, m.ui.value.eq)
+        assertEquals(before, backend.applied.last())
+        m.close()
+    }
+
+    @Test
+    fun `a second try goes back to the original, not to the first profile`() = runBlocking {
+        val m = model()
+        m.setGraphicGain(0, 1.0)
+        m.setEnabled(true)
+        m.settle()
+        val before = m.ui.value.eq
+        m.startPreview(warm, "Warm")
+        val first = m.ui.value.eq
+        m.startPreview(bright, "Bright")
+        m.settle()
+        assertEquals("Bright", m.ui.value.preview?.title)
+        assertNotEquals(first, m.ui.value.eq)
+        m.undoPreview()
+        m.settle()
+        assertEquals(before, m.ui.value.eq, "not the first preview")
+        assertEquals(before, backend.applied.last())
+        m.close()
+    }
+
+    @Test
+    fun `nothing reaches the presets until the profile is added, and keep hands over the code`() = runBlocking {
+        val m = model()
+        m.setEnabled(true)
+        m.settle()
+        m.flushSave()
+        val presetsBefore = m.ui.value.presets
+        val storedBefore = settings.getStringList(ProEqModel.KEY_PRESETS)
+        val original = m.ui.value.eq
+        m.startPreview(warm, "Warm one")
+        m.settle()
+        m.flushSave()
+        assertEquals(presetsBefore, m.ui.value.presets)
+        assertEquals(storedBefore, settings.getStringList(ProEqModel.KEY_PRESETS))
+
+        var kept: Pair<String, String>? = null
+        assertTrue(m.ui.value.preview != null)
+        m.keepPreview { c, t -> kept = c to t }
+        m.settle()
+        assertEquals(warm to "Warm one", kept)
+        assertNull(m.ui.value.preview)
+        assertEquals(presetsBefore, m.ui.value.presets, "Keep proposes the profile; the Add card is what saves it")
+        assertEquals(original, m.ui.value.eq, "the sound from before is back while the Add card decides")
+        m.close()
+    }
+
+    @Test
+    fun `trying while the equaliser was off turns it on, and undo turns it off again`() = runBlocking {
+        val m = model()
+        m.setGraphicGain(2, 2.0)
+        m.settle()
+        assertFalse(m.ui.value.eq.enabled)
+        val before = m.ui.value.eq
+        val offsBefore = backend.offCount
+        m.startPreview(warm, "Warm")
+        m.settle()
+        assertTrue(m.ui.value.eq.enabled)
+        assertEquals(EqBackendStatus.On, m.ui.value.status)
+        m.undoPreview()
+        m.settle()
+        assertEquals(before, m.ui.value.eq)
+        assertFalse(m.ui.value.eq.enabled)
+        assertEquals(EqBackendStatus.Ready, m.ui.value.status)
+        assertTrue(backend.offCount > offsBefore, "the backend was told to switch off")
+        m.close()
+    }
+
+    @Test
+    fun `leaving the screen ends the trial the same way`() = runBlocking {
+        val m = model()
+        m.setGraphicGain(2, 2.0)
+        m.setEnabled(true)
+        m.settle()
+        val before = m.ui.value.eq
+        m.startPreview(warm, "Warm")
+        m.stopPreview()
+        m.settle()
+        assertEquals(before, m.ui.value.eq)
+        assertNull(m.ui.value.preview)
+        m.close()
+    }
+
+    @Test
+    fun `an edit while trying puts the original back first, so the trial is never saved`() = runBlocking {
+        val m = model()
+        m.setEnabled(true)
+        m.settle()
+        val before = m.ui.value.eq
+        m.startPreview(warm, "Warm")
+        m.setGraphicGain(3, 1.0)
+        m.settle()
+        m.flushSave()
+        assertNull(m.ui.value.preview)
+        assertEquals(before.mode, m.ui.value.eq.mode, "the edit is to the person's own sound, not the one that was being tried")
+        assertEquals(1.0, m.ui.value.eq.graphicGainsDb[3])
+        assertEquals(m.ui.value.eq.encode(), settings.getString(ProEqModel.KEY_STATE))
+        m.close()
+    }
+
+    @Test
+    fun `a code that cannot be read, or an equaliser that cannot run, changes nothing`() = runBlocking {
+        val m = model()
+        m.setEnabled(true)
+        m.settle()
+        val before = m.ui.value.eq
+        assertFalse(m.startPreview("RURU-EQ1:not-a-profile", "Bad"))
+        assertNull(m.ui.value.preview)
+        assertEquals(before, m.ui.value.eq)
+
+        val unavailable = FakeEqBackend(initial = EqBackendStatus.Unavailable(Words("eq_unavailable_here")))
+        val n = ProEqModel(MemorySettingsStore(), scope, unavailable, debounceMs = 0, saveMs = 10)
+        assertFalse(n.ui.value.canPreview)
+        assertFalse(n.startPreview(warm, "Warm"))
+        assertNull(n.ui.value.preview)
+        assertEquals(0, unavailable.applied.size)
+        n.close()
+        m.close()
+    }
+
+    @Test
+    fun `the Library's Try action exists only where a trial can run`() {
+        val m = model()
+        assertTrue(io.github.langkurst.ruru.ui.pages.tryAction(m, m.ui.value) != null)
+        assertNull(io.github.langkurst.ruru.ui.pages.tryAction(null, m.ui.value))
+        val unavailable = ProEqModel(MemorySettingsStore(), scope, FakeEqBackend(initial = EqBackendStatus.Unavailable(Words("eq_unavailable_here"))))
+        assertNull(io.github.langkurst.ruru.ui.pages.tryAction(unavailable, unavailable.ui.value))
+        m.close()
+        unavailable.close()
+    }
+}

@@ -103,6 +103,17 @@ class EqLinksTest {
     }
 
     @Test
+    fun `the share address can carry the owner key after the code, still inside the hash`() {
+        val key = "A".repeat(43)
+        val url = EqLinks.shareUrl(code, key)
+        assertEquals("https://ruru-app.pages.dev/eq/share#$code&k=$key", url)
+        assertFalse('?' in url)
+        assertEquals(code, EqLinks.extractCode(url), "the code is still found, and the key is not taken for part of it")
+        assertEquals(EqLinks.shareUrl(code), EqLinks.shareUrl(code, null))
+        assertEquals(EqLinks.shareUrl(code), EqLinks.shareUrl(code, "not a key & more"), "text that is not shaped like a key is left out")
+    }
+
+    @Test
     fun `file names that can hold a profile`() {
         assertTrue(EqLinks.isProfileFileName("Warm.ruru-eq"))
         assertTrue(EqLinks.isProfileFileName("WARM.RURU-EQ"))

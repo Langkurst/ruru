@@ -150,7 +150,10 @@ class NetworkGuardTest {
         val posters = sources().filter { Regex("""\.postJson\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("LibraryTransport.desktop.kt"), posters)
         val transportCallers = sources().filter { Regex("""\btransport\.(get|post)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
-        assertEquals(listOf("LibraryTransport.kt"), transportCallers, "only TransportLibraryApi calls a transport")
+        assertEquals(listOf("LibraryOwner.kt", "LibraryTransport.kt"), transportCallers, "only TransportLibraryApi and the owner requests call a transport")
+        // The owner requests (edit, new version, delete) are made only by the manage sheet's model, after a button press.
+        val ownerCallers = sources().filter { Regex("""\bapi\.(edit|newVersion|delete)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibraryManage.kt"), ownerCallers, "only the manage sheet's model sends an owner request")
         val makers = sources().filter { it.name != "Library.kt" && it.name != "LibraryTransport.kt" && Regex("""\.makers\(""").containsMatchIn(it.readText()) }
         assertEquals(emptyList(), makers.map { it.name })
         // Only the model asks the library, and only opening the Library page, its controls and the Upvote button make it.

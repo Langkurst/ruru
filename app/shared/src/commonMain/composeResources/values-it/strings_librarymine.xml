@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Your own library uploads (Manage), Try for 30 seconds, and the tag names. -->
+    <string name="mine_title">Gestisci il tuo profilo</string>
+    <string name="mine_field_title">Titolo</string>
+    <string name="mine_field_note">Nota</string>
+    <string name="mine_field_name">Il tuo nome, mostrato con il profilo</string>
+    <string name="mine_tags">Tag, fino a 3</string>
+    <string name="mine_save">Salva le modifiche</string>
+    <string name="mine_saved">Salvato</string>
+    <string name="mine_close">Chiudi</string>
+    <string name="mine_update_curve">Aggiorna alla mia curva attuale</string>
+    <string name="mine_update_hint">Aggiunge il suono attuale del tuo equalizzatore come nuova versione. Voti, titolo e tag restano.</string>
+    <string name="mine_updated">Nuova versione aggiunta</string>
+    <string name="mine_delete">Elimina</string>
+    <string name="mine_delete_ask">Eliminare questo profilo? Vengono rimosse tutte le versioni e i voti, e non si può annullare.</string>
+    <string name="mine_delete_yes">Elimina definitivamente</string>
+    <string name="mine_err_not_found">Questo profilo non è stato trovato con la tua chiave. Forse è già stato eliminato.</string>
+    <string name="mine_err_same_curve">Questa curva è già condivisa.</string>
+    <string name="mine_err_too_many">Hai fatto troppe modifiche oggi. Riprova domani.</string>
+    <string name="mine_err_offline">La libreria non è raggiungibile. Controlla la connessione e riprova.</string>
+    <string name="mine_err_refused">Non è stato accettato. Scegli un altro nome o titolo.</string>
+    <string name="mine_err_other">Qualcosa è andato storto e non è cambiato nulla.</string>
+    <string name="preview_trying">Prova di %1$s, ancora %2$d s</string>
+    <string name="preview_keep">Tieni</string>
+    <string name="preview_undo">Annulla</string>
+    <string name="library_try">Prova per 30 secondi</string>
+    <string name="library_manage">Gestisci</string>
+    <string name="tag_bass">Bassi</string>
+    <string name="tag_neutral">Neutro</string>
+    <string name="tag_warm">Caldo</string>
+    <string name="tag_bright">Brillante</string>
+    <string name="tag_vocals">Voci</string>
+    <string name="tag_gaming">Giochi</string>
+    <string name="tag_films">Film</string>
+    <string name="tag_podcasts">Podcast</string>
+</resources>

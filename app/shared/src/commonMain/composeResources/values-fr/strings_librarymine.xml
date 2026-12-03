@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Your own library uploads (Manage), Try for 30 seconds, and the tag names. -->
+    <string name="mine_title">Gérer votre profil</string>
+    <string name="mine_field_title">Titre</string>
+    <string name="mine_field_note">Note</string>
+    <string name="mine_field_name">Votre nom, affiché avec le profil</string>
+    <string name="mine_tags">Étiquettes, jusqu’à 3</string>
+    <string name="mine_save">Enregistrer les changements</string>
+    <string name="mine_saved">Enregistré</string>
+    <string name="mine_close">Fermer</string>
+    <string name="mine_update_curve">Mettre à jour avec ma courbe actuelle</string>
+    <string name="mine_update_hint">Ajoute le son actuel de votre égaliseur comme nouvelle version. Les votes, le titre et les étiquettes restent.</string>
+    <string name="mine_updated">Nouvelle version ajoutée</string>
+    <string name="mine_delete">Supprimer</string>
+    <string name="mine_delete_ask">Supprimer ce profil ? Toutes ses versions et tous ses votes seront retirés, et c’est définitif.</string>
+    <string name="mine_delete_yes">Supprimer définitivement</string>
+    <string name="mine_err_not_found">Ce profil est introuvable avec votre clé. Il est peut-être déjà supprimé.</string>
+    <string name="mine_err_same_curve">Cette courbe est déjà partagée.</string>
+    <string name="mine_err_too_many">Vous avez fait trop de changements aujourd’hui. Réessayez demain.</string>
+    <string name="mine_err_offline">La bibliothèque est injoignable. Vérifiez votre connexion et réessayez.</string>
+    <string name="mine_err_refused">Ce n’a pas été accepté. Choisissez un autre nom ou titre.</string>
+    <string name="mine_err_other">Un problème est survenu et rien n’a été modifié.</string>
+    <string name="preview_trying">Essai de %1$s, encore %2$d s</string>
+    <string name="preview_keep">Garder</string>
+    <string name="preview_undo">Annuler</string>
+    <string name="library_try">Essayer 30 secondes</string>
+    <string name="library_manage">Gérer</string>
+    <string name="tag_bass">Basses</string>
+    <string name="tag_neutral">Neutre</string>
+    <string name="tag_warm">Chaud</string>
+    <string name="tag_bright">Brillant</string>
+    <string name="tag_vocals">Voix</string>
+    <string name="tag_gaming">Jeux</string>
+    <string name="tag_films">Films</string>
+    <string name="tag_podcasts">Podcasts</string>
+</resources>
