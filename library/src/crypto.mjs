@@ -26,6 +26,17 @@ export async function safeEqual(a, b) {
   return diff === 0 && a.length === b.length;
 }
 
+/** An owner key: 32 random bytes as base64url, 43 characters. Made by the app (or the share page) once, never stored by the server. */
+export const OWNER_KEY_RE = /^[A-Za-z0-9_-]{43}$/;
+
+/**
+ * The public owner tag for an owner key: the first 32 lowercase hex characters of SHA-256("ruru-owner-v1:" + key).
+ * The server keeps only this; the app makes the same tag to know which listed profiles are its own.
+ */
+export async function ownerTag(ownerKey) {
+  return (await sha256Hex('ruru-owner-v1:' + ownerKey)).slice(0, 32);
+}
+
 /** 12 random hex characters: an id for a profile. */
 export function randomId(bytes = 6) {
   return hex(crypto.getRandomValues(new Uint8Array(bytes)));

@@ -2,9 +2,9 @@
 <html lang="ko">
 <head>
 <title>헤드폰 EQ 라이브러리 | Ruru</title>
-<meta name="description" content="Ruru 커뮤니티가 공유한 것과 AutoEq에서 가져온 무료 헤드폰 이퀄라이저 프로필. 모든 프로필은 안전한 볼륨인지 확인하고 직접 승인합니다.">
+<meta name="description" content="Ruru 커뮤니티가 공유한 것과 AutoEq에서 가져온 무료 헤드폰 이퀄라이저 프로필. 모든 프로필은 안전한 볼륨인지 확인하며, 맞지 않는 것은 누구나 신고할 수 있습니다.">
 <meta property="og:title" content="헤드폰 EQ 라이브러리 | Ruru">
-<meta property="og:description" content="Ruru 커뮤니티가 공유한 것과 AutoEq에서 가져온 무료 헤드폰 이퀄라이저 프로필. 모든 프로필은 안전한 볼륨인지 확인하고 직접 승인합니다.">
+<meta property="og:description" content="Ruru 커뮤니티가 공유한 것과 AutoEq에서 가져온 무료 헤드폰 이퀄라이저 프로필. 모든 프로필은 안전한 볼륨인지 확인하며, 맞지 않는 것은 누구나 신고할 수 있습니다.">
 <link rel="canonical" href="https://ruru-app.pages.dev/ko/eq/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/">
@@ -62,6 +62,21 @@
  "eq.curve": "곡선 미리보기",
  "eq.voteError": "추천을 집계하지 못했습니다. 나중에 다시 시도해 주세요.",
  "eq.rateLimited": "오늘은 시도 횟수가 너무 많습니다. 내일 다시 시도해 주세요.",
+ "eq.by": "공유한 사람: {name}",
+ "eq.version": "버전 {n}",
+ "eq.shareLink": "링크 복사",
+ "eq.linkCopied": "링크를 복사했습니다",
+ "eq.notFound": "이 프로필은 더 이상 라이브러리에 없습니다.",
+ "eq.showAll": "모든 프로필 보기",
+ "eq.takeBack": "추천 취소",
+ "tag.bass": "저음",
+ "tag.neutral": "중립",
+ "tag.warm": "따뜻함",
+ "tag.bright": "밝음",
+ "tag.vocals": "보컬",
+ "tag.gaming": "게임",
+ "tag.films": "영화",
+ "tag.podcasts": "팟캐스트",
  "share.peak": "프리앰프 적용 후 가장 큰 지점: {peak} dB",
  "share.errCode": "올바른 Ruru 프로필 코드가 아닙니다.",
  "share.errPeak": "이 곡선은 프리앰프 적용 후 0 dB보다 큽니다. Ruru에서 프리앰프를 낮추고 다시 시도해 주세요.",
@@ -73,8 +88,9 @@
  "share.errRate": "오늘은 시도 횟수가 너무 많습니다. 내일 다시 시도해 주세요.",
  "share.errWords": "친절한 표현을 써 주세요. 허용되지 않는 단어가 있습니다.",
  "share.errLinks": "링크와 웹 주소는 빼 주세요.",
- "share.errDup": "이 곡선은 이미 라이브러리에 있거나 승인을 기다리고 있습니다.",
+ "share.errDup": "이 곡선은 이미 라이브러리에 있습니다.",
  "share.errBusy": "대기 중인 프로필이 너무 많습니다. 며칠 뒤 다시 시도해 주세요.",
+ "share.held": "감사합니다. 확인이 끝나면 표시됩니다.",
  "share.errGeneric": "잘되지 않았습니다. 나중에 다시 시도해 주세요.",
  "share.sending": "보내는 중"
 }</script>
@@ -112,7 +128,7 @@
 <main id="top">
   <section class="eq-intro">
     <h1>EQ 라이브러리</h1>
-    <p>헤드폰용 이퀄라이저 프로필을 Ruru에서 무료로 사용하세요. 모든 프로필은 안전한 볼륨인지 확인하고 직접 승인한 뒤에 여기에 나타납니다.</p>
+    <p>헤드폰용 이퀄라이저 프로필을 Ruru에서 무료로 사용하세요. 모든 프로필은 안전한 볼륨인지 확인한 뒤에 여기에 나타나며, 맞지 않는 것은 누구나 신고할 수 있습니다.</p>
     <div class="actions">
       <a class="button" href="/ko/eq/share/">프로필 공유</a>
     </div>
@@ -124,8 +140,15 @@
     <div class="field"><label for="f-maker">제조사</label><select id="f-maker"><option value="">전체</option></select></div>
     <div class="field"><label for="f-model">모델</label><select id="f-model" disabled><option value="">전체</option></select></div>
     <div class="field"><label for="f-generation">세대</label><select id="f-generation" disabled><option value="">전체</option></select></div>
-    <div class="field"><label for="f-sort">정렬</label><select id="f-sort"><option value="votes">추천 많은 순</option><option value="new">최신순</option></select></div>
+    <div class="field"><label for="f-tag">태그</label><select id="f-tag"><option value="">전체</option></select></div>
   </section>
+
+  <div class="eq-tabs" role="group" aria-label="정렬" id="eq-tabs">
+    <button class="file tab" type="button" data-sort="top" aria-pressed="true">인기</button>
+    <button class="file tab" type="button" data-sort="trending" aria-pressed="false">급상승</button>
+    <button class="file tab" type="button" data-sort="new" aria-pressed="false">최신</button>
+    <button class="file tab" type="button" data-sort="week" aria-pressed="false">이번 주</button>
+  </div>
 
   <section class="eq-results" aria-live="polite">
     <p class="small" id="eq-status">프로필 불러오는 중</p>

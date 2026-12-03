@@ -2,9 +2,9 @@
 <html lang="it">
 <head>
 <title>Libreria EQ per cuffie | Ruru</title>
-<meta name="description" content="Profili di equalizzatore gratuiti per cuffie, condivisi dalla community di Ruru e presi da AutoEq. Ogni profilo è controllato per un volume sicuro e approvato a mano.">
+<meta name="description" content="Profili di equalizzatore gratuiti per cuffie, condivisi dalla community di Ruru e presi da AutoEq. Ogni profilo è controllato per un volume sicuro e chiunque può segnalare quelli fuori posto.">
 <meta property="og:title" content="Libreria EQ per cuffie | Ruru">
-<meta property="og:description" content="Profili di equalizzatore gratuiti per cuffie, condivisi dalla community di Ruru e presi da AutoEq. Ogni profilo è controllato per un volume sicuro e approvato a mano.">
+<meta property="og:description" content="Profili di equalizzatore gratuiti per cuffie, condivisi dalla community di Ruru e presi da AutoEq. Ogni profilo è controllato per un volume sicuro e chiunque può segnalare quelli fuori posto.">
 <link rel="canonical" href="https://ruru-app.pages.dev/it/eq/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/">
@@ -62,6 +62,21 @@
  "eq.curve": "Anteprima della curva",
  "eq.voteError": "Non è stato possibile contare il tuo voto. Riprova più tardi.",
  "eq.rateLimited": "Troppi tentativi oggi. Riprova domani.",
+ "eq.by": "Condiviso da {name}",
+ "eq.version": "Versione {n}",
+ "eq.shareLink": "Copia il link",
+ "eq.linkCopied": "Link copiato",
+ "eq.notFound": "Questo profilo non è più nella libreria.",
+ "eq.showAll": "Mostra tutti i profili",
+ "eq.takeBack": "Ritira il tuo voto",
+ "tag.bass": "Bassi",
+ "tag.neutral": "Neutro",
+ "tag.warm": "Caldo",
+ "tag.bright": "Brillante",
+ "tag.vocals": "Voci",
+ "tag.gaming": "Giochi",
+ "tag.films": "Film",
+ "tag.podcasts": "Podcast",
  "share.peak": "Punto più alto dopo il preamplificatore: {peak} dB",
  "share.errCode": "Non è un codice profilo Ruru valido.",
  "share.errPeak": "Questa curva supera 0 dB dopo il suo preamplificatore. Abbassa il preamplificatore in Ruru e riprova.",
@@ -73,8 +88,9 @@
  "share.errRate": "Troppi tentativi oggi. Riprova domani.",
  "share.errWords": "Mantieni un tono cordiale. Parte di quelle parole non è consentita.",
  "share.errLinks": "Togli i link e gli indirizzi web.",
- "share.errDup": "Questa curva è già nella libreria o in attesa di approvazione.",
+ "share.errDup": "Questa curva è già nella libreria.",
  "share.errBusy": "Ci sono troppi profili in attesa. Riprova tra qualche giorno.",
+ "share.held": "Grazie, comparirà una volta controllato.",
  "share.errGeneric": "Non ha funzionato. Riprova più tardi.",
  "share.sending": "Invio in corso"
 }</script>
@@ -112,7 +128,7 @@
 <main id="top">
   <section class="eq-intro">
     <h1>Libreria EQ</h1>
-    <p>Profili di equalizzatore per le tue cuffie, gratuiti in Ruru. Ogni profilo è controllato per un volume sicuro e approvato a mano prima di comparire qui.</p>
+    <p>Profili di equalizzatore per le tue cuffie, gratuiti in Ruru. Ogni profilo è controllato per un volume sicuro prima di comparire qui, e chiunque può segnalarne uno fuori posto.</p>
     <div class="actions">
       <a class="button" href="/it/eq/share/">Condividi un profilo</a>
     </div>
@@ -124,8 +140,15 @@
     <div class="field"><label for="f-maker">Marca</label><select id="f-maker"><option value="">Tutti</option></select></div>
     <div class="field"><label for="f-model">Modello</label><select id="f-model" disabled><option value="">Tutti</option></select></div>
     <div class="field"><label for="f-generation">Generazione</label><select id="f-generation" disabled><option value="">Tutti</option></select></div>
-    <div class="field"><label for="f-sort">Ordina per</label><select id="f-sort"><option value="votes">Più votati</option><option value="new">Più recenti</option></select></div>
+    <div class="field"><label for="f-tag">Tag</label><select id="f-tag"><option value="">Tutti</option></select></div>
   </section>
+
+  <div class="eq-tabs" role="group" aria-label="Ordina per" id="eq-tabs">
+    <button class="file tab" type="button" data-sort="top" aria-pressed="true">Migliori</button>
+    <button class="file tab" type="button" data-sort="trending" aria-pressed="false">Di tendenza</button>
+    <button class="file tab" type="button" data-sort="new" aria-pressed="false">Nuovi</button>
+    <button class="file tab" type="button" data-sort="week" aria-pressed="false">Questa settimana</button>
+  </div>
 
   <section class="eq-results" aria-live="polite">
     <p class="small" id="eq-status">Caricamento dei profili</p>

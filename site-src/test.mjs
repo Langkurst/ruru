@@ -19,6 +19,20 @@ try {
   check('site/ is what the build gives', true);
 } catch (e) { check('site/ is what the build gives', false, String(e.stderr || e)); }
 
+// Every script the browser loads must parse: a script that fails to parse leaves its page empty, and no other check here
+// loads the browser scripts (a second `const SVG` in site/eq/lib.js once broke every library page with all tests passing).
+(function walk(dir) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full);
+    else if (/\.m?js$/.test(entry.name)) {
+      const name = 'parses: ' + path.relative(site, full).replaceAll('\\', '/');
+      try { execFileSync(process.execPath, ['--check', full], { stdio: 'pipe' }); check(name, true); }
+      catch (e) { check(name, false, String(e.stderr || e).split('\n').slice(0, 4).join(' ')); }
+    }
+  }
+})(site);
+
 const code = fs.readFileSync(path.join(site, 'lang-redirect.js'), 'utf8');
 const BUILT = ['de', 'fr', 'es', 'it', 'nl', 'pt-BR', 'ja', 'zh-CN', 'ko', 'pl'];
 

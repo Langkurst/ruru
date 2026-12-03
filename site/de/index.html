@@ -61,6 +61,21 @@
  "eq.curve": "Kurvenvorschau",
  "eq.voteError": "Ihr Upvote konnte nicht gezählt werden. Bitte versuchen Sie es später noch einmal.",
  "eq.rateLimited": "Heute zu viele Versuche. Bitte versuchen Sie es morgen noch einmal.",
+ "eq.by": "Geteilt von {name}",
+ "eq.version": "Version {n}",
+ "eq.shareLink": "Link kopieren",
+ "eq.linkCopied": "Link kopiert",
+ "eq.notFound": "Dieses Profil ist nicht mehr in der Bibliothek.",
+ "eq.showAll": "Alle Profile anzeigen",
+ "eq.takeBack": "Upvote zurücknehmen",
+ "tag.bass": "Bass",
+ "tag.neutral": "Neutral",
+ "tag.warm": "Warm",
+ "tag.bright": "Hell",
+ "tag.vocals": "Gesang",
+ "tag.gaming": "Gaming",
+ "tag.films": "Filme",
+ "tag.podcasts": "Podcasts",
  "share.peak": "Lauteste Stelle nach dem Vorverstärker: {peak} dB",
  "share.errCode": "Das ist kein gültiger Ruru-Profilcode.",
  "share.errPeak": "Diese Kurve ist nach ihrem Vorverstärker lauter als 0 dB. Senken Sie den Vorverstärker in Ruru und versuchen Sie es erneut.",
@@ -72,8 +87,9 @@
  "share.errRate": "Heute zu viele Versuche. Bitte versuchen Sie es morgen noch einmal.",
  "share.errWords": "Bitte bleiben Sie freundlich. Ein Teil dieser Wörter ist nicht erlaubt.",
  "share.errLinks": "Bitte lassen Sie Links und Webadressen weg.",
- "share.errDup": "Diese Kurve ist schon in der Bibliothek oder wartet auf Freigabe.",
+ "share.errDup": "Diese Kurve ist schon in der Bibliothek.",
  "share.errBusy": "Zu viele Profile warten. Bitte versuchen Sie es in ein paar Tagen noch einmal.",
+ "share.held": "Danke, es erscheint, sobald es geprüft wurde.",
  "share.errGeneric": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.",
  "share.sending": "Wird gesendet"
 }</script>
@@ -400,14 +416,16 @@
     <p>Die Bibliothek ist der einzige Teil dieser Website, der etwas speichert. Hier steht alles, was sie behält.</p>
     <p class="inv-head">Was gespeichert wird</p>
     <ul class="list">
-      <li>Jedes geteilte Profil: Titel, Hersteller, Modell und Generation der Kopfhörer, eine Notiz, die Equalizer-Kurve und das Datum, an dem es geteilt wurde.</li>
+      <li>Jedes geteilte Profil: Titel, Hersteller, Modell und Generation der Kopfhörer, eine Notiz, die Equalizer-Kurve, bis zu drei Schlagwörter, ein Spitzname, falls Sie einen eingegeben haben, und das Datum, an dem es geteilt wurde. Wenn Sie eine neuere Version hinzufügen, bleiben Kurve und Datum jeder Version erhalten.</li>
       <li>Die Anzahl der Upvotes für jedes Profil.</li>
       <li>Für jeden Upvote ein verschlüsselter Code, gebildet aus einer Zufalls-ID, die Ihr Browser oder Ihre App einmal erfunden hat. Die ID selbst wird nie gespeichert, der Code lässt sich also nicht zu Ihnen zurückverfolgen.</li>
       <li>Kurzlebige Zähler, verschlüsselt mit einem Schlüssel, der sich täglich ändert, damit ein einzelner Besucher die Bibliothek nicht überfluten kann. Sie werden nach ein paar Tagen gelöscht.</li>
+      <li>Ein verschlüsselter Code, gebildet aus einem zufälligen Schlüssel, den Ihre App oder Ihr Browser einmal erfunden hat. So erkennt die Bibliothek, dass ein Profil Ihnen gehört, damit nur Sie es ändern oder löschen können. Der Schlüssel selbst wird nie gespeichert.</li>
+      <li>Für jede Meldung ein verschlüsselter Code, gebildet aus einer Zufalls-ID, und der gewählte Grund (Name, Klang oder Spam). Drei verschiedene Meldungen blenden ein Profil aus, bis es geprüft wurde.</li>
     </ul>
     <p class="inv-head">Was nicht gespeichert wird</p>
-    <p>Ihre IP-Adresse, ein Konto, Ihr Name, Ihre E-Mail-Adresse, Cookies oder Angaben zu Ihrem Gerät. Zu einem geteilten Profil gehört nichts über Sie, und geteilte Profile sind öffentlich.</p>
-    <p>Cloudflare hostet diese Website und sieht Ihre Verbindung, wie jeder Webhost. Beim Teilen eines Profils läuft außerdem Cloudflare Turnstile, eine kurze Prüfung, ob Sie ein Mensch sind. Ihr Browser behält die Zufalls-ID auf Ihrem eigenen Gerät, um sich zu merken, wofür Sie gestimmt haben.</p>
+    <p>Ihre IP-Adresse, ein Konto, Ihr echter Name, Ihre E-Mail-Adresse, Cookies oder Angaben zu Ihrem Gerät. Ein Spitzname wird nur angezeigt, wenn Sie einen eingeben, und geteilte Profile sind öffentlich.</p>
+    <p>Cloudflare hostet diese Website und sieht Ihre Verbindung, wie jeder Webhost. Beim Teilen eines Profils läuft außerdem Cloudflare Turnstile, eine kurze Prüfung, ob Sie ein Mensch sind. Ihr Browser behält die Zufalls-ID, Ihren Spitznamen und den Schlüssel für Ihre Uploads auf Ihrem eigenen Gerät, um sich zu merken, wofür Sie gestimmt haben, und damit Sie Geteiltes ändern können.</p>
   </section>
 
   <section id="support" class="sr">

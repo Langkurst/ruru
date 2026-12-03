@@ -2,9 +2,9 @@
 <html lang="ja">
 <head>
 <title>ヘッドホン用EQライブラリ | Ruru</title>
-<meta name="description" content="Ruruのコミュニティが共有したものとAutoEq由来の、ヘッドホン用の無料イコライザープロファイル。すべて、安全な音量かどうかを確認し、手作業で承認しています。">
+<meta name="description" content="Ruruのコミュニティが共有したものとAutoEq由来の、ヘッドホン用の無料イコライザープロファイル。すべて安全な音量かどうかを確認しており、ふさわしくないものは誰でも報告できます。">
 <meta property="og:title" content="ヘッドホン用EQライブラリ | Ruru">
-<meta property="og:description" content="Ruruのコミュニティが共有したものとAutoEq由来の、ヘッドホン用の無料イコライザープロファイル。すべて、安全な音量かどうかを確認し、手作業で承認しています。">
+<meta property="og:description" content="Ruruのコミュニティが共有したものとAutoEq由来の、ヘッドホン用の無料イコライザープロファイル。すべて安全な音量かどうかを確認しており、ふさわしくないものは誰でも報告できます。">
 <link rel="canonical" href="https://ruru-app.pages.dev/ja/eq/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/">
@@ -62,6 +62,21 @@
  "eq.curve": "曲線のプレビュー",
  "eq.voteError": "高評価を数えられませんでした。しばらくしてからもう一度お試しください。",
  "eq.rateLimited": "今日は試行回数が多すぎます。明日もう一度お試しください。",
+ "eq.by": "共有：{name}",
+ "eq.version": "バージョン {n}",
+ "eq.shareLink": "リンクをコピー",
+ "eq.linkCopied": "リンクをコピーしました",
+ "eq.notFound": "このプロファイルはもうライブラリにありません。",
+ "eq.showAll": "すべてのプロファイルを表示",
+ "eq.takeBack": "高評価を取り消す",
+ "tag.bass": "低音",
+ "tag.neutral": "ニュートラル",
+ "tag.warm": "温かい",
+ "tag.bright": "明るい",
+ "tag.vocals": "ボーカル",
+ "tag.gaming": "ゲーム",
+ "tag.films": "映画",
+ "tag.podcasts": "ポッドキャスト",
  "share.peak": "プリアンプ後の最も大きい点：{peak} dB",
  "share.errCode": "Ruruの有効なプロファイルコードではありません。",
  "share.errPeak": "この曲線は、プリアンプ後に0 dBを超えています。Ruruでプリアンプを下げて、もう一度お試しください。",
@@ -73,8 +88,9 @@
  "share.errRate": "今日は試行回数が多すぎます。明日もう一度お試しください。",
  "share.errWords": "穏やかな言葉でお願いします。使えない言葉が含まれています。",
  "share.errLinks": "リンクやウェブアドレスは入れないでください。",
- "share.errDup": "この曲線はすでにライブラリにあるか、承認待ちです。",
+ "share.errDup": "この曲線はすでにライブラリにあります。",
  "share.errBusy": "承認待ちのプロファイルが多すぎます。数日後にもう一度お試しください。",
+ "share.held": "ありがとうございます。確認が終わると表示されます。",
  "share.errGeneric": "うまくいきませんでした。しばらくしてからもう一度お試しください。",
  "share.sending": "送信中"
 }</script>
@@ -112,7 +128,7 @@
 <main id="top">
   <section class="eq-intro">
     <h1>EQライブラリ</h1>
-    <p>お使いのヘッドホン用のイコライザープロファイルを、Ruruで無料で使えます。すべてのプロファイルは、安全な音量かどうかを確認し、手作業で承認してからここに載ります。</p>
+    <p>お使いのヘッドホン用のイコライザープロファイルを、Ruruで無料で使えます。すべてのプロファイルは、安全な音量かどうかを確認してからここに載り、ふさわしくないものは誰でも報告できます。</p>
     <div class="actions">
       <a class="button" href="/ja/eq/share/">プロファイルを共有</a>
     </div>
@@ -124,8 +140,15 @@
     <div class="field"><label for="f-maker">メーカー</label><select id="f-maker"><option value="">すべて</option></select></div>
     <div class="field"><label for="f-model">モデル</label><select id="f-model" disabled><option value="">すべて</option></select></div>
     <div class="field"><label for="f-generation">世代</label><select id="f-generation" disabled><option value="">すべて</option></select></div>
-    <div class="field"><label for="f-sort">並べ替え</label><select id="f-sort"><option value="votes">高評価が多い順</option><option value="new">新しい順</option></select></div>
+    <div class="field"><label for="f-tag">タグ</label><select id="f-tag"><option value="">すべて</option></select></div>
   </section>
+
+  <div class="eq-tabs" role="group" aria-label="並べ替え" id="eq-tabs">
+    <button class="file tab" type="button" data-sort="top" aria-pressed="true">人気</button>
+    <button class="file tab" type="button" data-sort="trending" aria-pressed="false">急上昇</button>
+    <button class="file tab" type="button" data-sort="new" aria-pressed="false">新着</button>
+    <button class="file tab" type="button" data-sort="week" aria-pressed="false">今週</button>
+  </div>
 
   <section class="eq-results" aria-live="polite">
     <p class="small" id="eq-status">プロファイルを読み込み中</p>

@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
 <title>Compartilhar um perfil de EQ | Ruru</title>
-<meta name="description" content="Compartilhe um perfil de equalizador com outros usuários do Ruru. Ele é verificado e aprovado antes de aparecer na biblioteca.">
+<meta name="description" content="Compartilhe um perfil de equalizador com outros usuários do Ruru. Ele é verificado quanto a volume seguro e aparece logo na biblioteca.">
 <meta property="og:title" content="Compartilhar um perfil de EQ | Ruru">
-<meta property="og:description" content="Compartilhe um perfil de equalizador com outros usuários do Ruru. Ele é verificado e aprovado antes de aparecer na biblioteca.">
+<meta property="og:description" content="Compartilhe um perfil de equalizador com outros usuários do Ruru. Ele é verificado quanto a volume seguro e aparece logo na biblioteca.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/pt-BR/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -63,6 +63,21 @@
  "eq.curve": "Prévia da curva",
  "eq.voteError": "Não foi possível contar o seu voto. Tente de novo mais tarde.",
  "eq.rateLimited": "Tentativas demais hoje. Tente de novo amanhã.",
+ "eq.by": "Compartilhado por {name}",
+ "eq.version": "Versão {n}",
+ "eq.shareLink": "Copiar link",
+ "eq.linkCopied": "Link copiado",
+ "eq.notFound": "Esse perfil não está mais na biblioteca.",
+ "eq.showAll": "Mostrar todos os perfis",
+ "eq.takeBack": "Tirar seu voto",
+ "tag.bass": "Graves",
+ "tag.neutral": "Neutro",
+ "tag.warm": "Quente",
+ "tag.bright": "Brilhante",
+ "tag.vocals": "Vozes",
+ "tag.gaming": "Jogos",
+ "tag.films": "Filmes",
+ "tag.podcasts": "Podcasts",
  "share.peak": "Ponto mais alto depois do pré-amplificador: {peak} dB",
  "share.errCode": "Esse não é um código de perfil do Ruru válido.",
  "share.errPeak": "Essa curva passa de 0 dB depois do pré-amplificador. Diminua o pré-amplificador no Ruru e tente de novo.",
@@ -74,8 +89,9 @@
  "share.errRate": "Tentativas demais hoje. Tente de novo amanhã.",
  "share.errWords": "Mantenha o tom amigável. Parte dessas palavras não é permitida.",
  "share.errLinks": "Tire os links e endereços da web.",
- "share.errDup": "Essa curva já está na biblioteca ou aguarda aprovação.",
+ "share.errDup": "Essa curva já está na biblioteca.",
  "share.errBusy": "Há perfis demais esperando. Tente de novo em alguns dias.",
+ "share.held": "Obrigado, ele vai aparecer depois de ser analisado.",
  "share.errGeneric": "Não deu certo. Tente de novo mais tarde.",
  "share.sending": "Enviando"
 }</script>
@@ -113,13 +129,13 @@
 <main id="top">
   <section class="eq-intro">
     <h1>Compartilhar um perfil</h1>
-    <p>Seu perfil fica no seu navegador até você tocar em Enviar. Depois ele espera aprovação, e só então outras pessoas podem vê-lo.</p>
+    <p>Seu perfil fica no seu navegador até você tocar em Enviar. Depois ele é verificado e, se passar, outras pessoas já podem vê-lo.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>Obrigado, ele vai aparecer depois de aprovado.</h2>
-    <p>Perfis novos são vistos à mão, então pode levar alguns dias.</p>
-    <div class="actions"><a class="button" href="/pt-BR/eq/">Voltar à biblioteca</a></div>
+    <h2 id="share-thanks">Obrigado, ele já está na biblioteca.</h2>
+    <p>Você pode alterá-lo ou adicionar uma versão nova depois, pelo Ruru. Se as pessoas o denunciarem, ele fica escondido até ser analisado.</p>
+    <div class="actions"><a class="button" id="share-view" href="/pt-BR/eq/" hidden>Ver seu perfil</a><a class="button" href="/pt-BR/eq/">Voltar à biblioteca</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -140,9 +156,11 @@
       <div class="field"><label for="s-maker">Marca do fone</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Modelo do fone</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Geração (opcional)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">Apelido (opcional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Aparece ao lado do seu perfil. Deixe vazio para compartilhar sem nome.</p></div>
+      <fieldset class="field wide tags"><legend>Tags (até três)</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">Nota (opcional)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Perfis compartilhados são públicos. Eles não levam nome nem e-mail, nem nada mais sobre você.</p>
+      <p class="small wide">Perfis compartilhados são públicos. Eles levam seu apelido se você digitar um, e nada mais sobre você.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Enviar</button></div>
     </form>
   </section>

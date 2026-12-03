@@ -2,9 +2,9 @@
 <html lang="zh-CN">
 <head>
 <title>共享 EQ 配置文件 | Ruru</title>
-<meta name="description" content="与其他 Ruru 用户共享均衡器配置文件。它会先经过检查和批准，才会出现在资源库里。">
+<meta name="description" content="与其他 Ruru 用户共享均衡器配置文件。它会先经过音量安全检查，并立刻出现在资源库里。">
 <meta property="og:title" content="共享 EQ 配置文件 | Ruru">
-<meta property="og:description" content="与其他 Ruru 用户共享均衡器配置文件。它会先经过检查和批准，才会出现在资源库里。">
+<meta property="og:description" content="与其他 Ruru 用户共享均衡器配置文件。它会先经过音量安全检查，并立刻出现在资源库里。">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/zh-CN/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -63,6 +63,21 @@
  "eq.curve": "曲线预览",
  "eq.voteError": "你的点赞没能计入，请稍后再试。",
  "eq.rateLimited": "今天尝试次数太多，请明天再试。",
+ "eq.by": "共享者：{name}",
+ "eq.version": "版本 {n}",
+ "eq.shareLink": "复制链接",
+ "eq.linkCopied": "已复制链接",
+ "eq.notFound": "这个配置文件已不在资源库中。",
+ "eq.showAll": "显示所有配置文件",
+ "eq.takeBack": "取消点赞",
+ "tag.bass": "低音",
+ "tag.neutral": "中性",
+ "tag.warm": "温暖",
+ "tag.bright": "明亮",
+ "tag.vocals": "人声",
+ "tag.gaming": "游戏",
+ "tag.films": "电影",
+ "tag.podcasts": "播客",
  "share.peak": "前置放大后的最高点：{peak} dB",
  "share.errCode": "这不是有效的 Ruru 配置文件代码。",
  "share.errPeak": "这条曲线在前置放大后高于 0 dB。请在 Ruru 中调低前置放大，然后再试。",
@@ -74,8 +89,9 @@
  "share.errRate": "今天尝试次数太多，请明天再试。",
  "share.errWords": "请保持友善，其中有些用词不被允许。",
  "share.errLinks": "请不要包含链接和网址。",
- "share.errDup": "这条曲线已经在资源库中，或正在等待批准。",
+ "share.errDup": "这条曲线已经在资源库中。",
  "share.errBusy": "等待中的配置文件太多，请过几天再试。",
+ "share.held": "谢谢，审核后就会显示。",
  "share.errGeneric": "没有成功，请稍后再试。",
  "share.sending": "正在发送"
 }</script>
@@ -113,13 +129,13 @@
 <main id="top">
   <section class="eq-intro">
     <h1>共享配置文件</h1>
-    <p>在你点击提交之前，配置文件只留在你的浏览器里。提交后它会等待批准，之后其他人才能看到。</p>
+    <p>在你点击提交之前，配置文件只留在你的浏览器里。提交后会先检查，通过的话，其他人马上就能看到。</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2>谢谢，批准后就会显示。</h2>
-    <p>新配置文件由人工查看，可能需要几天。</p>
-    <div class="actions"><a class="button" href="/zh-CN/eq/">返回资源库</a></div>
+    <h2 id="share-thanks">谢谢，它已经在资源库里了。</h2>
+    <p>之后你可以在 Ruru 里修改它或添加新版本。如果有人举报，它会在审核之前被隐藏。</p>
+    <div class="actions"><a class="button" id="share-view" href="/zh-CN/eq/" hidden>查看你的配置文件</a><a class="button" href="/zh-CN/eq/">返回资源库</a></div>
   </section>
 
   <section id="share-form-wrap">
@@ -140,9 +156,11 @@
       <div class="field"><label for="s-maker">耳机品牌</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">耳机型号</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">代数（可选）</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
+      <div class="field wide"><label for="s-name">昵称（可选）</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">显示在你的配置文件旁边。留空则不带名字共享。</p></div>
+      <fieldset class="field wide tags"><legend>标签（最多三个）</legend><div id="s-tags" class="tag-row"></div></fieldset>
       <div class="field wide"><label for="s-note">备注（可选）</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">共享的配置文件是公开的。它们不带姓名或电子邮件地址，也不带任何其他关于你的信息。</p>
+      <p class="small wide">共享的配置文件是公开的。如果你填写了昵称，它会带上昵称，不带任何其他关于你的信息。</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">提交</button></div>
     </form>
   </section>
