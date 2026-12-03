@@ -115,6 +115,7 @@ import io.github.langkurst.ruru.ui.focusRing
 import io.github.langkurst.ruru.ui.res.*
 import io.github.langkurst.ruru.ui.text
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -196,6 +197,21 @@ internal fun EqNotPossibleNote() {
 
 // ---------------------------------------------------------------- status
 
+/**
+ * The line under the switch. It never says On while the switch shows off: after an update the program's file can
+ * still hold Ruru's line from before while the person has not switched Ruru's equaliser on (or allowed it) again.
+ */
+internal fun statusHint(status: EqBackendStatus, switchedOn: Boolean): StringResource = when (status) {
+    EqBackendStatus.On -> if (switchedOn) Res.string.eq_status_on else Res.string.eq_status_off
+    EqBackendStatus.Ready -> Res.string.eq_status_off
+    is EqBackendStatus.NeedsSetup -> when {
+        status.action.running && switchedOn -> Res.string.eq_status_not_routed
+        status.action.running || status.action.kind == EqSetupKind.ALLOW || status.action.kind == EqSetupKind.OPEN_SELECTOR -> Res.string.eq_status_off
+        else -> Res.string.eq_status_setup
+    }
+    is EqBackendStatus.Unavailable -> Res.string.eq_status_unavailable
+}
+
 @Composable
 private fun StatusPanel(ui: ProEqUi, model: ProEqModel) {
     val c = Ruru.colors
@@ -205,18 +221,7 @@ private fun StatusPanel(ui: ProEqUi, model: ProEqModel) {
     Panel(null) {
         SettingRow(
             label = label,
-            hint = stringResource(
-                when (status) {
-                    EqBackendStatus.On -> Res.string.eq_status_on
-                    EqBackendStatus.Ready -> Res.string.eq_status_off
-                    is EqBackendStatus.NeedsSetup -> when {
-                        status.action.running -> Res.string.eq_status_not_routed
-                        status.action.kind == EqSetupKind.ALLOW || status.action.kind == EqSetupKind.OPEN_SELECTOR -> Res.string.eq_status_off
-                        else -> Res.string.eq_status_setup
-                    }
-                    is EqBackendStatus.Unavailable -> Res.string.eq_status_unavailable
-                },
-            ),
+            hint = stringResource(statusHint(status, ui.eq.enabled)),
         ) {
             Toggle(ui.eq.enabled && status.switchable, model::setEnabled, label, enabled = status.switchable)
         }
