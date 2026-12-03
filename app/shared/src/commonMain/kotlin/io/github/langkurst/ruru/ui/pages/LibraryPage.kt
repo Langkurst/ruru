@@ -100,11 +100,9 @@ import io.github.langkurst.ruru.app.eq.VersionList
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.rememberCoroutineScope
-import io.github.langkurst.ruru.app.eq.LibraryManageModel
 import io.github.langkurst.ruru.app.eq.OwnProfile
+import io.github.langkurst.ruru.app.eq.createLibraryManageModel
 import io.github.langkurst.ruru.app.eq.OwnerIdentity
-import io.github.langkurst.ruru.app.eq.TransportLibraryOwnerApi
-import io.github.langkurst.ruru.app.eq.systemLibraryTransport
 import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.dsp.EqProfileCodec
 import io.github.langkurst.ruru.dsp.EqProfileParse
@@ -230,7 +228,7 @@ internal fun LibraryPageHost(
     // This install's owner key proves which uploads are its own; the server only ever sees the key when one is managed.
     val owner = remember { OwnerIdentity(createSettingsStore()) }
     val manage = remember(model) {
-        LibraryManageModel(TransportLibraryOwnerApi(systemLibraryTransport()) { owner.key() }, owner, { proEq?.exportCode().orEmpty() }, scope, onChanged = { model.retry() })
+        createLibraryManageModel(owner, { proEq?.exportCode().orEmpty() }, scope, onChanged = { model.retry() })
     }
     val tag = ownerTag ?: remember(owner) { owner.tag() }
     BoxWithConstraints(Modifier.fillMaxSize()) {

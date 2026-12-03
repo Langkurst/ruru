@@ -72,3 +72,7 @@ class TransportLibraryApi(private val transport: LibraryTransport) : LibraryApi 
 
 /** The library model for this system, which asks nothing until Browse is pressed. Only the apps' entry points make it. */
 fun createLibraryModel(scope: CoroutineScope): LibraryModel = LibraryModel(TransportLibraryApi(systemLibraryTransport()), createSettingsStore(), scope)
+
+/** The Manage sheet's model for this install's own uploads, on the same transport. It sends nothing until a button in the sheet is pressed. */
+fun createLibraryManageModel(identity: OwnerIdentity, currentCode: () -> String, scope: CoroutineScope, onChanged: () -> Unit): LibraryManageModel =
+    LibraryManageModel(TransportLibraryOwnerApi(systemLibraryTransport()) { identity.key() }, identity, currentCode, scope, onChanged)
