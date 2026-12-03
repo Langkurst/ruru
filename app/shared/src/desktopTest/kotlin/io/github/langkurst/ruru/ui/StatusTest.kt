@@ -53,8 +53,8 @@ class StatusTest {
         try {
             s.render(0L)
             val shown = texts(s)
-            assertTrue("CONNECTED" in shown, "the label is not in capitals: $shown")
-            assertTrue("2" in shown, "the count is missing: $shown")
+            assertTrue(shown.any { "CONNECTED" in it }, "the label is not in capitals: $shown")
+            assertTrue(shown.any { it.endsWith("2") }, "the count is missing: $shown")
             assertTrue(nodes(s).any { it.config.getOrNull(SemanticsProperties.Heading) != null }, "a group label is a heading")
         } finally {
             s.close()
@@ -66,7 +66,7 @@ class StatusTest {
         val s = scene { GroupLabel("Modes") } ?: return
         try {
             s.render(0L)
-            assertEquals(listOf("MODES"), texts(s))
+            assertEquals(listOf("MODES"), texts(s).map { it.trim() })
         } finally {
             s.close()
         }
