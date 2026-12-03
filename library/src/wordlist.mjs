@@ -62,7 +62,7 @@ export const PHRASES = [
   ['sieg', 'heil'], ['heil', 'hitler'], ['white', 'power'], ['white', 'pride'], ['white', 'supremacy'], ['white', 'genocide'], ['white', 'lives', 'matter'], ['mein', 'kampf'],
   ['blood', 'and', 'soil'], ['gas', 'chambers'], ['kill', 'yourself'], ['kill', 'urself'], ['kill', 'your', 'self'], ['go', 'die'], ['kill', 'you'],
   ['fourteen', 'words'], ['nigger', 'lover'], ['race', 'traitor'], ['race', 'war'], ['master', 'race'], ['great', 'replacement'],
-  ['dick', 'pic'], ['dick', 'pics'], ['suck', 'my', 'dick'], ['suck', 'my', 'cock'], ['suck', 'my', 'balls'], ['suck', 'dick'], ['sucks', 'dick'], ['big', 'dick'], ['small', 'dick'], ['cp', 'links'], ['neck', 'yourself'], ['hang', 'yourself'], ['shoot', 'yourself'], ['proud', 'boys'], ['day', 'of', 'the', 'rope'], ['remove', 'kebab'],
+  ['dick', 'pic'], ['dick', 'pics'], ['suck', 'my', 'dick'], ['suck', 'my', 'cock'], ['suck', 'my', 'balls'], ['suck', 'dick'], ['sucks', 'dick'], ['suck', 'a', 'dick'], ['suck', 'ma', 'dick'], ['suck', 'mah', 'dick'], ['big', 'dick'], ['small', 'dick'], ['cp', 'links'], ['neck', 'yourself'], ['hang', 'yourself'], ['shoot', 'yourself'], ['proud', 'boys'], ['day', 'of', 'the', 'rope'], ['remove', 'kebab'],
   ['bin', 'laden'], ['al', 'qaeda'], ['islamic', 'state'], ['ku', 'klux'], ['child', 'porn'], ['cotton', 'picker'], ['camel', 'jockey'], ['sand', 'nigger'],
 ];
 
@@ -110,7 +110,7 @@ export const SPLIT = [
 export const BAD_PARTS = ['shit', 'nazi', 'hitler', 'kkk', 'ass', 'sexy', 'sex', 'cock', 'dick', 'cum', 'rape', 'isis', 'fuck', 'cunt', 'nigger', 'nigga', 'whore', 'slut', 'porn', 'anal', 'tits', 'pussy'];
 export const AUDIO_PARTS = [
   'bass', 'treble', 'mids', 'mid', 'highs', 'lows', 'boost', 'cut', 'eq', 'sound', 'audio', 'music', 'vocal', 'vocals', 'gaming', 'game', 'bright', 'warm', 'flat', 'clean', 'pro', 'max', 'ultra', 'heavy',
-  'super', 'mega', 'the', 'my', 'your', 'best', 'big', 'hard', 'head', 'lover', 'king', 'queen', 'lord', 'god', 'boy', 'girl', 'man', 'master', 'hunter', 'killer', 'fan', 'club', 'bro', 'power', 'rap', 'rock', 'pop',
+  'super', 'mega', 'the', 'my', 'your', 'best', 'big', 'hard', 'head', 'lover', 'king', 'queen', 'lord', 'god', 'boy', 'girl', 'man', 'master', 'hunter', 'killer', 'fan', 'club', 'bro', 'power', 'rap', 'rock', 'pop', 'suck',
 ];
 
 /** Cyrillic letters as they sound in Latin ("ниггер" is read as "nigger"). Used as one more way of reading a text that holds Cyrillic. */

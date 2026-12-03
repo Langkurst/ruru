@@ -45,9 +45,13 @@ test('whole submit under 5 ms in the worst cases the reviewer found (warm)', () 
   for (const s of worst) {
     const run = () => hasProfanity(s.slice(0, 80), s.slice(0, 60), s.slice(0, 60), s.slice(0, 60), s.slice(0, 300), s.slice(0, 32));
     run();
-    const t0 = performance.now();
-    for (let i = 0; i < 20; i++) run();
-    const ms = (performance.now() - t0) / 20;
+    // Best of 7 rounds of 5 calls: a busy machine slows a round, a slow input slows every round (as in safety.test.mjs).
+    let ms = Infinity;
+    for (let round = 0; round < 7; round++) {
+      const t0 = performance.now();
+      for (let i = 0; i < 5; i++) run();
+      ms = Math.min(ms, (performance.now() - t0) / 5);
+    }
     if (ms > worstMs) { worstMs = ms; name = s.slice(0, 20); }
   }
   assert.ok(worstMs < 5, `${worstMs.toFixed(2)} ms for "${name}"`);

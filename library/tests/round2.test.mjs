@@ -162,7 +162,11 @@ test('the two phrases the review found are refused; ordinary titles near them st
   for (const t of ['suck my dick', 'Suck my cock', 'Allahu akbar kill infidels', 'kill all the kafirs', 'death to unbelievers']) {
     assert.equal(hasProfanity(t), true, t);
   }
-  for (const t of ['Infidel bass', 'Kill bill soundtrack', 'Suck it up', 'Moby Dick audiobook', 'Heretics podcast', 'Philip K. Dick']) {
+  // round 4 of the review: run together, spaced out, and two spellings
+  for (const t of ['suckmydick', 's u c k my dick', 'suck ma dick', 'go suck a dick']) {
+    assert.equal(hasProfanity(t), true, t);
+  }
+  for (const t of ['Infidel bass', 'Kill bill soundtrack', 'Suck it up', 'Moby Dick audiobook', 'Heretics podcast', 'Philip K. Dick', 'Sucker Punch', 'Bass that does not suck', 'Suckerberg mix', 'Honeysuckle']) {
     assert.equal(hasProfanity(t), false, t);
   }
 });

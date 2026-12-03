@@ -111,6 +111,10 @@ function spread(all) {
       if (!short) continue;
       if (HIDDEN.test(joined)) return true;
       if (size >= 3 && short === size && WHOLE.test(joined)) return true;
+      // "s u c k my dick": three or more single letters spread out, then read like a run-together word ("suckmydick").
+      // Ordinary pairs ("kick my ass") have no spread-out letters, so they are not read this way.
+      const singles = [words[i], ...middle, words[j]].filter((w) => w.length === 1).length;
+      if (singles >= 3 && joined.length <= 40 && !BAD_SET.has(joined) && DECOMP.test(joined)) return true;
     }
   }
   return false;
