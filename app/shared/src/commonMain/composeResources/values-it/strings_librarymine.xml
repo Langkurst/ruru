@@ -18,9 +18,9 @@
     <string name="mine_err_not_found">Questo profilo non è stato trovato con la tua chiave. Forse è già stato eliminato.</string>
     <string name="mine_err_same_curve">Questa curva è già condivisa.</string>
     <string name="mine_err_too_many">Hai fatto troppe modifiche oggi. Riprova domani.</string>
-    <string name="mine_err_offline">La libreria non è raggiungibile. Controlla la connessione e riprova.</string>
-    <string name="mine_err_refused">Non è stato accettato. Scegli un altro nome o titolo.</string>
-    <string name="mine_err_other">Qualcosa è andato storto e non è cambiato nulla.</string>
+    <string name="mine_err_offline">La libreria non è raggiungibile, quindi potrebbe non essere andato a buon fine. Controlla e riprova.</string>
+    <string name="mine_err_refused">La libreria non ha accettato la modifica. Controlla le parole usate e riprova.</string>
+    <string name="mine_err_other">Impossibile confermare. Controlla la libreria e riprova.</string>
     <string name="preview_trying">Prova di %1$s, ancora %2$d s</string>
     <string name="preview_keep">Tieni</string>
     <string name="preview_undo">Annulla</string>
@@ -34,4 +34,7 @@
     <string name="tag_gaming">Giochi</string>
     <string name="tag_films">Film</string>
     <string name="tag_podcasts">Podcast</string>
+    <string name="mine_use_name">Usa %1$s</string>
+    <string name="backup_key_note">Il file di backup contiene la chiave che gestisce i tuoi profili condivisi. Tienilo privato.</string>
+    <string name="backup_key_changed">Questo backup ha una propria chiave della libreria. I caricamenti di questa installazione non si possono più gestire da qui.</string>
 </resources>

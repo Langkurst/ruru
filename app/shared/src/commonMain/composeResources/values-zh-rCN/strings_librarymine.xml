@@ -18,9 +18,9 @@
     <string name="mine_err_not_found">用你的密钥找不到这个配置,可能已被删除。</string>
     <string name="mine_err_same_curve">这条曲线已经分享过了。</string>
     <string name="mine_err_too_many">你今天的更改太多了,请明天再试。</string>
-    <string name="mine_err_offline">无法连接到资料库。请检查网络后重试。</string>
-    <string name="mine_err_refused">未被接受。请换一个名字或标题。</string>
-    <string name="mine_err_other">出了点问题,没有任何更改。</string>
+    <string name="mine_err_offline">无法连接到资料库,所以这次操作可能没有成功。请检查后重试。</string>
+    <string name="mine_err_refused">资料库没有接受这次更改。请检查所用的文字后重试。</string>
+    <string name="mine_err_other">无法确认结果。请检查资料库后重试。</string>
     <string name="preview_trying">正在试听 %1$s,还剩 %2$d 秒</string>
     <string name="preview_keep">保留</string>
     <string name="preview_undo">撤销</string>
@@ -34,4 +34,7 @@
     <string name="tag_gaming">游戏</string>
     <string name="tag_films">电影</string>
     <string name="tag_podcasts">播客</string>
+    <string name="mine_use_name">使用 %1$s</string>
+    <string name="backup_key_note">备份文件包含管理你所分享配置的密钥,请妥善保管。</string>
+    <string name="backup_key_changed">此备份有自己的资料库密钥。本次安装上传的内容将无法再在这里管理。</string>
 </resources>

@@ -163,11 +163,14 @@ class LibraryOwnerTest {
         LibraryManageModel(api, OwnerIdentity(store), { "RURU-EQ1:current" }, scope, changed)
 
     @Test
-    fun `opening shows the profile's own fields, and an empty name falls back to the remembered nickname`() {
+    fun `opening shows the profile's own fields, and the remembered nickname is only a suggestion`() {
         val store = MemorySettingsStore()
         OwnerIdentity(store).nickname = "Remembered"
         val m = manage(FakeLibraryOwnerApi(), store)
         m.open(own.copy(name = ""))
+        assertEquals("", m.ui.value.name)
+        assertEquals("Remembered", m.ui.value.suggestedName)
+        m.useSuggestedName()
         assertEquals("Remembered", m.ui.value.name)
         m.open(own)
         assertEquals("Kiwi", m.ui.value.name)
@@ -199,6 +202,31 @@ class LibraryOwnerTest {
         assertEquals(ManageMessage.Saved, m.ui.value.message)
         assertEquals("Tui", OwnerIdentity(store).nickname)
         assertEquals(1, changed)
+    }
+
+    @Test
+    fun `a title only edit never sends a name, so a profile without one does not get the remembered nickname`() {
+        val api = FakeLibraryOwnerApi()
+        val store = MemorySettingsStore()
+        OwnerIdentity(store).nickname = "Remembered"
+        val m = manage(api, store)
+        m.open(own.copy(name = null))
+        m.setTitle("New title")
+        m.save()
+        assertEquals(null, api.edits.single().second.name)
+        assertEquals("New title", api.edits.single().second.title)
+    }
+
+    @Test
+    fun `the suggested nickname is sent only after the person takes it`() {
+        val api = FakeLibraryOwnerApi()
+        val store = MemorySettingsStore()
+        OwnerIdentity(store).nickname = "Remembered"
+        val m = manage(api, store)
+        m.open(own.copy(name = ""))
+        m.useSuggestedName()
+        m.save()
+        assertEquals("Remembered", api.edits.single().second.name)
     }
 
     @Test
@@ -240,6 +268,55 @@ class LibraryOwnerTest {
         assertEquals(listOf("abc123"), api.deleted)
         assertFalse(m.ui.value.open)
         assertEquals(1, changed)
+    }
+
+    @Test
+    fun `an answer for one profile never shows on another profile's sheet`() {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val api = FakeLibraryOwnerApi(failWith = OwnerFailure.SAME_CURVE, gate = gate)
+        var changed = 0
+        val m = manage(api) { changed++ }
+        m.open(own)
+        m.updateToCurrent()
+        assertTrue(m.ui.value.busy)
+        m.open(own.copy(id = "other999", title = "Second"))
+        gate.complete(Unit)
+        assertEquals("other999", m.ui.value.profile?.id)
+        assertEquals(null, m.ui.value.message, "the first sheet's failure is dropped")
+        assertFalse(m.ui.value.busy)
+    }
+
+    @Test
+    fun `a second press while a request is waiting sends nothing more`() {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val api = FakeLibraryOwnerApi(gate = gate)
+        val m = manage(api)
+        m.open(own)
+        m.updateToCurrent()
+        m.updateToCurrent()
+        m.save()
+        assertEquals(1, api.started)
+        assertEquals(0, api.edits.size)
+        gate.complete(Unit)
+        assertEquals(1, api.versions.size)
+    }
+
+    @Test
+    fun `a lost reply or a server failure asks the list again, because the change may have gone through`() {
+        for (failure in listOf(OwnerFailure.OTHER, OwnerFailure.OFFLINE)) {
+            var changed = 0
+            val m = manage(FakeLibraryOwnerApi(failure)) { changed++ }
+            m.open(own)
+            m.updateToCurrent()
+            assertEquals(1, changed, "$failure")
+        }
+        for (failure in listOf(OwnerFailure.NOT_FOUND, OwnerFailure.SAME_CURVE, OwnerFailure.TOO_MANY, OwnerFailure.REFUSED)) {
+            var changed = 0
+            val m = manage(FakeLibraryOwnerApi(failure)) { changed++ }
+            m.open(own)
+            m.updateToCurrent()
+            assertEquals(0, changed, "$failure")
+        }
     }
 
     @Test

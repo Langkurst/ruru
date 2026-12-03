@@ -18,9 +18,9 @@
     <string name="mine_err_not_found">Ce profil est introuvable avec votre clé. Il est peut-être déjà supprimé.</string>
     <string name="mine_err_same_curve">Cette courbe est déjà partagée.</string>
     <string name="mine_err_too_many">Vous avez fait trop de changements aujourd’hui. Réessayez demain.</string>
-    <string name="mine_err_offline">La bibliothèque est injoignable. Vérifiez votre connexion et réessayez.</string>
-    <string name="mine_err_refused">Ce n’a pas été accepté. Choisissez un autre nom ou titre.</string>
-    <string name="mine_err_other">Un problème est survenu et rien n’a été modifié.</string>
+    <string name="mine_err_offline">La bibliothèque est injoignable, donc cela n’a peut-être pas abouti. Vérifiez et réessayez.</string>
+    <string name="mine_err_refused">La bibliothèque n’a pas accepté ce changement. Vérifiez vos mots et réessayez.</string>
+    <string name="mine_err_other">Impossible de le confirmer. Vérifiez la bibliothèque et réessayez.</string>
     <string name="preview_trying">Essai de %1$s, encore %2$d s</string>
     <string name="preview_keep">Garder</string>
     <string name="preview_undo">Annuler</string>
@@ -34,4 +34,7 @@
     <string name="tag_gaming">Jeux</string>
     <string name="tag_films">Films</string>
     <string name="tag_podcasts">Podcasts</string>
+    <string name="mine_use_name">Utiliser %1$s</string>
+    <string name="backup_key_note">Le fichier de sauvegarde contient la clé qui gère vos profils partagés. Gardez-le privé.</string>
+    <string name="backup_key_changed">Cette sauvegarde a sa propre clé de bibliothèque. Les envois de cette installation ne peuvent plus être gérés d’ici.</string>
 </resources>

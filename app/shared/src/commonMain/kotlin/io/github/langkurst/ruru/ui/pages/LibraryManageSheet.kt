@@ -57,6 +57,7 @@ import io.github.langkurst.ruru.ui.res.mine_save
 import io.github.langkurst.ruru.ui.res.mine_saved
 import io.github.langkurst.ruru.ui.res.mine_tags
 import io.github.langkurst.ruru.ui.res.mine_title
+import io.github.langkurst.ruru.ui.res.mine_use_name
 import io.github.langkurst.ruru.ui.res.mine_update_curve
 import io.github.langkurst.ruru.ui.res.mine_update_hint
 import io.github.langkurst.ruru.ui.res.mine_updated
@@ -111,6 +112,9 @@ fun LibraryManageSheet(model: LibraryManageModel, modifier: Modifier = Modifier)
             ManageField(stringResource(Res.string.mine_field_title), ui.title, model::setTitle, enabled = !ui.busy)
             ManageField(stringResource(Res.string.mine_field_note), ui.note, model::setNote, enabled = !ui.busy, singleLine = false)
             ManageField(stringResource(Res.string.mine_field_name), ui.name, model::setName, enabled = !ui.busy)
+            if (ui.name.isEmpty() && ui.suggestedName.isNotEmpty()) {
+                QuietButton(stringResource(Res.string.mine_use_name, ui.suggestedName), model::useSuggestedName, enabled = !ui.busy)
+            }
             Txt(stringResource(Res.string.mine_tags), Ruru.type.small, c.ink3)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (slug in LibraryTags.all) {

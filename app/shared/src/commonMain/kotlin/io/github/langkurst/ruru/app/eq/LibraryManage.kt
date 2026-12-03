@@ -28,6 +28,8 @@ data class ManageUi(
     val message: ManageMessage? = null,
     /** True while the delete question is showing. */
     val askDelete: Boolean = false,
+    /** The nickname last used, offered when the name field is empty (the person presses the suggestion to use it; it is never sent on its own). */
+    val suggestedName: String = "",
 ) {
     val open: Boolean get() = profile != null
     val canSave: Boolean get() = profile != null && !busy && title.trim().isNotEmpty()
@@ -48,19 +50,28 @@ class LibraryManageModel(
     private val current = MutableStateFlow(ManageUi())
     val ui: StateFlow<ManageUi> = current
 
+    /** Goes up each time the sheet is opened or closed, so the answer to a request made for an earlier sheet never shows on a later one. */
+    private var epoch = 0
+
     fun open(p: OwnProfile) {
+        epoch++
         current.value = ManageUi(
             profile = p,
             title = p.title.take(MAX_TITLE),
             note = p.note.orEmpty().take(MAX_NOTE),
-            name = p.name?.takeIf { it.isNotBlank() }?.take(OwnerKeys.MAX_NAME) ?: identity.nickname,
+            name = p.name.orEmpty().take(OwnerKeys.MAX_NAME),
+            suggestedName = identity.nickname,
             tags = p.tags.filter { it in LibraryTags.all }.distinct().take(OwnerKeys.MAX_TAGS),
         )
     }
 
     fun close() {
+        epoch++
         current.value = ManageUi()
     }
+
+    /** The person pressed the suggested nickname: it goes into the name field. */
+    fun useSuggestedName() = current.update { if (it.suggestedName.isEmpty()) it else it.copy(name = it.suggestedName, message = null) }
 
     fun setTitle(text: String) = current.update { it.copy(title = text.take(MAX_TITLE), message = null) }
     fun setNote(text: String) = current.update { it.copy(note = text.take(MAX_NOTE), message = null) }
@@ -82,9 +93,11 @@ class LibraryManageModel(
         val ui = current.value
         val p = ui.profile ?: return
         if (!ui.canSave) return
+        // The name is sent only when the person changed that field, so a title-only edit never gives a profile a name it did not have.
+        val name = ui.name.trim().takeIf { it != p.name.orEmpty().trim() }
         run(ManageMessage.Saved) {
-            api.edit(p.id, OwnerEdit(title = ui.title.trim(), note = ui.note.trim(), name = ui.name.trim(), tags = ui.tags))
-            identity.nickname = ui.name
+            api.edit(p.id, OwnerEdit(title = ui.title.trim(), note = ui.note.trim(), name = name, tags = ui.tags))
+            if (!name.isNullOrEmpty()) identity.nickname = name
         }
     }
 
@@ -106,15 +119,16 @@ class LibraryManageModel(
         val p = ui.profile ?: return
         if (!ui.askDelete || ui.busy) return
         current.update { it.copy(busy = true, askDelete = false, message = null) }
+        val mine = epoch
         scope.launch {
             try {
                 api.delete(p.id)
-                current.value = ManageUi()
+                if (mine == epoch) current.value = ManageUi()
                 onChanged()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                current.update { it.copy(busy = false, message = ManageMessage.Failed(failureOf(e))) }
+                failed(mine, e)
             }
         }
     }
@@ -122,17 +136,25 @@ class LibraryManageModel(
     private fun run(done: ManageMessage, request: suspend () -> Unit) {
         if (current.value.busy) return
         current.update { it.copy(busy = true, message = null, askDelete = false) }
+        val mine = epoch
         scope.launch {
             try {
                 request()
-                current.update { it.copy(busy = false, message = done) }
+                if (mine == epoch) current.update { it.copy(busy = false, message = done) }
                 onChanged()
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                current.update { it.copy(busy = false, message = ManageMessage.Failed(failureOf(e))) }
+                failed(mine, e)
             }
         }
+    }
+
+    /** A request failed. The sheet shows why only if it is still the sheet the request was made for; when the answer was lost or the library failed, the change may have gone through, so the list is asked again. */
+    private fun failed(mine: Int, e: Exception) {
+        val why = failureOf(e)
+        if (mine == epoch) current.update { it.copy(busy = false, message = ManageMessage.Failed(why)) }
+        if (why == OwnerFailure.OTHER || why == OwnerFailure.OFFLINE) onChanged()
     }
 
     private fun failureOf(e: Exception): OwnerFailure = (e as? OwnerException)?.failure ?: OwnerFailure.OTHER

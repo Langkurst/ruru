@@ -165,17 +165,23 @@ class TransportLibraryOwnerApi(private val transport: LibraryTransport, private 
 }
 
 /** A stand-in for the owner requests, for the demo and tests: it records what it was asked and can be told to fail. */
-class FakeLibraryOwnerApi(var failWith: OwnerFailure? = null) : LibraryOwnerApi {
+class FakeLibraryOwnerApi(var failWith: OwnerFailure? = null, var gate: kotlinx.coroutines.CompletableDeferred<Unit>? = null) : LibraryOwnerApi {
     val edits = ArrayList<Pair<String, OwnerEdit>>()
     val versions = ArrayList<Pair<String, String>>()
     val deleted = ArrayList<String>()
 
+    /** How many new-version requests began (including ones still waiting on [gate]). */
+    var started = 0
+
     override suspend fun edit(id: String, edit: OwnerEdit) {
+        gate?.await()
         failWith?.let { throw OwnerException(it) }
         edits += id to edit
     }
 
     override suspend fun newVersion(id: String, code: String): Int {
+        started++
+        gate?.await()
         failWith?.let { throw OwnerException(it) }
         versions += id to code
         return versions.count { it.first == id } + 1

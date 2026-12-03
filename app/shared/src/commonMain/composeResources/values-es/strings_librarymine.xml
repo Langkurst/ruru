@@ -18,9 +18,9 @@
     <string name="mine_err_not_found">No se encontró este perfil con tu clave. Puede que ya esté eliminado.</string>
     <string name="mine_err_same_curve">Esta curva ya está compartida.</string>
     <string name="mine_err_too_many">Has hecho demasiados cambios hoy. Inténtalo de nuevo mañana.</string>
-    <string name="mine_err_offline">No se pudo conectar con la biblioteca. Revisa tu conexión e inténtalo de nuevo.</string>
-    <string name="mine_err_refused">No se aceptó. Elige otro nombre o título.</string>
-    <string name="mine_err_other">Algo salió mal y no se cambió nada.</string>
+    <string name="mine_err_offline">No se pudo conectar con la biblioteca, así que puede que esto no se haya enviado. Compruébalo e inténtalo de nuevo.</string>
+    <string name="mine_err_refused">La biblioteca no aceptó ese cambio. Revisa lo que escribiste e inténtalo de nuevo.</string>
+    <string name="mine_err_other">No se pudo confirmar. Revisa la biblioteca e inténtalo de nuevo.</string>
     <string name="preview_trying">Probando %1$s, quedan %2$d s</string>
     <string name="preview_keep">Conservar</string>
     <string name="preview_undo">Deshacer</string>
@@ -34,4 +34,7 @@
     <string name="tag_gaming">Juegos</string>
     <string name="tag_films">Películas</string>
     <string name="tag_podcasts">Pódcast</string>
+    <string name="mine_use_name">Usar %1$s</string>
+    <string name="backup_key_note">El archivo de copia incluye la clave que gestiona tus perfiles compartidos. Mantenlo privado.</string>
+    <string name="backup_key_changed">Esta copia tiene su propia clave de la biblioteca. Las subidas de esta instalación ya no se pueden gestionar desde aquí.</string>
 </resources>

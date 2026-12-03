@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
  * Equaliser page on Windows, Download and install Equalizer APO, and Browse (the shared profile library, everywhere) with its
  * Upvote. These checks keep it that way: the network code lives in one file (UpdateHttp.kt, which all of them use, so
  * a new button adds no second place that can open a connection and the file keeps refusing anything that is not
- * https), the apps never call any of them at start-up, and the library is asked for at its three addresses only and
+ * https), the apps never call any of them at start-up, and the library is asked for at its six addresses only and
  * only from its sheet. Phones get one network file each (Android HttpsURLConnection, iPhone NSURLSession) for that library
  * alone; Android asks for the internet permission and no other network one.
  */
@@ -131,6 +131,9 @@ class NetworkGuardTest {
         assertEquals("https://ruru-app.pages.dev/api/library", io.github.langkurst.ruru.app.eq.LibraryClient.LIST_URL)
         assertEquals("https://ruru-app.pages.dev/api/library/makers", io.github.langkurst.ruru.app.eq.LibraryClient.MAKERS_URL)
         assertEquals("https://ruru-app.pages.dev/api/vote", io.github.langkurst.ruru.app.eq.LibraryClient.VOTE_URL)
+        assertEquals("https://ruru-app.pages.dev/api/mine/edit", io.github.langkurst.ruru.app.eq.TransportLibraryOwnerApi.EDIT_URL)
+        assertEquals("https://ruru-app.pages.dev/api/mine/version", io.github.langkurst.ruru.app.eq.TransportLibraryOwnerApi.VERSION_URL)
+        assertEquals("https://ruru-app.pages.dev/api/mine/delete", io.github.langkurst.ruru.app.eq.TransportLibraryOwnerApi.DELETE_URL)
         // The only addresses a transport is handed are built here, from those constants; no transport writes one of its own.
         for (name in listOf("LibraryTransport.android.kt", "LibraryTransport.ios.kt", "LibraryTransport.desktop.kt", "TransportLibraryApi.kt", "LibraryTransport.kt")) {
             val file = sources().singleOrNull { it.name == name } ?: continue

@@ -132,6 +132,27 @@ class BackupKeysTest {
     }
 
     @Test
+    fun `restoring a backup with a different owner key keeps the backup's key and says so`() {
+        val other = MemorySettingsStore()
+        val theirs = OwnerIdentity(other).key()
+        val mine = MemorySettingsStore()
+        val had = OwnerIdentity(mine).key()
+        val r = assertIs<BackupImport.Valid>(Backup.import(mine, Backup.export(other)))
+        assertTrue(r.ownerKeyChanged)
+        assertEquals(theirs, OwnerIdentity(mine).key())
+        assertTrue(had != theirs)
+    }
+
+    @Test
+    fun `restoring the same key, or onto an install with no key yet, reports no change`() {
+        val a = MemorySettingsStore()
+        OwnerIdentity(a).key()
+        assertFalse(assertIs<BackupImport.Valid>(Backup.import(a, Backup.export(a))).ownerKeyChanged)
+        val fresh = MemorySettingsStore()
+        assertFalse(assertIs<BackupImport.Valid>(Backup.import(fresh, Backup.export(a))).ownerKeyChanged)
+    }
+
+    @Test
     fun `an empty store gives a backup with no settings`() {
         val text = Backup.export(MemorySettingsStore())
         val r = assertIs<BackupImport.Valid>(Backup.decode(text))

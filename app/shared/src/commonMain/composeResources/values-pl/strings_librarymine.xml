@@ -18,9 +18,9 @@
     <string name="mine_err_not_found">Nie znaleziono tego profilu dla Twojego klucza. Może już został usunięty.</string>
     <string name="mine_err_same_curve">Ta krzywa jest już udostępniona.</string>
     <string name="mine_err_too_many">Wprowadzono dziś zbyt wiele zmian. Spróbuj jutro.</string>
-    <string name="mine_err_offline">Nie można połączyć się z biblioteką. Sprawdź połączenie i spróbuj ponownie.</string>
-    <string name="mine_err_refused">To nie zostało przyjęte. Wybierz inną nazwę lub tytuł.</string>
-    <string name="mine_err_other">Coś poszło nie tak i nic nie zostało zmienione.</string>
+    <string name="mine_err_offline">Nie można połączyć się z biblioteką, więc to mogło nie dojść. Sprawdź i spróbuj ponownie.</string>
+    <string name="mine_err_refused">Biblioteka nie przyjęła tej zmiany. Sprawdź użyte słowa i spróbuj ponownie.</string>
+    <string name="mine_err_other">Nie udało się tego potwierdzić. Sprawdź bibliotekę i spróbuj ponownie.</string>
     <string name="preview_trying">Próbujesz: %1$s, zostało %2$d s</string>
     <string name="preview_keep">Zachowaj</string>
     <string name="preview_undo">Cofnij</string>
@@ -34,4 +34,7 @@
     <string name="tag_gaming">Gry</string>
     <string name="tag_films">Filmy</string>
     <string name="tag_podcasts">Podcasty</string>
+    <string name="mine_use_name">Użyj: %1$s</string>
+    <string name="backup_key_note">Plik kopii zawiera klucz, który zarządza Twoimi udostępnionymi profilami. Zachowaj go dla siebie.</string>
+    <string name="backup_key_changed">Ta kopia ma własny klucz biblioteki. Wysłanych z tej instalacji profili nie da się już stąd zarządzać.</string>
 </resources>

@@ -226,6 +226,149 @@ class ProEqPreviewTest {
     }
 
     @Test
+    fun `closing during a trial with the equaliser off puts the backend off and clears the marker`() = runBlocking {
+        val m = model()
+        m.settle()
+        m.startPreview(warm, "Warm")
+        m.settle()
+        val offs = backend.offCount
+        m.close()
+        delay(300)
+        assertTrue(backend.offCount > offs, "the backend was told to switch off")
+        assertEquals(EqBackendStatus.Ready, backend.status.value)
+        assertFalse(settings.getBoolean(ProEqModel.KEY_PREVIEWING, false))
+    }
+
+    @Test
+    fun `closing during a trial with the equaliser on puts the original back on the backend`() = runBlocking {
+        val m = model()
+        m.setGraphicGain(3, 2.0)
+        m.setEnabled(true)
+        m.settle()
+        m.flushSave()
+        val original = m.ui.value.eq
+        m.startPreview(warm, "Warm")
+        m.settle()
+        m.close()
+        delay(300)
+        assertEquals(original, backend.applied.last())
+    }
+
+    @Test
+    fun `after a crash during a trial the next start puts the backend off`() = runBlocking {
+        val first = model()
+        first.settle()
+        first.startPreview(warm, "Warm")
+        first.settle()
+        assertEquals(EqBackendStatus.On, backend.status.value)
+        // The app dies here: no close, no restore. A new model starts on the same settings and backend.
+        val offs = backend.offCount
+        val second = model()
+        second.settle()
+        assertTrue(backend.offCount > offs)
+        assertEquals(EqBackendStatus.Ready, backend.status.value)
+        assertFalse(settings.getBoolean(ProEqModel.KEY_PREVIEWING, false))
+        second.close()
+        first.close()
+    }
+
+    @Test
+    fun `an ordinary start with the equaliser off does not touch the backend`() = runBlocking {
+        val m = model()
+        m.settle()
+        assertEquals(0, backend.offCount)
+        assertEquals(0, backend.applied.size)
+        m.close()
+    }
+
+    @Test
+    fun `swapping to demo mode during a trial puts the original back on the real backend`() = runBlocking {
+        val m = model()
+        m.settle()
+        m.startPreview(warm, "Warm")
+        m.settle()
+        assertEquals(EqBackendStatus.On, backend.status.value)
+        m.setDemo(true)
+        delay(300)
+        assertEquals(EqBackendStatus.Ready, backend.status.value, "the real backend is off again")
+        assertNull(m.ui.value.preview)
+        m.setDemo(false)
+        m.close()
+    }
+
+    @Test
+    fun `reset during a trial resets the person's own sound, and its undo brings back that sound, not the trial`() = runBlocking {
+        val m = model()
+        m.setGraphicGain(3, 2.0)
+        m.setEnabled(true)
+        m.settle()
+        m.flushSave()
+        val original = m.ui.value.eq
+        m.startPreview(warm, "Warm")
+        m.settle()
+        m.resetToFlat()
+        m.settle()
+        assertEquals(original, m.ui.value.undoReset)
+        m.undoReset()
+        m.settle()
+        m.flushSave()
+        assertEquals(original, m.ui.value.eq)
+        assertEquals(original.encode(), settings.getString(ProEqModel.KEY_STATE))
+        m.close()
+    }
+
+    @Test
+    fun `reset during a trial on a sound that was flat offers no undo that brings the trial back`() = runBlocking {
+        val m = model()
+        m.settle()
+        assertTrue(m.ui.value.eq.isFlat())
+        m.startPreview(warm, "Warm")
+        m.settle()
+        m.resetToFlat()
+        m.settle()
+        assertNull(m.ui.value.undoReset)
+        assertNull(m.ui.value.preview)
+        assertTrue(m.ui.value.eq.isFlat())
+        m.close()
+    }
+
+    @Test
+    fun `copy, share, export and update to my current curve carry the person's sound, not the trial`() = runBlocking {
+        val m = model()
+        m.setGraphicGain(3, 2.0)
+        m.setEnabled(true)
+        m.settle()
+        val code = m.exportCode()
+        val text = m.exportText()
+        val profile = m.currentProfile()
+        m.startPreview(warm, "Warm")
+        m.settle()
+        assertEquals(code, m.exportCode())
+        assertEquals(text, m.exportText())
+        assertEquals(profile, m.currentProfile())
+        m.close()
+    }
+
+    @Test
+    fun `saving the sound during a trial saves the person's sound, not the trial`() = runBlocking {
+        val m = model()
+        m.setGraphicGain(3, 2.0)
+        m.setEnabled(true)
+        m.settle()
+        val original = m.ui.value.eq
+        m.startPreview(warm, "Warm")
+        m.settle()
+        m.saveAs("Mine")
+        m.settle()
+        val saved = m.ui.value.presets.saved.last()
+        assertEquals("Mine", saved.name)
+        assertEquals(original.graphicGainsDb, saved.graphicGainsDb)
+        assertEquals(original.mode, saved.mode)
+        assertNull(m.ui.value.preview)
+        m.close()
+    }
+
+    @Test
     fun `the Library's Try action exists only where a trial can run`() {
         val m = model()
         assertTrue(io.github.langkurst.ruru.ui.pages.tryAction(m, m.ui.value) != null)

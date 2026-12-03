@@ -131,6 +131,8 @@ class ProEqModel(
         attach(real)
         // What was on when Ruru last closed is running again (a file written by Ruru stays in place while Ruru is closed).
         if (current.value.eq.enabled) scheduleApply(immediate = true)
+        // Ruru closed or crashed while a profile was being tried, so the backend may still be playing it: put it back to what was saved.
+        else if (settings.getBoolean(KEY_PREVIEWING, false)) scheduleApply(immediate = true)
     }
 
     // ---------------------------------------------------------------- switch and refresh
@@ -151,7 +153,13 @@ class ProEqModel(
     fun setDemo(on: Boolean) {
         if (on == demo) return
         flushSave()
-        endPreview(restore = false)
+        previewBefore?.let { original ->
+            // The tried sound is on the system that is being left: put the original back on it before the swap.
+            val old = backend
+            val oldStore = settings
+            endPreview(restore = false)
+            restoreOn(old, original, oldStore)
+        }
         demo = on
         cancelReplace()
         settings = if (on) MemorySettingsStore() else realStore
@@ -181,6 +189,7 @@ class ProEqModel(
      * holds the sound as it was for [undoMs]; [undoReset] brings it back. Does nothing when it is flat already.
      */
     fun resetToFlat() {
+        endPreview(restore = true)
         val before = current.value.eq
         if (before.isFlat()) return
         edit { it.flattened() }
@@ -223,6 +232,8 @@ class ProEqModel(
         val original = previewBefore ?: current.value.eq
         val sound = EqProfiles.applyTo(safe.profile, original).copy(enabled = true)
         previewBefore = original
+        // Written first: if Ruru is killed during the trial, the next start sees it and puts the backend back.
+        settings.putBoolean(KEY_PREVIEWING, true)
         current.update { it.copy(eq = sound, preview = PreviewUi(title, code, secondsFor(previewMs))) }
         scheduleApply(immediate = true)
         previewJob?.cancel()
@@ -250,6 +261,18 @@ class ProEqModel(
         val p = current.value.preview ?: return
         endPreview(restore = true)
         onKeep(p.code, p.title)
+    }
+
+    /** The sound the person has: while a profile is being tried, the one from before (so Copy, Share and "Update to my current curve" never carry the trial). */
+    private fun ownSound(): ProEqUi = previewBefore?.let { current.value.copy(eq = it, preview = null) } ?: current.value
+
+    /** Puts [state] on [b] by itself (the model has already moved on to another backend), then forgets the trial marker in [store]. */
+    private fun restoreOn(b: EqBackend?, state: ProEqState, store: SettingsStore) {
+        if (b == null) return
+        scope.launch {
+            if (state.enabled) b.apply(state) else b.off()
+            store.remove(KEY_PREVIEWING)
+        }
     }
 
     private fun secondsFor(ms: Long): Int = ((ms + 999) / 1000).toInt()
@@ -340,6 +363,7 @@ class ProEqModel(
 
     /** Save the sound as a new preset called [name] and make it the current one. */
     fun saveAs(name: String) = whenThereIsRoom {
+        endPreview(restore = true)
         val (store, preset) = current.value.presets.saveNew(name, current.value.eq, maker, model)
         current.update { it.copy(presets = store.touch(preset.id, now())) }
         edit(keepPreset = true) { it.copy(activePresetId = preset.id) }
@@ -479,7 +503,7 @@ class ProEqModel(
 
     /** The sound as a profile, named after the preset it is (or null for Custom). */
     fun currentProfile(): EqProfile {
-        val ui = current.value
+        val ui = ownSound()
         val preset = ui.activePreset
         val here = EqProfile.madeOnText(maker, model)
         // Made on the connected headphones; with none connected, on whatever the preset says.
@@ -526,14 +550,14 @@ class ProEqModel(
 
     /** The sound as an AutoEq ParametricEQ file. */
     fun exportText(): String {
-        val s = current.value.eq
+        val s = ownSound().eq
         return AutoEqParser.export(EqPreset(id = "export", name = "export", bands = s.outputBands(), preampDb = s.desktopPreampDb()))
     }
 
     /** Ask where to save it and write it. */
     fun exportToFile(title: String) {
         val files = files ?: return
-        val ui = current.value
+        val ui = ownSound()
         val name = (ui.activePreset?.name ?: PresetStore.DEFAULT_NAME) + ".txt"
         scope.launch { files.saveText(title, name, exportText()) }
     }
@@ -556,8 +580,11 @@ class ProEqModel(
     fun close() {
         flushSave()
         previewJob?.cancel()
+        // A trial that is running ends here and its restore (the original, or off) must still reach the backend, so that apply is not cancelled.
+        val restoring = previewBefore != null
+        endPreview(restore = true)
         statusJob?.cancel()
-        applyJob?.cancel()
+        if (!restoring) applyJob?.cancel()
         installJob?.cancel()
         undoJob?.cancel()
         toastJob?.cancel()
@@ -631,6 +658,7 @@ class ProEqModel(
             if (s.enabled) b.apply(s) else b.off()
             // The status flow reaches the screen a moment later on its own; this makes it true as soon as the backend has answered.
             current.update { it.copy(status = b.status.value) }
+            if (previewBefore == null && settings.getBoolean(KEY_PREVIEWING, false)) settings.remove(KEY_PREVIEWING)
         }
     }
 
@@ -653,6 +681,9 @@ class ProEqModel(
         const val KEY_STATE = "eq.state"
         const val KEY_PRESETS = "eq.presets"
         const val KEY_HEADPHONE = "eq.headphone"
+
+        /** Set while a profile is being tried and cleared once the original is back on the backend; never part of a backup. */
+        const val KEY_PREVIEWING = "eq.previewing"
 
         /** How long the Undo bar after a Reset stays. */
         const val UNDO_MS = 4_000L

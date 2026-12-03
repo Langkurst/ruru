@@ -32,7 +32,7 @@ object BackupKeys {
 
 sealed class BackupImport {
     /** [values] are what was read; [ignored] are keys in the file that this version does not know. */
-    class Valid(val values: Map<String, Any>, val ignored: List<String>) : BackupImport()
+    class Valid(val values: Map<String, Any>, val ignored: List<String>, val ownerKeyChanged: Boolean = false) : BackupImport()
     class Invalid(val errors: List<String>) : BackupImport()
 }
 
@@ -101,7 +101,12 @@ object Backup {
     /** Applies a backup to [store] only when the whole file is valid. */
     fun import(store: SettingsStore, text: String, keys: List<BackupKey> = BackupKeys.all): BackupImport {
         val result = decode(text, keys)
+        var ownerKeyChanged = false
         if (result is BackupImport.Valid) {
+            // The backup's library key replaces this install's own (identity follows the backup); the result says so, because uploads made with the old key can then no longer be managed here.
+            val had = store.getString(OwnerIdentity.KEY)?.takeIf { it.isNotEmpty() }
+            val incoming = result.values[OwnerIdentity.KEY] as? String
+            ownerKeyChanged = had != null && incoming != null && incoming != had
             val types = keys.associate { it.key to it.type }
             for ((key, v) in result.values) when (types.getValue(key)) {
                 SettingType.STRING -> store.putString(key, v as String)
@@ -114,7 +119,7 @@ object Backup {
                 }
             }
         }
-        return result
+        return if (result is BackupImport.Valid && ownerKeyChanged) BackupImport.Valid(result.values, result.ignored, true) else result
     }
 
     /** [v] as the Kotlin type for [type] (Int and Float come from JSON numbers), or null when it does not fit. */
