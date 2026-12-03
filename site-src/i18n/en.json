@@ -137,6 +137,7 @@
   "sup.l2": "Experimental: built from published research and a simulated headset, not yet tried on real hardware. Something may be off.",
   "sup.l3": "Battery only: Ruru shows the battery and changes nothing.",
   "sup.l4": "Not possible: an iPhone can't open the Bluetooth service that Sony, Sennheiser, Soundcore and Skullcandy headphones use, and Apple doesn't let a Mac or an iPhone app read the battery of AirPods or Beats. Logitech headsets aren't possible on Android and iPhone yet, because Ruru reaches them over USB from a computer.",
+  "sup.soon": "Coming soon: a Headphone report in the app. It asks your headphones what they support and changes nothing, takes out the Bluetooth address and serial number, and shows you the whole report before you choose to send it. Reports from owners will move makers from Experimental to Tested.",
 
   "hp.title": "Headphones",
   "hp.tested": "Ruru has been tested with QC Ultra Headphones (1st Gen).",

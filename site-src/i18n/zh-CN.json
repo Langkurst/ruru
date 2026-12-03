@@ -138,6 +138,7 @@
   "sup.l2": "实验性:根据公开研究资料和虚拟耳机开发,尚未在真机上试过。可能会有问题。",
   "sup.l3": "仅电量:Ruru 显示电量,不更改任何设置。",
   "sup.l4": "无法支持:iPhone 无法打开 Sony、Sennheiser、Soundcore 和 Skullcandy 耳机使用的蓝牙服务,Apple 也不允许 Mac 或 iPhone 应用读取 AirPods 或 Beats 的电量。Logitech 耳机暂时无法在 Android 和 iPhone 上使用，因为 Ruru 通过电脑的 USB 连接它们。",
+  "sup.soon": "即将推出：应用内的耳机报告。它只询问耳机支持哪些功能，不做任何更改，去掉蓝牙地址和序列号，并在你决定是否发送前显示完整报告。用户的报告会让品牌从“实验性”变为“已测试”。",
 
   "hp.title": "耳机",
   "hp.tested": "Ruru 已在 QC Ultra Headphones (1st Gen) 上测试过。",

@@ -138,6 +138,7 @@
   "sup.l2": "Eksperymentalne: zbudowane z opublikowanych badań i wirtualnego zestawu, jeszcze niewypróbowane na prawdziwym sprzęcie. Coś może nie działać.",
   "sup.l3": "Tylko bateria: Ruru pokazuje baterię i niczego nie zmienia.",
   "sup.l4": "Niemożliwe: iPhone nie otworzy usługi Bluetooth słuchawek Sony, Sennheiser, Soundcore i Skullcandy, a Apple nie pozwala aplikacji na Maca ani iPhone’a odczytać baterii AirPods ani Beats. Zestawy Logitech nie są jeszcze możliwe na Androidzie i iPhonie, bo Ruru łączy się z nimi przez USB z komputera.",
+  "sup.soon": "Wkrótce: raport słuchawek w aplikacji. Pyta słuchawki, co obsługują, niczego nie zmienia, usuwa adres Bluetooth i numer seryjny i pokazuje cały raport, zanim zdecydujesz się go wysłać. Raporty od właścicieli zmienią oznaczenie marek z „Eksperymentalne” na „Przetestowane”.",
 
   "hp.title": "Słuchawki",
   "hp.tested": "Ruru przetestowano ze słuchawkami QC Ultra Headphones (1st Gen).",
