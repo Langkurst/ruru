@@ -187,10 +187,10 @@ private const val SHIMMER_MS = 1600
 fun GroupLabel(text: String, count: Int? = null, modifier: Modifier = Modifier) {
     val c = Ruru.colors
     Row(modifier.semantics(mergeDescendants = true) { heading() }) {
-        Txt(text.uppercase(), Ruru.type.group, c.ink4, Modifier.alignByBaseline())
+        Txt(text.uppercase(), Ruru.type.group, c.ink3, Modifier.alignByBaseline())
         if (count != null) {
             Spacer(Modifier.width(6.dp))
-            Txt(count.toString(), Ruru.type.monoSmall, c.ink4, Modifier.alignByBaseline())
+            Txt(count.toString(), Ruru.type.monoSmall, c.ink3, Modifier.alignByBaseline())
         }
     }
 }
