@@ -430,6 +430,7 @@ class LibraryV2Test {
         assertFalse(m.ui.value.versionLists.getValue("a").open)
         m.toggleVersions("a")
         assertTrue(m.ui.value.versionLists.getValue("a").open)
+        runBlocking { delay(100) }
         assertEquals(1, inner.versionsAsked.size, "kept after the first answer")
     }
 

@@ -154,12 +154,12 @@ class NetworkGuardTest {
         val makers = sources().filter { it.name != "Library.kt" && it.name != "LibraryTransport.kt" && Regex("""\.makers\(""").containsMatchIn(it.readText()) }
         assertEquals(emptyList(), makers.map { it.name })
         // Only the model asks the library, and only opening the Library page, its controls and the Upvote button make it.
-        val askers = sources().filter { Regex("""\bapi\.(list|vote)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        val askers = sources().filter { Regex("""\bapi\.(list|vote|unvote|report|versions)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("Library.kt"), askers)
         val openers = sources().filter { Regex("""\b(library|model)\??\.open\(\)""").containsMatchIn(it.readText()) && "LibraryModel" in it.readText() }.map { it.name }.sorted()
         assertEquals(listOf("RuruScreen.kt"), openers, "only the screen opens the library, and it does so when the person opens the Library page")
-        val voters = sources().filter { Regex("""\bmodel\.vote\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
-        assertEquals(listOf("LibraryPage.kt"), voters, "only the Upvote button votes")
+        val voters = sources().filter { Regex("""\bmodel\.(toggleVote|vote|unvote)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibraryPage.kt"), voters, "only the vote pill votes")
         // Making the transport, the API or the model happens only at the apps' entry points, and they never press anything.
         val makesModel = sources().filter { Regex("""\bcreateLibraryModel\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("LibraryTransport.kt", "Main.kt", "MainViewController.kt", "RuruApplication.kt"), makesModel)

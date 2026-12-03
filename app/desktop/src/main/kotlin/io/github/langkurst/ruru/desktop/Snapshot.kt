@@ -282,11 +282,12 @@ fun main(args: Array<String>) {
         LibraryModel(api, settings, scope).also { m ->
             m.setHeadphones("Bose", "QuietComfort Ultra Headphones")
             // The page asks the library itself when it opens; "all" then lifts the narrowing a moment later.
-            if (it == "all") scope.launch { kotlinx.coroutines.delay(400); m.setAllHeadphones(true) }
+            if (it == "all" && args.none { a -> a.startsWith("--library-view=") }) scope.launch { kotlinx.coroutines.delay(400); m.setAllHeadphones(true) }
             // --library-view=<steps>: what the person does a moment after the page opens, separated by commas (versions, saved, hidden, sort=trending, tag=bass, owner).
             args.firstOrNull { a -> a.startsWith("--library-view=") }?.substringAfter('=')?.split(',')?.let { steps ->
                 scope.launch {
-                    kotlinx.coroutines.delay(500)
+                    kotlinx.coroutines.delay(1200) // after the page has opened (opening resets the filters)
+                    if (it == "all") { m.setAllHeadphones(true); kotlinx.coroutines.delay(300) }
                     for (step in steps) when {
                         step == "versions" -> m.toggleVersions("b2")
                         step == "saved" -> m.setShowSaved(true)
@@ -324,7 +325,7 @@ fun main(args: Array<String>) {
     if (eqState == "downloading") fakeInstaller.start()
     var image = scene.render(0)
     // A fake download needs a few seconds to show a bar part way with a speed and a time left.
-    for (i in 1..(if (eqState == "downloading") 45 else 12)) {
+    for (i in 1..(if (eqState == "downloading") 45 else if (args.any { it.startsWith("--library-view=") }) 40 else 12)) {
         Thread.sleep(80)
         image = scene.render(i * 80_000_000L)
     }
