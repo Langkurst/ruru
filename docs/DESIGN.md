@@ -1,68 +1,98 @@
 # DESIGN.md: Ruru
 
-Feel: a quiet, exact control panel for headphones. It reads like a system utility (a tray flyout,
-a settings pane), not a landing page. Dark by default, light follows the system.
+Feel: a quiet, exact control panel for headphones that reads like a well-made desktop tool. Since 0.3.8 the
+look follows Cursor (cursor.com, picked from designtaste.wtf in December 2026): a warm near-black, panels a
+step lighter with hairline borders, pill buttons, small uppercase group labels with counts, two-line rows
+with a status glyph, mono for figures and status lines, and a serif only for titles. Dark by default, light
+follows the system.
 
-Main reference: Raycast (`sites/raycast.com.md` in the design library). Compact dark panels, an odd
-11px radius used everywhere, ease-out-quint motion, named status colours.
-Borrowed detail: Apple's alpha text ramp (secondary text is the ink colour at lower alpha, not a
-separate grey).
+Reference: Cursor's website and the app windows it shows (`designtaste.wtf/sites/cursor`). Take the look,
+never its brand: no Cursor names, logos, artwork, fonts or orange. Borrowed detail kept from before: Apple's
+alpha text ramp (secondary text is the ink colour at lower alpha, not a separate grey).
 
 ## Type
 
-- Face: **Mona Sans** (GitHub, SIL OFL 1.1), static Regular 400, Medium 500, SemiBold 600.
-  Why: legible at the small sizes a tray flyout needs, clear figures for battery and levels, and
-  not one of the faces that now read as AI defaults.
-- Sizes (desktop and phone alike, sp): device name 18 / 600; section title 13 / 600 in ink-2,
-  sentence case; body 14 / 400, line height 20, tracking +0.2sp (0.014em); small 12 / 400 in ink-3.
-- Download progress (the update card and the Equalizer APO card) sets its sizes, speed and time left in Mona Sans' tabular figures, so the digits do not shift as they change.
-- Figures use Mona Sans' normal digits. Its tabular set looks like a code font; changing values
-  (levels, EQ) sit in fixed-width, end-aligned slots instead so nothing jumps.
-- No headline over 20sp anywhere. No mono, no uppercase labels, no italics.
+- **Mona Sans** (GitHub, SIL OFL 1.1), Regular 400, Medium 500, SemiBold 600: every label, sentence and button.
+- **Ruru Mono** (Monaspace Neon Frozen by GitHub, SIL OFL 1.1, cut down and renamed because "Monaspace" is a
+  reserved name; `tools/fonts/subset-accent-fonts.py`): figures that change (levels, dB, volume "8/31",
+  battery "72%", times), the status line under the device name, counts in group labels, keyboard hints
+  ("Ctrl 1"), the version, the activity line, the connection report and the Lab box. 12.5sp, never bold.
+- **EB Garamond** (SIL OFL 1.1, cut down): page titles only (26sp on a computer, 24sp on a phone, Regular),
+  the phone header's device name, and the no-headphones title. Never in a button, a row or a sentence.
+- Sizes (sp): page title 26 serif; device name 15 / 600 (sidebar) or 24 serif (phone header); panel title
+  14 / 500 in ink; group label 11 / 500 uppercase, letter spacing 0.08em, ink-4, with its count in mono;
+  body 14 / 400, line height 20, tracking +0.2sp; small 12 / 400 in ink-3; mono 12.5 / 400.
+- Figures sit in fixed-width, end-aligned slots, so nothing jumps as they change.
+- Uppercase only for group labels. No italics.
 
 ## Colour
 
-Named after the ruru (morepork): its night bush, its bark-brown feathers and its yellow eyes.
+Named after the ruru (morepork): its night bush, its bark-brown feathers and its yellow eyes. The darks are
+warm (brown-black), never blue-black.
 
 | Name | Dark | Light | Use |
 |---|---|---|---|
-| night (page) | `#0B0C0A` | `#F4F5F3` | window background |
-| bough (panel) | `#131512` | `#FFFFFF` | section panels |
-| bark (raised) | `#1C1E1A` | `#EAECE8` | selected segment, pressed row |
-| ink | `#F2F3EE` | `#1A1C17` | main text; never `#000` or `#FFF` |
-| ink-2 / ink-3 / ink-4 | ink at 72% / 52% / 32% | ink at 72% / 56% / 40% | secondary text, hints, inactive tracks |
-| line | white 8% | black 8% | 1px panel borders |
+| night (page) | `#13120D` | `#F7F6F1` | window background, sidebar, bottom bar |
+| bough (panel) | `#1A1914` | `#FFFFFF` | the page area and section panels |
+| bark (raised) | `#25241E` | `#ECEBE4` | selected row, selected segment, secondary pill fill |
+| hover | `#201F19` | `#F1F0EA` | hover and press tint on rows |
+| frame | `#2A2923` | `#E6E4DC` | the recessed frame round app windows on the website |
+| ink | `#EDECE6` | `#1A1914` | main text; never `#000` or `#FFF` |
+| ink-2 / ink-3 / ink-4 | ink at 72% / 50% / 30% | ink at 74% / 54% / 36% | secondary text, hints, inactive tracks, group labels |
+| line | white 8% | black 9% | 1px panel borders |
 | line-soft | white 5% | black 5% | dividers inside a panel |
-| eye (accent) | `#E8C547` | `#E2B91F` with ink text | the active listening mode only, and the owl's eyes |
-| alarm | `#FF6161` | `#C23B3B` | battery at 15% or less, errors |
-| calm | `#59D499` | `#1E8A5A` | the connected dot |
+| eye (accent) | `#E8C547` | `#D9AE12` | the active listening mode's dot, the active device's dot, links on the website, the owl's eyes |
+| alarm | `#FF6B5E` | `#C23B3B` | battery at 15% or less, errors |
+| calm | `#5BD08E` | `#1E8A5A` | the connected dot, a confirmed change |
 
-The accent appears in at most two places on a screen. Switches and sliders are ink, not accent.
+The accent appears in at most two places on a screen. Switches, sliders and the primary pill are ink.
 
 ## Shape and surfaces
 
-- Radius: **11** for panels, **7** for rows, buttons and segments, full pill for switch tracks only.
-- Borders: 1px at the line alpha. No shadows anywhere. No glass, no blur, no gradients.
+- Radius: **8** for panels, **6** for rows and inputs, **10** for app windows (and the phone frame on the
+  website), **4** for the website's section panels and frames, a full pill for every button, chip, segmented
+  control and switch.
+- Borders: 1px at the line alpha. No shadows anywhere. No glass, no blur. The only gradient is the moving
+  highlight of the shimmer (see Motion).
+- Buttons: primary is an ink pill with night text (the one action a card expects); secondary is a bark pill
+  with a 1px line; small pills are 26dp high, others 32dp (44 on the website's hero).
+
+## Status glyphs and rows
+
+- Every list row (listening modes, devices, shared profiles, sleep sounds) is: a 14dp glyph, the title in ink,
+  an optional second line in ink-3 (12sp), and an optional end slot in mono ink-3 or a small pill.
+- Glyphs: an empty ring (ink-4) for an idle choice; a filled eye-yellow dot with a soft eye-coloured halo for
+  the active one; a spinner (eight short bars fading round, one turn a second) while a change is on its way;
+  a ring with a tick when something finished.
+- The selected row sits on bark. Hover and press use the hover tint.
+- Group labels above rows: "CONNECTED 2", "NOT CONNECTED 3", "MODES 5" (the word comes from the strings, the
+  uppercase from the style).
 
 ## Motion
 
-- Signature curve: ease-out-quint `cubic-bezier(.23, 1, .32, 1)`.
-- 300ms for things that move: the selected-mode marker sliding to the new row, a segment sliding,
-  a list opening. 160ms for hover and press tints.
-- Nothing animates unless the user did something. Battery and pushed changes from the headset
-  update in place without animation. The one exception is a slider's thumb: a figure the headphones
-  report glides the thumb there (about 300ms) instead of jumping.
-- Sliders and scrubbers (volume, noise, equaliser bands, the Now Playing bar) go under the finger the
-  moment they are pressed, with no touch slop, and follow the pointer's exact position, not the nearest
-  step; only the value sent is rounded. On release the thumb settles on its step in about 150ms with a
-  spring that does not overshoot. The thumb's place is read only while drawing, so a drag does not
-  compose anything again. A finger that starts a page scroll across a slider lets it go and puts the
-  value back.
-- Everything that moves is a transform or an alpha in a graphics layer, or is drawn in the draw step
-  (hover tints, the switch, the sliding mode marker, the toast fade). No animation reads its value in
-  composition to set a size, an offset or a padding. Moves last 150 to 350ms.
-- Reduced motion: Windows "Show animations" off, macOS "Reduce motion", or Android animator scale
-  0 sets every duration to 0.
+- Signature curve: ease-out-quint `cubic-bezier(.23, 1, .32, 1)`. 300ms for things that move, 160ms for
+  hover and press tints.
+- **Pending and confirmed** (from Cursor's agent rows): when a change is sent (a listening mode, a device
+  switch) its row shows the spinner and its second line or end slot shimmers ("Switching") until the
+  headphones report it, then the glyph turns into the active dot (scale 0.6 to 1, 200ms, no overshoot). After
+  3 s without an answer the row goes back and nothing else changes. A mode change then shows one mono
+  activity line under the list: "Quiet confirmed by the headphones" and the time it took ("0.4 s").
+- **Shimmer**: a soft highlight band (ink over ink-3) sweeps across the text once every 1.6 s, drawn in the
+  draw step. Only on text that is waiting.
+- **Lists stream in**: when a page opens, its panels rise 6dp and fade in, 40ms apart, 250ms each. Only on a
+  page change, never on a value update.
+- Nothing else animates unless the user did something. Battery and pushed changes from the headset update in
+  place without animation. A slider's thumb glides (about 300ms) to a figure the headphones report.
+- Sliders and scrubbers (volume, noise, equaliser bands, the Now Playing bar) go under the finger the moment
+  they are pressed, with no touch slop, and follow the pointer's exact position, not the nearest step; only
+  the value sent is rounded. On release the thumb settles on its step in about 150ms with a spring that does
+  not overshoot. The thumb's place is read only while drawing, so a drag does not compose anything again. A
+  finger that starts a page scroll across a slider lets it go and puts the value back.
+- Everything that moves is a transform or an alpha in a graphics layer, or is drawn in the draw step (hover
+  tints, the switch, the spinner, the shimmer, the toast fade). No animation reads its value in composition
+  to set a size, an offset or a padding. Moves last 150 to 350ms.
+- Reduced motion: Windows "Show animations" off, macOS "Reduce motion", or Android animator scale 0 sets every
+  duration to 0; the spinner becomes a still ring of bars and the shimmer is off.
 
 ## Layout
 
@@ -74,30 +104,33 @@ The accent appears in at most two places on a screen. Switches and sliders are i
   clamp(1 + (width - 1280) / 1280 * 0.35, 1, 1.35), so a big screen does not look tiny. The 880dp switch below
   is checked before this scale, which is 1 under 1280dp.
 - From 880dp (a computer window, the default is 1100 x 720): a 264dp sidebar on night, and the page on
-  bough beside it (1px line on its top and left edges, 11dp top-left radius, padding 28 / 32, the content
-  fills the window; hint text stops at 460dp and the equaliser sliders at 480dp). Page title 20 / 600 and one plain sentence in ink-3.
-  - Sidebar, top to bottom: owl 52dp, device name 15 / 600, a calm dot and the status, battery label
-    and a 4dp bar, nav rows (36dp, 7dp radius, 17dp line icons, selected row on bark): the pages that
-    have content, in the order given under "Pages". At the bottom: the update card (only while an update is checking, downloading,
+  bough beside it (1px line on its top and left edges, 10dp top-left radius, padding 22 / 32, the content
+  fills the window; hint text stops at 460dp and the equaliser sliders at 480dp). Page title 26 in EB Garamond and one plain sentence in ink-3 under it.
+  - Sidebar, top to bottom: owl 44dp beside the device name 15 / 600, and under it the status line in mono
+    (calm dot, "Connected") followed by the support chip; then "Battery" with the figure in mono at the right and
+    a 3dp bar; then the nav in two groups with uppercase labels: HEADPHONES (Sound, Equaliser, Library,
+    Devices) and THIS COMPUTER (Settings, Tools, Night), each listed only when it has content. Nav rows are
+    32dp, 6dp radius, 16dp line icons, the selected row on bark, and the keyboard hint ("Ctrl 1") at the end in
+    mono ink-4. At the bottom: the update card (only while an update is checking, downloading,
     ready or failed; otherwise a "Check for updates" row) and "Ruru <version>  About  Support Ruru".
     About opens a page with the version, licence, demo switch, connection report and support.
   - Only what the headphones report is drawn. The sidebar's battery gets a second line, "about 14 h left", when
-    the headphones give a time left (the QC Ultra 1st Gen does not). A small "Mic muted" chip (7dp radius, 1px
+    the headphones give a time left (the QC Ultra 1st Gen does not). A small "Mic muted" chip (pill, 1px
     line, bark fill, ink-2 text) sits after the connected status only while the mic is muted. The phone header
     shows the same two, on one line. Next to them a support chip of the same look says "Tested", "Experimental" or "Battery only"
     (from `SupportTier.of(state, platform)`: Tested only for the QC Ultra Headphones (1st Gen) on Windows). Pressing it opens a
-    card (11dp corners) under the name with one plain sentence; for Experimental headphones a link-style "Send a report" button
+    card (8dp corners) under the name with one plain sentence; for Experimental headphones a link-style "Send a report" button
     copies the connection report and opens GitHub's new-issue page in the browser (the person pastes it; nothing is sent by Ruru).
-  - Sound: a now playing strip first, one panel, one row: previous, play or pause and next (36dp buttons, 7dp
-    radius, 1px line, glyphs drawn in the app, ink), what the headphones are doing in ink-2, then the volume
+  - Sound: a now playing strip first, one panel, one row: previous, play or pause and next (32dp round buttons, 1px line, glyphs drawn in the app, ink), what the headphones are doing in ink-2, then the volume
     slider with "8 of 31" in a fixed-width slot. A button the headphones do not list is not drawn, and there
     is no track title because the headphones send none. On a phone the buttons and the volume stack. Below it: Listening mode and Noise in two equal columns, the Equaliser full width below, with the
     response curve (2dp ink line, a hairline at 0 dB) on the left half and the sliders on the right.
     Panels here are one shade darker than the page (night in dark, #FAFBF9 in light).
-  - No headphones (looking, not paired, Bluetooth off, an error): the owl, a 20 / 600 title, the
+  - No headphones (looking, not paired, Bluetooth off, an error): the owl, a 26 serif title, the
     sentence and the buttons, centred in the content area; the sidebar keeps the owl and the status.
   - Pages change with a cross-fade: the old page fades out in 150ms, the new one fades in over 250ms
-    starting 80ms later and rises 8dp, ease-out-quint. Reduced motion changes pages instantly.
+    starting 80ms later and rises 8dp, ease-out-quint, and its panels stream in (see Motion). Reduced motion
+    changes pages instantly.
   - Keyboard: Ctrl+1 to 7 (Command on a Mac) open the pages in the sidebar, top to bottom, whichever are
     listed; Tab goes through the sidebar first, then the page. The chosen page is kept while the app runs, also when the window is closed.
 - No rows of equal cards, no stat tiles, no hero.
@@ -169,7 +202,7 @@ sentence under the headphones' own 3-band equaliser says why.
   library", one line, a chevron) that opens the page one step in, with Back. A fifth bottom tab was rejected: five tabs leave
   72dp each at 360dp, tight for the longer tab names in other languages. The page asks the library only when it is opened and lets go
   of it when it is left. Title and one sentence, Ruru (40dp) at the right, a search box, an All headphones switch (off, with
-  "Showing profiles for <maker model>", while headphones are connected), then one 11dp-radius row per profile: title, headphones,
+  "Showing profiles for <maker model>", while headphones are connected), then one 6dp-radius row per profile: title, headphones,
   credit (AutoEq or the person who shared it), a 112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and Add. Upvote
   answers at once (outlined with an up arrow, then filled and "Upvoted", the count one higher) and is taken back with a short
   plain sentence if the library does not answer. Offline, an empty list or an empty search is one plain sentence and one action
@@ -190,13 +223,14 @@ sentence under the headphones' own 3-band equaliser says why.
 ## Favourite modes
 
 Each mode row ends with a 16dp star (drawn in the app, ink at 50% until it is a favourite or hovered, filled
-when it is a favourite; on the yellow selected row it is the row's dark ink). Never the accent. The tray's quick
+when it is a favourite). Never the accent. The tray's quick
 list shows only the favourites once any are set, and every mode until then.
 
 ## Product animation
 
-Switching listening mode: the marker slides from the old row to the new one (300ms quint) as the
-command is sent, and settles when the headset confirms. That is the only "showing off" the app does.
+Switching listening mode: the spinner on the chosen row while the command is on its way, the yellow dot
+settling on it when the headphones confirm, and the activity line with the time it took. That is the one
+thing the app shows off. The website plays the same thing by itself in its live app window.
 
 ## Words
 
@@ -206,7 +240,8 @@ explaining. NZ English. No slogans, no exclamation marks, no em dashes, no middl
 
 ## Never
 
-Inter, Geist, Instrument Serif, Space Grotesk, Fraunces or Newsreader; `#000` text; framework
-default easing; shadows on cards; a cream page; italic or uppercase labels; mono for decoration;
-01 / 02 / 03 markers; middle-dot strings; animation on load; purple to blue gradients; emoji icons;
-Bose's logo, artwork or product photos.
+Inter, Geist, Instrument Serif, Space Grotesk, Fraunces or Newsreader; Cursor's name, logo, fonts or orange;
+`#000` text; framework default easing; shadows on cards; blue-black or cream pages; italics; uppercase
+anywhere but group labels; serif in buttons, rows or sentences; 01 / 02 / 03 markers; animation on load
+outside the page stream-in and the website's demo; purple to blue gradients; emoji icons; Bose's logo,
+artwork or product photos.
