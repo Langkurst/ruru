@@ -93,16 +93,15 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
             onClick { onClick(); true }
         }
     Row(
-        // [touchTarget] (a phone): the tappable area is at least 48 dp each way, the pill is drawn as before.
+        // The pill is drawn 26 dp tall (a small pill); the tappable area is at least 32 dp on a computer and 48 dp each way on a phone ([touchTarget]).
         modifier
-            .then(if (touchTarget) act.minTouch() else Modifier)
+            .then(act.minTouch(if (touchTarget) 48.dp else 32.dp))
             .pressSpring(interaction)
             .heightIn(min = 26.dp)
             .focusRing(interaction, PillShape)
             .clip(PillShape)
             .background(fill.value)
             .border(1.dp, if (voted) c.eye else c.line, PillShape)
-            .then(if (touchTarget) Modifier else act)
             .padding(start = 8.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
