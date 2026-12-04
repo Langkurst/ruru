@@ -192,16 +192,16 @@ internal fun ProfileButtons(ui: ProEqUi, model: ProEqModel, onCopied: () -> Unit
     val exportTitle = stringResource(Res.string.eq_profile_export)
     BrowseButton()
     // A file or a pasted code goes to the "Add this profile?" card, which shows the curve before anything changes.
-    if (ui.canImportExport) QuietButton(importTitle, { model.pickProfile(importTitle) { name, text -> prompter.proposeText(text, name) } })
+    if (ui.canImportExport) QuietButton(importTitle, { model.pickProfile(importTitle) { name, text -> prompter.proposeText(text, name) } }, small = true)
     QuietButton(stringResource(Res.string.eq_profile_paste), {
         val text = clipboard.getText()?.text
         if (text.isNullOrBlank() || !EqProfileCodec.looksLikeProfile(text)) model.importClipboard(text) else prompter.proposeText(text)
-    })
-    if (ui.canImportExport) QuietButton(exportTitle, { model.exportProfileToFile(exportTitle) })
+    }, small = true)
+    if (ui.canImportExport) QuietButton(exportTitle, { model.exportProfileToFile(exportTitle) }, small = true)
     QuietButton(stringResource(Res.string.eq_profile_copy), {
         clipboard.setText(AnnotatedString(model.exportCode()))
         onCopied()
-    })
+    }, small = true)
     ShareButton { runCatching { uri.openUri(OwnerIdentity(createSettingsStore()).shareUrl(model.exportCode())) } }
 }
 
@@ -210,13 +210,13 @@ internal fun ProfileButtons(ui: ProEqUi, model: ProEqModel, onCopied: () -> Unit
 internal fun BrowseButton() {
     val openLibrary = LocalOpenLibrary.current
     val uri = LocalUriHandler.current
-    QuietButton(stringResource(Res.string.library_browse_page), { if (openLibrary != null) openLibrary() else runCatching { uri.openUri(EqLinks.LIBRARY_URL) } })
+    QuietButton(stringResource(Res.string.library_browse_page), { if (openLibrary != null) openLibrary() else runCatching { uri.openUri(EqLinks.LIBRARY_URL) } }, small = true)
 }
 
 /** Share: opens the website's share page with the sound in the address after the # (so nothing is sent until the person presses Submit there). */
 @Composable
 internal fun ShareButton(onShare: () -> Unit) {
-    QuietButton(stringResource(Res.string.library_share), onShare)
+    QuietButton(stringResource(Res.string.library_share), onShare, small = true)
 }
 
 /** True for two seconds after [trigger] is called, for the "Code copied" message. */
@@ -297,8 +297,8 @@ internal fun DeviceProfileRow(eq: HeadphoneEq, range: IntRange, controller: Head
                 clipboard.setText(AnnotatedString(here().toCode()))
                 msg = DeviceMsg.Copied
                 tick += 1
-            })
-            QuietButton(stringResource(Res.string.eq_profile_paste), { paste() })
+            }, small = true)
+            QuietButton(stringResource(Res.string.eq_profile_paste), { paste() }, small = true)
             ShareButton { runCatching { uri.openUri(OwnerIdentity(createSettingsStore()).shareUrl(here().toCode())) } }
         }
         val m = msg

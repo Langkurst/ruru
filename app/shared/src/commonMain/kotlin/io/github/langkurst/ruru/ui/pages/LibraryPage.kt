@@ -47,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.focusable
@@ -137,10 +136,10 @@ internal val LocalLibrary = androidx.compose.runtime.staticCompositionLocalOf<Li
 internal val LocalOpenLibrary = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
 private val FieldShape = Shapes.Row
-private val RowCardShape = Shapes.Panel
-private val MenuShape = RoundedCornerShape(10.dp)
+private val RowCardShape = Shapes.Row
+private val MenuShape = Shapes.Panel
 private val ChipShape = RoundedCornerShape(50)
-private val SegmentShape = RoundedCornerShape(9.dp)
+private val SegmentShape = Shapes.Panel
 
 /**
  * The Library page: shared equaliser profiles, most upvoted first (or Trending, New, This week), narrowed to the connected headphones until
@@ -195,7 +194,7 @@ internal fun LibraryPage(
         if (onBack != null) Row { QuietButton(stringResource(Res.string.library_back), onBack) }
         Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Txt(stringResource(Res.string.page_library), Ruru.type.page, c.ink, Modifier.semantics { heading() })
+                Txt(stringResource(Res.string.page_library), if (desk) Ruru.type.page else Ruru.type.pagePhone, c.ink, Modifier.semantics { heading() })
                 Txt(stringResource(Res.string.page_library_lead), Ruru.type.body, c.ink3, Modifier.padding(top = 4.dp).widthIn(max = 520.dp))
             }
             Spacer(Modifier.width(12.dp))
@@ -589,19 +588,25 @@ private fun ProfileRow(
     val credit = creditText(p)
     // The curve is read once per profile; a code that cannot be read just has no preview (Add will say why).
     val bands = remember(p.code) { (EqProfileCodec.parse(p.code) as? EqProfileParse.Ok)?.profile?.bands() }
+    // The row look of docs/DESIGN.md: 6dp corners, a hairline, and the hover tint under the pointer.
+    val rowInteraction = remember { MutableInteractionSource() }
+    val rowHovered by rowInteraction.collectIsHoveredAsState()
+    val rowFill = animateColorAsState(if (rowHovered) c.hover else Color.Transparent, hoverSpec())
     Column(
         Modifier
             .fillMaxWidth()
             .alpha(if (hidden) 0.55f else 1f)
             .clip(RowCardShape)
-            .border(1.dp, c.line, RowCardShape)
-            .padding(12.dp),
+            .background(rowFill.value)
+            .border(1.dp, c.lineSoft, RowCardShape)
+            .hoverable(rowInteraction)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Txt(p.title, Ruru.type.bodyMedium, c.ink, maxLines = 2)
-                p.headphones?.let { Txt(it, Ruru.type.small, c.ink2, maxLines = 1) }
+                p.headphones?.let { Txt(it, Ruru.type.small, c.ink3, maxLines = 1) }
                 Byline(credit, onUploader)
             }
             if (bands != null) {
@@ -630,7 +635,7 @@ private fun ProfileRow(
                 else if (unvoteFailed) Txt(stringResource(Res.string.library_unvote_failed), Ruru.type.small, c.alarm, maxLines = 2)
             }
             RowMenu(p, mine, saved, hidden, reported, onShare, onCopyCode, onSave, onReport, onHide, onTry, onManage)
-            PrimaryButton(stringResource(Res.string.library_add), { onAdd(credit, p.code) }, touchTarget = !LocalDesk.current)
+            PrimaryButton(stringResource(Res.string.library_add), { onAdd(credit, p.code) }, touchTarget = !LocalDesk.current, small = true)
         }
     }
 }
@@ -640,7 +645,7 @@ private fun ProfileRow(
 private fun Byline(text: String, onClick: (() -> Unit)?) {
     val c = Ruru.colors
     if (onClick == null) {
-        Txt(text, Ruru.type.small, c.ink2)
+        Txt(text, Ruru.type.small, c.ink3)
         return
     }
     val hint = stringResource(Res.string.library_more_from_hint, text)
@@ -652,7 +657,7 @@ private fun Byline(text: String, onClick: (() -> Unit)?) {
             .hoverable(interaction)
             .semantics { contentDescription = hint },
     ) {
-        Txt(text, Ruru.type.small.copy(textDecoration = TextDecoration.Underline), c.ink2)
+        Txt(text, Ruru.type.small.copy(textDecoration = TextDecoration.Underline), c.ink3)
     }
 }
 
@@ -685,7 +690,7 @@ private fun VersionsBlock(
     val earlierCount = (p.versions - 1).coerceAtLeast(1)
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-            Txt(stringResource(Res.string.library_version, p.version), Ruru.type.small, c.ink2, maxLines = 1)
+            Txt(stringResource(Res.string.library_version, p.version), Ruru.type.mono, c.ink3, maxLines = 1)
             val interaction = remember { MutableInteractionSource() }
             Row(
                 Modifier
@@ -733,10 +738,10 @@ private fun EarlierVersionRow(p: LibraryProfile, v: LibraryVersion, onAdd: (cred
     val c = Ruru.colors
     val credit = creditText(p)
     Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Txt(stringResource(Res.string.library_version, v.version), Ruru.type.bodyMedium, c.ink, maxLines = 1)
-        Txt(LibraryClient.dateOf(v.createdAt) ?: "", Ruru.type.small, c.ink3, Modifier.weight(1f), maxLines = 2)
-        if (onTry != null) QuietButton(stringResource(Res.string.library_try_short), { onTry(p.copy(code = v.code, version = v.version)) })
-        QuietButton(stringResource(Res.string.library_add), { onAdd(credit, v.code) })
+        Txt(stringResource(Res.string.library_version, v.version), Ruru.type.body, c.ink, maxLines = 1)
+        Txt(LibraryClient.dateOf(v.createdAt) ?: "", Ruru.type.mono, c.ink3, Modifier.weight(1f), maxLines = 2)
+        if (onTry != null) QuietButton(stringResource(Res.string.library_try_short), { onTry(p.copy(code = v.code, version = v.version)) }, small = true)
+        QuietButton(stringResource(Res.string.library_add), { onAdd(credit, v.code) }, small = true)
     }
 }
 
@@ -794,7 +799,6 @@ private fun RowMenu(
                 Column(
                     Modifier
                         .widthIn(min = 200.dp, max = 260.dp)
-                        .shadow(10.dp, MenuShape)
                         .clip(MenuShape)
                         .background(c.bough)
                         .border(1.dp, c.line, MenuShape)
@@ -931,10 +935,10 @@ internal fun LibraryLinkCard(onOpen: () -> Unit, modifier: Modifier = Modifier) 
         modifier
             .fillMaxWidth()
             .pressSpring(interaction, pressed = ROW_PRESS_SCALE)
-            .focusRing(interaction, RowCardShape)
-            .clip(RowCardShape)
+            .focusRing(interaction, Shapes.Panel)
+            .clip(Shapes.Panel)
             .background(c.bough)
-            .border(1.dp, c.line, RowCardShape)
+            .border(1.dp, c.line, Shapes.Panel)
             .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onOpen)
             .hoverable(interaction)
             .padding(horizontal = 14.dp, vertical = 12.dp),

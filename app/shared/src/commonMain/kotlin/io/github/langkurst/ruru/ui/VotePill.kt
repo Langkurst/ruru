@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -76,8 +77,8 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
     val fill = animateColorAsState(
         when {
             voted -> c.eye
-            hovered -> c.bark
-            else -> Color.Transparent
+            hovered -> c.ink.copy(alpha = 0.06f).compositeOver(c.bark)
+            else -> c.bark
         },
         hoverSpec(),
     )
@@ -96,16 +97,16 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
         modifier
             .then(if (touchTarget) act.minTouch() else Modifier)
             .pressSpring(interaction)
-            .heightIn(min = 32.dp)
+            .heightIn(min = 26.dp)
             .focusRing(interaction, PillShape)
             .clip(PillShape)
             .background(fill.value)
-            .border(1.dp, if (voted) c.eye else c.ink4.copy(alpha = c.ink4.alpha * 0.7f), PillShape)
+            .border(1.dp, if (voted) c.eye else c.line, PillShape)
             .then(if (touchTarget) Modifier else act)
-            .padding(start = 8.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
+            .padding(start = 8.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        VoteOwl(voted, Modifier.size(22.dp))
+        VoteOwl(voted, Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
         RollingCount(votes, ink)
     }
@@ -135,7 +136,7 @@ private fun RollingCount(votes: Int, colour: Color) {
     }
     Box(Modifier.clipToBounds()) {
         Txt(
-            compactCount(shown), Ruru.type.bodyMedium, colour, maxLines = 1,
+            compactCount(shown), Ruru.type.mono, colour, maxLines = 1,
             modifier = Modifier.graphicsLayer {
                 val p = roll.value
                 translationY = (if (up) 1f else -1f) * (1f - p) * size.height * 0.8f
@@ -144,7 +145,7 @@ private fun RollingCount(votes: Int, colour: Color) {
         )
         previous?.let { old ->
             Txt(
-                compactCount(old), Ruru.type.bodyMedium, colour, maxLines = 1,
+                compactCount(old), Ruru.type.mono, colour, maxLines = 1,
                 modifier = Modifier.graphicsLayer {
                     val p = roll.value
                     translationY = (if (up) -1f else 1f) * p * size.height * 0.8f

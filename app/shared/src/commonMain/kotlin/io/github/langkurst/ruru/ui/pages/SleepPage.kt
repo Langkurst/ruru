@@ -35,6 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.night.formatClockTime
@@ -59,6 +60,11 @@ import io.github.langkurst.ruru.sleep.SleepSessionState
 import io.github.langkurst.ruru.sleep.sound.AlarmTone
 import io.github.langkurst.ruru.sleep.sound.SleepSound
 import io.github.langkurst.ruru.ui.ChoiceRow
+import io.github.langkurst.ruru.ui.Glyph
+import io.github.langkurst.ruru.ui.ListRow
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.draw.alpha
 import io.github.langkurst.ruru.ui.LevelSlider
 import io.github.langkurst.ruru.ui.Panel
 import io.github.langkurst.ruru.ui.PrimaryButton
@@ -170,7 +176,7 @@ private fun RunningPanel(sleep: SleepModel, s: SleepSessionState.Running, clock:
     val left = s.remainingMillis(maxOf(clock, sleep.nowMillis()))
     val (h, m) = clockOf(s.timeline.endsAtMillis, sleep.timeZone())
     Panel(stringResource(Res.string.sleep_running_title)) {
-        Txt(stringResource(Res.string.sleep_running_left, countdownText(left)), Ruru.type.title, c.ink)
+        Txt(stringResource(Res.string.sleep_running_left, countdownText(left)), Ruru.type.figure.copy(fontSize = 18.sp, lineHeight = 24.sp), c.ink)
         Spacer(Modifier.height(2.dp))
         val ends = if (s.hasSounds) Res.string.sleep_running_ends else Res.string.sleep_running_timer_only
         Txt(stringResource(ends, formatClockTime(h, m)), Ruru.type.small, c.ink3)
@@ -255,13 +261,13 @@ private fun SoundsPanel(sleep: SleepModel) {
     Panel(stringResource(Res.string.sleep_sounds_title)) {
         Txt(stringResource(if (plan.layers.isEmpty()) Res.string.sleep_sounds_none else Res.string.sleep_sounds_hint), Ruru.type.small, c.ink3)
         Spacer(Modifier.height(8.dp))
-        ChipFlow {
+        Column(Modifier.fillMaxWidth()) {
             for (sound in SleepSoundChoices) {
                 val on = plan.layers.any { it.soundId == sound.storedId }
                 val room = plan.layers.size < SleepPlan.MAX_LAYERS
-                Chip(soundName(sound), on, on || room) {
+                PickRow(soundName(sound), on, on || room, onClick = {
                     if (on) sleep.removeSound(sound.storedId) else sleep.addSound(sound.storedId)
-                }
+                })
             }
         }
         for (layer in plan.layers) {
@@ -303,9 +309,8 @@ private fun MixesPanel(sleep: SleepModel) {
         if (mixes.isEmpty()) Txt(stringResource(Res.string.sleep_mixes_empty), Ruru.type.small, c.ink3)
         for (mix in mixes) {
             val on = mix.layers == plan.layers
-            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) { Chip(mix.name, on, true) { sleep.applyMix(mix.id) } }
-                QuietButton("×", { sleep.deleteMix(mix.id) }, Modifier.semanticsLabel(stringResource(Res.string.sleep_mix_delete, mix.name)))
+            PickRow(mix.name, on, true, onClick = { sleep.applyMix(mix.id) }) {
+                QuietButton("×", { sleep.deleteMix(mix.id) }, Modifier.semanticsLabel(stringResource(Res.string.sleep_mix_delete, mix.name)), small = true)
             }
         }
         if (plan.layers.isNotEmpty() && !saved) {
@@ -362,18 +367,22 @@ private fun AlarmsPanel(sleep: SleepModel) {
 
 @Composable
 private fun AlarmRow(sleep: SleepModel, alarm: SleepAlarm, open: Boolean, onToggleEdit: () -> Unit) {
-    val c = Ruru.colors
     val time = formatClockTime(alarm.hour, alarm.minute)
-    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                Txt(time, Ruru.type.title, if (alarm.enabled) c.ink else c.ink3)
-                Txt(daysText(alarm.days) + " · " + outputName(alarm.output), Ruru.type.small, c.ink3)
-            }
-            QuietButton(stringResource(if (open) Res.string.sleep_alarm_done else Res.string.sleep_alarm_edit), onToggleEdit)
-            Spacer(Modifier.width(8.dp))
-            Toggle(alarm.enabled, { sleep.setAlarmOn(alarm.id, it) }, stringResource(Res.string.sleep_alarm_on, time))
-        }
+    Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+        ListRow(
+            title = time,
+            subtitle = daysText(alarm.days) + " · " + outputName(alarm.output),
+            glyph = if (alarm.enabled) Glyph.Active else Glyph.Idle,
+            selected = open,
+            modifier = Modifier.alpha(if (alarm.enabled) 1f else 0.7f),
+            end = {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    QuietButton(stringResource(if (open) Res.string.sleep_alarm_done else Res.string.sleep_alarm_edit), onToggleEdit, small = true)
+                    Spacer(Modifier.width(8.dp))
+                    Toggle(alarm.enabled, { sleep.setAlarmOn(alarm.id, it) }, stringResource(Res.string.sleep_alarm_on, time))
+                }
+            },
+        )
         if (open) AlarmEditor(sleep, alarm, onDone = onToggleEdit)
     }
 }
@@ -558,6 +567,20 @@ private fun daysText(days: Set<Int>): String = when (daysKind(days)) {
 @Composable
 private fun ChipFlow(content: @Composable () -> Unit) {
     FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
+}
+
+/** A row you tap to pick or drop (a sleep sound, a saved mix): the listening-mode row look, read as a checkbox. */
+@Composable
+private fun PickRow(text: String, on: Boolean, enabled: Boolean, onClick: () -> Unit, end: (@Composable () -> Unit)? = null) {
+    ListRow(
+        title = text,
+        modifier = Modifier.alpha(if (enabled) 1f else 0.5f).semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off },
+        glyph = if (on) Glyph.Active else Glyph.Idle,
+        selected = on,
+        role = Role.Checkbox,
+        onClick = if (enabled) onClick else null,
+        end = end,
+    )
 }
 
 /** A pill you tap to pick; a lit one is picked. */

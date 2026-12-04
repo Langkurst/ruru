@@ -76,7 +76,7 @@ internal fun DropZone(hover: DropHover, modifier: Modifier = Modifier) {
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize()) {
-            val radius = CornerRadius(11.dp.toPx())
+            val radius = CornerRadius(8.dp.toPx())
             // The panel is covered with a flat veil, so the curve under it reads as paused.
             drawRoundRect(c.night.copy(alpha = if (ready) 0.9f else 0.88f), cornerRadius = radius)
             if (ready) {

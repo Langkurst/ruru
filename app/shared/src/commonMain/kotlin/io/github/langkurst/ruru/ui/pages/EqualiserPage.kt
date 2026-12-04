@@ -103,6 +103,10 @@ import io.github.langkurst.ruru.ui.LocalDesk
 import io.github.langkurst.ruru.ui.MessageBar
 import io.github.langkurst.ruru.ui.Panel
 import io.github.langkurst.ruru.ui.PrimaryButton
+import io.github.langkurst.ruru.ui.Glyph
+import io.github.langkurst.ruru.ui.GroupLabel
+import io.github.langkurst.ruru.ui.ListRow
+import androidx.compose.ui.graphics.compositeOver
 import io.github.langkurst.ruru.ui.QuietButton
 import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.Segmented
@@ -345,10 +349,10 @@ private fun EditorPanel(ui: ProEqUi, model: ProEqModel) {
                         Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
                             Txt(stringResource(Res.string.eq_pro_reset_done), Ruru.type.small, c.ink2)
                             Spacer(Modifier.width(8.dp))
-                            QuietButton(stringResource(Res.string.eq_undo), model::undoReset)
+                            QuietButton(stringResource(Res.string.eq_undo), model::undoReset, small = true)
                         }
                     } else {
-                        QuietButton(stringResource(Res.string.eq_reset), model::resetToFlat, enabled = !eq.isFlat())
+                        QuietButton(stringResource(Res.string.eq_reset), model::resetToFlat, enabled = !eq.isFlat(), small = true)
                     }
                 }
                 Box(Modifier.widthIn(max = 320.dp)) {
@@ -388,7 +392,7 @@ private fun PresetSection(ui: ProEqUi, model: ProEqModel) {
         PresetButton(active?.name ?: stringResource(Res.string.eq_preset_custom), open, stringResource(Res.string.eq_preset_label)) { open = !open }
         if (open) {
             Column(
-                Modifier.widthIn(max = 360.dp).fillMaxWidth().clip(FieldShape).border(1.dp, c.line, FieldShape).padding(4.dp),
+                Modifier.widthIn(max = 360.dp).fillMaxWidth().clip(Shapes.Panel).background(c.bough).border(1.dp, c.line, Shapes.Panel).padding(6.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 PresetGroup(stringResource(Res.string.eq_presets_builtin), ui.presets.all().filter { it.isBuiltIn }, ui.eq.activePresetId) {
@@ -402,15 +406,15 @@ private fun PresetSection(ui: ProEqUi, model: ProEqModel) {
             }
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            QuietButton(stringResource(Res.string.eq_profile_save), { edit = PresetEdit.SaveAs })
+            QuietButton(stringResource(Res.string.eq_profile_save), { edit = PresetEdit.SaveAs }, small = true)
             // "12 of 50": how much of the room for saved profiles is used.
             val saved = stringResource(Res.string.eq_storage_count_desc, ui.presets.count, PresetStore.MAX_SAVED)
             Box(Modifier.heightIn(min = 36.dp).semantics { contentDescription = saved }, contentAlignment = Alignment.CenterStart) {
-                Txt(stringResource(Res.string.eq_storage_count, ui.presets.count, PresetStore.MAX_SAVED), Ruru.type.small, if (ui.presets.isFull) c.ink else c.ink3)
+                Txt(stringResource(Res.string.eq_storage_count, ui.presets.count, PresetStore.MAX_SAVED), Ruru.type.mono, if (ui.presets.isFull) c.ink else c.ink3)
             }
             if (savedActive != null) {
-                QuietButton(stringResource(Res.string.eq_preset_rename), { edit = PresetEdit.Rename(savedActive.id, savedActive.name) })
-                QuietButton(stringResource(Res.string.eq_preset_delete), { edit = PresetEdit.Delete(savedActive.id, savedActive.name) }, danger = true)
+                QuietButton(stringResource(Res.string.eq_preset_rename), { edit = PresetEdit.Rename(savedActive.id, savedActive.name) }, small = true)
+                QuietButton(stringResource(Res.string.eq_preset_delete), { edit = PresetEdit.Delete(savedActive.id, savedActive.name) }, danger = true, small = true)
             }
             ProfileButtons(ui, model, onCopied)
         }
@@ -452,14 +456,14 @@ private fun PresetButton(text: String, open: Boolean, label: String, onClick: ()
             .widthIn(max = 360.dp)
             .fillMaxWidth()
             .heightIn(min = 36.dp)
-            .focusRing(interaction, FieldShape)
-            .clip(FieldShape)
-            .background(if (hovered) c.bark else Color.Transparent)
-            .border(1.dp, c.line, FieldShape)
+            .focusRing(interaction, Shapes.Pill)
+            .clip(Shapes.Pill)
+            .background(if (hovered) c.ink.copy(alpha = 0.06f).compositeOver(c.bark) else c.bark)
+            .border(1.dp, c.line, Shapes.Pill)
             .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
             .semantics { stateDescription = text; contentDescription = label }
-            .padding(horizontal = 12.dp, vertical = 6.dp),
+            .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Txt(text, Ruru.type.bodyMedium, c.ink, Modifier.weight(1f), maxLines = 1)
@@ -476,29 +480,17 @@ private fun PresetButton(text: String, open: Boolean, label: String, onClick: ()
 
 @Composable
 private fun PresetGroup(title: String, presets: List<io.github.langkurst.ruru.dsp.ProEqPreset>, activeId: String?, onPick: (String) -> Unit) {
-    val c = Ruru.colors
-    Txt(title, Ruru.type.small, c.ink3, Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+    GroupLabel(title, presets.size, Modifier.padding(horizontal = 10.dp, vertical = 6.dp))
     for (p in presets) {
-        val interaction = remember { MutableInteractionSource() }
-        val hovered by interaction.collectIsHoveredAsState()
         val selected = p.id == activeId
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 36.dp)
-                .focusRing(interaction, FieldShape)
-                .clip(FieldShape)
-                .background(if (selected) c.bark else if (hovered) c.bark.copy(alpha = 0.6f) else Color.Transparent)
-                .selectable(selected, interactionSource = interaction, indication = null, role = Role.RadioButton) { onPick(p.id) }
-                .hoverable(interaction)
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            Column {
-                Txt(p.name, if (selected) Ruru.type.bodyMedium else Ruru.type.body, c.ink, maxLines = 1)
-                p.madeOn?.let { Txt(stringResource(Res.string.eq_profile_made_on, it), Ruru.type.small, c.ink3, maxLines = 1) }
-            }
-        }
+        ListRow(
+            title = p.name,
+            subtitle = p.madeOn?.let { stringResource(Res.string.eq_profile_made_on, it) },
+            glyph = if (selected) Glyph.Active else Glyph.Idle,
+            selected = selected,
+            role = Role.RadioButton,
+            onClick = { onPick(p.id) },
+        )
     }
 }
 
@@ -558,9 +550,9 @@ private fun GraphicSliders(ui: ProEqUi, model: ProEqModel) {
         for (i in 0 until ProEq.GRAPHIC_BAND_COUNT) {
             val gain = ui.eq.graphicGainsDb.getOrElse(i) { 0.0 }
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                Txt(signedGain(gain, 1), Ruru.type.small, c.ink2, maxLines = 1)
+                Txt(signedGain(gain, 1), Ruru.type.monoSmall, c.ink2, maxLines = 1)
                 GainSlider(gain, "${GraphicLabels[i]} Hz", { model.setGraphicGain(i, it) }, Modifier.fillMaxWidth())
-                Txt(GraphicLabels[i], Ruru.type.small, c.ink3, maxLines = 1)
+                Txt(GraphicLabels[i], Ruru.type.monoSmall, c.ink3, maxLines = 1)
             }
         }
     }
@@ -659,7 +651,7 @@ private fun BandList(ui: ProEqUi, model: ProEqModel) {
         ui.eq.bands.forEachIndexed { i, band -> BandRow(i, band, model) }
         val full = ui.eq.bands.size >= ProEq.MAX_BANDS
         ButtonRow {
-            QuietButton(stringResource(Res.string.eq_band_add), { model.addBand() }, enabled = !full)
+            QuietButton(stringResource(Res.string.eq_band_add), { model.addBand() }, enabled = !full, small = true)
             if (full) Txt(stringResource(Res.string.eq_band_max, ProEq.MAX_BANDS), Ruru.type.small, c.ink3)
         }
     }
@@ -687,17 +679,18 @@ private fun BandRow(index: Int, band: ParametricBand, model: ProEqModel) {
     @Composable
     fun toggle() = Toggle(band.enabled, { model.setBand(index, band.copy(enabled = it)) }, onLabel)
     @Composable
-    fun typeButton(modifier: Modifier) = QuietButton(type, { model.setBand(index, band.copy(type = next)) }, modifier)
+    fun typeButton(modifier: Modifier) = QuietButton(type, { model.setBand(index, band.copy(type = next)) }, modifier, small = true)
     @Composable
-    fun remove() = QuietButton(stringResource(Res.string.action_remove), { model.removeBand(index) })
+    fun remove() = QuietButton(stringResource(Res.string.action_remove), { model.removeBand(index) }, small = true)
     @Composable
     fun freqField(modifier: Modifier) = NumberField(band.frequencyHz, ::formatFrequency, null, "Hz", freq, { model.setBand(index, band.copy(frequencyHz = it)) }, modifier)
     @Composable
     fun gainField(modifier: Modifier) = NumberField(band.gainDb, { fixed(it, 1) }, null, "dB", gain, { model.setBand(index, band.copy(gainDb = it)) }, modifier)
     @Composable
     fun qField(modifier: Modifier) = NumberField(band.q, { fixed(it, 2) }, "Q", null, q, { model.setBand(index, band.copy(q = it)) }, modifier)
+    val rowLook = Modifier.fillMaxWidth().clip(Shapes.Row).border(1.dp, Ruru.colors.lineSoft, Shapes.Row).padding(horizontal = 10.dp, vertical = 8.dp)
     if (LocalDesk.current) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(rowLook, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             toggle()
             typeButton(Modifier.width(112.dp))
             freqField(Modifier.weight(1f))
@@ -706,7 +699,7 @@ private fun BandRow(index: Int, band: ParametricBand, model: ProEqModel) {
             remove()
         }
     } else {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(rowLook, verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 toggle()
                 typeButton(Modifier.weight(1f))
@@ -768,9 +761,9 @@ private fun NumberField(
                 Modifier.fillMaxWidth().heightIn(min = 32.dp).clip(FieldShape).background(c.night).border(1.dp, c.line, FieldShape).padding(horizontal = 8.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (prefix != null) Txt(prefix, Ruru.type.small, c.ink3, Modifier.padding(end = 6.dp))
+                if (prefix != null) Txt(prefix, Ruru.type.monoSmall, c.ink3, Modifier.padding(end = 6.dp))
                 Box(Modifier.weight(1f)) { field() }
-                if (suffix != null) Txt(suffix, Ruru.type.small, c.ink3, Modifier.padding(start = 6.dp))
+                if (suffix != null) Txt(suffix, Ruru.type.monoSmall, c.ink3, Modifier.padding(start = 6.dp))
             }
         },
     )
@@ -816,7 +809,7 @@ private val CurveLabels = listOf(50.0 to "50", 200.0 to "200", 1000.0 to "1k", 5
 internal fun ProEqCurve(response: (Double) -> Double, modifier: Modifier = Modifier) {
     val c = Ruru.colors
     val measurer = rememberTextMeasurer()
-    val labelStyle = Ruru.type.small.copy(color = c.ink3)
+    val labelStyle = Ruru.type.monoSmall.copy(color = c.ink4)
     val zeroText = stringResource(Res.string.eq_zero_db)
     val description = stringResource(Res.string.eq_curve_label)
     val freqs = remember { EqResponse.logSpaced(CURVE_POINTS, ProEq.MIN_FREQUENCY_HZ, ProEq.MAX_FREQUENCY_HZ) }
