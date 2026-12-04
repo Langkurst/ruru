@@ -80,6 +80,36 @@ class ModeChangeTest {
     }
 
     @Test
+    fun `choosing the pending mode again starts a fresh wait`() {
+        val c = ModeChange()
+        c.choose(1, current = 0)
+        val first = c.attempt
+        c.choose(1, current = 0)
+        assertEquals(1, c.pending)
+        assertTrue(c.attempt > first, "a second tap must restart the timeout, not leave the first one running")
+    }
+
+    @Test
+    fun `the confirmed line goes when the headphones later move to another mode`() {
+        val c = ModeChange()
+        c.choose(1, current = 0)
+        c.confirm("Aware")
+        c.noteCurrent(1)
+        assertEquals("Aware", c.confirmed?.name, "still in the confirmed mode, so the line stays")
+        c.noteCurrent(2)
+        assertNull(c.confirmed, "the mode changed (the headphone button, say), so the line would be wrong")
+    }
+
+    @Test
+    fun `a change with no name to show confirms nothing`() {
+        val c = ModeChange()
+        c.choose(1, current = 0)
+        c.confirm("  ")
+        assertNull(c.pending)
+        assertNull(c.confirmed, "no line that reads ' confirmed by the headphones'")
+    }
+
+    @Test
     fun `the time is shown in seconds with one decimal and the language's own decimal mark`() {
         assertEquals("0.4", secondsText(380, "."))
         assertEquals("0.0", secondsText(20, "."))
@@ -163,6 +193,10 @@ class ModeChangeTest {
         assertTrue(done.none { it.contains("Switching") }, "Switching goes once the headphones report the mode: $done")
         assertTrue(done.any { it.startsWith("Aware confirmed by the headphones") }, "the activity line names the mode: $done")
         assertTrue(done.any { Regex("""\d+\.\d s""").matches(it.trim()) }, "the activity line shows how long it took: $done")
+        report(2)
+        frames()
+        val moved = shown()
+        assertTrue(moved.none { it.contains("confirmed by the headphones") }, "the line goes once the headphones are in another mode: $moved")
     }
 
     @Test

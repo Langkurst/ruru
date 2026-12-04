@@ -284,7 +284,8 @@ fun ActivityLine(text: String, figure: String?, modifier: Modifier = Modifier) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(c.lineSoft))
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Txt(text, Ruru.type.mono, c.ink3, Modifier.weight(1f), maxLines = 1)
+            // Two lines, so a long word ("bestätigt") on a narrow phone wraps instead of being cut.
+            Txt(text, Ruru.type.mono, c.ink3, Modifier.weight(1f), maxLines = 2)
             if (figure != null) {
                 Spacer(Modifier.width(8.dp))
                 Txt(figure, Ruru.type.mono, c.ink3, maxLines = 1)

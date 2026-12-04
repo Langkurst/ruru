@@ -541,15 +541,19 @@ fun QuietButton(
     val pressed by interaction.collectIsPressedAsState()
     val tinted = c.ink.copy(alpha = 0.06f).compositeOver(c.bark)
     val bg = animateColorAsState(if ((hovered || pressed) && enabled) tinted else c.bark, hoverSpec())
+    val click = Modifier.clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
+    // On a phone the tappable area is at least 48 dp each way (as PrimaryButton's touchTarget), while the pill is drawn at its own size.
+    val touchTarget = !LocalDesk.current
     Box(
         modifier
+            .then(if (touchTarget) click.minTouch() else Modifier)
             .pressSpring(interaction, enabled)
             .heightIn(min = if (small) 26.dp else 32.dp)
             .focusRing(interaction, Shapes.Pill)
             .clip(Shapes.Pill)
             .fillBehind(bg)
             .border(1.dp, if (danger) c.alarm.copy(alpha = 0.6f) else c.line, Shapes.Pill)
-            .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
+            .then(if (touchTarget) Modifier else click)
             .hoverable(interaction)
             .padding(horizontal = if (small) 10.dp else 14.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,

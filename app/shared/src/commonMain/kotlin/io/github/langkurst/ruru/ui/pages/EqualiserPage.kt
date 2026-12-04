@@ -809,7 +809,7 @@ private val CurveLabels = listOf(50.0 to "50", 200.0 to "200", 1000.0 to "1k", 5
 internal fun ProEqCurve(response: (Double) -> Double, modifier: Modifier = Modifier) {
     val c = Ruru.colors
     val measurer = rememberTextMeasurer()
-    val labelStyle = Ruru.type.monoSmall.copy(color = c.ink4)
+    val labelStyle = Ruru.type.monoSmall.copy(color = c.ink3)
     val zeroText = stringResource(Res.string.eq_zero_db)
     val description = stringResource(Res.string.eq_curve_label)
     val freqs = remember { EqResponse.logSpaced(CURVE_POINTS, ProEq.MIN_FREQUENCY_HZ, ProEq.MAX_FREQUENCY_HZ) }

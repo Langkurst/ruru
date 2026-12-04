@@ -367,7 +367,8 @@ private fun Battery(percent: Int, charging: Boolean, minutesLeft: Int?) {
         Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics(mergeDescendants = true) { contentDescription = full },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Txt(batteryLabel(full, percent), Ruru.type.small, if (low) c.alarm else c.ink3, maxLines = 1)
+        // Measured last (weight), so on a narrow phone the label is what gets cut short, never the bar or the figure.
+        Txt(batteryLabel(full, percent), Ruru.type.small, if (low) c.alarm else c.ink3, Modifier.weight(1f, fill = false), maxLines = 1)
         Spacer(Modifier.width(10.dp))
         Box(Modifier.width(72.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(c.lineSoft)) {
             Box(Modifier.width(72.dp * (percent.coerceIn(0, 100) / 100f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (low) c.alarm else c.ink2))
@@ -539,7 +540,8 @@ private fun modeName(mode: ListeningMode): String = mode.name.ifBlank { stringRe
 @Composable
 private fun ModeList(modes: List<ListeningMode>, current: Int?, pending: Int?, onSelect: (Int) -> Unit, stars: Boolean, onFavourite: (Int, Boolean) -> Unit) {
     val c = Ruru.colors
-    val summaryMax = if (LocalDesk.current) 200.dp else 150.dp
+    // On a phone the row is narrow: the summary gives way so the mode's name keeps its room.
+    val summaryMax = if (LocalDesk.current) 200.dp else 90.dp
     Column(Modifier.fillMaxWidth().selectableGroup()) {
         modes.forEach { mode ->
             val selected = mode.index == current

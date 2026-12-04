@@ -13,8 +13,8 @@ import kotlin.time.TimeSource
 /** How long a chosen mode waits for the headphones to say they are in it before the row goes back, in milliseconds. */
 internal const val MODE_PENDING_MS = 3_000L
 
-/** A mode change the headphones have confirmed: its [name] and how long it took, in whole milliseconds. */
-internal class ConfirmedMode(val name: String, val millis: Long)
+/** A mode change the headphones have confirmed: the mode's [index], its [name] and how long it took, in whole milliseconds. */
+internal class ConfirmedMode(val index: Int, val name: String, val millis: Long)
 
 /**
  * What the person chose in the mode list and is still waiting for (docs/DESIGN.md, "Pending and confirmed"). This is only what the screen
@@ -34,6 +34,10 @@ internal class ModeChange(private val timeoutMs: Long = MODE_PENDING_MS) {
 
     private var asked: TimeMark = TimeSource.Monotonic.markNow()
 
+    /** Goes up on every choice, so choosing the pending mode again restarts the wait (the watcher is keyed on it). */
+    var attempt by mutableStateOf(0)
+        private set
+
     /** The person chose [index] while the headphones are in [current]. */
     fun choose(index: Int, current: Int?) {
         if (index == current) {
@@ -43,17 +47,25 @@ internal class ModeChange(private val timeoutMs: Long = MODE_PENDING_MS) {
         confirmed = null
         asked = TimeSource.Monotonic.markNow()
         pending = index
+        attempt++
     }
 
     internal fun elapsedMs() = asked.elapsedNow().inWholeMilliseconds
 
+    /** The headphones reported the pending mode. A blank [name] would make a line with no mode in it, so then nothing is said. */
     internal fun confirm(name: String) {
-        confirmed = ConfirmedMode(name, elapsedMs())
+        val index = pending ?: return
+        confirmed = if (name.isBlank()) null else ConfirmedMode(index, name, elapsedMs())
         pending = null
     }
 
     internal fun giveUp(index: Int) {
         if (pending == index) pending = null
+    }
+
+    /** The headphones are now in [current]: a confirmed line about another mode is out of date (the headphone button changed it), so it goes. */
+    internal fun noteCurrent(current: Int?) {
+        if (confirmed?.let { it.index != current } == true) confirmed = null
     }
 
     /**
@@ -63,10 +75,11 @@ internal class ModeChange(private val timeoutMs: Long = MODE_PENDING_MS) {
     @Composable
     fun Watch(current: Int?, pendingName: String?) {
         val chosen = pending
-        LaunchedEffect(chosen, current) {
+        LaunchedEffect(current) { noteCurrent(current) }
+        LaunchedEffect(chosen, current, attempt) {
             if (chosen == null) return@LaunchedEffect
             if (current == chosen) {
-                confirm(pendingName ?: "")
+                confirm(pendingName.orEmpty())
             } else {
                 delay((timeoutMs - elapsedMs()).coerceAtLeast(0L))
                 giveUp(chosen)
