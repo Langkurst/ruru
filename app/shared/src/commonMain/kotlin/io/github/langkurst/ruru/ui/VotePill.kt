@@ -35,6 +35,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
@@ -50,6 +51,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 import io.github.langkurst.ruru.ui.res.Res
 import io.github.langkurst.ruru.ui.res.library_vote_label
 import io.github.langkurst.ruru.ui.res.library_vote_remove
@@ -76,8 +79,8 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
     val fill = animateColorAsState(
         when {
             voted -> c.eye
-            hovered -> c.bark
-            else -> Color.Transparent
+            hovered -> c.ink.copy(alpha = 0.06f).compositeOver(c.bark)
+            else -> c.bark
         },
         hoverSpec(),
     )
@@ -92,20 +95,20 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
             onClick { onClick(); true }
         }
     Row(
-        // [touchTarget] (a phone): the tappable area is at least 48 dp each way, the pill is drawn as before.
+        // The pill is drawn 26 dp tall (a small pill); the tappable area is at least 32 dp on a computer and 48 dp each way on a phone ([touchTarget]).
         modifier
-            .then(if (touchTarget) act.minTouch() else Modifier)
+            .then(act.minTouch(if (touchTarget) 48.dp else 32.dp))
             .pressSpring(interaction)
-            .heightIn(min = 32.dp)
+            // 26 sp, so the drawn pill grows with the text size (26 dp at normal size) and the count is never clipped.
+            .heightIn(min = with(LocalDensity.current) { 26.sp.toDp() })
             .focusRing(interaction, PillShape)
             .clip(PillShape)
             .background(fill.value)
-            .border(1.dp, if (voted) c.eye else c.ink4.copy(alpha = c.ink4.alpha * 0.7f), PillShape)
-            .then(if (touchTarget) Modifier else act)
-            .padding(start = 8.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
+            .border(1.dp, if (voted) c.eye else c.line, PillShape)
+            .padding(start = 8.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        VoteOwl(voted, Modifier.size(22.dp))
+        VoteOwl(voted, Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
         RollingCount(votes, ink)
     }
@@ -135,7 +138,7 @@ private fun RollingCount(votes: Int, colour: Color) {
     }
     Box(Modifier.clipToBounds()) {
         Txt(
-            compactCount(shown), Ruru.type.bodyMedium, colour, maxLines = 1,
+            compactCount(shown), Ruru.type.figure, colour, maxLines = 1,
             modifier = Modifier.graphicsLayer {
                 val p = roll.value
                 translationY = (if (up) 1f else -1f) * (1f - p) * size.height * 0.8f
@@ -144,7 +147,7 @@ private fun RollingCount(votes: Int, colour: Color) {
         )
         previous?.let { old ->
             Txt(
-                compactCount(old), Ruru.type.bodyMedium, colour, maxLines = 1,
+                compactCount(old), Ruru.type.figure, colour, maxLines = 1,
                 modifier = Modifier.graphicsLayer {
                     val p = roll.value
                     translationY = (if (up) -1f else 1f) * p * size.height * 0.8f

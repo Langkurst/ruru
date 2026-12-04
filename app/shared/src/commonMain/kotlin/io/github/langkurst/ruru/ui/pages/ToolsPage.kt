@@ -1,6 +1,11 @@
 package io.github.langkurst.ruru.ui.pages
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.draw.clip
+import io.github.langkurst.ruru.ui.Shapes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -156,8 +161,13 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
                 Spacer(Modifier.height(8.dp))
                 Txt(pluralStringResource(Res.plurals.tools_lab_done, phase.lines.size, phase.lines.size), Ruru.type.small, c.ink3)
                 Spacer(Modifier.height(8.dp))
-                Column(Modifier.fillMaxWidth().heightIn(max = 320.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    phase.lines.forEach { Txt(it, Ruru.type.small, c.ink2) }
+                // The Lab box: what was read, in mono, on a recessed field with a hairline.
+                Column(
+                    Modifier.fillMaxWidth().clip(Shapes.Row).background(c.bough).border(1.dp, c.line, Shapes.Row)
+                        .heightIn(max = 320.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
+                    verticalArrangement = Arrangement.spacedBy(3.dp),
+                ) {
+                    phase.lines.forEach { Txt(it, Ruru.type.mono, c.ink2) }
                 }
             }
         }

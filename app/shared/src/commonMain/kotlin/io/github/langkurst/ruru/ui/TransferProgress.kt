@@ -119,7 +119,7 @@ fun TransferProgress(doneBytes: Long, totalBytes: Long, fraction: Float, modifie
             if (width > 0f) drawRoundRect(fill, size = Size(width, size.height), cornerRadius = CornerRadius(minOf(corner, width / 2), corner))
         }
         if (amount != null) {
-            val figures = Ruru.type.small.copy(fontFeatureSettings = "tnum")
+            val figures = Ruru.type.mono
             Row(Modifier.fillMaxWidth()) {
                 Txt(amount, figures, c.ink2, Modifier.weight(1f), maxLines = 1)
                 readout.bytesPerSecond?.let { Txt(TransferText.speed(it, decimal), figures, c.ink2, maxLines = 1) }

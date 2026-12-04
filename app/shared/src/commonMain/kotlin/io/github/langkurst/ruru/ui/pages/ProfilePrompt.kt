@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import io.github.langkurst.ruru.ui.Shapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -102,7 +102,7 @@ internal fun ProfilePromptOverlay(
 /** Where every way of adding a profile meets (see [ProfilePrompter]); the app's own unless a test gives another. */
 internal val LocalProfilePrompter = androidx.compose.runtime.staticCompositionLocalOf { io.github.langkurst.ruru.app.eq.ProfilePrompter.shared }
 
-private val CardShape = RoundedCornerShape(14.dp)
+private val CardShape = Shapes.Panel
 
 /** The card itself, so a test or a snapshot can draw it without the window. */
 @Composable
@@ -132,7 +132,7 @@ internal fun ProfileCard(
             .semantics { liveRegion = LiveRegionMode.Assertive },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Txt(stringResource(Res.string.prompt_title), Ruru.type.title, c.ink, Modifier.semantics { heading() })
+        Txt(stringResource(Res.string.prompt_title), Ruru.type.pagePhone, c.ink, Modifier.semantics { heading() })
         if (name != null) Txt(name, Ruru.type.bodyMedium, c.ink, maxLines = 2)
         val lines = listOfNotNull(
             madeOn?.let { stringResource(Res.string.eq_profile_made_on, it) },
@@ -174,7 +174,7 @@ private fun UnreadableCard(prompt: ProfilePrompt.Unreadable, onClose: () -> Unit
             .semantics { liveRegion = LiveRegionMode.Assertive },
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Txt(stringResource(Res.string.prompt_cannot_title), Ruru.type.title, c.ink, Modifier.semantics { heading() })
+        Txt(stringResource(Res.string.prompt_cannot_title), Ruru.type.pagePhone, c.ink, Modifier.semantics { heading() })
         Txt(prompt.words.text(), Ruru.type.body, c.ink2)
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             PrimaryButton(stringResource(Res.string.action_ok), onClose)

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,7 +47,7 @@ internal fun PairingOverlay(requests: PairingRequests, modifier: Modifier = Modi
 @Composable
 internal fun PairingCard(request: PairingRequest, onAnswer: (Boolean) -> Unit, modifier: Modifier = Modifier) {
     val c = Ruru.colors
-    val shape = RoundedCornerShape(14.dp)
+    val shape = Shapes.Panel
     // Taps on the dimmed window go nowhere.
     Box(
         modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.5f))
@@ -66,7 +65,7 @@ internal fun PairingCard(request: PairingRequest, onAnswer: (Boolean) -> Unit, m
             Txt(stringResource(if (code != null) Res.string.pairing_question_code else Res.string.pairing_question_plain), Ruru.type.body, c.ink2)
             if (code != null) {
                 Spacer(Modifier.height(14.dp))
-                Txt(passcodeText(code, request.digits), Ruru.type.page.copy(letterSpacing = 6.sp), c.ink, Modifier.fillMaxWidth(), align = TextAlign.Center)
+                Txt(passcodeText(code, request.digits), Ruru.type.mono.copy(fontSize = 20.sp, lineHeight = 28.sp, letterSpacing = 6.sp), c.ink, Modifier.fillMaxWidth(), align = TextAlign.Center)
             }
             Spacer(Modifier.height(18.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {

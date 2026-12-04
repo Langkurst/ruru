@@ -65,8 +65,8 @@ fun PreviewBar(model: ProEqModel, prompter: ProfilePrompter, modifier: Modifier 
     ) {
         Txt(stringResource(Res.string.preview_trying, p.title, p.secondsLeft), Ruru.type.body, c.ink, Modifier.weight(1f).widthIn(min = 80.dp), maxLines = 2)
         ButtonRow {
-            PrimaryButton(stringResource(Res.string.preview_keep), { model.keepPreview { code, title -> prompter.proposeText(code, source = title) } })
-            QuietButton(stringResource(Res.string.preview_undo), model::undoPreview)
+            PrimaryButton(stringResource(Res.string.preview_keep), { model.keepPreview { code, title -> prompter.proposeText(code, source = title) } }, small = true)
+            QuietButton(stringResource(Res.string.preview_undo), model::undoPreview, small = true)
         }
     }
 }

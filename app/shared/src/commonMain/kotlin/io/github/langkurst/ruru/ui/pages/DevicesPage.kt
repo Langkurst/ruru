@@ -9,6 +9,15 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import io.github.langkurst.ruru.ui.Glyph
+import io.github.langkurst.ruru.ui.GroupLabel
+import io.github.langkurst.ruru.ui.ListRow
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -64,29 +73,68 @@ internal fun DevicesPage(state: AppState, controller: HeadsetController) {
     }
 }
 
+/** How long a pressed "Switch to this" waits for the headphones to report the new device before the row goes back (docs/DESIGN.md, "Pending and confirmed"). */
+internal const val SWITCH_PENDING_MS = 3_000L
+
 @Composable
 internal fun DevicesPanel(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier) {
     val rows = deviceRows(h)
     if (rows.isEmpty()) return
     val c = Ruru.colors
+    // The device the person asked to switch to, until the headphones report it playing or 3 s pass. Only what is drawn: the switch itself is sent as before.
+    var pending by remember { mutableStateOf<String?>(null) }
+    val arrived = pending != null && rows.any { it.address == pending && it.playing }
+    LaunchedEffect(pending, arrived) {
+        if (pending == null) return@LaunchedEffect
+        if (arrived) {
+            pending = null
+        } else {
+            delay(SWITCH_PENDING_MS)
+            pending = null
+        }
+    }
+    // A device whose connection is unknown goes with the connected ones.
+    val (absent, here) = rows.partition { it.connected == false }
     Panel(stringResource(Res.string.devices_panel_title), modifier) {
-        rows.forEach { row ->
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                    Txt(row.name ?: stringResource(Res.string.devices_unnamed), Ruru.type.body, c.ink, maxLines = 1)
-                    Txt(statusText(row), Ruru.type.small, c.ink3)
-                }
-                if (row.canSwitch) {
-                    val label = stringResource(Res.string.devices_switch_to, row.name ?: stringResource(Res.string.devices_unnamed))
-                    QuietButton(stringResource(Res.string.devices_switch), { controller.switchDevice(row.address) }, Modifier.semantics { contentDescription = label })
-                }
-            }
+        if (here.isNotEmpty()) {
+            GroupLabel(stringResource(Res.string.header_connected), here.size, Modifier.padding(start = 10.dp, top = 2.dp, bottom = 4.dp))
+            here.forEach { row -> DeviceListRow(row, pending == row.address && !row.playing) { pending = row.address; controller.switchDevice(row.address) } }
+        }
+        if (absent.isNotEmpty()) {
+            if (here.isNotEmpty()) Spacer(Modifier.height(10.dp))
+            GroupLabel(stringResource(Res.string.header_not_connected), absent.size, Modifier.padding(start = 10.dp, top = 2.dp, bottom = 4.dp))
+            absent.forEach { row -> DeviceListRow(row, false) {} }
         }
         Spacer(Modifier.height(8.dp))
         Txt(stringResource(Res.string.devices_switch_hint), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
         Spacer(Modifier.height(6.dp))
         Txt(stringResource(Res.string.devices_manage_note), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
     }
+}
+
+/** One paired device: a glyph (active dot for the one playing, a spinner while a switch to it is on its way), its name, its state, and "Switch to this" where that is offered. */
+@Composable
+private fun DeviceListRow(row: DeviceRow, pending: Boolean, onSwitch: () -> Unit) {
+    val name = row.name ?: stringResource(Res.string.devices_unnamed)
+    ListRow(
+        title = name,
+        subtitle = if (pending) stringResource(Res.string.status_switching) else statusText(row),
+        glyph = when {
+            pending -> Glyph.Pending
+            row.playing -> Glyph.Active
+            else -> Glyph.Idle
+        },
+        selected = row.playing,
+        waiting = pending,
+        end = if (row.canSwitch && !pending) {
+            {
+                val label = stringResource(Res.string.devices_switch_to, name)
+                QuietButton(stringResource(Res.string.devices_switch), onSwitch, Modifier.semantics { contentDescription = label }, small = true)
+            }
+        } else {
+            null
+        },
+    )
 }
 
 @Composable
