@@ -354,17 +354,26 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
     if (state.phase == Phase.Connected) h.batteryPercent?.let { Battery(it, h.isCharging == true, minutesLeft(h)) }
 }
 
-/** Battery on one line: the words and figure in mono, a 3dp bar, then the time left when the headphones give it. */
+/**
+ * Battery on one line, as the sidebar has it: the word in ink-3, a 3dp bar, the figure in mono, then the time left when the
+ * headphones give it. A screen reader hears the whole battery sentence once.
+ */
 @Composable
 private fun Battery(percent: Int, charging: Boolean, minutesLeft: Int?) {
     val c = Ruru.colors
     val low = percent <= 15 && !charging
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Txt(stringResource(if (charging) Res.string.battery_percent_charging else Res.string.battery_percent, percent), Ruru.type.mono, if (low) c.alarm else c.ink2, maxLines = 1)
+    val full = stringResource(if (charging) Res.string.battery_percent_charging else Res.string.battery_percent, percent)
+    Row(
+        Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics(mergeDescendants = true) { contentDescription = full },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Txt(batteryLabel(full, percent), Ruru.type.small, if (low) c.alarm else c.ink3, maxLines = 1)
         Spacer(Modifier.width(10.dp))
-        Box(Modifier.width(72.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(c.ink4.copy(alpha = 0.4f))) {
+        Box(Modifier.width(72.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(c.lineSoft)) {
             Box(Modifier.width(72.dp * (percent.coerceIn(0, 100) / 100f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (low) c.alarm else c.ink2))
         }
+        Spacer(Modifier.width(10.dp))
+        Txt("$percent%", Ruru.type.mono, if (low) c.alarm else c.ink2, maxLines = 1)
         if (minutesLeft != null) {
             Spacer(Modifier.width(10.dp))
             Txt(hoursLeftText(minutesLeft), Ruru.type.small, c.ink3, maxLines = 1)
