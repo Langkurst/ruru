@@ -147,7 +147,7 @@
 - iPhone: a one-time alarm no longer repeats the next day, and alarms can no longer be set twice.
 - Night and sleep: a new night no longer forgets to put back settings from the night before, and a setting is
   remembered for putting back even if the headphones answer slowly.
-- Bose: Ruru now allows only the 27 commands it actually uses, the same way as every other maker. Tested on a
+- Bose: Ruru now allows only the 27 commands it uses, the same way as every other maker. Tested on a
   real QC Ultra (1st Gen).
 - Every maker: a write to the headphones can no longer hang for ever, and a damaged reply no longer swallows
   the next good one.

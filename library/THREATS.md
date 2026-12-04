@@ -38,7 +38,7 @@ owner's admin token, visitors' privacy (no IPs, user agents or install ids kept)
 Same as 1 and 2: a dropped file goes through `DropRules` and `OpenedProfiles.readFile`; dropped text through `proposeLink`/`proposeShared`.
 No extra threat found. Relative paths forwarded by a second copy are resolved in the first copy's folder (a usability bug, not a risk).
 
-## 4. The API (`functions/api/[[path]].js` -> `library/src/api.mjs`)
+## 4. The API (`functions/api/[[path]].js`, which calls `library/src/api.mjs`)
 
 | Endpoint | S | T | R | I | D | E |
 |---|---|---|---|---|---|---|

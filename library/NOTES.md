@@ -18,7 +18,7 @@ Turnstile (is a person), and the site's own pages. Uploads are published at once
 Not confirmed this session: the number of free Access seats (the pricing page I tried returned 404). It was 50 users when I last knew it; check
 the Zero Trust dashboard if it matters.
 
-What this means for the design:
+For the design, this means:
 
 - The 10 ms CPU limit is the one to respect. The safety check (up to 20 bands, 2,048 frequencies) takes about 1.5 ms; the test
   "the safety check is quick enough for a 10 ms Worker" fails if it ever goes over 8 ms in Node. The trig for each frequency is done once, not once per band.
@@ -226,9 +226,9 @@ Not measured: real CPU time on Cloudflare (only the shape of the queries was che
 a cache failure falls back to the database, and the tests inject a fake cache. **Not verified live:** I could not tell whether Pages Functions on `*.pages.dev` keep `caches.default` entries between requests (they do on Workers with a custom domain).
 If they do not, nothing is lost: the browser's ETag and `max-age=60` still apply. Remove `front()` if it ever misbehaves.
 
-**Word filter.** The data is in `library/src/wordlist.mjs` (slurs, profanity, sexual and hate words, phrases, threat verbs and groups). `text.mjs` reads each text several ways: symbols and digits as separators; leet (1 as i, and as l);
+**Word filter.** The data is in `library/src/wordlist.mjs` (slurs, profanity, sexual and hate words, phrases, threat verbs and groups). `text.mjs` reads each text in these ways: symbols and digits as separators; leet (1 as i, and as l);
 a star as any vowel; accents, full-width and Cyrillic or Greek look-alikes folded; invisible characters removed. It then looks for whole words (repeated letters allowed), distinctive words hidden inside one run-together word, spread-out letters (`f.u.c.k`, `f u c k`),
-phrases (`sieg heil`), threats (`kill all the ...`) and the codes 1488, 14 88, 14/88 and HH 88 (not 1488 Hz). Real words that hold a refused one (Scunthorpe, Essex, cocktail, Dickens, snigger) pass; `wordfilter.test.mjs` holds about 150 of them plus every title in the seed. Known limits: spellings that only sound like a word, and most other languages (a short list of common words in a few of them is refused). A few words were left off the list because they would refuse honest titles (cracker, prick, slag, lynch, trans, and others).
+phrases (`sieg heil`), threats (`kill all the ...`) and the codes 1488, 14 88, 14/88 and HH 88 (not 1488 Hz). Real words that hold a refused one (Scunthorpe, Essex, cocktail, Dickens, snigger) pass; `wordfilter.test.mjs` holds about 150 of them plus every title in the seed. Known limits: spellings that only sound like a word, and most other languages (a short list of common words in a few of them is refused). A few words were left off the list because they would refuse ordinary titles (cracker, prick, slag, lynch, trans, and others).
 
 **Rate limits** (per day unless noted, keyed on an HMAC of the address prefix or the owner tag, so nothing readable is stored): vote, unvote and mine/* 60; report 30; submit 5 per address and 5 per owner; versions 10 per owner; edit 30 per owner; delete 20 per owner; wrong admin token 10 an hour.
 
@@ -247,7 +247,7 @@ Not checked: the remote database itself. An old app keeps working: the old field
 
 **Votes and reports are claimed first, in one batch (races).** D1 has no locks between queries, so reading "not voted yet" and then writing let parallel requests all pass. Now the pre-reads stay as a cheap path that writes nothing,
 and the write is one batch whose first statements claim the place: `INSERT OR IGNORE` of the per-address mark, then the vote row `SELECT ... WHERE changes() > 0`, and then every counter (`vote_days`, `profiles.votes`, `profiles.trend`, the tag rows)
-`WHERE changes() > 0`. A counter therefore moves only when its row was really inserted. Unvote is the same the other way round (delete the vote; counters change only if a row was deleted). A report claims the address mark, then inserts the report, then hides in the
+`WHERE changes() > 0`. A counter therefore moves only when its row was inserted. Unvote is the same the other way round (delete the vote; counters change only if a row was deleted). A report claims the address mark, then inserts the report, then hides in the
 same batch from the count as it then stands. Proof: `round1.test.mjs` fires the requests at once against a fake D1 with 1-6 ms of delay per query, and `probe-races-d1.mjs` does it against a real local D1 (workerd): 30 parallel votes from one install give votes 1 and vote_days 1;
 20 installs from one address give 1 vote; 3 reports from one address give 1 report and the profile stays approved.
 

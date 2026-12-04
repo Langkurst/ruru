@@ -42,7 +42,7 @@ Bose protocol code; see CREDITS.md.
 - Headphone safety: send only BMAP commands the code already knows. A write test changes one
   setting and puts it back. Never send anything on the Apple accessory (iAP2) channel. No firmware
   updates, ever.
-- Design follows `docs/DESIGN.md`. Wording is plain NZ English.
+- Design follows `docs/DESIGN.md`. Wording is plain NZ English. Text users see (app, site, release notes) follows the `plain-business-writing` skill first. Replies, docs, notes, commit messages and pull requests follow the `own-voice-writing` skill: run its `scan_tells.py` on anything saved to a file and fix every error.
 - CI: every push runs tests and builds every app: Windows, Linux, Android (with the emulator check),
   macOS and iPhone. A `v*` tag also makes the draft release; a hand-started run rehearses it. The
   repo is public, so GitHub doesn't charge for these minutes.
