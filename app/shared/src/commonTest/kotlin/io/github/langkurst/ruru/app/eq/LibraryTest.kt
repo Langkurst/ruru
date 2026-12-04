@@ -338,7 +338,8 @@ class LibraryTest {
         until("list") { m.ui.value.profiles.size == 1 }
         m.vote("a"); m.vote("a"); m.vote("a")
         gate.complete(5)
-        until("answered") { m.ui.value.profiles.single().votes == 5 }
+        // The count shows 5 at once (the press itself), so wait for the library's answer, not for the number.
+        until("answered") { "a" in m.ui.value.confirmed }
         assertEquals(listOf("a"), sent)
     }
 
