@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.langkurst.ruru.app.PhoneTab
 import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.Txt
@@ -95,6 +96,6 @@ private fun BarTab(tab: PhoneTab, selected: Boolean, modifier: Modifier, onClick
     ) {
         NavIconView(icon, ink, 22.dp)
         Spacer(Modifier.height(3.dp))
-        Txt(name, Ruru.type.small, ink, maxLines = 1)
+        Txt(name, Ruru.type.small.copy(fontSize = 11.sp, lineHeight = 14.sp), ink, maxLines = 1)
     }
 }

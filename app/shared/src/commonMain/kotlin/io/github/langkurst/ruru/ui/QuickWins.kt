@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -42,10 +41,12 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Fill
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.PlaybackState
@@ -110,28 +111,27 @@ internal fun hasNowPlaying(h: HeadphoneState) = transportButtons(h).any || hasVo
 @Composable
 internal fun MicChip(modifier: Modifier = Modifier) {
     val c = Ruru.colors
-    val shape = Shapes.Row
-    Box(modifier.clip(shape).background(c.bark).border(1.dp, c.line, shape).padding(horizontal = 7.dp, vertical = 1.dp)) {
-        Txt(stringResource(Res.string.mic_muted_chip), Ruru.type.small, c.ink2, maxLines = 1)
+    val shape = Shapes.Pill
+    Box(modifier.clip(shape).background(c.bark).border(1.dp, c.line, shape).padding(horizontal = 8.dp, vertical = 1.dp)) {
+        Txt(stringResource(Res.string.mic_muted_chip), Ruru.type.small.copy(fontSize = 11.sp, lineHeight = 15.sp), c.ink2, maxLines = 1)
     }
 }
 
 // ---------------------------------------------------------------- favourite star
 
-/** The star on a mode row: filled when the mode is a favourite. In ink, not the accent; [onAccent] is for a row on the yellow marker. */
+/** The star at the end of a mode row: filled when the mode is a favourite. In ink, not the accent. */
 @Composable
-internal fun FavouriteStar(mode: String, favourite: Boolean, onAccent: Boolean, onChange: (Boolean) -> Unit) {
+internal fun FavouriteStar(mode: String, favourite: Boolean, onChange: (Boolean) -> Unit) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
-    val base = if (onAccent) c.onEye else c.ink
+    val base = c.ink
     val tone by animateColorAsState(if (favourite || hovered) base else base.copy(alpha = 0.5f), hoverSpec())
     val label = stringResource(if (favourite) Res.string.modes_favourite_remove else Res.string.modes_favourite_add, mode)
     Box(
         Modifier
-            .fillMaxHeight()
-            .width(36.dp)
-            .focusRing(interaction, Shapes.Row, if (onAccent) c.onEye else null)
+            .size(32.dp)
+            .focusRing(interaction, Shapes.Row)
             .toggleable(favourite, role = Role.Checkbox, interactionSource = interaction, indication = null, onValueChange = onChange)
             .hoverable(interaction)
             .semantics { contentDescription = label },
@@ -246,8 +246,21 @@ private fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifier
                 label = label,
             )
         }
-        // A fixed-width slot, end-aligned, so the slider does not move as the figure changes.
-        Txt(stringResource(Res.string.volume_of, shown, max), Ruru.type.figureMedium, c.ink, Modifier.width(72.dp).padding(start = 12.dp), maxLines = 1, align = TextAlign.End)
+        // A fixed-width slot, end-aligned, so the slider does not move as the figure changes. It is as wide as the longest wording
+        // ("100 von 100") in the person's language at this font size, so the figure is never cut off.
+        FigureSlot(stringResource(Res.string.volume_of, max, max), stringResource(Res.string.volume_of, shown, max), c.ink, Modifier.padding(start = 12.dp))
+    }
+}
+
+/**
+ * A mono figure in a slot that is as wide as [widest] (the longest text it can show), end-aligned, so nothing beside it moves as the figure changes.
+ * The widest text is measured but not drawn and not read out.
+ */
+@Composable
+internal fun FigureSlot(widest: String, shown: String, colour: Color, modifier: Modifier = Modifier) {
+    Box(modifier, contentAlignment = Alignment.CenterEnd) {
+        Txt(widest, Ruru.type.figure, Color.Transparent, Modifier.clearAndSetSemantics { }, maxLines = 1)
+        Txt(shown, Ruru.type.figure, colour, maxLines = 1, align = TextAlign.End)
     }
 }
 
@@ -256,14 +269,14 @@ internal enum class TransportGlyph { Previous, Play, Pause, Next }
 @Composable
 private fun TransportButton(glyph: TransportGlyph, label: String, enabled: Boolean, onClick: () -> Unit) {
     val c = Ruru.colors
-    val shape = Shapes.Row
+    val shape = Shapes.Pill
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val bg = animateColorAsState(if ((hovered || pressed) && enabled) c.bark else Color.Transparent, hoverSpec())
+    val bg = animateColorAsState(if ((hovered || pressed) && enabled) c.bark else c.bough, hoverSpec())
     Box(
         Modifier
-            .size(width = 44.dp, height = 36.dp)
+            .size(32.dp)
             .focusRing(interaction, shape)
             .clip(shape)
             .fillBehind(bg)

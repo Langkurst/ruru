@@ -457,9 +457,9 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
         if (!seekable) Spacer(Modifier.height(6.dp))
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Txt(elapsed, Ruru.type.small, c.ink2, maxLines = 1)
+        Txt(elapsed, Ruru.type.mono, c.ink2, maxLines = 1)
         Spacer(Modifier.weight(1f))
-        if (hasLength) Txt(remaining, Ruru.type.small, c.ink2, maxLines = 1)
+        if (hasLength) Txt(remaining, Ruru.type.mono, c.ink2, maxLines = 1)
     }
 }
 
@@ -512,14 +512,14 @@ private enum class CardGlyph { Previous, Play, Pause, Next }
 @Composable
 private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
     val c = Ruru.colors
-    val shape = Shapes.Row
+    val shape = Shapes.Pill
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val bg = animateColorAsState(if (hovered || pressed) c.bark else Color.Transparent, hoverSpec())
+    val bg = animateColorAsState(if (hovered || pressed) c.bark else c.bough, hoverSpec())
     Box(
         Modifier
-            .size(width = 44.dp, height = 36.dp)
+            .size(32.dp)
             .focusRing(interaction, shape)
             .clip(shape)
             .fillBehind(bg)

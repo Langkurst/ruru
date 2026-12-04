@@ -2,6 +2,7 @@ package io.github.langkurst.ruru.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -30,8 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -72,14 +72,15 @@ fun StatusGlyph(glyph: Glyph, modifier: Modifier = Modifier) {
     val c = Ruru.colors
     val reduce = LocalReduceMotion.current
     // 1 = full size. A glyph that turns Active (it was something else a moment ago) grows from 0.6; one that starts Active just is.
-    val scale = remember { Animatable(1f) }
-    var before by remember { mutableStateOf(glyph) }
+    // The change is noticed during composition, so the very first Active frame is already drawn at 0.6 (no one-frame pop at full size).
+    val scale = remember { mutableFloatStateOf(1f) }
+    val seen = remember { arrayOf(glyph) }
+    if (glyph == Glyph.Active && seen[0] != Glyph.Active && !reduce) scale.floatValue = 0.6f
+    seen[0] = glyph
     LaunchedEffect(glyph) {
-        if (glyph == Glyph.Active && before != Glyph.Active && !reduce) {
-            scale.snapTo(0.6f)
-            scale.animateTo(1f, tween(200, easing = Motion.Quint))
+        if (glyph == Glyph.Active && scale.floatValue < 1f) {
+            animate(scale.floatValue, 1f, animationSpec = tween(200, easing = Motion.Quint)) { v, _ -> scale.floatValue = v }
         }
-        before = glyph
     }
     Box(modifier.size(14.dp), contentAlignment = Alignment.Center) {
         when (glyph) {
@@ -90,7 +91,7 @@ fun StatusGlyph(glyph: Glyph, modifier: Modifier = Modifier) {
                     drawCircle(ring, radius = (size.minDimension - w) / 2f, style = Stroke(w))
                 }
             }
-            Glyph.Active -> ActiveDot(scale.asState())
+            Glyph.Active -> ActiveDot(scale)
             Glyph.Pending -> Spinner()
             Glyph.Done -> {
                 val ring = c.ink3

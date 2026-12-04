@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -324,12 +325,20 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
     val name = headphoneName(state)
     val line = statusLine(state, h.info?.modelName ?: stringResource(Res.string.header_connected))
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        OwlMark(36.dp)
+        OwlMark(44.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Txt(name, t.title, c.ink, maxLines = 2)
+            Txt(name, t.pagePhone, c.ink, maxLines = 2)
+            Spacer(Modifier.height(2.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, t.small, c.ink2, Modifier.weight(1f, fill = false), maxLines = 2)
+                val dot = when (state.phase) {
+                    Phase.Connected -> c.calm
+                    is Phase.Failed -> c.alarm
+                    else -> c.ink4
+                }
+                Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
+                Spacer(Modifier.width(6.dp))
+                Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, t.mono, c.ink2, Modifier.weight(1f, fill = false), maxLines = 2)
                 if (state.phase == Phase.Connected && showMicChip(h)) {
                     Spacer(Modifier.width(8.dp))
                     MicChip()
@@ -345,15 +354,16 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
     if (state.phase == Phase.Connected) h.batteryPercent?.let { Battery(it, h.isCharging == true, minutesLeft(h)) }
 }
 
+/** Battery on one line: the words and figure in mono, a 3dp bar, then the time left when the headphones give it. */
 @Composable
 private fun Battery(percent: Int, charging: Boolean, minutesLeft: Int?) {
     val c = Ruru.colors
     val low = percent <= 15 && !charging
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Txt(stringResource(if (charging) Res.string.battery_percent_charging else Res.string.battery_percent, percent), Ruru.type.figure, if (low) c.alarm else c.ink2)
+        Txt(stringResource(if (charging) Res.string.battery_percent_charging else Res.string.battery_percent, percent), Ruru.type.mono, if (low) c.alarm else c.ink2, maxLines = 1)
         Spacer(Modifier.width(10.dp))
-        Box(Modifier.width(72.dp).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.ink4.copy(alpha = 0.4f))) {
-            Box(Modifier.width(72.dp * (percent.coerceIn(0, 100) / 100f)).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (low) c.alarm else c.ink2))
+        Box(Modifier.width(72.dp).height(3.dp).clip(RoundedCornerShape(2.dp)).background(c.ink4.copy(alpha = 0.4f))) {
+            Box(Modifier.width(72.dp * (percent.coerceIn(0, 100) / 100f)).height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (low) c.alarm else c.ink2))
         }
         if (minutesLeft != null) {
             Spacer(Modifier.width(10.dp))
@@ -470,15 +480,21 @@ internal fun hasSound(h: HeadphoneState): Boolean {
 private fun ListeningMode.isEmptySlot() = !isPreset && (!isConfigured || name.isBlank())
 
 @Composable
-internal fun ModesPanel(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier) {
+internal fun ModesPanel(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier, change: ModeChange = remember { ModeChange() }) {
     val c = Ruru.colors
     val shown = h.modes.filter { !it.isEmptySlot() || it.index == h.currentModeIndex }
     val freeSlot = h.modes.firstOrNull { it.isEditable && it.isEmptySlot() }
     val current = h.modes.firstOrNull { it.index == h.currentModeIndex }
     var adding by remember { mutableStateOf(false) }
     var confirmRemove by remember(h.currentModeIndex) { mutableStateOf(false) }
+    val pendingMode = change.pending?.let { i -> h.modes.firstOrNull { it.index == i } }
+    change.Watch(h.currentModeIndex, pendingMode?.let { modeName(it) })
     Panel(stringResource(Res.string.panel_modes), modifier.animateContentSize(moveSpec())) {
-        ModeList(shown, h.currentModeIndex, controller::setMode, h.capabilities.favoriteModes, controller::setFavorite)
+        ModeList(shown, h.currentModeIndex, change.pending, { change.choose(it, h.currentModeIndex); controller.setMode(it) }, h.capabilities.favoriteModes, controller::setFavorite)
+        change.confirmed?.let {
+            Spacer(Modifier.height(10.dp))
+            ActivityLine(stringResource(Res.string.mode_confirmed, it.name), stringResource(Res.string.seconds_short, secondsText(it.millis, stringResource(Res.string.transfer_decimal))))
+        }
         if (adding && freeSlot != null) {
             Spacer(Modifier.height(8.dp))
             NewModeEditor(onSave = { name ->
@@ -490,59 +506,53 @@ internal fun ModesPanel(h: HeadphoneState, controller: HeadsetController, modifi
             Txt(stringResource(Res.string.modes_remove_confirm, current.name), Ruru.type.body, c.ink2)
             Spacer(Modifier.height(8.dp))
             ButtonRow {
-                QuietButton(stringResource(Res.string.action_remove), { controller.removeMode(current.index); confirmRemove = false }, danger = true)
-                QuietButton(stringResource(Res.string.action_cancel), { confirmRemove = false })
+                QuietButton(stringResource(Res.string.action_remove), { controller.removeMode(current.index); confirmRemove = false }, small = true, danger = true)
+                QuietButton(stringResource(Res.string.action_cancel), { confirmRemove = false }, small = true)
             }
         } else if (h.capabilities.editableModes) {
             Spacer(Modifier.height(8.dp))
             ButtonRow {
-                if (freeSlot != null) QuietButton(stringResource(Res.string.modes_add), { adding = true })
-                if (current != null && !current.isPreset && current.isEditable) QuietButton(stringResource(Res.string.modes_remove_named, current.name), { confirmRemove = true })
+                if (freeSlot != null) QuietButton(stringResource(Res.string.modes_add), { adding = true }, small = true)
+                if (current != null && !current.isPreset && current.isEditable) QuietButton(stringResource(Res.string.modes_remove_named, current.name), { confirmRemove = true }, small = true)
             }
         }
     }
 }
 
 @Composable
-private fun ModeList(modes: List<ListeningMode>, current: Int?, onSelect: (Int) -> Unit, stars: Boolean, onFavourite: (Int, Boolean) -> Unit) {
+private fun modeName(mode: ListeningMode): String = mode.name.ifBlank { stringResource(Res.string.modes_fallback_name, mode.index + 1) }
+
+/**
+ * The listening modes as rows ([ListRow]'s look, with the star kept apart so it stays its own control): a glyph (the active dot for the headphones' current mode,
+ * a ring for the others, the spinner for the one in [pending]), the name, the summary or "Switching" in mono at the end, and the favourite star.
+ * The current mode's row sits on bark.
+ */
+@Composable
+private fun ModeList(modes: List<ListeningMode>, current: Int?, pending: Int?, onSelect: (Int) -> Unit, stars: Boolean, onFavourite: (Int, Boolean) -> Unit) {
     val c = Ruru.colors
-    val rowHeight = 40.dp
-    val selectedRow = modes.indexOfFirst { it.index == current }
-    val shape = Shapes.Row
-    Box(Modifier.fillMaxWidth().selectableGroup()) {
-        if (selectedRow >= 0) {
-            // One row high: it slides by whole rows in a graphics layer, so nothing is composed or measured per frame.
-            val row = animateFloatAsState(selectedRow.toFloat(), moveSpec())
-            Box(Modifier.fillMaxWidth().height(rowHeight).graphicsLayer { translationY = size.height * row.value }.clip(shape).background(c.eye))
-        }
-        Column {
-            modes.forEachIndexed { i, mode ->
-                val selected = i == selectedRow
-                val interaction = remember { MutableInteractionSource() }
-                val hovered by interaction.collectIsHoveredAsState()
-                val pressed by interaction.collectIsPressedAsState() // a tap on a phone, where there is no hover
-                val tint = animateColorAsState(if ((hovered || pressed) && !selected) c.bark else Color.Transparent, hoverSpec())
-                val ink by animateColorAsState(if (selected) c.onEye else c.ink, hoverSpec())
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(rowHeight)
-                        .pressSpring(interaction, pressed = ROW_PRESS_SCALE)
-                        // On the yellow marker the usual ring disappears; the marker's own ink shows.
-                        .focusRing(interaction, shape, if (selected) c.onEye else null)
-                        .clip(shape)
-                        .fillBehind(tint)
-                        .selectable(selected, role = Role.RadioButton, interactionSource = interaction, indication = null) { onSelect(mode.index) }
-                        .hoverable(interaction)
-                        .padding(start = 12.dp, end = if (stars) 0.dp else 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    val name = mode.name.ifBlank { stringResource(Res.string.modes_fallback_name, mode.index + 1) }
-                    Txt(name, if (selected) Ruru.type.bodyMedium else Ruru.type.body, ink, Modifier.weight(1f), maxLines = 1)
-                    if (!mode.isPreset) Txt(modeSummary(mode), Ruru.type.small, if (selected) c.onEye.copy(alpha = 0.7f) else c.ink3, maxLines = 1)
-                    if (stars) FavouriteStar(name, mode.isFavorite, selected) { onFavourite(mode.index, it) }
-                }
-            }
+    val summaryMax = if (LocalDesk.current) 200.dp else 150.dp
+    Column(Modifier.fillMaxWidth().selectableGroup()) {
+        modes.forEach { mode ->
+            val selected = mode.index == current
+            val waiting = pending != null && mode.index == pending && !selected
+            val name = modeName(mode)
+            ListRow(
+                title = name,
+                glyph = if (waiting) Glyph.Pending else if (selected) Glyph.Active else Glyph.Idle,
+                selected = selected,
+                role = Role.RadioButton,
+                onClick = { onSelect(mode.index) },
+                end = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (waiting) {
+                            Txt(stringResource(Res.string.status_switching), Ruru.type.mono, c.ink3, Modifier.shimmer(true), maxLines = 1)
+                        } else if (!mode.isPreset) {
+                            Txt(modeSummary(mode), Ruru.type.mono, c.ink3, Modifier.widthIn(max = summaryMax), maxLines = 1)
+                        }
+                        if (stars) FavouriteStar(name, mode.isFavorite) { onFavourite(mode.index, it) }
+                    }
+                },
+            )
         }
     }
 }
@@ -617,7 +627,7 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
     val windLabel = stringResource(Res.string.noise_wind_block)
     val immersiveLabel = stringResource(Res.string.noise_immersive)
     Panel(stringResource(Res.string.panel_noise), modifier) {
-        SettingRow(stringResource(Res.string.noise_cancelling), enabled = editable) { Txt("$level", Ruru.type.figureMedium, if (editable) c.ink else c.ink3) }
+        SettingRow(stringResource(Res.string.noise_cancelling), enabled = editable) { Txt("$level", Ruru.type.figure, if (editable) c.ink else c.ink3, Modifier.width(32.dp), maxLines = 1, align = TextAlign.End) }
         LevelSlider(
             value = noise.cancellingLevel,
             range = 0..10,
@@ -632,7 +642,7 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
             // The scale under the slider, as on the wide layout's mockup: both ends and the middle.
             Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
                 listOf(0, 5, 10).forEachIndexed { i, mark ->
-                    Txt("$mark", Ruru.type.small, c.ink4, Modifier.weight(1f), align = when (i) { 0 -> TextAlign.Start; 1 -> TextAlign.Center; else -> TextAlign.End })
+                    Txt("$mark", Ruru.type.monoSmall, c.ink4, Modifier.weight(1f), align = when (i) { 0 -> TextAlign.Start; 1 -> TextAlign.Center; else -> TextAlign.End })
                 }
             }
         }
@@ -679,7 +689,7 @@ internal fun EqPanel(eq: HeadphoneEq, range: IntRange, controller: HeadsetContro
                         EqCurve(eq, range, Modifier.fillMaxWidth().height(96.dp))
                         if (eq != HeadphoneEq()) {
                             Spacer(Modifier.height(10.dp))
-                            ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { controller.setEq(HeadphoneEq()) }) }
+                            ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { controller.setEq(HeadphoneEq()) }, small = true) }
                         }
                     }
                     Column(Modifier.width(sliders)) { EqBands(eq, range, controller) }
@@ -689,7 +699,7 @@ internal fun EqPanel(eq: HeadphoneEq, range: IntRange, controller: HeadsetContro
             EqBands(eq, range, controller)
             if (eq != HeadphoneEq()) {
                 Spacer(Modifier.height(8.dp))
-                ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { controller.setEq(HeadphoneEq()) }) }
+                ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { controller.setEq(HeadphoneEq()) }, small = true) }
             }
         }
         EqNotPossibleNote()
@@ -722,7 +732,7 @@ private fun EqBands(eq: HeadphoneEq, range: IntRange, controller: HeadsetControl
                 label = name,
                 modifier = Modifier.weight(1f),
             )
-            Txt(signed(shown), Ruru.type.figureMedium, c.ink, Modifier.width(40.dp), align = TextAlign.End)
+            Txt(signed(shown), Ruru.type.figure, c.ink, Modifier.width(40.dp), maxLines = 1, align = TextAlign.End)
         }
     }
 }
@@ -870,7 +880,7 @@ internal fun Footer(state: AppState, model: AppModel, appVersion: String, extras
         DemoSwitch(state, model)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Txt(stringResource(Res.string.footer_version, appVersion), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
+            Txt(stringResource(Res.string.footer_version, appVersion), Ruru.type.mono, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
             // The desktop app checks, downloads and installs; phones open the download page.
             val busy = update is UpdateState.Checking || update is UpdateState.Downloading || update is UpdateState.Ready || update is UpdateState.Installing
             QuietButton(stringResource(Res.string.footer_check_updates), updates::check, enabled = !busy)
