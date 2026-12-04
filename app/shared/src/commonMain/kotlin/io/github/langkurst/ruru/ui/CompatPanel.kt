@@ -95,7 +95,7 @@ internal fun CompatPanel(state: AppState, modifier: Modifier = Modifier) {
         } else {
             Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Txt(names.displayName(state), Ruru.type.bodyMedium, c.ink, Modifier.weight(1f).padding(end = 8.dp), maxLines = 2)
-                if (key != null) QuietButton(stringResource(Res.string.compat_rename), { editing = true })
+                if (key != null) QuietButton(stringResource(Res.string.compat_rename), { editing = true }, small = true)
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -125,7 +125,7 @@ private fun InfoLine(label: String, value: String) {
     val c = Ruru.colors
     Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Txt(label, Ruru.type.body, c.ink2, Modifier.weight(1f).padding(end = 8.dp))
-        Txt(value, Ruru.type.figure, c.ink, Modifier.weight(2f), maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.End)
+        Txt(value, Ruru.type.body, c.ink, Modifier.weight(2f), maxLines = 2, align = androidx.compose.ui.text.style.TextAlign.End)
     }
 }
 

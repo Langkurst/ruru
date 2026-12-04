@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -25,12 +26,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.ISSUES_URL
 import io.github.langkurst.ruru.app.Phase
@@ -71,27 +74,42 @@ private fun explainSentence(tier: SupportTier): StringResource = when (tier) {
     SupportTier.BATTERY_ONLY -> Res.string.support_explain_battery
 }
 
+/**
+ * A small pill: bark fill, a 1px line, 11sp text in ink-2 (the "Mic muted" and support chips by the device name). Whatever the caller puts in [modifier]
+ * (a click, a focus ring) is applied outside the pill, so it covers the whole of it.
+ */
+@Composable
+internal fun PillChip(text: String, modifier: Modifier = Modifier, fill: Color = Ruru.colors.bark, ink: Color = Ruru.colors.ink2) {
+    val c = Ruru.colors
+    Box(
+        modifier
+            .heightIn(min = 18.dp)
+            .clip(Shapes.Pill)
+            .background(fill)
+            .border(1.dp, c.line, Shapes.Pill)
+            .padding(horizontal = 8.dp, vertical = 1.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Txt(text, Ruru.type.small.copy(fontSize = 11.sp, lineHeight = 14.sp), ink, maxLines = 1)
+    }
+}
+
 /** The small chip by the name: "Tested", "Experimental" or "Battery only". Pressing it asks [onClick] to show the note. */
 @Composable
 internal fun SupportChip(tier: SupportTier, open: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Ruru.colors
-    val shape = Shapes.Row
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val word = stringResource(chipWord(tier))
-    Box(
+    PillChip(
+        word,
         modifier
-            .focusRing(interaction, shape)
-            .clip(shape)
-            .background(if (open || hovered) c.bark else c.bark.copy(alpha = 0.6f))
-            .border(1.dp, c.line, shape)
+            .focusRing(interaction, Shapes.Pill)
             .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
-            .padding(horizontal = 7.dp, vertical = 1.dp)
             .semantics { contentDescription = word },
-    ) {
-        Txt(word, Ruru.type.small, if (tier == SupportTier.TESTED) c.ink else c.ink2, maxLines = 1)
-    }
+        fill = if (open || hovered) c.ink.copy(alpha = 0.06f).compositeOver(c.bark) else c.bark,
+    )
 }
 
 /**
