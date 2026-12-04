@@ -51,6 +51,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalDensity
 import io.github.langkurst.ruru.ui.res.Res
 import io.github.langkurst.ruru.ui.res.library_vote_label
 import io.github.langkurst.ruru.ui.res.library_vote_remove
@@ -97,7 +99,8 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
         modifier
             .then(act.minTouch(if (touchTarget) 48.dp else 32.dp))
             .pressSpring(interaction)
-            .heightIn(min = 26.dp)
+            // 26 sp, so the drawn pill grows with the text size (26 dp at normal size) and the count is never clipped.
+            .heightIn(min = with(LocalDensity.current) { 26.sp.toDp() })
             .focusRing(interaction, PillShape)
             .clip(PillShape)
             .background(fill.value)
@@ -135,7 +138,7 @@ private fun RollingCount(votes: Int, colour: Color) {
     }
     Box(Modifier.clipToBounds()) {
         Txt(
-            compactCount(shown), Ruru.type.mono, colour, maxLines = 1,
+            compactCount(shown), Ruru.type.figure, colour, maxLines = 1,
             modifier = Modifier.graphicsLayer {
                 val p = roll.value
                 translationY = (if (up) 1f else -1f) * (1f - p) * size.height * 0.8f
@@ -144,7 +147,7 @@ private fun RollingCount(votes: Int, colour: Color) {
         )
         previous?.let { old ->
             Txt(
-                compactCount(old), Ruru.type.mono, colour, maxLines = 1,
+                compactCount(old), Ruru.type.figure, colour, maxLines = 1,
                 modifier = Modifier.graphicsLayer {
                     val p = roll.value
                     translationY = (if (up) -1f else 1f) * p * size.height * 0.8f
