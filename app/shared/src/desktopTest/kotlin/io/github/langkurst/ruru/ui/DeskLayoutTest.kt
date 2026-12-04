@@ -82,7 +82,8 @@ class DeskLayoutTest {
         val all = PageAvailability(DeskPage.entries.toSet(), SystemKind.Windows)
         withScene(1100, all) { model, scene ->
             val keys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six)
-            val order = listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools)
+            // Headphones group (Sound, Equaliser, Devices), then This computer (Settings, Tools, Night): the numbers follow what the sidebar shows.
+            val order = listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools, DeskPage.Night)
             for (i in keys.indices.reversed()) {
                 scene.sendKeyEvent(ctrl(keys[i]))
                 assertEquals(order[i], model.page.value, "Ctrl+${i + 1}")

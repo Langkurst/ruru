@@ -48,7 +48,7 @@ fun UpdateCard(state: UpdateState, updates: Updates, modifier: Modifier = Modifi
             .semantics { if (state !is UpdateState.Downloading) liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.Top,
     ) {
-        OwlMark(28.dp)
+        OwlMark(32.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when (state) {
@@ -69,24 +69,24 @@ fun UpdateCard(state: UpdateState, updates: Updates, modifier: Modifier = Modifi
                     Txt(stringResource(Res.string.update_ready_note), Ruru.type.small, c.ink3)
                     Spacer(Modifier.height(2.dp))
                     ButtonRow {
-                        PrimaryButton(stringResource(Res.string.update_install), updates::installAndRestart)
-                        QuietButton(stringResource(Res.string.update_later), updates::dismiss)
+                        PrimaryButton(stringResource(Res.string.update_install), updates::installAndRestart, small = true)
+                        QuietButton(stringResource(Res.string.update_later), updates::dismiss, small = true)
                     }
                 }
                 is UpdateState.Installing -> Title(stringResource(Res.string.update_installing, state.version))
                 UpdateState.UpToDate -> {
                     Title(stringResource(Res.string.update_up_to_date))
-                    ButtonRow { QuietButton(stringResource(Res.string.action_ok), updates::dismiss) }
+                    ButtonRow { QuietButton(stringResource(Res.string.action_ok), updates::dismiss, small = true) }
                 }
                 UpdateState.OpenedWebsite -> {
                     Title(stringResource(Res.string.update_opened_website))
-                    ButtonRow { QuietButton(stringResource(Res.string.action_ok), updates::dismiss) }
+                    ButtonRow { QuietButton(stringResource(Res.string.action_ok), updates::dismiss, small = true) }
                 }
                 is UpdateState.Failed -> {
                     Txt(state.reason.text(), Ruru.type.body, c.ink)
                     ButtonRow {
-                        QuietButton(stringResource(Res.string.action_try_again), updates::check)
-                        QuietButton(stringResource(Res.string.action_ok), updates::dismiss)
+                        QuietButton(stringResource(Res.string.action_try_again), updates::check, small = true)
+                        QuietButton(stringResource(Res.string.action_ok), updates::dismiss, small = true)
                     }
                 }
             }
@@ -95,4 +95,4 @@ fun UpdateCard(state: UpdateState, updates: Updates, modifier: Modifier = Modifi
 }
 
 @Composable
-private fun Title(text: String) = Txt(text, Ruru.type.bodyMedium, Ruru.colors.ink)
+private fun Title(text: String) = Txt(text, Ruru.type.section, Ruru.colors.ink)

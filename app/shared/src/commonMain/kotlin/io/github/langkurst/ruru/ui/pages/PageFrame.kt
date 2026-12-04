@@ -28,6 +28,7 @@ import io.github.langkurst.ruru.ui.MessageBar
 import io.github.langkurst.ruru.ui.Panel
 import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.Txt
+import io.github.langkurst.ruru.ui.streamIn
 import io.github.langkurst.ruru.ui.text
 import io.github.langkurst.ruru.ui.res.*
 import org.jetbrains.compose.resources.stringResource
@@ -40,25 +41,26 @@ import org.jetbrains.compose.resources.stringResource
 internal fun PageFrame(title: String, lead: String, state: AppState, controller: HeadsetController, content: @Composable ColumnScope.() -> Unit) {
     val c = Ruru.colors
     if (LocalDesk.current) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 28.dp)) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 22.dp)) {
             Column(Modifier.fillMaxWidth()) {
                 state.message?.let {
                     MessageBar(it.text(), controller::dismissMessage)
                     Spacer(Modifier.height(16.dp))
                 }
                 Txt(title, Ruru.type.page, c.ink, Modifier.semantics { heading() })
-                Txt(lead, Ruru.type.body, c.ink3, Modifier.padding(top = 4.dp, bottom = 22.dp))
-                content()
+                Txt(lead, Ruru.type.body, c.ink3, Modifier.padding(top = 4.dp, bottom = 16.dp))
+                // The panels rise in together when the page opens (the content is one block here, so it streams as index 0).
+                Column(Modifier.fillMaxWidth().streamIn(0)) { content() }
             }
         }
     } else {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             state.message?.let { MessageBar(it.text(), controller::dismissMessage) }
             Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
-                Txt(title, Ruru.type.page, c.ink, Modifier.semantics { heading() })
+                Txt(title, Ruru.type.pagePhone, c.ink, Modifier.semantics { heading() })
                 Txt(lead, Ruru.type.body, c.ink3, Modifier.padding(top = 4.dp))
             }
-            content()
+            Column(Modifier.fillMaxWidth().streamIn(0), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
         }
     }
 }

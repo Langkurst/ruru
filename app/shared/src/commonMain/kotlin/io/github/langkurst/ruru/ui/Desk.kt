@@ -20,6 +20,8 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
@@ -74,12 +76,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.DeskPage
@@ -99,6 +103,8 @@ import io.github.langkurst.ruru.ui.pages.NavIcon
 import io.github.langkurst.ruru.ui.pages.NavIconView
 import io.github.langkurst.ruru.ui.pages.LibraryPageHost
 import io.github.langkurst.ruru.ui.pages.LocalLibrary
+import io.github.langkurst.ruru.ui.pages.LocalSystemKind
+import io.github.langkurst.ruru.ui.pages.SystemKind
 import io.github.langkurst.ruru.ui.pages.NightPage
 import io.github.langkurst.ruru.ui.pages.PageAvailability
 import io.github.langkurst.ruru.ui.pages.PageFrame
@@ -122,6 +128,21 @@ import kotlin.math.sin
 
 /** Ctrl+1 to Ctrl+7 (Command on a Mac): the keys for the first seven pages of the sidebar. */
 private val pageKeys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven)
+
+/** The pages of the "This computer" group, in the order they are listed. Every other listed page is in the "Headphones" group. */
+private val ComputerPages = listOf(DeskPage.Settings, DeskPage.Tools, DeskPage.Night)
+
+/**
+ * The listed [pages] split into the sidebar's two groups: Headphones first (Sound, Equaliser, Library, Devices, then any page
+ * not named in the other group, in the order given) and This computer second (Settings, Tools, Night). A group without pages is empty.
+ */
+internal fun deskNavGroups(pages: List<DeskPage>): Pair<List<DeskPage>, List<DeskPage>> {
+    val computer = ComputerPages.filter { it in pages }
+    return pages.filter { it !in ComputerPages } to computer
+}
+
+/** The listed pages top to bottom as the sidebar shows them: the numbering of Ctrl+1, Ctrl+2 and so on. */
+internal fun deskNavOrder(pages: List<DeskPage>): List<DeskPage> = deskNavGroups(pages).let { (a, b) -> a + b }
 
 /** From this window width the app draws the sidebar layout; below it, the single column. */
 internal val DeskMinWidth = 880.dp
@@ -157,6 +178,7 @@ internal fun DeskLayout(
         tools = hasTools(LocalAudioTools.current, connected, hasLab(h)),
         library = hasLibrary,
     )
+    val navOrder = deskNavOrder(navPages)
     val shown = when {
         requested == DeskPage.About -> DeskPage.About
         // The Library page is also reached from the Equaliser page's link on a system with no row for it (a Mac).
@@ -172,7 +194,7 @@ internal fun DeskLayout(
             .fillMaxSize()
             .focusRequester(focus)
             .focusable()
-            // Ctrl+1 to 6 (Command on a Mac) open the pages in the sidebar, top to bottom.
+            // Ctrl+1 to 7 (Command on a Mac) open the pages in the sidebar, top to bottom.
             .onPreviewKeyEvent { e ->
                 // Escape on the Library page goes back to the page it was opened from.
                 if (e.type == KeyEventType.KeyDown && e.key == Key.Escape && shown == DeskPage.Library) {
@@ -182,7 +204,7 @@ internal fun DeskLayout(
                 if (e.type != KeyEventType.KeyDown || !(e.isCtrlPressed || e.isMetaPressed)) return@onPreviewKeyEvent false
                 val index = pageKeys.indexOf(e.key)
                 if (index < 0) return@onPreviewKeyEvent false
-                val target = navPages.getOrNull(index) ?: return@onPreviewKeyEvent false
+                val target = navOrder.getOrNull(index) ?: return@onPreviewKeyEvent false
                 model.page.value = target
                 true
             },
@@ -227,13 +249,13 @@ internal fun DeskLayout(
     }
 }
 
-/** The content surface: bough, rounded at the top left, with a 1px line along the top and left edges only. */
+/** The content surface: bough, rounded 10dp at the top left, with a 1px line along the top and left edges only. */
 private fun Modifier.deskSurface(fill: Color, line: Color): Modifier = this
-    .clip(RoundedCornerShape(topStart = 11.dp))
+    .clip(RoundedCornerShape(topStart = 10.dp))
     .background(fill)
     .drawBehind {
         val half = 0.5.dp.toPx()
-        val radius = 11.dp.toPx() - half
+        val radius = 10.dp.toPx() - half
         val edge = Path().apply {
             moveTo(half, size.height)
             lineTo(half, half + radius)
@@ -245,6 +267,7 @@ private fun Modifier.deskSurface(fill: Color, line: Color): Modifier = this
 
 // ---------------------------------------------------------------- sidebar
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Sidebar(
     model: AppModel,
@@ -263,9 +286,11 @@ private fun Sidebar(
     val connected = state.phase == Phase.Connected
     val browser = LocalUriHandler.current
     val update by updates.state.collectAsState()
+    val (headphonePages, computerPages) = deskNavGroups(navPages)
+    val mac = LocalSystemKind.current == SystemKind.Mac
     Column(Modifier.width(SidebarWidth).fillMaxHeight().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 14.dp)) {
-        Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            OwlMark(52.dp)
+        Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            OwlMark(44.dp)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 val name = headphoneName(state)
@@ -276,16 +301,16 @@ private fun Sidebar(
                     is Phase.Failed -> c.alarm
                     else -> c.ink4
                 }
-                Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
-                    Spacer(Modifier.width(6.dp))
-                    Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, t.small, c.ink3, Modifier.weight(1f, fill = false), maxLines = 1)
-                    if (connected && showMicChip(h)) {
-                        Spacer(Modifier.width(8.dp))
-                        MicChip()
+                // The status in mono, then the chips; they wrap under it when the sidebar is too narrow for all of them.
+                FlowRow(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.heightIn(min = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
+                        Spacer(Modifier.width(6.dp))
+                        Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, t.mono, c.ink2, maxLines = 2)
                     }
+                    if (connected && showMicChip(h)) PillChip(stringResource(Res.string.mic_muted_chip))
+                    if (tier != null) SupportChip(tier, supportOpen, { supportOpen = !supportOpen })
                 }
-                if (tier != null) SupportChip(tier, supportOpen, { supportOpen = !supportOpen }, Modifier.padding(top = 5.dp))
             }
         }
         if (tier != null && supportOpen) {
@@ -293,9 +318,24 @@ private fun Sidebar(
         }
         if (connected) h.batteryPercent?.let { SidebarBattery(it, h.isCharging == true, minutesLeft(h)) }
         val pagesLabel = stringResource(Res.string.nav_pages)
-        Column(Modifier.selectableGroup().semantics { contentDescription = pagesLabel }, verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            navPages.forEach { page ->
-                NavRow(pageTitle(page), pageIcon(page), selected = shown == page) { model.page.value = page }
+        Column(Modifier.selectableGroup().semantics { contentDescription = pagesLabel }) {
+            var number = 0
+            fun hint(): String? = (number++).let { i -> if (i < pageKeys.size) (if (mac) "\u2318${i + 1}" else "Ctrl ${i + 1}") else null }
+            if (headphonePages.isNotEmpty()) {
+                GroupLabel(stringResource(Res.string.panel_headphones), modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 6.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    headphonePages.forEach { page ->
+                        NavRow(pageTitle(page), pageIcon(page), selected = shown == page, hint = hint()) { model.page.value = page }
+                    }
+                }
+            }
+            if (computerPages.isNotEmpty()) {
+                GroupLabel(stringResource(Res.string.panel_computer), modifier = Modifier.padding(start = 10.dp, top = if (headphonePages.isEmpty()) 4.dp else 16.dp, bottom = 6.dp))
+                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    computerPages.forEach { page ->
+                        NavRow(pageTitle(page), pageIcon(page), selected = shown == page, hint = hint()) { model.page.value = page }
+                    }
+                }
             }
         }
         Spacer(Modifier.weight(1f))
@@ -308,11 +348,11 @@ private fun Sidebar(
         }
         Spacer(Modifier.height(10.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt(stringResource(Res.string.side_version, appVersion), t.small, c.ink4, maxLines = 1)
-            Spacer(Modifier.width(10.dp))
+            Txt(stringResource(Res.string.side_version, appVersion), t.monoSmall, c.ink4, maxLines = 1)
+            Spacer(Modifier.width(8.dp))
             LinkText(stringResource(Res.string.footer_about)) { model.page.value = DeskPage.About }
-            Spacer(Modifier.width(10.dp))
-            LinkText(stringResource(Res.string.footer_support), NavIcon.Coffee) { runCatching { browser.openUri(SUPPORT_URL) } }
+            Spacer(Modifier.width(8.dp))
+            LinkText(stringResource(Res.string.footer_support)) { runCatching { browser.openUri(SUPPORT_URL) } }
         }
         Spacer(Modifier.height(4.dp))
         Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -321,20 +361,38 @@ private fun Sidebar(
     }
 }
 
+/**
+ * "Battery" in ink-3 at the left, the figure in mono at the right (the alarm colour at 15% or less), a 3dp bar under them and, when the
+ * headphones say, "about 14 h left". The words come from the one battery string with its figure taken out, so every language keeps its own.
+ */
 @Composable
 private fun SidebarBattery(percent: Int, charging: Boolean, minutesLeft: Int?) {
     val c = Ruru.colors
     val low = percent <= 15 && !charging
+    val full = stringResource(if (charging) Res.string.battery_percent_charging else Res.string.battery_percent, percent)
+    val label = batteryLabel(full, percent)
+    val ink = if (low) c.alarm else c.ink2
     Column(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, bottom = 16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Txt(stringResource(if (charging) Res.string.battery_percent_charging else Res.string.battery_percent, percent), Ruru.type.small, if (low) c.alarm else c.ink3, maxLines = 1)
-            Spacer(Modifier.width(8.dp))
-            Box(Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(c.lineSoft)) {
-                Box(Modifier.fillMaxWidth(percent.coerceIn(0, 100) / 100f).height(4.dp).clip(RoundedCornerShape(2.dp)).background(if (low) c.alarm else c.ink2))
-            }
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = full }, verticalAlignment = Alignment.CenterVertically) {
+            Txt(label, Ruru.type.small, if (low) c.alarm else c.ink3, Modifier.weight(1f).padding(end = 8.dp), maxLines = 1)
+            Txt("$percent%", Ruru.type.mono, ink, maxLines = 1)
         }
-        if (minutesLeft != null) Txt(hoursLeftText(minutesLeft), Ruru.type.small, c.ink3, Modifier.padding(top = 2.dp), maxLines = 1)
+        Spacer(Modifier.height(6.dp))
+        Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(c.lineSoft)) {
+            Box(Modifier.fillMaxWidth(percent.coerceIn(0, 100) / 100f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (low) c.alarm else c.ink2))
+        }
+        if (minutesLeft != null) Txt(hoursLeftText(minutesLeft), Ruru.type.small, c.ink3, Modifier.padding(top = 4.dp), maxLines = 1)
     }
+}
+
+/** The battery string without its figure: "Battery 72%, charging" gives "Battery, charging". Kept whole if the figure is not in it. */
+internal fun batteryLabel(full: String, percent: Int): String {
+    val figure = "$percent%"
+    if (figure !in full) return full
+    return full.replace(figure, "")
+        .replace(Regex("\\s+([,\u3001\uFF0C])"), "$1")
+        .replace(Regex("\\s{2,}"), " ")
+        .trim()
 }
 
 /** The "ready" card: a downloaded, checked update waiting for the person to restart into it. */
@@ -352,7 +410,7 @@ private fun ReadyCard(state: UpdateState.Ready, updates: Updates) {
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OwlMark(36.dp)
+            OwlMark(32.dp)
             Spacer(Modifier.width(10.dp))
             Column {
                 Txt(stringResource(Res.string.update_ready_title, state.version), Ruru.type.section, c.ink)
@@ -362,7 +420,7 @@ private fun ReadyCard(state: UpdateState.Ready, updates: Updates) {
         Spacer(Modifier.height(8.dp))
         Txt(stringResource(Res.string.update_ready_note), Ruru.type.small, c.ink3)
         Spacer(Modifier.height(10.dp))
-        PrimaryButton(stringResource(Res.string.update_install), updates::installAndRestart, Modifier.fillMaxWidth().heightIn(min = 34.dp))
+        PrimaryButton(stringResource(Res.string.update_install), updates::installAndRestart, Modifier.fillMaxWidth())
         Box(Modifier.fillMaxWidth().padding(top = 6.dp), contentAlignment = Alignment.Center) {
             LinkText(stringResource(Res.string.update_later), onClick = updates::dismiss)
         }
@@ -396,9 +454,12 @@ private fun LinkText(text: String, icon: NavIcon? = null, onClick: () -> Unit) {
 
 // ---------------------------------------------------------------- navigation rows and icons
 
-/** One 36dp sidebar row: a line icon and a label. [quiet] rows are actions rather than pages. */
+/**
+ * One 32dp sidebar row: a 16dp line icon, a label and, for a page, its keyboard hint ("Ctrl 1", "\u23181" on a Mac) in mono ink-4 at the end.
+ * [quiet] rows are actions rather than pages. The hint is not read out: the shortcut is the same for everyone and the label says the rest.
+ */
 @Composable
-private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boolean = false, onClick: () -> Unit) {
+private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boolean = false, hint: String? = null, onClick: () -> Unit) {
     val c = Ruru.colors
     val shape = Shapes.Row
     val interaction = remember { MutableInteractionSource() }
@@ -406,7 +467,7 @@ private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boole
     val fill = animateColorAsState(
         when {
             selected -> c.bark
-            hovered -> c.bark.copy(alpha = 0.5f)
+            hovered -> c.hover
             else -> Color.Transparent
         },
         hoverSpec(),
@@ -415,7 +476,7 @@ private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boole
     Row(
         Modifier
             .fillMaxWidth()
-            .height(36.dp)
+            .height(32.dp)
             .pressSpring(interaction, pressed = ROW_PRESS_SCALE)
             .focusRing(interaction, shape)
             .clip(shape)
@@ -425,9 +486,13 @@ private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boole
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NavIconView(icon, ink.copy(alpha = ink.alpha * 0.8f), 17.dp)
-        Spacer(Modifier.width(11.dp))
-        Txt(label, if (selected) Ruru.type.bodyMedium else Ruru.type.body, ink, maxLines = 1)
+        NavIconView(icon, ink.copy(alpha = ink.alpha * 0.8f), 16.dp)
+        Spacer(Modifier.width(10.dp))
+        Txt(label, if (selected) Ruru.type.bodyMedium else Ruru.type.body, ink, Modifier.weight(1f), maxLines = 1)
+        if (hint != null) {
+            Spacer(Modifier.width(8.dp))
+            Txt(hint, Ruru.type.monoSmall, c.ink4, Modifier.clearAndSetSemantics { }, maxLines = 1)
+        }
     }
 }
 
@@ -480,7 +545,7 @@ private fun AboutPage(model: AppModel, state: AppState, appVersion: String, upda
 private fun StatusPage(state: AppState, controller: HeadsetController, model: AppModel) {
     val c = Ruru.colors
     val (title, body) = notConnectedWords(state)
-    Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 28.dp)) {
+    Column(Modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = 22.dp)) {
         state.message?.let {
             Box(Modifier.fillMaxWidth()) { MessageBar(it.text(), controller::dismissMessage) }
         }
