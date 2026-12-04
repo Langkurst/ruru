@@ -112,7 +112,7 @@
   "feat.b13": "A label on your headphones that says Tested, Experimental or Battery only",
   "desk.title": "Desktop app",
   "desk.p1": "On a computer, Ruru is a window with a sidebar for your headphones and the battery, and two pages for sound and settings. On Windows the window has its own title bar.",
-  "desk.alt": "The Ruru desktop app showing listening modes, noise cancelling and the equaliser, with pretend headphones.",
+  "desk.alt": "The Ruru desktop app showing what's playing, the volume, listening modes and noise cancelling, with pretend headphones.",
   "desk.caption": "The sound page in demo mode, with pretend headphones.",
   "can.p2": "Ruru doesn't update the headphones' firmware. Use the maker's own app for that.",
 

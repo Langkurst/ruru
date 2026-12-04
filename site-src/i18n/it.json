@@ -113,7 +113,7 @@
   "feat.b13": "Un’etichetta sulle tue cuffie: Testato, Sperimentale o Solo batteria",
   "desk.title": "App desktop",
   "desk.p1": "Su un computer, Ruru è una finestra con una barra laterale per le tue cuffie e la batteria, e due pagine per l'audio e le impostazioni. Su Windows la finestra ha una barra del titolo propria.",
-  "desk.alt": "L'app desktop di Ruru con le modalità di ascolto, la cancellazione del rumore e l'equalizzatore, mostrati con cuffie finte.",
+  "desk.alt": "L'app desktop di Ruru con il brano in riproduzione, il volume, le modalità di ascolto e la cancellazione del rumore, mostrati con cuffie finte.",
   "desk.caption": "La pagina dell'audio in modalità demo, con cuffie finte.",
   "can.p2": "Ruru non aggiorna il firmware delle cuffie. Per quello usa l’app del produttore.",
 

@@ -113,7 +113,7 @@
   "feat.b13": "Une étiquette sur votre casque : Testé, Expérimental ou Batterie seule",
   "desk.title": "App de bureau",
   "desk.p1": "Sur un ordinateur, Ruru est une fenêtre avec une barre latérale pour votre casque et la batterie, et deux pages pour le son et les réglages. Sous Windows, la fenêtre a sa propre barre de titre.",
-  "desk.alt": "L'app de bureau Ruru avec les modes d'écoute, la réduction de bruit et l'égaliseur, montrés avec un casque fictif.",
+  "desk.alt": "L'app de bureau Ruru avec la lecture en cours, le volume, les modes d'écoute et la réduction de bruit, montrés avec un casque fictif.",
   "desk.caption": "La page du son en mode démo, avec un casque fictif.",
   "can.p2": "Ruru ne met pas à jour le firmware du casque. Utilisez pour cela l’app du fabricant.",
 

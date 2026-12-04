@@ -113,7 +113,7 @@
   "feat.b13": "Uma etiqueta nos seus fones: Testado, Experimental ou Só bateria",
   "desk.title": "App para desktop",
   "desk.p1": "No computador, o Ruru é uma janela com uma barra lateral para seus fones de ouvido e a bateria, e duas páginas para o som e os ajustes. No Windows, a janela tem sua própria barra de título.",
-  "desk.alt": "O app para desktop do Ruru com os modos de audição, o cancelamento de ruído e o equalizador, mostrados com fones de ouvido simulados.",
+  "desk.alt": "O app para desktop do Ruru com o que está tocando, o volume, os modos de audição e o cancelamento de ruído, mostrados com fones de ouvido simulados.",
   "desk.caption": "A página de som no modo demo, com fones de ouvido simulados.",
   "can.p2": "Ruru não atualiza o firmware dos fones de ouvido. Para isso, use o app do fabricante.",
 
