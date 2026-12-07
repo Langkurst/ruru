@@ -166,7 +166,8 @@ internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController,
     } else if (availability == NowPlayingAvailability.NotPossible && (system == SystemKind.IPhone || system == SystemKind.Mac)) {
         Txt(
             stringResource(if (system == SystemKind.IPhone) Res.string.np_note_ios else Res.string.np_note_mac),
-            Ruru.type.small, Ruru.colors.ink3, modifier.padding(horizontal = 4.dp),
+            Ruru.type.small, Ruru.colors.ink3,
+            if (LocalPanelStyle.current == PanelStyle.Section) modifier.padding(horizontal = 20.dp, vertical = 12.dp) else modifier.padding(horizontal = 4.dp),
         )
     }
     CompositionLocalProvider(LocalNowPlayingCardShown provides (info != null)) { NowPlayingPanel(h, controller) }
@@ -252,14 +253,16 @@ internal fun NowPlayingCard(
     val c = Ruru.colors
     val desk = LocalDesk.current
     val art = rememberArt(info)
-    Panel(null, modifier.testTag("now-playing-card")) {
+    // In a flat pane section (the wide Sound page) the card is a heading and a flat row: a 44dp cover, two lines, small square buttons.
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    Panel(if (flat) stringResource(Res.string.sound_np_heading) else null, modifier.testTag("now-playing-card")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Cover(art, Modifier.size(if (desk) 72.dp else 64.dp))
-            Spacer(Modifier.width(14.dp))
+            Cover(art, Modifier.size(if (flat) 44.dp else if (desk) 72.dp else 64.dp))
+            Spacer(Modifier.width(if (flat) 12.dp else 14.dp))
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 MarqueeText(info.title, Ruru.type.bodyMedium, c.ink, Modifier.fillMaxWidth().testTag("now-playing-title"))
-                val line = listOf(info.artist, info.album).filter { it.isNotBlank() }.joinToString("  ·  ")
-                if (line.isNotEmpty()) MarqueeText(line, Ruru.type.body, c.ink2, Modifier.fillMaxWidth())
+                val line = listOf(info.artist, info.album).filter { it.isNotBlank() }.joinToString(if (flat) " · " else "  ·  ")
+                if (line.isNotEmpty()) MarqueeText(line, if (flat) Ruru.type.small else Ruru.type.body, if (flat) c.ink3 else c.ink2, Modifier.fillMaxWidth())
             }
             if (desk && buttons.any) {
                 Spacer(Modifier.width(16.dp))
@@ -268,7 +271,7 @@ internal fun NowPlayingCard(
         }
         if (info.positionMs != null) {
             // A scrubbable bar has a taller grip around its 4 dp line, so the gap above it is shorter by the same amount.
-            Spacer(Modifier.height(if (onSeek != null && info.canSeek && (info.durationMs ?: 0L) > 0L) 5.dp else 12.dp))
+            Spacer(Modifier.height(if (onSeek != null && info.canSeek && (info.durationMs ?: 0L) > 0L) (if (flat) 6.dp else 5.dp) else 12.dp))
             Progress(info, onSeek)
         }
         if (!desk && buttons.any) {
@@ -310,7 +313,7 @@ private fun rememberArt(info: NowPlayingInfo): ImageBitmap? {
 @Composable
 private fun Cover(art: ImageBitmap?, modifier: Modifier) {
     val c = Ruru.colors
-    val shape = RoundedCornerShape(8.dp)
+    val shape = if (LocalPanelStyle.current == PanelStyle.Section) RoundedCornerShape(6.dp) else RoundedCornerShape(8.dp)
     Box(
         modifier.clip(shape).background(Brush.linearGradient(listOf(c.bark, c.line))).border(1.dp, c.line, shape),
         contentAlignment = Alignment.Center,
@@ -318,7 +321,7 @@ private fun Cover(art: ImageBitmap?, modifier: Modifier) {
         if (art != null) {
             Image(art, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, filterQuality = FilterQuality.Medium)
         } else {
-            Canvas(Modifier.size(26.dp)) { drawNote(c.ink3) }
+            Canvas(Modifier.size(if (LocalPanelStyle.current == PanelStyle.Section) 18.dp else 26.dp)) { drawNote(c.ink3) }
         }
     }
 }
@@ -395,9 +398,12 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
         }
     }
     val description = stringResource(Res.string.np_progress_description, elapsed, NowPlayingMath.format(durationMs))
-    if (hasLength) {
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    // The bar itself; [m] says how wide it is.
+    @Composable
+    fun Bar(m: Modifier) {
         val track = c.line
-        val fill = c.ink
+        val fill = if (flat) c.ink2 else c.ink
         val thumbR = with(LocalDensity.current) { 6.dp.toPx() }
         fun jumpTo(ms: Long) {
             val to = ms.coerceIn(0L, durationMs)
@@ -405,9 +411,8 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
             if (seek?.invoke(to) == true) holding = true
         }
         Box(
-            Modifier
-                .fillMaxWidth()
-                .height(if (seekable) 18.dp else 4.dp)
+            m
+                .height(if (seekable) 18.dp else if (flat) 2.dp else 4.dp)
                 .onSizeChanged { widthPx = it.width }
                 .then(
                     if (seekable) {
@@ -435,7 +440,7 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
                 }
                 // Read in the draw step only: the bar moves without the card being composed again.
                 .drawBehind {
-                    val h = 4.dp.toPx()
+                    val h = (if (flat) 2.dp else 4.dp).toPx()
                     val y = size.height / 2f
                     val corner = CornerRadius(h / 2f)
                     if (!seekable) {
@@ -451,9 +456,23 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
                     drawRoundRect(track, Offset(0f, y - h / 2), Size(size.width, h), corner)
                     drawRoundRect(fill, Offset(0f, y - h / 2), Size(x.coerceAtLeast(h), h), corner)
                     val a = thumbAlpha.value
-                    if (a > 0f) drawCircle(fill.copy(alpha = fill.alpha * a), thumbR * (0.6f + 0.4f * a), Offset(x, y))
+                    if (a > 0f) drawCircle(c.ink.copy(alpha = c.ink.alpha * a), thumbR * (0.6f + 0.4f * a), Offset(x, y))
                 },
         )
+    }
+    if (flat) {
+        // One row, as in the mock-up: the time, the bar, the time left, all in mono 11sp.
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Txt(elapsed, Ruru.type.monoSmall, c.ink3, maxLines = 1)
+            Spacer(Modifier.width(10.dp))
+            if (hasLength) Bar(Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(10.dp))
+            if (hasLength) Txt(remaining, Ruru.type.monoSmall, c.ink3, maxLines = 1)
+        }
+        return
+    }
+    if (hasLength) {
+        Bar(Modifier.fillMaxWidth())
         if (!seekable) Spacer(Modifier.height(6.dp))
     }
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -494,7 +513,7 @@ private fun rememberNowMs(info: NowPlayingInfo, widthPx: Int): State<Long> {
 
 @Composable
 private fun ButtonRow(info: NowPlayingInfo, buttons: CardButtons, onAction: (MediaAction) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(horizontalArrangement = Arrangement.spacedBy(if (LocalPanelStyle.current == PanelStyle.Section) 4.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (buttons.previous) CardButton(CardGlyph.Previous, stringResource(Res.string.transport_previous)) { onAction(MediaAction.PREVIOUS) }
         if (buttons.playPause) {
             val pausing = info.playing
@@ -512,14 +531,16 @@ private enum class CardGlyph { Previous, Play, Pause, Next }
 @Composable
 private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
     val c = Ruru.colors
-    val shape = Shapes.Pill
+    // In a flat pane section the buttons are 28dp squares with 6dp corners and an ink-2 glyph.
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    val shape = if (flat) Shapes.Row else Shapes.Pill
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val bg = animateColorAsState(if (hovered || pressed) c.bark else c.bough, hoverSpec())
+    val bg = animateColorAsState(if (hovered || pressed) c.bark else if (flat) Color.Transparent else c.bough, hoverSpec())
     Box(
         Modifier
-            .size(32.dp)
+            .size(if (flat) 28.dp else 32.dp)
             .focusRing(interaction, shape)
             .clip(shape)
             .fillBehind(bg)
@@ -529,7 +550,7 @@ private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(16.dp)) { drawCardGlyph(glyph, c.ink) }
+        Canvas(Modifier.size(if (flat) 12.dp else 16.dp)) { drawCardGlyph(glyph, if (flat) c.ink2 else c.ink) }
     }
 }
 

@@ -1,0 +1,151 @@
+@file:OptIn(androidx.compose.ui.InternalComposeUiApi::class)
+
+package io.github.langkurst.ruru.ui
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.Density
+import io.github.langkurst.ruru.app.AppState
+import io.github.langkurst.ruru.app.DemoPlatform
+import io.github.langkurst.ruru.app.HeadsetController
+import io.github.langkurst.ruru.app.Phase
+import io.github.langkurst.ruru.core.HeadphoneState
+import io.github.langkurst.ruru.core.ListeningMode
+import io.github.langkurst.ruru.core.NoiseSettings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancel
+import java.util.concurrent.ExecutionException
+import java.util.concurrent.ExecutorService
+import java.util.concurrent.Executors
+import kotlin.test.Test
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+/**
+ * The wide Sound page's two panes: the list pane's two groups, the detail header for a built-in mode and for one of the person's own, the
+ * list pane's editor opened from the detail header, and the activity line after a confirmed change. Nothing is sent: the controller is
+ * never started. (The drawing needs the native Skia library; without it the scene tests are skipped.)
+ */
+class SoundPanesTest {
+    private class OnUi(private val ex: ExecutorService) {
+        operator fun <T> invoke(work: () -> T): T = try {
+            ex.submit<T> { work() }.get()
+        } catch (e: ExecutionException) {
+            throw e.cause ?: e
+        }
+    }
+
+    private val modes = listOf(
+        ListeningMode(0, "Quiet", isPreset = true, isEditable = false, isConfigured = true),
+        ListeningMode(1, "Aware", isPreset = true, isEditable = false, isConfigured = true),
+        ListeningMode(2, "Commute", isPreset = false, isEditable = true, isConfigured = true, settings = NoiseSettings(cancellingLevel = 7, windBlock = true)),
+        ListeningMode(3, "", isPreset = false, isEditable = true, isConfigured = false),
+    )
+
+    private fun texts(scene: ImageComposeScene): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: SemanticsNode) {
+            n.config.getOrNull(SemanticsProperties.Text)?.let { out += it.joinToString("") { t -> t.text } }
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.rootSemanticsNode) }
+        return out
+    }
+
+    private fun press(scene: ImageComposeScene, label: String) {
+        val found = ArrayList<SemanticsNode>()
+        fun walk(n: SemanticsNode) {
+            if (n.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }?.contains(label) == true &&
+                n.config.getOrNull(SemanticsActions.OnClick) != null
+            ) found += n
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.rootSemanticsNode) }
+        assertNotNull(found.firstOrNull(), "nothing to press named $label").config[SemanticsActions.OnClick].action?.invoke()
+    }
+
+    private fun withPage(block: (ImageComposeScene, OnUi, (Int) -> Unit) -> Unit) {
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val controller = HeadsetController(DemoPlatform(), scope, demo = true)
+        val ui = Executors.newSingleThreadExecutor { Thread(it, "sound-panes-test-ui").apply { isDaemon = true } }
+        var state by mutableStateOf(AppState(Phase.Connected, HeadphoneState(currentModeIndex = 0, modes = modes, noise = NoiseSettings())))
+        val onUi = OnUi(ui)
+        var scene: ImageComposeScene? = null
+        try {
+            scene = onUi {
+                try {
+                    ImageComposeScene(width = 1000, height = 640, density = Density(1f), coroutineContext = ui.asCoroutineDispatcher()) {
+                        RuruTheme(dark = true, reduceMotion = true) {
+                            CompositionLocalProvider(LocalDesk provides true) { SoundPanes(state, controller, onOpenEqualiser = null) }
+                        }
+                    }.also { for (i in 0..4) it.render(i * 50_000_000L) }
+                } catch (e: UnsatisfiedLinkError) {
+                    println("skipped: no native Skia here (${e.message})")
+                    null
+                }
+            }
+            scene?.let { block(it, onUi) { index -> onUi { state = state.copy(headset = state.headset.copy(currentModeIndex = index)) } } }
+        } finally {
+            scene?.let { s -> onUi { s.close() } }
+            ui.shutdown()
+            scope.cancel()
+        }
+    }
+
+    @Test
+    fun `the list pane has Built in and Your modes, and a built-in mode's header says it cannot be changed`() = withPage { scene, onUi, _ ->
+        val shown = onUi { texts(scene) }
+        assertTrue(shown.any { it.startsWith("BUILT IN") }, "the built-in group: $shown")
+        assertTrue(shown.any { it.startsWith("YOUR MODES") }, "the person's own group: $shown")
+        assertTrue(shown.any { it == "Can't be changed." }, "a built-in mode cannot be changed: $shown")
+        assertTrue(shown.any { it.startsWith("Make your own mode") }, "the link to make one, since a slot is free: $shown")
+        assertTrue(shown.none { it == "Remove" }, "no Remove for a built-in mode: $shown")
+        assertTrue(shown.any { it.contains("Commute") && it.contains("Noise 7, Wind Block") }, "an own mode shows its summary: $shown")
+    }
+
+    @Test
+    fun `the make-your-own link opens the new-mode editor in the list pane`() = withPage { scene, onUi, _ ->
+        onUi { press(scene, "Make your own mode") }
+        onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        val shown = onUi { texts(scene) }
+        assertTrue(shown.any { it.startsWith("Name for the new mode") }, "the editor is open: $shown")
+    }
+
+    @Test
+    fun `an own mode shows Remove in the header, and its confirm sits in the list pane`() = withPage { scene, onUi, report ->
+        report(2)
+        onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        val shown = onUi { texts(scene) }
+        assertTrue(shown.any { it == "Remove" }, "Remove for the person's own mode: $shown")
+        assertTrue(shown.none { it == "Can't be changed." }, "an own mode can be changed: $shown")
+        onUi { press(scene, "Remove") }
+        onUi { for (i in 9..12) scene.render(i * 50_000_000L) }
+        val asked = onUi { texts(scene) }
+        assertTrue(asked.any { it.contains("Commute") && it.contains("?") }, "the remove confirm names the mode: $asked")
+    }
+
+    @Test
+    fun `a chosen mode shows Switching, then the activity line is pinned under the detail pane`() = withPage { scene, onUi, report ->
+        var t = 300_000_000L
+        fun frames(n: Int = 3) = onUi { repeat(n) { scene.render(t); t += 50_000_000L } }
+        assertTrue(onUi { texts(scene) }.none { "confirmed by the headphones" in it })
+        onUi { press(scene, "Aware") }
+        frames()
+        assertTrue(onUi { texts(scene) }.any { it.contains("Aware") && it.contains("Switching") }, "the row says Switching until the headphones answer")
+        report(1)
+        frames()
+        val done = onUi { texts(scene) }
+        assertTrue(done.none { it.contains("Switching") }, "Switching goes once the headphones report the mode: $done")
+        assertTrue(done.any { it.startsWith("Aware confirmed by the headphones") }, "the activity line names the mode: $done")
+    }
+}

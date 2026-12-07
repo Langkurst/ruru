@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -211,6 +212,8 @@ fun ListRow(
     waiting: Boolean = false,
     role: Role = Role.Button,
     onClick: (() -> Unit)? = null,
+    /** The row of a Cursor-style list pane: the glyph and the end slot sit level with the first line, and the title is always Medium. */
+    flat: Boolean = false,
     end: (@Composable () -> Unit)? = null,
 ) {
     val c = Ruru.colors
@@ -241,19 +244,21 @@ fun ListRow(
             .hoverable(interaction)
             .semantics(mergeDescendants = true) { if (selected) this.selected = true }
             .padding(horizontal = 10.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        verticalAlignment = if (flat) Alignment.Top else Alignment.CenterVertically,
     ) {
         if (glyph != null) {
-            StatusGlyph(glyph)
+            // 20dp is the first line's height: the 14dp glyph is centred on it.
+            StatusGlyph(glyph, if (flat) Modifier.padding(top = 3.dp) else Modifier)
             Spacer(Modifier.width(10.dp))
         }
         Column(Modifier.weight(1f)) {
-            Txt(title, if (selected) Ruru.type.bodyMedium else Ruru.type.body, c.ink, maxLines = 1)
+            Txt(title, if (selected || flat) Ruru.type.bodyMedium else Ruru.type.body, c.ink, maxLines = 1)
             if (subtitle != null) Txt(subtitle, Ruru.type.small, c.ink3, Modifier.shimmer(waiting), maxLines = 1)
         }
         if (end != null) {
             Spacer(Modifier.width(8.dp))
-            end()
+            // Flat: a 20dp slot level with the title, whatever the height of what is in it (a 32dp star is centred on it).
+            if (flat) Box(Modifier.height(20.dp).wrapContentHeight(Alignment.CenterVertically, unbounded = true)) { end() } else end()
         }
     }
 }

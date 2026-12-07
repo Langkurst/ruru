@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_group_built_in">Ingebouwd</string>
+    <string name="sound_group_yours">Jouw modi</string>
+    <string name="sound_np_heading">Nu aan het afspelen</string>
+    <string name="sound_cant_change">Kan niet worden gewijzigd.</string>
+    <string name="sound_make_own">Maak je eigen modus</string>
+    <string name="sound_open_eq">Open de equalizer</string>
+    <string name="sound_add_mode_short">Modus toevoegen</string>
+</resources>

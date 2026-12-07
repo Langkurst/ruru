@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_group_built_in">Integriert</string>
+    <string name="sound_group_yours">Eigene Modi</string>
+    <string name="sound_np_heading">Aktuelle Wiedergabe</string>
+    <string name="sound_cant_change">Lässt sich nicht ändern.</string>
+    <string name="sound_make_own">Eigenen Modus erstellen</string>
+    <string name="sound_open_eq">Equalizer öffnen</string>
+    <string name="sound_add_mode_short">Modus hinzufügen</string>
+</resources>

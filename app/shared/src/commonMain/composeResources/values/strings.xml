@@ -230,7 +230,6 @@
     <string name="footer_feedback">Suggestions and bugs</string>
     <string name="footer_feedback_hint">Found a bug or have an idea? This opens GitHub in your browser.</string>
     <string name="page_sound">Sound</string>
-    <string name="page_sound_lead">Choose a listening mode, set how much noise is blocked and shape the sound.</string>
     <string name="page_settings_lead">Set how your headphones behave and how Ruru runs.</string>
     <string name="page_about_title">About Ruru</string>
     <string name="page_about_lead">This version of Ruru, and where to get help.</string>

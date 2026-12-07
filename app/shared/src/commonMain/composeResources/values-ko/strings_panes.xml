@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_group_built_in">기본 제공</string>
+    <string name="sound_group_yours">내 모드</string>
+    <string name="sound_np_heading">지금 재생 중</string>
+    <string name="sound_cant_change">변경할 수 없습니다.</string>
+    <string name="sound_make_own">나만의 모드 만들기</string>
+    <string name="sound_open_eq">이퀄라이저 열기</string>
+    <string name="sound_add_mode_short">모드 추가</string>
+</resources>

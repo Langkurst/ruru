@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_group_built_in">内蔵</string>
+    <string name="sound_group_yours">自分のモード</string>
+    <string name="sound_np_heading">再生中</string>
+    <string name="sound_cant_change">変更できません。</string>
+    <string name="sound_make_own">自分のモードを作る</string>
+    <string name="sound_open_eq">イコライザーを開く</string>
+    <string name="sound_add_mode_short">モードを追加</string>
+</resources>

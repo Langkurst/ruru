@@ -16,6 +16,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -147,12 +148,12 @@ internal fun deskNavOrder(pages: List<DeskPage>): List<DeskPage> = deskNavGroups
 /** From this window width the app draws the sidebar layout; below it, the single column. */
 internal val DeskMinWidth = 880.dp
 
-private val SidebarWidth = 264.dp
+private val SidebarWidth = 232.dp
 
 /**
  * The computer layout (docs/DESIGN.md, "Desktop layout"): a sidebar with the headphones and the
- * pages, and the chosen page on a raised surface beside it. It reuses the same panels as the single
- * column; only the way they are arranged is different.
+ * pages, a hairline, and the chosen page on the flat area beside it. It reuses the same panels as the
+ * single column; only the way they are arranged is different.
  */
 @Composable
 internal fun DeskLayout(
@@ -210,8 +211,7 @@ internal fun DeskLayout(
             },
     ) {
         Sidebar(model, state, navPages, shown, updates, appVersion, onCopyReport)
-        val c = Ruru.colors
-        Box(Modifier.weight(1f).fillMaxHeight().deskSurface(c.bough, c.line)) {
+        Box(Modifier.weight(1f).fillMaxHeight()) {
             val reduce = LocalReduceMotion.current
             val rise = with(LocalDensity.current) { 8.dp.roundToPx() }
             AnimatedContent(
@@ -231,7 +231,7 @@ internal fun DeskLayout(
                 label = "page",
             ) { page ->
                 when (page) {
-                    DeskPage.Sound -> SoundPage(state, controller)
+                    DeskPage.Sound -> SoundPage(state, controller, if (DeskPage.Equaliser in navPages) ({ model.page.value = DeskPage.Equaliser }) else null)
                     DeskPage.Equaliser -> EqualiserPage(state, controller)
                     DeskPage.Library -> LibraryPageHost(state, controller)
                     DeskPage.Night -> NightPage(state, controller, extras)
@@ -248,22 +248,6 @@ internal fun DeskLayout(
         }
     }
 }
-
-/** The content surface: bough, rounded 10dp at the top left, with a 1px line along the top and left edges only. */
-private fun Modifier.deskSurface(fill: Color, line: Color): Modifier = this
-    .clip(RoundedCornerShape(topStart = 10.dp))
-    .background(fill)
-    .drawBehind {
-        val half = 0.5.dp.toPx()
-        val radius = 10.dp.toPx() - half
-        val edge = Path().apply {
-            moveTo(half, size.height)
-            lineTo(half, half + radius)
-            arcTo(Rect(half, half, half + 2 * radius, half + 2 * radius), 180f, 90f, false)
-            lineTo(size.width, half)
-        }
-        drawPath(edge, line, style = Stroke(1.dp.toPx()))
-    }
 
 // ---------------------------------------------------------------- sidebar
 
@@ -288,25 +272,31 @@ private fun Sidebar(
     val update by updates.state.collectAsState()
     val (headphonePages, computerPages) = deskNavGroups(navPages)
     val mac = LocalSystemKind.current == SystemKind.Mac
-    Column(Modifier.width(SidebarWidth).fillMaxHeight().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 14.dp)) {
-        Row(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, top = 8.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-            OwlMark(44.dp)
-            Spacer(Modifier.width(12.dp))
+    Column(
+        Modifier
+            .width(SidebarWidth)
+            .fillMaxHeight()
+            .drawBehind { drawRect(c.line, Offset(size.width - 1.dp.toPx(), 0f), Size(1.dp.toPx(), size.height)) }
+            .padding(start = 10.dp, end = 11.dp, top = 6.dp, bottom = 12.dp),
+    ) {
+        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 6.dp, top = 8.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            OwlMark(34.dp)
+            Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 val name = headphoneName(state)
-                Txt(name, t.device, c.ink, Modifier.semantics { contentDescription = name }, maxLines = 1)
+                Txt(name, t.device.copy(fontSize = 14.sp, lineHeight = 19.sp), c.ink, Modifier.semantics { contentDescription = name }, maxLines = 2)
                 val line = statusLine(state, stringResource(Res.string.header_connected))
                 val dot = when (state.phase) {
                     Phase.Connected -> c.calm
                     is Phase.Failed -> c.alarm
                     else -> c.ink4
                 }
-                // The status in mono, then the chips; they wrap under it when the sidebar is too narrow for all of them.
-                FlowRow(Modifier.padding(top = 3.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                // The status in small sans, then the chips; they wrap under it when the sidebar is too narrow for all of them.
+                FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(Modifier.heightIn(min = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
+                        Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
                         Spacer(Modifier.width(6.dp))
-                        Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, t.mono, c.ink2, maxLines = 2)
+                        Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, t.small, c.ink3, maxLines = 2)
                     }
                     if (connected && showMicChip(h)) PillChip(stringResource(Res.string.mic_muted_chip))
                     if (tier != null) SupportChip(tier, supportOpen, { supportOpen = !supportOpen })
@@ -340,23 +330,21 @@ private fun Sidebar(
         }
         Spacer(Modifier.weight(1f))
         when {
-            update == UpdateState.Idle -> {
-                NavRow(stringResource(Res.string.footer_check_updates), NavIcon.Refresh, selected = false, quiet = true) { updates.check() }
-            }
+            update == UpdateState.Idle -> Unit
             update is UpdateState.Ready -> ReadyCard(update as UpdateState.Ready, updates)
             else -> UpdateCard(update, updates, fill = c.bough)
         }
-        Spacer(Modifier.height(10.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt(stringResource(Res.string.side_version, appVersion), t.monoSmall, c.ink4, maxLines = 1)
-            Spacer(Modifier.width(8.dp))
-            LinkText(stringResource(Res.string.footer_about)) { model.page.value = DeskPage.About }
-            Spacer(Modifier.width(8.dp))
-            LinkText(stringResource(Res.string.footer_support)) { runCatching { browser.openUri(SUPPORT_URL) } }
+        Spacer(Modifier.height(8.dp))
+        // One line: the version at the left, "Check for updates" at the right (while nothing is being checked or downloaded). Under it the small links.
+        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Txt(stringResource(Res.string.side_version, appVersion), t.monoSmall, c.ink4, Modifier.weight(1f), maxLines = 1)
+            if (update == UpdateState.Idle) LinkText(stringResource(Res.string.footer_check_updates)) { updates.check() }
         }
         Spacer(Modifier.height(4.dp))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            LinkText(stringResource(Res.string.footer_feedback), NavIcon.Bug) { runCatching { browser.openUri(FEEDBACK_URL) } }
+        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            LinkText(stringResource(Res.string.footer_about)) { model.page.value = DeskPage.About }
+            LinkText(stringResource(Res.string.footer_support)) { runCatching { browser.openUri(SUPPORT_URL) } }
+            LinkText(stringResource(Res.string.footer_feedback)) { runCatching { browser.openUri(FEEDBACK_URL) } }
         }
     }
 }
@@ -429,7 +417,7 @@ private fun ReadyCard(state: UpdateState.Ready, updates: Updates) {
 
 /** Small text that does something when pressed: ink-3, ink on hover, a ring on keyboard focus. */
 @Composable
-private fun LinkText(text: String, icon: NavIcon? = null, onClick: () -> Unit) {
+internal fun LinkText(text: String, icon: NavIcon? = null, onClick: () -> Unit) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
@@ -464,6 +452,7 @@ private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boole
     val shape = Shapes.Row
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    val focused by interaction.collectIsFocusedAsState()
     val fill = animateColorAsState(
         when {
             selected -> c.bark
@@ -489,7 +478,8 @@ private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boole
         NavIconView(icon, ink.copy(alpha = ink.alpha * 0.8f), 16.dp)
         Spacer(Modifier.width(10.dp))
         Txt(label, if (selected) Ruru.type.bodyMedium else Ruru.type.body, ink, Modifier.weight(1f), maxLines = 1)
-        if (hint != null) {
+        // The shortcut shows only while the row is hovered or has the keyboard focus; the keys work all the time.
+        if (hint != null && (hovered || focused)) {
             Spacer(Modifier.width(8.dp))
             Txt(hint, Ruru.type.monoSmall, c.ink4, Modifier.clearAndSetSemantics { }, maxLines = 1)
         }

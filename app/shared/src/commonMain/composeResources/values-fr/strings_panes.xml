@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_group_built_in">Intégré</string>
+    <string name="sound_group_yours">Vos modes</string>
+    <string name="sound_np_heading">En cours de lecture</string>
+    <string name="sound_cant_change">Ne peut pas être modifié.</string>
+    <string name="sound_make_own">Créer votre propre mode</string>
+    <string name="sound_open_eq">Ouvrir l'égaliseur</string>
+    <string name="sound_add_mode_short">Ajouter un mode</string>
+</resources>

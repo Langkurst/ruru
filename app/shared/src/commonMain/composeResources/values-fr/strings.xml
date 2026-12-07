@@ -231,7 +231,6 @@
     <string name="footer_feedback">Suggestions et bogues</string>
     <string name="footer_feedback_hint">Un bogue ou une idée ? GitHub s'ouvre dans votre navigateur.</string>
     <string name="page_sound">Son</string>
-    <string name="page_sound_lead">Choisissez un mode d'écoute, réglez la quantité de bruit bloqué et façonnez le son.</string>
     <string name="page_settings_lead">Réglez le comportement de votre casque et le fonctionnement de Ruru.</string>
     <string name="page_about_title">À propos de Ruru</string>
     <string name="page_about_lead">Cette version de Ruru et où trouver de l'aide.</string>

@@ -233,7 +233,6 @@
     <string name="footer_feedback">Sugestie i błędy</string>
     <string name="footer_feedback_hint">Znalazłeś błąd lub masz pomysł? Otworzy się GitHub w przeglądarce.</string>
     <string name="page_sound">Dźwięk</string>
-    <string name="page_sound_lead">Wybierz tryb odsłuchu, ustaw, ile hałasu jest blokowane, i dopasuj brzmienie.</string>
     <string name="page_settings_lead">Ustaw, jak zachowują się twoje słuchawki i jak działa Ruru.</string>
     <string name="page_about_title">O Ruru</string>
     <string name="page_about_lead">Ta wersja Ruru i gdzie szukać pomocy.</string>

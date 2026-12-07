@@ -231,7 +231,6 @@
     <string name="footer_feedback">Sugestões e bugs</string>
     <string name="footer_feedback_hint">Achou um bug ou tem uma ideia? Isso abre o GitHub no navegador.</string>
     <string name="page_sound">Som</string>
-    <string name="page_sound_lead">Escolha um modo de audição, defina quanto ruído é bloqueado e ajuste o som.</string>
     <string name="page_settings_lead">Defina como seus fones se comportam e como o Ruru funciona.</string>
     <string name="page_about_title">Sobre o Ruru</string>
     <string name="page_about_lead">Esta versão do Ruru e onde encontrar ajuda.</string>

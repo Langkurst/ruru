@@ -231,7 +231,6 @@
     <string name="footer_feedback">Sugerencias y errores</string>
     <string name="footer_feedback_hint">¿Encontraste un error o tienes una idea? Se abre GitHub en el navegador.</string>
     <string name="page_sound">Sonido</string>
-    <string name="page_sound_lead">Elige un modo de escucha, ajusta cuánto ruido se bloquea y da forma al sonido.</string>
     <string name="page_settings_lead">Ajusta cómo se comportan tus auriculares y cómo funciona Ruru.</string>
     <string name="page_about_title">Acerca de Ruru</string>
     <string name="page_about_lead">Esta versión de Ruru y dónde encontrar ayuda.</string>

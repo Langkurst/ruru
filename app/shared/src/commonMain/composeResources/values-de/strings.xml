@@ -229,7 +229,6 @@
     <string name="footer_feedback">Vorschläge und Fehler</string>
     <string name="footer_feedback_hint">Fehler gefunden oder eine Idee? Das öffnet GitHub im Browser.</string>
     <string name="page_sound">Klang</string>
-    <string name="page_sound_lead">Wähle einen Hörmodus, stelle ein, wie viel Lärm blockiert wird, und passe den Klang an.</string>
     <string name="page_settings_lead">Lege fest, wie sich deine Kopfhörer verhalten und wie Ruru läuft.</string>
     <string name="page_about_title">Über Ruru</string>
     <string name="page_about_lead">Diese Version von Ruru und wo es Hilfe gibt.</string>

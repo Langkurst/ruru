@@ -13,6 +13,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -114,8 +115,20 @@ val LocalColors = staticCompositionLocalOf { DarkColors }
 val LocalType = staticCompositionLocalOf<RuruType> { error("RuruTheme is missing") }
 val LocalReduceMotion = staticCompositionLocalOf { false }
 
-/** True inside the wide desktop layout, where panels sit on the content area and are drawn a shade darker than it. */
+/** True inside the wide desktop layout, where panels sit on the content area. */
 val LocalDesk = staticCompositionLocalOf { false }
+
+/** How a [Panel] is drawn: as a card (a raised, bordered box) or as a flat section of a pane (no box, a hairline above it). */
+enum class PanelStyle { Card, Section }
+
+/** [PanelStyle.Card] everywhere except the wide Sound page's detail pane, which provides [PanelStyle.Section]. */
+val LocalPanelStyle = staticCompositionLocalOf { PanelStyle.Card }
+
+/**
+ * The colour for a link: the owl-yellow in the dark theme; in the light theme the yellow is too pale for text on white,
+ * so it is pulled a good way towards the ink.
+ */
+val RuruColors.link: Color get() = if (isDark) eye else lerp(eye, ink, 0.5f)
 
 object Ruru {
     val colors: RuruColors

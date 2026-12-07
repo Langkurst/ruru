@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -170,11 +173,30 @@ fun Panel(
 ) {
     val c = Ruru.colors
     val desk = LocalDesk.current
+    if (LocalPanelStyle.current == PanelStyle.Section) {
+        // A flat section of a pane: no box, a hairline above it, the title as a small uppercase label (docs/DESIGN.md, "The Sound page").
+        Column(
+            modifier
+                .fillMaxWidth()
+                .drawBehind { drawRect(c.lineSoft, Offset.Zero, Size(size.width, 1.dp.toPx())) }
+                .padding(horizontal = 20.dp, vertical = 16.dp),
+        ) {
+            if (title != null) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    GroupLabel(title, modifier = Modifier.weight(1f))
+                    if (trailing != null) trailing()
+                }
+                Spacer(Modifier.height(12.dp))
+            }
+            content()
+        }
+        return
+    }
     Column(
         modifier
             .fillMaxWidth()
             .clip(Shapes.Panel)
-            .background(if (desk) c.night else c.bough)
+            .background(c.bough)
             .border(1.dp, c.line, Shapes.Panel)
             .padding(horizontal = 16.dp, vertical = if (desk) 16.dp else 14.dp),
     ) {
@@ -227,11 +249,15 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
     val switch = Modifier
         .toggleable(value = checked, enabled = enabled, role = Role.Switch, interactionSource = interaction, indication = null, onValueChange = onChange)
         .semantics { contentDescription = label }
+    // In a flat pane section the switch is the smaller 28 x 16 one.
+    val small = LocalPanelStyle.current == PanelStyle.Section
+    val inset = if (small) 2.dp else 3.dp
+    val thumbSize = if (small) 12.dp else 14.dp
     Box(
         // [touchTarget] (a phone): the tappable area is at least 48 dp each way, the switch is drawn as before.
         Modifier
             .then(if (touchTarget) switch.minTouch() else Modifier)
-            .size(width = 34.dp, height = 20.dp)
+            .size(width = if (small) 28.dp else 34.dp, height = if (small) 16.dp else 20.dp)
             .focusRing(interaction, CircleShape, outside = true)
             .clip(CircleShape)
             .drawBehind {
@@ -243,9 +269,9 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
                 drawRoundRect(e.copy(alpha = e.alpha * fade), Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius((size.height - w) / 2), Stroke(w))
             }
             .then(if (touchTarget) Modifier else switch)
-            .padding(3.dp),
+            .padding(inset),
     ) {
-        Box(Modifier.size(14.dp).graphicsLayer { translationX = 14.dp.toPx() * slide.value }.drawBehind { drawCircle(thumb.value) })
+        Box(Modifier.size(thumbSize).graphicsLayer { translationX = thumbSize.toPx() * slide.value }.drawBehind { drawCircle(thumb.value) })
     }
 }
 
@@ -330,9 +356,11 @@ fun LevelSlider(
     }
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
-    val thumbRadius = with(LocalDensity.current) { 7.dp.toPx() }
-    val active = if (enabled) c.ink else c.ink4
-    val inactive = c.ink4.copy(alpha = c.ink4.alpha * 0.6f)
+    // In a flat pane section the thumb is a plain 12dp disc on a hairline track, with no ring and no tick at zero.
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    val thumbRadius = with(LocalDensity.current) { (if (flat) 6.dp else 7.dp).toPx() }
+    val active = if (enabled) c.ink else if (flat) c.ink3 else c.ink4
+    val inactive = if (flat) c.line else c.ink4.copy(alpha = c.ink4.alpha * 0.6f)
     val ring = c.bough
     val focusColour = c.ink2
     val tick = c.ink3
@@ -375,8 +403,8 @@ fun LevelSlider(
             val zero = if (bipolar) start + (end - start) * (0 - range.first) / steps else start
             drawRoundRect(inactive, Offset(start, y - track / 2), Size(end - start, track), CornerRadius(track / 2))
             drawRoundRect(active, Offset(min(zero, x), y - track / 2), Size(abs(x - zero), track), CornerRadius(track / 2))
-            if (bipolar) drawRect(tick, Offset(zero - 0.5.dp.toPx(), y - 5.dp.toPx()), Size(1.dp.toPx(), 10.dp.toPx()))
-            drawCircle(ring, thumbRadius + 2.dp.toPx(), Offset(x, y))
+            if (bipolar && !flat) drawRect(tick, Offset(zero - 0.5.dp.toPx(), y - 5.dp.toPx()), Size(1.dp.toPx(), 10.dp.toPx()))
+            if (!flat) drawCircle(ring, thumbRadius + 2.dp.toPx(), Offset(x, y))
             drawCircle(active, thumbRadius, Offset(x, y))
             if (focused) drawCircle(focusColour, thumbRadius + 4.dp.toPx(), Offset(x, y), style = Stroke(1.5.dp.toPx()))
         }
@@ -401,23 +429,25 @@ private const val HOLD_LIMIT_MS = 3_000L
 fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit, label: String, enabled: Boolean = true) {
     val c = Ruru.colors
     val index = options.indexOfFirst { it.first == selected }
-    val outer = Shapes.Pill
-    val inner = Shapes.Pill
+    // In a flat pane section the control is only as wide as its words, with small corners, as in the Cursor-style mock-up.
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    val outer = if (flat) RoundedCornerShape(6.dp) else Shapes.Pill
+    val inner = if (flat) RoundedCornerShape(4.dp) else Shapes.Pill
     Box(
         Modifier
-            .fillMaxWidth()
-            .height(32.dp)
+            .then(if (flat) Modifier.width(IntrinsicSize.Max) else Modifier.fillMaxWidth())
+            .height(if (flat) 28.dp else 32.dp)
             .clip(outer)
-            .background(if (LocalDesk.current) c.lineSoft else c.night)
+            .background(c.night)
             .border(1.dp, c.line, outer)
-            .padding(3.dp)
+            .padding(if (flat) 2.dp else 3.dp)
             .selectableGroup()
             .semantics { contentDescription = label },
     ) {
         // The raised block is one option wide; it slides by whole block widths, in a graphics layer (nothing is composed or measured per frame).
         val slot = animateFloatAsState(index.coerceAtLeast(0).toFloat(), moveSpec())
         if (index >= 0) {
-            Box(Modifier.fillMaxWidth(1f / options.size).fillMaxHeight().graphicsLayer { translationX = size.width * slot.value }.clip(inner).background(c.bark).border(1.dp, c.line, inner))
+            Box(Modifier.fillMaxWidth(1f / options.size).fillMaxHeight().graphicsLayer { translationX = size.width * slot.value }.clip(inner).background(c.bark).then(if (flat) Modifier else Modifier.border(1.dp, c.line, inner)))
         }
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { i, (value, text) ->
@@ -431,7 +461,8 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
                         .selectable(isSelected, enabled = enabled, role = Role.RadioButton, interactionSource = interaction, indication = null) { onSelect(value) },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Txt(text, if (isSelected) Ruru.type.bodyMedium else Ruru.type.body, if (!enabled) c.ink4 else if (isSelected) c.ink else c.ink2, maxLines = 1)
+                    val style = if (flat) Ruru.type.small else Ruru.type.body
+                    Txt(text, if (isSelected) style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium) else style, if (!enabled) c.ink4 else if (isSelected) c.ink else if (flat) c.ink3 else c.ink2, if (flat) Modifier.padding(horizontal = 12.dp) else Modifier, maxLines = 1)
                 }
             }
         }
@@ -602,4 +633,38 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 @Composable
 fun ButtonRow(content: @Composable () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { content() }
+}
+
+/** The label column of a [ControlRow]. */
+internal val ControlLabelWidth = 150.dp
+
+/** The figure slot of a [ControlRow]: wide enough for "22 of 31" in mono, so every slider ends at the same place (it grows for a wider wording). */
+internal val ControlFigureWidth = 64.dp
+
+/**
+ * One row of a flat pane section (the wide Sound page): the [label] in ink-2 in a 150dp column, then the control, 34dp high.
+ * With a [figure] the control fills the middle (a slider) and the figure sits in a 56dp slot at the end, in mono, end-aligned.
+ * Without one (a switch, a segmented control) the control sits at the end and takes the figure's room too.
+ */
+@Composable
+internal fun ControlRow(
+    label: String,
+    modifier: Modifier = Modifier,
+    figure: (@Composable () -> Unit)? = null,
+    control: @Composable () -> Unit,
+) {
+    val c = Ruru.colors
+    Row(modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
+        Txt(label, Ruru.type.body, c.ink2, Modifier.width(ControlLabelWidth).padding(end = 8.dp), maxLines = 1)
+        Box(Modifier.weight(1f), contentAlignment = if (figure == null) Alignment.CenterEnd else Alignment.CenterStart) { control() }
+        if (figure != null) {
+            Box(Modifier.padding(start = 14.dp).widthIn(min = ControlFigureWidth), contentAlignment = Alignment.CenterEnd) { figure() }
+        }
+    }
+}
+
+/** A figure for a [ControlRow]: mono 12.5sp in ink-2, end-aligned. */
+@Composable
+internal fun ControlFigure(text: String) {
+    Txt(text, Ruru.type.mono, Ruru.colors.ink2, maxLines = 1, align = TextAlign.End)
 }

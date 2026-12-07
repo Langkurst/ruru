@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_group_built_in">De fábrica</string>
+    <string name="sound_group_yours">Tus modos</string>
+    <string name="sound_np_heading">Reproduciendo ahora</string>
+    <string name="sound_cant_change">No se puede cambiar.</string>
+    <string name="sound_make_own">Crea tu propio modo</string>
+    <string name="sound_open_eq">Abrir el ecualizador</string>
+    <string name="sound_add_mode_short">Agregar un modo</string>
+</resources>

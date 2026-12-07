@@ -487,7 +487,7 @@ internal fun hasSound(h: HeadphoneState): Boolean {
     return (caps.listeningModes && h.modes.isNotEmpty()) || (caps.noiseCancelling && h.noise != null) || h.eq != null || hasNowPlaying(h) || hasBrandSound(h)
 }
 
-private fun ListeningMode.isEmptySlot() = !isPreset && (!isConfigured || name.isBlank())
+internal fun ListeningMode.isEmptySlot() = !isPreset && (!isConfigured || name.isBlank())
 
 @Composable
 internal fun ModesPanel(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier, change: ModeChange = remember { ModeChange() }) {
@@ -530,7 +530,7 @@ internal fun ModesPanel(h: HeadphoneState, controller: HeadsetController, modifi
 }
 
 @Composable
-private fun modeName(mode: ListeningMode): String = mode.name.ifBlank { stringResource(Res.string.modes_fallback_name, mode.index + 1) }
+internal fun modeName(mode: ListeningMode): String = mode.name.ifBlank { stringResource(Res.string.modes_fallback_name, mode.index + 1) }
 
 /**
  * The listening modes as rows ([ListRow]'s look, with the star kept apart so it stays its own control): a glyph (the active dot for the headphones' current mode,
@@ -569,7 +569,7 @@ private fun ModeList(modes: List<ListeningMode>, current: Int?, pending: Int?, o
 }
 
 @Composable
-private fun modeSummary(mode: ListeningMode): String {
+internal fun modeSummary(mode: ListeningMode): String {
     val s = mode.settings ?: return ""
     val parts = buildList {
         add(stringResource(Res.string.modes_summary_noise, s.cancellingLevel))
@@ -580,7 +580,7 @@ private fun modeSummary(mode: ListeningMode): String {
 }
 
 @Composable
-private fun NewModeEditor(onSave: (String) -> Unit, onCancel: () -> Unit) {
+internal fun NewModeEditor(onSave: (String) -> Unit, onCancel: () -> Unit) {
     val c = Ruru.colors
     var name by remember { mutableStateOf("") }
     val shape = Shapes.Row
@@ -638,6 +638,29 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
     val windLabel = stringResource(Res.string.noise_wind_block)
     val immersiveLabel = stringResource(Res.string.noise_immersive)
     Panel(stringResource(Res.string.panel_noise), modifier) {
+        if (LocalPanelStyle.current == PanelStyle.Section) {
+            // A flat pane section (the wide Sound page): one control row each. The "built in" sentence is left out, the pane's header says it.
+            ControlRow(stringResource(Res.string.noise_cancelling), figure = { ControlFigure("$level") }) {
+                LevelSlider(
+                    value = noise.cancellingLevel,
+                    range = 0..10,
+                    onPreview = { level = it },
+                    onCommit = { controller.setNoise(noise.copy(cancellingLevel = it), live = true) },
+                    live = true,
+                    holdWhile = writing > 0,
+                    label = levelLabel,
+                    enabled = editable && (noise.ancEnabled || !caps.ancToggle),
+                )
+            }
+            if (caps.ancToggle) ControlRow(onLabel) { Toggle(noise.ancEnabled, { controller.setNoise(noise.copy(ancEnabled = it)) }, onLabel, editable) }
+            if (caps.windBlock) ControlRow(windLabel) { Toggle(noise.windBlock, { controller.setNoise(noise.copy(windBlock = it)) }, windLabel, editable) }
+            if (caps.spatialAudio) {
+                ControlRow(immersiveLabel) {
+                    Segmented(SpatialAudio.entries.map { it to stringResource(it.resource()) }, noise.spatialAudio, { controller.setNoise(noise.copy(spatialAudio = it)) }, immersiveLabel, editable)
+                }
+            }
+            return@Panel
+        }
         SettingRow(stringResource(Res.string.noise_cancelling), enabled = editable) { Txt("$level", Ruru.type.figure, if (editable) c.ink else c.ink3, Modifier.width(32.dp), maxLines = 1, align = TextAlign.End) }
         LevelSlider(
             value = noise.cancellingLevel,
@@ -688,9 +711,26 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
 private val EqSlidersMaxWidth = 480.dp
 
 @Composable
-internal fun EqPanel(eq: HeadphoneEq, range: IntRange, controller: HeadsetController, modifier: Modifier = Modifier, identity: ProfileIdentity? = null) {
-    Panel(stringResource(Res.string.panel_equaliser), modifier) {
-        if (LocalDesk.current) {
+internal fun EqPanel(
+    eq: HeadphoneEq,
+    range: IntRange,
+    controller: HeadsetController,
+    modifier: Modifier = Modifier,
+    identity: ProfileIdentity? = null,
+    /** In a flat pane section: opens the Equaliser page (null where that page is not listed, and the link is left out). */
+    onOpenEqualiser: (() -> Unit)? = null,
+) {
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    val trailing: (@Composable () -> Unit)? = if (!flat) null else ({
+        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (eq != HeadphoneEq()) LinkText(stringResource(Res.string.eq_reset)) { controller.setEq(HeadphoneEq()) }
+            if (onOpenEqualiser != null) AccentLink(stringResource(Res.string.sound_open_eq), onOpenEqualiser)
+        }
+    })
+    Panel(stringResource(Res.string.panel_equaliser), modifier, trailing = trailing) {
+        if (flat) {
+            EqBands(eq, range, controller)
+        } else if (LocalDesk.current) {
             // Wide: the response curve and its reset on the left, the three sliders on the right.
             // The sliders stop growing at 480dp (a slider across a whole screen is hard to place); the curve takes the rest.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -731,6 +771,20 @@ private fun EqBands(eq: HeadphoneEq, range: IntRange, controller: HeadsetControl
     )
     bands.forEachIndexed { i, (name, value) ->
         var shown by remember(value) { mutableStateOf(value) }
+        if (LocalPanelStyle.current == PanelStyle.Section) {
+            ControlRow(name, figure = { ControlFigure(signed(shown)) }) {
+                LevelSlider(
+                    value = value,
+                    range = range,
+                    onPreview = { shown = it },
+                    onCommit = { v -> controller.setEq(when (i) { 0 -> eq.copy(bass = v); 1 -> eq.copy(mid = v); else -> eq.copy(treble = v) }, live = true) },
+                    live = true,
+                    holdWhile = writing > 0,
+                    label = name,
+                )
+            }
+            return@forEachIndexed
+        }
         Row(Modifier.fillMaxWidth().height(36.dp), verticalAlignment = Alignment.CenterVertically) {
             Txt(name, Ruru.type.body, c.ink, Modifier.width(60.dp))
             LevelSlider(

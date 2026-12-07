@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_group_built_in">Built in</string>
+    <string name="sound_group_yours">Your modes</string>
+    <string name="sound_np_heading">Now playing</string>
+    <string name="sound_cant_change">Can't be changed.</string>
+    <string name="sound_make_own">Make your own mode</string>
+    <string name="sound_open_eq">Open the equaliser</string>
+    <string name="sound_add_mode_short">Add a mode</string>
+</resources>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sound_group_built_in">Wbudowany</string>
+    <string name="sound_group_yours">Twoje tryby</string>
+    <string name="sound_np_heading">Teraz odtwarzane</string>
+    <string name="sound_cant_change">Nie można tego zmienić.</string>
+    <string name="sound_make_own">Utwórz własny tryb</string>
+    <string name="sound_open_eq">Otwórz korektor</string>
+    <string name="sound_add_mode_short">Dodaj tryb</string>
+</resources>

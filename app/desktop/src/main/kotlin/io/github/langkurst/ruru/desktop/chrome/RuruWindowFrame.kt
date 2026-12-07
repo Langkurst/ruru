@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -61,8 +62,8 @@ private val TrafficLightsWidth = 78.dp
 private val CloseRed = Color(0xFFC42B1C)
 
 /**
- * The window's content under Ruru's own title bar (docs/DESIGN.md: owl and name at the left, three
- * caption buttons at the right). The bar is a plain strip of the page colour, so it reads as part of
+ * The window's content under Ruru's own title bar (docs/DESIGN.md: the name centred, three
+ * caption buttons at the right, a hairline under the bar). The bar is a plain strip of the page colour, so it reads as part of
  * the window, as in the Windows 11 and macOS apps people already use.
  *
  * The screen content goes below the bar and knows nothing about it. With [ChromeKind.None] (Linux,
@@ -102,21 +103,26 @@ private fun TitleBar(chrome: WindowChromeState) {
     val c = Ruru.colors
     val windows = chrome.kind == ChromeKind.Windows
     val focused = LocalWindowInfo.current.isWindowFocused
-    Row(Modifier.fillMaxWidth().height(TitleBarHeight), verticalAlignment = Alignment.CenterVertically) {
-        Spacer(Modifier.width(if (windows) 14.dp else TrafficLightsWidth))
-        OwlMark(20.dp)
-        Spacer(Modifier.width(9.dp))
-        BasicText("Ruru", style = Ruru.type.section.copy(color = if (focused) c.ink2 else c.ink3))
-        Spacer(Modifier.weight(1f))
+    // The name is centred in the whole bar, whatever the buttons take at either end; a hairline runs along the bottom edge.
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(TitleBarHeight)
+            .drawBehind { drawRect(c.line, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) },
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText("Ruru", style = Ruru.type.small.copy(color = if (focused) c.ink3 else c.ink4))
         if (windows) {
-            CaptionButton(Caption.Minimise, hovered = null, onClick = chrome::minimise)
-            CaptionButton(
-                if (chrome.maximised) Caption.Restore else Caption.Maximise,
-                // The system answers for this button (it shows the snap layouts), so it reports the hover.
-                hovered = chrome.maxHover,
-                onClick = chrome::toggleMaximise,
-            )
-            CaptionButton(Caption.Close, hovered = null, onClick = chrome::close)
+            Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
+                CaptionButton(Caption.Minimise, hovered = null, onClick = chrome::minimise)
+                CaptionButton(
+                    if (chrome.maximised) Caption.Restore else Caption.Maximise,
+                    // The system answers for this button (it shows the snap layouts), so it reports the hover.
+                    hovered = chrome.maxHover,
+                    onClick = chrome::toggleMaximise,
+                )
+                CaptionButton(Caption.Close, hovered = null, onClick = chrome::close)
+            }
         }
     }
 }

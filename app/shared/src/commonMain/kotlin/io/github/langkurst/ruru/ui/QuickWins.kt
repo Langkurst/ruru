@@ -169,7 +169,7 @@ internal fun NowPlayingPanel(h: HeadphoneState, controller: HeadsetController, m
     val buttons = if (LocalNowPlayingCardShown.current) TransportButtons(false, false, false) else transportButtons(h)
     if (!buttons.any && !hasVolume(h)) return
     Panel(null, modifier) {
-        if (LocalDesk.current && buttons.any && hasVolume(h)) {
+        if (LocalDesk.current && LocalPanelStyle.current == PanelStyle.Card && buttons.any && hasVolume(h)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TransportRow(h, buttons, controller)
                 Spacer(Modifier.width(28.dp))
@@ -230,6 +230,24 @@ private fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifier
     }
     val shown = (chosen ?: reported).coerceIn(0, max)
     val label = stringResource(Res.string.volume_label)
+    if (LocalPanelStyle.current == PanelStyle.Section) {
+        // A flat pane section: one control row, the figure ("22 of 31") in its slot at the end.
+        ControlRow(label, modifier, figure = { ControlFigure(stringResource(Res.string.volume_of, shown, max)) }) {
+            LevelSlider(
+                value = shown,
+                range = 0..max,
+                onPreview = { chosen = it },
+                onCommit = {
+                    chosen = it
+                    controller.setVolume(it)
+                },
+                live = true,
+                holdWhile = writing > 0,
+                label = label,
+            )
+        }
+        return
+    }
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         Txt(label, Ruru.type.body, c.ink, Modifier.padding(end = 12.dp), maxLines = 1)
         Box(Modifier.weight(1f)) {
