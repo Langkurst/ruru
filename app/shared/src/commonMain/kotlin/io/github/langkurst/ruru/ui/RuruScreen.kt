@@ -639,7 +639,8 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
     val immersiveLabel = stringResource(Res.string.noise_immersive)
     Panel(stringResource(Res.string.panel_noise), modifier) {
         if (LocalPanelStyle.current == PanelStyle.Section) {
-            // A flat pane section (the wide Sound page): one control row each. The "built in" sentence is left out, the pane's header says it.
+            // A flat pane section (the wide Sound page): one control row each. The pane's header says "Can't be changed" for a built-in mode in the
+            // list; whenever the controls are off and the header does not say it, the sentence under the rows does.
             ControlRow(stringResource(Res.string.noise_cancelling), figure = { ControlFigure("$level") }) {
                 LevelSlider(
                     value = noise.cancellingLevel,
@@ -658,6 +659,17 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
                 ControlRow(immersiveLabel) {
                     Segmented(SpatialAudio.entries.map { it to stringResource(it.resource()) }, noise.spatialAudio, { controller.setNoise(noise.copy(spatialAudio = it)) }, immersiveLabel, editable)
                 }
+            }
+            val headerSaysIt = caps.listeningModes && h.modes.isNotEmpty() && active?.isPreset == true
+            if (!editable && !headerSaysIt) {
+                val activeName = active?.name?.ifBlank { null }
+                Spacer(Modifier.height(6.dp))
+                Txt(
+                    if (activeName != null) stringResource(Res.string.noise_built_in_named, activeName) else stringResource(Res.string.noise_built_in_unnamed),
+                    Ruru.type.small,
+                    c.ink3,
+                    Modifier.widthIn(max = HintMaxWidth),
+                )
             }
             return@Panel
         }
@@ -723,7 +735,8 @@ internal fun EqPanel(
     val flat = LocalPanelStyle.current == PanelStyle.Section
     val trailing: (@Composable () -> Unit)? = if (!flat) null else ({
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (eq != HeadphoneEq()) LinkText(stringResource(Res.string.eq_reset)) { controller.setEq(HeadphoneEq()) }
+            // The "Open" link is measured first and keeps its width; "Reset" gives way (and wraps) if a language makes the line too long.
+            if (eq != HeadphoneEq()) Box(Modifier.weight(1f, fill = false)) { LinkText(stringResource(Res.string.eq_reset)) { controller.setEq(HeadphoneEq()) } }
             if (onOpenEqualiser != null) AccentLink(stringResource(Res.string.sound_open_eq), onOpenEqualiser)
         }
     })

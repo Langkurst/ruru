@@ -111,7 +111,7 @@ private fun TitleBar(chrome: WindowChromeState) {
             .drawBehind { drawRect(c.line, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) },
         contentAlignment = Alignment.Center,
     ) {
-        BasicText("Ruru", style = Ruru.type.small.copy(color = if (focused) c.ink3 else c.ink4))
+        BasicText("Ruru", style = Ruru.type.small.copy(color = if (focused) c.ink2 else c.ink3))
         if (windows) {
             Row(Modifier.align(Alignment.CenterEnd), verticalAlignment = Alignment.CenterVertically) {
                 CaptionButton(Caption.Minimise, hovered = null, onClick = chrome::minimise)

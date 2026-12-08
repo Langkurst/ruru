@@ -181,14 +181,18 @@ fun Panel(
                 .drawBehind { drawRect(c.lineSoft, Offset.Zero, Size(size.width, 1.dp.toPx())) }
                 .padding(horizontal = 20.dp, vertical = 16.dp),
         ) {
-            if (title != null) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GroupLabel(title, modifier = Modifier.weight(1f))
-                    if (trailing != null) trailing()
+            // The hairline above runs the full width; what is drawn in the section stops at 720dp so a slider is not stretched across a wide window.
+            Column(Modifier.widthIn(max = SectionContentMaxWidth)) {
+                if (title != null) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+                        // The label keeps its width (a long word in another language is never broken); the links take what is left, at the right edge.
+                        GroupLabel(title)
+                        Box(Modifier.weight(1f).padding(start = 12.dp), contentAlignment = Alignment.CenterEnd) { if (trailing != null) trailing() }
+                    }
+                    Spacer(Modifier.height(12.dp))
                 }
-                Spacer(Modifier.height(12.dp))
+                content()
             }
-            content()
         }
         return
     }
@@ -210,6 +214,9 @@ fun Panel(
         content()
     }
 }
+
+/** How wide the content of a flat pane section gets, whatever the width of the window. */
+internal val SectionContentMaxWidth = 720.dp
 
 /** A hint is a sentence to read, so its lines stop at a comfortable length however wide the panel is. */
 internal val HintMaxWidth = 460.dp

@@ -27,6 +27,9 @@ class ThemeContrastTest {
             assertTrue(ink >= 7.0, "$name ink on $surface is $ink")
             assertTrue(ink2 >= 7.0, "$name ink-2 on $surface is $ink2")
             assertTrue(ink3 >= 4.5, "$name ink-3 on $surface is $ink3")
+            val link = contrast(colours.link, bg)
+            println("contrast $name on $surface: link %.2f".format(link))
+            assertTrue(link >= 4.5, "$name link on $surface is $link")
         }
     }
 

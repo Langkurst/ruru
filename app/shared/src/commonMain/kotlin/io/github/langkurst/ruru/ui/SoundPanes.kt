@@ -5,6 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -29,10 +31,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +44,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -102,9 +107,6 @@ internal fun SoundPanes(state: AppState, controller: HeadsetController, onOpenEq
                     adding = false
                 },
                 onCancelAdd = { adding = false },
-                confirmRemove = if (confirmRemove && current != null) current else null,
-                onRemove = { m -> controller.removeMode(m.index); confirmRemove = false },
-                onCancelRemove = { confirmRemove = false },
             )
         }
         DetailPane(
@@ -117,6 +119,9 @@ internal fun SoundPanes(state: AppState, controller: HeadsetController, onOpenEq
             canRemove = hasModes && canRemove,
             onMake = { adding = true; confirmRemove = false },
             onRemove = { confirmRemove = true; adding = false },
+            confirmRemove = if (confirmRemove && current != null) current else null,
+            onConfirmRemove = { m -> controller.removeMode(m.index); confirmRemove = false },
+            onCancelRemove = { confirmRemove = false },
             confirmed = change.confirmed,
             onOpenEqualiser = onOpenEqualiser,
         )
@@ -137,11 +142,16 @@ private fun ModesPane(
     onAdd: () -> Unit,
     onSaveNew: (String) -> Unit,
     onCancelAdd: () -> Unit,
-    confirmRemove: ListeningMode?,
-    onRemove: (ListeningMode) -> Unit,
-    onCancelRemove: () -> Unit,
 ) {
     val c = Ruru.colors
+    // The editor opens below the list; when the list is taller than the pane, it is scrolled into view.
+    val editorInView = remember { BringIntoViewRequester() }
+    LaunchedEffect(adding) {
+        if (adding) {
+            withFrameNanos { }
+            editorInView.bringIntoView()
+        }
+    }
     Column(
         Modifier
             .width(ListPaneWidth)
@@ -164,15 +174,8 @@ private fun ModesPane(
                 ModeRows(yours, currentIndex, change, controller, stars)
             }
             if (adding) {
-                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) { NewModeEditor(onSave = onSaveNew, onCancel = onCancelAdd) }
-            } else if (confirmRemove != null) {
-                Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-                    Txt(stringResource(Res.string.modes_remove_confirm, confirmRemove.name), Ruru.type.body, c.ink2)
-                    Spacer(Modifier.height(8.dp))
-                    ButtonRow {
-                        QuietButton(stringResource(Res.string.action_remove), { onRemove(confirmRemove) }, small = true, danger = true)
-                        QuietButton(stringResource(Res.string.action_cancel), onCancelRemove, small = true)
-                    }
+                Column(Modifier.bringIntoViewRequester(editorInView).padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
+                    NewModeEditor(onSave = onSaveNew, onCancel = onCancelAdd)
                 }
             }
         }
@@ -230,6 +233,9 @@ private fun DetailPane(
     canRemove: Boolean,
     onMake: () -> Unit,
     onRemove: () -> Unit,
+    confirmRemove: ListeningMode?,
+    onConfirmRemove: (ListeningMode) -> Unit,
+    onCancelRemove: () -> Unit,
     confirmed: ConfirmedMode?,
     onOpenEqualiser: (() -> Unit)?,
 ) {
@@ -240,7 +246,8 @@ private fun DetailPane(
     Column(modifier.fillMaxHeight().background(c.night)) {
         PaneHeader(title, startPad = 20.dp, chip = if (preset) stringResource(Res.string.sound_group_built_in) else null) {
             if (preset) {
-                Txt(stringResource(Res.string.sound_cant_change), Ruru.type.small, c.ink3, maxLines = 1)
+                // The sentence gives way first (it is cut short, then gone); the link to make an own mode keeps its width.
+                Txt(stringResource(Res.string.sound_cant_change), Ruru.type.small, c.ink3, Modifier.weight(1f, fill = false), maxLines = 1)
                 if (canMake) {
                     Spacer(Modifier.width(6.dp))
                     AccentLink(stringResource(Res.string.sound_make_own), onMake)
@@ -249,6 +256,8 @@ private fun DetailPane(
                 OutlinePill(stringResource(Res.string.action_remove), onRemove)
             }
         }
+        // Right under the button that asked: one line, then Remove and Cancel.
+        if (confirmRemove != null) RemoveConfirm(confirmRemove, onConfirmRemove, onCancelRemove)
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             state.message?.let {
                 Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp)) { MessageBar(it.text(), controller::dismissMessage) }
@@ -264,6 +273,27 @@ private fun DetailPane(
             }
         }
         if (confirmed != null) ConfirmedLine(confirmed)
+    }
+}
+
+/** The question under the detail header before an own mode is removed; it has its own hairline under it, which the first section's line sits on. */
+@Composable
+private fun RemoveConfirm(mode: ListeningMode, onRemove: (ListeningMode) -> Unit, onCancel: () -> Unit) {
+    val c = Ruru.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .drawBehind { drawRect(c.lineSoft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
+            .padding(horizontal = 20.dp, vertical = 8.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Txt(stringResource(Res.string.modes_remove_confirm, mode.name), Ruru.type.body, c.ink2, Modifier.weight(1f), maxLines = 1)
+        Spacer(Modifier.width(12.dp))
+        ButtonRow {
+            QuietButton(stringResource(Res.string.action_remove), { onRemove(mode) }, small = true, danger = true)
+            QuietButton(stringResource(Res.string.action_cancel), onCancel, small = true)
+        }
     }
 }
 
@@ -300,8 +330,9 @@ private fun PaneHeader(title: String, startPad: Dp, chip: String? = null, end: @
             .padding(start = startPad, end = if (startPad < 20.dp) 14.dp else 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // The title and chip take what the end slot leaves (the title is cut short first); the end slot sits at the right edge.
-        Row(Modifier.weight(1f).padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        // The title and chip are measured first and keep their width; the end slot takes what is left and gives way (its first item is the one that
+        // is cut short, see the header in [DetailPane]), so a long word in another language never squeezes the mode's name.
+        Row(Modifier.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Txt(title, Ruru.type.section.copy(fontWeight = FontWeight.SemiBold), c.ink, Modifier.weight(1f, fill = false).semantics { heading() }, maxLines = 1)
             if (chip != null) {
                 Spacer(Modifier.width(10.dp))
@@ -310,7 +341,7 @@ private fun PaneHeader(title: String, startPad: Dp, chip: String? = null, end: @
                 }
             }
         }
-        end()
+        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) { end() }
     }
 }
 
@@ -336,13 +367,14 @@ internal fun OutlinePill(text: String, onClick: () -> Unit, modifier: Modifier =
     }
 }
 
-/** A link in the accent colour with an arrow after the text; the arrow is drawn here, not part of the words. */
+/** A link in the accent colour with an arrow after the text; the arrow is drawn here, hidden from screen readers, and is not part of the words. */
 @Composable
 internal fun AccentLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
-    val ink by animateColorAsState(if (hovered) c.link else c.link.copy(alpha = 0.86f), hoverSpec())
+    // Full strength at rest (the light theme's link colour is chosen for 4.5:1 on night and bough); ink on hover.
+    val ink by animateColorAsState(if (hovered) c.ink else c.link, hoverSpec())
     val shape = RoundedCornerShape(4.dp)
     Row(
         modifier
@@ -354,6 +386,8 @@ internal fun AccentLink(text: String, onClick: () -> Unit, modifier: Modifier = 
             .padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Txt("$text →", Ruru.type.small, ink, maxLines = 1)
+        Txt(text, Ruru.type.small, ink, maxLines = 1)
+        // The arrow is drawn but not read out: a screen reader says the words only.
+        Txt("→", Ruru.type.small, ink, Modifier.padding(start = 4.dp).clearAndSetSemantics { }, maxLines = 1)
     }
 }

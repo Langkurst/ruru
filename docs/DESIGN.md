@@ -137,27 +137,31 @@ The accent appears in at most two places on a screen (on the wide Sound page: th
     14 / 600 in ink, a `line-soft` hairline under it).
     - The list pane is 300dp wide on bough with a 1px line on its right. Its header says "Sound" and, when the
       headphones can save a mode and a slot is free, has a small outlined "+ Add a mode" pill at the end, which opens
-      the new-mode editor at the bottom of the list. Under it, group labels with counts ("BUILT IN 3", "YOUR MODES 2";
-      a group with no modes is left out) and the modes as two-line rows (see "Status glyphs and rows"). The confirm
-      for removing a mode sits at the bottom of the list too. With no listening modes there is no list pane.
+      the new-mode editor at the bottom of the list (the list scrolls it into view). Under it, group labels with counts ("BUILT IN 3", "YOUR MODES 2";
+      a group with no modes is left out) and the modes as two-line rows (see "Status glyphs and rows"). With no
+      listening modes there is no list pane.
     - The detail pane fills the rest, on night. Its header is the current mode's name and, for a built-in mode, an
       outlined "Built in" chip; at the end a built-in mode says "Can't be changed." with a "Make your own mode"
-      link (when a slot is free), and one of the person's own modes has a small "Remove" pill. Under the header the
+      link (when a slot is free), and one of the person's own modes has a small "Remove" pill. The name and chip keep
+      their width in any language; the end of the header gives way first. Remove opens its question right under the
+      header, in one line with Remove and Cancel after it (and closes the editor if that was open). Under that the
       pane scrolls: flat sections with 20dp side and 16dp top and bottom padding and a `line-soft` hairline between
       them, each headed by a group label. In order: NOW PLAYING (a 44dp cover with 6dp corners, the title 14 / 500,
       "artist · album" in small ink-3, previous, play or pause and next as 28dp squares with a 1px line, and under
       them one mono 11sp row: the time, a 2dp bar filled in ink-2, the time left; it can be dragged where the
       playing app allows it); the volume as one control row; NOISE (Noise cancelling, Wind Block, Immersive Audio);
       EQUALISER (Bass, Mid, Treble, with "Reset to flat" and an accent "Open the equaliser" link at the end of its
-      heading); then the maker's own sound controls. There is no response curve on this page; it is on the Equaliser page.
+      heading); then the maker's own sound controls. A section's hairline runs the full width; what is drawn in it stops
+      at 720dp. When the noise controls are off and the header has not said why, a small ink-3 sentence under the rows does. There is no response curve on this page; it is on the Equaliser page.
     - A control row is 34dp high: the label in 14sp ink-2 in a 150dp column, the control, and the figure in mono
       12.5sp ink-2, end-aligned in a 64dp slot (so every slider ends in the same place). A switch or a segmented
       control sits at the end and leaves the figure slot empty. Sliders have a 2dp hairline track, the filled part
       and the 12dp thumb in ink; a band that crosses zero fills from zero; there is no tick and no ring round the
       thumb. The switch is 28 x 16dp here.
     - The activity line (see Motion) is pinned to the bottom of the detail pane, outside the scroll.
-    - Links in these panes use the accent colour (the owl yellow; in light mode it is pulled towards ink so it
-      can be read on white).
+    - Links in these panes use the accent colour at full strength (the owl yellow; in light mode it is pulled towards
+      ink so it reads at 4.5 : 1 on both night and bough, which a test checks) and turn ink on hover. The arrow after
+      a link is drawn but not read out.
     On a phone the same things stack as panels: the card, Listening mode, Noise and the Equaliser with its curve.
   - No headphones (looking, not paired, Bluetooth off, an error): the owl, a 26 serif title, the
     sentence and the buttons, centred in the content area; the sidebar keeps the owl and the status.

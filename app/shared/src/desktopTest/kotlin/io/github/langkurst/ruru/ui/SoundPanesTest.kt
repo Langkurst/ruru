@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -16,6 +17,7 @@ import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.DemoPlatform
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
+import io.github.langkurst.ruru.core.HeadphoneCapabilities
 import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.ListeningMode
 import io.github.langkurst.ruru.core.NoiseSettings
@@ -74,17 +76,36 @@ class SoundPanesTest {
         assertNotNull(found.firstOrNull(), "nothing to press named $label").config[SemanticsActions.OnClick].action?.invoke()
     }
 
-    private fun withPage(block: (ImageComposeScene, OnUi, (Int) -> Unit) -> Unit) {
+    private fun boundsOf(scene: ImageComposeScene, match: (String) -> Boolean): Rect? {
+        var found: Rect? = null
+        fun walk(n: SemanticsNode) {
+            val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }
+            val d = n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString("")
+            if (found == null && ((t != null && match(t)) || (d != null && match(d)))) found = n.boundsInRoot
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.rootSemanticsNode) }
+        return found
+    }
+
+    private val defaultHeadset = HeadphoneState(currentModeIndex = 0, modes = modes, noise = NoiseSettings())
+
+    private fun withPage(
+        headset: HeadphoneState = defaultHeadset,
+        width: Int = 1000,
+        height: Int = 640,
+        block: (ImageComposeScene, OnUi, (Int) -> Unit) -> Unit,
+    ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val controller = HeadsetController(DemoPlatform(), scope, demo = true)
         val ui = Executors.newSingleThreadExecutor { Thread(it, "sound-panes-test-ui").apply { isDaemon = true } }
-        var state by mutableStateOf(AppState(Phase.Connected, HeadphoneState(currentModeIndex = 0, modes = modes, noise = NoiseSettings())))
+        var state by mutableStateOf(AppState(Phase.Connected, headset))
         val onUi = OnUi(ui)
         var scene: ImageComposeScene? = null
         try {
             scene = onUi {
                 try {
-                    ImageComposeScene(width = 1000, height = 640, density = Density(1f), coroutineContext = ui.asCoroutineDispatcher()) {
+                    ImageComposeScene(width = width, height = height, density = Density(1f), coroutineContext = ui.asCoroutineDispatcher()) {
                         RuruTheme(dark = true, reduceMotion = true) {
                             CompositionLocalProvider(LocalDesk provides true) { SoundPanes(state, controller, onOpenEqualiser = null) }
                         }
@@ -147,5 +168,84 @@ class SoundPanesTest {
         val done = onUi { texts(scene) }
         assertTrue(done.none { it.contains("Switching") }, "Switching goes once the headphones report the mode: $done")
         assertTrue(done.any { it.startsWith("Aware confirmed by the headphones") }, "the activity line names the mode: $done")
+    }
+
+    @Test
+    fun `a link's arrow is drawn but not part of its words`() = withPage { scene, onUi, _ ->
+        val shown = onUi { texts(scene) }
+        assertTrue(shown.any { it == "Make your own mode" }, "the link reads as its words only: $shown")
+        assertTrue(shown.none { it.contains("→") }, "the arrow is hidden from screen readers: $shown")
+    }
+
+    @Test
+    fun `the remove confirm sits under the detail header, not in the list pane`() = withPage { scene, onUi, report ->
+        report(2)
+        onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        onUi { press(scene, "Remove") }
+        onUi { for (i in 9..12) scene.render(i * 50_000_000L) }
+        val ask = onUi { boundsOf(scene) { it.startsWith("Remove Commute?") } }
+        assertNotNull(ask, "the confirm is shown")
+        assertTrue(ask.left >= 300f, "the confirm is in the detail pane, not the 300dp list pane: $ask")
+        assertTrue(ask.top < 100f, "the confirm is right under the 42dp header: $ask")
+    }
+
+    @Test
+    fun `removing while the new-mode editor is open closes the editor`() = withPage { scene, onUi, report ->
+        report(2)
+        onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        onUi { press(scene, "Add a mode") }
+        onUi { for (i in 9..12) scene.render(i * 50_000_000L) }
+        assertTrue(onUi { texts(scene) }.any { it.startsWith("Name for the new mode") }, "the editor opened")
+        onUi { press(scene, "Remove") }
+        onUi { for (i in 13..16) scene.render(i * 50_000_000L) }
+        val shown = onUi { texts(scene) }
+        assertTrue(shown.none { it.startsWith("Name for the new mode") }, "the editor closed: $shown")
+        assertTrue(shown.any { it.startsWith("Remove Commute?") }, "the confirm is shown: $shown")
+    }
+
+    @Test
+    fun `the new-mode editor is scrolled into view when the list is taller than the pane`() = withPage(height = 330) { scene, onUi, _ ->
+        onUi { press(scene, "Make your own mode") }
+        onUi { for (i in 5..20) scene.render(i * 50_000_000L) }
+        val field = onUi { boundsOf(scene) { it.startsWith("Name for the new mode") } }
+        assertNotNull(field, "the editor is open")
+        assertTrue(field.bottom <= 330f && field.top >= 42f, "the editor is inside the pane: $field")
+    }
+
+    private val locked = HeadphoneCapabilities(liveNoiseControl = false)
+
+    @Test
+    fun `controls that are off say why when the header does not`() {
+        // No modes at all, and a mode that is neither built in nor editable: the header has no "Can't be changed", so the section says it.
+        val none = HeadphoneState(modes = emptyList(), noise = NoiseSettings(), capabilities = locked)
+        withPage(headset = none) { scene, onUi, _ ->
+            assertTrue(onUi { texts(scene) }.any { it.contains("can't be changed") }, "no modes: the noise section explains")
+        }
+        val fixed = listOf(ListeningMode(0, "Fixed", isPreset = false, isEditable = false, isConfigured = true))
+        val odd = HeadphoneState(currentModeIndex = 0, modes = fixed, noise = NoiseSettings(), capabilities = locked)
+        withPage(headset = odd) { scene, onUi, _ ->
+            assertTrue(onUi { texts(scene) }.any { it.contains("Fixed is built into") }, "a locked own mode: the noise section explains")
+        }
+    }
+
+    @Test
+    fun `a built-in mode says it once, in the header`() = withPage(headset = defaultHeadset.copy(capabilities = locked)) { scene, onUi, _ ->
+        val shown = onUi { texts(scene) }
+        assertTrue(shown.any { it == "Can't be changed." }, "the header says it: $shown")
+        assertTrue(shown.none { it.contains("built into the headphones") }, "the noise section does not repeat it: $shown")
+    }
+
+    @Test
+    fun `the favourite star is a 32dp target`() = withPage(headset = defaultHeadset.copy(capabilities = HeadphoneCapabilities(favoriteModes = true))) { scene, onUi, _ ->
+        val star = onUi { boundsOf(scene) { it.startsWith("Add Quiet to favourites") } }
+        assertNotNull(star, "a star on the first row")
+        assertTrue(star.height >= 32f && star.width >= 32f, "the star keeps 32dp: $star")
+    }
+
+    @Test
+    fun `the content of a detail section stops at 720dp in a very wide window`() = withPage(width = 2000) { scene, onUi, _ ->
+        // The list pane is 300dp and a section pads 20dp, so nothing of a section may reach past 300 + 20 + 720.
+        val right = onUi { var r = 0f; fun walk(n: SemanticsNode) { if (n.boundsInRoot.left >= 300f && n.boundsInRoot.top >= 43f && n.boundsInRoot.width < 1500f) r = maxOf(r, n.boundsInRoot.right); n.children.forEach(::walk) }; scene.semanticsOwners.forEach { walk(it.rootSemanticsNode) }; r }
+        assertTrue(right <= 1041f, "the widest section content ends at $right")
     }
 }

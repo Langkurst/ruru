@@ -26,7 +26,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -229,7 +229,7 @@ fun ListRow(
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = if (subtitle != null) 48.dp else 40.dp)
+            .heightIn(min = if (subtitle != null || (flat && end != null)) 48.dp else 40.dp)
             .pressSpring(interaction, live, ROW_PRESS_SCALE)
             .focusRing(interaction, Shapes.Row)
             .clip(Shapes.Row)
@@ -257,8 +257,9 @@ fun ListRow(
         }
         if (end != null) {
             Spacer(Modifier.width(8.dp))
-            // Flat: a 20dp slot level with the title, whatever the height of what is in it (a 32dp star is centred on it).
-            if (flat) Box(Modifier.height(20.dp).wrapContentHeight(Alignment.CenterVertically, unbounded = true)) { end() } else end()
+            // Flat: the slot keeps its own size, so a 32dp star is a real 32dp target (a parent that is 20dp tall would cut the hit area to 20dp).
+            // It is lifted 6dp to sit level with the first line; the row is at least 48dp, so the star always fits inside it.
+            if (flat) Box(Modifier.offset(y = (-6).dp)) { end() } else end()
         }
     }
 }

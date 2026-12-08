@@ -337,7 +337,9 @@ private fun Sidebar(
         Spacer(Modifier.height(8.dp))
         // One line: the version at the left, "Check for updates" at the right (while nothing is being checked or downloaded). Under it the small links.
         Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt(stringResource(Res.string.side_version, appVersion), t.monoSmall, c.ink4, Modifier.weight(1f), maxLines = 1)
+            Txt(stringResource(Res.string.side_version, appVersion), t.monoSmall, c.ink4, maxLines = 1)
+            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.weight(1f))
             if (update == UpdateState.Idle) LinkText(stringResource(Res.string.footer_check_updates)) { updates.check() }
         }
         Spacer(Modifier.height(4.dp))
