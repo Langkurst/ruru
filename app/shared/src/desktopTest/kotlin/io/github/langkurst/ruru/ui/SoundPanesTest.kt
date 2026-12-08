@@ -290,6 +290,10 @@ class SoundPanesTest {
         val label = onUi { boundsOf(scene) { it.equals("Equaliser", ignoreCase = true) } }!!
         onUi { press(scene, "Reset to flat") }
         onUi { for (i in 9..16) scene.render(i * 50_000_000L) }
+        onUi {
+            val dir = java.io.File(System.getProperty("user.dir")).resolve("../../shots").also { it.mkdirs() }
+            scene.render(17 * 50_000_000L).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes?.let { dir.resolve("motion-reset-question.png").writeBytes(it) }
+        }
         val question = onUi { boundsOf(scene) { it == "Reset the equaliser to flat?" } }!!
         assertTrue(question.left > label.right, "the question is in the title row, where the link was, not a block above the sliders: $question next to $label")
         assertTrue(question.top <= link.bottom, "it starts at the height of the link: $question and $link")
