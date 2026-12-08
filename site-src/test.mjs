@@ -344,6 +344,13 @@ const css = fs.readFileSync(path.join(site, 'styles.css'), 'utf8');
 const hides = css.match(/[^{}]*\.sr[^{}]*\{[^}]*opacity:\s*0[^}]*\}/g) || [];
 check('the reveal hides things only under html.js and no-preference motion', hides.length > 0 && hides.every((r) => /html\.js /.test(r)) && /@media \(prefers-reduced-motion: no-preference\) \{[^@]*html\.js \.sr \{ opacity: 0/.test(css));
 
+const rmBlock = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+check('reduced motion: animations end on their last frame instead of being removed, and loops stop', !/animation:\s*none/.test(rmBlock) && /animation-duration: \.01ms !important/.test(rmBlock) && /animation-iteration-count: 1 !important/.test(rmBlock));
+check('reduced motion: fades stay (under 120 ms) and presses do not scale', /transition-duration: 100ms !important/.test(rmBlock) && /:active[^{]*\{ transform: none !important/.test(rmBlock));
+// A start state with opacity 0 must sit under html.js (only set when motion is allowed) or be a hover, pseudo-element or control state that shows its finished look.
+const unguarded = (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*opacity:\s*0[;\s}][^{}]*\}/g) || []).filter((r) => !/html\.js|:hover|::before|::after|\.lk|d-lock|\.sw|\.knob|\.mode|\.size|locked|\.qf canvas|@keyframes|^[ ]*from /.test(r));
+check('reduced motion: nothing starts hidden unless html.js (motion allowed) is on the page', unguarded.length === 0, unguarded.join(' | ').slice(0, 300));
+
 const revealCode = fs.readFileSync(path.join(site, 'reveal.js'), 'utf8');
 function reveal({ reduced = false, observer = true, search = '' }) {
   const classes = new Set();

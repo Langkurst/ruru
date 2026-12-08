@@ -640,6 +640,14 @@ main > section:not(.works) > p { max-width: 42rem; }
   }
   html.js .feat.now .ck path { transition: none; }
 }
+/* Reduced motion: movement stops and every finished state shows. Animations are cut to a hundredth of a millisecond and run once, so
+   they end on their last frame ("animation: none" would show their first and leave things blank, and a loop would not stop).
+   Opacity and colour changes stay as fades under 120 ms; nothing slides, scales, tilts or turns. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+  a, .pill, .button, .file, .tile, .row, .lang select, .mode::before, .lk, .d-lock, .sw::before, .knob::after, .sg button, .ib, .qf canvas { transition-duration: 100ms !important; }
+  .pill:active, .button:active, .file:active, .appwin .mode:active, .appwin .pill:active, .appwin .ib:active, .appwin .sg button:active, .appwin .sw:active { transform: none !important; }
 }
