@@ -130,7 +130,7 @@ internal fun FavouriteStar(mode: String, favourite: Boolean, onChange: (Boolean)
     val label = stringResource(if (favourite) Res.string.modes_favourite_remove else Res.string.modes_favourite_add, mode)
     Box(
         Modifier
-            .size(32.dp)
+            .size(if (LocalDesk.current) 32.dp else 48.dp) // a 48dp tap area on a phone; the star is drawn the same size
             .focusRing(interaction, Shapes.Row)
             .toggleable(favourite, role = Role.Checkbox, interactionSource = interaction, indication = null, onValueChange = onChange)
             .hoverable(interaction)

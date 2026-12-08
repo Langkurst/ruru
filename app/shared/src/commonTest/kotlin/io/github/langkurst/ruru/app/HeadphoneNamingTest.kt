@@ -190,6 +190,32 @@ class HeadphoneNamingTest {
     }
 
     @Test
+    fun `the maker has to be a whole word at the start`() {
+        assertEquals("Bosephone Pro Headset", HeadphoneNaming.short("Bosephone Pro Headset"))
+        assertEquals("Applesauce Max Headphones", HeadphoneNaming.short("Applesauce Max Headphones"))
+        assertEquals("Bose QC Ultra", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones"))
+        assertEquals("Beats Studio Pro", HeadphoneNaming.short("Beats Studio Pro"))
+    }
+
+    @Test
+    fun `the short name keeps a generation wherever and however it is written`() {
+        assertEquals("Bose QC Ultra (Gen 2)", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones (Gen 2)"))
+        assertEquals("Bose QC Ultra Gen 2", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones Gen 2"))
+        assertEquals("Bose QC Ultra 2nd Gen", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones 2nd Gen"))
+        assertEquals("Bose QC Ultra (2nd Gen)", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones (2nd Gen)"))
+        assertEquals("Bose QC Ultra II", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones II"))
+        assertEquals("Bose QC Ultra", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones (Gen 1)"))
+        assertEquals("Bose QC Ultra", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones Gen 1"))
+    }
+
+    @Test
+    fun `every bracket is read, so a colour after the generation does not hide it`() {
+        assertEquals("Bose QC Ultra (2nd Gen)", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones (2nd Gen) (Black)"))
+        assertEquals("Bose QC Ultra (2nd Gen)", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones (Black) (2nd Gen)"))
+        assertEquals("Sony WH-1000XM5", HeadphoneNaming.short("Sony WH-1000XM5 (Black)"))
+    }
+
+    @Test
     fun `the short name is never empty and a name that would shrink to one word stays whole`() {
         assertEquals("Headphones", HeadphoneNaming.short("Headphones"))
         assertEquals("Sony Headphones", HeadphoneNaming.short("Sony Headphones"))

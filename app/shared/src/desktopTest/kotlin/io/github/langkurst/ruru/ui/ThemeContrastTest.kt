@@ -6,7 +6,7 @@ import kotlin.math.pow
 import kotlin.test.Test
 import kotlin.test.assertTrue
 
-/** WCAG contrast of the ink ramp on the page (night) and on panels (bough), both themes: ink and ink-2 at least 7, ink-3 at least 4.5. */
+/** WCAG contrast of the ink ramp on the page (night) and on panels (bough), both themes: ink and ink-2 at least 7, ink-3 at least 4.5. Ink-3 is also checked on bark, the selected row's colour, where it carries the second line of the row. */
 class ThemeContrastTest {
     private fun channel(v: Float): Double = if (v <= 0.03928f) v / 12.92 else ((v + 0.055) / 1.055).pow(2.4)
 
@@ -32,6 +32,18 @@ class ThemeContrastTest {
             assertTrue(link >= 4.5, "$name link on $surface is $link")
         }
     }
+
+    private fun checkOnBark(name: String, colours: RuruColors) {
+        val ink3 = contrast(colours.ink3, colours.bark)
+        println("contrast $name on bark: ink-3 %.2f".format(ink3))
+        assertTrue(ink3 >= 4.5, "$name ink-3 on bark is $ink3")
+    }
+
+    @Test
+    fun `dark ink-3 is readable on bark, the selected row`() = checkOnBark("dark", DarkColors)
+
+    @Test
+    fun `light ink-3 is readable on bark, the selected row`() = checkOnBark("light", LightColors)
 
     @Test
     fun `dark ink ramp is readable on night and bough`() = check("dark", DarkColors)

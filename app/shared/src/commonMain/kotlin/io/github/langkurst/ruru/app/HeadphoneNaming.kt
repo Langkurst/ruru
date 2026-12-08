@@ -71,24 +71,46 @@ object HeadphoneNaming {
      */
     fun short(name: String): String {
         val trimmed = name.trim()
-        val bracket = trailingBrackets.find(trimmed)?.value
-        val text = trimmed.replace(trailingBrackets, "").trim()
-        if (makers.none { text.startsWith(it, ignoreCase = true) }) return trimmed
+        if (makers.none { startsWithWord(trimmed, it) }) return trimmed
+        // Every bracket is read for a generation and then dropped ("(2nd Gen) (Black)" keeps the 2nd Gen); so is a bare one at the end ("Gen 2", "II").
+        var marker = ""
+        var text = anyBracket.replace(trimmed) { m ->
+            if (marker.isEmpty()) generationIn(m.value)?.let { marker = " ($it)" }
+            ""
+        }
+        text = text.replace(spaces, " ").trim()
+        if (marker.isEmpty()) bareGeneration.find(text)?.let { m ->
+            generationIn(m.value)?.let { marker = " $it" }
+            text = text.substring(0, m.range.first).trim()
+        }
         var words = text.split(spaces).filter { it.isNotEmpty() }.map { if (it == "QuietComfort") "QC" else it }
         if (words.size >= 3 && words.last().lowercase() in GENERIC_ENDINGS) words = words.dropLast(1)
         if (words.size < 2) return trimmed
-        val generation = bracket?.let { generationMarker.find(it) }
-        val marker = if (generation != null && generation.groupValues[1] != "1") " (${generation.value})" else ""
         return words.joinToString(" ") + marker
+    }
+
+    /** True when [text] starts with [maker] as a whole word ("Bosephone" does not start with "Bose"). */
+    private fun startsWithWord(text: String, maker: String): Boolean =
+        text.startsWith(maker, ignoreCase = true) && (text.length == maker.length || !text[maker.length].isLetterOrDigit())
+
+    /** The generation marker inside [text] as it was written ("2nd Gen", "Gen 2", "II"), or null for a first generation or none. */
+    private fun generationIn(text: String): String? {
+        val m = generationMarker.find(text) ?: return null
+        val number = m.groups[1]?.value ?: m.groups[2]?.value
+        if (number != null) return if (number == "1") null else m.value
+        return m.value.takeIf { it.uppercase() != "I" }
     }
 
     /** The makers a name may start with to be shortened: the families' own brands, and the names their products are sold under. */
     private val makers = DeviceFamily.entries.mapNotNull { it.brandName() } + listOf("Anker", "Apple", "AirPods", "Beats")
 
-    /** "2nd Gen" inside a bracket: the number is group 1. */
-    private val generationMarker = Regex("(\\d+)(?:st|nd|rd|th)\\s+gen(?:eration)?", RegexOption.IGNORE_CASE)
+    /** "2nd Gen", "2nd Generation", "Gen 2", "Generation 2" or a roman numeral: the number is group 1 or 2. */
+    private val generationMarker = Regex("(\\d+)(?:st|nd|rd|th)\\s+gen(?:eration)?|gen(?:eration)?\\s+(\\d+)|\\b(?:III|II|IV|V)\\b", RegexOption.IGNORE_CASE)
 
-    private val trailingBrackets = Regex("\\s*\\([^)]*\\)$")
+    /** A generation written without a bracket at the very end of the name. */
+    private val bareGeneration = Regex("\\s+(?:\\d+(?:st|nd|rd|th)\\s+gen(?:eration)?|gen(?:eration)?\\s+\\d+|III|II|IV)$", RegexOption.IGNORE_CASE)
+
+    private val anyBracket = Regex("\\s*\\([^)]*\\)")
     private val GENERIC_ENDINGS = setOf("headphones", "headset")
 
     /** A name as it will be shown in a sentence ("... is waiting"): cleaned, with the fallback, and cut when long. */

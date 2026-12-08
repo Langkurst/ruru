@@ -54,7 +54,7 @@ private val LightInk = Color(0xFF1A1914)
 
 val DarkColors = RuruColors(
     night = Color(0xFF13120D), bough = Color(0xFF1A1914), bark = Color(0xFF25241E), hover = Color(0xFF201F19), frame = Color(0xFF2A2923),
-    ink = DarkInk, ink2 = DarkInk.copy(alpha = 0.72f), ink3 = DarkInk.copy(alpha = 0.50f), ink4 = DarkInk.copy(alpha = 0.30f),
+    ink = DarkInk, ink2 = DarkInk.copy(alpha = 0.72f), ink3 = DarkInk.copy(alpha = 0.52f), ink4 = DarkInk.copy(alpha = 0.30f),
     line = Color.White.copy(alpha = 0.08f), lineSoft = Color.White.copy(alpha = 0.05f),
     eye = Color(0xFFE8C547), onEye = Color(0xFF1A1914), alarm = Color(0xFFFF6B5E), calm = Color(0xFF5BD08E), isDark = true,
 )

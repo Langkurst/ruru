@@ -39,7 +39,7 @@ warm (brown-black), never blue-black.
 | hover | `#201F19` | `#F1F0EA` | hover and press tint on rows |
 | frame | `#2A2923` | `#E6E4DC` | the recessed frame round app windows on the website |
 | ink | `#EDECE6` | `#1A1914` | main text; never `#000` or `#FFF` |
-| ink-2 / ink-3 / ink-4 | ink at 72% / 50% / 30% | ink at 74% / 62% / 36% | ink-2 secondary text; ink-3 hints and group labels (at least 4.5:1, checked by ThemeContrastTest); ink-4 only for decoration that is not needed to read the page: shortcut hints, slider ticks, idle rings |
+| ink-2 / ink-3 / ink-4 | ink at 72% / 52% / 30% | ink at 74% / 62% / 36% | ink-2 secondary text; ink-3 hints and group labels (at least 4.5:1, checked by ThemeContrastTest); ink-4 only for decoration that is not needed to read the page: shortcut hints, slider ticks, idle rings |
 | line | white 8% | black 9% | 1px panel borders |
 | line-soft | white 5% | black 5% | dividers inside a panel |
 | eye (accent) | `#E8C547` | `#D9AE12` | the active listening mode's dot, the active device's dot, the links in the Sound page's panes, links on the website, the owl's eyes |

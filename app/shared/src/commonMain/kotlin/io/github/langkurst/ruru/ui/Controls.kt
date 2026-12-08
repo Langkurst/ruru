@@ -83,6 +83,7 @@ import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.compositeOver
@@ -710,9 +711,35 @@ internal val LocalPaneWidth = compositionLocalOf { 0.dp }
 /** The figure slot of a [ControlRow]: wide enough for "22 of 31" in mono, so every slider ends at the same place (it grows for a wider wording). */
 internal val ControlFigureWidth = 64.dp
 
+/** Where a [ControlRow] puts its label: in a column of this width beside the control, or on a line of its own above it. */
+internal sealed interface LabelLayout {
+    data class Beside(val width: Dp) : LabelLayout
+    data object Above : LabelLayout
+}
+
+/** The room a slider must keep beside a label. */
+internal val ControlMinWidth = 120.dp
+
+/** The end padding of the label column. */
+private val LabelGap = 8.dp
+
 /**
- * One row of a flat pane section (the wide Sound page): the [label] in ink-2 in a 150dp column (180dp in a pane wider than 640dp), then the control, at least 34dp high.
- * The label may take two lines before it is cut, and the row grows with it.
+ * Decides where a label goes so that no word is ever cut in the middle. The column is the one [controlLabelWidth] gives; if the label's [longestWord]
+ * does not fit it, the column grows to the word as long as the control keeps [ControlMinWidth] (and the figure's room, if there is one) in a [pane]
+ * with [side] padding on both sides; if it would not, the label takes a line above the control. A pane that did not say its width leaves the column alone.
+ */
+internal fun labelLayout(longestWord: Dp, pane: Dp, side: Dp, hasFigure: Boolean): LabelLayout {
+    val base = controlLabelWidth(pane)
+    val need = longestWord + LabelGap
+    if (need <= base || pane <= 0.dp) return LabelLayout.Beside(base)
+    val figure = if (hasFigure) 66.dp else 0.dp
+    val room = pane - side * 2 - figure - ControlMinWidth
+    return if (need <= room) LabelLayout.Beside(need) else LabelLayout.Above
+}
+
+/**
+ * One row of a flat pane section (the wide Sound page): the [label] in ink-2 in a 150dp column (180dp in a pane wider than 640dp, 104dp under 480dp), then the control, at least 34dp high.
+ * The label may take two lines before it is cut, and the row grows with it; a word is never broken (see [labelLayout]).
  * With a [figure] the control fills the middle (a slider) and the figure sits in a 56dp slot at the end, in mono, end-aligned.
  * Without one (a switch, a segmented control) the control sits at the end and takes the figure's room too.
  */
@@ -724,11 +751,33 @@ internal fun ControlRow(
     control: @Composable () -> Unit,
 ) {
     val c = Ruru.colors
-    Row(modifier.fillMaxWidth().heightIn(min = if (LocalDesk.current) 34.dp else 48.dp), verticalAlignment = Alignment.CenterVertically) {
-        Txt(label, Ruru.type.body, c.ink2, Modifier.width(controlLabelWidth(LocalPaneWidth.current)).padding(end = 8.dp, top = 3.dp, bottom = 3.dp), maxLines = 2)
-        Box(Modifier.weight(1f), contentAlignment = if (figure == null) Alignment.CenterEnd else Alignment.CenterStart) { control() }
+    val desk = LocalDesk.current
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = Ruru.type.body
+    val pane = LocalPaneWidth.current
+    val layout = remember(label, style, pane, figure == null, desk, density) {
+        val longest = label.split(' ', '\u00A0', '\n').maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width } ?: 0
+        labelLayout(with(density) { longest.toDp() }, pane, if (desk) 20.dp else 16.dp, figure != null)
+    }
+    val rowMin = if (desk) 34.dp else 48.dp
+    val figureSlot: @Composable () -> Unit = {
         if (figure != null) {
-            Box(Modifier.padding(start = if (LocalDesk.current) 14.dp else 10.dp).widthIn(min = if (LocalDesk.current) ControlFigureWidth else 56.dp), contentAlignment = Alignment.CenterEnd) { figure() }
+            Box(Modifier.padding(start = if (desk) 14.dp else 10.dp).widthIn(min = if (desk) ControlFigureWidth else 56.dp), contentAlignment = Alignment.CenterEnd) { figure() }
+        }
+    }
+    when (layout) {
+        is LabelLayout.Beside -> Row(modifier.fillMaxWidth().heightIn(min = rowMin), verticalAlignment = Alignment.CenterVertically) {
+            Txt(label, style, c.ink2, Modifier.width(layout.width).padding(end = LabelGap, top = 3.dp, bottom = 3.dp), maxLines = 2)
+            Box(Modifier.weight(1f), contentAlignment = if (figure == null) Alignment.CenterEnd else Alignment.CenterStart) { control() }
+            figureSlot()
+        }
+        LabelLayout.Above -> Column(modifier.fillMaxWidth().padding(top = 6.dp)) {
+            Txt(label, style, c.ink2, Modifier.fillMaxWidth(), maxLines = 2)
+            Row(Modifier.fillMaxWidth().heightIn(min = rowMin - 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f), contentAlignment = if (figure == null) Alignment.CenterEnd else Alignment.CenterStart) { control() }
+                figureSlot()
+            }
         }
     }
 }

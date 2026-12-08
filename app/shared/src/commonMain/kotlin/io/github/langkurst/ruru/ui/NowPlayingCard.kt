@@ -538,19 +538,27 @@ private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
     val bg = animateColorAsState(if (hovered || pressed) c.bark else if (flat) Color.Transparent else c.bough, hoverSpec())
+    val drawn = if (flat) (if (LocalDesk.current) 28.dp else 40.dp) else 32.dp
+    // On a phone the tap area is 48dp (the drawn button stays 40dp inside it).
     Box(
         Modifier
-            .size(if (flat) (if (LocalDesk.current) 28.dp else 40.dp) else 32.dp)
-            .focusRing(interaction, shape)
-            .clip(shape)
-            .fillBehind(bg)
-            .border(1.dp, c.line, shape)
+            .size(maxOf(drawn, if (LocalDesk.current) 0.dp else 48.dp))
             .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(if (flat) (if (LocalDesk.current) 12.dp else 14.dp) else 16.dp)) { drawCardGlyph(glyph, if (flat) c.ink2 else c.ink) }
+        Box(
+            Modifier
+                .size(drawn)
+                .focusRing(interaction, shape)
+                .clip(shape)
+                .fillBehind(bg)
+                .border(1.dp, c.line, shape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Canvas(Modifier.size(if (flat) (if (LocalDesk.current) 12.dp else 14.dp) else 16.dp)) { drawCardGlyph(glyph, if (flat) c.ink2 else c.ink) }
+        }
     }
 }
 

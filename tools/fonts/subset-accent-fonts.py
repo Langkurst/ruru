@@ -2,7 +2,8 @@
 
   python -I tools/fonts/subset-accent-fonts.py <MonaspaceNeonFrozen-Regular.ttf> <EBGaramond-Regular.ttf>
 
-Writes the app's TTFs (composeResources/font) and the site's WOFF2s (site/fonts). Keeps Latin-1, Latin
+Writes the app's Ruru Mono TTF (composeResources/font) and the site's WOFF2s (site/fonts). EB Garamond is for
+the site only: the app draws no serif, so no Garamond TTF is written into the app. Keeps Latin-1, Latin
 Extended-A (the European languages Ruru ships), common punctuation, arrows and the dots used in status
 lines; Japanese, Chinese and Korean fall back to the system font as body text already does.
 Monaspace has the Reserved Font Name "Monaspace", so the cut-down copy is renamed "Ruru Mono" (OFL
@@ -39,13 +40,15 @@ def make(src, family_rename, app_name, site_name):
     s.subset(font)
     if family_rename:
         rename(font, family_rename)
-    app = os.path.join(ROOT, "app/shared/src/commonMain/composeResources/font", app_name)
-    font.flavor = None
-    font.save(app)
+    app = None
+    if app_name:
+        app = os.path.join(ROOT, "app/shared/src/commonMain/composeResources/font", app_name)
+        font.flavor = None
+        font.save(app)
     font.flavor = "woff2"
     site = os.path.join(ROOT, "site/fonts", site_name)
     font.save(site)
-    print(app_name, os.path.getsize(app), site_name, os.path.getsize(site))
+    print(app_name, os.path.getsize(app) if app else "not written", site_name, os.path.getsize(site))
 
 make(sys.argv[1], "Ruru Mono", "rurumono_regular.ttf", "RuruMono-Regular.woff2")
-make(sys.argv[2], None, "ebgaramond_regular.ttf", "EBGaramond-Regular.woff2")
+make(sys.argv[2], None, None, "EBGaramond-Regular.woff2")
