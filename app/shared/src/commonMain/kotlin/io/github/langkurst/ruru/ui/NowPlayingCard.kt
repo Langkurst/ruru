@@ -386,7 +386,7 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
     val reduce = LocalReduceMotion.current
     val thumbAlpha = animateFloatAsState(
         if (seekable && (hovered || focused || grabbed)) 1f else 0f,
-        if (reduce) snap() else tween(Motion.HOVER_MS, easing = Motion.Quint),
+        if (reduce) snap() else tween(Motion.FAST_MS, easing = Motion.EaseOut),
     )
     val elapsed by remember(info) {
         derivedStateOf { NowPlayingMath.format(if (scrub.grabbed.value || holding) dragMs.longValue else NowPlayingMath.positionAt(info, now.value) ?: 0L) }

@@ -297,6 +297,7 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
     ) {
         Box(Modifier.size(thumbSize).graphicsLayer { translationX = thumbSize.toPx() * slide.value }.drawBehind { drawCircle(thumb.value) })
     }
+    if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("Toggle") }
 }
 
 /**
@@ -436,13 +437,23 @@ fun LevelSlider(
     if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.count++ }
 }
 
-/** Counts how often [LevelSlider] is composed again, for the test that a drag does not do it on every move. Off in the app. */
+/**
+ * Counts how often [LevelSlider] (in [count]) and the other animated controls (by name, in [named]) are composed again, for the tests that a drag, a flip
+ * or a press does not do it on every frame (the smoothness rule: animated values are read while drawing, not while composing). Off in the app.
+ */
 internal object RecomposeProbe {
     @Volatile
     var enabled = false
 
     @Volatile
     var count = 0
+
+    val named = HashMap<String, Int>()
+
+    /** Called from a `SideEffect` in the control, so it runs once for every composition of it. */
+    fun note(name: String) {
+        named[name] = (named[name] ?: 0) + 1
+    }
 }
 
 private const val HOLD_SETTLE_MS = 150L

@@ -2,6 +2,7 @@ package io.github.langkurst.ruru.ui
 
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -98,18 +99,6 @@ object Shapes {
     val Window = RoundedCornerShape(10.dp)
     val Pill = RoundedCornerShape(50)
 }
-/** One signature curve (Raycast's ease-out-quint), two durations. */
-object Motion {
-    val Quint = CubicBezierEasing(0.23f, 1f, 0.32f, 1f)
-    const val MOVE_MS = 300
-    const val HOVER_MS = 160
-
-    /** A page change: the old page is gone by 150 ms, the new one starts at 80 ms and has risen into place by 330 ms. */
-    const val PAGE_IN_MS = 250
-    const val PAGE_DELAY_MS = 80
-    const val PAGE_OUT_MS = 150
-}
-
 val LocalColors = staticCompositionLocalOf { DarkColors }
 val LocalType = staticCompositionLocalOf<RuruType> { error("RuruTheme is missing") }
 val LocalReduceMotion = staticCompositionLocalOf { false }
@@ -136,13 +125,14 @@ object Ruru {
         @Composable @ReadOnlyComposable get() = LocalType.current
 }
 
-/** For things that move after a user action: 300ms quint, or nothing with reduced motion. */
+/** For things that move after a user action: the panel duration (300 ms) on the ease-out curve, or nothing with reduced motion. */
 @Composable
-fun <T> moveSpec(): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) snap() else tween(Motion.MOVE_MS, easing = Motion.Quint)
+fun <T> moveSpec(): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) snap() else tween(Motion.PANEL_IN_MS, easing = Motion.EaseOut)
 
-/** For hover and press tints: 160ms quint, or nothing with reduced motion. */
+/** For hover and press tints: the fast duration (120 ms) on the ease-out curve; with reduced motion a plain fade of [Motion.REDUCED_FADE_MS]. */
 @Composable
-fun <T> hoverSpec(): FiniteAnimationSpec<T> = if (LocalReduceMotion.current) snap() else tween(Motion.HOVER_MS, easing = Motion.Quint)
+fun <T> hoverSpec(): FiniteAnimationSpec<T> =
+    if (LocalReduceMotion.current) tween(Motion.REDUCED_FADE_MS, easing = LinearEasing) else tween(Motion.FAST_MS, easing = Motion.EaseOut)
 
 @Composable
 fun RuruTheme(dark: Boolean = isSystemInDarkTheme(), reduceMotion: Boolean = false, content: @Composable () -> Unit) {

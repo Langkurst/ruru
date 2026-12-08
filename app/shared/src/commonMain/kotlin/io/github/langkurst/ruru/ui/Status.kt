@@ -81,7 +81,7 @@ fun StatusGlyph(glyph: Glyph, modifier: Modifier = Modifier) {
     seen[0] = glyph
     LaunchedEffect(glyph) {
         if (glyph == Glyph.Active && scale.floatValue < 1f) {
-            animate(scale.floatValue, 1f, animationSpec = tween(200, easing = Motion.Quint)) { v, _ -> scale.floatValue = v }
+            animate(scale.floatValue, 1f, animationSpec = tween(Motion.BASE_MS, easing = Motion.EaseOut)) { v, _ -> scale.floatValue = v }
         }
     }
     Box(modifier.size(14.dp), contentAlignment = Alignment.Center) {
@@ -286,7 +286,7 @@ fun Modifier.streamIn(index: Int): Modifier = if (index < 0) this else composed 
     val progress = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(index * 40L)
-        progress.animateTo(1f, tween(250, easing = Motion.Quint))
+        progress.animateTo(1f, tween(250, easing = Motion.EaseOut))
     }
     Modifier.graphicsLayer {
         val p = progress.value

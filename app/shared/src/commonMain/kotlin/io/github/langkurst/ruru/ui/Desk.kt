@@ -223,9 +223,9 @@ internal fun DeskLayout(
                     if (reduce) {
                         EnterTransition.None togetherWith ExitTransition.None
                     } else {
-                        (fadeIn(tween(Motion.PAGE_IN_MS, delayMillis = Motion.PAGE_DELAY_MS, easing = Motion.Quint)) +
-                            slideInVertically(tween(Motion.PAGE_IN_MS, delayMillis = Motion.PAGE_DELAY_MS, easing = Motion.Quint)) { rise }) togetherWith
-                            fadeOut(tween(Motion.PAGE_OUT_MS, easing = Motion.Quint))
+                        (fadeIn(tween(Motion.PANEL_IN_MS, delayMillis = Motion.PAGE_DELAY_MS, easing = Motion.EaseOut)) +
+                            slideInVertically(tween(Motion.PANEL_IN_MS, delayMillis = Motion.PAGE_DELAY_MS, easing = Motion.EaseOut)) { rise }) togetherWith
+                            fadeOut(tween(Motion.PANEL_OUT_MS, easing = Motion.EaseOut))
                     }
                 },
                 label = "page",
