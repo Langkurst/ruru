@@ -146,6 +146,24 @@ class MotionStatusTest {
     }
 
     @Test
+    fun `the strip says it is connecting while the link comes back`() {
+        val app = state(Phase.Connecting("QC"), battery = 80)
+        val h = MotionHarness.open(320, 90) {
+            stringResource(Res.string.header_connecting)
+            Column { StatusStrip(app, null, connectedMs = 100) }
+        } ?: return
+        try {
+            warm(h)
+            Thread.sleep(300)
+            val shown = h.advance(600)
+            h.capture("strip-connecting", shown)
+            assertTrue(ink(h, shown) > 100, "the connecting line is drawn")
+        } finally {
+            h.close()
+        }
+    }
+
+    @Test
     fun `a low battery stays until it is charged`() {
         var app by mutableStateOf(state(Phase.Connected, battery = 9, charging = false))
         val h = MotionHarness.open(320, 90) {
