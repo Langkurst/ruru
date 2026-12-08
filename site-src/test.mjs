@@ -227,6 +227,28 @@ for (const rel of pages) {
   check('hero: the home page has the field, loads hero.js deferred, and the CSP lets it run', /<div class="qf" aria-hidden="true">/.test(idx) && /<script src="hero.js" defer>/.test(idx) && /script-src 'self'/.test(fs.readFileSync(path.join(site, '_headers'), 'utf8')));
 }
 
+// ---- panel.js: the headline rises word by word (run against a tiny pretend page)
+{
+  const el = (tag) => ({ nodeType: 1, tag, childNodes: [], className: '', style: { v: {}, setProperty(k, x) { this.v[k] = x; } }, classList: { s: new Set(), add(c) { this.s.add(c); } },
+    appendChild(c) { this.childNodes.push(c); }, replaceChild(n, o) { const i = this.childNodes.indexOf(o); this.childNodes.splice(i, 1, ...(n.childNodes || [n])); }, set textContent(t) { this.childNodes = [{ nodeType: 3, nodeValue: t }]; } });
+  const txt = (t) => ({ nodeType: 3, nodeValue: t });
+  function run(h1text, { reduced = false, search = '' } = {}) {
+    const h1 = el('h1'); const dim = el('span');
+    h1.childNodes = [txt(h1text[0]), txt(' '), dim]; dim.childNodes = [txt(h1text[1])];
+    const document = { querySelector: () => h1, createDocumentFragment: () => el('frag'), createElement: el, createTextNode: txt };
+    const window = { matchMedia: () => ({ matches: reduced }), location: { search }, addEventListener() {} };
+    vm.runInNewContext(fs.readFileSync(path.join(site, 'panel.js'), 'utf8'), { window, document, Math });
+    const spans = []; (function walk(n) { n.childNodes.forEach((c) => { if (c.className === 'hl-w') spans.push(c); else if (c.childNodes && c.nodeType === 1) walk(c); }); })(h1);
+    return { h1, spans };
+  }
+  const a = run(['Ruru runs your headphones.', 'Noise modes, sound and battery.']);
+  check('panel: every word of the headline gets a span, in order, and the headline is marked ready', a.spans.map((s) => s.childNodes[0].nodeValue).join(' ') === 'Ruru runs your headphones. Noise modes, sound and battery.' && a.h1.classList.s.has('sp'));
+  check('panel: the words are numbered 0, 1, 2 and so on, and the ones after the tenth wait no longer', a.spans[0].style.v['--w'] === 0 && a.spans[3].style.v['--w'] === 3 && a.spans[a.spans.length - 1].style.v['--w'] === 8 && run(['a b c d e f g h i j k l m n', 'o']).spans.pop().style.v['--w'] === 10);
+  const ja = run(['Ruruはヘッドホンを操作します。', 'ノイズモード、音質、バッテリー。']);
+  check('panel: a language without spaces keeps each sentence as one piece', ja.spans.length === 2);
+  check('panel: reduced motion and ?static leave the headline alone', run(['One two', 'three'], { reduced: true }).spans.length === 0 && run(['One two', 'three'], { search: '?static' }).spans.length === 0);
+}
+
 const css = fs.readFileSync(path.join(site, 'styles.css'), 'utf8');
 const hides = css.match(/[^{}]*\.sr[^{}]*\{[^}]*opacity:\s*0[^}]*\}/g) || [];
 check('the reveal hides things only under html.js and no-preference motion', hides.length > 0 && hides.every((r) => /html\.js /.test(r)) && /@media \(prefers-reduced-motion: no-preference\) \{[^@]*html\.js \.sr \{ opacity: 0/.test(css));
