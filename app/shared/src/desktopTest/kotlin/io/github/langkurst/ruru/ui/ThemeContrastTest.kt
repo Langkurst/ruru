@@ -39,6 +39,20 @@ class ThemeContrastTest {
         assertTrue(ink3 >= 4.5, "$name ink-3 on bark is $ink3")
     }
 
+    private fun checkTicks(name: String, colours: RuruColors) {
+        val rest = contrast(colours.tickRest, colours.night)
+        println("contrast $name on night: unplayed tick %.2f".format(rest))
+        assertTrue(rest >= 3.0, "$name unplayed time-track ticks on night are $rest (non-text marks need 3:1)")
+        // ... and they stay apart from the played ones.
+        assertTrue(contrast(colours.ink2, colours.night) > rest * 1.3, "$name played ticks are clearly stronger than the unplayed ones")
+    }
+
+    @Test
+    fun `dark unplayed ticks have 3 to 1 on night`() = checkTicks("dark", DarkColors)
+
+    @Test
+    fun `light unplayed ticks have 3 to 1 on night`() = checkTicks("light", LightColors)
+
     @Test
     fun `dark ink-3 is readable on bark, the selected row`() = checkOnBark("dark", DarkColors)
 

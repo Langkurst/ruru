@@ -247,14 +247,18 @@ fun ListRow(
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = if (flat) Alignment.Top else Alignment.CenterVertically,
     ) {
-        if (glyph != null) {
-            // 20dp is the first line's height: the 14dp glyph is centred on it.
-            StatusGlyph(glyph, if (flat) Modifier.padding(top = 3.dp) else Modifier)
-            Spacer(Modifier.width(10.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Txt(title, if (selected || flat) Ruru.type.bodyMedium else Ruru.type.body, c.ink, maxLines = 1)
-            if (subtitle != null) Txt(subtitle, Ruru.type.small, c.ink3, Modifier.shimmer(waiting), maxLines = 1)
+        // The glyph and the words are centred in the row (a tall end slot, the 48dp star of a phone, makes the row taller than the words: the extra
+        // room is split above and below, so the highlight of a selected row has the same room round its text).
+        Row(Modifier.weight(1f).align(Alignment.CenterVertically), verticalAlignment = if (flat) Alignment.Top else Alignment.CenterVertically) {
+            if (glyph != null) {
+                // 20dp is the first line's height: the 14dp glyph is centred on it.
+                StatusGlyph(glyph, if (flat) Modifier.padding(top = 3.dp) else Modifier)
+                Spacer(Modifier.width(10.dp))
+            }
+            Column(Modifier.weight(1f)) {
+                Txt(title, if (selected || flat) Ruru.type.bodyMedium else Ruru.type.body, c.ink, maxLines = 1)
+                if (subtitle != null) Txt(subtitle, Ruru.type.small, c.ink3, Modifier.shimmer(waiting), maxLines = 1)
+            }
         }
         if (end != null) {
             Spacer(Modifier.width(8.dp))

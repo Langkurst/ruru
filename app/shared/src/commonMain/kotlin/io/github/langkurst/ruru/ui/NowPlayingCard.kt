@@ -469,7 +469,7 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
                 // Read in the draw step only: the bar moves without the card being composed again.
                 .drawBehind {
                     if (flat) {
-                        // A time track of evenly spaced ticks: the ones played in ink-2, the rest in ink-4.
+                        // A time track of evenly spaced ticks: the ones played in ink-2, the rest in the rest tick colour (3:1 on night).
                         val inset = if (seekable) thumbR else 1.dp.toPx()
                         val left = inset
                         val right = size.width - inset
@@ -481,7 +481,7 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
                         for (i in 0 until count) {
                             val at = i / (count - 1).toFloat()
                             val x = left + (right - left) * at
-                            drawLine(if (at <= f) c.ink2 else c.ink4, Offset(x, y - tickH / 2), Offset(x, y + tickH / 2), stroke, StrokeCap.Round)
+                            drawLine(if (at <= f) c.ink2 else c.tickRest, Offset(x, y - tickH / 2), Offset(x, y + tickH / 2), stroke, StrokeCap.Round)
                         }
                         if (seekable) {
                             val px = left + (right - left) * f

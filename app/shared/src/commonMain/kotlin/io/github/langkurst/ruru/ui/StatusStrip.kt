@@ -1,13 +1,7 @@
 package io.github.langkurst.ruru.ui
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.EnterTransition
-import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -78,11 +73,19 @@ internal fun stripKind(phase: Phase, battery: Int?, charging: Boolean?, switchin
 }
 
 /**
- * A flat row at the top of the Headphones tab (phone) and the detail pane (computer): a small glyph and one plain line, over a hairline. It grows in and
- * fades out; with reduced motion it only fades, in under 120 ms. The "Connected" tick draws itself and goes after 3 s.
+ * A flat row at the top of the Headphones tab (phone) and the detail pane (computer): a small glyph and one plain line, over a hairline. Its height is
+ * reserved for as long as it shows, so nothing below it moves while it comes and goes (one step when it first shows and one when it has faded out); inside
+ * that height only its opacity and a 6dp lift move, in a graphics layer. With reduced motion it only fades, in under 120 ms. The "Connected" tick draws
+ * itself and goes after 3 s; [connectedTick] is off where the screen already says "Connected" itself (the phone's header), so it is said once.
  */
 @Composable
-internal fun StatusStrip(state: AppState, switchingTo: String?, modifier: Modifier = Modifier, connectedMs: Long = CONNECTED_TICK_MS) {
+internal fun StatusStrip(
+    state: AppState,
+    switchingTo: String?,
+    modifier: Modifier = Modifier,
+    connectedMs: Long = CONNECTED_TICK_MS,
+    connectedTick: Boolean = true,
+) {
     val c = Ruru.colors
     val reduce = LocalReduceMotion.current
     val connected = state.phase == Phase.Connected
@@ -90,7 +93,7 @@ internal fun StatusStrip(state: AppState, switchingTo: String?, modifier: Modifi
     var justConnected by remember { mutableStateOf(false) }
     var wasConnected by remember { mutableStateOf(connected) }
     LaunchedEffect(connected) {
-        if (connected && !wasConnected) {
+        if (connected && !wasConnected && connectedTick) {
             justConnected = true
             delay(connectedMs)
         }
@@ -101,14 +104,29 @@ internal fun StatusStrip(state: AppState, switchingTo: String?, modifier: Modifi
     // The last thing said stays on show while the strip fades out.
     var shown by remember { mutableStateOf(kind) }
     if (kind != null) shown = kind
-    val enter = if (reduce) fadeIn(tween(Motion.REDUCED_FADE_MS)) else fadeIn(Motion.out(Motion.BASE_MS)) + expandVertically(Motion.out(Motion.PANEL_IN_MS))
-    val exit = if (reduce) fadeOut(tween(Motion.REDUCED_FADE_MS)) else fadeOut(tween(Motion.PANEL_OUT_MS, easing = Motion.Exit)) + shrinkVertically(tween(Motion.PANEL_OUT_MS, easing = Motion.Exit))
-    AnimatedVisibility(kind != null, modifier, enter = enter, exit = exit) {
-        val what = shown ?: return@AnimatedVisibility
+    val visible = kind != null
+    val opacity = remember { Animatable(if (visible) 1f else 0f) }
+    // The row's place in the layout: from the moment it shows until it has faded out.
+    var inLayout by remember { mutableStateOf(visible) }
+    LaunchedEffect(visible, reduce) {
+        if (visible) {
+            inLayout = true
+            opacity.animateTo(1f, if (reduce) tween(Motion.REDUCED_FADE_MS) else Motion.out(Motion.PANEL_IN_MS))
+        } else {
+            opacity.animateTo(0f, if (reduce) tween(Motion.REDUCED_FADE_MS) else tween(Motion.PANEL_OUT_MS, easing = Motion.Exit))
+            inLayout = false
+        }
+    }
+    val what = shown
+    if ((visible || inLayout) && what != null) {
         Row(
-            Modifier
+            modifier
                 .fillMaxWidth()
                 .heightIn(min = 34.dp)
+                .graphicsLayer {
+                    alpha = opacity.value
+                    if (!reduce) translationY = -(1f - opacity.value) * 6.dp.toPx()
+                }
                 .drawBehind { drawRect(c.lineSoft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
                 .padding(horizontal = 16.dp, vertical = 6.dp)
                 .semantics { liveRegion = LiveRegionMode.Polite },

@@ -48,7 +48,10 @@ data class RuruColors(
     val alarm: Color,
     val calm: Color,
     val isDark: Boolean,
-)
+) {
+    /** The unplayed ticks of the time track and other thin marks that must still be seen: ink at 40% (dark) or 52% (light), at least 3:1 on night (ThemeContrastTest). */
+    val tickRest: Color get() = ink.copy(alpha = if (isDark) 0.40f else 0.52f)
+}
 
 private val DarkInk = Color(0xFFEDECE6)
 private val LightInk = Color(0xFF1A1914)

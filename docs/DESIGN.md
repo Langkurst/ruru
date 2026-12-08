@@ -76,29 +76,38 @@ The accent appears in at most two places on a screen (on the wide Sound page: th
 
 ## Motion
 
-Everything that moves takes its numbers from one object, `Motion` (`ui/Motion.kt`). Nothing else holds a duration,
-an easing or a spring.
+The controls and touches below take their numbers from one object, `Motion` (`ui/Motion.kt`). Every token in it is
+used; a token that nothing uses is deleted. Some older animations still hold their own numbers (listed under the
+table), and the website's live app window has its own timings.
 
 | Token | Value | Used for |
 | --- | --- | --- |
 | fast | 120ms | hover and press tints, the press dip, the thumb of a slider fading in |
 | base | 180ms | a rolling figure, the active dot |
 | panel | 300ms in, 200ms out | things that move after a click: a panel opening, the status strip |
-| reveal | 450ms | a page's panels rising in |
-| hero | 800ms | the website's live app window only |
+| tick | 250ms | a confirmed tick drawing itself |
+| hold | 600ms, drains in 200ms | a hold-to-confirm ring filling and emptying |
+| reduced fade | 100ms | the longest a fade lasts under reduced motion |
 | ease-out | `cubic-bezier(.16, 1, .3, 1)` | the default for anything that arrives |
-| ease-in-out | `cubic-bezier(.65, 0, .35, 1)` | a move that starts and ends at rest |
 | exit | `cubic-bezier(.4, 0, .2, 1)` | things that leave |
 | pop | `cubic-bezier(.34, 1.45, .64, 1)`, 200ms at most | the star when it is saved |
 | snap | spring, damping 0.97, stiffness 840 | coming back after a press |
-| settle | spring, damping 0.95, stiffness 320 | defined, not used yet |
-| glide | spring, damping 1.0, stiffness 400 | a slider thumb gliding to a figure the headphones report (`Scrub.kt`) |
+
+Still outside `Motion`, as they were before it existed (they move to it when they are next touched):
+
+- `Scrub.kt`: the slider thumb's own springs, damping 1.0 at stiffness 400 (gliding to a figure the headphones report)
+  and 1500 (settling on its step after a release). It has no token because it is a spring of its own kind.
+- `Status.kt`: the spinner turns once a second (`tween(1000)`), the shimmer sweeps once every 1.6s, and a page's panels
+  rise in 250ms (`tween(250)`).
+- `DropZone.kt`, `RuruOwl.kt` and `VotePill.kt`: the drop zone's spring, the owl's blink and lift, and the vote
+  pill's roll and wings, each with its own durations.
 
 The rules that keep it smooth:
 
 - An animated value is read in a graphics layer or a draw step, never in composition, and only transforms and alpha
-  move. `MotionRecompositionTest` counts recompositions while a switch flips and a slider is dragged. It fails if
-  an animated value is read where it would recompose (tried on the switch: it fails).
+  move. `MotionRecompositionTest` counts how often each animated control composes while it animates: the switch, the
+  slider and its number chip, the pill, a rolling figure, the star and the press dip. Each test fails when its control
+  reads its animated value in composition (tried on every one).
 - Every animation can be interrupted. They are `Animatable` or `animate*AsState`, so a second press starts from where
   the first one is.
 - Reduced motion (Windows "Show animations" off, macOS "Reduce motion", Android animator scale 0) turns every move
@@ -117,25 +126,33 @@ What the person sees:
 - **Status strip**: one flat row at the top of the phone Headphones tab and of the computer's detail pane. It says
   one thing at a time, and only what the app already knows: connecting (spinner), a mode change waiting (spinner,
   "Switching to Quiet"), a battery under 15% and not charging, or "Connected" with a tick for 3s after the
-  connection comes up. It grows in and fades out. The status of asleep or off the head is not shown, because the
-  app does not know it.
+  connection comes up. Its height is kept for as long as it shows, so nothing below it moves while it fades; inside
+  that height only its opacity and a 6dp lift move. The phone header already says "Connected", so there the strip
+  leaves the tick out and it is said once. The status of asleep or off the head is not shown, because the app does
+  not know it.
 - **STATUS**: the phone header and the Devices page show the word STATUS (small uppercase, ink-3) over its value.
   A LAST SEEN beside it is left out until Ruru records when the headphones were last connected.
 - **Number chip**: while a Volume or Noise cancelling slider is held, its figure sits above the thumb in an ink chip
   that fades in (fast) and out (160ms). It stays inside the track at both ends.
 - **Rolling figures**: a figure rolls (old digit up and out, new digit up from below, base) only when the person
-  pressed something. While dragging, and for a figure the headphones pushed, it changes at once.
-- **Segmented pill**: the filled block glides to the new option in 240ms on ease-out while the labels cross-fade.
+  pressed something. While dragging, and for a figure the headphones pushed, it changes at once. Only a digit that
+  changes rolls; any other character (the Japanese 中, the Korean 분) is plain text at its own width. A second change
+  while a roll runs carries on from where it is.
+- **Segmented pill**: the filled block glides to the new option in 240ms on ease-out while the labels cross-fade. With
+  reduced motion the block does not travel: the old place fades out and the new one fades in, within 100ms.
 - **Star and switch**: saving a favourite pops the star (0.85 to 1, pop curve, fill at once); un-saving only fades. A
   switch's thumb widens by a fifth while it is pressed, towards the middle of the track.
 - **Press**: a button, row or pill dips to 0.96 in fast and comes back on the snap spring.
 - **Hold to confirm**: Remove a mode, Reset to flat and Delete a profile can be done directly by holding the button for
   0.6s. A ring fills round the button as you hold; let go early and it drains (200ms) and nothing happens. A
   press that ends early is the ordinary click, which opens the question for all three. The keyboard (Enter, Space)
-  and a screen reader's activate take that same route, so they ask the question too and never act at once.
+  and a screen reader's activate take that same route, so they ask the question too and never act at once. The
+  question sits where the button was (for Reset to flat on the Sound tab, in the title row where its link was),
+  takes the focus on Cancel, and gives it back to the button when it is cancelled.
 - **Explaining lines**: Wind Block and Immersive Audio each have one plain 12sp ink-3 line under them saying what
   they do.
-- **Time track** (Now playing): evenly spaced ticks, 5dp apart. The played ones are ink-2 and the rest ink-4. On a
+- **Time track** (Now playing): evenly spaced ticks, 5dp apart. The played ones are ink-2 and the rest are ink at 40% (dark) or 52% (light), which is at
+  least 3:1 on night (`ThemeContrastTest`). On a
   computer the time under the pointer shows in a small ink chip above the ticks. From one to 59 minutes left, the
   time left reads whole minutes rounded down (2:12 left is "2 min left") if the track keeps 120dp, and "-11:02" if not. Dragging, tapping and the
   keyboard seek as before.

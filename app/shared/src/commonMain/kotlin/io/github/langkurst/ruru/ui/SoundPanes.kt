@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -321,14 +322,32 @@ private fun RemoveConfirm(mode: ListeningMode, onRemove: (ListeningMode) -> Unit
 /** A question over Yes and Cancel, in the look of [RemoveConfirm]: one line of words, then a danger button and a plain one. Tap, Enter and a screen reader's activate all reach these buttons. */
 @Composable
 internal fun ConfirmAsk(question: String, yes: String, onYes: () -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier) {
+    // The focus moves to the question when it opens, on Cancel (the safe answer), so Enter does not confirm by accident.
+    val cancelFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { cancelFocus.requestFocus() } }
     Column(modifier.fillMaxWidth().padding(vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
         Txt(question, Ruru.type.body, Ruru.colors.ink2)
         Spacer(Modifier.height(8.dp))
         ButtonRow {
             QuietButton(yes, onYes, small = true, danger = true)
-            QuietButton(stringResource(Res.string.action_cancel), onCancel, small = true)
+            QuietButton(stringResource(Res.string.action_cancel), onCancel, Modifier.focusRequester(cancelFocus), small = true)
         }
     }
+}
+
+/**
+ * For the control that opens a [ConfirmAsk]: put the returned requester on it ([focusRequester]) and the focus comes back to it when the question
+ * closes (Cancel). When the question closes because the thing it asked about happened, the control may be gone, and nothing is focused.
+ */
+@Composable
+internal fun rememberFocusBack(asking: Boolean): androidx.compose.ui.focus.FocusRequester {
+    val back = remember { androidx.compose.ui.focus.FocusRequester() }
+    val was = remember { BooleanArray(1) }
+    androidx.compose.runtime.LaunchedEffect(asking) {
+        if (was[0] && !asking) runCatching { back.requestFocus() }
+        was[0] = asking
+    }
+    return back
 }
 
 /** "Quiet confirmed by the headphones" and how long it took, pinned to the bottom of the detail pane over a hairline. */

@@ -1,6 +1,7 @@
 package io.github.langkurst.ruru.ui
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.animate
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
@@ -62,67 +63,91 @@ internal object UserInput {
 
 /**
  * A figure in mono. When it changes because the person pressed something, each changed digit rolls: the old one leaves upward, the new one comes in from
- * below, over [Motion.BASE_MS] on the ease-out curve. While dragging, and for a figure the headphones pushed, it changes at once. The roll is drawn from one
- * progress value read only while drawing, so a roll composes nothing per frame; a second change while it runs starts from the figure on show.
+ * below, over [Motion.BASE_MS] on the ease-out curve. While dragging, and for a figure the headphones pushed, it changes at once. Only a digit that
+ * changes rolls; every other character is plain text at its own measured width, so a figure with a wide character in it ("31中22") lays out as text does.
+ * The roll is drawn from one position value read only while drawing, so a roll composes nothing per frame. The figures are kept as a short history and the
+ * position moves along it, so a second change while a roll runs carries on from the figure on show and never jumps back.
  */
 @Composable
 internal fun RollingFigure(text: String, style: TextStyle, colour: Color, modifier: Modifier = Modifier) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val reduce = LocalReduceMotion.current
-    val holder = remember { RollHolder(text) }
-    var roll = false
-    if (holder.cur != text) {
-        roll = !reduce && UserInput.rolls()
-        // The figure on show (the old one, or the old one half rolled) is what the new roll leaves.
-        holder.prev = holder.cur
-        holder.cur = text
-        holder.rollPending = roll
-        holder.changed = true
+    val reel = remember { Reel(text) }
+    if (reel.latest != text) {
+        val roll = !reduce && UserInput.rolls()
+        reel.history = if (roll) reel.history + text else listOf(text)
+        reel.snap = !roll
+        reel.generation++
     }
-    val progress = remember { mutableFloatStateOf(1f) }
-    var generation by remember { mutableIntStateOf(0) }
     SideEffect {
-        if (holder.changed) {
-            holder.changed = false
-            progress.floatValue = if (holder.rollPending) 0f else 1f
-            if (holder.rollPending) generation++
+        if (reel.snap) {
+            reel.snap = false
+            reel.shown.floatValue = 0f
+        }
+        reel.tick.intValue++
+    }
+    LaunchedEffect(reel.generation) {
+        if (reel.history.size > 1) {
+            animate(reel.shown.floatValue, reel.history.lastIndex.toFloat(), 0f, Motion.out(Motion.BASE_MS)) { v, _ -> reel.shown.floatValue = v }
+            reel.history = listOf(reel.history.last())
+            reel.shown.floatValue = 0f
+            reel.tick.intValue++
         }
     }
-    LaunchedEffect(generation) {
-        if (generation > 0) Animatable(progress.floatValue).animateTo(1f, Motion.out(Motion.BASE_MS)) { progress.floatValue = value }
-    }
-    val charWidth = measurer.measure("0", style).size.width
-    val lineHeight = measurer.measure("0", style).size.height
-    val width = charWidth * text.length
+    // Each character where plain text would put it (a wide one is as wide as it is); the line is as tall as the tallest of them.
+    val layouts = remember(text, style) { text.map { measurer.measure(it.toString(), style) } }
+    val whole = remember(text, style) { measurer.measure(text, style) }
+    val starts = remember(text, style) { text.indices.map { measurer.measure(text.substring(0, it), style).size.width } }
+    val lineHeight = maxOf(whole.size.height, layouts.maxOfOrNull { it.size.height } ?: 0)
+    val width = whole.size.width
     Box(
         modifier
             .size(with(density) { width.toDp() }, with(density) { lineHeight.toDp() })
             .semantics { this.text = AnnotatedString(text) }
             .drawBehind {
-                val p = progress.floatValue
-                val cur = holder.cur
-                val prev = holder.prev
+                reel.tick.intValue // a change that needs no roll still draws
+                val history = reel.history
+                val last = history.lastIndex
+                val at = reel.shown.floatValue.coerceIn(0f, last.toFloat())
+                val i0 = at.toInt().coerceAtMost(last)
+                val frac = at - i0
+                val from = history[i0]
+                val to = history[(i0 + 1).coerceAtMost(last)]
+                val now = history[last]
                 clipRect {
-                    cur.forEachIndexed { k, ch ->
-                        val old = prev.getOrNull(prev.length - cur.length + k)
-                        val x = (k * charWidth).toFloat()
-                        if (p >= 1f || old == null || old == ch) {
-                            drawText(measurer.measure(ch.toString(), style), colour, Offset(x, 0f))
-                        } else {
-                            drawText(measurer.measure(old.toString(), style), colour.copy(alpha = colour.alpha * (1f - p)), Offset(x, -p * lineHeight))
-                            drawText(measurer.measure(ch.toString(), style), colour.copy(alpha = colour.alpha * p), Offset(x, (1f - p) * lineHeight))
+                    now.forEachIndexed { k, _ ->
+                        val x = (starts.getOrNull(k) ?: 0).toFloat()
+                        val before = from.getOrNull(from.length - now.length + k)
+                        val after = to.getOrNull(to.length - now.length + k)
+                        fun glyph(ch: Char, alpha: Float, dy: Float) {
+                            val layout = if (ch == text.getOrNull(k)) layouts[k] else measurer.measure(ch.toString(), style)
+                            drawText(layout, colour.copy(alpha = colour.alpha * alpha), Offset(x, dy))
+                        }
+                        val rolls = frac > 0f && after != null && after.isDigit() && (before == null || before.isDigit()) && before != after
+                        when {
+                            rolls -> {
+                                if (before != null) glyph(before, 1f - frac, -frac * lineHeight)
+                                glyph(after!!, frac, (1f - frac) * lineHeight)
+                            }
+                            frac > 0f -> (after ?: before)?.let { glyph(it, 1f, 0f) }
+                            else -> before?.let { glyph(it, 1f, 0f) }
                         }
                     }
                 }
             },
     )
+    if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("RollingFigure") }
 }
 
-private class RollHolder(var cur: String) {
-    var prev: String = cur
-    var rollPending = false
-    var changed = false
+/** The figures a [RollingFigure] has shown and is going to show (the last is the text now), and where it is along them (a whole number is at rest). */
+private class Reel(first: String) {
+    var history: List<String> = listOf(first)
+    var snap = false
+    var generation = 0
+    val shown = mutableFloatStateOf(0f)
+    val tick = mutableIntStateOf(0)
+    val latest: String get() = history.last()
 }
 
 /**
@@ -174,16 +199,15 @@ internal fun rememberHold(): HoldState = remember { HoldState() }
 
 /**
  * Hold to confirm. A press that stays down for [Motion.HOLD_MS] runs [onHeld] while a ring fills round the button (see [holdRing]); if the press ends
- * early the ring drains. The held press does not also click. A press that ends early is an ordinary click, unless [holdOnly] is set: then it does
- * nothing and only the hold acts. A keyboard press (Enter, Space) and an accessibility click never come through here; they reach the button's own
+ * early the ring drains. The held press does not also click. A press that ends early is an ordinary click. A keyboard press (Enter, Space) and an accessibility click never come through here; they reach the button's own
  * click, which stays the direct route. Put this before the button's `clickable` in the modifier chain so it sees the press first.
  */
 @Composable
-internal fun Modifier.holdGesture(state: HoldState, enabled: Boolean = true, holdOnly: Boolean = false, onHeld: () -> Unit): Modifier {
+internal fun Modifier.holdGesture(state: HoldState, enabled: Boolean = true, onHeld: () -> Unit): Modifier {
     if (!enabled) return this
     val reduce = LocalReduceMotion.current
     val latest by androidx.compose.runtime.rememberUpdatedState(onHeld)
-    return this.pointerInput(state, holdOnly, reduce) {
+    return this.pointerInput(state, reduce) {
         kotlinx.coroutines.coroutineScope {
         val scope = this
         awaitEachGesture {
@@ -200,7 +224,7 @@ internal fun Modifier.holdGesture(state: HoldState, enabled: Boolean = true, hol
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val change = event.changes.firstOrNull() ?: break
                 if (!change.pressed) {
-                    if (held || holdOnly) change.consume()
+                    if (held) change.consume()
                     break
                 }
                 // Sliding off the button ends the hold without acting.

@@ -420,7 +420,7 @@ private fun ReadyCard(state: UpdateState.Ready, updates: Updates) {
 
 /** Small text that does something when pressed: ink-3, ink on hover, a ring on keyboard focus. */
 @Composable
-internal fun LinkText(text: String, icon: NavIcon? = null, onHold: (() -> Unit)? = null, holdOnly: Boolean = false, onClick: () -> Unit) {
+internal fun LinkText(text: String, icon: NavIcon? = null, onHold: (() -> Unit)? = null, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = Ruru.colors
     val hold = rememberHold()
     val interaction = remember { MutableInteractionSource() }
@@ -428,8 +428,8 @@ internal fun LinkText(text: String, icon: NavIcon? = null, onHold: (() -> Unit)?
     val colour by animateColorAsState(if (hovered) c.ink else c.ink3, hoverSpec())
     val shape = RoundedCornerShape(4.dp)
     Row(
-        Modifier
-            .holdGesture(hold, enabled = onHold != null, holdOnly = holdOnly) { onHold?.invoke() }
+        modifier
+            .holdGesture(hold, enabled = onHold != null) { onHold?.invoke() }
             .focusRing(interaction, shape)
             .clip(shape)
             .holdRing(hold, c.ink, 4.dp)

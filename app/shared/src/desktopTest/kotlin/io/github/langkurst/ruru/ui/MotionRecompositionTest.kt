@@ -2,7 +2,10 @@
 
 package io.github.langkurst.ruru.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -69,6 +72,90 @@ class MotionRecompositionTest {
         }
     }
 
+    private fun composed(name: String) = RecomposeProbe.named[name] ?: 0
+
+    /** Runs [body] with the probe on and the counts cleared after the first frames (the words and fonts load then). */
+    private fun probing(s: ImageComposeScene, body: () -> Unit) {
+        RecomposeProbe.enabled = true
+        try {
+            repeat(5) { frames(s, 4); Thread.sleep(20) }
+            RecomposeProbe.named.clear()
+            body()
+        } finally {
+            RecomposeProbe.enabled = false
+            s.close()
+        }
+    }
+
+    @Test
+    fun `the number chip fading in and out does not compose the slider`() {
+        val s = scene { LevelSlider(value = 10, range = 0..30, onCommit = { }, label = "Volume", live = true, chip = true) } ?: return
+        probing(s) {
+            s.sendPointerEvent(PointerEventType.Press, Offset(100f, 14f))
+            frames(s, 60) // the chip fades in over 120 ms
+            s.sendPointerEvent(PointerEventType.Release, Offset(100f, 14f))
+            frames(s, 80) // and out over 160 ms
+            assertTrue(composed("LevelSlider") <= 1, "the slider composed ${composed("LevelSlider")} times while the chip faded in and out")
+        }
+    }
+
+    @Test
+    fun `the gliding pill does not compose the segmented control once per frame`() {
+        var selected by mutableIntStateOf(0)
+        val s = scene { Segmented(listOf(0 to "Off", 1 to "Still", 2 to "Motion"), selected, { selected = it }, "Immersive Audio") } ?: return
+        probing(s) {
+            selected = 2
+            frames(s, 100) // the block glides for 240 ms and the labels cross-fade
+            selected = 0
+            frames(s, 100)
+            assertTrue(composed("Segmented") <= 3, "the segmented control composed ${composed("Segmented")} times during two glides")
+        }
+    }
+
+    @Test
+    fun `a rolling figure does not compose once per frame`() {
+        var text by mutableStateOf("22 of 31")
+        val s = scene { RollingFigure(text, Ruru.type.mono, Ruru.colors.ink) } ?: return
+        probing(s) {
+            UserInput.reset()
+            UserInput.pressed()
+            text = "23 of 31"
+            frames(s, 80) // the roll takes 180 ms
+            UserInput.pressed()
+            text = "24 of 31"
+            frames(s, 80)
+            assertTrue(composed("RollingFigure") <= 4, "the figure composed ${composed("RollingFigure")} times during two rolls")
+            UserInput.reset()
+        }
+    }
+
+    @Test
+    fun `the saved star does not compose once per frame`() {
+        var fav by mutableStateOf(false)
+        val s = scene { FavouriteStar("Quiet", fav) { fav = it } } ?: return
+        probing(s) {
+            fav = true
+            frames(s, 80) // the pop takes 200 ms
+            fav = false
+            frames(s, 80)
+            assertTrue(composed("FavouriteStar") <= 3, "the star composed ${composed("FavouriteStar")} times while it popped and faded")
+        }
+    }
+
+    @Test
+    fun `a pressed button does not compose once per frame`() {
+        val interaction = androidx.compose.foundation.interaction.MutableInteractionSource()
+        val s = scene { Box(Modifier.pressSpring(interaction).size(80.dp, 40.dp)) } ?: return
+        probing(s) {
+            val press = androidx.compose.foundation.interaction.PressInteraction.Press(Offset.Zero)
+            kotlinx.coroutines.runBlocking { interaction.emit(press) }
+            frames(s, 60) // dips over 120 ms
+            kotlinx.coroutines.runBlocking { interaction.emit(androidx.compose.foundation.interaction.PressInteraction.Release(press)) }
+            frames(s, 80) // and springs back
+            assertTrue(composed("pressSpring") <= 3, "the press scale composed ${composed("pressSpring")} times for one press")
+        }
+    }
+
     @Test
     fun `a slider drag does not compose the panel around it for the moves`() {
         var value by mutableIntStateOf(10)
@@ -83,6 +170,7 @@ class MotionRecompositionTest {
         try {
             frames(s, 3)
             panel = 0
+            RecomposeProbe.named.clear()
             s.sendPointerEvent(PointerEventType.Press, Offset(20f, 14f))
             frames(s, 1)
             var x = 20f
@@ -94,6 +182,8 @@ class MotionRecompositionTest {
             s.sendPointerEvent(PointerEventType.Release, Offset(x, 14f))
             frames(s, 100)
             assertEquals(0, panel, "the panel around the slider composed $panel times while it was dragged (the slider reads no state the panel does)")
+            // The slider itself: its thumb is read while drawing, so about 230 moves compose it at most for the first press, never once per move.
+            assertTrue(composed("LevelSlider") <= 2, "the slider composed ${composed("LevelSlider")} times during one drag")
         } finally {
             RecomposeProbe.enabled = false
             s.close()

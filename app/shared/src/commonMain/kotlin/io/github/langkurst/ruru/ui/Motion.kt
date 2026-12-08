@@ -26,10 +26,6 @@ object Motion {
     const val PANEL_IN_MS = 300
     /** A panel or a page going out. */
     const val PANEL_OUT_MS = 200
-    /** A reveal: something drawn in, such as a tick or a ring. */
-    const val REVEAL_MS = 450
-    /** A hero moment, such as the owl or a first connection. */
-    const val HERO_MS = 800
     /** The longest a fade lasts when reduced motion is on. */
     const val REDUCED_FADE_MS = 100
     /** The pop curve overshoots, so it is never used for longer than this. */
@@ -45,8 +41,6 @@ object Motion {
     // Easings.
     /** Things arriving and settling (ease-out, strong). */
     val EaseOut = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)
-    /** Things that move from one place to another and stop. */
-    val EaseInOut = CubicBezierEasing(0.65f, 0f, 0.35f, 1f)
     /** A small overshoot for a thing that lands: a saved star. At most [POP_MAX_MS]. */
     val Pop = CubicBezierEasing(0.34f, 1.45f, 0.64f, 1f)
     /** Things leaving. */
@@ -55,12 +49,6 @@ object Motion {
     // Springs. Damping ratio, stiffness.
     /** A press coming back: quick and almost no overshoot. */
     fun <T> snap(): SpringSpec<T> = spring(dampingRatio = 0.97f, stiffness = 840f)
-    /** Something settling into place. */
-    fun <T> settle(): SpringSpec<T> = spring(dampingRatio = 0.95f, stiffness = 320f)
-    /** A lively landing, with a visible overshoot. */
-    fun <T> pop(): SpringSpec<T> = spring(dampingRatio = 0.57f, stiffness = 424f)
-    /** A pill or a thumb gliding between two places without any overshoot. */
-    fun <T> glide(): SpringSpec<T> = spring(dampingRatio = 1.0f, stiffness = 400f)
 
     /** [tween] on the ease-out curve, the usual way to fade or move a value for [ms]. */
     fun <T> out(ms: Int): FiniteAnimationSpec<T> = tween(ms, easing = EaseOut)

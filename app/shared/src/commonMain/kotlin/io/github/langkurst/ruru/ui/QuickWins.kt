@@ -24,6 +24,7 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -159,6 +160,7 @@ internal fun FavouriteStar(mode: String, favourite: Boolean, onChange: (Boolean)
     ) {
         Canvas(Modifier.size(16.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }) { drawStar(tone, fill.value) }
     }
+    if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("FavouriteStar") }
 }
 
 /** The star outline always, and its fill at [fill] (0 to 1) of the colour's own strength. */

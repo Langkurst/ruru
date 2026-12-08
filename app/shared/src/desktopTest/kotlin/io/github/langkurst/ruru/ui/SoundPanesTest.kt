@@ -30,6 +30,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -271,6 +272,31 @@ class SoundPanesTest {
         onUi { press(scene, "Cancel") }
         onUi { for (i in 13..16) scene.render(i * 50_000_000L) }
         assertTrue(onUi { texts(scene) }.none { it.startsWith("Reset the equaliser") }, "Cancel closes it")
+    }
+
+    private fun focusedText(scene: ImageComposeScene): String? {
+        var found: String? = null
+        fun walk(n: SemanticsNode) {
+            if (found == null && n.config.getOrNull(SemanticsProperties.Focused) == true) found = n.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.rootSemanticsNode) }
+        return found
+    }
+
+    @Test
+    fun `the Reset question takes the place of the link, takes the focus, and Cancel gives it back`() = withPage(tilted) { scene, onUi, _ ->
+        val link = onUi { boundsOf(scene) { it == "Reset to flat" } }!!
+        val label = onUi { boundsOf(scene) { it.equals("Equaliser", ignoreCase = true) } }!!
+        onUi { press(scene, "Reset to flat") }
+        onUi { for (i in 9..16) scene.render(i * 50_000_000L) }
+        val question = onUi { boundsOf(scene) { it == "Reset the equaliser to flat?" } }!!
+        assertTrue(question.left > label.right, "the question is in the title row, where the link was, not a block above the sliders: $question next to $label")
+        assertTrue(question.top <= link.bottom, "it starts at the height of the link: $question and $link")
+        assertEquals("Cancel", onUi { focusedText(scene) }, "the focus moves to the question, on the safe answer")
+        onUi { press(scene, "Cancel") }
+        onUi { for (i in 17..24) scene.render(i * 50_000_000L) }
+        assertEquals("Reset to flat", onUi { focusedText(scene) }, "Cancel gives the focus back to the link")
     }
 
     @Test

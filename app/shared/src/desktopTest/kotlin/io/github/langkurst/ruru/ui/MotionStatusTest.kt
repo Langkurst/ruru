@@ -1,6 +1,10 @@
 package io.github.langkurst.ruru.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -46,11 +50,18 @@ class MotionStatusTest {
         return p.count { it != bg }
     }
 
+    /** How much light is on the screen above the background (it grows as something fades in, even where no new pixel is touched). */
+    private fun glow(h: MotionHarness, image: org.jetbrains.skia.Image): Long {
+        val p = h.pixels(image)
+        val bg = (p[p.size - 1] shr 16) and 0xFF
+        return p.sumOf { (((it shr 16) and 0xFF) - bg).coerceAtLeast(0).toLong() }
+    }
+
     /** Strings come from the resource files on another thread: let them arrive in real time without moving the animation much. */
     private fun warm(h: MotionHarness) = repeat(40) { h.advance(1); Thread.sleep(15) }
 
     @Test
-    fun `the strip grows in and fades up, then the connected tick leaves after three seconds`() {
+    fun `the strip fades up, then the connected tick leaves after three seconds`() {
         var app by mutableStateOf(state(Phase.Starting))
         val h = MotionHarness.open(320, 90) {
             // Reading the words once up front loads them, so the strip's own first frame has its text.
@@ -66,15 +77,69 @@ class MotionStatusTest {
             h.capture("strip-1-start", a)
             h.capture("strip-2-growing", b)
             h.capture("strip-3-shown", c)
-            val (na, nb, nc) = Triple(ink(h, a), ink(h, b), ink(h, c))
-            assertTrue(na < nb && nb < nc, "it grows and fades in: $na < $nb < $nc")
+            val (na, nb, nc) = Triple(glow(h, a), glow(h, b), glow(h, c))
+            assertTrue(na < nb && nb < nc, "it fades in: $na < $nb < $nc")
             val mid = h.advance(400)
-            assertEquals(nc, ink(h, mid), "it stays still while it is shown (tick drawn): ${ink(h, mid)}")
+            assertEquals(ink(h, c), ink(h, mid), "it stays still while it is shown (tick drawn): ${ink(h, mid)}")
             // The delay runs in real time (as it does in the app), so wait it out for real, then let the fade play.
             Thread.sleep(1_700)
             h.advance(20)
             val gone = h.advance(500)
             assertEquals(0, ink(h, gone), "and is gone once the three seconds and the fade are up")
+        } finally {
+            h.close()
+        }
+    }
+
+    @Test
+    fun `nothing below the strip moves while it fades in and out`() {
+        var waiting by mutableStateOf<String?>(null)
+        val app = state(Phase.Connected, battery = 80)
+        val h = MotionHarness.open(320, 120) {
+            stringResource(Res.string.status_strip_switching, "Quiet")
+            Column {
+                StatusStrip(app, waiting, connectedMs = 100)
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier.fillMaxWidth().height(10.dp).background(androidx.compose.ui.graphics.Color.White),
+                )
+            }
+        } ?: return
+        try {
+            warm(h)
+            Thread.sleep(300)
+            h.advance(600)
+            fun markerTop(img: org.jetbrains.skia.Image): Int {
+                val p = h.pixels(img)
+                return (0 until 120).firstOrNull { y -> ((p[y * 320 + 300] shr 16) and 0xFF) > 200 } ?: -1
+            }
+            val before = markerTop(h.advance(20))
+            waiting = "Quiet"
+            // The room for the strip is there from the first frame; while it fades in the marker stays where it is.
+            val during = listOf(8, 24, 60, 120, 300).map { markerTop(h.advance(it)) }
+            assertEquals(1, during.toSet().size, "the content below does not move while the strip fades in: $during")
+            assertTrue(during.first() > before, "it made room once: $before then $during")
+            waiting = null
+            val leaving = listOf(8, 40, 100).map { markerTop(h.advance(it)) }
+            assertEquals(listOf(during.first()), leaving.distinct(), "nor while it fades out: $leaving")
+            assertEquals(before, markerTop(h.advance(400)), "and the room is given back once it has gone")
+        } finally {
+            h.close()
+        }
+    }
+
+    @Test
+    fun `where the screen already says connected the strip leaves the connected tick out`() {
+        var app by mutableStateOf(state(Phase.Starting))
+        val h = MotionHarness.open(320, 90) {
+            stringResource(Res.string.header_connected)
+            Column { StatusStrip(app, null, connectedMs = 100, connectedTick = false) }
+        } ?: return
+        try {
+            warm(h)
+            app = state(Phase.Connected, battery = 80)
+            h.advance(100)
+            Thread.sleep(150)
+            assertEquals(0, ink(h, h.advance(300)), "no strip, so \"Connected\" is said once (by the header)")
         } finally {
             h.close()
         }

@@ -75,6 +75,31 @@ internal class MotionHarness private constructor(private val scene: ImageCompose
         return out
     }
 
+    /** Where the element whose text is exactly [text] is, in pixels. */
+    fun boundsOfText(text: String): androidx.compose.ui.geometry.Rect? {
+        var found: androidx.compose.ui.geometry.Rect? = null
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            if (found == null && n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString("") { it.text } == text) found = n.boundsInRoot
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.unmergedRootSemanticsNode) }
+        return found
+    }
+
+    /** The words of the element that has the keyboard focus (what a screen reader would say), or null when nothing is focused. */
+    fun focusedText(): String? {
+        var found: String? = null
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            if (found == null && n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Focused) == true) {
+                found = n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString("") { it.text }
+                    ?: n.children.mapNotNull { it.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString("") { t -> t.text } }.joinToString("")
+            }
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.rootSemanticsNode) }
+        return found
+    }
+
     /** Where the first progress bar is (the Now playing bar), in pixels. */
     fun progressBounds(): androidx.compose.ui.geometry.Rect? {
         var found: androidx.compose.ui.geometry.Rect? = null

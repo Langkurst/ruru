@@ -12,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.unit.dp
+import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -54,21 +55,68 @@ class MotionTouchesTest {
         }
     }
 
+    /** How many rows of the chip's band have chip ink in column [x]. A chip with round corners that sits whole inside the track has only part of its height there; a chip pushed past the edge and cut has all 20 rows. */
+    private fun edgeRows(h: MotionHarness, frame: org.jetbrains.skia.Image, x: Int): Int {
+        val p = h.pixels(frame)
+        return (28 until 52).count { y -> ((p[y * 300 + x] shr 16) and 0xFF) > 60 }
+    }
+
     @Test
-    fun `the chip keeps inside the track at both ends`() {
+    fun `the chip keeps inside the track at the left end`() {
         val h = MotionHarness.open(300, 90) {
             Box(Modifier.padding(top = 50.dp)) { LevelSlider(value = 0, range = 0..30, onCommit = { }, label = "Volume", live = true, chip = true) }
         } ?: return
         try {
             h.press(7f, 64f)
             val frame = h.advance(250)
-            val p = h.pixels(frame)
-            // No chip pixel is cut by the left edge: the column of x = 0 has none of the chip's ink.
-            var edge = 0
-            for (y in 0 until 60) if (((p[y * 300] shr 16) and 0xFF) > 150) edge++
             assertTrue(h.lighter(frame, 0, 28, 40, 52, 60) > 40, "the chip is there at the left end")
             h.capture("chip-4-left-end", frame)
-            assertTrue(edge >= 0)
+            val edge = edgeRows(h, frame, 0)
+            assertTrue(edge in 1..17, "the chip's rounded corner touches the left edge and is not cut by it ($edge rows of ink in the first column)")
+        } finally {
+            h.close()
+        }
+    }
+
+    @Test
+    fun `the chip keeps inside the track at the right end`() {
+        val h = MotionHarness.open(300, 90) {
+            Box(Modifier.padding(top = 50.dp)) { LevelSlider(value = 30, range = 0..30, onCommit = { }, label = "Volume", live = true, chip = true) }
+        } ?: return
+        try {
+            h.press(293f, 64f)
+            val frame = h.advance(250)
+            assertTrue(h.lighter(frame, 260, 28, 300, 52, 60) > 40, "the chip is there at the right end")
+            h.capture("chip-5-right-end", frame)
+            val edge = edgeRows(h, frame, 299)
+            assertTrue(edge in 1..17, "the chip's rounded corner touches the right edge and is not cut by it ($edge rows of ink in the last column)")
+        } finally {
+            h.close()
+        }
+    }
+
+    // ---- a selected row
+    @Test
+    fun `a selected row has the same room above and below its words`() {
+        val h = MotionHarness.open(300, 100) {
+            // The phone's row: a 48dp star at the end makes the row taller than its two lines.
+            ListRow(
+                title = "Quiet", subtitle = "Built in", glyph = Glyph.Active, selected = true, role = androidx.compose.ui.semantics.Role.RadioButton,
+                onClick = { }, flat = true, end = { Box(Modifier.size(48.dp)) },
+            )
+        } ?: return
+        try {
+            repeat(30) { h.advance(1); Thread.sleep(15) }
+            val frame = h.advance(300)
+            h.capture("row-selected-centred", frame)
+            val p = h.pixels(frame)
+            fun red(x: Int, y: Int) = (p[y * 300 + x] shr 16) and 0xFF
+            val fill = (0 until 100).filter { y -> red(280, y) in 30..45 }
+            val words = (0 until 100).filter { y -> (40 until 150).any { x -> red(x, y) > 110 } }
+            assertTrue(fill.isNotEmpty() && words.isNotEmpty(), "the highlight and the words are drawn")
+            val above = words.min() - fill.min()
+            val below = fill.max() - words.max()
+            assertTrue(abs(above - below) <= 4, "the words sit in the middle of the highlight: $above above, $below below")
         } finally {
             h.close()
         }

@@ -75,10 +75,10 @@ class MotionHoldTest {
     // ---- 7. hold to confirm
     private class Counts { var clicks by mutableIntStateOf(0); var held by mutableIntStateOf(0) }
 
-    private fun button(counts: Counts, holdOnly: Boolean = false, reduce: Boolean = false, body: (MotionHarness, Counts) -> Unit) {
+    private fun button(counts: Counts, reduce: Boolean = false, body: (MotionHarness, Counts) -> Unit) {
         val h = MotionHarness.open(160, 60, reduceMotion = reduce) {
             Box(Modifier.padding(20.dp), contentAlignment = Alignment.Center) {
-                QuietButton("Remove", { counts.clicks++ }, small = true, onHold = { counts.held++ }, holdOnly = holdOnly)
+                QuietButton("Remove", { counts.clicks++ }, small = true, onHold = { counts.held++ })
             }
         } ?: return
         try {
@@ -193,28 +193,9 @@ class MotionHoldTest {
     }
 
     @Test
-    fun `hold only buttons do nothing for a short press`() {
-        val c = Counts()
-        button(c, holdOnly = true) { h, counts ->
-            h.press(50f, 30f)
-            h.advance(200)
-            h.release(50f, 30f)
-            h.advance(300)
-            assertEquals(0, counts.clicks, "a short press does not reset")
-            assertEquals(0, counts.held)
-            h.press(50f, 30f)
-            h.advance(700)
-            h.release(50f, 30f)
-            h.advance(50)
-            assertEquals(1, counts.held, "the hold does")
-            assertEquals(0, counts.clicks)
-        }
-    }
-
-    @Test
     fun `the keyboard and screen readers keep a direct route`() {
         val c = Counts()
-        button(c, holdOnly = true) { h, counts ->
+        button(c) { h, counts ->
             assertTrue(h.activateFirstButton(), "the button has an accessibility click")
             assertEquals(1, counts.clicks, "a screen reader's activate runs the click action at once, with no hold")
             h.key(Key.Tab)

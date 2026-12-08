@@ -169,6 +169,7 @@ fun Modifier.pressSpring(interaction: InteractionSource, enabled: Boolean = true
     val goingDown = down && enabled && !reduce
     LaunchedEffect(goingDown) { if (goingDown) UserInput.pressed() }
     val scale = animateFloatAsState(if (goingDown) pressed else 1f, if (goingDown) tween(Motion.FAST_MS, easing = Motion.EaseOut) else Motion.snap(), label = "press")
+    if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("pressSpring") }
     graphicsLayer {
         val s = scale.value
         scaleX = s
@@ -490,7 +491,7 @@ fun LevelSlider(
             }
         }
     }
-    if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.count++ }
+    if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.count++; RecomposeProbe.note("LevelSlider") }
 }
 
 /**
@@ -543,9 +544,36 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
     ) {
         // The raised block is one option wide; it slides by whole block widths, in a graphics layer (nothing is composed or measured per frame).
         val reduce = LocalReduceMotion.current
-        val glide: androidx.compose.animation.core.FiniteAnimationSpec<Float> = if (reduce) tween(Motion.REDUCED_FADE_MS) else tween(SEGMENT_GLIDE_MS, easing = Motion.EaseOut)
-        val slot = animateFloatAsState(index.coerceAtLeast(0).toFloat(), glide)
-        if (index >= 0) {
+        val slot = animateFloatAsState(index.coerceAtLeast(0).toFloat(), tween(SEGMENT_GLIDE_MS, easing = Motion.EaseOut))
+        // Reduced motion: the block does not travel. The new place fades in while the old one fades out (at most Motion.REDUCED_FADE_MS), both drawn in the draw step.
+        val swap = remember { BlockSwap(index) }
+        val swapFade = remember { Animatable(1f) }
+        if (reduce) {
+            LaunchedEffect(index) {
+                if (swap.to != index) {
+                    swap.from = swap.to
+                    swap.to = index
+                    swapFade.snapTo(0f)
+                    swapFade.animateTo(1f, tween(Motion.REDUCED_FADE_MS))
+                }
+            }
+            val fill = c.bark
+            val edge = c.line
+            Box(
+                Modifier.fillMaxSize().drawBehind {
+                    val a = swapFade.value
+                    val w = size.width / options.size
+                    val corner = CornerRadius(if (flat) 4.dp.toPx() else size.height / 2f)
+                    fun block(i: Int, alpha: Float) {
+                        if (i < 0 || alpha <= 0f) return
+                        drawRoundRect(fill.copy(alpha = fill.alpha * alpha), Offset(i * w, 0f), Size(w, size.height), corner)
+                        if (!flat) drawRoundRect(edge.copy(alpha = edge.alpha * alpha), Offset(i * w + 0.5f, 0.5f), Size(w - 1f, size.height - 1f), corner, Stroke(1.dp.toPx()))
+                    }
+                    if (swap.from != swap.to) block(swap.from, 1f - a)
+                    block(swap.to, a)
+                },
+            )
+        } else if (index >= 0) {
             Box(Modifier.fillMaxWidth(1f / options.size).fillMaxHeight().graphicsLayer { translationX = size.width * slot.value }.clip(inner).background(c.bark).then(if (flat) Modifier else Modifier.border(1.dp, c.line, inner)))
         }
         Row(Modifier.fillMaxSize()) {
@@ -575,7 +603,11 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
             }
         }
     }
+    if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("Segmented") }
 }
+
+/** Which option the raised block was on and is on now, for the reduced-motion cross-fade of a [Segmented]. */
+private class BlockSwap(var to: Int) { var from: Int = to }
 
 /**
  * Horizontal padding of up to [max] on both sides that gives way, down to nothing, when the slot is too narrow for the text and its padding,
@@ -688,8 +720,6 @@ fun QuietButton(
     small: Boolean = false,
     /** Holding the button for 0.6 s runs this directly, with a ring filling round the button; the click still does what [onClick] says (keyboard and screen readers too). */
     onHold: (() -> Unit)? = null,
-    /** With [onHold]: a press that is let go early does nothing, so only the hold or the keyboard acts. */
-    holdOnly: Boolean = false,
 ) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
@@ -709,7 +739,7 @@ fun QuietButton(
     val touchTarget = !LocalDesk.current
     Box(
         modifier
-            .holdGesture(hold, enabled = enabled && onHold != null, holdOnly = holdOnly) { onHold?.invoke() }
+            .holdGesture(hold, enabled = enabled && onHold != null) { onHold?.invoke() }
             .then(if (touchTarget) click.minTouch() else Modifier)
             .pressSpring(interaction, enabled)
             .heightIn(min = if (flat) (if (small) 24.dp else 28.dp) else if (small) 26.dp else 32.dp)

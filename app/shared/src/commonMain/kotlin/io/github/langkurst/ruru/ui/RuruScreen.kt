@@ -245,7 +245,8 @@ fun RuruScreen(
                                 PhoneTab.Headphones -> {
                                     val change = remember { ModeChange() }
                                     val waiting = change.pending?.let { i -> state.headset.modes.firstOrNull { it.index == i } }?.let { modeName(it) }
-                                    StatusStrip(state, waiting)
+                                    // The header under it already says "Connected", so the strip leaves the connected tick out here and says it once.
+                                    StatusStrip(state, waiting, connectedTick = false)
                                     Header(state, copyReport)
                                     state.message?.let { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) } }
                                     if (state.phase == Phase.Connected) Connected(state.headset, controller, change) else NotConnected(state, controller, model)
@@ -658,7 +659,8 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
                 ControlRow(immersiveLabel) {
                     Segmented(SpatialAudio.entries.map { it to stringResource(it.resource()) }, noise.spatialAudio, { controller.setNoise(noise.copy(spatialAudio = it)) }, immersiveLabel, editable)
                 }
-                ExplainLine(stringResource(Res.string.noise_immersive_explain))
+                // A little room under the control: the pill is tall and the line is small.
+                ExplainLine(stringResource(Res.string.noise_immersive_explain), Modifier.padding(top = 8.dp))
             }
             val headerSaysIt = LocalDesk.current && caps.listeningModes && h.modes.isNotEmpty() && active?.isPreset == true
             if (!editable && !headerSaysIt) {
@@ -738,17 +740,18 @@ internal fun EqPanel(
     val flat = LocalPanelStyle.current == PanelStyle.Section
     // Tap, Enter and a screen reader ask first; holding the button resets at once.
     var asking by remember { mutableStateOf(false) }
+    val back = rememberFocusBack(asking && eq != HeadphoneEq())
     val trailing: (@Composable () -> Unit)? = if (!flat) null else ({
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (asking && eq != HeadphoneEq()) {
+            // The question takes the place of the link that was pressed, as it does on the Equaliser page.
+            ConfirmAsk(stringResource(Res.string.eq_reset_ask), stringResource(Res.string.eq_reset_yes), { controller.setEq(HeadphoneEq()); asking = false }, { asking = false })
+        } else Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             // The "Open" link is measured first and keeps its width; "Reset" gives way (and wraps) if a language makes the line too long.
-            if (eq != HeadphoneEq()) Box(Modifier.weight(1f, fill = false)) { LinkText(stringResource(Res.string.eq_reset), onHold = { controller.setEq(HeadphoneEq()); asking = false }) { asking = true } }
+            if (eq != HeadphoneEq()) Box(Modifier.weight(1f, fill = false)) { LinkText(stringResource(Res.string.eq_reset), onHold = { controller.setEq(HeadphoneEq()); asking = false }, modifier = Modifier.focusRequester(back)) { asking = true } }
             if (onOpenEqualiser != null) AccentLink(stringResource(Res.string.sound_open_eq), onOpenEqualiser)
         }
     })
     Panel(stringResource(Res.string.panel_equaliser), modifier, trailing = trailing) {
-        if (asking && eq != HeadphoneEq()) {
-            ConfirmAsk(stringResource(Res.string.eq_reset_ask), stringResource(Res.string.eq_reset_yes), { controller.setEq(HeadphoneEq()); asking = false }, { asking = false })
-        }
         if (flat) {
             EqBands(eq, range, controller)
         } else if (LocalDesk.current) {
@@ -761,7 +764,7 @@ internal fun EqPanel(
                         EqCurve(eq, range, Modifier.fillMaxWidth().height(96.dp))
                         if (eq != HeadphoneEq()) {
                             Spacer(Modifier.height(10.dp))
-                            ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { asking = true }, small = true, onHold = { controller.setEq(HeadphoneEq()); asking = false }) }
+                            ResetRow(asking, back, { asking = it }) { controller.setEq(HeadphoneEq()) }
                         }
                     }
                     Column(Modifier.width(sliders)) { EqBands(eq, range, controller) }
@@ -771,12 +774,22 @@ internal fun EqPanel(
             EqBands(eq, range, controller)
             if (eq != HeadphoneEq()) {
                 Spacer(Modifier.height(8.dp))
-                ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { asking = true }, small = true, onHold = { controller.setEq(HeadphoneEq()); asking = false }) }
+                ResetRow(asking, back, { asking = it }) { controller.setEq(HeadphoneEq()) }
             }
         }
         EqNotPossibleNote()
         // Where there is no Pro EQ page (an iPhone, a Mac), the three values can still be shared as a code.
         if (LocalProEq.current == null) DeviceProfileRow(eq, range, controller, identity)
+    }
+}
+
+/** The "Reset to flat" button row of a card panel; while the question is open it is the question, in the same place. */
+@Composable
+private fun ResetRow(asking: Boolean, back: FocusRequester, setAsking: (Boolean) -> Unit, reset: () -> Unit) {
+    if (asking) {
+        ConfirmAsk(stringResource(Res.string.eq_reset_ask), stringResource(Res.string.eq_reset_yes), { reset(); setAsking(false) }, { setAsking(false) })
+    } else {
+        ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { setAsking(true) }, Modifier.focusRequester(back), small = true, onHold = { reset(); setAsking(false) }) }
     }
 }
 
