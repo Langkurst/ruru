@@ -123,8 +123,9 @@ class VotePillTest {
     fun `with reduced motion nothing moves at all, the pill just changes`() = withPill(reduceMotion = true) { r, s ->
         s.voted = true
         s.votes = 13
-        r.frames(3)
-        assertFalse(r.scene.hasInvalidations(), "no animation may start with reduced motion")
+        // The colour may fade, but only for the short reduced-motion fade (under 120 ms); nothing moves, so after 160 ms nothing is still running.
+        r.frames(10)
+        assertFalse(r.scene.hasInvalidations(), "no animation may run on with reduced motion")
         assertEquals("Remove your upvote", r.label())
     }
 

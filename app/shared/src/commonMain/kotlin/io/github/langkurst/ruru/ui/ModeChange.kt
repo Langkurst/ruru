@@ -50,6 +50,9 @@ internal class ModeChange(private val timeoutMs: Long = MODE_PENDING_MS) {
         attempt++
     }
 
+    /** The confirmation to tick beside the row for [index], or null: the tick is drawn only for the headphones' own answer, and only on the mode they are in. */
+    internal fun tickFor(index: Int, selected: Boolean): ConfirmedMode? = confirmed?.takeIf { selected && it.index == index }
+
     internal fun elapsedMs() = asked.elapsedNow().inWholeMilliseconds
 
     /** The headphones reported the pending mode. A blank [name] would make a line with no mode in it, so then nothing is said. */

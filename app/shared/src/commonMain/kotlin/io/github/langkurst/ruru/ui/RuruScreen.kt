@@ -243,9 +243,12 @@ fun RuruScreen(
                         } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                             when (tab) {
                                 PhoneTab.Headphones -> {
+                                    val change = remember { ModeChange() }
+                                    val waiting = change.pending?.let { i -> state.headset.modes.firstOrNull { it.index == i } }?.let { modeName(it) }
+                                    StatusStrip(state, waiting)
                                     Header(state, copyReport)
                                     state.message?.let { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) } }
-                                    if (state.phase == Phase.Connected) Connected(state.headset, controller) else NotConnected(state, controller, model)
+                                    if (state.phase == Phase.Connected) Connected(state.headset, controller, change) else NotConnected(state, controller, model)
                                 }
                                 PhoneTab.Sound -> {
                                     EqualiserPage(state, controller, top = if (library != null && available.shows(DeskPage.Library)) ({ LibraryLinkCard(model::openLibrary) }) else null)
@@ -325,7 +328,6 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
     val tier = supportTier(state)
     var supportOpen by remember { mutableStateOf(false) }
     val name = headphoneName(state)
-    val line = statusLine(state, stringResource(Res.string.header_connected))
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             OwlMark(36.dp)
@@ -339,18 +341,9 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
                     Modifier.semantics { contentDescription = name; heading() },
                     maxLines = 2,
                 )
-                val dot = when (state.phase) {
-                    Phase.Connected -> c.calm
-                    is Phase.Failed -> c.alarm
-                    else -> c.ink4
-                }
-                // The status in small sans, then the chips; the chips wrap under it when the line is long.
-                FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
-                        Spacer(Modifier.width(6.dp))
-                        Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, t.small, c.ink3, maxLines = 2)
-                    }
+                // STATUS over its value, then the chips; the chips wrap under it when the line is long. (A LAST SEEN beside it waits until Ruru records the time.)
+                FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    StatusStamp(state)
                     if (state.phase == Phase.Connected && showMicChip(h)) MicChip()
                     if (tier != null) SupportChip(tier, supportOpen, { supportOpen = !supportOpen })
                 }
@@ -465,10 +458,10 @@ private fun NotConnected(state: AppState, controller: HeadsetController, model: 
 }
 
 @Composable
-private fun Connected(h: HeadphoneState, controller: HeadsetController) {
+private fun Connected(h: HeadphoneState, controller: HeadsetController, change: ModeChange) {
     val caps = h.capabilities
     NowPlayingSection(h, controller)
-    if (caps.listeningModes && h.modes.isNotEmpty()) ModesPanel(h, controller)
+    if (caps.listeningModes && h.modes.isNotEmpty()) ModesPanel(h, controller, change = change)
     if (caps.noiseCancelling && h.noise != null) NoisePanel(h, h.noise!!, controller)
     h.eq?.let { EqPanel(it, h.eqRange ?: -10..10, controller, identity = profileIdentity(h)) }
     BrandControlsPanel(h, ControlCategory.SOUND, controller)
@@ -545,7 +538,7 @@ internal fun ModesPanel(h: HeadphoneState, controller: HeadsetController, modifi
             Spacer(Modifier.height(4.dp))
             ButtonRow {
                 if (freeSlot != null) QuietButton(stringResource(Res.string.sound_add_mode_short), { adding = true }, small = true)
-                if (current != null && !current.isPreset && current.isEditable) QuietButton(stringResource(Res.string.modes_remove_named, current.name), { confirmRemove = true }, small = true)
+                if (current != null && !current.isPreset && current.isEditable) QuietButton(stringResource(Res.string.modes_remove_named, current.name), { confirmRemove = true }, small = true, onHold = { controller.removeMode(current.index); confirmRemove = false })
             }
         }
     }
@@ -622,6 +615,12 @@ internal fun NewModeEditor(onSave: (String) -> Unit, onCancel: () -> Unit) {
     }
 }
 
+/** One plain line under a control row saying what the control does: 12sp, ink-3. */
+@Composable
+internal fun ExplainLine(text: String, modifier: Modifier = Modifier) {
+    Txt(text, Ruru.type.small, Ruru.colors.ink3, modifier.fillMaxWidth().padding(bottom = 6.dp), maxLines = 3)
+}
+
 @Composable
 internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: HeadsetController, modifier: Modifier = Modifier) {
     val c = Ruru.colors
@@ -652,11 +651,15 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
                 )
             }
             if (caps.ancToggle) ControlRow(onLabel) { Toggle(noise.ancEnabled, { controller.setNoise(noise.copy(ancEnabled = it)) }, onLabel, editable) }
-            if (caps.windBlock) ControlRow(windLabel) { Toggle(noise.windBlock, { controller.setNoise(noise.copy(windBlock = it)) }, windLabel, editable) }
+            if (caps.windBlock) {
+                ControlRow(windLabel) { Toggle(noise.windBlock, { controller.setNoise(noise.copy(windBlock = it)) }, windLabel, editable) }
+                ExplainLine(stringResource(Res.string.noise_wind_explain))
+            }
             if (caps.spatialAudio) {
                 ControlRow(immersiveLabel) {
                     Segmented(SpatialAudio.entries.map { it to stringResource(it.resource()) }, noise.spatialAudio, { controller.setNoise(noise.copy(spatialAudio = it)) }, immersiveLabel, editable)
                 }
+                ExplainLine(stringResource(Res.string.noise_immersive_explain))
             }
             val headerSaysIt = LocalDesk.current && caps.listeningModes && h.modes.isNotEmpty() && active?.isPreset == true
             if (!editable && !headerSaysIt) {
@@ -735,7 +738,7 @@ internal fun EqPanel(
     val trailing: (@Composable () -> Unit)? = if (!flat) null else ({
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             // The "Open" link is measured first and keeps its width; "Reset" gives way (and wraps) if a language makes the line too long.
-            if (eq != HeadphoneEq()) Box(Modifier.weight(1f, fill = false)) { LinkText(stringResource(Res.string.eq_reset)) { controller.setEq(HeadphoneEq()) } }
+            if (eq != HeadphoneEq()) Box(Modifier.weight(1f, fill = false)) { LinkText(stringResource(Res.string.eq_reset), onHold = { controller.setEq(HeadphoneEq()) }, holdOnly = true) { controller.setEq(HeadphoneEq()) } }
             if (onOpenEqualiser != null) AccentLink(stringResource(Res.string.sound_open_eq), onOpenEqualiser)
         }
     })
@@ -752,7 +755,7 @@ internal fun EqPanel(
                         EqCurve(eq, range, Modifier.fillMaxWidth().height(96.dp))
                         if (eq != HeadphoneEq()) {
                             Spacer(Modifier.height(10.dp))
-                            ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { controller.setEq(HeadphoneEq()) }, small = true) }
+                            ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { controller.setEq(HeadphoneEq()) }, small = true, onHold = { controller.setEq(HeadphoneEq()) }, holdOnly = true) }
                         }
                     }
                     Column(Modifier.width(sliders)) { EqBands(eq, range, controller) }
@@ -762,7 +765,7 @@ internal fun EqPanel(
             EqBands(eq, range, controller)
             if (eq != HeadphoneEq()) {
                 Spacer(Modifier.height(8.dp))
-                ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { controller.setEq(HeadphoneEq()) }, small = true) }
+                ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { controller.setEq(HeadphoneEq()) }, small = true, onHold = { controller.setEq(HeadphoneEq()) }, holdOnly = true) }
             }
         }
         EqNotPossibleNote()

@@ -6,7 +6,17 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -113,4 +123,115 @@ private class RollHolder(var cur: String) {
     var prev: String = cur
     var rollPending = false
     var changed = false
+}
+
+/**
+ * A tick that draws itself over [Motion.TICK_MS]: the stroke grows along the path from its start. It is drawn from one progress value read only while
+ * drawing. With reduced motion it is there at once. The tick is told only by being composed: show it when the headphones confirmed something.
+ */
+@Composable
+internal fun DrawnTick(colour: Color, modifier: Modifier = Modifier, size: androidx.compose.ui.unit.Dp = 14.dp) {
+    val reduce = LocalReduceMotion.current
+    val progress = remember { Animatable(if (reduce) 1f else 0f) }
+    LaunchedEffect(Unit) { if (!reduce) progress.animateTo(1f, Motion.out(Motion.TICK_MS)) }
+    Box(
+        modifier
+            .size(size)
+            .clearAndSetSemantics { }
+            .drawBehind {
+                val w = this.size.width
+                val h = this.size.height
+                val path = androidx.compose.ui.graphics.Path().apply {
+                    moveTo(w * 0.16f, h * 0.54f)
+                    lineTo(w * 0.40f, h * 0.76f)
+                    lineTo(w * 0.84f, h * 0.26f)
+                }
+                val measure = androidx.compose.ui.graphics.PathMeasure()
+                measure.setPath(path, false)
+                val part = androidx.compose.ui.graphics.Path()
+                measure.getSegment(0f, measure.length * progress.value, part, true)
+                drawPath(
+                    part,
+                    colour,
+                    style = androidx.compose.ui.graphics.drawscope.Stroke(
+                        width = 1.75.dp.toPx(),
+                        cap = androidx.compose.ui.graphics.StrokeCap.Round,
+                        join = androidx.compose.ui.graphics.StrokeJoin.Round,
+                    ),
+                )
+            },
+    )
+}
+
+/** What a hold-to-confirm button remembers: how far its ring has filled (0 to 1). */
+@androidx.compose.runtime.Stable
+internal class HoldState {
+    val progress = Animatable(0f)
+}
+
+@Composable
+internal fun rememberHold(): HoldState = remember { HoldState() }
+
+/**
+ * Hold to confirm. A press that stays down for [Motion.HOLD_MS] runs [onHeld] while a ring fills round the button (see [holdRing]); if the press ends
+ * early the ring drains. The held press does not also click. A press that ends early is an ordinary click, unless [holdOnly] is set: then it does
+ * nothing and only the hold acts. A keyboard press (Enter, Space) and an accessibility click never come through here; they reach the button's own
+ * click, which stays the direct route. Put this before the button's `clickable` in the modifier chain so it sees the press first.
+ */
+@Composable
+internal fun Modifier.holdGesture(state: HoldState, enabled: Boolean = true, holdOnly: Boolean = false, onHeld: () -> Unit): Modifier {
+    if (!enabled) return this
+    val reduce = LocalReduceMotion.current
+    val latest by androidx.compose.runtime.rememberUpdatedState(onHeld)
+    return this.pointerInput(state, holdOnly, reduce) {
+        kotlinx.coroutines.coroutineScope {
+        val scope = this
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            var held = false
+            val fill = scope.launch {
+                state.progress.snapTo(0f)
+                state.progress.animateTo(1f, tween(Motion.HOLD_MS, easing = LinearEasing))
+                held = true
+                latest()
+                state.progress.snapTo(0f)
+            }
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.firstOrNull() ?: break
+                if (!change.pressed) {
+                    if (held || holdOnly) change.consume()
+                    break
+                }
+                // Sliding off the button ends the hold without acting.
+                if (change.position.x < 0f || change.position.y < 0f || change.position.x > size.width || change.position.y > size.height) break
+            }
+            fill.cancel()
+            if (!held) scope.launch {
+                if (reduce) state.progress.snapTo(0f) else state.progress.animateTo(0f, tween(Motion.HOLD_DRAIN_MS, easing = Motion.Exit))
+            }
+        }
+        }
+    }
+}
+
+/** The ring of a hold-to-confirm button: a stroke that grows round the button's outline as the hold goes on. Read in the draw step only. */
+internal fun Modifier.holdRing(state: HoldState, colour: Color, corner: androidx.compose.ui.unit.Dp): Modifier = this.drawWithContent {
+    drawContent()
+    val p = state.progress.value
+    if (p <= 0f) return@drawWithContent
+    val inset = 1.dp.toPx()
+    val outline = androidx.compose.ui.graphics.Path().apply {
+        addRoundRect(
+            androidx.compose.ui.geometry.RoundRect(
+                inset, inset, size.width - inset, size.height - inset,
+                androidx.compose.ui.geometry.CornerRadius(corner.toPx().coerceAtMost((size.height - 2 * inset) / 2f)),
+            ),
+        )
+    }
+    val measure = androidx.compose.ui.graphics.PathMeasure()
+    measure.setPath(outline, false)
+    val part = androidx.compose.ui.graphics.Path()
+    measure.getSegment(0f, measure.length * p, part, true)
+    drawPath(part, colour, style = androidx.compose.ui.graphics.drawscope.Stroke(width = 2.dp.toPx(), cap = androidx.compose.ui.graphics.StrokeCap.Round))
 }

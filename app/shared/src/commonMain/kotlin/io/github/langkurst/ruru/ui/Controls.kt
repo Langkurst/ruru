@@ -686,11 +686,16 @@ fun QuietButton(
     leading: (@Composable (Color) -> Unit)? = null,
     /** The 26dp pill for tight places (a panel's title row, a list row's end). */
     small: Boolean = false,
+    /** Holding the button for 0.6 s runs this directly, with a ring filling round the button; the click still does what [onClick] says (keyboard and screen readers too). */
+    onHold: (() -> Unit)? = null,
+    /** With [onHold]: a press that is let go early does nothing, so only the hold or the keyboard acts. */
+    holdOnly: Boolean = false,
 ) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
+    val hold = rememberHold()
     // In a flat pane section the button is the outlined one of the Sound page: no fill, a 1px line, 6dp corners, small ink-3 text that turns ink on hover.
     val flat = LocalPanelStyle.current == PanelStyle.Section
     val shape = if (flat) RoundedCornerShape(6.dp) else Shapes.Pill
@@ -704,6 +709,7 @@ fun QuietButton(
     val touchTarget = !LocalDesk.current
     Box(
         modifier
+            .holdGesture(hold, enabled = enabled && onHold != null, holdOnly = holdOnly) { onHold?.invoke() }
             .then(if (touchTarget) click.minTouch() else Modifier)
             .pressSpring(interaction, enabled)
             .heightIn(min = if (flat) (if (small) 24.dp else 28.dp) else if (small) 26.dp else 32.dp)
@@ -711,6 +717,7 @@ fun QuietButton(
             .clip(shape)
             .fillBehind(bg)
             .border(1.dp, if (danger) c.alarm.copy(alpha = 0.6f) else c.line, shape)
+            .holdRing(hold, if (danger) c.alarm else c.ink, if (flat) 6.dp else 16.dp)
             .then(if (touchTarget) Modifier else click)
             .hoverable(interaction)
             .padding(horizontal = if (flat) (if (small) 8.dp else 12.dp) else if (small) 10.dp else 14.dp, vertical = 2.dp),

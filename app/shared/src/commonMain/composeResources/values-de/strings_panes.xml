@@ -7,4 +7,9 @@
     <string name="sound_make_own">Eigenen Modus erstellen</string>
     <string name="sound_open_eq">Equalizer öffnen</string>
     <string name="sound_add_mode_short">Modus hinzufügen</string>
+    <string name="status_strip_battery_low">Akku schwach, %1$d%</string>
+    <string name="status_strip_switching">Wechsel zu %1$s</string>
+    <string name="status_label">Status</string>
+    <string name="noise_wind_explain">Dämpft das Rauschen von Wind an den Mikrofonen.</string>
+    <string name="noise_immersive_explain">Der Klang scheint von rundherum zu kommen.</string>
 </resources>

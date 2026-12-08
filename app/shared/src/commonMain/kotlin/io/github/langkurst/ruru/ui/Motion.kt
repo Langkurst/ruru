@@ -35,6 +35,13 @@ object Motion {
     /** The pop curve overshoots, so it is never used for longer than this. */
     const val POP_MAX_MS = 200
 
+    /** A tick drawing itself. */
+    const val TICK_MS = 250
+
+    /** A hold-to-confirm ring filling up, and how fast it drains when let go early. */
+    const val HOLD_MS = 600
+    const val HOLD_DRAIN_MS = 200
+
     // Easings.
     /** Things arriving and settling (ease-out, strong). */
     val EaseOut = CubicBezierEasing(0.16f, 1f, 0.3f, 1f)

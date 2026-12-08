@@ -123,10 +123,12 @@ internal fun SoundPanes(state: AppState, controller: HeadsetController, onOpenEq
             canRemove = hasModes && canRemove,
             onMake = { adding = true; confirmRemove = false },
             onRemove = { confirmRemove = true; adding = false },
+            onRemoveNow = { current?.let { controller.removeMode(it.index); confirmRemove = false } },
             confirmRemove = if (confirmRemove && current != null) current else null,
             onConfirmRemove = { m -> controller.removeMode(m.index); confirmRemove = false },
             onCancelRemove = { confirmRemove = false },
             confirmed = change.confirmed,
+            switchingTo = pendingMode?.let { modeName(it) },
             onOpenEqualiser = onOpenEqualiser,
         )
     }
@@ -218,6 +220,10 @@ internal fun ModeRows(
                 end = {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (waiting) Txt(stringResource(Res.string.status_switching), Ruru.type.mono, c.ink3, Modifier.shimmer(true), maxLines = 1)
+                        // Only the headphones' own answer draws the tick (ModeChange.confirmed), never the press.
+                        change.tickFor(mode.index, selected)?.let { said ->
+                            androidx.compose.runtime.key(said) { DrawnTick(c.calm, Modifier.padding(horizontal = 4.dp)) }
+                        }
                         if (stars) FavouriteStar(name, mode.isFavorite) { controller.setFavorite(mode.index, it) }
                     }
                 },
@@ -239,10 +245,14 @@ private fun DetailPane(
     canRemove: Boolean,
     onMake: () -> Unit,
     onRemove: () -> Unit,
+    /** Holding Remove removes the mode without the question. */
+    onRemoveNow: () -> Unit,
     confirmRemove: ListeningMode?,
     onConfirmRemove: (ListeningMode) -> Unit,
     onCancelRemove: () -> Unit,
     confirmed: ConfirmedMode?,
+    /** The name of the mode the person chose and the headphones have not said they are in yet, or null. */
+    switchingTo: String?,
     onOpenEqualiser: (() -> Unit)?,
 ) {
     val c = Ruru.colors
@@ -252,6 +262,7 @@ private fun DetailPane(
     BoxWithConstraints(modifier.fillMaxHeight().background(c.night)) {
       CompositionLocalProvider(LocalPaneWidth provides maxWidth) {
     Column(Modifier.fillMaxSize()) {
+        StatusStrip(state, switchingTo)
         PaneHeader(title, startPad = 20.dp, chip = if (preset) stringResource(Res.string.sound_group_built_in) else null) {
             if (preset) {
                 // The sentence gives way first (it is cut short, then gone); the link to make an own mode keeps its width.
@@ -261,7 +272,7 @@ private fun DetailPane(
                     AccentLink(stringResource(Res.string.sound_make_own), onMake)
                 }
             } else if (canRemove) {
-                OutlinePill(stringResource(Res.string.action_remove), onRemove)
+                OutlinePill(stringResource(Res.string.action_remove), onRemove, onHold = onRemoveNow)
             }
         }
         // Right under the button that asked: one line, then Remove and Cancel.
@@ -357,17 +368,20 @@ internal fun PaneHeader(title: String, startPad: Dp = 20.dp, chip: String? = nul
 
 /** A small outlined button: a 1px line, 6dp corners, ink-3 text that turns ink on hover. */
 @Composable
-internal fun OutlinePill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun OutlinePill(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, onHold: (() -> Unit)? = null) {
     val c = Ruru.colors
+    val hold = rememberHold()
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val ink by animateColorAsState(if (hovered) c.ink else c.ink3, hoverSpec())
     val shape = RoundedCornerShape(6.dp)
     Box(
         modifier
+            .holdGesture(hold, enabled = onHold != null) { onHold?.invoke() }
             .focusRing(interaction, shape)
             .clip(shape)
             .border(1.dp, c.line, shape)
+            .holdRing(hold, c.alarm, 6.dp)
             .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
             .padding(horizontal = 8.dp, vertical = 3.dp),

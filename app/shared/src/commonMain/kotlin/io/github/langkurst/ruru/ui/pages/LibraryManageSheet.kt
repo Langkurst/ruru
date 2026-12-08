@@ -120,7 +120,7 @@ fun LibraryManageSheet(model: LibraryManageModel, modifier: Modifier = Modifier)
                     }
                 }
             } else {
-                QuietButton(stringResource(Res.string.mine_delete), model::askDelete, enabled = !ui.busy, danger = true)
+                QuietButton(stringResource(Res.string.mine_delete), model::askDelete, enabled = !ui.busy, danger = true, onHold = { model.askDelete(); model.confirmDelete() })
             }
             val text = when (val m = ui.message) {
                 ManageMessage.Saved -> stringResource(Res.string.mine_saved)

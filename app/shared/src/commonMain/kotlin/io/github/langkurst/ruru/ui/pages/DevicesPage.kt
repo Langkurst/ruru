@@ -33,6 +33,7 @@ import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.ui.HintMaxWidth
 import io.github.langkurst.ruru.ui.Panel
+import io.github.langkurst.ruru.ui.StatusStamp
 import io.github.langkurst.ruru.ui.QuietButton
 import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.Txt
@@ -73,6 +74,7 @@ internal fun hasDevices(h: HeadphoneState) = h.pairedDevices.isNotEmpty()
 @Composable
 internal fun DevicesPage(state: AppState, controller: HeadsetController) {
     PageFrame(stringResource(Res.string.page_devices), state, controller) {
+        Panel(null) { StatusStamp(state) }
         if (state.phase == Phase.Connected && hasDevices(state.headset)) DevicesPanel(state.headset, controller)
     }
 }

@@ -7,4 +7,9 @@
     <string name="sound_make_own">Maak je eigen modus</string>
     <string name="sound_open_eq">Open de equalizer</string>
     <string name="sound_add_mode_short">Modus toevoegen</string>
+    <string name="status_strip_battery_low">Accu bijna leeg, %1$d%</string>
+    <string name="status_strip_switching">Overschakelen naar %1$s</string>
+    <string name="status_label">Status</string>
+    <string name="noise_wind_explain">Dempt het geruis van wind op de microfoons.</string>
+    <string name="noise_immersive_explain">Laat het geluid van overal om je heen lijken te komen.</string>
 </resources>

@@ -7,4 +7,9 @@
     <string name="sound_make_own">Make your own mode</string>
     <string name="sound_open_eq">Open the equaliser</string>
     <string name="sound_add_mode_short">Add a mode</string>
+    <string name="status_strip_battery_low">Battery low, %1$d%</string>
+    <string name="status_strip_switching">Switching to %1$s</string>
+    <string name="status_label">Status</string>
+    <string name="noise_wind_explain">Cuts the rush of wind across the microphones.</string>
+    <string name="noise_immersive_explain">Makes the sound seem to come from around you.</string>
 </resources>

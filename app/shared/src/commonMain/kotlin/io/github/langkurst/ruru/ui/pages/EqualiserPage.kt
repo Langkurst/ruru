@@ -405,7 +405,7 @@ private fun ResetControl(ui: ProEqUi, model: ProEqModel) {
             QuietButton(stringResource(Res.string.eq_undo), model::undoReset, small = true)
         }
     } else {
-        QuietButton(stringResource(Res.string.eq_reset), model::resetToFlat, enabled = !ui.eq.isFlat(), small = true)
+        QuietButton(stringResource(Res.string.eq_reset), model::resetToFlat, enabled = !ui.eq.isFlat(), small = true, onHold = model::resetToFlat, holdOnly = true)
     }
 }
 

@@ -7,4 +7,9 @@
     <string name="sound_make_own">自分のモードを作る</string>
     <string name="sound_open_eq">イコライザーを開く</string>
     <string name="sound_add_mode_short">モードを追加</string>
+    <string name="status_strip_battery_low">バッテリー残量わずか、%1$d%</string>
+    <string name="status_strip_switching">%1$s に切り替え中</string>
+    <string name="status_label">状態</string>
+    <string name="noise_wind_explain">マイクに当たる風の音を抑えます。</string>
+    <string name="noise_immersive_explain">音が自分の周りから聞こえるように感じさせます。</string>
 </resources>

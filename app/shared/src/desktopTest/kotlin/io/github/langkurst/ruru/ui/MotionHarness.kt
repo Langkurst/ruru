@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,27 @@ internal class MotionHarness private constructor(private val scene: ImageCompose
     fun press(x: Float, y: Float) = scene.sendPointerEvent(PointerEventType.Press, Offset(x, y))
     fun move(x: Float, y: Float) = scene.sendPointerEvent(PointerEventType.Move, Offset(x, y))
     fun release(x: Float, y: Float) = scene.sendPointerEvent(PointerEventType.Release, Offset(x, y))
+
+    /** A key goes down and up (Tab moves the focus on, Enter and Space press the focused button). */
+    fun key(key: androidx.compose.ui.input.key.Key) {
+        scene.sendKeyEvent(androidx.compose.ui.input.key.KeyEvent(key, androidx.compose.ui.input.key.KeyEventType.KeyDown))
+        scene.sendKeyEvent(androidx.compose.ui.input.key.KeyEvent(key, androidx.compose.ui.input.key.KeyEventType.KeyUp))
+    }
+
+    /** What a screen reader's "activate" does on the first button: runs its click action. Returns whether the button had one. */
+    fun activateFirstButton(): Boolean {
+        var done = false
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            if (!done && n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Role) == androidx.compose.ui.semantics.Role.Button) {
+                val action = n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.OnClick)?.action
+                if (action != null) { action(); done = true }
+            }
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.unmergedRootSemanticsNode) }
+        advance(20)
+        return done
+    }
 
     /** Pixels of [image] as ARGB. */
     fun pixels(image: Image): IntArray {

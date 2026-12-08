@@ -7,4 +7,9 @@
     <string name="sound_make_own">Crea tu propio modo</string>
     <string name="sound_open_eq">Abrir el ecualizador</string>
     <string name="sound_add_mode_short">Agregar un modo</string>
+    <string name="status_strip_battery_low">Batería baja, %1$d%</string>
+    <string name="status_strip_switching">Cambiando a %1$s</string>
+    <string name="status_label">Estado</string>
+    <string name="noise_wind_explain">Reduce el ruido del viento en los micrófonos.</string>
+    <string name="noise_immersive_explain">Hace que el sonido parezca venir de todo tu alrededor.</string>
 </resources>
