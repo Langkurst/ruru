@@ -38,7 +38,11 @@ test('rules behind it: context words, split words, vowel swaps, look-alike alpha
   assert.equal(hasProfanity('14/80'), false);
 });
 
-test('whole submit under 5 ms in the worst cases the reviewer found (warm)', () => {
+// 2.1 ms on a desktop PC (Dec 2026). A shared CI runner is two to three times slower, so CI gets 15 ms: still far under the
+// hundreds of milliseconds that runaway pattern matching costs, which is what this test is here to catch.
+const LIMIT_MS = process.env.CI ? 15 : 5;
+
+test('whole submit under 5 ms (15 ms on CI) in the worst cases the reviewer found (warm)', () => {
   const worst = ['.-'.repeat(40), 'a '.repeat(40), 'ab '.repeat(27), '1@3$5(7+9!|0'.repeat(7), '*a'.repeat(40), 'аеоср'.repeat(16), 'f '.repeat(150), 'fu ck '.repeat(50), 'f*'.repeat(150),
     'n.i.g.g.e.r '.repeat(25), 'snigger '.repeat(37), 'a'.repeat(300), 'fuuuuuuuuuuuuuuuuuuuuu'.repeat(13), '*1*!*|*@'.repeat(37), 'kill all the every those of your '.repeat(9), 'vvv0'.repeat(75), 'v0'.repeat(150), 'ниг гер '.repeat(30)];
   let worstMs = 0, name = '';
@@ -54,5 +58,5 @@ test('whole submit under 5 ms in the worst cases the reviewer found (warm)', () 
     }
     if (ms > worstMs) { worstMs = ms; name = s.slice(0, 20); }
   }
-  assert.ok(worstMs < 5, `${worstMs.toFixed(2)} ms for "${name}"`);
+  assert.ok(worstMs < LIMIT_MS, `${worstMs.toFixed(2)} ms for "${name}" (limit ${LIMIT_MS} ms)`);
 });
