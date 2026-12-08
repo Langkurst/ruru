@@ -7,4 +7,5 @@
     <string name="np_access_button">Toegang toestaan</string>
     <string name="np_sleep_artist">Slaapgeluiden van Ruru</string>
     <string name="np_progress_description">%1$s van %2$s</string>
+    <string name="np_minutes_left">nog %1$d min</string>
 </resources>

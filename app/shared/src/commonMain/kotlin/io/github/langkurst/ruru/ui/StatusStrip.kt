@@ -86,13 +86,16 @@ internal fun StatusStrip(state: AppState, switchingTo: String?, modifier: Modifi
     val c = Ruru.colors
     val reduce = LocalReduceMotion.current
     val connected = state.phase == Phase.Connected
-    var justConnected by remember { mutableStateOf(connected) }
+    // The tick is for the moment the connection comes up while this strip is on screen; opening a page that is connected already does not flash it.
+    var justConnected by remember { mutableStateOf(false) }
+    var wasConnected by remember { mutableStateOf(connected) }
     LaunchedEffect(connected) {
-        if (connected) {
+        if (connected && !wasConnected) {
             justConnected = true
             delay(connectedMs)
         }
         justConnected = false
+        wasConnected = connected
     }
     val kind = stripKind(state.phase, state.headset.batteryPercent, state.headset.isCharging, switchingTo, justConnected)
     // The last thing said stays on show while the strip fades out.

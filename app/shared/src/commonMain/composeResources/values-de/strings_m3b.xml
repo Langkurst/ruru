@@ -7,4 +7,5 @@
     <string name="np_access_button">Zugriff erlauben</string>
     <string name="np_sleep_artist">Schlafgeräusche von Ruru</string>
     <string name="np_progress_description">%1$s von %2$s</string>
+    <string name="np_minutes_left">noch %1$d Min.</string>
 </resources>

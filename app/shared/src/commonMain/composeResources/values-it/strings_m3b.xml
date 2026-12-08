@@ -7,4 +7,5 @@
     <string name="np_access_button">Consenti l'accesso</string>
     <string name="np_sleep_artist">Suoni per dormire di Ruru</string>
     <string name="np_progress_description">%1$s di %2$s</string>
+    <string name="np_minutes_left">%1$d min rimasti</string>
 </resources>

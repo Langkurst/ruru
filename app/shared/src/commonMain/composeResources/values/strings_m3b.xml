@@ -7,4 +7,5 @@
     <string name="np_access_button">Allow access</string>
     <string name="np_sleep_artist">Ruru sleep sounds</string>
     <string name="np_progress_description">%1$s of %2$s</string>
+    <string name="np_minutes_left">%1$d min left</string>
 </resources>

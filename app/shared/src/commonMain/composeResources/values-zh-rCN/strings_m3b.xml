@@ -7,4 +7,5 @@
     <string name="np_access_button">允许访问</string>
     <string name="np_sleep_artist">Ruru 睡眠声音</string>
     <string name="np_progress_description">%1$s / %2$s</string>
+    <string name="np_minutes_left">剩余 %1$d 分钟</string>
 </resources>

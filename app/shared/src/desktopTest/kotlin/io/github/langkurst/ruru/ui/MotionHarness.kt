@@ -64,6 +64,28 @@ internal class MotionHarness private constructor(private val scene: ImageCompose
         return done
     }
 
+    /** Every text on screen, as the semantics tree has it. */
+    fun texts(): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString("") { it.text }?.let { out += it }
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.unmergedRootSemanticsNode) }
+        return out
+    }
+
+    /** Where the first progress bar is (the Now playing bar), in pixels. */
+    fun progressBounds(): androidx.compose.ui.geometry.Rect? {
+        var found: androidx.compose.ui.geometry.Rect? = null
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            if (found == null && n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ProgressBarRangeInfo) != null) found = n.boundsInRoot
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.unmergedRootSemanticsNode) }
+        return found
+    }
+
     /** Pixels of [image] as ARGB. */
     fun pixels(image: Image): IntArray {
         val bitmap = image.toComposeImageBitmap()

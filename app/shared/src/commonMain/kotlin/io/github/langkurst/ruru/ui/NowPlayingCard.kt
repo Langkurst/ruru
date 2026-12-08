@@ -81,7 +81,13 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.github.langkurst.ruru.app.HeadsetController
@@ -391,12 +397,19 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
     val elapsed by remember(info) {
         derivedStateOf { NowPlayingMath.format(if (scrub.grabbed.value || holding) dragMs.longValue else NowPlayingMath.positionAt(info, now.value) ?: 0L) }
     }
-    val remaining by remember(info) {
+    val remainingMs by remember(info) {
         derivedStateOf {
-            if (scrub.grabbed.value || holding) NowPlayingMath.formatRemaining((durationMs - dragMs.longValue).coerceAtLeast(0L))
-            else NowPlayingMath.remainingAt(info, now.value)?.let(NowPlayingMath::formatRemaining).orEmpty()
+            if (scrub.grabbed.value || holding) (durationMs - dragMs.longValue).coerceAtLeast(0L) else NowPlayingMath.remainingAt(info, now.value)
         }
     }
+    val remaining = remainingMs?.let(NowPlayingMath::formatRemaining).orEmpty()
+    // Between a minute and an hour left, "11 min left" says it in words when the row has room for it (see the flat row below).
+    val minutesLeft = remainingMs?.takeIf { it in 60_000L..3_599_999L }?.let { ((it + 59_999L) / 60_000L).toInt() }
+    val minutesText = minutesLeft?.let { stringResource(Res.string.np_minutes_left, it) }
+    val measurer = rememberTextMeasurer()
+    val desk = LocalDesk.current
+    val hoverX = remember { mutableFloatStateOf(-1f) }
+    val tipStyle = Ruru.type.monoSmall.copy(color = c.night)
     val description = stringResource(Res.string.np_progress_description, elapsed, NowPlayingMath.format(durationMs))
     val flat = LocalPanelStyle.current == PanelStyle.Section
     // The bar itself; [m] says how wide it is.
@@ -412,12 +425,27 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
         }
         Box(
             m
-                .height(if (seekable) 18.dp else if (flat) 2.dp else 4.dp)
+                .height(if (seekable) (if (flat && desk) 32.dp else 18.dp) else if (flat) 10.dp else 4.dp)
                 .onSizeChanged { widthPx = it.width }
                 .then(
                     if (seekable) {
                         Modifier
                             .hoverable(interaction)
+                            .then(
+                                if (flat && desk) {
+                                    // Where the pointer is over the bar, for the time tip.
+                                    Modifier.pointerInput(Unit) {
+                                        awaitPointerEventScope {
+                                            while (true) {
+                                                val e = awaitPointerEvent()
+                                                hoverX.floatValue = if (e.type == PointerEventType.Exit) -1f else e.changes.firstOrNull()?.position?.x ?: -1f
+                                            }
+                                        }
+                                    }
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .focusable(true, interaction)
                             .scrubInput(scrub, scope, enabled = true, vertical = false, inset = thumbR, label = "progress")
                             .onKeyEvent { e ->
@@ -440,6 +468,40 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
                 }
                 // Read in the draw step only: the bar moves without the card being composed again.
                 .drawBehind {
+                    if (flat) {
+                        // A time track of evenly spaced ticks: the ones played in ink-2, the rest in ink-4.
+                        val inset = if (seekable) thumbR else 1.dp.toPx()
+                        val left = inset
+                        val right = size.width - inset
+                        val f = if (seekable && (scrub.grabbed.value || holding)) scrub.fraction.floatValue else NowPlayingMath.progressAt(info, now.value) ?: 0f
+                        val count = ((right - left) / TICK_PITCH_DP.dp.toPx()).toInt().coerceAtLeast(2) + 1
+                        val tickH = 8.dp.toPx()
+                        val y = size.height / 2f
+                        val stroke = 1.5.dp.toPx()
+                        for (i in 0 until count) {
+                            val at = i / (count - 1).toFloat()
+                            val x = left + (right - left) * at
+                            drawLine(if (at <= f) c.ink2 else c.ink4, Offset(x, y - tickH / 2), Offset(x, y + tickH / 2), stroke, StrokeCap.Round)
+                        }
+                        if (seekable) {
+                            val px = left + (right - left) * f
+                            val a = thumbAlpha.value
+                            if (a > 0f) drawCircle(c.ink.copy(alpha = c.ink.alpha * a), thumbR * (0.6f + 0.4f * a), Offset(px, y))
+                            // The time under the pointer, in a small ink chip above the ticks (a computer only).
+                            val hx = hoverX.floatValue
+                            if (desk && hx >= 0f && !scrub.grabbed.value) {
+                                val at = ((hx - left) / (right - left)).coerceIn(0f, 1f)
+                                val label = measurer.measure(NowPlayingMath.format(msAt(at)), tipStyle, maxLines = 1)
+                                val pad = 5.dp.toPx()
+                                val w = label.size.width + 2 * pad
+                                val chipH = label.size.height + 2 * 1.dp.toPx()
+                                val cx = (left + (right - left) * at - w / 2f).coerceIn(0f, size.width - w)
+                                drawRoundRect(c.ink, Offset(cx, 0f), Size(w, chipH), CornerRadius(4.dp.toPx()))
+                                drawText(label, topLeft = Offset(cx + pad, 1.dp.toPx()))
+                            }
+                        }
+                        return@drawBehind
+                    }
                     val h = (if (flat) 2.dp else 4.dp).toPx()
                     val y = size.height / 2f
                     val corner = CornerRadius(h / 2f)
@@ -461,13 +523,20 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
         )
     }
     if (flat) {
-        // One row, as in the mock-up: the time, the bar, the time left, all in mono 11sp.
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Txt(elapsed, Ruru.type.monoSmall, c.ink3, maxLines = 1)
-            Spacer(Modifier.width(10.dp))
-            if (hasLength) Bar(Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
-            Spacer(Modifier.width(10.dp))
-            if (hasLength) Txt(remaining, Ruru.type.monoSmall, c.ink3, maxLines = 1)
+        // One row, as in the mock-up: the time, the bar, the time left, all in mono 11sp. "11 min left" replaces "-11:02" only if the bar keeps 120dp.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val wide = minutesText != null && with(LocalDensity.current) {
+                val words = measurer.measure(minutesText, Ruru.type.monoSmall, maxLines = 1).size.width.toDp()
+                val clock = measurer.measure(elapsed, Ruru.type.monoSmall, maxLines = 1).size.width.toDp()
+                clock + words + 20.dp + MIN_BAR_DP.dp <= maxWidth
+            }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Txt(elapsed, Ruru.type.monoSmall, c.ink3, maxLines = 1)
+                Spacer(Modifier.width(10.dp))
+                if (hasLength) Bar(Modifier.weight(1f)) else Spacer(Modifier.weight(1f))
+                Spacer(Modifier.width(10.dp))
+                if (hasLength) Txt(if (wide) minutesText!! else remaining, Ruru.type.monoSmall, c.ink3, maxLines = 1)
+            }
         }
         return
     }
@@ -482,6 +551,9 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
     }
 }
 
+/** The distance between ticks on the time track, and the least width the track keeps when the time left is written in words. */
+private const val TICK_PITCH_DP = 5
+private const val MIN_BAR_DP = 120
 private const val SEEK_HOLD_MS = 1_500L
 private const val SEEK_KEY_MS = 5_000L
 

@@ -709,6 +709,8 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
             Txt(immersiveLabel, Ruru.type.body, if (editable) c.ink else c.ink3)
             Spacer(Modifier.height(6.dp))
             Segmented(SpatialAudio.entries.map { it to stringResource(it.resource()) }, noise.spatialAudio, { controller.setNoise(noise.copy(spatialAudio = it)) }, immersiveLabel, editable)
+            Spacer(Modifier.height(4.dp))
+            ExplainLine(stringResource(Res.string.noise_immersive_explain))
         }
         if (!editable) {
             Spacer(Modifier.height(10.dp))

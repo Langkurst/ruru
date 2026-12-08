@@ -7,4 +7,5 @@
     <string name="np_access_button">アクセスを許可</string>
     <string name="np_sleep_artist">Ruruの睡眠サウンド</string>
     <string name="np_progress_description">%1$s / %2$s</string>
+    <string name="np_minutes_left">残り%1$d分</string>
 </resources>

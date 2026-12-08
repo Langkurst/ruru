@@ -76,30 +76,82 @@ The accent appears in at most two places on a screen (on the wide Sound page: th
 
 ## Motion
 
-- Signature curve: ease-out-quint `cubic-bezier(.23, 1, .32, 1)`. 300ms for things that move, 160ms for
-  hover and press tints.
-- **Pending and confirmed** (from Cursor's agent rows): when a change is sent (a listening mode, a device
-  switch) its row shows the spinner and its second line or end slot shimmers ("Switching") until the
-  headphones report it, then the glyph turns into the active dot (scale 0.6 to 1, 200ms, no overshoot). After
-  3 s without an answer the row goes back and nothing else changes. A mode change then shows one mono
-  activity line: "Quiet confirmed by the headphones" and the time it took ("0.4 s"). On the wide Sound page it is
-  pinned to the bottom of the detail pane, with a calm dot and a hairline above it.
-- **Shimmer**: a soft highlight band (ink over ink-3) sweeps across the text once every 1.6 s, drawn in the
-  draw step. Only on text that is waiting.
-- **Lists stream in**: when a page opens, its panels rise 6dp and fade in, 40ms apart, 250ms each. Only on a
-  page change, never on a value update.
-- Nothing else animates unless the user did something. Battery and pushed changes from the headset update in
-  place without animation. A slider's thumb glides (about 300ms) to a figure the headphones report.
-- Sliders and scrubbers (volume, noise, equaliser bands, the Now Playing bar) go under the finger the moment
-  they are pressed, with no touch slop, and follow the pointer's exact position, not the nearest step; only
-  the value sent is rounded. On release the thumb settles on its step in about 150ms with a spring that does
-  not overshoot. The thumb's place is read only while drawing, so a drag does not compose anything again. A
-  finger that starts a page scroll across a slider lets it go and puts the value back.
-- Everything that moves is a transform or an alpha in a graphics layer, or is drawn in the draw step (hover
-  tints, the switch, the spinner, the shimmer, the toast fade). No animation reads its value in composition
-  to set a size, an offset or a padding. Moves last 150 to 350ms.
-- Reduced motion: Windows "Show animations" off, macOS "Reduce motion", or Android animator scale 0 sets every
-  duration to 0; the spinner becomes a still ring of bars and the shimmer is off.
+Everything that moves takes its numbers from one object, `Motion` (`ui/Motion.kt`). Nothing else holds a duration,
+an easing or a spring.
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| fast | 120ms | hover and press tints, the press dip, the thumb of a slider fading in |
+| base | 180ms | a rolling figure, the active dot |
+| panel | 300ms in, 200ms out | things that move after a click: a panel opening, the status strip |
+| reveal | 450ms | a page's panels rising in |
+| hero | 800ms | the website's live app window only |
+| ease-out | `cubic-bezier(.16, 1, .3, 1)` | the default for anything that arrives |
+| ease-in-out | `cubic-bezier(.65, 0, .35, 1)` | a move that starts and ends at rest |
+| exit | `cubic-bezier(.4, 0, .2, 1)` | things that leave |
+| pop | `cubic-bezier(.34, 1.45, .64, 1)`, 200ms at most | the star when it is saved |
+| snap | spring, damping 0.97, stiffness 840 | coming back after a press |
+| settle | spring, damping 0.95, stiffness 320 | defined, not used yet |
+| glide | spring, damping 1.0, stiffness 400 | a slider thumb gliding to a figure the headphones report (`Scrub.kt`) |
+
+The rules that keep it smooth:
+
+- An animated value is read in a graphics layer or a draw step, never in composition, and only transforms and alpha
+  move. `MotionRecompositionTest` counts recompositions while a switch flips and a slider is dragged. It fails if
+  an animated value is read where it would recompose (tried on the switch: it fails).
+- Every animation can be interrupted. They are `Animatable` or `animate*AsState`, so a second press starts from where
+  the first one is.
+- Reduced motion (Windows "Show animations" off, macOS "Reduce motion", Android animator scale 0) turns every move
+  off. A fade stays, under 120ms. The spinner becomes a still ring of bars, the shimmer is off, and a hold ring
+  still fills because it is the progress itself.
+- Nothing runs while the app is idle. Battery and changes the headphones push update in place without animation.
+
+What the person sees:
+
+- **Pending and confirmed** (from Cursor's agent rows): when a change is sent (a listening mode, a device switch) its
+  row shows the spinner and its second line or end slot shimmers ("Switching") until the headphones report it, then
+  the glyph turns into the active dot (scale 0.6 to 1, base). After 3s without an answer the row goes back and
+  nothing else changes. A mode change then draws a tick at the end of the row (250ms, the stroke grows along its
+  path) and shows one mono activity line: "Quiet confirmed by the headphones" and the time it took ("0.4 s"). The
+  tick belongs to the headphones' answer, never to the press.
+- **Status strip**: one flat row at the top of the phone Headphones tab and of the computer's detail pane. It says
+  one thing at a time, and only what the app already knows: connecting (spinner), a mode change waiting (spinner,
+  "Switching to Quiet"), a battery under 15% and not charging, or "Connected" with a tick for 3s after the
+  connection comes up. It grows in and fades out. The status of asleep or off the head is not shown, because the
+  app does not know it.
+- **STATUS**: the phone header and the Devices page show the word STATUS (small uppercase, ink-3) over its value.
+  A LAST SEEN beside it is left out until Ruru records when the headphones were last connected.
+- **Number chip**: while a Volume or Noise cancelling slider is held, its figure sits above the thumb in an ink chip
+  that fades in (fast) and out (160ms). It stays inside the track at both ends.
+- **Rolling figures**: a figure rolls (old digit up and out, new digit up from below, base) only when the person
+  pressed something. While dragging, and for a figure the headphones pushed, it changes at once.
+- **Segmented pill**: the filled block glides to the new option in 240ms on ease-out while the labels cross-fade.
+- **Star and switch**: saving a favourite pops the star (0.85 to 1, pop curve, fill at once); un-saving only fades. A
+  switch's thumb widens by a fifth while it is pressed, towards the middle of the track.
+- **Press**: a button, row or pill dips to 0.96 in fast and comes back on the snap spring.
+- **Hold to confirm**: Remove a mode, Reset to flat and Delete a profile can be done directly by holding the button for
+  0.6s. A ring fills round the button as you hold; let go early and it drains (200ms) and nothing happens. A
+  press that ends early is the ordinary click, which still opens the question for Remove and Delete. Reset to flat
+  needs the hold with a mouse or finger. The keyboard (Enter, Space) and a screen reader's activate keep a direct
+  route: they run the button's own action at once, with no hold.
+- **Explaining lines**: Wind Block and Immersive Audio each have one plain 12sp ink-3 line under them saying what
+  they do.
+- **Time track** (Now playing): evenly spaced ticks, 5dp apart. The played ones are ink-2 and the rest ink-4. On a
+  computer the time under the pointer shows in a small ink chip above the ticks. Between one and 60 minutes left, the
+  time left reads "11 min left" if the track keeps 120dp, and "-11:02" if not. Dragging, tapping and the
+  keyboard seek as before.
+- **Shimmer**: a soft highlight band (ink over ink-3) sweeps across the text once every 1.6s, drawn in the draw step.
+  Only on text that is waiting.
+- **Lists stream in**: when a page opens, its panels rise 6dp and fade in, 40ms apart. Only on a page change, never on
+  a value update.
+- Sliders and scrubbers (volume, noise, equaliser bands, the Now Playing bar) go under the finger the moment they are
+  pressed, with no touch slop, and follow the pointer's exact position, not the nearest step; only the value sent is
+  rounded. On release the thumb settles on its step with a spring that does not overshoot. A finger that starts a page scroll across
+  a slider lets it go and puts the value back.
+
+Each touch has a test that runs the animation on a manual clock and saves frames to `shots/motion-*.png` (not
+committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, press), `MotionHoldTest` (tick, hold),
+`MotionStatusTest` (strip, STATUS) and `MotionTrackTest` (time track).
 
 ## Layout
 

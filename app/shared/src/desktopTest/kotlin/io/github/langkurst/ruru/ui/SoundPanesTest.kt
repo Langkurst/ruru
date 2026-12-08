@@ -164,7 +164,8 @@ class SoundPanesTest {
         frames()
         assertTrue(onUi { texts(scene) }.any { it.contains("Aware") && it.contains("Switching") }, "the row says Switching until the headphones answer")
         report(1)
-        frames()
+        // The strip over the pane lets go of its words with a short fade, so give it the frames.
+        frames(8)
         val done = onUi { texts(scene) }
         assertTrue(done.none { it.contains("Switching") }, "Switching goes once the headphones report the mode: $done")
         assertTrue(done.any { it.startsWith("Aware confirmed by the headphones") }, "the activity line names the mode: $done")
@@ -247,5 +248,13 @@ class SoundPanesTest {
         // The list pane is 300dp and a section pads 20dp, so nothing of a section may reach past 300 + 20 + 720.
         val right = onUi { var r = 0f; fun walk(n: SemanticsNode) { if (n.boundsInRoot.left >= 300f && n.boundsInRoot.top >= 43f && n.boundsInRoot.width < 1500f) r = maxOf(r, n.boundsInRoot.right); n.children.forEach(::walk) }; scene.semanticsOwners.forEach { walk(it.rootSemanticsNode) }; r }
         assertTrue(right <= 1041f, "the widest section content ends at $right")
+    }
+
+    @Test
+    fun `Wind Block and Immersive Audio each have one plain line saying what they do`() = withPage { scene, onUi, _ ->
+        val shown = onUi { texts(scene) }
+        assertTrue(shown.any { it == "Cuts the rush of wind across the microphones." }, "what Wind Block does: $shown")
+        assertTrue(shown.any { it == "Makes the sound seem to come from around you." }, "what Immersive Audio does: $shown")
+        assertTrue(shown.count { it == "Cuts the rush of wind across the microphones." } == 1, "said once: $shown")
     }
 }
