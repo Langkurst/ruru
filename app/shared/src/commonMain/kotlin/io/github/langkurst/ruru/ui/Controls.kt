@@ -2,7 +2,13 @@ package io.github.langkurst.ruru.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.text.drawText
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -159,7 +165,10 @@ const val ROW_PRESS_SCALE = 0.985f
 fun Modifier.pressSpring(interaction: InteractionSource, enabled: Boolean = true, pressed: Float = PRESS_SCALE): Modifier = composed {
     val reduce = LocalReduceMotion.current
     val down by interaction.collectIsPressedAsState()
-    val scale = animateFloatAsState(if (down && enabled && !reduce) pressed else 1f, spring(dampingRatio = 0.5f, stiffness = 700f), label = "press")
+    // Going down takes the fast duration on the ease-out curve; coming back is the snap spring (almost no overshoot).
+    val goingDown = down && enabled && !reduce
+    LaunchedEffect(goingDown) { if (goingDown) UserInput.pressed() }
+    val scale = animateFloatAsState(if (goingDown) pressed else 1f, if (goingDown) tween(Motion.FAST_MS, easing = Motion.EaseOut) else Motion.snap(), label = "press")
     graphicsLayer {
         val s = scale.value
         scaleX = s
@@ -270,6 +279,9 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
     val track = animateColorAsState(if (checked) c.ink else c.bark, hoverSpec())
     val edge = animateColorAsState(if (checked) Color.Transparent else c.line, hoverSpec())
     val thumb = animateColorAsState(if (checked) c.night else c.ink3, hoverSpec())
+    // While pressed the thumb widens by a fifth, towards the middle of the track, and settles as it travels (the snap spring does not pass full size).
+    val pressedNow by interaction.collectIsPressedAsState()
+    val stretch = animateFloatAsState(if (pressedNow && enabled && !LocalReduceMotion.current) 1.2f else 1f, Motion.snap())
     val switch = Modifier
         .toggleable(value = checked, enabled = enabled, role = Role.Switch, interactionSource = interaction, indication = null, onValueChange = onChange)
         .semantics { contentDescription = label }
@@ -295,7 +307,16 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
             .then(if (touch) Modifier else switch)
             .padding(inset),
     ) {
-        Box(Modifier.size(thumbSize).graphicsLayer { translationX = thumbSize.toPx() * slide.value }.drawBehind { drawCircle(thumb.value) })
+        Box(
+            Modifier
+                .size(thumbSize)
+                .graphicsLayer {
+                    translationX = thumbSize.toPx() * slide.value
+                    scaleX = stretch.value
+                    transformOrigin = TransformOrigin(slide.value, 0.5f)
+                }
+                .drawBehind { drawCircle(thumb.value) },
+        )
     }
     if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("Toggle") }
 }
@@ -321,6 +342,8 @@ fun LevelSlider(
     onPreview: (Int) -> Unit = {},
     live: Boolean = false,
     holdWhile: Boolean = false,
+    /** Show a small chip with the figure above the thumb while it is pressed (Volume, Noise cancelling). */
+    chip: Boolean = false,
 ) {
     val c = Ruru.colors
     val reduceMotion = LocalReduceMotion.current
@@ -331,6 +354,19 @@ fun LevelSlider(
     val scrub = remember { Scrub(fractionOf(value)) }
     // Read only by the semantics, not by composition: the step under the finger while dragging.
     val dragging = remember { mutableStateOf<Int?>(null) }
+    // The number chip: faded in fast while a finger or the pointer holds the thumb, out over 160 ms; it keeps the last step while it fades.
+    val chipAlpha = remember { Animatable(0f) }
+    val chipStep = remember { mutableIntStateOf(value) }
+    // Started from the gesture, not from a state read: a new press or a let go takes over from wherever the fade is.
+    fun showChip(on: Boolean) {
+        if (!chip) return
+        scope.launch {
+            val spec = if (reduceMotion) tween<Float>(Motion.REDUCED_FADE_MS) else tween(if (on) Motion.FAST_MS else CHIP_OUT_MS, easing = Motion.EaseOut)
+            chipAlpha.animateTo(if (on) 1f else 0f, spec)
+        }
+    }
+    val chipMeasurer = rememberTextMeasurer()
+    val chipStyle = Ruru.type.mono
     var held by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(held, holdWhile) {
         if (held != null) {
@@ -348,6 +384,9 @@ fun LevelSlider(
         scrub.startMark = held ?: value
         scrub.mark = s
         dragging.value = s
+        chipStep.intValue = s
+        UserInput.dragging = true
+        showChip(true)
         onPreview(s)
         if (live) onCommit(s)
     }
@@ -356,6 +395,7 @@ fun LevelSlider(
         if (s != scrub.mark) {
             scrub.mark = s
             dragging.value = s
+            chipStep.intValue = s
             onPreview(s)
             if (live) onCommit(s)
         }
@@ -366,6 +406,8 @@ fun LevelSlider(
         if (!live || s != scrub.mark) onCommit(s)
         scrub.mark = s
         dragging.value = null
+        UserInput.dragging = false
+        showChip(false)
         held = s
         scrub.glide(scope, fractionOf(s), reduceMotion)
     }
@@ -378,6 +420,8 @@ fun LevelSlider(
             scrub.glide(scope, fractionOf(s), reduceMotion)
         }
         dragging.value = null
+        UserInput.dragging = false
+        showChip(false)
     }
     val interaction = remember { MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
@@ -389,7 +433,7 @@ fun LevelSlider(
     val ring = c.bough
     val focusColour = c.ink2
     val tick = c.ink3
-    fun step(delta: Int) = onCommit((value + delta).coerceIn(range))
+    fun step(delta: Int) { UserInput.pressed(); onCommit((value + delta).coerceIn(range)) }
     // A plain Box, not BoxWithConstraints: the wide layout asks panels for their intrinsic height to
     // make neighbours equally tall, which a sub-composing layout can't answer. The drag reads its own width.
     Box(
@@ -432,6 +476,18 @@ fun LevelSlider(
             if (!flat) drawCircle(ring, thumbRadius + 2.dp.toPx(), Offset(x, y))
             drawCircle(active, thumbRadius, Offset(x, y))
             if (focused) drawCircle(focusColour, thumbRadius + 4.dp.toPx(), Offset(x, y), style = Stroke(1.5.dp.toPx()))
+            val a = chipAlpha.value
+            if (chip && a > 0.01f) {
+                // The chip: the live figure in mono on an ink block, above the thumb, kept inside the track's width.
+                val layout = chipMeasurer.measure(chipStep.intValue.toString(), chipStyle)
+                val padX = 7.dp.toPx()
+                val w = layout.size.width + 2 * padX
+                val h = 20.dp.toPx()
+                val left = (x - w / 2f).coerceIn(0f, (size.width - w).coerceAtLeast(0f))
+                val top = y - thumbRadius - 6.dp.toPx() - h
+                drawRoundRect(c.ink.copy(alpha = a), Offset(left, top), Size(w, h), CornerRadius(6.dp.toPx()))
+                drawText(layout, c.night.copy(alpha = a), Offset(left + padX, top + (h - layout.size.height) / 2f))
+            }
         }
     }
     if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.count++ }
@@ -456,10 +512,16 @@ internal object RecomposeProbe {
     }
 }
 
+/** How long the number chip takes to fade out after the thumb is let go. */
+internal const val CHIP_OUT_MS = 160
+
 private const val HOLD_SETTLE_MS = 150L
 private const val HOLD_LIMIT_MS = 3_000L
 
-/** Two to five choices side by side; the selected one sits on a raised block that slides. */
+/** How long the selected block of a [Segmented] takes to glide to its new place, with the labels cross-fading as it goes. */
+internal const val SEGMENT_GLIDE_MS = 240
+
+/** Two to five choices side by side; the selected one sits on a raised block that glides. */
 @Composable
 fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) -> Unit, label: String, enabled: Boolean = true) {
     val c = Ruru.colors
@@ -480,7 +542,9 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
             .semantics { contentDescription = label },
     ) {
         // The raised block is one option wide; it slides by whole block widths, in a graphics layer (nothing is composed or measured per frame).
-        val slot = animateFloatAsState(index.coerceAtLeast(0).toFloat(), moveSpec())
+        val reduce = LocalReduceMotion.current
+        val glide: androidx.compose.animation.core.FiniteAnimationSpec<Float> = if (reduce) tween(Motion.REDUCED_FADE_MS) else tween(SEGMENT_GLIDE_MS, easing = Motion.EaseOut)
+        val slot = animateFloatAsState(index.coerceAtLeast(0).toFloat(), glide)
         if (index >= 0) {
             Box(Modifier.fillMaxWidth(1f / options.size).fillMaxHeight().graphicsLayer { translationX = size.width * slot.value }.clip(inner).background(c.bark).then(if (flat) Modifier else Modifier.border(1.dp, c.line, inner)))
         }
@@ -497,7 +561,16 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
                     contentAlignment = Alignment.Center,
                 ) {
                     val style = if (flat) Ruru.type.small else Ruru.type.body
-                    Txt(text, if (isSelected) style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium) else style, if (!enabled) c.ink4 else if (isSelected) c.ink else if (flat) c.ink3 else c.ink2, if (flat) Modifier.shrinkingPadding(12.dp) else Modifier, maxLines = 1)
+                    // The label's colour cross-fades with the block gliding under it; it is read while drawing, so the fade composes nothing.
+                    val target = if (!enabled) c.ink4 else if (isSelected) c.ink else if (flat) c.ink3 else c.ink2
+                    val shade = animateColorAsState(target, if (reduce) tween(Motion.REDUCED_FADE_MS) else tween(SEGMENT_GLIDE_MS, easing = Motion.EaseOut))
+                    BasicText(
+                        text,
+                        modifier = if (flat) Modifier.shrinkingPadding(12.dp) else Modifier,
+                        style = if (isSelected) style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium) else style,
+                        maxLines = 1,
+                        color = { shade.value },
+                    )
                 }
             }
         }
@@ -796,5 +869,5 @@ internal fun ControlRow(
 /** A figure for a [ControlRow]: mono 12.5sp in ink-2, end-aligned. */
 @Composable
 internal fun ControlFigure(text: String) {
-    Txt(text, Ruru.type.mono, Ruru.colors.ink2, maxLines = 1, align = TextAlign.End)
+    RollingFigure(text, Ruru.type.mono, Ruru.colors.ink2)
 }

@@ -20,6 +20,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -128,6 +131,23 @@ internal fun FavouriteStar(mode: String, favourite: Boolean, onChange: (Boolean)
     val base = c.ink
     val tone by animateColorAsState(if (favourite || hovered) base else base.copy(alpha = 0.5f), hoverSpec())
     val label = stringResource(if (favourite) Res.string.modes_favourite_remove else Res.string.modes_favourite_add, mode)
+    // Saving pops the star once (0.85 to 1 on the pop curve, 200 ms at most) and fills it; un-saving only fades the fill out. Both are read while drawing.
+    val reduce = LocalReduceMotion.current
+    val pop = remember { Animatable(1f) }
+    val fill = remember { Animatable(if (favourite) 1f else 0f) }
+    var first by remember { mutableStateOf(true) }
+    LaunchedEffect(favourite) {
+        if (first) { first = false; return@LaunchedEffect }
+        if (favourite) {
+            if (reduce) { fill.snapTo(1f) } else {
+                fill.snapTo(1f)
+                pop.snapTo(0.85f)
+                pop.animateTo(1f, tween(Motion.POP_MAX_MS, easing = Motion.Pop))
+            }
+        } else {
+            fill.animateTo(0f, if (reduce) tween(Motion.REDUCED_FADE_MS) else tween(Motion.BASE_MS, easing = Motion.EaseOut))
+        }
+    }
     Box(
         Modifier
             .size(if (LocalDesk.current) 32.dp else 48.dp) // a 48dp tap area on a phone; the star is drawn the same size
@@ -137,11 +157,12 @@ internal fun FavouriteStar(mode: String, favourite: Boolean, onChange: (Boolean)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(16.dp)) { drawStar(tone, filled = favourite) }
+        Canvas(Modifier.size(16.dp).graphicsLayer { scaleX = pop.value; scaleY = pop.value }) { drawStar(tone, fill.value) }
     }
 }
 
-private fun DrawScope.drawStar(colour: Color, filled: Boolean) {
+/** The star outline always, and its fill at [fill] (0 to 1) of the colour's own strength. */
+private fun DrawScope.drawStar(colour: Color, fill: Float) {
     val r = size.width / 2f
     val centre = Offset(size.width / 2f, size.height / 2f + r * 0.06f)
     val path = Path()
@@ -153,7 +174,8 @@ private fun DrawScope.drawStar(colour: Color, filled: Boolean) {
         if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
     }
     path.close()
-    drawPath(path, colour, style = if (filled) Fill else Stroke(1.4.dp.toPx(), join = StrokeJoin.Round))
+    if (fill < 1f) drawPath(path, colour, style = Stroke(1.4.dp.toPx(), join = StrokeJoin.Round))
+    if (fill > 0f) drawPath(path, colour.copy(alpha = colour.alpha * fill), style = Fill)
 }
 
 // ---------------------------------------------------------------- now playing and volume
@@ -244,6 +266,7 @@ private fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifier
                 live = true,
                 holdWhile = writing > 0,
                 label = label,
+                chip = true,
             )
         }
         return
@@ -262,6 +285,7 @@ private fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifier
                 live = true,
                 holdWhile = writing > 0,
                 label = label,
+                chip = true,
             )
         }
         // A fixed-width slot, end-aligned, so the slider does not move as the figure changes. It is as wide as the longest wording

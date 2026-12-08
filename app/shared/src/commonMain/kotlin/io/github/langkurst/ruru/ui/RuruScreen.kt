@@ -646,6 +646,7 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
                     onCommit = { controller.setNoise(noise.copy(cancellingLevel = it), live = true) },
                     live = true,
                     holdWhile = writing > 0,
+                    chip = true,
                     label = levelLabel,
                     enabled = editable && (noise.ancEnabled || !caps.ancToggle),
                 )
@@ -678,6 +679,7 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
             onCommit = { controller.setNoise(noise.copy(cancellingLevel = it), live = true) },
             live = true,
             holdWhile = writing > 0,
+            chip = true,
             label = levelLabel,
             enabled = editable && (noise.ancEnabled || !caps.ancToggle),
         )
