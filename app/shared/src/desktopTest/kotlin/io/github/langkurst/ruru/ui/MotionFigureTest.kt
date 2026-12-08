@@ -119,6 +119,30 @@ class MotionFigureTest {
         }
     }
 
+    // ---- the pill gives each word the room it needs
+    @Test
+    fun `the pill leaves a long word at least 6 dp clear of the border in German, Japanese and Korean`() {
+        // The width the phone gives the control at 320dp: less than the words need, so each place gives up room in proportion.
+        for (words in listOf(listOf("Aus", "Ruhig", "Bewegung"), listOf("オフ", "静止", "モーション"), listOf("끔", "정지", "모션"))) {
+            val h = MotionHarness.open(190, 50) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section) {
+                    Box(Modifier.padding(8.dp)) { Segmented(words.mapIndexed { i, w -> i to w }, 0, { }, "Immersive Audio") }
+                }
+            } ?: return
+            try {
+                warm(h)
+                h.capture("pill-room-${words.last().hashCode().toUInt()}", h.advance(300))
+                val control = h.boundsOfDescription("Immersive Audio")!!
+                val last = h.boundsOfText(words.last())!!
+                val first = h.boundsOfText(words.first())!!
+                assertTrue(control.right - last.right >= 6f, "${words.last()}: ${control.right - last.right} clear of the right border (control $control, word $last)")
+                assertTrue(first.left - control.left >= 6f, "${words.first()}: ${first.left - control.left} clear of the left border")
+            } finally {
+                h.close()
+            }
+        }
+    }
+
     // ---- the pill with reduced motion
     @Test
     fun `with reduced motion the segmented block does not travel, it cross-fades in under 120 ms`() {
@@ -131,7 +155,7 @@ class MotionFigureTest {
             h.advance(60)
             fun red(img: org.jetbrains.skia.Image, x: Int) = (h.pixels(img)[14 * 300 + x] shr 16) and 0xFF
             // The control is 284 wide inside the 8 dp padding; each place is a third of it. A point in the middle of each place, along a row above the labels.
-            val places = listOf(8 + 3 + 46, 8 + 3 + 46 + 92, 8 + 3 + 46 + 184)
+            val places = listOf("Off", "Still", "Motion").map { h.boundsOfText(it)!!.let { r -> ((r.left + r.right) / 2).toInt() } }
             selected = 2
             val times = listOf(4, 12, 24, 40, 60, 100, 140)
             val rows = times.map { t -> val img = h.advance(t - (times.takeWhile { it < t }.lastOrNull() ?: 0)); places.map { red(img, it) } }

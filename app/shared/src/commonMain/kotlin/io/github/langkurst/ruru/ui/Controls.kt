@@ -542,10 +542,18 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
             .selectableGroup()
             .semantics { contentDescription = label },
     ) {
-        // The raised block is one option wide; it slides by whole block widths, in a graphics layer (nothing is composed or measured per frame).
+        // Each place is as wide as its word needs (with the same room on both sides), so a long word in another language has room and a short one does not
+        // waste it. The raised block is drawn in the draw step between those places, so nothing is composed or measured while it glides.
         val reduce = LocalReduceMotion.current
+        val measurer = rememberTextMeasurer()
+        val textStyle = (if (flat) Ruru.type.small else Ruru.type.body).copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium)
+        val room = with(LocalDensity.current) { (if (flat) 12.dp else 8.dp).toPx() * 2 }
+        val widths = options.map { (_, text) -> measurer.measure(text, textStyle).size.width + room }
+        val total = widths.sum().coerceAtLeast(1f)
+        val starts = FloatArray(options.size).also { var at = 0f; widths.forEachIndexed { i, w -> it[i] = at / total; at += w } }
+        val ends = FloatArray(options.size) { starts[it] + widths[it] / total }
         val slot = animateFloatAsState(index.coerceAtLeast(0).toFloat(), tween(SEGMENT_GLIDE_MS, easing = Motion.EaseOut))
-        // Reduced motion: the block does not travel. The new place fades in while the old one fades out (at most Motion.REDUCED_FADE_MS), both drawn in the draw step.
+        // Reduced motion: the block does not travel. The new place fades in while the old one fades out (at most Motion.REDUCED_FADE_MS).
         val swap = remember { BlockSwap(index) }
         val swapFade = remember { Animatable(1f) }
         if (reduce) {
@@ -557,32 +565,40 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
                     swapFade.animateTo(1f, tween(Motion.REDUCED_FADE_MS))
                 }
             }
-            val fill = c.bark
-            val edge = c.line
-            Box(
-                Modifier.fillMaxSize().drawBehind {
-                    val a = swapFade.value
-                    val w = size.width / options.size
-                    val corner = CornerRadius(if (flat) 4.dp.toPx() else size.height / 2f)
-                    fun block(i: Int, alpha: Float) {
-                        if (i < 0 || alpha <= 0f) return
-                        drawRoundRect(fill.copy(alpha = fill.alpha * alpha), Offset(i * w, 0f), Size(w, size.height), corner)
-                        if (!flat) drawRoundRect(edge.copy(alpha = edge.alpha * alpha), Offset(i * w + 0.5f, 0.5f), Size(w - 1f, size.height - 1f), corner, Stroke(1.dp.toPx()))
-                    }
-                    if (swap.from != swap.to) block(swap.from, 1f - a)
-                    block(swap.to, a)
-                },
-            )
-        } else if (index >= 0) {
-            Box(Modifier.fillMaxWidth(1f / options.size).fillMaxHeight().graphicsLayer { translationX = size.width * slot.value }.clip(inner).background(c.bark).then(if (flat) Modifier else Modifier.border(1.dp, c.line, inner)))
         }
+        val fill = c.bark
+        val edge = c.line
+        Box(
+            Modifier.fillMaxSize().drawBehind {
+                val corner = CornerRadius(if (flat) 4.dp.toPx() else size.height / 2f)
+                fun block(left: Float, right: Float, alpha: Float) {
+                    if (alpha <= 0f) return
+                    drawRoundRect(fill.copy(alpha = fill.alpha * alpha), Offset(left, 0f), Size(right - left, size.height), corner)
+                    if (!flat) drawRoundRect(edge.copy(alpha = edge.alpha * alpha), Offset(left + 0.5f, 0.5f), Size(right - left - 1f, size.height - 1f), corner, Stroke(1.dp.toPx()))
+                }
+                val n = options.size
+                if (reduce) {
+                    val a = swapFade.value
+                    if (swap.from != swap.to && swap.from in 0 until n) block(starts[swap.from] * size.width, ends[swap.from] * size.width, 1f - a)
+                    if (swap.to in 0 until n) block(starts[swap.to] * size.width, ends[swap.to] * size.width, a)
+                } else if (index >= 0) {
+                    val at = slot.value.coerceIn(0f, (n - 1).toFloat())
+                    val i0 = at.toInt().coerceAtMost(n - 1)
+                    val i1 = (i0 + 1).coerceAtMost(n - 1)
+                    val f = at - i0
+                    val left = (starts[i0] + (starts[i1] - starts[i0]) * f) * size.width
+                    val right = (ends[i0] + (ends[i1] - ends[i0]) * f) * size.width
+                    block(left, right, 1f)
+                }
+            },
+        )
         Row(Modifier.fillMaxSize()) {
             options.forEachIndexed { i, (value, text) ->
                 val isSelected = i == index
                 val interaction = remember { MutableInteractionSource() }
                 Box(
                     Modifier
-                        .weight(1f)
+                        .weight(widths[i])
                         .fillMaxHeight()
                         .focusRing(interaction, inner)
                         .selectable(isSelected, enabled = enabled, role = Role.RadioButton, interactionSource = interaction, indication = null) { onSelect(value) },
@@ -767,6 +783,7 @@ fun QuietButton(
             Txt(text, style, ink, maxLines = 1)
         }
     }
+    if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("QuietButton") }
 }
 
 /** The one button on a card that the person is expected to press: ink fill, night text. */

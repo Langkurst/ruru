@@ -186,6 +186,7 @@ internal fun DrawnTick(colour: Color, modifier: Modifier = Modifier, size: andro
                 )
             },
     )
+    if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("DrawnTick") }
 }
 
 /** What a hold-to-confirm button remembers: how far its ring has filled (0 to 1). */

@@ -157,6 +157,45 @@ class MotionRecompositionTest {
     }
 
     @Test
+    fun `the status strip fading and lifting does not compose it once per frame`() {
+        fun app(phase: io.github.langkurst.ruru.app.Phase, battery: Int, charging: Boolean? = null) = io.github.langkurst.ruru.app.AppState(
+            phase = phase,
+            headset = io.github.langkurst.ruru.core.HeadphoneState(batteryPercent = battery, isCharging = charging),
+        )
+        var state by mutableStateOf(app(io.github.langkurst.ruru.app.Phase.Starting, 80))
+        val s = scene { StatusStrip(state, null, connectedMs = 100_000) } ?: return
+        probing(s) {
+            state = app(io.github.langkurst.ruru.app.Phase.Connected, 9, false) // the low battery shows: it fades in and lifts
+            frames(s, 100)
+            state = app(io.github.langkurst.ruru.app.Phase.Connected, 9, true) // charging: it fades out
+            frames(s, 100)
+            assertTrue(composed("StatusStrip") <= 8, "the strip composed ${composed("StatusStrip")} times while it came and went")
+        }
+    }
+
+    @Test
+    fun `a tick drawing itself does not compose once per frame`() {
+        val s = scene { DrawnTick(Ruru.colors.calm) } ?: return
+        probing(s) {
+            // Composed again as a new tick, it draws over 250 ms: only the start counts.
+            frames(s, 80)
+            assertTrue(composed("DrawnTick") <= 1, "the tick composed ${composed("DrawnTick")} times while it drew")
+        }
+    }
+
+    @Test
+    fun `a hold ring filling does not compose the button once per frame`() {
+        val s = scene { QuietButton("Remove", { }, small = true, onHold = { }) } ?: return
+        probing(s) {
+            s.sendPointerEvent(PointerEventType.Press, Offset(10f, 10f))
+            frames(s, 100) // the ring fills for 400 ms
+            s.sendPointerEvent(PointerEventType.Release, Offset(10f, 10f))
+            frames(s, 80) // and drains
+            assertTrue(composed("QuietButton") <= 6, "the button composed ${composed("QuietButton")} times for a short hold")
+        }
+    }
+
+    @Test
     fun `a slider drag does not compose the panel around it for the moves`() {
         var value by mutableIntStateOf(10)
         var panel = 0

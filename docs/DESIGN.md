@@ -127,7 +127,8 @@ What the person sees:
   one thing at a time, and only what the app already knows: connecting (spinner), a mode change waiting (spinner,
   "Switching to Quiet"), a battery under 15% and not charging, or "Connected" with a tick for 3s after the
   connection comes up. Its height is kept for as long as it shows, so nothing below it moves while it fades; inside
-  that height only its opacity and a 6dp lift move. The phone header already says "Connected", so there the strip
+  that height only its opacity and a 6dp lift move. The content below does step down by the strip's 34dp once when it
+  appears and steps back up once when it has gone; it does not move in between. The phone header already says "Connected", so there the strip
   leaves the tick out and it is said once. The status of asleep or off the head is not shown, because the app does
   not know it.
 - **STATUS**: the phone header and the Devices page show the word STATUS (small uppercase, ink-3) over its value.
@@ -138,7 +139,8 @@ What the person sees:
   pressed something. While dragging, and for a figure the headphones pushed, it changes at once. Only a digit that
   changes rolls; any other character (the Japanese 中, the Korean 분) is plain text at its own width. A second change
   while a roll runs carries on from where it is.
-- **Segmented pill**: the filled block glides to the new option in 240ms on ease-out while the labels cross-fade. With
+- **Segmented pill**: each place is as wide as its word needs, with the same room either side, so a long word in
+  German keeps at least 6dp clear of the border at 320dp. The filled block glides to the new option in 240ms on ease-out while the labels cross-fade. With
   reduced motion the block does not travel: the old place fades out and the new one fades in, within 100ms.
 - **Star and switch**: saving a favourite pops the star (0.85 to 1, pop curve, fill at once); un-saving only fades. A
   switch's thumb widens by a fifth while it is pressed, towards the middle of the track.

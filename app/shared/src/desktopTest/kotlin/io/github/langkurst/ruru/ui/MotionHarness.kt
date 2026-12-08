@@ -86,6 +86,17 @@ internal class MotionHarness private constructor(private val scene: ImageCompose
         return found
     }
 
+    /** Where the element with this accessibility description is, in pixels. */
+    fun boundsOfDescription(text: String): androidx.compose.ui.geometry.Rect? {
+        var found: androidx.compose.ui.geometry.Rect? = null
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            if (found == null && n.config.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.joinToString("") == text) found = n.boundsInRoot
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.unmergedRootSemanticsNode) }
+        return found
+    }
+
     /** The words of the element that has the keyboard focus (what a screen reader would say), or null when nothing is focused. */
     fun focusedText(): String? {
         var found: String? = null
