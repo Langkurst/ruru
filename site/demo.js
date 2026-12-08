@@ -98,6 +98,13 @@
     $(".end .a", mb[i]).textContent = text;
   }
 
+  // The hero's particle field listens: window.ruruDemo holds the listening mode and noise level, and "ruru-demo" fires on every change.
+  var KIND = ["quiet", "aware", "immersion"];
+  function announce() {
+    var st = win.ruruDemo = { mode: cur, kind: KIND[cur] || "custom", noise: M[cur].v[0] };
+    try { win.dispatchEvent(new win.CustomEvent("ruru-demo", { detail: st })); } catch (e) { /* an old browser: the field keeps its last state */ }
+  }
+
   function paintSw(on) { sw.setAttribute("aria-checked", on ? "true" : "false"); }
   function paintSeg(i) {
     segEl.style.setProperty("--i", i);
@@ -145,6 +152,7 @@
     hold($(".sk", segEl), 450);
     paintSeg(m.v[2]);
     if (!silent) pending(i);
+    announce();
   }
 
   function flat() { eqs.forEach(function (s) { glide(s, 0); }); }
@@ -154,7 +162,7 @@
     el._o = $("#" + el.getAttribute("data-o"));
     put(el, +el.getAttribute("aria-valuenow"));
     var rail = $(".rail", el), r, x, raf, drag;
-    function edit() { if (el === noise) { M[cur].v[0] = el._v; summary(cur); mirrorNoise(); } }
+    function edit() { if (el === noise) { M[cur].v[0] = el._v; summary(cur); mirrorNoise(); announce(); } }
     function draw() {
       raf = 0;
       var v = valueAt(x, r.left, r.width, el._min, el._max);

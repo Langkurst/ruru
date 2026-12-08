@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
+import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -145,6 +146,85 @@ for (const rel of pages) {
   try { execFileSync(process.execPath, ['--test', path.join(here, '..', 'library', 'tests', '*.test.mjs')], { stdio: 'pipe' }); }
   catch (e) { ok = false; detail = String(e.stdout || '').split('\n').filter((l) => /^(not ok|# fail|✖)/.test(l)).slice(0, 8).join(' | ') || String(e.stderr || e).slice(0, 300); }
   check('library tests pass (node --test library/tests)', ok, detail);
+}
+
+// ---- the hero's particle field (site/hero.js): the pure parts, the size budget and the fallbacks
+{
+  const require = createRequire(import.meta.url);
+  const hero = require(path.join(site, 'hero.js'));
+  // the snap spring (the pointer) settles on its target, fast, without wandering off, and a long frame cannot blow it up
+  const s = { x: 0, v: 0 };
+  let peak = 0;
+  for (let i = 0; i < 60; i++) { hero.spring(s, 100, hero.SNAP, 1 / 60); peak = Math.max(peak, s.x); }
+  check('hero: the snap spring reaches its target within a second without a big overshoot', Math.abs(s.x - 100) < 0.5 && peak < 103, `x=${s.x} peak=${peak}`);
+  const big = { x: 0, v: 0 };
+  hero.spring(big, 100, hero.SETTLE, 0.25);
+  check('hero: a long frame leaves the settle spring finite and near its target', Number.isFinite(big.x) && big.x > 0 && big.x < 130, String(big.x));
+  // calm eases in about 800 ms (never a jump), from either side
+  let c = 0;
+  for (let t = 0; t < 0.8; t += 1 / 60) c = hero.approach(c, 1, 1 / 60);
+  check('hero: calm is at least 95% of the way after 800 ms and not there in one frame', c > 0.95 && hero.approach(0, 1, 1 / 60) < 0.25, String(c));
+  // settled: every particle sits on one of the rings; loose: they are spread between them
+  const onRing = (r) => { const q = r * 9 - 0.5; return Math.abs(q - Math.round(q)) < 1e-9; };
+  const seeds = Array.from({ length: 400 }, (_, i) => i / 399);
+  check('hero: at full calm every particle sits on a ring', seeds.every((r0) => onRing(hero.ringRadius(r0, 1))));
+  check('hero: with no calm the particles are not on rings', seeds.filter((r0) => !onRing(hero.ringRadius(r0, 0))).length > 300);
+  check('hero: the radius moves smoothly with calm (no jump between 0.49 and 0.51)', seeds.every((r0) => Math.abs(hero.ringRadius(r0, 0.51) - hero.ringRadius(r0, 0.49)) < 0.02));
+  // the demo's modes and noise level
+  check('hero: Quiet at noise 10 is fully calm, Aware at noise 3 mostly loose, Immersion turns', hero.aim({ kind: 'quiet', noise: 10 }).calm === 1 && hero.aim({ kind: 'aware', noise: 3 }).calm === 0.3 && hero.aim({ kind: 'immersion', noise: 6 }).swirl === 1 && hero.aim({ kind: 'custom', noise: 7 }).swirl === 0 && hero.aim(undefined).calm === 1);
+  const wide = hero.coreAt(1440, 520), phone = hero.coreAt(390, 380);
+  check('hero: the core sits right of the headline on a wide screen and inside the strip on a phone', wide.x > 1000 && wide.x < 1440 - wide.r && phone.x > 200 && phone.x < 390 && phone.y < 380);
+  // size budget and the fallbacks, from the source
+  const src = fs.readFileSync(path.join(site, 'hero.js'), 'utf8');
+  const gz = zlib.gzipSync(src).length;
+  check('hero: hero.js is at most 8 KB gzipped', gz <= 8192, gz + ' bytes');
+  check('hero: reduced motion, Save-Data and ?static give the still picture, and there is a 2D picture without WebGL', /prefers-reduced-motion: reduce/.test(src) && /saveData/.test(src) && /[?&]static/.test(src) && /paint2d/.test(src));
+  check('hero: the loop stops when the strip is off screen or the tab is hidden', /IntersectionObserver/.test(src) && /d.hidden/.test(src) && /cancelAnimationFrame/.test(src));
+  check('hero: starts after load and when idle', /requestIdleCallback/.test(src) && /"load"/.test(src));
+  const frameSrc = src.slice(src.indexOf('function frame'), src.indexOf('function go'));
+  check('hero: the frame loop reads no layout', !/getBoundingClientRect|offsetWidth|offsetHeight|clientWidth|getComputedStyle/.test(frameSrc));
+  // Run the browser half against a pretend page and a pretend WebGL: it must start after load, draw, follow the demo, and stop.
+  function runHero({ gl = true, reduced = false, saveData = false, fail = false } = {}) {
+    const log = { draws: 0, points: 0, calls: [], canvases: 0, still2d: 0 };
+    const listeners = {};
+    const classes = new Set();
+    const fakeGl = new Proxy({ POINTS: 0, TRIANGLE_STRIP: 5, COMPILE_STATUS: 1, LINK_STATUS: 2, getShaderParameter: () => !fail, getProgramParameter: () => !fail,
+      drawArrays: (mode, a, n) => { log.draws++; if (mode === 0) log.points = n; }, getUniformLocation: (p, n) => n }, { get: (t, k) => (k in t ? t[k] : (k === k.toUpperCase() ? 0 : () => ({}))) });
+    const canvas = () => { log.canvases++; return { width: 0, height: 0, parentNode: { replaceChild() {} }, addEventListener() {}, getContext: (t) => (t === 'webgl' ? (gl ? fakeGl : null) : { setTransform() {}, clearRect() { log.still2d++; }, fillRect() {}, createRadialGradient: () => ({ addColorStop() {} }) }) }; };
+    const cv = canvas();
+    const box = { querySelector: () => cv, getBoundingClientRect: () => ({ width: 1440, height: 520 }), classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } };
+    let rafs = [], now = 0;
+    const mq = (m) => ({ matches: m, addEventListener() {} });
+    const window = {
+      location: { search: '' }, devicePixelRatio: 2, ruruDemo: undefined,
+      matchMedia: (q) => mq(/reduce/.test(q) ? reduced : false),
+      getComputedStyle: () => ({ getPropertyValue: (v) => ({ '--ink': '#EDECE6', '--eye': '#E8C547', '--night': '#13120D' })[v] || '' }),
+      requestIdleCallback: (f) => f(), requestAnimationFrame: (f) => rafs.push(f), cancelAnimationFrame: () => { rafs = []; },
+      addEventListener: (n, f) => { listeners[n] = f; },
+      ResizeObserver: function (f) { this.observe = () => {}; }, IntersectionObserver: function (f) { this.observe = () => f([{ isIntersecting: true }]); },
+    };
+    const document = { readyState: 'complete', hidden: false, querySelector: () => box, createElement: canvas, addEventListener() {}, documentElement: { addEventListener() {} } };
+    vm.runInNewContext(fs.readFileSync(path.join(site, 'hero.js'), 'utf8'), { window, document, navigator: { connection: { saveData } }, Math, Float32Array, parseInt });
+    const step = (n) => { for (let i = 0; i < n; i++) { const f = rafs.shift(); if (f) { now += 16.7; f(now); } } };
+    return { log, classes, listeners, step, pending: () => rafs.length };
+  }
+  const live = runHero();
+  live.step(40);
+  check('hero: with WebGL it draws every frame (particles, then the core) and fades in', live.log.draws >= 80 && live.log.points > 2000 && live.classes.has('on') && live.pending() === 1, JSON.stringify([live.log.draws, live.log.points, [...live.classes]]));
+  live.listeners['ruru-demo']({ detail: { kind: 'aware', noise: 3 } });
+  live.step(5);
+  check('hero: it keeps running after the demo changes', live.pending() === 1);
+  const rm = runHero({ reduced: true });
+  check('hero: reduced motion draws one still frame and starts no loop', rm.log.draws === 2 && rm.pending() === 0 && rm.classes.has('on'), JSON.stringify([rm.log.draws, rm.pending()]));
+  const sd = runHero({ saveData: true });
+  check('hero: Save-Data draws one still frame and starts no loop', sd.log.draws === 2 && sd.pending() === 0);
+  const nogl = runHero({ gl: false });
+  check('hero: without WebGL it paints a 2D still and starts no loop', nogl.log.still2d >= 1 && nogl.pending() === 0 && nogl.classes.has('on'));
+  const bad = runHero({ fail: true });
+  check('hero: if the shaders fail it falls back to the 2D still instead of throwing', bad.log.still2d >= 1 && bad.pending() === 0);
+
+  const idx = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+  check('hero: the home page has the field, loads hero.js deferred, and the CSP lets it run', /<div class="qf" aria-hidden="true">/.test(idx) && /<script src="hero.js" defer>/.test(idx) && /script-src 'self'/.test(fs.readFileSync(path.join(site, '_headers'), 'utf8')));
 }
 
 const css = fs.readFileSync(path.join(site, 'styles.css'), 'utf8');
