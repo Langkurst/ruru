@@ -1,7 +1,8 @@
 // Small touches on the home page: the headline rising word by word, the library drum turning with the scroll (only where the
 // browser has no scroll-driven CSS), the night ruler, and the cards tilting toward the pointer.
 // The page is complete without this script. Reduced motion skips the headline, the drum's turning and the tilt, and moves the
-// night band without easing; ?static skips everything that moves by itself.
+// night band without easing (and it is followed if the setting changes while the page is open); ?static skips everything
+// that moves by itself.
 (function () {
   "use strict";
 
@@ -21,7 +22,9 @@
   if (typeof document === "undefined") { module.exports = { spring: spring, fmtStep: fmtStep, SNAP: SNAP, SETTLE: SETTLE }; return; }
 
   var d = document, win = window;
-  var reduce = win.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var reduceMq = win.matchMedia("(prefers-reduced-motion: reduce)");
+  function reduced() { return reduceMq.matches; }
+  var onReduce = [];   // what to call when the setting changes
   var still = /[?&]static\b/.test(win.location.search);
   var raf = function (f) { return win.requestAnimationFrame(f); };
 
@@ -56,9 +59,9 @@
   // from where the drum is on the screen, only while it is on screen.
   function drum() {
     var el = d.querySelector(".drum");
-    if (!el || reduce || still) return;
+    if (!el || still) return;
     if (win.CSS && win.CSS.supports && win.CSS.supports("animation-timeline: view()")) return;
-    var queued = 0;
+    var queued = 0, on = 0;
     function update() {
       queued = 0;
       var r = el.getBoundingClientRect(), vh = win.innerHeight;
@@ -66,10 +69,20 @@
       el.style.setProperty("--turn", ((p * 2 - 1) * 115).toFixed(1) + "deg");
     }
     function onScroll() { if (!queued) { queued = 1; raf(update); } }
-    if (!win.IntersectionObserver) { update(); return; }
+    function listen(yes) {
+      if (yes === !!on) return;
+      on = yes ? 1 : 0;
+      var f = yes ? "addEventListener" : "removeEventListener";
+      win[f]("scroll", onScroll, yes ? { passive: true } : undefined); win[f]("resize", onScroll);
+    }
+    var seen = 0;
+    // With reduced motion the drum stays at its finished, still position.
+    function sync() { if (reduced()) { listen(false); el.style.removeProperty("--turn"); } else if (seen) { listen(true); update(); } }
+    onReduce.push(sync);
+    if (!win.IntersectionObserver) { if (!reduced()) update(); return; }
     new win.IntersectionObserver(function (es) {
-      if (es[es.length - 1].isIntersecting) { win.addEventListener("scroll", onScroll, { passive: true }); win.addEventListener("resize", onScroll); update(); }
-      else { win.removeEventListener("scroll", onScroll); win.removeEventListener("resize", onScroll); }
+      seen = es[es.length - 1].isIntersecting ? 1 : 0;
+      if (!seen) listen(false); else if (!reduced()) { listen(true); update(); }
     }).observe(el);
   }
 
@@ -93,6 +106,7 @@
     function paint(v) { r.style.setProperty("--a", (v / STEPS * 100).toFixed(3)); }
     function frame(now) {
       frameId = 0;
+      if (reduced()) { shown.x = pos; shown.v = 0; paint(pos); return; }   // turned on while the band was gliding: finish at once
       var dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       spring(shown, pos, SNAP, dt);
@@ -104,7 +118,7 @@
       p = Math.max(0, Math.min(MAX, Math.round(p)));
       if (p === pos) return;
       pos = p; text();
-      if (reduce) { shown.x = pos; shown.v = 0; paint(pos); }
+      if (reduced()) { shown.x = pos; shown.v = 0; paint(pos); }
       else if (!frameId) { last = win.performance.now(); frameId = raf(frame); }
     }
     function stepAt(e) { return (e.clientX - box.left) / box.width * STEPS; }
@@ -135,18 +149,21 @@
 
   // Cards tilt toward the pointer, 4 degrees at the most, and settle back on a spring. Mouse and pen only, never touch.
   function tilt() {
-    if (reduce || still || !win.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    if (still || !win.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
     var MAX = 4;
     [].forEach.call(d.querySelectorAll("[data-tilt]"), function (el) {
       var sx = { x: 0, v: 0 }, sy = { x: 0, v: 0 }, tx = 0, ty = 0, id = 0, last = 0;
+      function flat() { tx = ty = 0; sx.x = sy.x = sx.v = sy.v = 0; el.style.transform = ""; el.style.transition = ""; el.style.willChange = ""; }
+      onReduce.push(function () { if (reduced()) flat(); });
       function frame(now) {
         id = 0;
+        if (reduced()) { flat(); return; }
         var dt = Math.min((now - last) / 1000, 0.05);
         last = now;
         spring(sx, tx, SETTLE, dt); spring(sy, ty, SETTLE, dt);
         // At rest on the target the loop stops; at rest flat, the page's own styles take over again.
         var rest = Math.abs(sx.x - tx) < 0.01 && Math.abs(sy.x - ty) < 0.01 && Math.abs(sx.v) < 0.05 && Math.abs(sy.v) < 0.05;
-        if (rest && !tx && !ty) { el.style.transform = ""; el.style.transition = ""; el.style.willChange = ""; return; }
+        if (rest && !tx && !ty) { flat(); return; }
         el.style.transform = "perspective(900px) rotateX(" + sx.x.toFixed(2) + "deg) rotateY(" + sy.x.toFixed(2) + "deg)";
         if (!rest) id = raf(frame);
       }
@@ -157,17 +174,20 @@
         id = raf(frame);
       }
       el.addEventListener("pointermove", function (e) {
-        if (e.pointerType === "touch") return;
+        if (e.pointerType === "touch" || reduced()) return;
         var b = el.getBoundingClientRect();
-        // The side under the pointer comes forward: the card turns to face it.
+        // The card turns to face the pointer: its front tips toward it, so the side under the pointer moves back a little
+        // and the opposite side comes forward.
         ty = ((e.clientX - b.left) / b.width - 0.5) * 2 * MAX;
         tx = -((e.clientY - b.top) / b.height - 0.5) * 2 * MAX;
         kick();
       });
-      el.addEventListener("pointerleave", function () { tx = 0; ty = 0; kick(); });
+      el.addEventListener("pointerleave", function () { if (reduced()) return; tx = 0; ty = 0; kick(); });
     });
   }
 
-  if (!reduce && !still) headline();
+  if (!reduced() && !still) headline();
   drum(); night(); tilt();
+  var follow = function () { onReduce.forEach(function (f) { f(); }); };
+  if (reduceMq.addEventListener) reduceMq.addEventListener("change", follow);
 })();

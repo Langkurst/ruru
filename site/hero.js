@@ -290,6 +290,8 @@
       else if (!s && mode === "still" && gl) { mode = "live"; target(win.ruruDemo); go(); }
     };
     if (reduceMq.addEventListener) reduceMq.addEventListener("change", follow);
+    // Save-Data can change while the page is open (Chromium fires "change" on navigator.connection); other browsers have no event.
+    if (conn && conn.addEventListener) conn.addEventListener("change", follow);
     go();
   }
 

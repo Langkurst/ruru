@@ -37,7 +37,7 @@
   --ease-pop: cubic-bezier(.34, 1.45, .64, 1);
   --fast: 120ms;
   --base: 180ms;
-  --panel: 300ms;
+  --dur-panel: 300ms;
   --reveal: 450ms;
   --gutter: 20px;
   --bezel: #0D0C09;
@@ -294,7 +294,7 @@ section { scroll-margin-top: 16px; }
 
 /* Listening modes */
 .modes { position: relative; margin: 0 -8px 10px; }
-.mk { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 6px; background: var(--bark); transform: translateY(calc(var(--i, 0) * 40px)); transition: transform var(--panel) var(--ease); }
+.mk { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 6px; background: var(--bark); transform: translateY(calc(var(--i, 0) * 40px)); transition: transform var(--dur-panel) var(--ease); }
 .mode { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px !important; text-align: left; border-radius: 6px; color: var(--ink); }
 .mode::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hover); opacity: 0; transition: opacity var(--fast) var(--ease); }
 .mode[aria-checked="true"]::before { display: none; }
@@ -348,7 +348,7 @@ section { scroll-margin-top: 16px; }
 /* Segmented control */
 .seg { height: 34px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--night); }
 .sg { position: relative; display: flex; height: 100%; }
-.sk { position: absolute; left: 0; top: 0; bottom: 0; width: 33.3333%; border-radius: 999px; background: var(--bark); border: 1px solid var(--line); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform var(--panel) var(--ease); }
+.sk { position: absolute; left: 0; top: 0; bottom: 0; width: 33.3333%; border-radius: 999px; background: var(--bark); border: 1px solid var(--line); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform var(--dur-panel) var(--ease); }
 .sg button { position: relative; flex: 1 1 0; border-radius: 999px; color: var(--ink-3); font-size: 13px; transition: color var(--base) var(--ease), transform var(--fast) var(--ease); }
 .sg button[aria-checked="true"] { color: var(--ink); }
 
@@ -541,10 +541,26 @@ tbody td:nth-child(2) { color: var(--ink); }
 .feat li:nth-child(n+9) { --t: 8; }
 .after-feats { margin: 16px 0 0; max-width: 42rem; color: var(--ink-3); }
 #features { contain-intrinsic-size: auto 760px; }
-#library { contain-intrinsic-size: auto 420px; }
+#library { contain-intrinsic-size: auto 400px; }
 #night { contain-intrinsic-size: auto 300px; }
 #desktop { contain-intrinsic-size: auto 760px; }
-@media (max-width: 859px) { #features { contain-intrinsic-size: auto 1500px; } #desktop { contain-intrinsic-size: auto 480px; } }
+/* Sections that are not drawn yet stand in with a guess at their height (the "auto" keyword swaps in the real height once they have
+   been drawn), so the page does not jump when you scroll or follow a link to one of them. These are estimates by section and
+   width, not measurements; a better guess only helps the first visit. */
+#how { contain-intrinsic-size: auto 240px; }
+#download { contain-intrinsic-size: auto 640px; }
+#compare { contain-intrinsic-size: auto 520px; }
+#supported { contain-intrinsic-size: auto 640px; }
+#headphones { contain-intrinsic-size: auto 560px; }
+#privacy { contain-intrinsic-size: auto 1300px; }
+#support { contain-intrinsic-size: auto 120px; }
+@media (max-width: 859px) {
+  .sec { contain-intrinsic-size: auto 560px; }
+  #features { contain-intrinsic-size: auto 1500px; } #desktop { contain-intrinsic-size: auto 480px; }
+  #how { contain-intrinsic-size: auto 320px; } #download { contain-intrinsic-size: auto 1050px; } #library { contain-intrinsic-size: auto 540px; }
+  #night { contain-intrinsic-size: auto 380px; } #compare { contain-intrinsic-size: auto 720px; } #supported { contain-intrinsic-size: auto 800px; }
+  #headphones { contain-intrinsic-size: auto 780px; } #privacy { contain-intrinsic-size: auto 2300px; } #support { contain-intrinsic-size: auto 170px; }
+}
 
 /* Desktop app screenshot */
 .shot { margin: 0; max-width: 1000px; padding: 16px; background: var(--frame); border-radius: 4px; }
@@ -573,7 +589,11 @@ tbody td:nth-child(2) { color: var(--ink); }
 .dc .ax { display: flex; justify-content: space-between; font: 10px/14px var(--mono); letter-spacing: 0; color: var(--ink-4); }
 .dc .dn { margin-top: auto; font: 500 14px/20px var(--sans); color: var(--ink); }
 .after-drum { margin-top: 12px; }
+/* The section clips what sticks out of it (content-visibility implies paint containment), so the drum must fit: its widest card
+   reaches sqrt(r^2 + (cw/2)^2) from the middle, which has to stay inside half the section's width. */
 @media (max-width: 519px) { .drum { --cw: 118px; --ch: 132px; --r: 156px; height: 220px; } .dc .dn { font-size: 13px; } }
+@media (max-width: 419px) { .drum { --cw: 96px; --ch: 120px; --r: 130px; } }
+@media (min-width: 860px) and (max-width: 1099px) { .drum { --cw: 140px; --r: 186px; } }
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .drum { animation: drum-turn linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
