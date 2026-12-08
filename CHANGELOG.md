@@ -1,5 +1,38 @@
 # Changelog
 
+## 0.3.8 (9 December 2026)
+
+### New look
+
+- On a computer, Ruru has three columns: the menu, a list, and the settings for what you picked. On the Sound page
+  the listening modes are on the left and their settings are on the right.
+- On a phone, the Headphones, Sound and More tabs use the same flat style.
+- The text uses Mona Sans. The yellow of the owl's eyes marks the active mode, the active device and links.
+- Labels in German, Japanese and other languages wrap between words. When a long word doesn't fit next to its
+  control, the label goes on its own line above it.
+- Buttons and stars on a phone have a larger area to tap.
+- Headphone names keep their generation when shortened, so "(2nd Gen)" stays.
+
+### Controls
+
+- While you drag Volume or Noise cancelling, the figure shows above the slider.
+- Figures you change with a button or key roll to the new number. Changes that come from the headphones show at once.
+- The Immersive Audio choice slides to the option you pick, and the star fills when you save a favourite.
+- When the headphones confirm a new listening mode, a tick shows beside it.
+- Remove a mode, Reset to flat and Delete a profile ask before they act. Hold the button for just over half a
+  second to skip the question. Enter and screen readers ask the question too.
+- Wind Block and Immersive Audio each have a line saying what they do.
+- Now playing shows a track of ticks and the time left, such as "2 min left".
+- A line at the top shows when Ruru is connecting, when the battery is under 15% and not charging, and when a mode change is waiting.
+- With reduced motion on, nothing moves and changes fade in a tenth of a second.
+
+### Website
+
+- The top of the page shows a field of fine dots around a yellow light. Pick Quiet in the demo and the dots settle
+  into rings. With reduced motion or Save-Data on, it shows a still picture.
+- The demo looks like the new app.
+- New sections show example equaliser curves and a night schedule you can drag.
+
 ## 0.3.7 (4 December 2026)
 
 ### Shared library
