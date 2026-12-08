@@ -124,7 +124,7 @@ for (const rel of pages) {
   for (const rel of pages) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
     const home = rel === 'index.html' ? '/' : '/' + rel.replace('index.html', '');
-    check(`${rel}: links to its own language's library, in the nav and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 2);
+    check(`${rel}: links to its own language's library, in the nav, the library section and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 3);
     check(`${rel}: the privacy section lists what is stored and what is not`, /class="inv-head"/.test(html) && (html.match(/<li>/g) || []).length > 0 && html.split('class="inv-head"').length === 3);
   }
   const share = fs.readFileSync(path.join(site, 'eq/share/index.html'), 'utf8');
@@ -227,6 +227,97 @@ for (const rel of pages) {
   check('hero: the home page has the field, loads hero.js deferred, and the CSP lets it run', /<div class="qf" aria-hidden="true">/.test(idx) && /<script src="hero.js" defer>/.test(idx) && /script-src 'self'/.test(fs.readFileSync(path.join(site, '_headers'), 'utf8')));
 }
 
+// ---- panel.js: the night ruler, the drum fallback and the card tilt (a pretend page; pure parts checked directly)
+{
+  const require = createRequire(import.meta.url);
+  const pj = require(path.join(site, 'panel.js'));
+  check('panel: times on the night ruler count 15-minute steps from 18:00 and wrap past midnight', pj.fmtStep(0) === '18:00' && pj.fmtStep(18) === '22:30' && pj.fmtStep(24) === '00:00' && pj.fmtStep(50) === '06:30' && pj.fmtStep(72) === '12:00');
+  const s = { x: 0, v: 0 };
+  for (let i = 0; i < 60; i++) pj.spring(s, 10, pj.SETTLE, 1 / 60);
+  check('panel: the settle spring comes to rest on its target', Math.abs(s.x - 10) < 0.05);
+
+  const code = fs.readFileSync(path.join(site, 'panel.js'), 'utf8');
+  function el(attrs = {}) {
+    const e = { attrs: { ...attrs }, vars: {}, handlers: {}, cls: new Set(), text: '', style: { setProperty(k, v) { e.vars[k] = v; }, transform: '', transition: '', willChange: '' },
+      getAttribute: (k) => e.attrs[k], setAttribute: (k, v) => { e.attrs[k] = String(v); },
+      addEventListener: (n, f) => { e.handlers[n] = f; }, setPointerCapture() {}, focus() {},
+      classList: { add: (c) => e.cls.add(c), remove: (c) => e.cls.delete(c) },
+      getBoundingClientRect: () => ({ left: 100, top: 100, width: 720, height: 84 }) };
+    Object.defineProperty(e, 'textContent', { get: () => e.text, set: (v) => { e.text = v; } });
+    return e;
+  }
+  function page({ reduced = false, supportsView = false, tiltOk = true, search = '' } = {}) {
+    const ids = { ruler: el({ 'aria-valuenow': '18' }), 'n-bed': el(), 'n-wake': el(), 'n-wl': el() };
+    ids['n-wl'].text = 'Wake';
+    const bedWord = el(); bedWord.text = 'Bedtime';
+    ids.ruler.parentNode = { querySelector: () => bedWord };
+    const drum = el(); const cards = [el(), el()];
+    let rafs = [], io = null, now = 0;
+    const listeners = {};
+    const document = { querySelector: (q) => (q === '.drum' ? drum : null), getElementById: (i) => ids[i], querySelectorAll: () => cards };
+    const window = {
+      location: { search }, innerHeight: 800, performance: { now: () => now },
+      matchMedia: (q) => ({ matches: /reduce/.test(q) ? reduced : /hover/.test(q) ? tiltOk : false }),
+      CSS: { supports: () => supportsView }, requestAnimationFrame: (f) => rafs.push(f),
+      IntersectionObserver: function (f) { io = f; this.observe = () => {}; },
+      addEventListener: (n, f) => { listeners[n] = f; }, removeEventListener() {},
+    };
+    vm.runInNewContext(code, { window, document, Math, parseFloat });
+    const frames = (n) => { for (let i = 0; i < n; i++) { const f = rafs.shift(); if (!f) break; now += 16.7; f(now); } };
+    return { ids, drum, cards, frames, io: (v) => io([{ isIntersecting: v }]), listeners, pending: () => rafs.length };
+  }
+  // the ruler: keys move the band by 15 minutes, an hour, or to the ends, and never past them
+  const p = page({ reduced: true });
+  const key = (k) => p.ids.ruler.handlers.keydown({ key: k, preventDefault() {} });
+  check('night: it starts at 22:30 to 06:30, read out as words and times', p.ids['n-bed'].text === '22:30' && p.ids['n-wake'].text === '06:30' && p.ids.ruler.attrs['aria-valuetext'] === 'Bedtime 22:30, Wake 06:30');
+  key('ArrowRight'); key('ArrowRight');
+  check('night: the arrow keys move the band by 15 minutes and the times follow', p.ids['n-bed'].text === '23:00' && p.ids['n-wake'].text === '07:00' && p.ids.ruler.attrs['aria-valuenow'] === '20' && p.ids.ruler.vars['--a'] === (20 / 72 * 100).toFixed(3));
+  key('PageUp'); check('night: Page Up moves an hour', p.ids['n-bed'].text === '00:00');
+  key('End'); check('night: End stops at the last place the 8-hour band fits (04:00 to 12:00)', p.ids['n-bed'].text === '04:00' && p.ids['n-wake'].text === '12:00');
+  key('ArrowRight'); check('night: it cannot go past the end', p.ids['n-bed'].text === '04:00');
+  key('Home'); check('night: Home goes to 18:00 to 02:00', p.ids['n-bed'].text === '18:00' && p.ids['n-wake'].text === '02:00');
+  // dragging: pressing on the band keeps the spot held, pressing beside it brings the band's middle to the pointer
+  const q = page({ reduced: true });
+  const h = q.ids.ruler.handlers;
+  const x = (step) => 100 + step / 72 * 720;
+  h.pointerdown({ button: 0, clientX: x(20), pointerId: 1 });
+  h.pointermove({ clientX: x(30), pointerId: 1 });
+  check('night: dragging on the band moves it by the same amount as the pointer', q.ids['n-bed'].text === fmtOf(28), q.ids['n-bed'].text);
+  h.pointerup({}); h.pointermove({ clientX: x(5) });
+  check('night: after the pointer is released, moving it does nothing', q.ids['n-bed'].text === fmtOf(28));
+  h.pointerdown({ button: 0, clientX: x(2), pointerId: 1 });
+  check('night: pressing beside the band brings its middle to the pointer (and it stops at the start)', q.ids['n-bed'].text === '18:00', q.ids['n-bed'].text);
+  h.pointerup({});
+  function fmtOf(step) { return pj.fmtStep(step); }
+  // with motion, the band follows on the spring and comes to rest on the step
+  const m = page();
+  m.ids.ruler.handlers.keydown({ key: 'End', preventDefault() {} });
+  m.frames(2);
+  const mid = +m.ids.ruler.vars['--a'];
+  m.frames(200);
+  check('night: with motion the band glides (it is not on the target after two frames) and rests on it', mid > 25 && mid < 40 / 72 * 100 && Math.abs(+m.ids.ruler.vars['--a'] - 40 / 72 * 100) < 0.01 && m.pending() === 0, String(mid));
+  // the drum
+  const dm = page({ supportsView: true });
+  check('drum: where the browser has scroll-driven CSS the script leaves it alone', dm.io === undefined || Object.keys(dm.drum.vars).length === 0);
+  const df = page();
+  df.io(true);
+  const turn = parseFloat(df.drum.vars['--turn']);
+  check('drum: without it the script turns the drum from where it is on the screen (-115 to 115 degrees)', Math.abs(turn) <= 115 && df.drum.vars['--turn'].endsWith('deg'), df.drum.vars['--turn']);
+  check('drum: reduced motion and ?static leave it still', Object.keys(page({ reduced: true }).drum.vars).length === 0 && Object.keys(page({ search: '?static' }).drum.vars).length === 0);
+  // the tilt
+  const t = page();
+  const c0 = t.cards[0];
+  c0.handlers.pointermove({ pointerType: 'mouse', clientX: 100 + 720, clientY: 100 });
+  t.frames(120);
+  const m1 = /rotateX\((-?[\d.]+)deg\) rotateY\((-?[\d.]+)deg\)/.exec(c0.style.transform);
+  check('tilt: at the top right corner the card turns up to 4 degrees toward the pointer, and the loop rests', m1 && +m1[1] > 3.9 && +m1[1] <= 4.01 && +m1[2] > 3.9 && +m1[2] <= 4.01 && t.pending() === 0, c0.style.transform);
+  c0.handlers.pointerleave();
+  t.frames(200);
+  check('tilt: when the pointer leaves, the card settles flat and the page styles take over', c0.style.transform === '' && c0.style.transition === '' && t.pending() === 0, c0.style.transform);
+  const tt = page(); tt.cards[0].handlers.pointermove({ pointerType: 'touch', clientX: 400, clientY: 120 });
+  check('tilt: touch never tilts, and neither do reduced motion or a screen without hover', tt.pending() === 0 && page({ reduced: true }).cards[0].handlers.pointermove === undefined && page({ tiltOk: false }).cards[0].handlers.pointermove === undefined);
+}
+
 // ---- panel.js: the headline rises word by word (run against a tiny pretend page)
 {
   const el = (tag) => ({ nodeType: 1, tag, childNodes: [], className: '', style: { v: {}, setProperty(k, x) { this.v[k] = x; } }, classList: { s: new Set(), add(c) { this.s.add(c); } },
@@ -235,7 +326,7 @@ for (const rel of pages) {
   function run(h1text, { reduced = false, search = '' } = {}) {
     const h1 = el('h1'); const dim = el('span');
     h1.childNodes = [txt(h1text[0]), txt(' '), dim]; dim.childNodes = [txt(h1text[1])];
-    const document = { querySelector: () => h1, createDocumentFragment: () => el('frag'), createElement: el, createTextNode: txt };
+    const document = { querySelector: (q) => (q === '.hero h1' ? h1 : null), getElementById: () => null, querySelectorAll: () => [], createDocumentFragment: () => el('frag'), createElement: el, createTextNode: txt };
     const window = { matchMedia: () => ({ matches: reduced }), location: { search }, addEventListener() {} };
     vm.runInNewContext(fs.readFileSync(path.join(site, 'panel.js'), 'utf8'), { window, document, Math });
     const spans = []; (function walk(n) { n.childNodes.forEach((c) => { if (c.className === 'hl-w') spans.push(c); else if (c.childNodes && c.nodeType === 1) walk(c); }); })(h1);

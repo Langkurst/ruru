@@ -55,6 +55,12 @@
   "demo.modes": "Modes",
   "demo.confirmed": "{mode} confirmed by the headphones",
   "demo.time": "0.4 s",
+  "lib.p1": "Ruru has a shared library of equaliser profiles. You can search it, upvote the profiles you like and add your own.",
+  "lib.example": "These cards show example curves. They are not profiles from the library.",
+  "night.p1": "The night schedule changes your listening mode at bedtime and again in the morning.",
+  "night.bed": "Bedtime",
+  "night.wake": "Wake",
+  "night.hint": "This is a demo. Drag the band, or use the arrow keys, to move it.",
 
   "how.title": "How it works",
   "how.step1": "Download Ruru for your computer or phone.",

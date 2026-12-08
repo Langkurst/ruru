@@ -56,6 +56,12 @@
   "demo.modes": "模式",
   "demo.confirmed": "耳机已确认{mode}",
   "demo.time": "0.4 秒",
+  "lib.p1": "Ruru 有一个共享的均衡器配置库。你可以搜索配置，给喜欢的配置点赞，也可以添加自己的配置。",
+  "lib.example": "这些卡片显示的是示例曲线，不是资源库里的配置。",
+  "night.p1": "夜间计划会在睡前和早上自动切换聆听模式。",
+  "night.bed": "就寝",
+  "night.wake": "起床",
+  "night.hint": "这是演示。拖动色带，或使用方向键，即可移动。",
 
   "how.title": "使用方法",
   "how.step1": "为你的电脑或手机下载 Ruru。",

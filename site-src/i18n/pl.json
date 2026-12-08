@@ -56,6 +56,12 @@
   "demo.modes": "Tryby",
   "demo.confirmed": "{mode}: potwierdzone przez słuchawki",
   "demo.time": "0,4 s",
+  "lib.p1": "Ruru ma wspólną bibliotekę profili equalizera. Można w niej szukać, głosować na profile, które się podobają, i dodawać własne.",
+  "lib.example": "Te karty pokazują przykładowe krzywe. To nie są profile z biblioteki.",
+  "night.p1": "Plan nocny zmienia tryb słuchania wieczorem i ponownie rano.",
+  "night.bed": "Pora snu",
+  "night.wake": "Pobudka",
+  "night.hint": "To jest demonstracja. Przeciągnij pas lub użyj klawiszy strzałek, aby go przesunąć.",
 
   "how.title": "Jak to działa",
   "how.step1": "Pobierz Ruru na komputer lub telefon.",

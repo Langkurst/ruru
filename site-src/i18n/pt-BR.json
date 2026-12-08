@@ -56,6 +56,12 @@
   "demo.modes": "Modos",
   "demo.confirmed": "{mode} confirmado pelos fones",
   "demo.time": "0,4 s",
+  "lib.p1": "Ruru tem uma biblioteca compartilhada de perfis de equalizador. Você pode pesquisar nela, votar nos perfis de que gosta e adicionar os seus.",
+  "lib.example": "Estes cartões mostram curvas de exemplo. Não são perfis da biblioteca.",
+  "night.p1": "A programação noturna muda seu modo de escuta na hora de dormir e de novo de manhã.",
+  "night.bed": "Dormir",
+  "night.wake": "Acordar",
+  "night.hint": "Esta é uma demonstração. Arraste a faixa, ou use as teclas de seta, para movê-la.",
 
   "how.title": "Como funciona",
   "how.step1": "Baixe o Ruru para o seu computador ou celular.",

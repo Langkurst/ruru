@@ -56,6 +56,12 @@
   "demo.modes": "Modi",
   "demo.confirmed": "{mode} bevestigd door de koptelefoon",
   "demo.time": "0,4 s",
+  "lib.p1": "Ruru heeft een gedeelde bibliotheek met equalizerprofielen. Je kunt erin zoeken, profielen die je goed vindt upvoten en je eigen profielen toevoegen.",
+  "lib.example": "Deze kaarten tonen voorbeeldcurves. Het zijn geen profielen uit de bibliotheek.",
+  "night.p1": "Het nachtschema wisselt je luisterstand ’s avonds en weer ’s ochtends.",
+  "night.bed": "Bedtijd",
+  "night.wake": "Opstaan",
+  "night.hint": "Dit is een demo. Sleep de balk, of gebruik de pijltjestoetsen, om hem te verplaatsen.",
 
   "how.title": "Zo werkt het",
   "how.step1": "Download Ruru voor je computer of telefoon.",

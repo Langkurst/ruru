@@ -56,6 +56,12 @@
   "demo.modes": "Modos",
   "demo.confirmed": "{mode} confirmado por los auriculares",
   "demo.time": "0,4 s",
+  "lib.p1": "Ruru tiene una biblioteca compartida de perfiles de ecualizador. Puedes buscar en ella, votar los perfiles que te gusten y añadir los tuyos.",
+  "lib.example": "Estas tarjetas muestran curvas de ejemplo. No son perfiles de la biblioteca.",
+  "night.p1": "El horario nocturno cambia tu modo de escucha al acostarte y otra vez por la mañana.",
+  "night.bed": "Acostarse",
+  "night.wake": "Despertar",
+  "night.hint": "Esto es una demo. Arrastra la banda, o usa las teclas de flecha, para moverla.",
 
   "how.title": "Cómo funciona",
   "how.step1": "Descarga Ruru para tu computadora o tu teléfono.",

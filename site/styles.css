@@ -541,6 +541,8 @@ tbody td:nth-child(2) { color: var(--ink); }
 .feat li:nth-child(n+9) { --t: 8; }
 .after-feats { margin: 16px 0 0; max-width: 42rem; color: var(--ink-3); }
 #features { contain-intrinsic-size: auto 760px; }
+#library { contain-intrinsic-size: auto 420px; }
+#night { contain-intrinsic-size: auto 300px; }
 #desktop { contain-intrinsic-size: auto 760px; }
 @media (max-width: 859px) { #features { contain-intrinsic-size: auto 1500px; } #desktop { contain-intrinsic-size: auto 480px; } }
 
@@ -550,6 +552,55 @@ tbody td:nth-child(2) { color: var(--ink); }
 .shot img { width: 100%; height: auto; background: var(--night); border: 1px solid var(--line); border-radius: 10px; }
 .shot figcaption { margin-top: 12px; }
 @media (max-width: 639px) { .shot { padding: 8px; } }
+
+/* Library: a drum of example curves in CSS 3D. It turns as the section scrolls past: scroll-driven CSS where the browser has it,
+   panel.js (--turn from the scroll position) where it does not, and it stays still with reduced motion. */
+@property --turn { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+.drum { --cw: 148px; --ch: 150px; --r: 196px; position: relative; height: 250px; margin-top: 8px; perspective: 1100px; perspective-origin: 50% 30%; }
+.drum-ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; transform: translateZ(calc(var(--r) * -1)) rotateX(-10deg) rotateY(var(--turn)); }
+.dc {
+  position: absolute; left: calc(var(--cw) / -2); top: calc(var(--ch) / -2); width: var(--cw); height: var(--ch);
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 12px;
+  background: var(--night); border: 1px solid var(--line); border-radius: 4px;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  transform: rotateY(calc(var(--n, 0) * 45deg)) translateZ(var(--r));
+}
+.dc:nth-child(2) { --n: 1; } .dc:nth-child(3) { --n: 2; } .dc:nth-child(4) { --n: 3; }
+.dc:nth-child(5) { --n: 4; } .dc:nth-child(6) { --n: 5; } .dc:nth-child(7) { --n: 6; } .dc:nth-child(8) { --n: 7; }
+.dc svg { display: block; flex: none; width: 100%; height: 72px; }
+.dc .z, .dc .v { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.dc .c { fill: none; stroke: var(--ink); stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.dc .ax { display: flex; justify-content: space-between; font: 10px/14px var(--mono); letter-spacing: 0; color: var(--ink-4); }
+.dc .dn { margin-top: auto; font: 500 14px/20px var(--sans); color: var(--ink); }
+.after-drum { margin-top: 12px; }
+@media (max-width: 519px) { .drum { --cw: 118px; --ch: 132px; --r: 156px; height: 220px; } .dc .dn { font-size: 13px; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .drum { animation: drum-turn linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+  }
+}
+@keyframes drum-turn { from { --turn: -115deg; } to { --turn: 115deg; } }
+
+/* Night: a ruler for 18:00 to 12:00 with the sleep band in yellow, like a menu-bar clock. panel.js moves the band (--a is where
+   it starts, in percent of the ruler; --w is its width). The ticks inside the band are yellow. */
+.night { max-width: 44rem; }
+.nt { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 12px; line-height: 16px; }
+.nt .grp { display: inline; color: var(--ink-3); }
+.nt .mono { margin-left: 6px; font-size: 13px; color: var(--ink); }
+.ruler { --a: 25; --w: 44.4444; position: relative; height: 84px; overflow: hidden; background: var(--night); border: 1px solid var(--line); border-radius: 4px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ruler.drag { cursor: grabbing; }
+.ruler:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.ruler .tk { position: absolute; left: 0; bottom: 0; width: 100%; height: 28px; }
+.ruler .tk path { fill: none; stroke: var(--ink-3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ruler .tk.on path { stroke: var(--eye); }
+.ruler .tk.on { clip-path: inset(0 calc((100 - var(--a) - var(--w)) * 1%) 0 calc(var(--a) * 1%)); }
+.band { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--w) * 1%); transform: translateX(calc(var(--a) / var(--w) * 100%)); background: color-mix(in srgb, var(--eye) 15%, transparent); border-left: 1px solid var(--eye); border-right: 1px solid var(--eye); pointer-events: none; }
+.hrs { position: relative; height: 16px; margin-top: 6px; font: 11px/16px var(--mono); letter-spacing: 0; color: var(--ink-4); }
+.hrs span { position: absolute; top: 0; left: calc(var(--k, 0) * 11.1111%); transform: translateX(-50%); }
+.hrs span:first-child { transform: none; }
+.hrs span:last-child { transform: translateX(-100%); }
+.hrs span:nth-child(2) { --k: 1; } .hrs span:nth-child(3) { --k: 2; } .hrs span:nth-child(4) { --k: 3; } .hrs span:nth-child(5) { --k: 4; }
+.hrs span:nth-child(6) { --k: 5; } .hrs span:nth-child(7) { --k: 6; } .hrs span:nth-child(8) { --k: 7; } .hrs span:nth-child(9) { --k: 8; } .hrs span:nth-child(10) { --k: 9; }
 
 /* Footer */
 .footer { padding-top: 24px; padding-bottom: 40px; }
