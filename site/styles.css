@@ -31,7 +31,14 @@
   --sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "Ruru Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --serif: "EB Garamond", Georgia, serif;
-  --ease: cubic-bezier(.23, 1, .32, 1);
+  /* Motion tokens: the house curve and the durations the site uses. */
+  --ease: cubic-bezier(.16, 1, .3, 1);
+  --ease-io: cubic-bezier(.65, 0, .35, 1);
+  --ease-pop: cubic-bezier(.34, 1.45, .64, 1);
+  --fast: 120ms;
+  --base: 180ms;
+  --dur-panel: 300ms;
+  --reveal: 450ms;
   --gutter: 20px;
   --bezel: #0D0C09;
 }
@@ -156,11 +163,38 @@ html:not(:lang(en)) main { hyphens: auto; }
 
 /* Type */
 main { padding-bottom: 48px; }
+/* The headline rises word by word (panel.js splits it): 4 px up out of a 4 px blur, 450 ms each, 45 ms apart, once. Until the
+   words are split it waits, and if the script never runs it shows after 1.5 s anyway. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero h1:not(.sp) { opacity: 0; animation: hl-show 1ms 1.5s forwards; }
+  .hero h1.sp .hl-w { display: inline-block; animation: hl-rise var(--reveal) var(--ease) backwards; animation-delay: calc(var(--w, 0) * 45ms); }
+}
+@keyframes hl-show { to { opacity: 1; } }
+@keyframes hl-rise { from { opacity: 0; transform: translateY(4px); filter: blur(4px); } }
 h1 { font: 400 32px/40px var(--sans); letter-spacing: -.005em; margin: 0 0 16px; }
 .small { font-size: 14px; line-height: 1.5; color: var(--ink-3); }
 .mono, .version, .size, .ext, .tile small { font-family: var(--mono); letter-spacing: 0; }
 .dim { color: var(--ink-3); }
 section { scroll-margin-top: 16px; }
+
+/* The Quiet field: a strip of particles behind the hero, drawn by hero.js. Without the script, or without WebGL, what is left
+   is the soft glow below. Text sits above it and a scrim keeps it readable either way. */
+.header, main { position: relative; z-index: 1; }
+.qf {
+  position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: clamp(440px, 52vw, 600px); overflow: hidden; pointer-events: none;
+  background: radial-gradient(circle at calc(50% + min(30vw, 432px)) 50%, color-mix(in srgb, var(--eye) 20%, transparent), transparent 230px);
+  -webkit-mask-image: linear-gradient(#000 68%, transparent); mask-image: linear-gradient(#000 68%, transparent);
+}
+.qf::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--night) 0%, color-mix(in srgb, var(--night) 86%, transparent) 36%, transparent 62%);
+}
+.qf canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity var(--reveal) var(--ease); }
+.qf.on canvas { opacity: 1; }
+@media (max-width: 859px) {
+  .qf { height: 380px; background: radial-gradient(circle at 74% 40%, color-mix(in srgb, var(--eye) 20%, transparent), transparent 150px); }
+  .qf::after { background: color-mix(in srgb, var(--night) 72%, transparent); }
+}
 
 /* Hero */
 .hero { max-width: 640px; padding: 72px 0 40px; }
@@ -199,7 +233,13 @@ section { scroll-margin-top: 16px; }
 .appwin p, .phone p { margin: 0; }
 .appwin button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .appwin button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 6px; }
-.appwin .pill { border: 1px solid var(--line); background: var(--bark); }
+.appwin { --pg: 32px; }
+.appwin .pill { border: 1px solid var(--line); background: transparent; transition: background-color var(--base) var(--ease), transform var(--fast) var(--ease); }
+.appwin .pill:hover { background: var(--hover); }
+/* Presses: controls scale to .96 in 120 ms, list rows barely move. A second press starts from where the first one is. */
+.appwin .pill:active, .appwin .sg button:active:not(:disabled), .appwin .sw:active:not(:disabled), .appwin .ib:active { transform: scale(.96); }
+.appwin .mode { transition: transform var(--fast) var(--ease); }
+.appwin .mode:active { transform: scale(.985); }
 .d-cap { margin: 10px 0 0; }
 
 .titlebar { display: flex; align-items: center; gap: 8px; padding: 0 12px 0 16px; font-size: 12px; color: var(--ink-3); }
@@ -226,12 +266,13 @@ section { scroll-margin-top: 16px; }
 .nv .kb { font: 11px var(--mono); letter-spacing: 0; color: var(--ink-4); }
 .foot { margin-top: auto; }
 
-.page { min-width: 0; padding: 22px 32px; overflow: hidden; background: var(--bough); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-top-left-radius: 10px; }
-.stitle { font: 400 28px/32px var(--serif); letter-spacing: 0; }
-.lede { margin-top: 4px !important; color: var(--ink-3); }
-.head { margin-bottom: 16px; }
-.np { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) 220px 54px; gap: 8px; align-items: center; padding: 10px 14px; margin-bottom: 12px; background: var(--night); border: 1px solid var(--line); border-radius: 8px; }
-.ib { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--bough); }
+.page { min-width: 0; padding: 0 var(--pg) 22px; overflow: hidden; background: var(--bough); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-top-left-radius: 10px; }
+/* The window is flat panes: sections are separated by hairlines that run edge to edge, each with a small uppercase label. */
+.stitle { font: 600 17px/24px var(--sans); letter-spacing: .005em; }
+.lede { margin-top: 2px !important; color: var(--ink-3); font-size: 13px; line-height: 18px; }
+.head { margin: 0 calc(var(--pg) * -1) 16px; padding: 16px var(--pg) 14px; border-bottom: 1px solid var(--line); }
+.np { display: grid; grid-template-columns: auto auto auto minmax(0, 1fr) 220px 54px; gap: 8px; align-items: center; margin: 0 calc(var(--pg) * -1) 4px; padding: 0 var(--pg) 14px; border-bottom: 1px solid var(--line); }
+.ib { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: transparent; transition: transform var(--fast) var(--ease), background-color var(--base) var(--ease); }
 .np .what { padding-left: 8px; color: var(--ink-2); font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .vol { position: relative; display: block; height: 18px; }
 .vol i, .vol b { position: absolute; top: 8px; height: 2px; border-radius: 1px; }
@@ -239,9 +280,13 @@ section { scroll-margin-top: 16px; }
 .vol b { left: 0; width: 26%; background: var(--ink); }
 .vol b::after { content: ""; position: absolute; right: -7px; top: -6px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); }
 .np .mono { text-align: right; font-size: 12.5px; }
-.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
-.dp { min-width: 0; padding: 14px 16px 16px; background: var(--night); border: 1px solid var(--line); border-radius: 8px; }
+.cols { display: grid; grid-template-columns: 1fr 1fr; margin: 0 calc(var(--pg) * -1); }
+.dp { min-width: 0; padding: 16px 0; }
+.cols > .dp { padding: 16px 28px 16px var(--pg); }
+.cols > .dp + .dp { padding: 16px var(--pg) 16px 28px; border-left: 1px solid var(--line); }
+.page > .dp { margin: 0 calc(var(--pg) * -1); padding: 16px var(--pg) 8px; border-top: 1px solid var(--line); }
 .pt { display: flex; justify-content: space-between; align-items: center; min-height: 26px; margin-bottom: 8px; font-weight: 500; color: var(--ink); }
+.pt > span:first-child { font: 500 11px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .pt .grp { font-weight: 500; }
 .kv { display: flex; justify-content: space-between; align-items: baseline; color: var(--ink-2); }
 .val { font: 12.5px/20px var(--mono); letter-spacing: 0; color: var(--ink); text-align: right; }
@@ -249,9 +294,9 @@ section { scroll-margin-top: 16px; }
 
 /* Listening modes */
 .modes { position: relative; margin: 0 -8px 10px; }
-.mk { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 6px; background: var(--bark); transform: translateY(calc(var(--i, 0) * 40px)); transition: transform 300ms var(--ease); }
+.mk { position: absolute; left: 0; right: 0; top: 0; height: 40px; border-radius: 6px; background: var(--bark); transform: translateY(calc(var(--i, 0) * 40px)); transition: transform var(--dur-panel) var(--ease); }
 .mode { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; height: 40px; padding: 0 10px !important; text-align: left; border-radius: 6px; color: var(--ink); }
-.mode::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hover); opacity: 0; transition: opacity 160ms var(--ease); }
+.mode::before { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--hover); opacity: 0; transition: opacity var(--fast) var(--ease); }
 .mode[aria-checked="true"]::before { display: none; }
 .mode > * { position: relative; }
 .lb { display: block; min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -260,7 +305,7 @@ section { scroll-margin-top: 16px; }
 .gl { position: relative; width: 14px; height: 14px; flex: none; border-radius: 50%; border: 1.5px solid var(--ink-4); }
 .mode[aria-checked="true"] .gl, .prow.on .gl { border-color: transparent; background: var(--eye); box-shadow: 0 0 0 3px color-mix(in srgb, var(--eye) 22%, transparent); }
 .mode.pending .gl, .prow.pending .gl { border-color: transparent; background: none; box-shadow: none; }
-.mode.settle .gl, .prow.settle .gl { animation: settle 200ms var(--ease); }
+.mode.settle .gl, .prow.settle .gl { animation: settle 200ms var(--ease-pop); }
 @keyframes settle { from { transform: scale(.6); } to { transform: scale(1); } }
 .spin { position: absolute; inset: -1.5px; display: none; }
 .pending .spin { display: block; animation: turn 1s steps(8) infinite; }
@@ -278,7 +323,7 @@ section { scroll-margin-top: 16px; }
 #d-add { margin-top: 0; }
 
 /* Noise */
-.lk { transition: opacity 160ms var(--ease); }
+.lk { transition: opacity var(--base) var(--ease); }
 .locked .lk { opacity: .5; pointer-events: none; }
 .d-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 4px 0; }
 .d-row > span:first-child { min-width: 0; }
@@ -287,15 +332,15 @@ section { scroll-margin-top: 16px; }
 .hint { font-size: 12px; line-height: 16px; color: var(--ink-3); }
 .ia { margin: 6px 0 8px !important; color: var(--ink-2); }
 .ticks { display: flex; justify-content: space-between; margin-top: -2px; font: 11px/14px var(--mono); letter-spacing: 0; color: var(--ink-4); }
-.d-lock { margin-top: 12px !important; min-height: 32px; font-size: 12px; line-height: 16px; color: var(--ink-3); opacity: 0; transition: opacity 160ms var(--ease); }
+.d-lock { margin-top: 12px !important; min-height: 32px; font-size: 12px; line-height: 16px; color: var(--ink-3); opacity: 0; transition: opacity var(--base) var(--ease); }
 .locked .d-lock { opacity: 1; }
 
 /* Switch */
 .sw { position: relative; flex: none; width: 34px; height: 20px; border-radius: 999px; background: var(--bark) !important; border: 1px solid var(--line) !important; }
-.sw::before { content: ""; position: absolute; inset: -1px; border-radius: 999px; background: var(--ink); opacity: 0; transition: opacity 160ms var(--ease); }
+.sw::before { content: ""; position: absolute; inset: -1px; border-radius: 999px; background: var(--ink); opacity: 0; transition: opacity var(--base) var(--ease); }
 .sw[aria-checked="true"]::before { opacity: 1; }
-.knob { position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink-3); transition: transform 160ms var(--ease); }
-.knob::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--night); opacity: 0; transition: opacity 160ms var(--ease); }
+.knob { position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink-3); transition: transform var(--base) var(--ease-pop); }
+.knob::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--night); opacity: 0; transition: opacity var(--base) var(--ease); }
 .sw[aria-checked="true"] .knob { transform: translateX(14px); }
 .sw[aria-checked="true"] .knob::after { opacity: 1; }
 .appwin .sw:focus-visible { outline-offset: 3px; border-radius: 999px; }
@@ -303,8 +348,8 @@ section { scroll-margin-top: 16px; }
 /* Segmented control */
 .seg { height: 34px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--night); }
 .sg { position: relative; display: flex; height: 100%; }
-.sk { position: absolute; left: 0; top: 0; bottom: 0; width: 33.3333%; border-radius: 999px; background: var(--bark); border: 1px solid var(--line); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform 300ms var(--ease); }
-.sg button { position: relative; flex: 1 1 0; border-radius: 999px; color: var(--ink-3); font-size: 13px; transition: color 160ms var(--ease); }
+.sk { position: absolute; left: 0; top: 0; bottom: 0; width: 33.3333%; border-radius: 999px; background: var(--bark); border: 1px solid var(--line); transform: translateX(calc(var(--i, 0) * 100%)); transition: transform var(--dur-panel) var(--ease); }
+.sg button { position: relative; flex: 1 1 0; border-radius: 999px; color: var(--ink-3); font-size: 13px; transition: color var(--base) var(--ease), transform var(--fast) var(--ease); }
 .sg button[aria-checked="true"] { color: var(--ink); }
 
 /* Sliders: position comes from --f (0 to 1); the thumb travels the rail in container units */
@@ -317,7 +362,7 @@ section { scroll-margin-top: 16px; }
 .fp { left: 50%; right: 0; transform-origin: left; transform: scaleX(max(0, calc((var(--f, .5) - .5) * 2))); }
 .fn { left: 0; right: 50%; transform-origin: right; transform: scaleX(max(0, calc((.5 - var(--f, .5)) * 2))); }
 .th { position: absolute; left: -7px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); transform: translateX(calc(var(--f, 0) * 100cqw)); }
-.th, .trk > * { transition: transform var(--t, 160ms) var(--ease); }
+.th, .trk > * { transition: transform var(--t, var(--base)) var(--ease); }
 .sl:focus-visible .th { outline: 1.5px solid var(--ink-2); outline-offset: 2px; }
 .locked .th { background: var(--ink-2); }
 .p100 { --f: 1; } .p50 { --f: .5; } .p40 { --f: .4; } .p20 { --f: .2; }
@@ -338,11 +383,11 @@ section { scroll-margin-top: 16px; }
 .p-body { padding: 6px 16px 0; }
 .p-hdr { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 12px; align-items: center; margin-bottom: 12px; }
 .p-hdr img { width: 44px; height: 44px; }
-.p-name { font: 400 24px/28px var(--serif); letter-spacing: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.p-name { font: 600 18px/24px var(--sans); letter-spacing: .005em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .p-hdr .dst { gap: 10px; }
 .p-bat { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; font: 12px/16px var(--mono); letter-spacing: 0; color: var(--ink-3); }
 .p-bat .bar { flex: 1 1 auto; }
-.phone .dp { margin-bottom: 12px; background: var(--bough); }
+.phone .dp { margin: 0 -16px; padding: 14px 16px; border-top: 1px solid var(--line); }
 .prow { display: flex; align-items: center; gap: 10px; min-height: 44px; margin: 0 -10px; padding: 0 10px; border-radius: 6px; }
 .prow.on { background: var(--bark); }
 .pslider { position: relative; display: block; height: 18px; margin: 10px 0 12px; }
@@ -360,9 +405,11 @@ section { scroll-margin-top: 16px; }
   .appwin { position: static; width: auto; height: auto; transform: none; grid-template-rows: auto auto; }
   .phone, .side, .np { display: none; }
   .wbody { grid-template-columns: minmax(0, 1fr); }
-  .page { padding: 18px 16px 20px; border-left: 0; border-top-left-radius: 0; }
-  .stitle { font-size: 24px; line-height: 28px; }
+  .appwin { --pg: 16px; }
+  .page { padding-bottom: 20px; border-left: 0; border-top-left-radius: 0; }
   .cols { grid-template-columns: minmax(0, 1fr); }
+  .cols > .dp, .cols > .dp + .dp { padding: 16px var(--pg); border-left: 0; }
+  .cols > .dp + .dp { border-top: 1px solid var(--line); }
   .eqrow { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .eq { grid-template-columns: 56px minmax(0, 1fr) 52px; gap: 4px 8px; }
   .mode, .mk { height: 44px; }
@@ -494,8 +541,26 @@ tbody td:nth-child(2) { color: var(--ink); }
 .feat li:nth-child(n+9) { --t: 8; }
 .after-feats { margin: 16px 0 0; max-width: 42rem; color: var(--ink-3); }
 #features { contain-intrinsic-size: auto 760px; }
+#library { contain-intrinsic-size: auto 400px; }
+#night { contain-intrinsic-size: auto 300px; }
 #desktop { contain-intrinsic-size: auto 760px; }
-@media (max-width: 859px) { #features { contain-intrinsic-size: auto 1500px; } #desktop { contain-intrinsic-size: auto 480px; } }
+/* Sections that are not drawn yet stand in with a guess at their height (the "auto" keyword swaps in the real height once they have
+   been drawn), so the page does not jump when you scroll or follow a link to one of them. These are estimates by section and
+   width, not measurements; a better guess only helps the first visit. */
+#how { contain-intrinsic-size: auto 240px; }
+#download { contain-intrinsic-size: auto 640px; }
+#compare { contain-intrinsic-size: auto 520px; }
+#supported { contain-intrinsic-size: auto 640px; }
+#headphones { contain-intrinsic-size: auto 560px; }
+#privacy { contain-intrinsic-size: auto 1300px; }
+#support { contain-intrinsic-size: auto 120px; }
+@media (max-width: 859px) {
+  .sec { contain-intrinsic-size: auto 560px; }
+  #features { contain-intrinsic-size: auto 1500px; } #desktop { contain-intrinsic-size: auto 480px; }
+  #how { contain-intrinsic-size: auto 320px; } #download { contain-intrinsic-size: auto 1050px; } #library { contain-intrinsic-size: auto 540px; }
+  #night { contain-intrinsic-size: auto 380px; } #compare { contain-intrinsic-size: auto 720px; } #supported { contain-intrinsic-size: auto 800px; }
+  #headphones { contain-intrinsic-size: auto 780px; } #privacy { contain-intrinsic-size: auto 2300px; } #support { contain-intrinsic-size: auto 170px; }
+}
 
 /* Desktop app screenshot */
 .shot { margin: 0; max-width: 1000px; padding: 16px; background: var(--frame); border-radius: 4px; }
@@ -503,6 +568,59 @@ tbody td:nth-child(2) { color: var(--ink); }
 .shot img { width: 100%; height: auto; background: var(--night); border: 1px solid var(--line); border-radius: 10px; }
 .shot figcaption { margin-top: 12px; }
 @media (max-width: 639px) { .shot { padding: 8px; } }
+
+/* Library: a drum of example curves in CSS 3D. It turns as the section scrolls past: scroll-driven CSS where the browser has it,
+   panel.js (--turn from the scroll position) where it does not, and it stays still with reduced motion. */
+@property --turn { syntax: "<angle>"; inherits: true; initial-value: 0deg; }
+.drum { --cw: 148px; --ch: 150px; --r: 196px; position: relative; height: 250px; margin-top: 8px; perspective: 1100px; perspective-origin: 50% 30%; }
+.drum-ring { position: absolute; left: 50%; top: 50%; width: 0; height: 0; margin: 0; padding: 0; list-style: none; transform-style: preserve-3d; transform: translateZ(calc(var(--r) * -1)) rotateX(-10deg) rotateY(var(--turn)); }
+.dc {
+  position: absolute; left: calc(var(--cw) / -2); top: calc(var(--ch) / -2); width: var(--cw); height: var(--ch);
+  display: flex; flex-direction: column; gap: 4px; padding: 10px 10px 12px;
+  background: var(--night); border: 1px solid var(--line); border-radius: 4px;
+  -webkit-backface-visibility: hidden; backface-visibility: hidden;
+  transform: rotateY(calc(var(--n, 0) * 45deg)) translateZ(var(--r));
+}
+.dc:nth-child(2) { --n: 1; } .dc:nth-child(3) { --n: 2; } .dc:nth-child(4) { --n: 3; }
+.dc:nth-child(5) { --n: 4; } .dc:nth-child(6) { --n: 5; } .dc:nth-child(7) { --n: 6; } .dc:nth-child(8) { --n: 7; }
+.dc svg { display: block; flex: none; width: 100%; height: 72px; }
+.dc .z, .dc .v { fill: none; stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.dc .c { fill: none; stroke: var(--ink); stroke-width: 1.75; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.dc .ax { display: flex; justify-content: space-between; font: 10px/14px var(--mono); letter-spacing: 0; color: var(--ink-4); }
+.dc .dn { margin-top: auto; font: 500 14px/20px var(--sans); color: var(--ink); }
+.after-drum { margin-top: 12px; }
+/* The section clips what sticks out of it (content-visibility implies paint containment), so the drum must fit: its widest card
+   reaches sqrt(r^2 + (cw/2)^2) from the middle, which has to stay inside half the section's width. */
+@media (max-width: 519px) { .drum { --cw: 118px; --ch: 132px; --r: 156px; height: 220px; } .dc .dn { font-size: 13px; } }
+@media (max-width: 419px) { .drum { --cw: 96px; --ch: 120px; --r: 130px; } }
+@media (min-width: 860px) and (max-width: 1099px) { .drum { --cw: 140px; --r: 186px; } }
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .drum { animation: drum-turn linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
+  }
+}
+@keyframes drum-turn { from { --turn: -115deg; } to { --turn: 115deg; } }
+
+/* Night: a ruler for 18:00 to 12:00 with the sleep band in yellow, like a menu-bar clock. panel.js moves the band (--a is where
+   it starts, in percent of the ruler; --w is its width). The ticks inside the band are yellow. */
+.night { max-width: 44rem; }
+.nt { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 10px; font-size: 12px; line-height: 16px; }
+.nt .grp { display: inline; color: var(--ink-3); }
+.nt .mono { margin-left: 6px; font-size: 13px; color: var(--ink); }
+.ruler { --a: 25; --w: 44.4444; position: relative; height: 84px; overflow: hidden; background: var(--night); border: 1px solid var(--line); border-radius: 4px; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.ruler.drag { cursor: grabbing; }
+.ruler:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; border-radius: 4px; }
+.ruler .tk { position: absolute; left: 0; bottom: 0; width: 100%; height: 28px; }
+.ruler .tk path { fill: none; stroke: var(--ink-3); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.ruler .tk.on path { stroke: var(--eye); }
+.ruler .tk.on { clip-path: inset(0 calc((100 - var(--a) - var(--w)) * 1%) 0 calc(var(--a) * 1%)); }
+.band { position: absolute; left: 0; top: 0; bottom: 0; width: calc(var(--w) * 1%); transform: translateX(calc(var(--a) / var(--w) * 100%)); background: color-mix(in srgb, var(--eye) 15%, transparent); border-left: 1px solid var(--eye); border-right: 1px solid var(--eye); pointer-events: none; }
+.hrs { position: relative; height: 16px; margin-top: 6px; font: 11px/16px var(--mono); letter-spacing: 0; color: var(--ink-4); }
+.hrs span { position: absolute; top: 0; left: calc(var(--k, 0) * 11.1111%); transform: translateX(-50%); }
+.hrs span:first-child { transform: none; }
+.hrs span:last-child { transform: translateX(-100%); }
+.hrs span:nth-child(2) { --k: 1; } .hrs span:nth-child(3) { --k: 2; } .hrs span:nth-child(4) { --k: 3; } .hrs span:nth-child(5) { --k: 4; }
+.hrs span:nth-child(6) { --k: 5; } .hrs span:nth-child(7) { --k: 6; } .hrs span:nth-child(8) { --k: 7; } .hrs span:nth-child(9) { --k: 8; } .hrs span:nth-child(10) { --k: 9; }
 
 /* Footer */
 .footer { padding-top: 24px; padding-bottom: 40px; }
@@ -542,6 +660,14 @@ main > section:not(.works) > p { max-width: 42rem; }
   }
   html.js .feat.now .ck path { transition: none; }
 }
+/* Reduced motion: movement stops and every finished state shows. Animations are cut to a hundredth of a millisecond and run once, so
+   they end on their last frame ("animation: none" would show their first and leave things blank, and a loop would not stop).
+   Opacity and colour changes stay as fades under 120 ms; nothing slides, scales, tilts or turns. */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0s !important; transition-delay: 0s !important; animation: none !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0s !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+  a, .pill, .button, .file, .tile, .row, .lang select, .mode::before, .lk, .d-lock, .sw::before, .knob::after, .sg button, .ib, .qf canvas { transition-duration: 100ms !important; }
+  .pill:active, .button:active, .file:active, .appwin .mode:active, .appwin .pill:active, .appwin .ib:active, .appwin .sg button:active, .appwin .sw:active { transform: none !important; }
 }

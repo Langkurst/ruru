@@ -56,6 +56,12 @@
   "demo.modes": "Modi",
   "demo.confirmed": "{mode} von den Kopfhörern bestätigt",
   "demo.time": "0,4 s",
+  "lib.p1": "Ruru hat eine gemeinsame Bibliothek mit Equalizer-Profilen. Du kannst darin suchen, Profile bewerten, die dir gefallen, und eigene ergänzen.",
+  "lib.example": "Diese Karten zeigen Beispielkurven. Es sind keine Profile aus der Bibliothek.",
+  "night.p1": "Der Nachtplan wechselt deinen Hörmodus abends und morgens.",
+  "night.bed": "Schlafenszeit",
+  "night.wake": "Aufstehen",
+  "night.hint": "Das ist eine Demo. Zieh das Band oder nutze die Pfeiltasten, um es zu verschieben.",
 
   "how.title": "So funktioniert es",
   "how.step1": "Lade Ruru für deinen Computer oder dein Handy herunter.",

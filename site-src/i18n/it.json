@@ -56,6 +56,12 @@
   "demo.modes": "Modalità",
   "demo.confirmed": "Confermato dalle cuffie: {mode}",
   "demo.time": "0,4 s",
+  "lib.p1": "Ruru ha una libreria condivisa di profili dell'equalizzatore. Puoi cercare nella libreria, votare i profili che ti piacciono e aggiungere i tuoi.",
+  "lib.example": "Queste schede mostrano curve di esempio. Non sono profili della libreria.",
+  "night.p1": "Il programma notturno cambia la modalità di ascolto la sera e di nuovo al mattino.",
+  "night.bed": "Coricarsi",
+  "night.wake": "Sveglia",
+  "night.hint": "Questa è una demo. Trascina la fascia, o usa i tasti freccia, per spostarla.",
 
   "how.title": "Come funziona",
   "how.step1": "Scarica Ruru per il tuo computer o telefono.",

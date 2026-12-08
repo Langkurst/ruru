@@ -56,6 +56,12 @@
   "demo.modes": "Modes",
   "demo.confirmed": "{mode} confirmé par le casque",
   "demo.time": "0,4 s",
+  "lib.p1": "Ruru propose une bibliothèque partagée de profils d'égaliseur. Vous pouvez la parcourir, voter pour les profils que vous aimez et ajouter les vôtres.",
+  "lib.example": "Ces cartes montrent des courbes d'exemple. Ce ne sont pas des profils de la bibliothèque.",
+  "night.p1": "Le programme de nuit change votre mode d’écoute au coucher, puis de nouveau le matin.",
+  "night.bed": "Coucher",
+  "night.wake": "Réveil",
+  "night.hint": "Ceci est une démo. Faites glisser la bande, ou utilisez les flèches du clavier, pour la déplacer.",
 
   "how.title": "Comment ça marche",
   "how.step1": "Téléchargez Ruru pour votre ordinateur ou votre téléphone.",
