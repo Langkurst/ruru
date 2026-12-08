@@ -12,4 +12,6 @@
     <string name="status_label">Stato</string>
     <string name="noise_wind_explain">Riduce il rumore del vento sui microfoni.</string>
     <string name="noise_immersive_explain">Fa sembrare che il suono arrivi da tutto intorno a te.</string>
+    <string name="eq_reset_ask">Riportare l'equalizzatore a piatto?</string>
+    <string name="eq_reset_yes">Reimposta</string>
 </resources>

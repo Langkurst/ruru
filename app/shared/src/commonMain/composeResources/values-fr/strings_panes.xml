@@ -12,4 +12,6 @@
     <string name="status_label">État</string>
     <string name="noise_wind_explain">Réduit le bruit du vent sur les microphones.</string>
     <string name="noise_immersive_explain">Donne l'impression que le son vient de tout autour de vous.</string>
+    <string name="eq_reset_ask">Remettre l'égaliseur à plat ?</string>
+    <string name="eq_reset_yes">Réinitialiser</string>
 </resources>

@@ -131,14 +131,13 @@ What the person sees:
 - **Press**: a button, row or pill dips to 0.96 in fast and comes back on the snap spring.
 - **Hold to confirm**: Remove a mode, Reset to flat and Delete a profile can be done directly by holding the button for
   0.6s. A ring fills round the button as you hold; let go early and it drains (200ms) and nothing happens. A
-  press that ends early is the ordinary click, which still opens the question for Remove and Delete. Reset to flat
-  needs the hold with a mouse or finger. The keyboard (Enter, Space) and a screen reader's activate keep a direct
-  route: they run the button's own action at once, with no hold.
+  press that ends early is the ordinary click, which opens the question for all three. The keyboard (Enter, Space)
+  and a screen reader's activate take that same route, so they ask the question too and never act at once.
 - **Explaining lines**: Wind Block and Immersive Audio each have one plain 12sp ink-3 line under them saying what
   they do.
 - **Time track** (Now playing): evenly spaced ticks, 5dp apart. The played ones are ink-2 and the rest ink-4. On a
-  computer the time under the pointer shows in a small ink chip above the ticks. Between one and 60 minutes left, the
-  time left reads "11 min left" if the track keeps 120dp, and "-11:02" if not. Dragging, tapping and the
+  computer the time under the pointer shows in a small ink chip above the ticks. From one to 59 minutes left, the
+  time left reads whole minutes rounded down (2:12 left is "2 min left") if the track keeps 120dp, and "-11:02" if not. Dragging, tapping and the
   keyboard seek as before.
 - **Shimmer**: a soft highlight band (ink over ink-3) sweeps across the text once every 1.6s, drawn in the draw step.
   Only on text that is waiting.

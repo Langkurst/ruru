@@ -12,4 +12,6 @@
     <string name="status_label">Status</string>
     <string name="noise_wind_explain">Cuts the rush of wind across the microphones.</string>
     <string name="noise_immersive_explain">Makes the sound seem to come from around you.</string>
+    <string name="eq_reset_ask">Reset the equaliser to flat?</string>
+    <string name="eq_reset_yes">Reset</string>
 </resources>

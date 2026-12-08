@@ -318,6 +318,19 @@ private fun RemoveConfirm(mode: ListeningMode, onRemove: (ListeningMode) -> Unit
     }
 }
 
+/** A question over Yes and Cancel, in the look of [RemoveConfirm]: one line of words, then a danger button and a plain one. Tap, Enter and a screen reader's activate all reach these buttons. */
+@Composable
+internal fun ConfirmAsk(question: String, yes: String, onYes: () -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.fillMaxWidth().padding(vertical = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }) {
+        Txt(question, Ruru.type.body, Ruru.colors.ink2)
+        Spacer(Modifier.height(8.dp))
+        ButtonRow {
+            QuietButton(yes, onYes, small = true, danger = true)
+            QuietButton(stringResource(Res.string.action_cancel), onCancel, small = true)
+        }
+    }
+}
+
 /** "Quiet confirmed by the headphones" and how long it took, pinned to the bottom of the detail pane over a hairline. */
 @Composable
 private fun ConfirmedLine(confirmed: ConfirmedMode) {

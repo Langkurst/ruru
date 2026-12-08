@@ -341,9 +341,8 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
                     Modifier.semantics { contentDescription = name; heading() },
                     maxLines = 2,
                 )
-                // STATUS over its value, then the chips; the chips wrap under it when the line is long. (A LAST SEEN beside it waits until Ruru records the time.)
-                FlowRow(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    StatusStamp(state)
+                // STATUS over its value; the chips follow the value on the same line and wrap under it when the line is long. (A LAST SEEN beside it waits until Ruru records the time.)
+                StatusStamp(state, Modifier.padding(top = 4.dp)) {
                     if (state.phase == Phase.Connected && showMicChip(h)) MicChip()
                     if (tier != null) SupportChip(tier, supportOpen, { supportOpen = !supportOpen })
                 }
@@ -737,14 +736,19 @@ internal fun EqPanel(
     onOpenEqualiser: (() -> Unit)? = null,
 ) {
     val flat = LocalPanelStyle.current == PanelStyle.Section
+    // Tap, Enter and a screen reader ask first; holding the button resets at once.
+    var asking by remember { mutableStateOf(false) }
     val trailing: (@Composable () -> Unit)? = if (!flat) null else ({
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
             // The "Open" link is measured first and keeps its width; "Reset" gives way (and wraps) if a language makes the line too long.
-            if (eq != HeadphoneEq()) Box(Modifier.weight(1f, fill = false)) { LinkText(stringResource(Res.string.eq_reset), onHold = { controller.setEq(HeadphoneEq()) }, holdOnly = true) { controller.setEq(HeadphoneEq()) } }
+            if (eq != HeadphoneEq()) Box(Modifier.weight(1f, fill = false)) { LinkText(stringResource(Res.string.eq_reset), onHold = { controller.setEq(HeadphoneEq()); asking = false }) { asking = true } }
             if (onOpenEqualiser != null) AccentLink(stringResource(Res.string.sound_open_eq), onOpenEqualiser)
         }
     })
     Panel(stringResource(Res.string.panel_equaliser), modifier, trailing = trailing) {
+        if (asking && eq != HeadphoneEq()) {
+            ConfirmAsk(stringResource(Res.string.eq_reset_ask), stringResource(Res.string.eq_reset_yes), { controller.setEq(HeadphoneEq()); asking = false }, { asking = false })
+        }
         if (flat) {
             EqBands(eq, range, controller)
         } else if (LocalDesk.current) {
@@ -757,7 +761,7 @@ internal fun EqPanel(
                         EqCurve(eq, range, Modifier.fillMaxWidth().height(96.dp))
                         if (eq != HeadphoneEq()) {
                             Spacer(Modifier.height(10.dp))
-                            ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { controller.setEq(HeadphoneEq()) }, small = true, onHold = { controller.setEq(HeadphoneEq()) }, holdOnly = true) }
+                            ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { asking = true }, small = true, onHold = { controller.setEq(HeadphoneEq()); asking = false }) }
                         }
                     }
                     Column(Modifier.width(sliders)) { EqBands(eq, range, controller) }
@@ -767,7 +771,7 @@ internal fun EqPanel(
             EqBands(eq, range, controller)
             if (eq != HeadphoneEq()) {
                 Spacer(Modifier.height(8.dp))
-                ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { controller.setEq(HeadphoneEq()) }, small = true, onHold = { controller.setEq(HeadphoneEq()) }, holdOnly = true) }
+                ButtonRow { QuietButton(stringResource(Res.string.eq_reset), { asking = true }, small = true, onHold = { controller.setEq(HeadphoneEq()); asking = false }) }
             }
         }
         EqNotPossibleNote()

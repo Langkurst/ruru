@@ -123,7 +123,7 @@ class NowPlayingCardTest {
             assertTrue("Test Song" in shown.texts, "the title: ${shown.texts}")
             assertTrue(shown.texts.any { it.startsWith("Test Artist") && "Test Album" in it }, "artist and album: ${shown.texts}")
             assertTrue("1:14" in shown.texts, "time so far: ${shown.texts}")
-            assertTrue("3 min left" in shown.texts, "time left, in words because the pane has the room: ${shown.texts}")
+            assertTrue("2 min left" in shown.texts, "time left, in words because the pane has the room: ${shown.texts}")
             assertTrue("Play" in shown.byLabel && "Next track" in shown.byLabel && "Previous track" in shown.byLabel, "buttons: ${shown.byLabel.keys}")
             assertTrue(fake.started >= 1, "the card asks its source to start")
         }

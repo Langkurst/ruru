@@ -138,7 +138,8 @@ internal fun StatusStrip(state: AppState, switchingTo: String?, modifier: Modifi
  * Ruru does not record that time; when it does, it goes beside this one in the same shape.
  */
 @Composable
-internal fun StatusStamp(state: AppState, modifier: Modifier = Modifier) {
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+internal fun StatusStamp(state: AppState, modifier: Modifier = Modifier, trailing: @Composable () -> Unit = {}) {
     val c = Ruru.colors
     val dot = when (state.phase) {
         Phase.Connected -> c.calm
@@ -148,9 +149,16 @@ internal fun StatusStamp(state: AppState, modifier: Modifier = Modifier) {
     val value = statusLine(state, stringResource(Res.string.header_connected))
     Column(modifier.semantics(mergeDescendants = true) { }) {
         Txt(stringResource(Res.string.status_label).uppercase(), Ruru.type.group, c.ink3, Modifier.semantics { heading() }, maxLines = 1)
-        Row(Modifier.padding(top = 2.dp).heightIn(min = 20.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
-            Txt(if (state.demo) stringResource(Res.string.header_with_demo, value) else value, Ruru.type.small, c.ink2, maxLines = 2)
+        androidx.compose.foundation.layout.FlowRow(
+            Modifier.padding(top = 2.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Row(Modifier.heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
+                Txt(if (state.demo) stringResource(Res.string.header_with_demo, value) else value, Ruru.type.small, c.ink2, maxLines = 2)
+            }
+            trailing()
         }
     }
 }

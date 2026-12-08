@@ -96,6 +96,7 @@ import io.github.langkurst.ruru.dsp.PresetStore
 import io.github.langkurst.ruru.dsp.ProEq
 import io.github.langkurst.ruru.dsp.ProEqMode
 import io.github.langkurst.ruru.ui.ButtonRow
+import io.github.langkurst.ruru.ui.ConfirmAsk
 import io.github.langkurst.ruru.ui.ControlFigure
 import io.github.langkurst.ruru.ui.ControlRow
 import io.github.langkurst.ruru.ui.HintMaxWidth
@@ -398,14 +399,17 @@ private fun ModeSwitch(mode: ProEqMode, model: ProEqModel) {
 @Composable
 private fun ResetControl(ui: ProEqUi, model: ProEqModel) {
     val c = Ruru.colors
+    var asking by remember { mutableStateOf(false) }
     if (ui.undoReset != null) {
         Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
             Txt(stringResource(Res.string.eq_pro_reset_done), Ruru.type.small, c.ink2)
             Spacer(Modifier.width(8.dp))
             QuietButton(stringResource(Res.string.eq_undo), model::undoReset, small = true)
         }
+    } else if (asking && !ui.eq.isFlat()) {
+        ConfirmAsk(stringResource(Res.string.eq_reset_ask), stringResource(Res.string.eq_reset_yes), { model.resetToFlat(); asking = false }, { asking = false })
     } else {
-        QuietButton(stringResource(Res.string.eq_reset), model::resetToFlat, enabled = !ui.eq.isFlat(), small = true, onHold = model::resetToFlat, holdOnly = true)
+        QuietButton(stringResource(Res.string.eq_reset), { asking = true }, enabled = !ui.eq.isFlat(), small = true, onHold = { model.resetToFlat(); asking = false })
     }
 }
 

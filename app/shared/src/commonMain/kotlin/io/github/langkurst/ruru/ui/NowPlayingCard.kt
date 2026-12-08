@@ -404,7 +404,7 @@ private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
     }
     val remaining = remainingMs?.let(NowPlayingMath::formatRemaining).orEmpty()
     // Between a minute and an hour left, "11 min left" says it in words when the row has room for it (see the flat row below).
-    val minutesLeft = remainingMs?.takeIf { it in 60_000L..3_599_999L }?.let { ((it + 59_999L) / 60_000L).toInt() }
+    val minutesLeft = remainingMs?.takeIf { it in 60_000L..3_599_999L }?.let { (it / 60_000L).toInt() }
     val minutesText = minutesLeft?.let { stringResource(Res.string.np_minutes_left, it) }
     val measurer = rememberTextMeasurer()
     val desk = LocalDesk.current

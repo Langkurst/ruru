@@ -12,4 +12,6 @@
     <string name="status_label">Status</string>
     <string name="noise_wind_explain">Dempt het geruis van wind op de microfoons.</string>
     <string name="noise_immersive_explain">Laat het geluid van overal om je heen lijken te komen.</string>
+    <string name="eq_reset_ask">De equalizer terugzetten naar vlak?</string>
+    <string name="eq_reset_yes">Terugzetten</string>
 </resources>

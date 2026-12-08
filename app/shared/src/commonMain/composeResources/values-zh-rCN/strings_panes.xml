@@ -12,4 +12,6 @@
     <string name="status_label">状态</string>
     <string name="noise_wind_explain">减弱麦克风上的风噪。</string>
     <string name="noise_immersive_explain">让声音听起来像是来自你的四周。</string>
+    <string name="eq_reset_ask">要将均衡器重置为平坦吗？</string>
+    <string name="eq_reset_yes">重置</string>
 </resources>

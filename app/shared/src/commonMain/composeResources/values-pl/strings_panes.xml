@@ -12,4 +12,6 @@
     <string name="status_label">Stan</string>
     <string name="noise_wind_explain">Tłumi szum wiatru na mikrofonach.</string>
     <string name="noise_immersive_explain">Sprawia, że dźwięk wydaje się dochodzić ze wszystkich stron.</string>
+    <string name="eq_reset_ask">Przywrócić płaski equalizer?</string>
+    <string name="eq_reset_yes">Przywróć</string>
 </resources>

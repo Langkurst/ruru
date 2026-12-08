@@ -12,4 +12,6 @@
     <string name="status_label">Estado</string>
     <string name="noise_wind_explain">Reduce el ruido del viento en los micrófonos.</string>
     <string name="noise_immersive_explain">Hace que el sonido parezca venir de todo tu alrededor.</string>
+    <string name="eq_reset_ask">¿Restablecer el ecualizador a plano?</string>
+    <string name="eq_reset_yes">Restablecer</string>
 </resources>

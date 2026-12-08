@@ -257,4 +257,33 @@ class SoundPanesTest {
         assertTrue(shown.any { it == "Makes the sound seem to come from around you." }, "what Immersive Audio does: $shown")
         assertTrue(shown.count { it == "Cuts the rush of wind across the microphones." } == 1, "said once: $shown")
     }
+
+    private val tilted = defaultHeadset.copy(eq = io.github.langkurst.ruru.core.HeadphoneEq(3, 0, -2))
+
+    @Test
+    fun `a tap on Reset to flat asks first and changes nothing`() = withPage(tilted) { scene, onUi, _ ->
+        assertTrue(onUi { texts(scene) }.none { it.startsWith("Reset the equaliser") }, "no question before the tap")
+        onUi { press(scene, "Reset to flat") }
+        onUi { for (i in 9..12) scene.render(i * 50_000_000L) }
+        val shown = onUi { texts(scene) }
+        assertTrue(shown.any { it == "Reset the equaliser to flat?" }, "the question is asked: $shown")
+        assertTrue(shown.any { it == "Reset" } && shown.any { it == "Cancel" }, "with Reset and Cancel: $shown")
+        onUi { press(scene, "Cancel") }
+        onUi { for (i in 13..16) scene.render(i * 50_000_000L) }
+        assertTrue(onUi { texts(scene) }.none { it.startsWith("Reset the equaliser") }, "Cancel closes it")
+    }
+
+    @Test
+    fun `holding Reset to flat skips the question`() = withPage(tilted) { scene, onUi, _ ->
+        val b = onUi { boundsOf(scene) { it == "Reset to flat" } }!!
+        val at = androidx.compose.ui.geometry.Offset((b.left + b.right) / 2f, (b.top + b.bottom) / 2f)
+        onUi { scene.sendPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Press, at) }
+        var t = 1_000_000_000L
+        onUi { repeat(160) { scene.render(t); t += 4_166_667L } }
+        assertTrue(onUi { texts(scene) }.none { it.startsWith("Reset the equaliser") }, "no question while holding")
+        onUi { repeat(60) { scene.render(t); t += 4_166_667L } }
+        onUi { scene.sendPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Release, at) }
+        onUi { repeat(10) { scene.render(t); t += 4_166_667L } }
+        assertTrue(onUi { texts(scene) }.none { it.startsWith("Reset the equaliser") }, "a hold acts at once and does not ask")
+    }
 }

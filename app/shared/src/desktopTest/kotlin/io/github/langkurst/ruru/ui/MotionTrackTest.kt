@@ -93,8 +93,8 @@ class MotionTrackTest {
     @Test
     fun `the time left is written in words only where it fits`() {
         withTrack(FakeNowPlaying(song())) { h ->
-            // 140 s left: "3 min left" if there is room, the "-2:20" otherwise.
-            assertTrue(h.texts().any { it == "3 min left" }, "wide enough: ${h.texts()}")
+            // 140 s left: "2 min left" (whole minutes, rounded down) if there is room, the "-2:20" otherwise.
+            assertTrue(h.texts().any { it == "2 min left" }, "wide enough: ${h.texts()}")
         }
         withTrack(FakeNowPlaying(song()), width = 200) { h ->
             assertTrue(h.texts().any { it == "-2:20" }, "too narrow for the words: ${h.texts()}")

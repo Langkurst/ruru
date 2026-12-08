@@ -12,4 +12,6 @@
     <string name="status_label">Status</string>
     <string name="noise_wind_explain">Reduz o ruído do vento nos microfones.</string>
     <string name="noise_immersive_explain">Faz o som parecer vir de todos os lados.</string>
+    <string name="eq_reset_ask">Redefinir o equalizador para plano?</string>
+    <string name="eq_reset_yes">Redefinir</string>
 </resources>
