@@ -76,9 +76,13 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    // In a flat pane section it is an outlined 6dp pill with no fill, as the other small buttons there.
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    val shape = if (flat) RoundedCornerShape(6.dp) else PillShape
     val fill = animateColorAsState(
         when {
             voted -> c.eye
+            flat -> if (hovered) c.hover else Color.Transparent
             hovered -> c.ink.copy(alpha = 0.06f).compositeOver(c.bark)
             else -> c.bark
         },
@@ -101,10 +105,10 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
             .pressSpring(interaction)
             // 26 sp, so the drawn pill grows with the text size (26 dp at normal size) and the count is never clipped.
             .heightIn(min = with(LocalDensity.current) { 26.sp.toDp() })
-            .focusRing(interaction, PillShape)
-            .clip(PillShape)
+            .focusRing(interaction, shape)
+            .clip(shape)
             .background(fill.value)
-            .border(1.dp, if (voted) c.eye else c.line, PillShape)
+            .border(1.dp, if (voted) c.eye else c.line, shape)
             .padding(start = 8.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

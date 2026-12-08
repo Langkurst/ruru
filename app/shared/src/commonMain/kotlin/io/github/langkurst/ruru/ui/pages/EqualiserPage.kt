@@ -44,6 +44,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -94,8 +95,12 @@ import io.github.langkurst.ruru.dsp.PresetStore
 import io.github.langkurst.ruru.dsp.ProEq
 import io.github.langkurst.ruru.dsp.ProEqMode
 import io.github.langkurst.ruru.ui.ButtonRow
+import io.github.langkurst.ruru.ui.ControlFigure
+import io.github.langkurst.ruru.ui.ControlRow
 import io.github.langkurst.ruru.ui.HintMaxWidth
 import io.github.langkurst.ruru.ui.LevelSlider
+import io.github.langkurst.ruru.ui.LocalPanelStyle
+import io.github.langkurst.ruru.ui.PanelStyle
 import io.github.langkurst.ruru.ui.LocalReduceMotion
 import io.github.langkurst.ruru.ui.Scrub
 import io.github.langkurst.ruru.ui.scrubInput
@@ -168,7 +173,33 @@ internal fun EqualiserPage(state: AppState, controller: HeadsetController) {
             model.refresh()
         }
     }
-    PageFrame(stringResource(Res.string.panel_equaliser), stringResource(Res.string.page_equaliser_lead), state, controller) {
+    val title = stringResource(Res.string.panel_equaliser)
+    val lead = stringResource(Res.string.page_equaliser_lead)
+    if (LocalDesk.current) {
+        // A flat pane: the on/off switch at the end of the header, then a section each for what needs doing, the curve, the preset, the editor and the preamp.
+        val edited = ui.copy(eq = shown)
+        PageFrame(title, lead, state, controller, headerEnd = { EqSwitch(ui, model) }) {
+            if (statusNeedsWords(ui)) StatusPanel(ui, model, withSwitch = false)
+            ui.notice?.let { Panel(null) { MessageBar(it.text(), model::dismissNotice) } }
+            // A file dragged over the window fades a drop zone in over the curve (nothing is added until it is dropped).
+            Box {
+                Panel(stringResource(Res.string.eq_curve_label)) {
+                    val response = remember(shown) { shown.responseFn() }
+                    ProEqCurve(response, Modifier.fillMaxWidth().height(176.dp))
+                }
+                val drop = LocalFileDrop.current
+                if (drop != null) {
+                    val hover by drop.hover.collectAsState()
+                    DropZone(hover, Modifier.matchParentSize())
+                }
+            }
+            Panel(stringResource(Res.string.eq_preset_label)) { PresetSection(edited, model, withLabel = false) }
+            EditorSection(edited, model)
+            Panel(stringResource(Res.string.eq_preamp)) { PreampSection(edited, model, withFigure = true) }
+        }
+        return
+    }
+    PageFrame(title, lead, state, controller) {
         Column(Modifier.widthIn(max = PageMaxWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             StatusPanel(ui, model)
             ui.notice?.let { MessageBar(it.text(), model::dismissNotice) }
@@ -176,7 +207,7 @@ internal fun EqualiserPage(state: AppState, controller: HeadsetController) {
             Box {
                 Panel(stringResource(Res.string.eq_curve_label)) {
                     val response = remember(shown) { shown.responseFn() }
-                    ProEqCurve(response, Modifier.fillMaxWidth().height(if (LocalDesk.current) 176.dp else 148.dp))
+                    ProEqCurve(response, Modifier.fillMaxWidth().height(148.dp))
                 }
                 val drop = LocalFileDrop.current
                 if (drop != null) {
@@ -216,18 +247,36 @@ internal fun statusHint(status: EqBackendStatus, switchedOn: Boolean): StringRes
     is EqBackendStatus.Unavailable -> Res.string.eq_status_unavailable
 }
 
+/** Whether the page has something to say or do about the filtering program (the flat page shows its status section only then). */
+internal fun statusNeedsWords(ui: ProEqUi): Boolean =
+    ui.status is EqBackendStatus.NeedsSetup || ui.status is EqBackendStatus.Unavailable || ui.install is EqInstallState.InstallerOpen || ui.setupNote != null
+
+/** The state word ("On", "Off") and the switch, at the end of the flat page's header. */
 @Composable
-private fun StatusPanel(ui: ProEqUi, model: ProEqModel) {
+private fun EqSwitch(ui: ProEqUi, model: ProEqModel) {
+    val on = ui.eq.enabled && ui.status.switchable
+    val label = stringResource(Res.string.eq_switch_label)
+    Txt(stringResource(if (on) Res.string.brand_on else Res.string.option_off), Ruru.type.small, Ruru.colors.ink3, maxLines = 1)
+    Spacer(Modifier.width(10.dp))
+    Toggle(on, model::setEnabled, label, enabled = ui.status.switchable)
+}
+
+@Composable
+private fun StatusPanel(ui: ProEqUi, model: ProEqModel, withSwitch: Boolean = true) {
     val c = Ruru.colors
     val uri = LocalUriHandler.current
     val status = ui.status
     val label = stringResource(Res.string.eq_switch_label)
     Panel(null) {
-        SettingRow(
-            label = label,
-            hint = stringResource(statusHint(status, ui.eq.enabled)),
-        ) {
-            Toggle(ui.eq.enabled && status.switchable, model::setEnabled, label, enabled = status.switchable)
+        if (withSwitch) {
+            SettingRow(
+                label = label,
+                hint = stringResource(statusHint(status, ui.eq.enabled)),
+            ) {
+                Toggle(ui.eq.enabled && status.switchable, model::setEnabled, label, enabled = status.switchable)
+            }
+        } else if (status !is EqBackendStatus.Ready && status !is EqBackendStatus.On) {
+            Txt(stringResource(statusHint(status, ui.eq.enabled)), Ruru.type.body, c.ink)
         }
         when (status) {
             is EqBackendStatus.NeedsSetup -> {
@@ -344,28 +393,9 @@ private fun EditorPanel(ui: ProEqUi, model: ProEqModel) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Txt(stringResource(Res.string.eq_mode_label), Ruru.type.section, c.ink2, Modifier.weight(1f))
-                    if (ui.undoReset != null) {
-                        // In the place of the button, so nothing below it moves; it goes by itself after a few seconds.
-                        Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
-                            Txt(stringResource(Res.string.eq_pro_reset_done), Ruru.type.small, c.ink2)
-                            Spacer(Modifier.width(8.dp))
-                            QuietButton(stringResource(Res.string.eq_undo), model::undoReset, small = true)
-                        }
-                    } else {
-                        QuietButton(stringResource(Res.string.eq_reset), model::resetToFlat, enabled = !eq.isFlat(), small = true)
-                    }
+                    ResetControl(ui, model)
                 }
-                Box(Modifier.widthIn(max = 320.dp)) {
-                    Segmented(
-                        listOf(
-                            ProEqMode.GRAPHIC10 to stringResource(Res.string.eq_mode_graphic),
-                            ProEqMode.PARAMETRIC to stringResource(Res.string.eq_mode_parametric),
-                        ),
-                        eq.mode,
-                        model::setMode,
-                        stringResource(Res.string.eq_mode_label),
-                    )
-                }
+                Box(Modifier.widthIn(max = 320.dp)) { ModeSwitch(eq.mode, model) }
             }
             when (eq.mode) {
                 ProEqMode.GRAPHIC10 -> GraphicSliders(ui, model)
@@ -376,40 +406,71 @@ private fun EditorPanel(ui: ProEqUi, model: ProEqModel) {
     }
 }
 
+/** The flat page's editor section: the Graphic / Parametric switch (Reset to flat at the end of its heading), then the sliders or the band list. */
+@Composable
+private fun EditorSection(ui: ProEqUi, model: ProEqModel) {
+    Panel(stringResource(Res.string.eq_mode_label), trailing = { ResetControl(ui, model) }) {
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ModeSwitch(ui.eq.mode, model)
+            when (ui.eq.mode) {
+                ProEqMode.GRAPHIC10 -> GraphicSliders(ui, model)
+                ProEqMode.PARAMETRIC -> BandList(ui, model)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ModeSwitch(mode: ProEqMode, model: ProEqModel) {
+    Segmented(
+        listOf(
+            ProEqMode.GRAPHIC10 to stringResource(Res.string.eq_mode_graphic),
+            ProEqMode.PARAMETRIC to stringResource(Res.string.eq_mode_parametric),
+        ),
+        mode,
+        model::setMode,
+        stringResource(Res.string.eq_mode_label),
+    )
+}
+
+/** "Reset to flat", or, for a few seconds after it was pressed, "Reset done" with Undo in the same place so nothing beside it moves. */
+@Composable
+private fun ResetControl(ui: ProEqUi, model: ProEqModel) {
+    val c = Ruru.colors
+    if (ui.undoReset != null) {
+        Row(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+            Txt(stringResource(Res.string.eq_pro_reset_done), Ruru.type.small, c.ink2)
+            Spacer(Modifier.width(8.dp))
+            QuietButton(stringResource(Res.string.eq_undo), model::undoReset, small = true)
+        }
+    } else {
+        QuietButton(stringResource(Res.string.eq_reset), model::resetToFlat, enabled = !ui.eq.isFlat(), small = true)
+    }
+}
+
 // ---- presets
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun PresetSection(ui: ProEqUi, model: ProEqModel) {
+private fun PresetSection(ui: ProEqUi, model: ProEqModel, withLabel: Boolean = true) {
     val c = Ruru.colors
     var open by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf<PresetEdit?>(null) }
     val active = ui.activePreset
     val savedActive = active?.takeIf { p -> ui.presets.saved.any { it.id == p.id } }
     val (copied, onCopied) = rememberCopiedFlag()
+    val flat = LocalPanelStyle.current == PanelStyle.Section
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Txt(stringResource(Res.string.eq_preset_label), Ruru.type.section, c.ink2)
-        PresetButton(active?.name ?: stringResource(Res.string.eq_preset_custom), open, stringResource(Res.string.eq_preset_label)) { open = !open }
-        if (open) {
-            Column(
-                Modifier.widthIn(max = 360.dp).fillMaxWidth().clip(Shapes.Panel).background(c.bough).border(1.dp, c.line, Shapes.Panel).padding(6.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-            ) {
-                PresetGroup(stringResource(Res.string.eq_presets_builtin), ui.presets.all().filter { it.isBuiltIn }, ui.eq.activePresetId) {
-                    model.applyPreset(it); open = false
-                }
-                if (ui.presets.saved.isNotEmpty()) {
-                    PresetGroup(stringResource(Res.string.eq_presets_saved), ui.presets.saved, ui.eq.activePresetId) {
-                        model.applyPreset(it); open = false
-                    }
-                }
-            }
-        }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (withLabel) Txt(stringResource(Res.string.eq_preset_label), Ruru.type.section, c.ink2)
+        // The flat page puts the menu button and the action buttons in one row that wraps; the open menu then drops under that row.
+        if (!flat) PresetButton(active?.name ?: stringResource(Res.string.eq_preset_custom), open, stringResource(Res.string.eq_preset_label), Modifier.widthIn(max = 360.dp).fillMaxWidth()) { open = !open }
+        if (open && !flat) PresetMenu(ui, model) { open = false }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
+            if (flat) PresetButton(active?.name ?: stringResource(Res.string.eq_preset_custom), open, stringResource(Res.string.eq_preset_label), Modifier.width(220.dp)) { open = !open }
             QuietButton(stringResource(Res.string.eq_profile_save), { edit = PresetEdit.SaveAs }, small = true)
             // "12 of 50": how much of the room for saved profiles is used.
             val saved = stringResource(Res.string.eq_storage_count_desc, ui.presets.count, PresetStore.MAX_SAVED)
-            Box(Modifier.heightIn(min = 36.dp).semantics { contentDescription = saved }, contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.heightIn(min = if (flat) 24.dp else 36.dp).semantics { contentDescription = saved }, contentAlignment = Alignment.CenterStart) {
                 Txt(stringResource(Res.string.eq_storage_count, ui.presets.count, PresetStore.MAX_SAVED), Ruru.type.mono, if (ui.presets.isFull) c.ink else c.ink3)
             }
             if (savedActive != null) {
@@ -418,6 +479,7 @@ private fun PresetSection(ui: ProEqUi, model: ProEqModel) {
             }
             ProfileButtons(ui, model, onCopied)
         }
+        if (open && flat) PresetMenu(ui, model) { open = false }
         when (val e = edit) {
             PresetEdit.SaveAs -> NameField("", { model.saveAs(it); edit = null }, { edit = null })
             is PresetEdit.Rename -> NameField(e.name, { model.rename(e.id, it); edit = null }, { edit = null })
@@ -446,27 +508,48 @@ private fun PresetSection(ui: ProEqUi, model: ProEqModel) {
     }
 }
 
+/** The open list of presets: the built-in ones, then the saved ones. [close] is called once one is picked. */
 @Composable
-private fun PresetButton(text: String, open: Boolean, label: String, onClick: () -> Unit) {
+private fun PresetMenu(ui: ProEqUi, model: ProEqModel, close: () -> Unit) {
+    val c = Ruru.colors
+    Column(
+        Modifier.widthIn(max = 360.dp).fillMaxWidth().clip(Shapes.Panel).background(c.bough).border(1.dp, c.line, Shapes.Panel).padding(6.dp),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        PresetGroup(stringResource(Res.string.eq_presets_builtin), ui.presets.all().filter { it.isBuiltIn }, ui.eq.activePresetId) {
+            model.applyPreset(it); close()
+        }
+        if (ui.presets.saved.isNotEmpty()) {
+            PresetGroup(stringResource(Res.string.eq_presets_saved), ui.presets.saved, ui.eq.activePresetId) {
+                model.applyPreset(it); close()
+            }
+        }
+    }
+}
+
+@Composable
+private fun PresetButton(text: String, open: Boolean, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
+    // In a flat pane section the menu button is a 28dp outlined box with 6dp corners, like the pills beside it.
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    val shape = if (flat) Shapes.Row else Shapes.Pill
     Row(
-        Modifier
-            .widthIn(max = 360.dp)
-            .fillMaxWidth()
-            .heightIn(min = 36.dp)
-            .focusRing(interaction, Shapes.Pill)
-            .clip(Shapes.Pill)
-            .background(if (hovered) c.ink.copy(alpha = 0.06f).compositeOver(c.bark) else c.bark)
-            .border(1.dp, c.line, Shapes.Pill)
+        modifier
+            .heightIn(min = if (flat) 28.dp else 36.dp)
+            .focusRing(interaction, shape)
+            .clip(shape)
+            .background(if (flat) (if (hovered) c.hover else Color.Transparent) else if (hovered) c.ink.copy(alpha = 0.06f).compositeOver(c.bark) else c.bark)
+            .border(1.dp, c.line, shape)
             .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
             .semantics { stateDescription = text; contentDescription = label }
-            .padding(horizontal = 14.dp, vertical = 6.dp),
+            .padding(horizontal = if (flat) 10.dp else 14.dp, vertical = if (flat) 3.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Txt(text, Ruru.type.bodyMedium, c.ink, Modifier.weight(1f), maxLines = 1)
+        Txt(text, if (flat) Ruru.type.body else Ruru.type.bodyMedium, c.ink, Modifier.weight(1f), maxLines = 1)
+        Spacer(Modifier.width(8.dp))
         Canvas(Modifier.size(12.dp, 8.dp)) {
             val w = size.width
             val h = size.height
@@ -688,7 +771,13 @@ private fun BandRow(index: Int, band: ParametricBand, model: ProEqModel) {
     fun gainField(modifier: Modifier) = NumberField(band.gainDb, { fixed(it, 1) }, null, "dB", gain, { model.setBand(index, band.copy(gainDb = it)) }, modifier)
     @Composable
     fun qField(modifier: Modifier) = NumberField(band.q, { fixed(it, 2) }, "Q", null, q, { model.setBand(index, band.copy(q = it)) }, modifier)
-    val rowLook = Modifier.fillMaxWidth().clip(Shapes.Row).border(1.dp, Ruru.colors.lineSoft, Shapes.Row).padding(horizontal = 10.dp, vertical = 8.dp)
+    val soft = Ruru.colors.lineSoft
+    // In a flat pane section a band is a row with a hairline under it, not a box.
+    val rowLook = if (LocalPanelStyle.current == PanelStyle.Section) {
+        Modifier.fillMaxWidth().drawBehind { drawRect(soft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }.padding(vertical = 8.dp)
+    } else {
+        Modifier.fillMaxWidth().clip(Shapes.Row).border(1.dp, soft, Shapes.Row).padding(horizontal = 10.dp, vertical = 8.dp)
+    }
     if (LocalDesk.current) {
         Row(rowLook, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             toggle()
@@ -772,16 +861,33 @@ private fun NumberField(
 // ---- preamp and limiter
 
 @Composable
-private fun PreampSection(ui: ProEqUi, model: ProEqModel) {
+private fun PreampSection(ui: ProEqUi, model: ProEqModel, withFigure: Boolean = false) {
     val eq = ui.eq
     val shown = ui.shownPreampDb
     val preamp = stringResource(Res.string.eq_preamp)
+    val figure = signedGain(shown, 1) + " dB"
     Column {
-        SettingRow(preamp) { Txt(signedGain(shown, 1) + " dB", Ruru.type.figureMedium, Ruru.colors.ink) }
+        if (withFigure) {
+            // The flat page: the heading says "Preamp"; the row holds the slider and its figure (the figure alone while it is automatic).
+            if (eq.autoPreamp) {
+                ControlRow(preamp) { ControlFigure(figure) }
+            } else {
+                ControlRow(preamp, figure = { ControlFigure(figure) }) {
+                    LevelSlider(
+                        value = shown.roundToInt().coerceIn(ProEq.MIN_PREAMP_DB.toInt(), ProEq.MAX_PREAMP_DB.toInt()),
+                        range = ProEq.MIN_PREAMP_DB.toInt()..ProEq.MAX_PREAMP_DB.toInt(),
+                        onCommit = { model.setPreampDb(it.toDouble()) },
+                        label = preamp,
+                    )
+                }
+            }
+        } else {
+            SettingRow(preamp) { Txt(figure, Ruru.type.figureMedium, Ruru.colors.ink) }
+        }
         SettingRow(stringResource(Res.string.eq_preamp_auto), stringResource(Res.string.eq_preamp_auto_hint)) {
             Toggle(eq.autoPreamp, model::setAutoPreamp, stringResource(Res.string.eq_preamp_auto))
         }
-        if (!eq.autoPreamp) {
+        if (!eq.autoPreamp && !withFigure) {
             LevelSlider(
                 value = shown.roundToInt().coerceIn(ProEq.MIN_PREAMP_DB.toInt(), ProEq.MAX_PREAMP_DB.toInt()),
                 range = ProEq.MIN_PREAMP_DB.toInt()..ProEq.MAX_PREAMP_DB.toInt(),

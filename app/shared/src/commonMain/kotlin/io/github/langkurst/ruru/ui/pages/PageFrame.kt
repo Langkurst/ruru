@@ -1,6 +1,9 @@
 package io.github.langkurst.ruru.ui.pages
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -11,11 +14,13 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -24,8 +29,13 @@ import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.DeskPage
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.ui.LocalDesk
+import io.github.langkurst.ruru.ui.LocalPaneWidth
+import io.github.langkurst.ruru.ui.LocalPanelStyle
 import io.github.langkurst.ruru.ui.MessageBar
 import io.github.langkurst.ruru.ui.Panel
+import io.github.langkurst.ruru.ui.PaneHeader
+import io.github.langkurst.ruru.ui.cardMaxWidth
+import io.github.langkurst.ruru.ui.PanelStyle
 import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.Txt
 import io.github.langkurst.ruru.ui.streamIn
@@ -34,24 +44,38 @@ import io.github.langkurst.ruru.ui.res.*
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A page: its title, one plain sentence, then the content. On a computer it is a column that scrolls
- * and fills the window; on a phone it is the stack of panels inside the tab's own scrolling column.
+ * A page. On a computer it is one flat pane like the Sound page's: a 42dp [PaneHeader] with the page's title (and [headerEnd] at its end), then a scrolling body
+ * in which every [Panel] is a flat section with a hairline above it (the [PanelStyle.Section] look). There is no page title in the body and no lead sentence.
+ * On a phone it is the title, its sentence and the stack of panels inside the tab's own scrolling column, unchanged.
  */
 @Composable
-internal fun PageFrame(title: String, lead: String, state: AppState, controller: HeadsetController, content: @Composable ColumnScope.() -> Unit) {
+internal fun PageFrame(
+    title: String,
+    lead: String,
+    state: AppState,
+    controller: HeadsetController,
+    headerEnd: (@Composable RowScope.() -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val c = Ruru.colors
     if (LocalDesk.current) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 22.dp)) {
-            Column(Modifier.fillMaxWidth()) {
-                state.message?.let {
-                    MessageBar(it.text(), controller::dismissMessage)
-                    Spacer(Modifier.height(16.dp))
+        BoxWithConstraints(Modifier.fillMaxSize().background(c.night)) {
+          CompositionLocalProvider(LocalPaneWidth provides maxWidth) {
+            Column(Modifier.fillMaxSize()) {
+            PaneHeader(title, startPad = 20.dp, end = headerEnd ?: {})
+            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
+                val message = state.message
+                if (message != null) {
+                    Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) { MessageBar(message.text(), controller::dismissMessage) }
                 }
-                Txt(title, Ruru.type.page, c.ink, Modifier.semantics { heading() })
-                Txt(lead, Ruru.type.body, c.ink3, Modifier.padding(top = 4.dp, bottom = 16.dp))
-                // The panels rise in together when the page opens (the content is one block here, so it streams as index 0).
-                Column(Modifier.fillMaxWidth().streamIn(0)) { content() }
+                CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section) {
+                    // Each section draws a hairline above itself; the first one is moved up under the header's own hairline so the two are one line.
+                    // The sections rise in together when the page opens (the content is one block here, so it streams as index 0).
+                    Column(Modifier.fillMaxWidth().offset(y = if (message == null) (-1).dp else 0.dp).streamIn(0)) { content() }
+                }
             }
+            }
+          }
         }
     } else {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -73,7 +97,7 @@ internal fun PageFrame(title: String, lead: String, state: AppState, controller:
 @Composable
 internal fun PlaceholderPage(title: String, lead: String, state: AppState, controller: HeadsetController) {
     PageFrame(title, lead, state, controller) {
-        Panel(null, Modifier.widthIn(max = 460.dp)) {
+        Panel(null, Modifier.cardMaxWidth(460.dp)) {
             Txt(stringResource(Res.string.page_placeholder_note), Ruru.type.body, Ruru.colors.ink3)
         }
     }

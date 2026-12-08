@@ -50,6 +50,8 @@ import io.github.langkurst.ruru.app.tools.MicCheckState
 import io.github.langkurst.ruru.app.tools.audioTools
 import io.github.langkurst.ruru.ui.HintMaxWidth
 import io.github.langkurst.ruru.ui.Panel
+import io.github.langkurst.ruru.ui.cardMaxWidth
+import io.github.langkurst.ruru.ui.panelGap
 import io.github.langkurst.ruru.ui.PrimaryButton
 import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.Txt
@@ -88,7 +90,7 @@ internal fun ToolsPage(state: AppState, controller: HeadsetController, appVersio
 internal fun ToolPanels(state: AppState, controller: HeadsetController, appVersion: String = RURU_VERSION) {
     val tools = LocalAudioTools.current
     val connected = state.phase == Phase.Connected
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(panelGap())) {
         tools.find?.let { if (connected) FindPanel(it) }
         tools.mic?.let { MicCheckPanel(it) }
         if (connected && hasLab(state.headset)) LabPanel(state, controller, appVersion)
@@ -118,7 +120,7 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
     var done by remember(phase) { mutableStateOf<LabDone?>(null) }
     // The full report: the headset facts, the support tier, the Lab's list once it has run, and the recent log, with the private text taken out.
     fun report(): String = ConnectionReport.build(state, appVersion, lab = (phase as? LabState.Done)?.lines)
-    Panel(stringResource(Res.string.tools_lab_title), Modifier.widthIn(max = 620.dp)) {
+    Panel(stringResource(Res.string.tools_lab_title), Modifier.cardMaxWidth(620.dp)) {
         Txt(stringResource(Res.string.tools_lab_text), Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth))
         Spacer(Modifier.height(4.dp))
         Txt(stringResource(Res.string.tools_lab_note), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
@@ -180,7 +182,7 @@ private fun FindPanel(find: FindController) {
     val ringing = find.state.collectAsState().value
     // Leaving the page, or losing the headphones, ends the tone.
     DisposableEffect(find) { onDispose { find.stop() } }
-    Panel(stringResource(Res.string.tools_find_title), Modifier.widthIn(max = 620.dp)) {
+    Panel(stringResource(Res.string.tools_find_title), Modifier.cardMaxWidth(620.dp)) {
         Txt(
             stringResource(Res.string.tools_find_text, FindTone.MAX_RING_MS.toInt() / 1000),
             Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth),
@@ -209,7 +211,7 @@ private fun MicCheckPanel(mic: MicCheckController) {
     val phase = mic.state.collectAsState().value
     val kind = LocalSystemKind.current
     DisposableEffect(mic) { onDispose { mic.stop() } }
-    Panel(stringResource(Res.string.tools_mic_title), Modifier.widthIn(max = 620.dp)) {
+    Panel(stringResource(Res.string.tools_mic_title), Modifier.cardMaxWidth(620.dp)) {
         Txt(stringResource(Res.string.tools_mic_text, MicCheckController.SECONDS), Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth))
         Spacer(Modifier.height(4.dp))
         val note = when {

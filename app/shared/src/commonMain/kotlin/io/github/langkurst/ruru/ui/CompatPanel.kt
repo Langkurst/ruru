@@ -66,6 +66,17 @@ internal fun headphoneName(state: AppState): String {
 }
 
 /**
+ * The headphones' short name for the sidebar ("Bose QC Ultra"): [io.github.langkurst.ruru.app.HeadphoneNaming.short] of the automatic name.
+ * A name the person gave the headphones in Ruru is shown as they typed it. The full name stays in About and in the accessible name.
+ */
+@Composable
+internal fun headphoneShortName(state: AppState): String {
+    val names = LocalHeadphoneNames.current
+    val full = headphoneName(state)
+    return if (names.renameOf(names.keyOf(state)) != null) full else io.github.langkurst.ruru.app.HeadphoneNaming.short(full)
+}
+
+/**
  * "Your headphones support": what the connected headphones are called (with a way to rename them), the maker, the
  * model and the support tier, then what works on them, and what a maker or model is known to have that these
  * headphones don't, greyed out with a one-line reason. It reads [SupportSummary], so every system draws the same facts.

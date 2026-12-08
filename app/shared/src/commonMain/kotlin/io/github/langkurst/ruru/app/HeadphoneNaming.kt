@@ -62,6 +62,22 @@ object HeadphoneNaming {
         return s.trim()
     }
 
+    /**
+     * The short form of an automatic [name] for the sidebar, one line: the maker's own abbreviation where it has one ("QuietComfort" is "QC", as Bose's
+     * own product pages write it), no generation in brackets at the end ("(1st Gen)") and no "Headphones" or "Headset" after the model, each only while a maker
+     * and a model are left. "Bose QuietComfort Ultra Headphones (1st Gen)" is "Bose QC Ultra"; "Sony WH-1000XM5" stays as it is. Never empty: a name that
+     * would come out as one word is returned whole. A name the person gave the headset themselves is not passed through here; it is theirs as typed.
+     */
+    fun short(name: String): String {
+        val text = name.trim().replace(trailingBrackets, "").trim()
+        var words = text.split(spaces).filter { it.isNotEmpty() }.map { if (it == "QuietComfort") "QC" else it }
+        if (words.size >= 3 && words.last().lowercase() in GENERIC_ENDINGS) words = words.dropLast(1)
+        return if (words.size < 2) name.trim() else words.joinToString(" ")
+    }
+
+    private val trailingBrackets = Regex("\\s*\\([^)]*\\)$")
+    private val GENERIC_ENDINGS = setOf("headphones", "headset")
+
     /** A name as it will be shown in a sentence ("... is waiting"): cleaned, with the fallback, and cut when long. */
     fun sentenceName(name: String?): String = display(null, name)
 

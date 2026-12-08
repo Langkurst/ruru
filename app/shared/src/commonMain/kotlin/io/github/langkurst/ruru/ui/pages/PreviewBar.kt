@@ -21,7 +21,12 @@ import io.github.langkurst.ruru.app.eq.LibraryProfile
 import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.eq.ProEqUi
 import io.github.langkurst.ruru.app.eq.ProfilePrompter
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import io.github.langkurst.ruru.ui.ButtonRow
+import io.github.langkurst.ruru.ui.LocalPanelStyle
+import io.github.langkurst.ruru.ui.PanelStyle
 import io.github.langkurst.ruru.ui.PrimaryButton
 import io.github.langkurst.ruru.ui.QuietButton
 import io.github.langkurst.ruru.ui.Ruru
@@ -53,13 +58,16 @@ fun PreviewBar(model: ProEqModel, prompter: ProfilePrompter, modifier: Modifier 
     val p = ui.preview ?: return
     val c = Ruru.colors
     val shape = Shapes.Panel
+    // In a flat pane section the bar has no box: a hairline under it and the pane's own side padding.
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    val soft = c.lineSoft
     Row(
         modifier
             .fillMaxWidth()
-            .clip(shape)
-            .background(c.bough)
-            .border(1.dp, c.line, shape)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
+            .then(
+                if (flat) Modifier.drawBehind { drawRect(soft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }.padding(horizontal = 20.dp, vertical = 10.dp)
+                else Modifier.clip(shape).background(c.bough).border(1.dp, c.line, shape).padding(horizontal = 14.dp, vertical = 10.dp),
+            ),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {

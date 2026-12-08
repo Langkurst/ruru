@@ -4,6 +4,16 @@ import io.github.langkurst.ruru.ui.Shapes
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Canvas
+import io.github.langkurst.ruru.ui.Segmented
+import io.github.langkurst.ruru.ui.PaneHeader
+import io.github.langkurst.ruru.ui.PanelStyle
+import io.github.langkurst.ruru.ui.LocalPanelStyle
+import io.github.langkurst.ruru.ui.LocalPaneWidth
+import io.github.langkurst.ruru.ui.fillBehind
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -184,17 +194,19 @@ internal fun LibraryPage(
         delay(if (n == LibraryNotice.HIDDEN) 8000 else 3500)
         model.dismissNotice(ui.noticeSeq)
     }
+    if (desk) {
+        DeskLibrary(model, ui, prompter, state, controller, ownerTag, onTry, onManage, hops, cards)
+        return
+    }
     Column(
-        Modifier
-            .fillMaxSize()
-            .then(if (desk) Modifier.padding(horizontal = 32.dp, vertical = 28.dp) else Modifier),
+        Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         state.message?.let { MessageBar(it.text(), controller::dismissMessage) }
         if (onBack != null) Row { QuietButton(stringResource(Res.string.library_back), onBack) }
         Row(Modifier.fillMaxWidth().padding(bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Txt(stringResource(Res.string.page_library), if (desk) Ruru.type.page else Ruru.type.pagePhone, c.ink, Modifier.semantics { heading() })
+                Txt(stringResource(Res.string.page_library), Ruru.type.pagePhone, c.ink, Modifier.semantics { heading() })
                 Txt(stringResource(Res.string.page_library_lead), Ruru.type.body, c.ink3, Modifier.padding(top = 4.dp).widthIn(max = 520.dp))
             }
             Spacer(Modifier.width(12.dp))
@@ -207,6 +219,47 @@ internal fun LibraryPage(
         }
         // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
         Box(Modifier.fillMaxWidth().heightIn(min = 44.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
+    }
+}
+
+/**
+ * The Library page on a computer, as one flat pane: a 42dp header with the title, then at its end the search box and the small owl; under it the
+ * filter and sort row, the Try bar and Manage sheet, the profiles as flat two-line rows with hairlines between them, and the notice strip at the bottom.
+ */
+@Composable
+private fun DeskLibrary(
+    model: LibraryModel,
+    ui: LibraryUi,
+    prompter: ProfilePrompter,
+    state: AppState,
+    controller: HeadsetController,
+    ownerTag: String?,
+    onTry: ((LibraryProfile) -> Unit)?,
+    onManage: ((LibraryProfile) -> Unit)?,
+    hops: Int,
+    cards: @Composable () -> Unit,
+) {
+    val c = Ruru.colors
+    BoxWithConstraints(Modifier.fillMaxSize().background(c.night)) {
+        CompositionLocalProvider(LocalPaneWidth provides maxWidth, LocalPanelStyle provides PanelStyle.Section) {
+            Column(Modifier.fillMaxSize()) {
+                PaneHeader(stringResource(Res.string.page_library), startPad = 20.dp) {
+                    Box(Modifier.widthIn(max = 280.dp).weight(1f, fill = false)) { SearchField(ui.search, model::setSearch, compact = true) }
+                    Spacer(Modifier.width(12.dp))
+                    RuruOwl(26.dp, hop = hops)
+                }
+                state.message?.let {
+                    Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) }
+                }
+                // The Try bar and the Manage sheet go here, above the list, so they are in view whichever row opened them.
+                cards()
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { credit, code -> prompter.proposeText(code, source = credit) })
+                }
+                // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
+                Box(Modifier.fillMaxWidth().heightIn(min = 40.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
+            }
+        }
     }
 }
 
@@ -263,19 +316,20 @@ private fun PageBody(
     LaunchedEffect(ui.next, ui.loadingMore, ui.moreFailed, ui.profiles.isEmpty(), ui.loading, ui.answered, ui.loadCount) {
         if (ui.answered && !ui.loading && ui.profiles.isEmpty() && ui.next != null && !ui.loadingMore && !ui.moreFailed) model.loadMore()
     }
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        item(key = "controls") { Controls(ui, model) }
+    val desk = LocalDesk.current
+    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(if (desk) 0.dp else 8.dp)) {
+        item(key = "controls") { if (desk) DeskControls(ui, model) else Controls(ui, model) }
         when {
             ui.failed && ui.profiles.isEmpty() -> item(key = "state") {
                 EmptyState(stringResource(Res.string.library_offline), stringResource(Res.string.action_try_again), model::retry)
             }
             !ui.answered || (ui.loading && ui.profiles.isEmpty()) -> item(key = "state") {
-                Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp, horizontal = if (desk) 20.dp else 0.dp).semantics { liveRegion = LiveRegionMode.Polite })
             }
             // Everything asked for so far is hidden (or filtered out here) but the library has more: ask for the next page rather than saying there is nothing.
             ui.profiles.isEmpty() && ui.next != null -> item(key = "state") {
                 if (ui.moreFailed) EmptyState(stringResource(Res.string.library_offline), stringResource(Res.string.action_try_again), model::loadMore)
-                else Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp).semantics { liveRegion = LiveRegionMode.Polite })
+                else Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp, horizontal = if (desk) 20.dp else 0.dp).semantics { liveRegion = LiveRegionMode.Polite })
             }
             ui.profiles.isEmpty() -> item(key = "state") {
                 when {
@@ -325,7 +379,7 @@ private fun PageBody(
                     )
                 }
                 if (ui.next != null || ui.moreFailed) item(key = "more") {
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = if (desk) 14.dp else 4.dp), horizontalArrangement = Arrangement.Center) {
                         if (ui.moreFailed) QuietButton(stringResource(Res.string.action_try_again), model::loadMore)
                         else QuietButton(stringResource(Res.string.library_show_more), model::loadMore, enabled = !ui.loadingMore)
                     }
@@ -333,7 +387,7 @@ private fun PageBody(
             }
         }
         if (ui.hiddenCount > 0) item(key = "hidden") {
-            Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.Center) {
+            Row(Modifier.fillMaxWidth().padding(vertical = if (desk) 14.dp else 4.dp), horizontalArrangement = Arrangement.Center) {
                 QuietButton(
                     if (ui.showHidden) stringResource(Res.string.library_hide_hidden) else stringResource(Res.string.library_show_hidden, ui.hiddenCount),
                     { model.setShowHidden(!ui.showHidden) },
@@ -373,6 +427,56 @@ private fun Controls(ui: LibraryUi, model: LibraryModel) {
                     Ruru.type.small, c.ink3, maxLines = 1,
                 )
             }
+        }
+    }
+}
+
+/**
+ * What narrows the list, on a computer: the sort control, the All headphones switch, the Saved chip and the tags, in one row that wraps,
+ * with a hairline under it.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DeskControls(ui: LibraryUi, model: LibraryModel) {
+    val c = Ruru.colors
+    val narrowing = !ui.showSaved && ui.owner == null
+    val label = stringResource(Res.string.library_all_headphones)
+    val sorts = LibrarySort.entries.map {
+        it to stringResource(
+            when (it) {
+                LibrarySort.TOP -> Res.string.library_sort_top
+                LibrarySort.TRENDING -> Res.string.library_sort_trending
+                LibrarySort.NEW -> Res.string.library_sort_new
+                LibrarySort.WEEK -> Res.string.library_sort_week
+            },
+        )
+    }
+    FlowRow(
+        Modifier
+            .fillMaxWidth()
+            .drawBehind { drawRect(c.lineSoft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Segmented(sorts, ui.sort, model::setSort, stringResource(Res.string.library_sort_label), enabled = !ui.showSaved)
+        Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Toggle(ui.allHeadphones || !narrowing, model::setAllHeadphones, label, enabled = ui.headphones != null && narrowing)
+            Spacer(Modifier.width(8.dp))
+            Txt(label, Ruru.type.small, c.ink2, maxLines = 1)
+            if (narrowing && !ui.allHeadphones && ui.headphones != null) {
+                Spacer(Modifier.width(6.dp))
+                Txt(stringResource(Res.string.library_showing_for, ui.headphones), Ruru.type.small, c.ink3, maxLines = 1)
+            }
+        }
+        if (ui.owner != null) {
+            val text = stringResource(Res.string.library_more_from, ui.ownerName ?: stringResource(Res.string.library_credit_community_anon))
+            FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
+        }
+        FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
+        for (tag in LibraryTags.ALL) {
+            FilterChip(tagLabel(tag), ui.tag == tag, { model.setTag(if (ui.tag == tag) null else tag) })
         }
     }
 }
@@ -482,13 +586,13 @@ private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, rem
         // On a phone the tappable area is at least 48 dp each way; the chip is drawn as before.
         Modifier
             .then(if (touch) act.minTouch() else Modifier)
-            .heightIn(min = 30.dp)
+            .heightIn(min = if (touch) 30.dp else 24.dp)
             .focusRing(interaction, ChipShape)
             .clip(ChipShape)
             .background(fill.value)
             .border(1.dp, if (selected) c.ink else c.line, ChipShape)
             .then(if (touch) Modifier else act)
-            .padding(horizontal = 12.dp, vertical = 5.dp),
+            .padding(horizontal = if (touch) 12.dp else 10.dp, vertical = if (touch) 5.dp else 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Txt(text, Ruru.type.small, ink, maxLines = 1)
@@ -516,17 +620,23 @@ private fun NoticeBar(notice: LibraryNotice, onUndo: () -> Unit) {
         LibraryNotice.REPORT_FAILED -> stringResource(Res.string.library_notice_report_failed)
         LibraryNotice.HIDDEN -> stringResource(Res.string.library_notice_hidden)
     }
+    val desk = LocalDesk.current
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(MenuShape)
-            .background(c.bark)
-            .border(1.dp, c.line, MenuShape)
-            .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
+            .then(
+                if (desk) {
+                    // A strip along the bottom of the pane: a hairline above it and no box.
+                    val soft = c.lineSoft
+                    Modifier.drawBehind { drawRect(soft, Offset.Zero, Size(size.width, 1.dp.toPx())) }.padding(horizontal = 20.dp, vertical = 6.dp)
+                } else {
+                    Modifier.clip(MenuShape).background(c.bark).border(1.dp, c.line, MenuShape).padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp)
+                },
+            )
             .semantics { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Txt(text, Ruru.type.body, c.ink, Modifier.weight(1f))
+        Txt(text, if (desk) Ruru.type.small else Ruru.type.body, if (desk) c.ink2 else c.ink, Modifier.weight(1f))
         if (notice == LibraryNotice.HIDDEN) {
             Spacer(Modifier.width(8.dp))
             QuietButton(stringResource(Res.string.library_undo), onUndo)
@@ -534,17 +644,21 @@ private fun NoticeBar(notice: LibraryNotice, onUndo: () -> Unit) {
     }
 }
 
-/** One plain sentence, one action, and Ruru bigger than anywhere else, blinking slowly now and then. */
+/**
+ * One plain sentence and one action. On a phone Ruru is bigger than anywhere else, blinking slowly now and then; on a computer the sentence and the
+ * button are centred in the pane and the small owl in the header is the only one.
+ */
 @Composable
 private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
     val c = Ruru.colors
+    val desk = LocalDesk.current
     Column(
-        Modifier.fillMaxWidth().padding(vertical = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        Modifier.fillMaxWidth().then(if (desk) Modifier.heightIn(min = 280.dp) else Modifier.padding(vertical = 16.dp)).semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = if (desk) Arrangement.spacedBy(12.dp, Alignment.CenterVertically) else Arrangement.spacedBy(12.dp),
     ) {
-        RuruOwl(72.dp, idle = true)
-        Txt(text, Ruru.type.body, c.ink2, Modifier.widthIn(max = 420.dp), align = TextAlign.Center)
+        if (!desk) RuruOwl(72.dp, idle = true)
+        Txt(text, Ruru.type.body, c.ink2, Modifier.widthIn(max = 420.dp).padding(horizontal = 20.dp), align = TextAlign.Center)
         QuietButton(action, onAction)
     }
 }
@@ -592,6 +706,51 @@ private fun ProfileRow(
     val rowInteraction = remember { MutableInteractionSource() }
     val rowHovered by rowInteraction.collectIsHoveredAsState()
     val rowFill = animateColorAsState(if (rowHovered) c.hover else Color.Transparent, hoverSpec())
+    if (LocalDesk.current) {
+        // A flat row: the title, "headphones, credit" under it and, at the end, the curve, the upvote pill, the menu and Add; a hairline under it.
+        val soft = c.lineSoft
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .alpha(if (hidden) 0.55f else 1f)
+                .fillBehind(rowFill)
+                .drawBehind { drawRect(soft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
+                .hoverable(rowInteraction)
+                .padding(horizontal = 20.dp, vertical = 10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f)) {
+                    Txt(p.title, Ruru.type.bodyMedium, c.ink, maxLines = 1)
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        p.headphones?.let { Txt("$it, ", Ruru.type.small, c.ink3, Modifier.weight(1f, fill = false), maxLines = 1) }
+                        Byline(credit, onUploader, Modifier.weight(1f, fill = false))
+                    }
+                    if (voteFailed) Txt(stringResource(Res.string.library_vote_failed), Ruru.type.small, c.alarm, maxLines = 2)
+                    else if (unvoteFailed) Txt(stringResource(Res.string.library_unvote_failed), Ruru.type.small, c.alarm, maxLines = 2)
+                }
+                if (bands != null) {
+                    Spacer(Modifier.width(12.dp))
+                    MiniCurve(bands, p.title, Modifier.size(width = 112.dp, height = 40.dp))
+                }
+                Spacer(Modifier.width(12.dp))
+                VotePill(p.votes, voted, onVote)
+                Spacer(Modifier.width(4.dp))
+                RowMenu(p, mine, saved, hidden, reported, onShare, onCopyCode, onSave, onReport, onHide, onTry, onManage)
+                Spacer(Modifier.width(4.dp))
+                QuietButton(stringResource(Res.string.library_add), { onAdd(credit, p.code) }, small = true)
+            }
+            if (p.tags.isNotEmpty() || mine) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (mine) TagChip(stringResource(Res.string.library_yours), strong = true)
+                    for (t in p.tags) TagChip(tagLabel(t), strong = false)
+                }
+            }
+            p.note?.let { Txt(it, Ruru.type.small, c.ink3, maxLines = 2) }
+            if (p.versions > 1) VersionsBlock(p, versionList, onToggleVersions, onRetryVersions, onAdd, onTry)
+        }
+        return
+    }
     Column(
         Modifier
             .fillMaxWidth()
@@ -642,22 +801,22 @@ private fun ProfileRow(
 
 /** "Shared by Sam", or the AutoEq credit. With an uploader it is a button that filters to their profiles, drawn underlined. */
 @Composable
-private fun Byline(text: String, onClick: (() -> Unit)?) {
+private fun Byline(text: String, onClick: (() -> Unit)?, modifier: Modifier = Modifier) {
     val c = Ruru.colors
     if (onClick == null) {
-        Txt(text, Ruru.type.small, c.ink3)
+        Txt(text, Ruru.type.small, c.ink3, modifier, maxLines = if (LocalDesk.current) 1 else Int.MAX_VALUE)
         return
     }
     val hint = stringResource(Res.string.library_more_from_hint, text)
     val interaction = remember { MutableInteractionSource() }
     Box(
-        Modifier
+        modifier
             .focusRing(interaction, RoundedCornerShape(4.dp))
             .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
             .semantics { contentDescription = hint },
     ) {
-        Txt(text, Ruru.type.small.copy(textDecoration = TextDecoration.Underline), c.ink3)
+        Txt(text, Ruru.type.small.copy(textDecoration = TextDecoration.Underline), c.ink3, maxLines = if (LocalDesk.current) 1 else Int.MAX_VALUE)
     }
 }
 
@@ -902,21 +1061,25 @@ internal fun MiniCurve(bands: List<io.github.langkurst.ruru.dsp.ParametricBand>,
 private const val MINI_POINTS = 64
 
 @Composable
-private fun SearchField(value: String, onChange: (String) -> Unit) {
+private fun SearchField(value: String, onChange: (String) -> Unit, compact: Boolean = false) {
     val c = Ruru.colors
     val hint = stringResource(Res.string.library_search_hint)
     BasicTextField(
         value = value,
         onValueChange = onChange,
         singleLine = true,
-        textStyle = Ruru.type.body.copy(color = c.ink),
+        textStyle = (if (compact) Ruru.type.small.copy(fontSize = 13.sp, lineHeight = 18.sp) else Ruru.type.body).copy(color = c.ink),
         cursorBrush = SolidColor(c.ink),
         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { }),
         modifier = Modifier.fillMaxWidth().semantics { contentDescription = hint },
         decorationBox = { field ->
-            Box(Modifier.fillMaxWidth().clip(FieldShape).background(c.night).border(1.dp, c.line, FieldShape).padding(horizontal = 12.dp, vertical = 9.dp)) {
-                if (value.isEmpty()) Txt(hint, Ruru.type.body, c.ink3, maxLines = 1)
+            Box(
+                Modifier.fillMaxWidth().then(if (compact) Modifier.heightIn(min = 28.dp) else Modifier).clip(FieldShape).background(c.night).border(1.dp, c.line, FieldShape)
+                    .padding(horizontal = if (compact) 10.dp else 12.dp, vertical = if (compact) 4.dp else 9.dp),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                if (value.isEmpty()) Txt(hint, if (compact) Ruru.type.small.copy(fontSize = 13.sp, lineHeight = 18.sp) else Ruru.type.body, c.ink3, maxLines = 1)
                 field()
             }
         },

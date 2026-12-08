@@ -109,7 +109,8 @@ class BackupPanelTest {
             model.page.value = DeskPage.Settings
             scene.frames()
             val shown = read(scene)
-            assertTrue("Backup" in shown.texts, "the panel title")
+            // A flat section writes its title in capitals (a group label), so compare without case.
+            assertTrue(shown.texts.any { it.equals("Backup", ignoreCase = true) }, "the panel title")
             assertTrue("Save a backup" in shown.clickable, "Save a backup is a button: ${shown.texts}")
             assertTrue("Restore a backup" in shown.clickable, "Restore a backup is a button")
         }

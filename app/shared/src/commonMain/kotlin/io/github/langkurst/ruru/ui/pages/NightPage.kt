@@ -57,6 +57,8 @@ import io.github.langkurst.ruru.ui.ExtraSwitches
 import io.github.langkurst.ruru.ui.HintMaxWidth
 import io.github.langkurst.ruru.ui.LocalDesk
 import io.github.langkurst.ruru.ui.Panel
+import io.github.langkurst.ruru.ui.cardMaxWidth
+import io.github.langkurst.ruru.ui.panelGap
 import io.github.langkurst.ruru.ui.PlatformSwitch
 import io.github.langkurst.ruru.ui.QuietButton
 import io.github.langkurst.ruru.ui.Ruru
@@ -99,7 +101,7 @@ internal fun NightPage(state: AppState, controller: HeadsetController, extras: L
 /** The Night page's panels, one under the other: on the Night page and, in a narrow window, in More. */
 @Composable
 internal fun NightPanels(night: NightRunner, state: AppState, extras: List<PlatformSwitch>) {
-    Column(Modifier.widthIn(max = 620.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.cardMaxWidth(620.dp), verticalArrangement = Arrangement.spacedBy(panelGap())) {
         SchedulePanel(night, state)
         WhenPanel(night, state, extras)
     }

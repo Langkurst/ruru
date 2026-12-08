@@ -33,18 +33,12 @@ internal fun SettingsPage(state: AppState, controller: HeadsetController, extras
         val connected = state.phase == Phase.Connected
         val left = connected && (hasHeadphoneSettings(h) || brandControls(h, ControlCategory.GENERAL).isNotEmpty())
         val right = (connected && (hasShortcutChoices(h) || brandControls(h, ControlCategory.CONTROLS).isNotEmpty())) || extras.isNotEmpty()
-        // Two columns that keep their own heights: the left is one tall panel, the right stacks two short ones.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
-            Column(Modifier.weight(1f)) {
-                if (left) SettingsPanel(h, controller, title = stringResource(Res.string.panel_headphones))
-            }
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                CompatPanel(state)
-                if (right && connected) ShortcutPanel(h, controller)
-                if (connected) BrandControlsPanel(h, ControlCategory.CONTROLS, controller)
-                if (extras.isNotEmpty()) Panel(stringResource(Res.string.panel_computer)) { ExtraSwitches(extras) }
-                BackupPanel()
-            }
-        }
+        // One flat section after another: the headphones' settings, then the app's own.
+        if (left) SettingsPanel(h, controller, title = stringResource(Res.string.panel_headphones))
+        CompatPanel(state)
+        if (right && connected) ShortcutPanel(h, controller)
+        if (connected) BrandControlsPanel(h, ControlCategory.CONTROLS, controller)
+        if (extras.isNotEmpty()) Panel(stringResource(Res.string.panel_computer)) { ExtraSwitches(extras) }
+        BackupPanel()
     }
 }

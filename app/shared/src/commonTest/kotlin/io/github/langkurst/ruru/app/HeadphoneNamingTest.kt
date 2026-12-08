@@ -166,4 +166,20 @@ class HeadphoneNamingTest {
         val other = state.copy(headset = state.headset.copy(connection = ConnectionState(status = ConnectionStatus.CONNECTED, deviceName = "LE-WH-1000XM4"), info = DeviceInfo(modelName = "WH-1000XM4")))
         assertEquals("Sony WH-1000XM4", first.displayName(other))
     }
+
+    @Test
+    fun `the short name for the sidebar drops the generation and the generic ending and shortens QuietComfort`() {
+        assertEquals("Bose QC Ultra", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones"))
+        assertEquals("Bose QC Ultra", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones (1st Gen)"))
+        assertEquals("Sony WH-1000XM5", HeadphoneNaming.short("Sony WH-1000XM5"))
+        assertEquals("Anker Soundcore Q45", HeadphoneNaming.short("Anker Soundcore Q45 Headset"))
+    }
+
+    @Test
+    fun `the short name is never empty and a name that would shrink to one word stays whole`() {
+        assertEquals("Headphones", HeadphoneNaming.short("Headphones"))
+        assertEquals("Sony Headphones", HeadphoneNaming.short("Sony Headphones"))
+        assertEquals("Desk cans", HeadphoneNaming.short("Desk cans"))
+        assertEquals("", HeadphoneNaming.short(""))
+    }
 }

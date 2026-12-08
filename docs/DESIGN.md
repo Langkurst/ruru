@@ -3,7 +3,7 @@
 Feel: a quiet, exact control panel for headphones that reads like a well-made desktop tool. Since 0.3.8 the
 look follows Cursor (cursor.com, picked from designtaste.wtf in December 2026): a warm near-black, panels a
 step lighter with hairline borders, pill buttons, small uppercase group labels with counts, two-line rows
-with a status glyph, mono for figures and status lines, and a serif only for titles. Dark by default, light
+with a status glyph, and mono for figures and status lines. Dark by default, light
 follows the system.
 
 Reference: Cursor's website and the app windows it shows (`designtaste.wtf/sites/cursor`). Take the look,
@@ -17,9 +17,10 @@ alpha text ramp (secondary text is the ink colour at lower alpha, not a separate
   reserved name; `tools/fonts/subset-accent-fonts.py`): figures that change (levels, dB, volume "8/31",
   battery "72%", times), the status line under the device name, counts in group labels, keyboard hints
   ("Ctrl 1"), the version, the activity line, the connection report and the Lab box. 12.5sp, never bold.
-- **EB Garamond** (SIL OFL 1.1, cut down): page titles only (26sp on a computer, 24sp on a phone, Regular),
-  the phone header's device name, and the no-headphones title. Never in a button, a row or a sentence.
-- Sizes (sp): page title 26 serif; device name 14 / 600 (sidebar) or 24 serif (phone header); panel title
+- **EB Garamond** (SIL OFL 1.1, cut down): no longer used on a computer window. Only the phone header's device name
+  and page titles still use it, until the phone gets the same flat look. The website (`site/styles.css`) still
+  loads it for the page title inside its app-window picture, so it stays in that file's font list.
+- Sizes (sp): page title 14 / 600 sans in the pane header; device name 14 / 600 (sidebar) or 24 serif (phone header); panel title
   14 / 500 in ink; group label 11 / 500 uppercase, letter spacing 0.08em, ink-3 (it is a heading, so it must pass contrast), with its count in mono;
   body 14 / 400, line height 20, tracking +0.2sp; small 12 / 400 in ink-3; mono 12.5 / 400.
 - Figures sit in fixed-width, end-aligned slots, so nothing jumps as they change.
@@ -111,9 +112,17 @@ The accent appears in at most two places on a screen (on the wide Sound page: th
   is checked before this scale, which is 1 under 1280dp.
 - From 880dp (a computer window, the default is 1100 x 720): three flat areas edge to edge with 1px hairlines
   between them and no cards round the page: the title bar, a 232dp sidebar on night, and the page area on night
-  beside it (no raised surface, no rounded corner). Other pages keep the page title in EB Garamond 26 and one
-  plain sentence in ink-3 under it, with padding 22 / 32; their panels (bough, 8dp, 1px line) sit on the page
-  area; hint text stops at 460dp and the equaliser sliders at 480dp.
+  beside it (no raised surface, no rounded corner). Every page is one flat pane: a 42dp header (the page name in
+  14 / 600 sans, an end slot for a switch or search, a `lineSoft` line under it), then a scrolling body of sections
+  (`PanelStyle.Section`: 16 / 20dp padding, a hairline above, an uppercase group label as the heading). Content
+  inside a section stops at 720dp. A message from the app sits under the header. No page title in a serif, no
+  sentence under it, no bordered cards.
+  - Rows are flat and two lines where they have a second thing to say (name, then status in ink-3), with hairlines
+    between them. A setting's hint is its second line, 12sp ink-3. A control row's label may take two lines; its
+    column is 150dp, or 180dp when the pane is wider than 640dp. A segmented control shrinks its padding before it
+    cuts a word (checked in German at 900dp).
+  - The sidebar shows the short name ("Bose QC Ultra", one line); the full name stays in About and in the
+    accessible name.
   - Title bar: 40dp, the word "Ruru" centred in ink-3 at 12sp (no owl), the three caption buttons at the right,
     and a 1px line along its bottom edge across the whole window.
   - Sidebar, top to bottom: owl 34dp beside the device name 14 / 600, and under it the status line in small sans
@@ -163,7 +172,7 @@ The accent appears in at most two places on a screen (on the wide Sound page: th
       ink so it reads at 4.5 : 1 on both night and bough, which a test checks) and turn ink on hover. The arrow after
       a link is drawn but not read out.
     On a phone the same things stack as panels: the card, Listening mode, Noise and the Equaliser with its curve.
-  - No headphones (looking, not paired, Bluetooth off, an error): the owl, a 26 serif title, the
+  - No headphones (looking, not paired, Bluetooth off, an error): the owl, a 20 / 600 sans title, the
     sentence and the buttons, centred in the content area; the sidebar keeps the owl and the status.
   - Pages change with a cross-fade: the old page fades out in 150ms, the new one fades in over 250ms
     starting 80ms later and rises 8dp, ease-out-quint, and its panels stream in (see Motion). Reduced motion
@@ -238,9 +247,11 @@ sentence under the headphones' own 3-band equaliser says why.
   right under Equaliser in the sidebar (where the equaliser exists), and on a phone a card at the top of the Sound tab ("Shared
   library", one line, a chevron) that opens the page one step in, with Back. A fifth bottom tab was rejected: five tabs leave
   72dp each at 360dp, tight for the longer tab names in other languages. The page asks the library only when it is opened and lets go
-  of it when it is left. Title and one sentence, Ruru (40dp) at the right, a search box, an All headphones switch (off, with
-  "Showing profiles for <maker model>", while headphones are connected), then one 6dp-radius row per profile: title, headphones,
-  credit (AutoEq or the person who shared it), a 112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and Add. Upvote
+  of it when it is left. On a computer the header holds the small Ruru and a search box; under it one slim row has the All headphones switch (off, with
+  "Showing profiles for <maker model>", while headphones are connected) and the sort and filter chips, then one flat two-line row per
+  profile with hairlines between them: title, then "headphones, credit" (AutoEq or the person who shared it) in ink-3, and at the end a
+  112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and Add as small outlined pills. On a phone it keeps the title,
+  one sentence and a 6dp-radius row per profile. Upvote
   answers at once (outlined with an up arrow, then filled and "Upvoted", the count one higher) and is taken back with a short
   plain sentence if the library does not answer. Offline, an empty list or an empty search is one plain sentence and one action
   (Try again, Show all headphones, Clear search), with a 72dp Ruru that blinks slowly.

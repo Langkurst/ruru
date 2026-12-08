@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.ui.pages
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.github.langkurst.ruru.ui.Glyph
+import io.github.langkurst.ruru.ui.LocalPanelStyle
+import io.github.langkurst.ruru.ui.PanelStyle
+import io.github.langkurst.ruru.ui.bleed
 import io.github.langkurst.ruru.ui.GroupLabel
 import io.github.langkurst.ruru.ui.ListRow
 import kotlinx.coroutines.delay
@@ -69,7 +73,7 @@ internal fun hasDevices(h: HeadphoneState) = h.pairedDevices.isNotEmpty()
 @Composable
 internal fun DevicesPage(state: AppState, controller: HeadsetController) {
     PageFrame(stringResource(Res.string.page_devices), stringResource(Res.string.page_devices_lead), state, controller) {
-        if (state.phase == Phase.Connected && hasDevices(state.headset)) DevicesPanel(state.headset, controller, Modifier.widthIn(max = 620.dp))
+        if (state.phase == Phase.Connected && hasDevices(state.headset)) DevicesPanel(state.headset, controller)
     }
 }
 
@@ -95,6 +99,25 @@ internal fun DevicesPanel(h: HeadphoneState, controller: HeadsetController, modi
     }
     // A device whose connection is unknown goes with the connected ones.
     val (absent, here) = rows.partition { it.connected == false }
+    if (LocalPanelStyle.current == PanelStyle.Section) {
+        // A flat page: the two groups are one section (label with its count, then flat two-line rows), and the notes about switching are the next.
+        Panel(null, modifier) {
+            if (here.isNotEmpty()) {
+                GroupLabel(stringResource(Res.string.header_connected), here.size, Modifier.padding(bottom = 6.dp))
+                here.forEach { row -> DeviceListRow(row, pending == row.address && !row.playing) { pending = row.address; controller.switchDevice(row.address) } }
+            }
+            if (absent.isNotEmpty()) {
+                GroupLabel(stringResource(Res.string.header_not_connected), absent.size, Modifier.padding(top = if (here.isNotEmpty()) 18.dp else 0.dp, bottom = 6.dp))
+                absent.forEach { row -> DeviceListRow(row, false) {} }
+            }
+        }
+        Panel(null, modifier) {
+            Txt(stringResource(Res.string.devices_switch_hint), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
+            Spacer(Modifier.height(6.dp))
+            Txt(stringResource(Res.string.devices_manage_note), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
+        }
+        return
+    }
     Panel(stringResource(Res.string.devices_panel_title), modifier) {
         if (here.isNotEmpty()) {
             GroupLabel(stringResource(Res.string.header_connected), here.size, Modifier.padding(start = 10.dp, top = 2.dp, bottom = 4.dp))
@@ -116,7 +139,10 @@ internal fun DevicesPanel(h: HeadphoneState, controller: HeadsetController, modi
 @Composable
 private fun DeviceListRow(row: DeviceRow, pending: Boolean, onSwitch: () -> Unit) {
     val name = row.name ?: stringResource(Res.string.devices_unnamed)
+    val flat = LocalPanelStyle.current == PanelStyle.Section
     ListRow(
+        modifier = if (flat) Modifier.bleed(10.dp) else Modifier,
+        flat = flat,
         title = name,
         subtitle = if (pending) stringResource(Res.string.status_switching) else statusText(row),
         glyph = when {
@@ -129,7 +155,10 @@ private fun DeviceListRow(row: DeviceRow, pending: Boolean, onSwitch: () -> Unit
         end = if (row.canSwitch && !pending) {
             {
                 val label = stringResource(Res.string.devices_switch_to, name)
-                QuietButton(stringResource(Res.string.devices_switch), onSwitch, Modifier.semantics { contentDescription = label }, small = true)
+                // The flat row lifts its end slot to sit level with the first line, which is made for a 32dp tall item: the pill is centred in one.
+                Box(Modifier.heightIn(min = if (flat) 32.dp else 0.dp), contentAlignment = Alignment.Center) {
+                    QuietButton(stringResource(Res.string.devices_switch), onSwitch, Modifier.semantics { contentDescription = label }, small = true)
+                }
             }
         } else {
             null

@@ -134,7 +134,8 @@ class CompatPanelTest {
                     scene.frames()
                     val shown = read(scene)
                     val where = "$family ${if (wide) "wide" else "narrow"}"
-                    assertTrue("Your headphones support" in shown.texts, "$where: no support panel in ${shown.texts.take(12)}")
+                    // A flat section (the wide Settings page) writes its title in capitals, so compare without case.
+                    assertTrue(shown.texts.any { it.equals("Your headphones support", ignoreCase = true) }, "$where: no support panel in ${shown.texts.take(12)}")
                     val tier = run.model.controller.value.state.value.let { io.github.langkurst.ruru.core.SupportTier.of(it.headset, it.platformName) }
                     val word = when (tier) {
                         io.github.langkurst.ruru.core.SupportTier.TESTED -> "Tested"
@@ -142,7 +143,7 @@ class CompatPanelTest {
                         else -> "Experimental"
                     }
                     assertTrue(word in shown.texts, "$where: the tier '$word' is not written in ${shown.texts}")
-                    assertTrue("Works on these headphones" in shown.texts, "$where: no list of what works")
+                    assertTrue(shown.texts.any { it.equals("Works on these headphones", ignoreCase = true) }, "$where: no list of what works")
                 }
             }
         }

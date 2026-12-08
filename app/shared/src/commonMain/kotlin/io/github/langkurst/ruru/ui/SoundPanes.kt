@@ -11,6 +11,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -73,7 +74,7 @@ import org.jetbrains.compose.resources.stringResource
 private val ListPaneWidth = 300.dp
 
 /** The height of both panes' headers, hairline included. */
-private val PaneHeaderHeight = 42.dp
+internal val PaneHeaderHeight = 42.dp
 
 @Composable
 internal fun SoundPanes(state: AppState, controller: HeadsetController, onOpenEqualiser: (() -> Unit)?, modifier: Modifier = Modifier) {
@@ -243,7 +244,9 @@ private fun DetailPane(
     val h = state.headset
     val caps = h.capabilities
     val noise = h.noise?.takeIf { caps.noiseCancelling }
-    Column(modifier.fillMaxHeight().background(c.night)) {
+    BoxWithConstraints(modifier.fillMaxHeight().background(c.night)) {
+      CompositionLocalProvider(LocalPaneWidth provides maxWidth) {
+    Column(Modifier.fillMaxSize()) {
         PaneHeader(title, startPad = 20.dp, chip = if (preset) stringResource(Res.string.sound_group_built_in) else null) {
             if (preset) {
                 // The sentence gives way first (it is cut short, then gone); the link to make an own mode keeps its width.
@@ -257,7 +260,7 @@ private fun DetailPane(
             }
         }
         // Right under the button that asked: one line, then Remove and Cancel.
-        if (confirmRemove != null) RemoveConfirm(confirmRemove, onConfirmRemove, onCancelRemove)
+        if (confirmRemove != null) CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section) { RemoveConfirm(confirmRemove, onConfirmRemove, onCancelRemove) }
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
             state.message?.let {
                 Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp)) { MessageBar(it.text(), controller::dismissMessage) }
@@ -273,6 +276,8 @@ private fun DetailPane(
             }
         }
         if (confirmed != null) ConfirmedLine(confirmed)
+    }
+      }
     }
 }
 
@@ -320,7 +325,7 @@ private fun ConfirmedLine(confirmed: ConfirmedMode) {
 
 /** A pane's 42dp header: the title (14sp SemiBold) with an optional outlined chip after it, a slot at the end, and a hairline under it. */
 @Composable
-private fun PaneHeader(title: String, startPad: Dp, chip: String? = null, end: @Composable RowScope.() -> Unit = {}) {
+internal fun PaneHeader(title: String, startPad: Dp = 20.dp, chip: String? = null, end: @Composable RowScope.() -> Unit = {}) {
     val c = Ruru.colors
     Row(
         Modifier

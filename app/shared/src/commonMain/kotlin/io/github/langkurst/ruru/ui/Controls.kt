@@ -40,6 +40,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import kotlin.concurrent.Volatile
@@ -58,6 +59,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.runtime.State
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
@@ -84,6 +86,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.langkurst.ruru.ui.res.Res
@@ -218,15 +221,24 @@ fun Panel(
 /** How wide the content of a flat pane section gets, whatever the width of the window. */
 internal val SectionContentMaxWidth = 720.dp
 
+/** The gap between stacked panels: 16dp between cards, none between flat sections (their hairlines are the separation). */
+@Composable
+internal fun panelGap(): Dp = if (LocalPanelStyle.current == PanelStyle.Section) 0.dp else 16.dp
+
+/** A cap on the width of a card; a flat section is as wide as its pane (its content stops at [SectionContentMaxWidth] by itself). */
+internal fun Modifier.cardMaxWidth(max: Dp): Modifier = composed { if (LocalPanelStyle.current == PanelStyle.Section) this else widthIn(max = max) }
+
 /** A hint is a sentence to read, so its lines stop at a comfortable length however wide the panel is. */
 internal val HintMaxWidth = 460.dp
 
 @Composable
 fun SettingRow(label: String, hint: String? = null, enabled: Boolean = true, trailing: @Composable () -> Unit) {
     val c = Ruru.colors
-    Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    // In a flat pane section a row is as a [ControlRow]: the label in ink-2 and, when there is one, the hint on a second line in small ink-3.
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    Row(Modifier.fillMaxWidth().heightIn(min = if (flat) 34.dp else 40.dp).padding(vertical = if (flat) 3.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Txt(label, Ruru.type.body, if (enabled) c.ink else c.ink3)
+            Txt(label, Ruru.type.body, if (!enabled) c.ink3 else if (flat) c.ink2 else c.ink)
             if (hint != null) Txt(hint, Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
         }
         trailing()
@@ -469,11 +481,24 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
                     contentAlignment = Alignment.Center,
                 ) {
                     val style = if (flat) Ruru.type.small else Ruru.type.body
-                    Txt(text, if (isSelected) style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium) else style, if (!enabled) c.ink4 else if (isSelected) c.ink else if (flat) c.ink3 else c.ink2, if (flat) Modifier.padding(horizontal = 12.dp) else Modifier, maxLines = 1)
+                    Txt(text, if (isSelected) style.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Medium) else style, if (!enabled) c.ink4 else if (isSelected) c.ink else if (flat) c.ink3 else c.ink2, if (flat) Modifier.shrinkingPadding(12.dp) else Modifier, maxLines = 1)
                 }
             }
         }
     }
+}
+
+/**
+ * Horizontal padding of up to [max] on both sides that gives way, down to nothing, when the slot is too narrow for the text and its padding,
+ * so a word in another language is not cut while there is padding left to give up. It answers the intrinsic sizes with the full padding.
+ */
+internal fun Modifier.shrinkingPadding(max: Dp): Modifier = layout { measurable, constraints ->
+    val maxPad = max.roundToPx()
+    val natural = measurable.maxIntrinsicWidth(Int.MAX_VALUE)
+    val pad = if (constraints.hasBoundedWidth) ((constraints.maxWidth - natural) / 2).coerceIn(0, maxPad) else maxPad
+    val room = if (constraints.hasBoundedWidth) (constraints.maxWidth - 2 * pad).coerceAtLeast(0) else constraints.maxWidth
+    val placeable = measurable.measure(constraints.copy(minWidth = 0, maxWidth = room))
+    layout(placeable.width + 2 * pad, placeable.height) { placeable.place(pad, 0) }
 }
 
 /** A setting with several choices: shows the current one, opens a list in place. */
@@ -503,7 +528,7 @@ fun <T> ChoiceRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                Txt(label, Ruru.type.body, if (enabled) c.ink else c.ink3)
+                Txt(label, Ruru.type.body, if (!enabled) c.ink3 else if (LocalPanelStyle.current == PanelStyle.Section) c.ink2 else c.ink)
                 if (hint != null) Txt(hint, Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
             }
             Txt(current, Ruru.type.body, c.ink2, maxLines = 1)
@@ -577,8 +602,14 @@ fun QuietButton(
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
+    // In a flat pane section the button is the outlined one of the Sound page: no fill, a 1px line, 6dp corners, small ink-3 text that turns ink on hover.
+    val flat = LocalPanelStyle.current == PanelStyle.Section
+    val shape = if (flat) RoundedCornerShape(6.dp) else Shapes.Pill
     val tinted = c.ink.copy(alpha = 0.06f).compositeOver(c.bark)
-    val bg = animateColorAsState(if ((hovered || pressed) && enabled) tinted else c.bark, hoverSpec())
+    val bg = animateColorAsState(
+        if (flat) (if ((hovered || pressed) && enabled) c.hover else Color.Transparent) else if ((hovered || pressed) && enabled) tinted else c.bark,
+        hoverSpec(),
+    )
     val click = Modifier.clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)
     // On a phone the tappable area is at least 48 dp each way (as PrimaryButton's touchTarget), while the pill is drawn at its own size.
     val touchTarget = !LocalDesk.current
@@ -586,23 +617,28 @@ fun QuietButton(
         modifier
             .then(if (touchTarget) click.minTouch() else Modifier)
             .pressSpring(interaction, enabled)
-            .heightIn(min = if (small) 26.dp else 32.dp)
-            .focusRing(interaction, Shapes.Pill)
-            .clip(Shapes.Pill)
+            .heightIn(min = if (flat) (if (small) 24.dp else 28.dp) else if (small) 26.dp else 32.dp)
+            .focusRing(interaction, shape)
+            .clip(shape)
             .fillBehind(bg)
-            .border(1.dp, if (danger) c.alarm.copy(alpha = 0.6f) else c.line, Shapes.Pill)
+            .border(1.dp, if (danger) c.alarm.copy(alpha = 0.6f) else c.line, shape)
             .then(if (touchTarget) Modifier else click)
             .hoverable(interaction)
-            .padding(horizontal = if (small) 10.dp else 14.dp, vertical = 2.dp),
+            .padding(horizontal = if (flat) (if (small) 8.dp else 12.dp) else if (small) 10.dp else 14.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val ink = if (!enabled) c.ink3 else if (danger) c.alarm else c.ink
+        val ink = if (!enabled) c.ink4 else if (danger) c.alarm else if (flat) (if (hovered) c.ink else if (small) c.ink3 else c.ink2) else c.ink
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (leading != null) {
                 leading(ink)
                 Spacer(Modifier.width(6.dp))
             }
-            Txt(text, if (small) Ruru.type.bodyMedium.copy(fontSize = 12.sp, lineHeight = 16.sp) else Ruru.type.bodyMedium, ink, maxLines = 1)
+            val style = when {
+                flat -> Ruru.type.small
+                small -> Ruru.type.bodyMedium.copy(fontSize = 12.sp, lineHeight = 16.sp)
+                else -> Ruru.type.bodyMedium
+            }
+            Txt(text, style, ink, maxLines = 1)
         }
     }
 }
@@ -614,6 +650,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
+    val shape = if (LocalPanelStyle.current == PanelStyle.Section) RoundedCornerShape(6.dp) else Shapes.Pill
     val fill = animateColorAsState(
         if (!enabled) c.ink4 else if (pressed) c.ink.copy(alpha = 0.78f) else if (hovered) c.ink.copy(alpha = 0.88f) else c.ink,
         hoverSpec(),
@@ -625,8 +662,8 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
             .then(if (touchTarget) click.minTouch() else Modifier)
             .pressSpring(interaction, enabled)
             .heightIn(min = if (small) 26.dp else 32.dp)
-            .focusRing(interaction, Shapes.Pill)
-            .clip(Shapes.Pill)
+            .focusRing(interaction, shape)
+            .clip(shape)
             .fillBehind(fill)
             .then(if (touchTarget) Modifier else click)
             .hoverable(interaction)
@@ -642,14 +679,27 @@ fun ButtonRow(content: @Composable () -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { content() }
 }
 
-/** The label column of a [ControlRow]. */
+/** The label column of a [ControlRow] in a narrow pane. */
 internal val ControlLabelWidth = 150.dp
+
+/** The label column of a [ControlRow] once its pane is wider than [WidePaneFrom]. */
+internal val ControlLabelWidthWide = 180.dp
+
+/** A pane wider than this gives the label column [ControlLabelWidthWide]. */
+internal val WidePaneFrom = 640.dp
+
+/** The width of the label column of a [ControlRow] in a pane that is [paneWidth] wide (zero when the pane did not say). */
+internal fun controlLabelWidth(paneWidth: Dp): Dp = if (paneWidth > WidePaneFrom) ControlLabelWidthWide else ControlLabelWidth
+
+/** The width of the pane the rows are in, so a [ControlRow] knows how much room its label column gets. A page's frame provides it. */
+internal val LocalPaneWidth = compositionLocalOf { 0.dp }
 
 /** The figure slot of a [ControlRow]: wide enough for "22 of 31" in mono, so every slider ends at the same place (it grows for a wider wording). */
 internal val ControlFigureWidth = 64.dp
 
 /**
- * One row of a flat pane section (the wide Sound page): the [label] in ink-2 in a 150dp column, then the control, 34dp high.
+ * One row of a flat pane section (the wide Sound page): the [label] in ink-2 in a 150dp column (180dp in a pane wider than 640dp), then the control, at least 34dp high.
+ * The label may take two lines before it is cut, and the row grows with it.
  * With a [figure] the control fills the middle (a slider) and the figure sits in a 56dp slot at the end, in mono, end-aligned.
  * Without one (a switch, a segmented control) the control sits at the end and takes the figure's room too.
  */
@@ -661,8 +711,8 @@ internal fun ControlRow(
     control: @Composable () -> Unit,
 ) {
     val c = Ruru.colors
-    Row(modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
-        Txt(label, Ruru.type.body, c.ink2, Modifier.width(ControlLabelWidth).padding(end = 8.dp), maxLines = 1)
+    Row(modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
+        Txt(label, Ruru.type.body, c.ink2, Modifier.width(controlLabelWidth(LocalPaneWidth.current)).padding(end = 8.dp, top = 3.dp, bottom = 3.dp), maxLines = 2)
         Box(Modifier.weight(1f), contentAlignment = if (figure == null) Alignment.CenterEnd else Alignment.CenterStart) { control() }
         if (figure != null) {
             Box(Modifier.padding(start = 14.dp).widthIn(min = ControlFigureWidth), contentAlignment = Alignment.CenterEnd) { figure() }

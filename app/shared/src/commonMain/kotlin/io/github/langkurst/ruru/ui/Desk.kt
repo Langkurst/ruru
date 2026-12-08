@@ -283,8 +283,9 @@ private fun Sidebar(
             OwlMark(34.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
+                // One line, as short as it reads well ("Bose QC Ultra"); the accessible name is the full one.
                 val name = headphoneName(state)
-                Txt(name, t.device.copy(fontSize = 14.sp, lineHeight = 19.sp), c.ink, Modifier.semantics { contentDescription = name }, maxLines = 2)
+                Txt(headphoneShortName(state), t.device.copy(fontSize = 14.sp, lineHeight = 19.sp), c.ink, Modifier.semantics { contentDescription = name }, maxLines = 1)
                 val line = statusLine(state, stringResource(Res.string.header_connected))
                 val dot = when (state.phase) {
                     Phase.Connected -> c.calm
@@ -500,35 +501,32 @@ private fun AboutPage(model: AppModel, state: AppState, appVersion: String, upda
     val browser = LocalUriHandler.current
     PageFrame(stringResource(Res.string.page_about_title), stringResource(Res.string.page_about_lead), state, controller) {
         val headphones = state.phase == Phase.Connected && state.headset.info != null
-        Columns(if (headphones) 2 else 1) {
-            Panel(stringResource(Res.string.panel_app), column()) {
-                Txt(stringResource(Res.string.footer_version, appVersion), Ruru.type.body, c.ink)
-                Spacer(Modifier.height(2.dp))
-                Txt(stringResource(Res.string.about_licence), Ruru.type.small, c.ink3)
-                Spacer(Modifier.height(12.dp))
-                ButtonRow { QuietButton(stringResource(Res.string.footer_check_updates), updates::check, enabled = !busy) }
-                Spacer(Modifier.height(8.dp))
-                DemoSwitch(state, model)
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Txt(stringResource(Res.string.footer_report_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
-                    QuietButton(stringResource(if (copied) Res.string.footer_report_copied else Res.string.footer_report_copy), { onCopyReport(); copied = true })
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Txt(stringResource(Res.string.footer_support_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
-                    QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } }, leading = { NavIconView(NavIcon.Coffee, it, 16.dp) })
-                }
-                Spacer(Modifier.height(8.dp))
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Txt(stringResource(Res.string.footer_feedback_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
-                    QuietButton(stringResource(Res.string.footer_feedback), { runCatching { browser.openUri(FEEDBACK_URL) } }, leading = { NavIconView(NavIcon.Bug, it, 16.dp) })
-                }
+        Panel(stringResource(Res.string.panel_app)) {
+            Txt(stringResource(Res.string.footer_version, appVersion), Ruru.type.body, c.ink)
+            Spacer(Modifier.height(2.dp))
+            Txt(stringResource(Res.string.about_licence), Ruru.type.small, c.ink3)
+            Spacer(Modifier.height(12.dp))
+            ButtonRow { QuietButton(stringResource(Res.string.footer_check_updates), updates::check, enabled = !busy) }
+            Spacer(Modifier.height(8.dp))
+            DemoSwitch(state, model)
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Txt(stringResource(Res.string.footer_report_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
+                QuietButton(stringResource(if (copied) Res.string.footer_report_copied else Res.string.footer_report_copy), { onCopyReport(); copied = true })
             }
-            if (headphones) AboutPanel(state.headset, column())
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Txt(stringResource(Res.string.footer_support_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
+                QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } }, leading = { NavIconView(NavIcon.Coffee, it, 16.dp) })
+            }
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Txt(stringResource(Res.string.footer_feedback_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
+                QuietButton(stringResource(Res.string.footer_feedback), { runCatching { browser.openUri(FEEDBACK_URL) } }, leading = { NavIconView(NavIcon.Bug, it, 16.dp) })
+            }
         }
-        Spacer(Modifier.height(16.dp))
-        SupportTablePanel(Modifier.widthIn(max = 760.dp))
+        if (headphones) AboutPanel(state.headset)
+        SupportTablePanel()
     }
 }
 
@@ -545,7 +543,8 @@ private fun StatusPage(state: AppState, controller: HeadsetController, model: Ap
             Column(Modifier.widthIn(max = 440.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 OwlMark(96.dp)
                 Spacer(Modifier.height(20.dp))
-                Txt(title, Ruru.type.page, c.ink, Modifier.semantics { heading() }, align = TextAlign.Center)
+                // In sans like every other title now: 20sp SemiBold.
+                Txt(title, Ruru.type.title.copy(fontSize = 20.sp, lineHeight = 26.sp), c.ink, Modifier.semantics { heading() }, align = TextAlign.Center)
                 Spacer(Modifier.height(8.dp))
                 Txt(body, Ruru.type.body, c.ink2, align = TextAlign.Center)
                 Spacer(Modifier.height(20.dp))
