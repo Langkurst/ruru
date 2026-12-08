@@ -52,7 +52,6 @@ import io.github.langkurst.ruru.ui.HintMaxWidth
 import io.github.langkurst.ruru.ui.Panel
 import io.github.langkurst.ruru.ui.cardMaxWidth
 import io.github.langkurst.ruru.ui.panelGap
-import io.github.langkurst.ruru.ui.PrimaryButton
 import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.Txt
 import io.github.langkurst.ruru.ui.res.*
@@ -80,7 +79,7 @@ internal fun hasLab(h: HeadphoneState): Boolean = h.capabilities.ownSettings && 
 /** Tools: Find my headphones, the mic check and the Lab. */
 @Composable
 internal fun ToolsPage(state: AppState, controller: HeadsetController, appVersion: String = RURU_VERSION) {
-    PageFrame(stringResource(Res.string.page_tools), stringResource(Res.string.page_tools_lead), state, controller) {
+    PageFrame(stringResource(Res.string.page_tools), state, controller) {
         ToolPanels(state, controller, appVersion)
     }
 }
@@ -126,7 +125,7 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
         Txt(stringResource(Res.string.tools_lab_note), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
         Spacer(Modifier.height(12.dp))
         ButtonRow {
-            PrimaryButton(stringResource(Res.string.tools_lab_start), lab::start, enabled = phase != LabState.Scanning)
+            QuietButton(stringResource(Res.string.tools_lab_start), lab::start, enabled = phase != LabState.Scanning)
             QuietButton(stringResource(if (done == LabDone.Copied) Res.string.tools_lab_copied else Res.string.tools_lab_copy), {
                 clipboard.setText(AnnotatedString(report()))
                 done = LabDone.Copied
@@ -192,11 +191,11 @@ private fun FindPanel(find: FindController) {
         Txt(stringResource(note), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
         Spacer(Modifier.height(12.dp))
         if (ringing == FindState.Ringing) {
-            PrimaryButton(stringResource(Res.string.tools_stop), find::stop)
+            QuietButton(stringResource(Res.string.tools_stop), find::stop)
             Spacer(Modifier.height(8.dp))
             Txt(stringResource(Res.string.tools_find_ringing), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
         } else {
-            PrimaryButton(stringResource(Res.string.tools_find_start), find::start)
+            QuietButton(stringResource(Res.string.tools_find_start), find::start)
         }
         (ringing as? FindState.Problem)?.let {
             Spacer(Modifier.height(8.dp))
@@ -222,8 +221,8 @@ private fun MicCheckPanel(mic: MicCheckController) {
         Txt(stringResource(note), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
         Spacer(Modifier.height(12.dp))
         val running = phase is MicCheckState.Recording || phase == MicCheckState.Playing
-        if (running) PrimaryButton(stringResource(Res.string.tools_stop), mic::stop)
-        else PrimaryButton(stringResource(Res.string.tools_mic_start), mic::start)
+        if (running) QuietButton(stringResource(Res.string.tools_stop), mic::stop)
+        else QuietButton(stringResource(Res.string.tools_mic_start), mic::start)
         val line = when (phase) {
             is MicCheckState.Recording -> stringResource(Res.string.tools_mic_recording, phase.secondsLeft)
             MicCheckState.Playing -> stringResource(Res.string.tools_mic_playing)

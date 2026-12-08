@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.stringResource
 /** Settings: what the headphones do (their settings and the shortcut button), then how Ruru runs on this computer. */
 @Composable
 internal fun SettingsPage(state: AppState, controller: HeadsetController, extras: List<PlatformSwitch>) {
-    PageFrame(stringResource(Res.string.panel_settings), stringResource(Res.string.page_settings_lead), state, controller) {
+    PageFrame(stringResource(Res.string.panel_settings), state, controller) {
         val h = state.headset
         val connected = state.phase == Phase.Connected
         val left = connected && (hasHeadphoneSettings(h) || brandControls(h, ControlCategory.GENERAL).isNotEmpty())

@@ -167,7 +167,7 @@ internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController,
         Txt(
             stringResource(if (system == SystemKind.IPhone) Res.string.np_note_ios else Res.string.np_note_mac),
             Ruru.type.small, Ruru.colors.ink3,
-            if (LocalPanelStyle.current == PanelStyle.Section) modifier.padding(horizontal = 20.dp, vertical = 12.dp) else modifier.padding(horizontal = 4.dp),
+            if (LocalPanelStyle.current == PanelStyle.Section) modifier.padding(horizontal = sectionSide(), vertical = 12.dp) else modifier.padding(horizontal = 4.dp),
         )
     }
     CompositionLocalProvider(LocalNowPlayingCardShown provides (info != null)) { NowPlayingPanel(h, controller) }
@@ -540,7 +540,7 @@ private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
     val bg = animateColorAsState(if (hovered || pressed) c.bark else if (flat) Color.Transparent else c.bough, hoverSpec())
     Box(
         Modifier
-            .size(if (flat) 28.dp else 32.dp)
+            .size(if (flat) (if (LocalDesk.current) 28.dp else 40.dp) else 32.dp)
             .focusRing(interaction, shape)
             .clip(shape)
             .fillBehind(bg)
@@ -550,7 +550,7 @@ private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Canvas(Modifier.size(if (flat) 12.dp else 16.dp)) { drawCardGlyph(glyph, if (flat) c.ink2 else c.ink) }
+        Canvas(Modifier.size(if (flat) (if (LocalDesk.current) 12.dp else 14.dp) else 16.dp)) { drawCardGlyph(glyph, if (flat) c.ink2 else c.ink) }
     }
 }
 

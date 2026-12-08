@@ -63,17 +63,30 @@ object HeadphoneNaming {
     }
 
     /**
-     * The short form of an automatic [name] for the sidebar, one line: the maker's own abbreviation where it has one ("QuietComfort" is "QC", as Bose's
-     * own product pages write it), no generation in brackets at the end ("(1st Gen)") and no "Headphones" or "Headset" after the model, each only while a maker
-     * and a model are left. "Bose QuietComfort Ultra Headphones (1st Gen)" is "Bose QC Ultra"; "Sony WH-1000XM5" stays as it is. Never empty: a name that
-     * would come out as one word is returned whole. A name the person gave the headset themselves is not passed through here; it is theirs as typed.
+     * The short form of an automatic [name] for the sidebar: the maker's own abbreviation where it has one ("QuietComfort" is "QC", as Bose's own product
+     * pages write it), no "Headphones" or "Headset" after the model, and no "(1st Gen)" at the end. Only a name that starts with a maker Ruru knows is
+     * shortened (a name like "Living room headset" is returned whole), and then only while a maker and a model are left. A later generation keeps its
+     * marker so two models never read the same: "Bose QuietComfort Ultra Headphones (1st Gen)" is "Bose QC Ultra", the 2nd Gen is "Bose QC Ultra (2nd Gen)";
+     * "Sony WH-1000XM5" stays as it is. Never empty. A name the person gave the headset themselves is not passed through here; it is theirs as typed.
      */
     fun short(name: String): String {
-        val text = name.trim().replace(trailingBrackets, "").trim()
+        val trimmed = name.trim()
+        val bracket = trailingBrackets.find(trimmed)?.value
+        val text = trimmed.replace(trailingBrackets, "").trim()
+        if (makers.none { text.startsWith(it, ignoreCase = true) }) return trimmed
         var words = text.split(spaces).filter { it.isNotEmpty() }.map { if (it == "QuietComfort") "QC" else it }
         if (words.size >= 3 && words.last().lowercase() in GENERIC_ENDINGS) words = words.dropLast(1)
-        return if (words.size < 2) name.trim() else words.joinToString(" ")
+        if (words.size < 2) return trimmed
+        val generation = bracket?.let { generationMarker.find(it) }
+        val marker = if (generation != null && generation.groupValues[1] != "1") " (${generation.value})" else ""
+        return words.joinToString(" ") + marker
     }
+
+    /** The makers a name may start with to be shortened: the families' own brands, and the names their products are sold under. */
+    private val makers = DeviceFamily.entries.mapNotNull { it.brandName() } + listOf("Anker", "Apple", "AirPods", "Beats")
+
+    /** "2nd Gen" inside a bracket: the number is group 1. */
+    private val generationMarker = Regex("(\\d+)(?:st|nd|rd|th)\\s+gen(?:eration)?", RegexOption.IGNORE_CASE)
 
     private val trailingBrackets = Regex("\\s*\\([^)]*\\)$")
     private val GENERIC_ENDINGS = setOf("headphones", "headset")

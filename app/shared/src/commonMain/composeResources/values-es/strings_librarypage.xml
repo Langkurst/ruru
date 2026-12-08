@@ -2,7 +2,6 @@
 <resources>
     <!-- The Library page: its sidebar row, its title and lead, the Sound-tab card on a phone, and the Equaliser page link to it. -->
     <string name="page_library">Biblioteca</string>
-    <string name="page_library_lead">Perfiles de ecualizador compartidos por otras personas y por AutoEq. Búscalos, vota los buenos y añade uno a tu lista.</string>
     <string name="library_back">Atrás</string>
     <string name="library_show_all">Mostrar todos los auriculares</string>
     <string name="library_clear_search">Borrar búsqueda</string>

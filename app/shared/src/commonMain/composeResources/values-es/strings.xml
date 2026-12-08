@@ -99,7 +99,6 @@
 
     <!-- Listening mode -->
     <string name="panel_modes">Modo de escucha</string>
-    <string name="modes_add">Agregar un modo</string>
     <string name="modes_remove_named">Quitar %1$s</string>
     <string name="modes_remove_confirm">¿Quitar %1$s? Sus ajustes se borran de los auriculares.</string>
     <string name="modes_fallback_name">Modo %1$d</string>
@@ -231,25 +230,17 @@
     <string name="footer_feedback">Sugerencias y errores</string>
     <string name="footer_feedback_hint">¿Encontraste un error o tienes una idea? Se abre GitHub en el navegador.</string>
     <string name="page_sound">Sonido</string>
-    <string name="page_settings_lead">Ajusta cómo se comportan tus auriculares y cómo funciona Ruru.</string>
     <string name="page_about_title">Acerca de Ruru</string>
-    <string name="page_about_lead">Esta versión de Ruru y dónde encontrar ayuda.</string>
     <string name="footer_about">Acerca de</string>
     <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruru es gratis y de código abierto, con licencia MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Páginas</string>
-    <string name="page_equaliser_lead">Ajusta el sonido con ajustes predefinidos y tu propia curva.</string>
     <string name="page_night">Noche</string>
-    <string name="page_night_lead">Cambia a un modo más tranquilo al acostarte y vuelve por la mañana.</string>
     <string name="page_devices">Dispositivos</string>
-    <string name="page_devices_lead">Mira con qué están emparejados tus auriculares y cambia entre ellos.</string>
     <string name="page_tools">Herramientas</string>
-    <string name="page_tools_lead">Encuentra tus auriculares y comprueba el micrófono.</string>
     <string name="page_sleep">Sueño</string>
-    <string name="page_sleep_lead">Duérmete con sonidos suaves, con temporizador y una alarma suave.</string>
     <string name="page_more">Más</string>
-    <string name="page_more_lead">Ajustes, actualizaciones y ayuda.</string>
     <string name="page_placeholder_note">Esta página aún no está lista.</string>
     <string name="nav_tabs">Pestañas</string>
     <string name="panel_headphones">Auriculares</string>

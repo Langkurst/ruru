@@ -76,6 +76,9 @@ private val ListPaneWidth = 300.dp
 /** The height of both panes' headers, hairline included. */
 internal val PaneHeaderHeight = 42.dp
 
+/** The header of a phone's page: 48dp, the title in 17sp. */
+internal val PhoneHeaderHeight = 48.dp
+
 @Composable
 internal fun SoundPanes(state: AppState, controller: HeadsetController, onOpenEqualiser: (() -> Unit)?, modifier: Modifier = Modifier) {
     val h = state.headset
@@ -188,16 +191,18 @@ private fun ModesPane(
  * one being switched to), the name, and under it "Built in" or the mode's summary. At the end the favourite star, or "Switching" while the headphones are asked.
  */
 @Composable
-private fun ModeRows(
+internal fun ModeRows(
     modes: List<ListeningMode>,
     current: Int?,
     change: ModeChange,
     controller: HeadsetController,
     stars: Boolean,
+    /** The side margin of the rows: 6dp in the list pane; none inside a phone's section (the section's own padding is the margin). */
+    inset: Dp = 6.dp,
 ) {
     val c = Ruru.colors
     val builtIn = stringResource(Res.string.sound_group_built_in)
-    Column(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = 6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         modes.forEach { mode ->
             val selected = mode.index == current
             val waiting = change.pending != null && mode.index == change.pending && !selected
@@ -325,20 +330,20 @@ private fun ConfirmedLine(confirmed: ConfirmedMode) {
 
 /** A pane's 42dp header: the title (14sp SemiBold) with an optional outlined chip after it, a slot at the end, and a hairline under it. */
 @Composable
-internal fun PaneHeader(title: String, startPad: Dp = 20.dp, chip: String? = null, end: @Composable RowScope.() -> Unit = {}) {
+internal fun PaneHeader(title: String, startPad: Dp = 20.dp, chip: String? = null, big: Boolean = false, end: @Composable RowScope.() -> Unit = {}) {
     val c = Ruru.colors
     Row(
         Modifier
             .fillMaxWidth()
-            .height(PaneHeaderHeight)
+            .height(if (big) PhoneHeaderHeight else PaneHeaderHeight)
             .drawBehind { drawRect(c.lineSoft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
-            .padding(start = startPad, end = if (startPad < 20.dp) 14.dp else 20.dp),
+            .padding(start = startPad, end = if (big) startPad else if (startPad < 20.dp) 14.dp else 20.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The title and chip are measured first and keep their width; the end slot takes what is left and gives way (its first item is the one that
         // is cut short, see the header in [DetailPane]), so a long word in another language never squeezes the mode's name.
         Row(Modifier.padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt(title, Ruru.type.section.copy(fontWeight = FontWeight.SemiBold), c.ink, Modifier.weight(1f, fill = false).semantics { heading() }, maxLines = 1)
+            Txt(title, if (big) Ruru.type.section.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp) else Ruru.type.section.copy(fontWeight = FontWeight.SemiBold), c.ink, Modifier.weight(1f, fill = false).semantics { heading() }, maxLines = 1)
             if (chip != null) {
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.border(1.dp, c.line, RoundedCornerShape(5.dp)).padding(horizontal = 6.dp, vertical = 1.dp)) {

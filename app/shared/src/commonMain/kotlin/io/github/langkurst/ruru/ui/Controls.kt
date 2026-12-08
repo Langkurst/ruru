@@ -182,7 +182,7 @@ fun Panel(
             modifier
                 .fillMaxWidth()
                 .drawBehind { drawRect(c.lineSoft, Offset.Zero, Size(size.width, 1.dp.toPx())) }
-                .padding(horizontal = 20.dp, vertical = 16.dp),
+                .padding(horizontal = sectionSide(), vertical = 16.dp),
         ) {
             // The hairline above runs the full width; what is drawn in the section stops at 720dp so a slider is not stretched across a wide window.
             Column(Modifier.widthIn(max = SectionContentMaxWidth)) {
@@ -218,6 +218,10 @@ fun Panel(
     }
 }
 
+/** The side padding of a flat section: 20dp in a computer's pane, 16dp on a phone. */
+@Composable
+internal fun sectionSide(): Dp = if (LocalDesk.current) 20.dp else 16.dp
+
 /** How wide the content of a flat pane section gets, whatever the width of the window. */
 internal val SectionContentMaxWidth = 720.dp
 
@@ -236,7 +240,7 @@ fun SettingRow(label: String, hint: String? = null, enabled: Boolean = true, tra
     val c = Ruru.colors
     // In a flat pane section a row is as a [ControlRow]: the label in ink-2 and, when there is one, the hint on a second line in small ink-3.
     val flat = LocalPanelStyle.current == PanelStyle.Section
-    Row(Modifier.fillMaxWidth().heightIn(min = if (flat) 34.dp else 40.dp).padding(vertical = if (flat) 3.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = if (flat) (if (LocalDesk.current) 34.dp else 48.dp) else 40.dp).padding(vertical = if (flat) 3.dp else 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Txt(label, Ruru.type.body, if (!enabled) c.ink3 else if (flat) c.ink2 else c.ink)
             if (hint != null) Txt(hint, Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
@@ -268,15 +272,15 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
     val switch = Modifier
         .toggleable(value = checked, enabled = enabled, role = Role.Switch, interactionSource = interaction, indication = null, onValueChange = onChange)
         .semantics { contentDescription = label }
-    // In a flat pane section the switch is the smaller 28 x 16 one.
-    val small = LocalPanelStyle.current == PanelStyle.Section
-    val inset = if (small) 2.dp else 3.dp
-    val thumbSize = if (small) 12.dp else 14.dp
+    // One switch everywhere: the compact 28 x 16 one. On a phone its tappable area is 48dp each way.
+    val touch = touchTarget || !LocalDesk.current
+    val inset = 2.dp
+    val thumbSize = 12.dp
     Box(
         // [touchTarget] (a phone): the tappable area is at least 48 dp each way, the switch is drawn as before.
         Modifier
-            .then(if (touchTarget) switch.minTouch() else Modifier)
-            .size(width = if (small) 28.dp else 34.dp, height = if (small) 16.dp else 20.dp)
+            .then(if (touch) switch.minTouch() else Modifier)
+            .size(width = 28.dp, height = 16.dp)
             .focusRing(interaction, CircleShape, outside = true)
             .clip(CircleShape)
             .drawBehind {
@@ -287,7 +291,7 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
                 val w = 1.dp.toPx()
                 drawRoundRect(e.copy(alpha = e.alpha * fade), Offset(w / 2, w / 2), Size(size.width - w, size.height - w), CornerRadius((size.height - w) / 2), Stroke(w))
             }
-            .then(if (touchTarget) Modifier else switch)
+            .then(if (touch) Modifier else switch)
             .padding(inset),
     ) {
         Box(Modifier.size(thumbSize).graphicsLayer { translationX = thumbSize.toPx() * slide.value }.drawBehind { drawCircle(thumb.value) })
@@ -520,7 +524,7 @@ fun <T> ChoiceRow(
         Row(
             Modifier
                 .fillMaxWidth()
-                .heightIn(min = 40.dp)
+                .heightIn(min = if (LocalDesk.current) 40.dp else 48.dp)
                 .focusRing(interaction, Shapes.Row)
                 .clip(Shapes.Row)
                 .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null) { open = !open }
@@ -627,7 +631,7 @@ fun QuietButton(
             .padding(horizontal = if (flat) (if (small) 8.dp else 12.dp) else if (small) 10.dp else 14.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
-        val ink = if (!enabled) c.ink4 else if (danger) c.alarm else if (flat) (if (hovered) c.ink else if (small) c.ink3 else c.ink2) else c.ink
+        val ink = if (!enabled) (if (flat && LocalDesk.current) c.ink4 else c.ink3) else if (danger) c.alarm else if (flat) (if (hovered) c.ink else if (small) c.ink3 else c.ink2) else c.ink
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (leading != null) {
                 leading(ink)
@@ -689,7 +693,16 @@ internal val ControlLabelWidthWide = 180.dp
 internal val WidePaneFrom = 640.dp
 
 /** The width of the label column of a [ControlRow] in a pane that is [paneWidth] wide (zero when the pane did not say). */
-internal fun controlLabelWidth(paneWidth: Dp): Dp = if (paneWidth > WidePaneFrom) ControlLabelWidthWide else ControlLabelWidth
+internal fun controlLabelWidth(paneWidth: Dp): Dp = when {
+    paneWidth > WidePaneFrom -> ControlLabelWidthWide
+    paneWidth > 0.dp && paneWidth < NarrowPaneUnder -> ControlLabelWidthNarrow
+    else -> ControlLabelWidth
+}
+
+/** A pane narrower than this (a phone) gives the label column [ControlLabelWidthNarrow], so the slider keeps its room. */
+internal val NarrowPaneUnder = 480.dp
+
+internal val ControlLabelWidthNarrow = 104.dp
 
 /** The width of the pane the rows are in, so a [ControlRow] knows how much room its label column gets. A page's frame provides it. */
 internal val LocalPaneWidth = compositionLocalOf { 0.dp }
@@ -711,11 +724,11 @@ internal fun ControlRow(
     control: @Composable () -> Unit,
 ) {
     val c = Ruru.colors
-    Row(modifier.fillMaxWidth().heightIn(min = 34.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth().heightIn(min = if (LocalDesk.current) 34.dp else 48.dp), verticalAlignment = Alignment.CenterVertically) {
         Txt(label, Ruru.type.body, c.ink2, Modifier.width(controlLabelWidth(LocalPaneWidth.current)).padding(end = 8.dp, top = 3.dp, bottom = 3.dp), maxLines = 2)
         Box(Modifier.weight(1f), contentAlignment = if (figure == null) Alignment.CenterEnd else Alignment.CenterStart) { control() }
         if (figure != null) {
-            Box(Modifier.padding(start = 14.dp).widthIn(min = ControlFigureWidth), contentAlignment = Alignment.CenterEnd) { figure() }
+            Box(Modifier.padding(start = if (LocalDesk.current) 14.dp else 10.dp).widthIn(min = if (LocalDesk.current) ControlFigureWidth else 56.dp), contentAlignment = Alignment.CenterEnd) { figure() }
         }
     }
 }

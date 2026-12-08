@@ -90,10 +90,10 @@ internal val DayNames = listOf(
 internal fun NightPage(state: AppState, controller: HeadsetController, extras: List<PlatformSwitch>) {
     val night = LocalNight.current
     if (night == null) {
-        PlaceholderPage(stringResource(Res.string.page_night), stringResource(Res.string.page_night_lead), state, controller)
+        PlaceholderPage(stringResource(Res.string.page_night), state, controller)
         return
     }
-    PageFrame(stringResource(Res.string.page_night), stringResource(Res.string.page_night_lead), state, controller) {
+    PageFrame(stringResource(Res.string.page_night), state, controller) {
         NightPanels(night, state, extras)
     }
 }

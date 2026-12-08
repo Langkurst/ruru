@@ -69,6 +69,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.heading
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.ConnectionReport
@@ -224,41 +229,37 @@ fun RuruScreen(
             val chosen by model.tab.collectAsState()
             // The Library page has no tab of its own: the Sound tab's card opens it, and Sound stays lit while it is open.
             val tab = if (chosen in tabs || (chosen == PhoneTab.Library && library != null)) chosen else PhoneTab.Headphones
+            // Every tab is a column of flat sections (the pane look of the computer pages), with hairlines the width of the screen between them.
+            CompositionLocalProvider(LocalPaneWidth provides maxWidth, LocalPanelStyle provides PanelStyle.Section) {
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
                     // Each tab starts at its top: the scroll position is not carried from one to the next.
                     key(tab) {
                         if (tab == PhoneTab.Library) {
                             // Its list scrolls by itself (a lazy list), so this column does not.
-                            Column(Modifier.widthIn(max = 520.dp).fillMaxSize().padding(16.dp)) {
+                            Column(Modifier.fillMaxSize()) {
                                 LibraryPageHost(state, controller, onBack = model::leaveLibrary)
                             }
-                        } else Column(
-                            Modifier
-                                .widthIn(max = 520.dp)
-                                .fillMaxSize()
-                                .verticalScroll(rememberScrollState())
-                                .padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
+                        } else Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
                             when (tab) {
                                 PhoneTab.Headphones -> {
                                     Header(state, copyReport)
-                                    state.message?.let { MessageBar(it.text(), controller::dismissMessage) }
+                                    state.message?.let { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) } }
                                     if (state.phase == Phase.Connected) Connected(state.headset, controller) else NotConnected(state, controller, model)
                                 }
                                 PhoneTab.Sound -> {
-                                    if (library != null && available.shows(DeskPage.Library)) LibraryLinkCard(model::openLibrary)
-                                    EqualiserPage(state, controller)
+                                    EqualiserPage(state, controller, top = if (library != null && available.shows(DeskPage.Library)) ({ LibraryLinkCard(model::openLibrary) }) else null)
                                 }
                                 PhoneTab.Sleep -> SleepPage(state, controller)
                                 PhoneTab.More -> MorePage(model, state, controller, appVersion, extras, updater, copyReport, showNight = available.shows(DeskPage.Night))
                                 PhoneTab.Library -> Unit
                             }
+                            Spacer(Modifier.height(24.dp))
                         }
                     }
                 }
                 if (tabs.size > 1) BottomBar(tabs, if (tab == PhoneTab.Library) PhoneTab.Sound else tab) { model.tab.value = it }
+            }
             }
         }
         // The library is asked once when the Library page comes up and let go of when it goes, not when the window crosses the width where
@@ -315,6 +316,7 @@ internal fun statusLine(state: AppState, connected: String): String = when (stat
     Phase.Unsupported -> stringResource(Res.string.header_demo_available)
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Header(state: AppState, onCopyReport: () -> Unit) {
     val c = Ruru.colors
@@ -323,35 +325,43 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
     val tier = supportTier(state)
     var supportOpen by remember { mutableStateOf(false) }
     val name = headphoneName(state)
-    val line = statusLine(state, h.info?.modelName ?: stringResource(Res.string.header_connected))
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        OwlMark(44.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Txt(name, t.pagePhone, c.ink, maxLines = 2)
-            Spacer(Modifier.height(2.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    val line = statusLine(state, stringResource(Res.string.header_connected))
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            OwlMark(36.dp)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                // As short as it reads well ("Bose QC Ultra"); the accessible name is the full one.
+                Txt(
+                    headphoneShortName(state),
+                    t.title.copy(fontSize = 17.sp, lineHeight = 22.sp),
+                    c.ink,
+                    Modifier.semantics { contentDescription = name; heading() },
+                    maxLines = 2,
+                )
                 val dot = when (state.phase) {
                     Phase.Connected -> c.calm
                     is Phase.Failed -> c.alarm
                     else -> c.ink4
                 }
-                Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
-                Spacer(Modifier.width(6.dp))
-                Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, t.mono, c.ink2, Modifier.weight(1f, fill = false), maxLines = 2)
-                if (state.phase == Phase.Connected && showMicChip(h)) {
-                    Spacer(Modifier.width(8.dp))
-                    MicChip()
-                }
-                if (tier != null) {
-                    Spacer(Modifier.width(8.dp))
-                    SupportChip(tier, supportOpen, { supportOpen = !supportOpen })
+                // The status in small sans, then the chips; the chips wrap under it when the line is long.
+                FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Row(Modifier.heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.size(7.dp).clip(CircleShape).background(dot))
+                        Spacer(Modifier.width(6.dp))
+                        Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, t.small, c.ink3, maxLines = 2)
+                    }
+                    if (state.phase == Phase.Connected && showMicChip(h)) MicChip()
+                    if (tier != null) SupportChip(tier, supportOpen, { supportOpen = !supportOpen })
                 }
             }
         }
+        if (tier != null && supportOpen) SupportNote(tier, onCopyReport, Modifier.padding(top = 12.dp))
+        if (state.phase == Phase.Connected) h.batteryPercent?.let {
+            Spacer(Modifier.height(14.dp))
+            Battery(it, h.isCharging == true, minutesLeft(h))
+        }
     }
-    if (tier != null && supportOpen) SupportNote(tier, onCopyReport)
-    if (state.phase == Phase.Connected) h.batteryPercent?.let { Battery(it, h.isCharging == true, minutesLeft(h)) }
 }
 
 /**
@@ -364,7 +374,7 @@ private fun Battery(percent: Int, charging: Boolean, minutesLeft: Int?) {
     val low = percent <= 15 && !charging
     val full = stringResource(if (charging) Res.string.battery_percent_charging else Res.string.battery_percent, percent)
     Row(
-        Modifier.fillMaxWidth().padding(horizontal = 4.dp).semantics(mergeDescendants = true) { contentDescription = full },
+        Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = full },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // Measured last (weight), so on a narrow phone the label is what gets cut short, never the bar or the figure.
@@ -500,7 +510,19 @@ internal fun ModesPanel(h: HeadphoneState, controller: HeadsetController, modifi
     val pendingMode = change.pending?.let { i -> h.modes.firstOrNull { it.index == i } }
     change.Watch(h.currentModeIndex, pendingMode?.let { modeName(it) })
     Panel(stringResource(Res.string.panel_modes), modifier.animateContentSize(moveSpec())) {
-        ModeList(shown, h.currentModeIndex, change.pending, { change.choose(it, h.currentModeIndex); controller.setMode(it) }, h.capabilities.favoriteModes, controller::setFavorite)
+        // The same two groups and two-line rows as the Sound page's list pane. The rows reach 10dp past the section's text edge, so their glyphs line up with it.
+        Column(Modifier.fillMaxWidth().bleed(10.dp)) {
+            val builtIn = shown.filter { it.isPreset }
+            val yours = shown.filter { !it.isPreset }
+            if (builtIn.isNotEmpty()) {
+                ModeGroupLabel(stringResource(Res.string.sound_group_built_in), builtIn.size)
+                ModeRows(builtIn, h.currentModeIndex, change, controller, h.capabilities.favoriteModes, inset = 0.dp)
+            }
+            if (yours.isNotEmpty()) {
+                ModeGroupLabel(stringResource(Res.string.sound_group_yours), yours.size)
+                ModeRows(yours, h.currentModeIndex, change, controller, h.capabilities.favoriteModes, inset = 0.dp)
+            }
+        }
         change.confirmed?.let {
             Spacer(Modifier.height(10.dp))
             ActivityLine(stringResource(Res.string.mode_confirmed, it.name), stringResource(Res.string.seconds_short, secondsText(it.millis, stringResource(Res.string.transfer_decimal))))
@@ -520,53 +542,28 @@ internal fun ModesPanel(h: HeadphoneState, controller: HeadsetController, modifi
                 QuietButton(stringResource(Res.string.action_cancel), { confirmRemove = false }, small = true)
             }
         } else if (h.capabilities.editableModes) {
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(4.dp))
             ButtonRow {
-                if (freeSlot != null) QuietButton(stringResource(Res.string.modes_add), { adding = true }, small = true)
+                if (freeSlot != null) QuietButton(stringResource(Res.string.sound_add_mode_short), { adding = true }, small = true)
                 if (current != null && !current.isPreset && current.isEditable) QuietButton(stringResource(Res.string.modes_remove_named, current.name), { confirmRemove = true }, small = true)
             }
         }
     }
 }
 
+/** A group's name inside the Listening mode section: small sentence-case ink-3 with its count in mono, under the section's own uppercase heading. */
 @Composable
-internal fun modeName(mode: ListeningMode): String = mode.name.ifBlank { stringResource(Res.string.modes_fallback_name, mode.index + 1) }
-
-/**
- * The listening modes as rows ([ListRow]'s look, with the star kept apart so it stays its own control): a glyph (the active dot for the headphones' current mode,
- * a ring for the others, the spinner for the one in [pending]), the name, the summary or "Switching" in mono at the end, and the favourite star.
- * The current mode's row sits on bark.
- */
-@Composable
-private fun ModeList(modes: List<ListeningMode>, current: Int?, pending: Int?, onSelect: (Int) -> Unit, stars: Boolean, onFavourite: (Int, Boolean) -> Unit) {
+private fun ModeGroupLabel(text: String, count: Int) {
     val c = Ruru.colors
-    // On a phone the row is narrow: the summary gives way so the mode's name keeps its room.
-    val summaryMax = if (LocalDesk.current) 200.dp else 90.dp
-    Column(Modifier.fillMaxWidth().selectableGroup()) {
-        modes.forEach { mode ->
-            val selected = mode.index == current
-            val waiting = pending != null && mode.index == pending && !selected
-            val name = modeName(mode)
-            ListRow(
-                title = name,
-                glyph = if (waiting) Glyph.Pending else if (selected) Glyph.Active else Glyph.Idle,
-                selected = selected,
-                role = Role.RadioButton,
-                onClick = { onSelect(mode.index) },
-                end = {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (waiting) {
-                            Txt(stringResource(Res.string.status_switching), Ruru.type.mono, c.ink3, Modifier.shimmer(true), maxLines = 1)
-                        } else if (!mode.isPreset) {
-                            Txt(modeSummary(mode), Ruru.type.mono, c.ink3, Modifier.widthIn(max = summaryMax), maxLines = 1)
-                        }
-                        if (stars) FavouriteStar(name, mode.isFavorite) { onFavourite(mode.index, it) }
-                    }
-                },
-            )
-        }
+    Row(Modifier.padding(start = 10.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Txt(text, Ruru.type.small, c.ink3)
+        Spacer(Modifier.width(6.dp))
+        Txt(count.toString(), Ruru.type.monoSmall, c.ink3)
     }
 }
+
+@Composable
+internal fun modeName(mode: ListeningMode): String = mode.name.ifBlank { stringResource(Res.string.modes_fallback_name, mode.index + 1) }
 
 @Composable
 internal fun modeSummary(mode: ListeningMode): String {
@@ -660,7 +657,7 @@ internal fun NoisePanel(h: HeadphoneState, noise: NoiseSettings, controller: Hea
                     Segmented(SpatialAudio.entries.map { it to stringResource(it.resource()) }, noise.spatialAudio, { controller.setNoise(noise.copy(spatialAudio = it)) }, immersiveLabel, editable)
                 }
             }
-            val headerSaysIt = caps.listeningModes && h.modes.isNotEmpty() && active?.isPreset == true
+            val headerSaysIt = LocalDesk.current && caps.listeningModes && h.modes.isNotEmpty() && active?.isPreset == true
             if (!editable && !headerSaysIt) {
                 val activeName = active?.name?.ifBlank { null }
                 Spacer(Modifier.height(6.dp))

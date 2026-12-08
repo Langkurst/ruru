@@ -2,7 +2,6 @@
 <resources>
     <!-- The Library page: its sidebar row, its title and lead, the Sound-tab card on a phone, and the Equaliser page link to it. -->
     <string name="page_library">라이브러리</string>
-    <string name="page_library_lead">다른 사람과 AutoEq가 공유한 이퀄라이저 프로필입니다. 검색하고, 마음에 드는 것에 추천을 누르고, 내 목록에 추가하세요.</string>
     <string name="library_back">뒤로</string>
     <string name="library_show_all">모든 헤드폰 보기</string>
     <string name="library_clear_search">검색 지우기</string>

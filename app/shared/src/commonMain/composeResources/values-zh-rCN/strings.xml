@@ -99,7 +99,6 @@
 
     <!-- Listening mode -->
     <string name="panel_modes">聆听模式</string>
-    <string name="modes_add">添加模式</string>
     <string name="modes_remove_named">移除 %1$s</string>
     <string name="modes_remove_confirm">移除 %1$s？它的设置会从耳机中清除。</string>
     <string name="modes_fallback_name">模式 %1$d</string>
@@ -227,25 +226,17 @@
     <string name="footer_feedback">建议与问题反馈</string>
     <string name="footer_feedback_hint">发现问题或有想法？这会在浏览器中打开 GitHub。</string>
     <string name="page_sound">声音</string>
-    <string name="page_settings_lead">设置耳机的行为和 Ruru 的运行方式。</string>
     <string name="page_about_title">关于 Ruru</string>
-    <string name="page_about_lead">这个版本的 Ruru，以及在哪里获得帮助。</string>
     <string name="footer_about">关于</string>
     <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruru 免费且开源，采用 MIT 许可证。</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">页面</string>
-    <string name="page_equaliser_lead">用预设和自定义曲线调整音效。</string>
     <string name="page_night">夜间</string>
-    <string name="page_night_lead">睡前切换到更安静的模式，早上再切换回来。</string>
     <string name="page_devices">设备</string>
-    <string name="page_devices_lead">查看耳机已配对的设备，并在它们之间切换。</string>
     <string name="page_tools">工具</string>
-    <string name="page_tools_lead">查找耳机并检查麦克风。</string>
     <string name="page_sleep">睡眠</string>
-    <string name="page_sleep_lead">伴着轻柔的声音入睡，带定时器和柔和的闹钟。</string>
     <string name="page_more">更多</string>
-    <string name="page_more_lead">设置、更新和帮助。</string>
     <string name="page_placeholder_note">此页面尚未就绪。</string>
     <string name="nav_tabs">标签页</string>
     <string name="panel_headphones">耳机</string>

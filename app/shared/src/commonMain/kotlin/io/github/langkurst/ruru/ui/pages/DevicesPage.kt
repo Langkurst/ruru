@@ -72,7 +72,7 @@ internal fun hasDevices(h: HeadphoneState) = h.pairedDevices.isNotEmpty()
  */
 @Composable
 internal fun DevicesPage(state: AppState, controller: HeadsetController) {
-    PageFrame(stringResource(Res.string.page_devices), stringResource(Res.string.page_devices_lead), state, controller) {
+    PageFrame(stringResource(Res.string.page_devices), state, controller) {
         if (state.phase == Phase.Connected && hasDevices(state.headset)) DevicesPanel(state.headset, controller)
     }
 }

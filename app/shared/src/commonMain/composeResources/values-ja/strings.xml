@@ -99,7 +99,6 @@
 
     <!-- リスニングモード -->
     <string name="panel_modes">リスニングモード</string>
-    <string name="modes_add">モードを追加</string>
     <string name="modes_remove_named">%1$sを削除</string>
     <string name="modes_remove_confirm">%1$sを削除しますか？ この設定はヘッドホンから消えます。</string>
     <string name="modes_fallback_name">モード %1$d</string>
@@ -227,25 +226,17 @@
     <string name="footer_feedback">要望と不具合</string>
     <string name="footer_feedback_hint">不具合やご要望はこちら。ブラウザで GitHub が開きます。</string>
     <string name="page_sound">サウンド</string>
-    <string name="page_settings_lead">ヘッドホンの動作とRuruの動き方を設定します。</string>
     <string name="page_about_title">Ruruについて</string>
-    <string name="page_about_lead">このバージョンのRuruと、困ったときの案内です。</string>
     <string name="footer_about">情報</string>
     <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruruは無料のオープンソースで、MITライセンスです。</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">ページ</string>
-    <string name="page_equaliser_lead">プリセットと自分のカーブで音を整えます。</string>
     <string name="page_night">夜</string>
-    <string name="page_night_lead">寝る前に静かなモードへ切り替え、朝に元へ戻します。</string>
     <string name="page_devices">デバイス</string>
-    <string name="page_devices_lead">ヘッドホンのペア設定先を確認し、切り替えます。</string>
     <string name="page_tools">ツール</string>
-    <string name="page_tools_lead">ヘッドホンを探し、マイクを確認します。</string>
     <string name="page_sleep">睡眠</string>
-    <string name="page_sleep_lead">やさしい音で眠れます。タイマーと穏やかなアラーム付きです。</string>
     <string name="page_more">その他</string>
-    <string name="page_more_lead">設定、アップデート、ヘルプ。</string>
     <string name="page_placeholder_note">このページはまだ準備中です。</string>
     <string name="nav_tabs">タブ</string>
     <string name="panel_headphones">ヘッドホン</string>

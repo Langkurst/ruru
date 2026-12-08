@@ -67,6 +67,8 @@ import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.draw.alpha
 import io.github.langkurst.ruru.ui.LevelSlider
 import io.github.langkurst.ruru.ui.Panel
+import io.github.langkurst.ruru.ui.bleed
+import io.github.langkurst.ruru.ui.panelGap
 import io.github.langkurst.ruru.ui.PrimaryButton
 import io.github.langkurst.ruru.ui.QuietButton
 import io.github.langkurst.ruru.ui.Ruru
@@ -88,10 +90,10 @@ val LocalSleep = staticCompositionLocalOf<SleepModel?> { null }
 internal fun SleepPage(state: AppState, controller: HeadsetController) {
     val sleep = LocalSleep.current
     if (sleep == null) {
-        PlaceholderPage(stringResource(Res.string.page_sleep), stringResource(Res.string.page_sleep_lead), state, controller)
+        PlaceholderPage(stringResource(Res.string.page_sleep), state, controller)
         return
     }
-    PageFrame(stringResource(Res.string.page_sleep), stringResource(Res.string.page_sleep_lead), state, controller) {
+    PageFrame(stringResource(Res.string.page_sleep), state, controller) {
         val session by sleep.engine.session.collectAsState()
         // The clock is looked at every few seconds while the page is open, for the countdown and the "tonight" times.
         var clock by remember { mutableStateOf(sleep.nowMillis()) }
@@ -102,7 +104,7 @@ internal fun SleepPage(state: AppState, controller: HeadsetController) {
             }
         }
         val abilities = remember(state.headset) { sleep.abilities(state.headset) }
-        Column(Modifier.widthIn(max = 620.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(panelGap())) {
             when (val s = session) {
                 SleepSessionState.Idle -> TonightPanel(sleep, abilities, clock)
                 is SleepSessionState.Running -> RunningPanel(sleep, s, clock)
@@ -374,7 +376,7 @@ private fun AlarmRow(sleep: SleepModel, alarm: SleepAlarm, open: Boolean, onTogg
             subtitle = daysText(alarm.days) + " · " + outputName(alarm.output),
             glyph = if (alarm.enabled) Glyph.Active else Glyph.Idle,
             selected = open,
-            modifier = Modifier.alpha(if (alarm.enabled) 1f else 0.7f),
+            modifier = Modifier.bleed(10.dp).alpha(if (alarm.enabled) 1f else 0.7f),
             end = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     QuietButton(stringResource(if (open) Res.string.sleep_alarm_done else Res.string.sleep_alarm_edit), onToggleEdit, small = true)
@@ -574,7 +576,7 @@ private fun ChipFlow(content: @Composable () -> Unit) {
 private fun PickRow(text: String, on: Boolean, enabled: Boolean, onClick: () -> Unit, end: (@Composable () -> Unit)? = null) {
     ListRow(
         title = text,
-        modifier = Modifier.alpha(if (enabled) 1f else 0.5f).semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off },
+        modifier = Modifier.bleed(10.dp).alpha(if (enabled) 1f else 0.5f).semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off },
         glyph = if (on) Glyph.Active else Glyph.Idle,
         selected = on,
         role = Role.Checkbox,

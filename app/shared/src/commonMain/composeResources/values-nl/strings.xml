@@ -99,7 +99,6 @@
 
     <!-- Listening mode -->
     <string name="panel_modes">Luistermodus</string>
-    <string name="modes_add">Modus toevoegen</string>
     <string name="modes_remove_named">%1$s verwijderen</string>
     <string name="modes_remove_confirm">%1$s verwijderen? De instellingen worden van de koptelefoon gewist.</string>
     <string name="modes_fallback_name">Modus %1$d</string>
@@ -229,25 +228,17 @@
     <string name="footer_feedback">Suggesties en bugs</string>
     <string name="footer_feedback_hint">Een bug gevonden of een idee? Dit opent GitHub in je browser.</string>
     <string name="page_sound">Geluid</string>
-    <string name="page_settings_lead">Stel in hoe je koptelefoon zich gedraagt en hoe Ruru werkt.</string>
     <string name="page_about_title">Over Ruru</string>
-    <string name="page_about_lead">Deze versie van Ruru en waar je hulp vindt.</string>
     <string name="footer_about">Over</string>
     <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruru is gratis en open source, onder de MIT-licentie.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pagina's</string>
-    <string name="page_equaliser_lead">Stem het geluid af met voorinstellingen en je eigen curve.</string>
     <string name="page_night">Nacht</string>
-    <string name="page_night_lead">Schakel 's avonds over op een rustigere stand en 's ochtends terug.</string>
     <string name="page_devices">Apparaten</string>
-    <string name="page_devices_lead">Zie waarmee je koptelefoon is gekoppeld en schakel tussen apparaten.</string>
     <string name="page_tools">Hulpmiddelen</string>
-    <string name="page_tools_lead">Zoek je koptelefoon en controleer de microfoon.</string>
     <string name="page_sleep">Slaap</string>
-    <string name="page_sleep_lead">Val in slaap bij zachte geluiden, met timer en een rustige wekker.</string>
     <string name="page_more">Meer</string>
-    <string name="page_more_lead">Instellingen, updates en hulp.</string>
     <string name="page_placeholder_note">Deze pagina is nog niet klaar.</string>
     <string name="nav_tabs">Tabbladen</string>
     <string name="panel_headphones">Koptelefoon</string>

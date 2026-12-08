@@ -2,7 +2,6 @@
 <resources>
     <!-- The Library page: its sidebar row, its title and lead, the Sound-tab card on a phone, and the Equaliser page link to it. -->
     <string name="page_library">资料库</string>
-    <string name="page_library_lead">其他人和 AutoEq 分享的均衡器方案。可以搜索、给好用的点赞，再把喜欢的加到你自己的列表里。</string>
     <string name="library_back">返回</string>
     <string name="library_show_all">显示所有耳机</string>
     <string name="library_clear_search">清除搜索</string>

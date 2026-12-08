@@ -99,7 +99,6 @@
 
     <!-- Listening mode -->
     <string name="panel_modes">Mode d'écoute</string>
-    <string name="modes_add">Ajouter un mode</string>
     <string name="modes_remove_named">Supprimer %1$s</string>
     <string name="modes_remove_confirm">Supprimer %1$s ? Ses réglages sont effacés du casque.</string>
     <string name="modes_fallback_name">Mode %1$d</string>
@@ -231,25 +230,17 @@
     <string name="footer_feedback">Suggestions et bogues</string>
     <string name="footer_feedback_hint">Un bogue ou une idée ? GitHub s'ouvre dans votre navigateur.</string>
     <string name="page_sound">Son</string>
-    <string name="page_settings_lead">Réglez le comportement de votre casque et le fonctionnement de Ruru.</string>
     <string name="page_about_title">À propos de Ruru</string>
-    <string name="page_about_lead">Cette version de Ruru et où trouver de l'aide.</string>
     <string name="footer_about">À propos</string>
     <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruru est gratuit et open source, sous licence MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pages</string>
-    <string name="page_equaliser_lead">Réglez le son avec des préréglages et votre propre courbe.</string>
     <string name="page_night">Nuit</string>
-    <string name="page_night_lead">Passez à un mode plus calme au coucher, puis revenez le matin.</string>
     <string name="page_devices">Appareils</string>
-    <string name="page_devices_lead">Voyez avec quoi votre casque est jumelé et passez de l'un à l'autre.</string>
     <string name="page_tools">Outils</string>
-    <string name="page_tools_lead">Retrouvez votre casque et vérifiez le micro.</string>
     <string name="page_sleep">Sommeil</string>
-    <string name="page_sleep_lead">Endormez-vous avec des sons doux, une minuterie et un réveil en douceur.</string>
     <string name="page_more">Plus</string>
-    <string name="page_more_lead">Réglages, mises à jour et aide.</string>
     <string name="page_placeholder_note">Cette page n'est pas encore prête.</string>
     <string name="nav_tabs">Onglets</string>
     <string name="panel_headphones">Casque</string>

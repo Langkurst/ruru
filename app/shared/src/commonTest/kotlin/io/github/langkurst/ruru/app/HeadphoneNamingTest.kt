@@ -176,6 +176,20 @@ class HeadphoneNamingTest {
     }
 
     @Test
+    fun `the short name only shortens a name that starts with a maker Ruru knows`() {
+        assertEquals("Living room headset", HeadphoneNaming.short("Living room headset"))
+        assertEquals("Desk QuietComfort Headphones", HeadphoneNaming.short("Desk QuietComfort Headphones"))
+        assertEquals("Bose Noise Cancelling Headphones 700", HeadphoneNaming.short("Bose Noise Cancelling Headphones 700"))
+    }
+
+    @Test
+    fun `the short name keeps a later generation so two models never read the same`() {
+        assertEquals("Bose QC Ultra", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones (1st Gen)"))
+        assertEquals("Bose QC Ultra (2nd Gen)", HeadphoneNaming.short("Bose QuietComfort Ultra Headphones (2nd Gen)"))
+        assertTrue(HeadphoneNaming.short("Bose QuietComfort Ultra Headphones (1st Gen)") != HeadphoneNaming.short("Bose QuietComfort Ultra Headphones (2nd Gen)"))
+    }
+
+    @Test
     fun `the short name is never empty and a name that would shrink to one word stays whole`() {
         assertEquals("Headphones", HeadphoneNaming.short("Headphones"))
         assertEquals("Sony Headphones", HeadphoneNaming.short("Sony Headphones"))

@@ -29,7 +29,7 @@ class FlatRowsTest {
         val scene = try {
             ImageComposeScene(width = pane, height = 300, density = Density(1f)) {
                 RuruTheme(dark = true) {
-                    CompositionLocalProvider(LocalPaneWidth provides pane.dp) {
+                    CompositionLocalProvider(LocalPaneWidth provides pane.dp, LocalDesk provides true) {
                         Box(Modifier.width(pane.dp)) {
                             ControlRow(label, Modifier.onSizeChanged { height = it.height }) { Box(Modifier.width(40.dp)) }
                         }
@@ -37,7 +37,8 @@ class FlatRowsTest {
                 }
             }
         } catch (e: UnsatisfiedLinkError) {
-            println("skipped: no native Skia here (${e.message})")
+            // Reported as skipped (an assumption), not passed: a test that drew nothing has proved nothing.
+            org.junit.Assume.assumeNoException("no native Skia here", e)
             return null
         }
         try {
@@ -69,7 +70,8 @@ class FlatRowsTest {
                 }
             }
         } catch (e: UnsatisfiedLinkError) {
-            println("skipped: no native Skia here (${e.message})")
+            // Reported as skipped (an assumption), not passed: a test that drew nothing has proved nothing.
+            org.junit.Assume.assumeNoException("no native Skia here", e)
             return null
         }
         try {

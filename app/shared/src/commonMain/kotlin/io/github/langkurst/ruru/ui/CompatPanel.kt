@@ -67,7 +67,7 @@ internal fun headphoneName(state: AppState): String {
 
 /**
  * The headphones' short name for the sidebar ("Bose QC Ultra"): [io.github.langkurst.ruru.app.HeadphoneNaming.short] of the automatic name.
- * A name the person gave the headphones in Ruru is shown as they typed it. The full name stays in About and in the accessible name.
+ * A name the person gave the headphones in Ruru is shown as they typed it. The full name stays in Settings ("Your headphones support") and in the accessible name.
  */
 @Composable
 internal fun headphoneShortName(state: AppState): String {

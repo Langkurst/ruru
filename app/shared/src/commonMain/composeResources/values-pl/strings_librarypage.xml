@@ -2,7 +2,6 @@
 <resources>
     <!-- The Library page: its sidebar row, its title and lead, the Sound-tab card on a phone, and the Equaliser page link to it. -->
     <string name="page_library">Biblioteka</string>
-    <string name="page_library_lead">Profile korektora udostępnione przez innych i przez AutoEq. Szukaj, głosuj na dobre i dodaj jeden do swojej listy.</string>
     <string name="library_back">Wstecz</string>
     <string name="library_show_all">Pokaż wszystkie słuchawki</string>
     <string name="library_clear_search">Wyczyść wyszukiwanie</string>

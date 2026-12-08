@@ -34,7 +34,7 @@ internal fun MorePage(
     /** The night schedule's panels, for a narrow window that has no sidebar to open the Night page from. */
     showNight: Boolean = false,
 ) {
-    PageFrame(stringResource(Res.string.page_more), stringResource(Res.string.page_more_lead), state, controller) {
+    PageFrame(stringResource(Res.string.page_more), state, controller) {
         if (state.phase == Phase.Connected) {
             CompatPanel(state)
             ShortcutPanel(state.headset, controller)

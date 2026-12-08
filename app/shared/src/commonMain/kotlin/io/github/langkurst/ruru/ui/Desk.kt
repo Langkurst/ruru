@@ -283,9 +283,9 @@ private fun Sidebar(
             OwlMark(34.dp)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                // One line, as short as it reads well ("Bose QC Ultra"); the accessible name is the full one.
+                // As short as it reads well ("Bose QC Ultra"), on two lines at most; the full name is the accessible name and is in Settings.
                 val name = headphoneName(state)
-                Txt(headphoneShortName(state), t.device.copy(fontSize = 14.sp, lineHeight = 19.sp), c.ink, Modifier.semantics { contentDescription = name }, maxLines = 1)
+                Txt(headphoneShortName(state), t.device.copy(fontSize = 14.sp, lineHeight = 19.sp), c.ink, Modifier.semantics { contentDescription = name }, maxLines = 2)
                 val line = statusLine(state, stringResource(Res.string.header_connected))
                 val dot = when (state.phase) {
                     Phase.Connected -> c.calm
@@ -499,7 +499,7 @@ private fun AboutPage(model: AppModel, state: AppState, appVersion: String, upda
     val update by updates.state.collectAsState()
     val busy = update is UpdateState.Checking || update is UpdateState.Downloading || update is UpdateState.Ready || update is UpdateState.Installing
     val browser = LocalUriHandler.current
-    PageFrame(stringResource(Res.string.page_about_title), stringResource(Res.string.page_about_lead), state, controller) {
+    PageFrame(stringResource(Res.string.page_about_title), state, controller) {
         val headphones = state.phase == Phase.Connected && state.headset.info != null
         Panel(stringResource(Res.string.panel_app)) {
             Txt(stringResource(Res.string.footer_version, appVersion), Ruru.type.body, c.ink)

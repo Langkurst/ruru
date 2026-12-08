@@ -100,7 +100,6 @@
 
     <!-- Listening mode -->
     <string name="panel_modes">Listening mode</string>
-    <string name="modes_add">Add a mode</string>
     <string name="modes_remove_named">Remove %1$s</string>
     <string name="modes_remove_confirm">Remove %1$s? Its settings are cleared from the headphones.</string>
     <string name="modes_fallback_name">Mode %1$d</string>
@@ -230,25 +229,17 @@
     <string name="footer_feedback">Suggestions and bugs</string>
     <string name="footer_feedback_hint">Found a bug or have an idea? This opens GitHub in your browser.</string>
     <string name="page_sound">Sound</string>
-    <string name="page_settings_lead">Set how your headphones behave and how Ruru runs.</string>
     <string name="page_about_title">About Ruru</string>
-    <string name="page_about_lead">This version of Ruru, and where to get help.</string>
     <string name="footer_about">About</string>
     <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruru is free and open source, under the MIT licence.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pages</string>
-    <string name="page_equaliser_lead">Tune the sound with presets and your own curve.</string>
     <string name="page_night">Night</string>
-    <string name="page_night_lead">Switch to a quieter mode at bedtime and back in the morning.</string>
     <string name="page_devices">Devices</string>
-    <string name="page_devices_lead">See what your headphones are paired with and switch between them.</string>
     <string name="page_tools">Tools</string>
-    <string name="page_tools_lead">Find your headphones and check the microphone.</string>
     <string name="page_sleep">Sleep</string>
-    <string name="page_sleep_lead">Fall asleep to soft sounds, with a timer and a gentle alarm.</string>
     <string name="page_more">More</string>
-    <string name="page_more_lead">Settings, updates and help.</string>
     <string name="page_placeholder_note">This page isn't ready yet.</string>
     <string name="nav_tabs">Tabs</string>
     <string name="panel_headphones">Headphones</string>

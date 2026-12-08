@@ -44,14 +44,13 @@ import io.github.langkurst.ruru.ui.res.*
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * A page. On a computer it is one flat pane like the Sound page's: a 42dp [PaneHeader] with the page's title (and [headerEnd] at its end), then a scrolling body
- * in which every [Panel] is a flat section with a hairline above it (the [PanelStyle.Section] look). There is no page title in the body and no lead sentence.
- * On a phone it is the title, its sentence and the stack of panels inside the tab's own scrolling column, unchanged.
+ * A page: one flat pane. A [PaneHeader] with the page's title (and [headerEnd] at its end), then a body in which every [Panel] is a flat section with a hairline
+ * above it (the [PanelStyle.Section] look). On a computer the body scrolls in the page; on a phone the tab's own column scrolls it, and the header is 48dp
+ * with a 17sp title. There is no page title in the body and no lead sentence.
  */
 @Composable
 internal fun PageFrame(
     title: String,
-    lead: String,
     state: AppState,
     controller: HeadsetController,
     headerEnd: (@Composable RowScope.() -> Unit)? = null,
@@ -78,25 +77,25 @@ internal fun PageFrame(
           }
         }
     } else {
-        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            state.message?.let { MessageBar(it.text(), controller::dismissMessage) }
-            Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 4.dp)) {
-                Txt(title, Ruru.type.pagePhone, c.ink, Modifier.semantics { heading() })
-                Txt(lead, Ruru.type.body, c.ink3, Modifier.padding(top = 4.dp))
+        // A phone: the same flat pane. The tab's column (see RuruScreen) scrolls and provides the section style and the pane's width.
+        Column(Modifier.fillMaxWidth()) {
+            PaneHeader(title, startPad = 16.dp, big = true, end = headerEnd ?: {})
+            val message = state.message
+            if (message != null) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { MessageBar(message.text(), controller::dismissMessage) }
             }
-            Column(Modifier.fillMaxWidth().streamIn(0), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
+            Column(Modifier.fillMaxWidth().offset(y = if (message == null) (-1).dp else 0.dp).streamIn(0)) { content() }
         }
     }
 }
 
 /**
- * The body of a page whose feature is not built yet: its title, one sentence of what will be there, and
- * a plain note. Such a page is not in the navigation (see [PageAvailability]); this is only what a
- * feature replaces when it gets its content.
+ * The body of a page whose feature is not built yet: its title and a plain note. Such a page is not in the navigation (see [PageAvailability]);
+ * this is only what a feature replaces when it gets its content.
  */
 @Composable
-internal fun PlaceholderPage(title: String, lead: String, state: AppState, controller: HeadsetController) {
-    PageFrame(title, lead, state, controller) {
+internal fun PlaceholderPage(title: String, state: AppState, controller: HeadsetController) {
+    PageFrame(title, state, controller) {
         Panel(null, Modifier.cardMaxWidth(460.dp)) {
             Txt(stringResource(Res.string.page_placeholder_note), Ruru.type.body, Ruru.colors.ink3)
         }

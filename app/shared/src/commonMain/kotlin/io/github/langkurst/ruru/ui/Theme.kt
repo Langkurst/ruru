@@ -23,7 +23,6 @@ import io.github.langkurst.ruru.ui.res.Res
 import io.github.langkurst.ruru.ui.res.monasans_medium
 import io.github.langkurst.ruru.ui.res.monasans_regular
 import io.github.langkurst.ruru.ui.res.monasans_semibold
-import io.github.langkurst.ruru.ui.res.ebgaramond_regular
 import io.github.langkurst.ruru.ui.res.rurumono_regular
 import org.jetbrains.compose.resources.Font
 
@@ -67,14 +66,14 @@ val LightColors = RuruColors(
     eye = Color(0xFFD9AE12), onEye = Color(0xFF1A1914), alarm = Color(0xFFC23B3B), calm = Color(0xFF1E8A5A), isDark = false,
 )
 
-/** Type from docs/DESIGN.md: Mona Sans for words, Ruru Mono for figures and status lines, EB Garamond for page titles only. */
+/** Type from docs/DESIGN.md: Mona Sans for words, Ruru Mono for figures and status lines. No serif. */
 @Immutable
-class RuruType(family: FontFamily, mono: FontFamily = family, serif: FontFamily = family) {
+class RuruType(family: FontFamily, mono: FontFamily = family) {
     val title = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 24.sp)
-    /** The page title of the wide desktop layout: serif 26, Regular. */
-    val page = TextStyle(fontFamily = serif, fontWeight = FontWeight.Normal, fontSize = 26.sp, lineHeight = 30.sp)
-    /** The page title on a phone: serif 24. */
-    val pagePhone = TextStyle(fontFamily = serif, fontWeight = FontWeight.Normal, fontSize = 24.sp, lineHeight = 28.sp)
+    /** The big clock on the alarm screen: sans 26, Regular. */
+    val page = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = 26.sp, lineHeight = 30.sp)
+    /** A dialog title on a phone: sans 24. */
+    val pagePhone = TextStyle(fontFamily = family, fontWeight = FontWeight.Normal, fontSize = 24.sp, lineHeight = 28.sp)
     /** The device name in the wide layout's sidebar. */
     val device = TextStyle(fontFamily = family, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp)
     /** Panel titles. */
@@ -153,8 +152,7 @@ fun RuruTheme(dark: Boolean = isSystemInDarkTheme(), reduceMotion: Boolean = fal
         Font(Res.font.monasans_semibold, FontWeight.SemiBold),
     )
     val mono = FontFamily(Font(Res.font.rurumono_regular, FontWeight.Normal))
-    val serif = FontFamily(Font(Res.font.ebgaramond_regular, FontWeight.Normal))
-    val type = remember(family, mono, serif) { RuruType(family, mono, serif) }
+    val type = remember(family, mono) { RuruType(family, mono) }
     CompositionLocalProvider(
         LocalColors provides if (dark) DarkColors else LightColors,
         LocalType provides type,

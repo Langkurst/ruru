@@ -2,7 +2,6 @@
 <resources>
     <!-- The Library page: its sidebar row, its title and lead, the Sound-tab card on a phone, and the Equaliser page link to it. -->
     <string name="page_library">Library</string>
-    <string name="page_library_lead">Equaliser profiles shared by other people and by AutoEq. Search them, upvote the good ones and add one to your own list.</string>
     <string name="library_back">Back</string>
     <string name="library_show_all">Show all headphones</string>
     <string name="library_clear_search">Clear search</string>

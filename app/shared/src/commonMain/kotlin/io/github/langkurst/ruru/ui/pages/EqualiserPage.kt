@@ -14,6 +14,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -114,6 +115,7 @@ import io.github.langkurst.ruru.ui.ListRow
 import androidx.compose.ui.graphics.compositeOver
 import io.github.langkurst.ruru.ui.QuietButton
 import io.github.langkurst.ruru.ui.Ruru
+import io.github.langkurst.ruru.ui.cardMaxWidth
 import io.github.langkurst.ruru.ui.Segmented
 import io.github.langkurst.ruru.ui.SettingRow
 import io.github.langkurst.ruru.ui.Toggle
@@ -150,10 +152,13 @@ private val FieldShape = Shapes.Row
  * narrow window it is the same, in one column.
  */
 @Composable
-internal fun EqualiserPage(state: AppState, controller: HeadsetController) {
+internal fun EqualiserPage(state: AppState, controller: HeadsetController, top: (@Composable ColumnScope.() -> Unit)? = null) {
     val model = LocalProEq.current
     if (model == null) {
-        PlaceholderPage(stringResource(Res.string.panel_equaliser), stringResource(Res.string.page_equaliser_lead), state, controller)
+        PageFrame(stringResource(Res.string.panel_equaliser), state, controller) {
+            top?.invoke(this)
+            Panel(null, Modifier.cardMaxWidth(460.dp)) { Txt(stringResource(Res.string.page_placeholder_note), Ruru.type.body, Ruru.colors.ink3) }
+        }
         return
     }
     val ui by model.ui.collectAsState()
@@ -174,49 +179,28 @@ internal fun EqualiserPage(state: AppState, controller: HeadsetController) {
         }
     }
     val title = stringResource(Res.string.panel_equaliser)
-    val lead = stringResource(Res.string.page_equaliser_lead)
-    if (LocalDesk.current) {
-        // A flat pane: the on/off switch at the end of the header, then a section each for what needs doing, the curve, the preset, the editor and the preamp.
-        val edited = ui.copy(eq = shown)
-        PageFrame(title, lead, state, controller, headerEnd = { EqSwitch(ui, model) }) {
-            if (statusNeedsWords(ui)) StatusPanel(ui, model, withSwitch = false)
-            ui.notice?.let { Panel(null) { MessageBar(it.text(), model::dismissNotice) } }
-            // A file dragged over the window fades a drop zone in over the curve (nothing is added until it is dropped).
-            Box {
-                Panel(stringResource(Res.string.eq_curve_label)) {
-                    val response = remember(shown) { shown.responseFn() }
-                    ProEqCurve(response, Modifier.fillMaxWidth().height(176.dp))
-                }
-                val drop = LocalFileDrop.current
-                if (drop != null) {
-                    val hover by drop.hover.collectAsState()
-                    DropZone(hover, Modifier.matchParentSize())
-                }
+    // One flat pane on a computer and on a phone: the on/off switch at the end of the header, then a section each for what needs doing, the curve,
+    // the preset, the editor and the preamp.
+    val edited = ui.copy(eq = shown)
+    PageFrame(title, state, controller, headerEnd = { EqSwitch(ui, model) }) {
+        top?.invoke(this)
+        if (statusNeedsWords(ui)) StatusPanel(ui, model, withSwitch = false)
+        ui.notice?.let { Panel(null) { MessageBar(it.text(), model::dismissNotice) } }
+        // A file dragged over the window fades a drop zone in over the curve (nothing is added until it is dropped).
+        Box {
+            Panel(stringResource(Res.string.eq_curve_label)) {
+                val response = remember(shown) { shown.responseFn() }
+                ProEqCurve(response, Modifier.fillMaxWidth().height(if (LocalDesk.current) 176.dp else 148.dp))
             }
-            Panel(stringResource(Res.string.eq_preset_label)) { PresetSection(edited, model, withLabel = false) }
-            EditorSection(edited, model)
-            Panel(stringResource(Res.string.eq_preamp)) { PreampSection(edited, model, withFigure = true) }
-        }
-        return
-    }
-    PageFrame(title, lead, state, controller) {
-        Column(Modifier.widthIn(max = PageMaxWidth), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            StatusPanel(ui, model)
-            ui.notice?.let { MessageBar(it.text(), model::dismissNotice) }
-            // A file dragged over the window fades a drop zone in over the curve (nothing is added until it is dropped).
-            Box {
-                Panel(stringResource(Res.string.eq_curve_label)) {
-                    val response = remember(shown) { shown.responseFn() }
-                    ProEqCurve(response, Modifier.fillMaxWidth().height(148.dp))
-                }
-                val drop = LocalFileDrop.current
-                if (drop != null) {
-                    val hover by drop.hover.collectAsState()
-                    DropZone(hover, Modifier.matchParentSize())
-                }
+            val drop = LocalFileDrop.current
+            if (drop != null) {
+                val hover by drop.hover.collectAsState()
+                DropZone(hover, Modifier.matchParentSize())
             }
-            EditorPanel(ui.copy(eq = shown), model)
         }
+        Panel(stringResource(Res.string.eq_preset_label)) { PresetSection(edited, model, withLabel = false) }
+        EditorSection(edited, model)
+        Panel(stringResource(Res.string.eq_preamp)) { PreampSection(edited, model, withFigure = true) }
     }
 }
 
@@ -381,29 +365,6 @@ private sealed interface PresetEdit {
     data object SaveAs : PresetEdit
     data class Rename(val id: String, val name: String) : PresetEdit
     data class Delete(val id: String, val name: String) : PresetEdit
-}
-
-@Composable
-private fun EditorPanel(ui: ProEqUi, model: ProEqModel) {
-    val c = Ruru.colors
-    val eq = ui.eq
-    Panel(null) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            PresetSection(ui, model)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Txt(stringResource(Res.string.eq_mode_label), Ruru.type.section, c.ink2, Modifier.weight(1f))
-                    ResetControl(ui, model)
-                }
-                Box(Modifier.widthIn(max = 320.dp)) { ModeSwitch(eq.mode, model) }
-            }
-            when (eq.mode) {
-                ProEqMode.GRAPHIC10 -> GraphicSliders(ui, model)
-                ProEqMode.PARAMETRIC -> BandList(ui, model)
-            }
-            PreampSection(ui, model)
-        }
-    }
 }
 
 /** The flat page's editor section: the Graphic / Parametric switch (Reset to flat at the end of its heading), then the sliders or the band list. */
