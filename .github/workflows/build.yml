@@ -97,7 +97,7 @@ jobs:
           Get-ChildItem app/desktop/build/compose/binaries/main-release/setup
       - name: Size budget (the installers can shrink, not quietly grow)
         shell: bash
-        run: bash .github/size-budget.sh 109500000 app/desktop/build/compose/binaries/main-release/msi/*.msi app/desktop/build/compose/binaries/main-release/setup/*.exe # 0.3.4: 108.3 MB with the Now Playing helper (245 KB in each installer) and the new features
+        run: bash .github/size-budget.sh 110300000 app/desktop/build/compose/binaries/main-release/msi/*.msi app/desktop/build/compose/binaries/main-release/setup/*.exe # 0.3.8: 109.9 MB with Mona Sans and the redesign; 0.3.4: 108.3 MB with the Now Playing helper (245 KB in each installer) and the new features
       - name: Check the app starts (demo mode)
         shell: pwsh
         run: |
