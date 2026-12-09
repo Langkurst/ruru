@@ -45,6 +45,9 @@ data class LibraryProfile(
     /** The public owner tag (32 hex characters), null for AutoEq rows. */
     val owner: String? = null,
 ) {
+    /** A starter profile, made for every headphone (the library gives these the maker "Any"). */
+    val forAll: Boolean get() = maker.equals("Any", ignoreCase = true)
+
     /** "Sony WH-1000XM5" (the maker once). */
     val headphones: String? get() = io.github.langkurst.ruru.dsp.EqProfile.madeOnText(maker, model)
 
@@ -344,6 +347,7 @@ object BrowseFilter {
 
     /** Whether [p] is for these headphones (the same maker, and a model that is the same or contains the other). Used for stand-in libraries. */
     fun matches(p: LibraryProfile, maker: String?, model: String?): Boolean {
+        if (p.forAll) return true
         val wantMaker = maker?.trim()?.ifEmpty { null }
         val wantModel = modelFor(maker, model)?.lowercase()
         if (wantMaker != null && !p.maker.equals(wantMaker, ignoreCase = true)) return false

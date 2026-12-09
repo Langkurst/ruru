@@ -8,4 +8,6 @@
     <string name="library_link_title">Biblioteca compartilhada</string>
     <string name="library_link_body">Perfis que outras pessoas compartilharam para o seu fone, os mais votados primeiro.</string>
     <string name="library_browse_page">Explorar a biblioteca compartilhada</string>
+    <string name="library_intro">Ajustes de som compartilhados para o seu fone. Toque em Adicionar para guardar um, ou abra o menu e escolha Testar para ouvir antes. Vote com a seta para os bons subirem.</string>
+    <string name="library_for_all">Todos os fones</string>
 </resources>

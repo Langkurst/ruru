@@ -317,6 +317,9 @@ private fun PageBody(
     }
     val desk = LocalDesk.current
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
+        item(key = "intro") {
+            Txt(stringResource(Res.string.library_intro), Ruru.type.small, c.ink2, Modifier.padding(horizontal = if (desk) 20.dp else 16.dp, vertical = 10.dp))
+        }
         item(key = "controls") { if (desk) DeskControls(ui, model) else Controls(ui, model) }
         when {
             ui.failed && ui.profiles.isEmpty() -> item(key = "state") {
@@ -726,7 +729,7 @@ private fun ProfileRow(
                 Column(Modifier.weight(1f)) {
                     Txt(p.title, Ruru.type.bodyMedium, c.ink, maxLines = 1)
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        p.headphones?.let { Txt("$it, ", Ruru.type.small, c.ink3, Modifier.weight(1f, fill = false), maxLines = 1) }
+                        (if (p.forAll) stringResource(Res.string.library_for_all) else p.headphones)?.let { Txt("$it, ", Ruru.type.small, c.ink3, Modifier.weight(1f, fill = false), maxLines = 1) }
                         Byline(credit, onUploader, Modifier.weight(1f, fill = false))
                     }
                     if (voteFailed) Txt(stringResource(Res.string.library_vote_failed), Ruru.type.small, c.alarm, maxLines = 2)
@@ -769,7 +772,7 @@ private fun ProfileRow(
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Txt(p.title, Ruru.type.bodyMedium, c.ink, maxLines = 2)
-                p.headphones?.let { Txt(it, Ruru.type.small, c.ink3, maxLines = 1) }
+                (if (p.forAll) stringResource(Res.string.library_for_all) else p.headphones)?.let { Txt(it, Ruru.type.small, c.ink3, maxLines = 1) }
                 Byline(credit, onUploader)
             }
             if (bands != null) {

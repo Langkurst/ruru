@@ -8,4 +8,6 @@
     <string name="library_link_title">Libreria condivisa</string>
     <string name="library_link_body">Profili che altre persone hanno condiviso per le tue cuffie, i più votati per primi.</string>
     <string name="library_browse_page">Sfoglia la libreria condivisa</string>
+    <string name="library_intro">Impostazioni audio condivise per le tue cuffie. Premi Aggiungi per tenerne una, oppure apri il suo menu e scegli Prova per ascoltarla prima. Vota con la freccia così le migliori salgono in alto.</string>
+    <string name="library_for_all">Tutte le cuffie</string>
 </resources>

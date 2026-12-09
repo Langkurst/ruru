@@ -285,3 +285,11 @@ languages use Etiqueta, Étiquette, tag or a loan word that is not their word fo
 `community.test.mjs` (the owner-tag vector, auto-publish, HOLD, validation, rate limits, old-app compatibility, week and trending ordering and paging, query cost, vote_days pruning, tag, owner and ids filters, the cache, versions, mine/*, unvote, reports, restore, admin, privacy),
 `migration.test.mjs` (0002 on existing data), `wordfilter.test.mjs` (clean words must pass, evasions must be caught), `round1.test.mjs` (races, plans, trend, HOLD), `wordfilter2.test.mjs` (the reviewer's lists), `cards.test.mjs` (card lines, admin, German, owl). 148 library tests. The privacy test also searches every table for a raw owner key.
 Not covered: the real Cloudflare runtime, the real Turnstile, `caches.default` on `pages.dev`, and the Kotlin app side of the contract (another builder's job).
+
+
+## Starter profiles and plainer titles (not live until the owner applies them)
+
+`node library/seed/build-starter.mjs` writes `library/seed/starter.sql`: five gentle starter profiles for every headphone (maker "Any", model
+"All headphones", shared by "Ruru") and plain titles and notes for the four AutoEq rows. It is safe to run twice. Apply it once with
+`npx wrangler@4 d1 execute ruru-library --remote --file library/seed/starter.sql`. The curves were reasoned, not listened to: listen to each on real
+headphones before calling any of them recommended. The list API includes maker "Any" rows whenever it is narrowed by maker, model or generation.

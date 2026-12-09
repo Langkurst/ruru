@@ -253,9 +253,10 @@ async function listLibrary(request, env, deps) {
   const filters = (b) => {
     if (byTag) b.add('t.tag = ?', tag);
     b.where.push("p.status = 'approved'");
+    // Starter profiles are made for every headphone (maker 'Any'), so a list narrowed to one model still holds them.
     for (const k of ['maker', 'model', 'generation']) {
       const v = clean(u.get(k) || '');
-      if (v) b.add(`p.${k} = ? COLLATE NOCASE`, v.slice(0, 60));
+      if (v) b.add(`(p.${k} = ? COLLATE NOCASE OR p.maker = 'Any')`, v.slice(0, 60));
     }
     for (const word of q.split(' ').filter(Boolean).slice(0, 5)) {
       b.add("lower(p.title || ' ' || p.maker || ' ' || p.model || ' ' || p.generation || ' ' || p.credit || ' ' || p.name) LIKE ? ESCAPE '\\'", `%${likeEscape(word)}%`);

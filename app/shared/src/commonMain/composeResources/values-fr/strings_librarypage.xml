@@ -8,4 +8,6 @@
     <string name="library_link_title">Bibliothèque partagée</string>
     <string name="library_link_body">Profils que d’autres personnes ont partagés pour votre casque, les plus votés en premier.</string>
     <string name="library_browse_page">Parcourir la bibliothèque partagée</string>
+    <string name="library_intro">Réglages sonores partagés pour votre casque. Appuyez sur Ajouter pour en garder un, ou ouvrez son menu et choisissez Essayer pour l\'écouter d\'abord. Votez avec la flèche pour faire monter les meilleurs.</string>
+    <string name="library_for_all">Tous les casques</string>
 </resources>
