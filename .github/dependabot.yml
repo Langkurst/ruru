@@ -1,0 +1,11 @@
+# Weekly checks for out-of-date build tools and libraries, so a known problem is spotted early.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: gradle
+    directory: /
+    schedule:
+      interval: weekly

@@ -75,7 +75,7 @@ class SupportSummaryTest {
             phase = Phase.Connected,
             platformName = "Android",
             headset = HeadphoneState(
-                connection = ConnectionState(status = ConnectionStatus.CONNECTED, deviceName = "Chris's AirPods Pro"),
+                connection = ConnectionState(status = ConnectionStatus.CONNECTED, deviceName = "Alex's AirPods Pro"),
                 info = DeviceInfo(modelName = "AirPods Pro"),
                 capabilities = HeadphoneCapabilities(ownSettings = false, batteryOnly = true),
                 batteryPercent = 55,

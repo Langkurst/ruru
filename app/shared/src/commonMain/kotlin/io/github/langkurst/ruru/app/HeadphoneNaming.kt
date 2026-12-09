@@ -12,7 +12,7 @@ import io.github.langkurst.ruru.vendors.DeviceFamily
  *     (given the maker's name in front when it does not carry it: "WH-1000XM5" becomes "Sony WH-1000XM5");
  *  2. the known-name table for Bluetooth names ("LE-WH-1000XM5" is "Sony WH-1000XM5");
  *  3. the Bluetooth name cleaned up: no "LE-" prefix, no address fragment on the end, no owner at the
- *     start ("Chris's QC Ultra" is "QC Ultra"), no doubled spaces, no control characters;
+ *     start ("Alex's QC Ultra" is "QC Ultra"), no doubled spaces, no control characters;
  *  4. "Headphones" when nothing is left (an empty name, or one that was only an address).
  *
  * A name longer than [MAX_SHOWN] characters is cut with an ellipsis; the screens also ellipsise to fit.
@@ -36,7 +36,7 @@ object HeadphoneNaming {
             "|(?:[\\s_]+|[\\s_]*[\\[(])(?=[0-9A-Fa-f]*[A-Fa-f])(?=[0-9A-Fa-f]*\\d)[0-9A-Fa-f]{4,12}[])]?$",
     )
 
-    /** "Chris's " (or the curly apostrophe) at the start: one word, then 's. */
+    /** "Alex's " (or the curly apostrophe) at the start: one word, then 's. */
     private val possessive = Regex("^[^\\s'’]+['’]s\\s+", RegexOption.IGNORE_CASE)
 
     /** The name to show for the headset in [state] (the rule above), given the person's own name for it when there is one. */
@@ -121,7 +121,7 @@ object HeadphoneNaming {
         var s = (name ?: "").replace(control, "").replace(spaces, " ").trim()
         if (wholeAddress.matches(s)) return ""
         s = s.replace(lePrefix, "").trim()
-        // The address fragment goes first, so "Chris's QC Ultra 1A2B3C" ends as "Chris's QC Ultra".
+        // The address fragment goes first, so "Alex's QC Ultra 1A2B3C" ends as "Alex's QC Ultra".
         var previous: String
         do {
             previous = s
@@ -163,7 +163,7 @@ object HeadphoneNaming {
         return name.substring(0, end).trimEnd() + "…"
     }
 
-    /** The owner named at the start of "Chris's QC Ultra" ("Chris"), unless that word is a maker's name; null when there is none. */
+    /** The owner named at the start of "Alex's QC Ultra" ("Alex"), unless that word is a maker's name; null when there is none. */
     fun ownerOf(name: String?): String? {
         val owner = possessive.find(base(name))?.value?.substringBefore('\'')?.substringBefore('’')?.takeIf { it.isNotBlank() } ?: return null
         return owner.takeIf { DeviceFamily.forName(it) == DeviceFamily.GENERIC }
