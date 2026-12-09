@@ -8,6 +8,7 @@
     <string name="sound_open_eq">이퀄라이저 열기</string>
     <string name="sound_add_mode_short">모드 추가</string>
     <string name="status_strip_battery_low">배터리 부족, %1$d%</string>
+    <string name="status_strip_save_failed">설정을 저장하지 못했습니다</string>
     <string name="status_strip_switching">%1$s(으)로 전환 중</string>
     <string name="status_label">상태</string>
     <string name="noise_wind_explain">마이크에 부는 바람 소리를 줄여 줍니다.</string>

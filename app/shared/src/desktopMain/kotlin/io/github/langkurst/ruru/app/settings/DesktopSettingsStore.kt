@@ -17,7 +17,9 @@ class DesktopSettingsStore(private val prefs: Preferences?) : SettingsStore {
 
     private fun write(key: String, block: (Preferences) -> Unit) {
         val p = prefs ?: return
-        if (runCatching { block(p); p.flush() }.isSuccess) SettingsChanges.flow.tryEmit(key)
+        val saved = runCatching { block(p); p.flush() }.isSuccess
+        SettingsChanges.saveFailed.value = !saved
+        if (saved) SettingsChanges.flow.tryEmit(key)
     }
 
     override fun getString(key: String, default: String?) = read(default) { joined(it, key) } ?: default

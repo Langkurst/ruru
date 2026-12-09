@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- When your computer refuses to save Ruru's settings, a line at the top says "Couldn't save your settings", in all 11 languages, until a save works again.
+- On a Mac, an update keeps the old Ruru until the new one is in place, and puts it back if the swap fails.
+
 ## 0.3.9 (9 December 2026)
 
 ### New owl

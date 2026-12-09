@@ -8,6 +8,7 @@
     <string name="sound_open_eq">Abrir o equalizador</string>
     <string name="sound_add_mode_short">Adicionar um modo</string>
     <string name="status_strip_battery_low">Bateria fraca, %1$d%</string>
+    <string name="status_strip_save_failed">Não foi possível salvar as configurações</string>
     <string name="status_strip_switching">Mudando para %1$s</string>
     <string name="status_label">Status</string>
     <string name="noise_wind_explain">Reduz o ruído do vento nos microfones.</string>

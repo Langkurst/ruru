@@ -8,6 +8,7 @@
     <string name="sound_open_eq">Open de equalizer</string>
     <string name="sound_add_mode_short">Modus toevoegen</string>
     <string name="status_strip_battery_low">Accu bijna leeg, %1$d%</string>
+    <string name="status_strip_save_failed">Instellingen opslaan mislukt</string>
     <string name="status_strip_switching">Overschakelen naar %1$s</string>
     <string name="status_label">Status</string>
     <string name="noise_wind_explain">Dempt het geruis van wind op de microfoons.</string>
