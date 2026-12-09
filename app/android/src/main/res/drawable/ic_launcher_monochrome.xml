@@ -1,17 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Themed-icon layer: one-colour silhouette of the chubby owl (body, wings, feet, band and cups, with the eyes cut out) inside the adaptive icon's 72dp safe zone: the whole owl, cups and feet
-     included, is about 64 of the 108dp viewport, centred, the same place as the full-colour layer. -->
+<!-- Themed-icon layer: a one-colour owl (art/ruru-small.svg's shapes), in the same place as the full-colour layer.
+     Written by art/owl/owl.py; edit that, not this file. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp" android:height="108dp"
     android:viewportWidth="108" android:viewportHeight="108">
-    <group android:scaleX="0.08" android:scaleY="0.08" android:translateX="12.92" android:translateY="11.32">
-        <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M512,150 C720,150 850,290 860,480 C872,700 760,900 512,900 C264,900 152,700 164,480 C174,290 304,150 512,150 Z M323.6,508.03 A98,98 0 1,1 484.4,508.03 A112,112 0 0,0 323.6,508.03 Z M539.6,508.03 A98,98 0 1,1 700.4,508.03 A112,112 0 0,0 539.6,508.03 Z" />
-        <path android:fillColor="#FF000000" android:pathData="M380,902 a28,22 0 1,0 56,0 a28,22 0 1,0 -56,0 Z M412,910 a28,22 0 1,0 56,0 a28,22 0 1,0 -56,0 Z M348,910 a28,22 0 1,0 56,0 a28,22 0 1,0 -56,0 Z M588,902 a28,22 0 1,0 56,0 a28,22 0 1,0 -56,0 Z M620,910 a28,22 0 1,0 56,0 a28,22 0 1,0 -56,0 Z M556,910 a28,22 0 1,0 56,0 a28,22 0 1,0 -56,0 Z" />
-        <group android:rotation="16" android:pivotX="196" android:pivotY="660"><path android:fillColor="#FF000000" android:pathData="M138,660 a58,118 0 1,0 116,0 a58,118 0 1,0 -116,0 Z" /></group>
-        <group android:rotation="-16" android:pivotX="828" android:pivotY="660"><path android:fillColor="#FF000000" android:pathData="M770,660 a58,118 0 1,0 116,0 a58,118 0 1,0 -116,0 Z" /></group>
-        <path android:strokeColor="#FF000000" android:strokeWidth="36" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M198,336 C198,92 826,92 826,336" />
-        <path android:strokeColor="#FF000000" android:strokeWidth="16" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M198,330 L188,400" />
-        <path android:strokeColor="#FF000000" android:strokeWidth="16" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M826,330 L836,400" />
-        <path android:fillColor="#FF000000" android:pathData="M112,490 a64,100 0 1,0 128,0 a64,100 0 1,0 -128,0 Z M784,490 a64,100 0 1,0 128,0 a64,100 0 1,0 -128,0 Z M168,490 a34,92 0 1,0 68,0 a34,92 0 1,0 -68,0 Z M788,490 a34,92 0 1,0 68,0 a34,92 0 1,0 -68,0 Z" />
+    <group android:scaleX="0.205" android:scaleY="0.205" android:translateX="12.974" android:translateY="6.923">
+        <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M 200,94 C 288,94 322,156 322,232 C 322,306 280,354 200,354 C 120,354 78,306 78,232 C 78,156 112,94 200,94 Z M 200,240 C 258,240 282,280 278,312 C 272,344 240,350 200,350 C 160,350 128,344 122,312 C 118,280 142,240 200,240 Z M114,198 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0 Z M206,198 a40,40 0 1,0 80,0 a40,40 0 1,0 -80,0 Z"/>
+        <path android:fillColor="#FF000000" android:pathData="M 84,214 C 60,256 72,312 108,336 C 96,296 94,254 84,214 Z"/>
+        <path android:fillColor="#FF000000" android:pathData="M 316,214 C 340,256 328,312 292,336 C 304,296 306,254 316,214 Z"/>
+        <path android:fillColor="#FF000000" android:pathData="M151,354 a7,6.5 0 1,0 14,0 a7,6.5 0 1,0 -14,0 Z"/>
+        <path android:fillColor="#FF000000" android:pathData="M161,354 a7,6.5 0 1,0 14,0 a7,6.5 0 1,0 -14,0 Z"/>
+        <path android:fillColor="#FF000000" android:pathData="M171,354 a7,6.5 0 1,0 14,0 a7,6.5 0 1,0 -14,0 Z"/>
+        <path android:fillColor="#FF000000" android:pathData="M215,354 a7,6.5 0 1,0 14,0 a7,6.5 0 1,0 -14,0 Z"/>
+        <path android:fillColor="#FF000000" android:pathData="M225,354 a7,6.5 0 1,0 14,0 a7,6.5 0 1,0 -14,0 Z"/>
+        <path android:fillColor="#FF000000" android:pathData="M235,354 a7,6.5 0 1,0 14,0 a7,6.5 0 1,0 -14,0 Z"/>
+        <path android:fillColor="#FF000000" android:pathData="M127,201 a27,27 0 1,0 54,0 a27,27 0 1,0 -54,0 Z M219,201 a27,27 0 1,0 54,0 a27,27 0 1,0 -54,0 Z"/>
+        <path android:fillColor="#66000000" android:pathData="M 200,240 C 258,240 282,280 278,312 C 272,344 240,350 200,350 C 160,350 128,344 122,312 C 118,280 142,240 200,240 Z"/>
+        <path android:strokeColor="#FF000000" android:strokeWidth="18" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M 74,214 C 70,52 330,52 326,214"/>
+        <path android:fillColor="#FF000000" android:pathData="M72,168 H72 A28,28 0 0,1 100,196 V234 A28,28 0 0,1 72,262 H72 A28,28 0 0,1 44,234 V196 A28,28 0 0,1 72,168 Z M328,168 H328 A28,28 0 0,1 356,196 V234 A28,28 0 0,1 328,262 H328 A28,28 0 0,1 300,234 V196 A28,28 0 0,1 328,168 Z"/>
     </group>
 </vector>

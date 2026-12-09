@@ -660,6 +660,64 @@ main > section:not(.works) > p { max-width: 42rem; }
   }
   html.js .feat.now .ck path { transition: none; }
 }
+/* owl:start
+   The hero owl: an inline SVG (site-src/pages/_owl.html, drawn by art/owl/owl.py) behind the headline, on the Quiet field's core.
+   Its pose follows the demo's listening mode (owl.js sets data-mode): Quiet shuts its eyes and breathes, Aware looks around, Immersion
+   bobs to the music, any other mode is awake and blinks. The poses below always apply, so without the script, or with reduced
+   motion, it is a still owl in the mode's pose. The loops run only with the script and when motion is allowed (html.js). */
+.owl-hero { position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: clamp(440px, 52vw, 600px); overflow: hidden; pointer-events: none; }
+.owl {
+  --ow: clamp(200px, 23vw, 330px); position: absolute; left: calc(50% + min(30vw, 432px)); top: 50%; display: block;
+  width: var(--ow); height: var(--ow); margin: calc(var(--ow) / -2) 0 0 calc(var(--ow) / -2);
+  --o-bob: 0; --o-sw: 0; --o-br: 0; --o-lk: 0;
+}
+@media (max-width: 859px) {
+  .owl-hero { height: 380px; }
+  .owl { --ow: 150px; left: 76%; top: 35%; opacity: .6; }
+}
+.o-br, .o-sway { transform-origin: 200px 354px; }
+.o-op { transform-origin: 200px 198px; }
+.o-cl, .o-ld, .o-bw, .o-gz { transition: transform 180ms ease-out, opacity 180ms ease-out; }
+.o-op { transition: transform 140ms ease-out, opacity 180ms ease-out; }
+.owl .o-cl { opacity: 0; }
+.owl .o-bw { transform: translateY(-4px); }
+.owl .o-ld { transform: translateY(-22px); }
+.owl[data-mode="quiet"] .o-cl, .owl.bk .o-cl { opacity: 1; }
+.owl[data-mode="quiet"] .o-op { opacity: 0; }
+.owl.bk .o-op { transform: scaleY(.06); transition: transform 110ms ease-in, opacity 180ms ease-out; }
+.owl[data-mode="quiet"] .o-bw { transform: translateY(2px); }
+.owl[data-mode="aware"] .o-bw-l { transform: translateY(-14px); }
+.owl[data-mode="aware"] .o-bw-r { transform: none; }
+.owl[data-mode="aware"] .o-gz { transform: translateX(9px); }
+.owl[data-mode="aware"] .o-ld-r { transform: none; }
+.owl[data-mode="immersion"] .o-ld { transform: translateY(-11px); }
+.owl[data-mode="quiet"] { --o-br: 1; }
+.owl[data-mode="aware"] { --o-lk: 1; }
+.owl[data-mode="immersion"] { --o-bob: 1; --o-sw: 1; }
+@property --o-bob { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --o-sw { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --o-br { syntax: "<number>"; inherits: true; initial-value: 0; }
+@property --o-lk { syntax: "<number>"; inherits: true; initial-value: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  html.js .owl { transition: --o-bob .3s, --o-sw .3s, --o-br .3s, --o-lk .3s; }
+  html.js .o-bob { animation: o-bob 600ms ease-in-out infinite; }
+  html.js .o-sway { animation: o-sway 1200ms ease-in-out infinite; }
+  html.js .o-br { animation: o-breathe 3200ms ease-in-out infinite alternate; }
+  html.js .o-gz { animation: o-look 6640ms ease-out infinite; }
+  html.js .o-bw-r .o-bi { animation: o-brow 6640ms ease-out infinite; }
+  html.js .o-dot { animation: o-pulse 600ms ease-in-out infinite; }
+  html.js .owl.is-off, html.js .owl.is-off * { animation-play-state: paused !important; }
+}
+@keyframes o-bob { 0%, 100% { transform: none; } 50% { transform: translateY(calc(var(--o-bob) * -8px)); } }
+@keyframes o-sway { 0%, 100% { transform: rotate(calc(var(--o-sw) * -3deg)); } 50% { transform: rotate(calc(var(--o-sw) * 3deg)); } }
+@keyframes o-breathe { from { transform: none; } to { transform: scaleY(calc(1 + var(--o-br) * .02)); } }
+@keyframes o-look {
+  0%, 21% { transform: none; } 25%, 46% { transform: translateX(calc(var(--o-lk) * -9px)); } 50%, 71% { transform: none; }
+  75%, 96% { transform: translateX(calc(var(--o-lk) * 9px)); } 100% { transform: none; }
+}
+@keyframes o-brow { 0%, 71% { transform: none; } 75%, 96% { transform: translateY(calc(var(--o-lk) * -6px)); } 100% { transform: none; } }
+@keyframes o-pulse { 0%, 100% { opacity: 1; } 50% { opacity: calc(1 - var(--o-bob) * .4); } }
+/* owl:end */
 /* Reduced motion: movement stops and every finished state shows. Animations are cut to a hundredth of a millisecond and run once, so
    they end on their last frame ("animation: none" would show their first and leave things blank, and a loop would not stop).
    Opacity and colour changes stay as fades under 120 ms; nothing slides, scales, tilts or turns. */

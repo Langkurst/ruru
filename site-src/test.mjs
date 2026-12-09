@@ -290,6 +290,129 @@ for (const rel of pages) {
   check('hero: the home page has the field, loads hero.js deferred, and the CSP lets it run', /<div class="qf" aria-hidden="true">/.test(idx) && /<script src="hero.js" defer>/.test(idx) && /script-src 'self'/.test(fs.readFileSync(path.join(site, '_headers'), 'utf8')));
 }
 
+// ---- the hero owl (site/owl.js, the "owl:start" block in site/styles.css, the inline SVG from art/owl/owl.py)
+{
+  const require = createRequire(import.meta.url);
+  const owl = require(path.join(site, 'owl.js'));
+  const src = fs.readFileSync(path.join(site, 'owl.js'), 'utf8');
+  const css = fs.readFileSync(path.join(site, 'styles.css'), 'utf8');
+  const owlCss = css.slice(css.indexOf('/* owl:start'), css.indexOf('/* owl:end */') + 13);
+  const idx = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
+  const svg = (idx.match(/<svg class="owl"[\s\S]*?<\/svg>/) || [''])[0];
+  check('owl: the css block and the inline svg are on the home page', owlCss.length > 500 && svg.length > 2000);
+
+  // the demo's mode picks the owl's mood
+  check('owl: Quiet, Aware and Immersion give their own mood; every other mode (Commute, Focus, your own) is awake',
+    owl.modeFor({ kind: 'quiet' }) === 'quiet' && owl.modeFor({ kind: 'aware' }) === 'aware' && owl.modeFor({ kind: 'immersion' }) === 'immersion'
+    && owl.modeFor({ kind: 'custom' }) === 'awake' && owl.modeFor(undefined) === 'awake' && owl.modeFor({ kind: 'constructor' }) === 'awake');
+  check('owl: Quiet does not blink (its eyes are shut), the others do, 3.8 to 5.2 s apart',
+    owl.blinks('quiet') === false && owl.blinks('aware') && owl.blinks('immersion') && owl.blinks('awake') && owl.blinkGap(0) === 3800 && owl.blinkGap(1) === 5200);
+
+  // the css has a pose for every mood, and the poses do not depend on motion
+  const moodRules = (m) => (owlCss.match(new RegExp(`\\.owl\\[data-mode="${m}"\\]`, 'g')) || []).length;
+  check('owl: the css has poses for quiet, aware and immersion (eyes shut, looking, lids half down)', moodRules('quiet') >= 3 && moodRules('aware') >= 4 && moodRules('immersion') >= 2);
+  check('owl: Quiet shuts the eyes (the closed line shows, the open eye hides) and Aware and Immersion set their lids',
+    /\.owl\[data-mode="quiet"\] \.o-cl[^{]*\{ opacity: 1/.test(owlCss) && /\.owl\[data-mode="quiet"\] \.o-op \{ opacity: 0/.test(owlCss)
+    && /\.owl\[data-mode="aware"\] \.o-ld-r \{ transform: none/.test(owlCss) && /\.owl\[data-mode="immersion"\] \.o-ld \{ transform: translateY\(-11px\)/.test(owlCss));
+  check('owl: the markup starts as the Quiet pose, so without the script it is a still owl', /<svg class="owl" data-mode="quiet"/.test(svg));
+
+  // reduced motion and no script: every loop sits under html.js and "no-preference", the poses outside it
+  const moving = owlCss.match(/animation:[^;}]*/g) || [];
+  const gated = (owlCss.match(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/) || [''])[0];
+  const loops = gated.match(/animation:[^;}]*/g) || [];
+  check('owl: every loop is declared inside the no-preference block (reduced motion gets the still pose)', moving.length >= 6 && loops.length === moving.length, `${moving.length} loops, ${loops.length} gated`);
+  check('owl: every loop is under html.js (no script, no loop)', gated.split('\n').filter((l) => /animation:/.test(l)).every((l) => /^\s*html\.js /.test(l)));
+  check('owl: nothing in the owl css removes its still pose for reduced motion', !/prefers-reduced-motion: reduce\)[^}]*\.owl/.test(owlCss) && !/animation:\s*none/.test(owlCss));
+  check('owl: the loops are the spec: bob 600 ms, sway 1200, breathe 3200, look 6640 (4 holds of 1400 and 4 moves of 260), blink 110 and 140',
+    /o-bob 600ms/.test(gated) && /o-sway 1200ms/.test(gated) && /o-breathe 3200ms/.test(gated) && /o-look 6640ms/.test(gated) && /o-pulse 600ms/.test(gated)
+    && /\.owl\.bk \.o-op \{[^}]*scaleY\(\.06\)[^}]*transform 110ms/.test(owlCss) && /\.o-op \{ transition: transform 140ms/.test(owlCss) && 4 * (1400 + 260) === 6640);
+  check('owl: Quiet breathes by 2 percent, Immersion bobs by 8 units (about 3 percent) and sways 3 degrees',
+    /@keyframes o-breathe \{[\s\S]*?scaleY\(calc\(1 \+ var\(--o-br\) \* \.02\)\)/.test(owlCss) && /@keyframes o-bob \{[\s\S]*?translateY\(calc\(var\(--o-bob\) \* -8px\)\)/.test(owlCss)
+    && /rotate\(calc\(var\(--o-sw\) \* -3deg\)\)/.test(owlCss) && /rotate\(calc\(var\(--o-sw\) \* 3deg\)\)/.test(owlCss));
+  check('owl: a loop pauses while the owl is off screen or the tab is hidden (is-off)', /\.owl\.is-off \* \{ animation-play-state: paused !important/.test(owlCss));
+
+  // no layout shift, hidden from screen readers, nothing the page's content security policy would block
+  check('owl: it is decorative (aria-hidden) and its box is reserved: width and height in the markup and in the css, out of the page flow',
+    /^<svg class="owl"[^>]* aria-hidden="true"/.test(svg) && /<svg class="owl"[^>]* width="300" height="300"/.test(svg) && /\.owl \{[^}]*position: absolute[^}]*width: var\(--ow\); height: var\(--ow\)/.test(owlCss) && /\.owl-hero \{[^}]*pointer-events: none/.test(owlCss) && /<div class="owl-hero" aria-hidden="true">/.test(idx));
+  check('owl: no style attribute, style element or script handler in the markup (style-src and script-src are \'self\')', !/\sstyle=|<style|\son[a-z]+=/.test(svg));
+  check('owl: the page loads owl.js deferred, after the demo it listens to', idx.indexOf('<script src="demo.js" defer>') > 0 && idx.indexOf('<script src="owl.js" defer>') > idx.indexOf('<script src="demo.js" defer>'));
+
+  // the size: everything the owl adds (the markup, the css, the script), each gzipped on its own, is at most 8 KB
+  const gz = (t) => zlib.gzipSync(t, { level: 9 }).length;
+  const added = gz(svg) + gz(owlCss) + gz(src);
+  console.log('     owl adds ' + added + ' bytes gzipped (' + gz(svg) + ' markup + ' + gz(owlCss) + ' css + ' + gz(src) + ' script)');
+  check('owl: the markup, css and script add at most 8 KB gzipped', added <= 8192, `${added} bytes (${gz(svg)} + ${gz(owlCss)} + ${gz(src)})`);
+
+  // the browser half, against a pretend page and clock
+  function runOwl({ reduced = false, demo, intersect = true } = {}) {
+    const timers = new Map();
+    let tid = 0;
+    const attrs = { 'data-mode': 'quiet' };
+    const classes = new Set();
+    const el = { getAttribute: (n) => attrs[n] ?? null, setAttribute: (n, v) => { attrs[n] = v; }, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), toggle: (c, on) => { if (on) classes.add(c); else classes.delete(c); } } };
+    const listeners = {}, docL = {};
+    let io = null;
+    const rmq = { matches: reduced, ls: [], addEventListener(n, f) { this.ls.push(f); } };
+    const window = {
+      ruruDemo: demo, matchMedia: () => rmq,
+      setTimeout: (f, ms) => { timers.set(++tid, { f, ms }); return tid; }, clearTimeout: (i) => { timers.delete(i); },
+      addEventListener: (n, f) => { listeners[n] = f; },
+      IntersectionObserver: function (f) { io = f; this.observe = () => f([{ isIntersecting: intersect }]); },
+    };
+    const document = { hidden: false, querySelector: () => el, addEventListener: (n, f) => { docL[n] = f; } };
+    vm.runInNewContext(src, { window, document, Math });
+    const fire = () => { const e = [...timers.entries()][0]; if (!e) return false; timers.delete(e[0]); e[1].f(); return true; };
+    return {
+      attrs, classes, timers, fire, delays: () => [...timers.values()].map((t) => t.ms),
+      demo: (kind) => listeners['ruru-demo']({ detail: { kind, noise: 5 } }),
+      hide: (v) => { document.hidden = v; docL.visibilitychange(); },
+      screen: (v) => io([{ isIntersecting: v }]),
+      reduce: (v) => { rmq.matches = v; rmq.ls.forEach((f) => f()); },
+    };
+  }
+  const a = runOwl();
+  check('owl: it starts in the pose the markup has and does not blink while it sleeps', a.attrs['data-mode'] === 'quiet' && a.timers.size === 0);
+  a.demo('aware');
+  check('owl: the demo picks Aware, and the owl now plans a blink 3.8 to 5.2 s ahead', a.attrs['data-mode'] === 'aware' && a.timers.size === 1 && a.delays()[0] >= 3800 && a.delays()[0] <= 5200, JSON.stringify(a.delays()));
+  a.fire();
+  check('owl: a blink closes the eyes (bk) for 170 ms, then opens them and plans the next', a.classes.has('bk') && a.delays()[0] === 170);
+  a.fire();
+  check('owl: after the blink the eyes are open and another blink is planned', !a.classes.has('bk') && a.timers.size === 1 && a.delays()[0] >= 3800);
+  a.demo('immersion');
+  check('owl: Immersion is a mood of its own and keeps blinking', a.attrs['data-mode'] === 'immersion' && a.timers.size === 1);
+  a.demo('custom');
+  check('owl: a mode of your own (Commute, Focus) is awake', a.attrs['data-mode'] === 'awake' && a.timers.size === 1);
+  a.demo('quiet');
+  check('owl: back to Quiet the eyes shut: no blink waits and none is half done', a.attrs['data-mode'] === 'quiet' && a.timers.size === 0 && !a.classes.has('bk'));
+  const early = runOwl({ demo: { kind: 'immersion' } });
+  check('owl: if the demo spoke before the script ran, it starts in that mood', early.attrs['data-mode'] === 'immersion' && early.timers.size === 1);
+  const rm = runOwl({ reduced: true, demo: { kind: 'aware' } });
+  rm.demo('aware');
+  check('owl: with reduced motion it takes the mode\'s pose but never blinks', rm.attrs['data-mode'] === 'aware' && rm.timers.size === 0);
+  const gone = runOwl({ demo: { kind: 'aware' } });
+  gone.screen(false);
+  check('owl: off screen it pauses the loops (is-off) and plans no blink; back on screen it carries on', gone.classes.has('is-off') && gone.timers.size === 0 && (gone.screen(true), !gone.classes.has('is-off') && gone.timers.size === 1));
+  const tab = runOwl({ demo: { kind: 'aware' } });
+  tab.hide(true);
+  const stopped = tab.classes.has('is-off') && tab.timers.size === 0;
+  tab.hide(false);
+  check('owl: a hidden tab pauses it and stops the blink timer; coming back starts both again', stopped && !tab.classes.has('is-off') && tab.timers.size === 1);
+  const live = runOwl({ demo: { kind: 'aware' } });
+  live.reduce(true);
+  const stopRm = live.timers.size === 0;
+  live.reduce(false);
+  check('owl: reduced motion turned on while open stops the blinks, and off starts them again', stopRm && live.timers.size === 1);
+
+  // the vector files are what the generator gives (needs Python; skipped where there is none)
+  try {
+    execFileSync('python', [path.join(here, '..', 'art', 'owl', 'owl.py'), '--check'], { stdio: 'pipe' });
+    check('owl: art/*.svg, the website owl and the Android vectors are what art/owl/owl.py gives', true);
+  } catch (e) {
+    const msg = String(e.stdout || '') + String(e.stderr || e.message || e);
+    if (e.code === 'ENOENT') console.log('skip owl: python is not installed, so owl.py --check did not run');
+    else check('owl: art/*.svg, the website owl and the Android vectors are what art/owl/owl.py gives', false, msg.slice(0, 300));
+  }
+}
 // ---- panel.js: the night ruler, the drum fallback and the card tilt (a pretend page; pure parts checked directly)
 {
   const require = createRequire(import.meta.url);
@@ -445,7 +568,7 @@ const rmBlock = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduc
 check('reduced motion: animations end on their last frame instead of being removed, and loops stop', !/animation:\s*none/.test(rmBlock) && /animation-duration: \.01ms !important/.test(rmBlock) && /animation-iteration-count: 1 !important/.test(rmBlock));
 check('reduced motion: fades stay (under 120 ms) and presses do not scale', /transition-duration: 100ms !important/.test(rmBlock) && /:active[^{]*\{ transform: none !important/.test(rmBlock));
 // A start state with opacity 0 must sit under html.js (only set when motion is allowed) or be a hover, pseudo-element or control state that shows its finished look.
-const unguarded = (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*opacity:\s*0[;\s}][^{}]*\}/g) || []).filter((r) => !/html\.js|:hover|::before|::after|\.lk|d-lock|\.sw|\.knob|\.mode|\.size|locked|\.qf canvas|@keyframes|^[ ]*from /.test(r));
+const unguarded = (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*opacity:\s*0[;\s}][^{}]*\}/g) || []).filter((r) => !/html\.js|:hover|::before|::after|\.lk|d-lock|\.sw|\.knob|\.mode|\.size|locked|\.qf canvas|@keyframes|^[ ]*from |\.owl/.test(r));
 check('reduced motion: nothing starts hidden unless html.js (motion allowed) is on the page', unguarded.length === 0, unguarded.join(' | ').slice(0, 300));
 
 // ---- the fix round: values the CSS must keep (each one fails if the number or rule is changed)
