@@ -314,7 +314,7 @@ for (const rel of pages) {
   check('owl: Quiet shuts the eyes (the closed line shows, the open eye hides) and Aware and Immersion set their lids',
     /\.owl\[data-mode="quiet"\] \.o-cl[^{]*\{ opacity: 1/.test(owlCss) && /\.owl\[data-mode="quiet"\] \.o-op \{ opacity: 0/.test(owlCss)
     && /\.owl\[data-mode="aware"\] \.o-ld-r \{ transform: none/.test(owlCss) && /\.owl\[data-mode="immersion"\] \.o-ld \{ transform: translateY\(-11px\)/.test(owlCss));
-  check('owl: the markup starts as the Quiet pose, so without the script it is a still owl', /<svg class="owl" data-mode="quiet"/.test(svg));
+  check('owl: the markup starts as the awake pose, so without the script it is a still awake owl', /<svg class="owl" data-mode="awake"/.test(svg));
 
   // reduced motion and no script: every loop sits under html.js and "no-preference", the poses outside it
   const moving = owlCss.match(/animation:[^;}]*/g) || [];
@@ -347,7 +347,7 @@ for (const rel of pages) {
   function runOwl({ reduced = false, demo, intersect = true } = {}) {
     const timers = new Map();
     let tid = 0;
-    const attrs = { 'data-mode': 'quiet' };
+    const attrs = { 'data-mode': 'awake' };
     const classes = new Set();
     const el = { getAttribute: (n) => attrs[n] ?? null, setAttribute: (n, v) => { attrs[n] = v; }, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), toggle: (c, on) => { if (on) classes.add(c); else classes.delete(c); } } };
     const listeners = {}, docL = {};
@@ -371,7 +371,9 @@ for (const rel of pages) {
     };
   }
   const a = runOwl();
-  check('owl: it starts in the pose the markup has and does not blink while it sleeps', a.attrs['data-mode'] === 'quiet' && a.timers.size === 0);
+  check('owl: it starts awake and plans a blink', a.attrs['data-mode'] === 'awake' && a.timers.size === 1);
+  a.demo('quiet');
+  check('owl: the demo\'s first mode (Quiet) is not followed, so the owl stays awake and blinking', a.attrs['data-mode'] === 'awake' && a.timers.size === 1);
   a.demo('aware');
   check('owl: the demo picks Aware, and the owl now plans a blink 3.8 to 5.2 s ahead', a.attrs['data-mode'] === 'aware' && a.timers.size === 1 && a.delays()[0] >= 3800 && a.delays()[0] <= 5200, JSON.stringify(a.delays()));
   a.fire();
@@ -385,9 +387,13 @@ for (const rel of pages) {
   a.demo('quiet');
   check('owl: back to Quiet the eyes shut: no blink waits and none is half done', a.attrs['data-mode'] === 'quiet' && a.timers.size === 0 && !a.classes.has('bk'));
   const early = runOwl({ demo: { kind: 'immersion' } });
-  check('owl: if the demo spoke before the script ran, it starts in that mood', early.attrs['data-mode'] === 'immersion' && early.timers.size === 1);
+  early.demo('immersion');
+  check('owl: if the demo spoke before the script ran, its starting mode is not followed either', early.attrs['data-mode'] === 'awake' && early.timers.size === 1);
+  early.demo('quiet');
+  early.demo('immersion');
+  check('owl: after the first change, choosing the starting mode again is followed', early.attrs['data-mode'] === 'immersion');
   const rm = runOwl({ reduced: true, demo: { kind: 'aware' } });
-  rm.demo('aware');
+  rm.demo('quiet'); rm.demo('aware');
   check('owl: with reduced motion it takes the mode\'s pose but never blinks', rm.attrs['data-mode'] === 'aware' && rm.timers.size === 0);
   const gone = runOwl({ demo: { kind: 'aware' } });
   gone.screen(false);

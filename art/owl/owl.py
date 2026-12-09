@@ -383,7 +383,7 @@ def web_markup():
             out.append(el(op, "o-dot") if op["part"] == "dot" else el(op))
     out.append("</g></g></g>")
     # the still pose a visitor gets without the script is the quiet one, which is also the demo's first mode
-    return ('<svg class="owl" data-mode="quiet" viewBox="0 0 400 400" width="300" height="300" aria-hidden="true" focusable="false">\n'
+    return ('<svg class="owl" data-mode="awake" viewBox="0 0 400 400" width="300" height="300" aria-hidden="true" focusable="false">\n'
             "<defs>" + "".join(defs.items) + "".join(clips) + "</defs>\n" + "\n".join(out) + "\n</svg>\n")
 
 
