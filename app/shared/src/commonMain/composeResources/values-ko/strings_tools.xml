@@ -13,6 +13,7 @@
     <string name="devices_switch_hint">다른 기기에서 무언가 재생 중일 때 전환할 수 있어요.</string>
     <string name="devices_manage_note">Ruru는 기기 사이에서 소리만 옮겨요. 기기를 삭제하거나 잊게 하지 않아요. 페어링하거나 삭제하려면 시스템의 Bluetooth 설정을 쓰세요.</string>
     <string name="message_switch_needs_playback">헤드폰이 아직 전환할 수 없어요. 다른 기기에서 오디오를 재생한 뒤 다시 시도하세요.</string>
+    <string name="message_nothing_playing">제어할 재생 중인 소리가 없어요. 컴퓨터나 휴대폰에서 재생을 시작한 뒤 다시 시도하세요.</string>
     <string name="setting_touch_controls">터치 컨트롤</string>
     <string name="setting_touch_controls_hint">이어컵을 쓸고 눌러 볼륨, 일시정지, 건너뛰기를 조작해요</string>
     <string name="tools_find_title">내 헤드폰 찾기</string>

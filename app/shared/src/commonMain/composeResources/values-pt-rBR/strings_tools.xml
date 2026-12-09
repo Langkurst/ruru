@@ -13,6 +13,7 @@
     <string name="devices_switch_hint">A troca funciona enquanto o outro dispositivo está tocando algo.</string>
     <string name="devices_manage_note">O Ruru só move o som entre dispositivos. Ele nunca remove nem esquece um. Para parear ou remover, use as configurações de Bluetooth do sistema.</string>
     <string name="message_switch_needs_playback">O fone ainda não pode trocar. Toque algo no outro dispositivo e tente de novo.</string>
+    <string name="message_nothing_playing">Não há nada tocando para controlar. Toque algo no computador ou no celular e tente de novo.</string>
     <string name="setting_touch_controls">Controles por toque</string>
     <string name="setting_touch_controls_hint">Deslize e toque na concha para volume, pausa e pular</string>
     <string name="tools_find_title">Encontrar meu fone</string>

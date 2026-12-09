@@ -13,6 +13,7 @@
     <string name="devices_switch_hint">もう一方の機器が何か再生している間に切り替えできます。</string>
     <string name="devices_manage_note">Ruru は音声を機器間で移すだけで、機器を削除したり忘れさせたりはしません。ペアリングや削除は、システムの Bluetooth 設定で行ってください。</string>
     <string name="message_switch_needs_playback">ヘッドホンはまだ切り替えられません。もう一方の機器で再生を始めてから、もう一度試してください。</string>
+    <string name="message_nothing_playing">操作できる再生中の音声がありません。パソコンやスマートフォンで再生を始めてから、もう一度試してください。</string>
     <string name="setting_touch_controls">タッチ操作</string>
     <string name="setting_touch_controls_hint">ハウジングをスワイプやタップして、音量、一時停止、スキップを操作します</string>
     <string name="tools_find_title">ヘッドホンを探す</string>

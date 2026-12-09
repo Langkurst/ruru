@@ -20,6 +20,7 @@ import io.github.langkurst.ruru.link.LinkRoute
 import io.github.langkurst.ruru.link.RfcommConnectException
 import io.github.langkurst.ruru.link.UnresponsiveLinkException
 import io.github.langkurst.ruru.link.Words
+import io.github.langkurst.ruru.protocol.BmapException
 import io.github.langkurst.ruru.session.QcUltra2Protocol
 import io.github.langkurst.ruru.session.SinkSessionLog
 import io.github.langkurst.ruru.session.StateCommands
@@ -308,7 +309,7 @@ class HeadsetController(
         } catch (e: CancellationException) {
             throw e
         } catch (e: HeadphoneCommandException) {
-            message.value = plainMessage(e.message)
+            message.value = if (name == "playback") transportMessage(e) else plainMessage(e.message)
             if (name in TIMED) LogRing.add('W', "App", "$name: refused after ${asked.elapsedNow().inWholeMilliseconds} ms (${e.message})")
             return false
         }
@@ -594,6 +595,16 @@ class HeadsetController(
                 text == QcUltra2Protocol.UNSUPPORTED_MESSAGE -> Words("message_unsupported")
                 else -> supportNoteKey(text)?.let { Words(it) } ?: Words("message_verbatim", text)
             }
+        }
+
+        /**
+         * Play, pause, next and previous: when the headphones themselves answer with an error (most often because
+         * nothing is playing for them to control) the person is told that, not to open an issue. A firmware that
+         * cannot do it at all, a lost link and a missing answer keep their own words from [plainMessage].
+         */
+        fun transportMessage(e: HeadphoneCommandException): Words {
+            val refusal = e.cause as? BmapException
+            return if (refusal != null && !refusal.operatorNotSupported) Words("message_nothing_playing") else plainMessage(e.message)
         }
 
         private val NOT_ACCEPTED = Words("message_not_accepted")

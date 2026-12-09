@@ -13,6 +13,7 @@
     <string name="devices_switch_hint">Switching works while the other device is playing something.</string>
     <string name="devices_manage_note">Ruru only moves the sound between devices. It never removes or forgets one. To pair or remove a device, use your system's Bluetooth settings.</string>
     <string name="message_switch_needs_playback">The headphones can't switch yet. Start playing audio on the other device, then try again.</string>
+    <string name="message_nothing_playing">Nothing is playing to control. Start something on your computer or phone, then try again.</string>
     <string name="setting_touch_controls">Touch controls</string>
     <string name="setting_touch_controls_hint">Swipe and tap the ear cup for volume, pause and skip</string>
     <string name="tools_find_title">Find my headphones</string>

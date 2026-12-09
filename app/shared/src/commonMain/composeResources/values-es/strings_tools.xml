@@ -13,6 +13,7 @@
     <string name="devices_switch_hint">El cambio funciona mientras el otro dispositivo reproduce algo.</string>
     <string name="devices_manage_note">Ruru solo pasa el sonido de un dispositivo a otro. Nunca elimina ni olvida ninguno. Para emparejar o quitar uno, usa los ajustes de Bluetooth de tu sistema.</string>
     <string name="message_switch_needs_playback">Los auriculares aún no pueden cambiar. Reproduce audio en el otro dispositivo y vuelve a intentarlo.</string>
+    <string name="message_nothing_playing">No hay nada en reproducción que controlar. Pon algo en el ordenador o el móvil y vuelve a intentarlo.</string>
     <string name="setting_touch_controls">Controles táctiles</string>
     <string name="setting_touch_controls_hint">Desliza y toca la almohadilla para volumen, pausa y saltar</string>
     <string name="tools_find_title">Encontrar mis auriculares</string>

@@ -13,6 +13,7 @@
     <string name="devices_switch_hint">另一台设备正在播放内容时，才能切换。</string>
     <string name="devices_manage_note">Ruru 只在设备之间转移声音，从不移除或忘记设备。要配对或移除设备，请使用系统的蓝牙设置。</string>
     <string name="message_switch_needs_playback">耳机暂时无法切换。请先在另一台设备上播放音频，再试一次。</string>
+    <string name="message_nothing_playing">当前没有可控制的播放内容。请先在电脑或手机上播放音频，再试一次。</string>
     <string name="setting_touch_controls">触控</string>
     <string name="setting_touch_controls_hint">在耳罩上滑动或点按，可调音量、暂停和切歌</string>
     <string name="tools_find_title">查找我的耳机</string>

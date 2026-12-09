@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.app
 
+import io.github.langkurst.ruru.core.HeadphoneCommandException
 import io.github.langkurst.ruru.core.HeadphoneEq
 import io.github.langkurst.ruru.core.NoiseSettings
 import io.github.langkurst.ruru.link.ByteTransport
@@ -10,7 +11,10 @@ import io.github.langkurst.ruru.link.LinkRoute
 import io.github.langkurst.ruru.link.RouteKind
 import io.github.langkurst.ruru.link.Logging
 import io.github.langkurst.ruru.link.Words
+import io.github.langkurst.ruru.protocol.BmapError
+import io.github.langkurst.ruru.protocol.BmapException
 import io.github.langkurst.ruru.protocol.BmapOperator
+import io.github.langkurst.ruru.protocol.FunctionAddress
 import io.github.langkurst.ruru.protocol.bose.QcUltra2
 import io.github.langkurst.ruru.session.QcUltra2Protocol
 import io.github.langkurst.ruru.virtual.VirtualProfile
@@ -223,6 +227,15 @@ class HeadsetControllerTest {
         assertFalse("[" in message.toString(), "protocol text reached the screen: $message")
         assertFalse("slot" in message.toString().lowercase(), "the word slot reached the screen: $message")
         c.stop()
+    }
+
+    @Test
+    fun `a play press the headphones refuse says nothing is playing`() {
+        val refused = BmapException(FunctionAddress(5, 3), BmapError.INVALID_STATE, null)
+        assertEquals(Words("message_nothing_playing"), HeadsetController.transportMessage(HeadphoneCommandException(refused.message!!, refused)))
+        val noSupport = BmapException(FunctionAddress(5, 3), BmapError.OP_NOT_SUPPORTED, null)
+        assertEquals(Words("message_firmware_unsupported"), HeadsetController.transportMessage(HeadphoneCommandException(HeadphoneCommandException.FIRMWARE_UNSUPPORTED_MESSAGE, noSupport)))
+        assertEquals(Words("message_no_answer"), HeadsetController.transportMessage(HeadphoneCommandException("[5.3]: no reply from the headphones")))
     }
 
     @Test
