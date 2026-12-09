@@ -18,7 +18,7 @@
     <string name="support_why_adverts">非対応: Apple は Mac や iPhone のアプリに AirPods や Beats を読み取らせません。</string>
     <string name="support_why_usb_android">まだ非対応: Android では Ruru はまだ USB ヘッドセットに接続できません。</string>
     <string name="support_why_usb_iphone">非対応: iPhone のアプリは USB ヘッドセットの操作にアクセスできません。</string>
-    <string name="tools_lab_title">ラボ</string>
+    <string name="tools_lab_title">ヘッドホンレポート</string>
     <string name="tools_lab_text">ヘッドホンが報告する内容を1項目ずつ読み取り、一覧にします。読み取るだけで、ヘッドホンは何も変わりません。</string>
     <string name="tools_lab_note">一覧にはアドレスとシリアル番号は含まれません。共有する前に確認してください。</string>
     <string name="tools_lab_start">スキャンを実行</string>
@@ -35,4 +35,10 @@
     <string name="pairing_question_plain">ヘッドホンが Ruru とのペアリングを求めています。自分で開始した場合のみペアリングを選んでください。</string>
     <string name="pairing_pair">ペアリング</string>
     <string name="pairing_not_now">今はしない</string>
+    <string name="tools_lab_review">確認して送る</string>
+    <string name="tools_lab_review_note">これがレポートの全文です。Bluetoothアドレス、シリアル番号、あなたの名前はすでに除いてあります。送信を押すまで、コピーも表示も行いません。</string>
+    <string name="tools_lab_send">送信</string>
+    <string name="tools_lab_back">戻る</string>
+    <string name="tools_lab_report_copied">レポートはクリップボードにあります。ブラウザで開いた Headphones report フォームに貼り付けて、Submit を選んでください。</string>
+    <string name="tools_lab_report_no_browser">レポートはクリップボードにあります。github.com/Langkurst/ruru/issues/new を開き、Headphones report を選んで貼り付けてください。</string>
 </resources>

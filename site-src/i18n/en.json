@@ -157,7 +157,7 @@
   "sup.l2": "Experimental: built from published research and a simulated headset, not yet tried on real hardware. Something may be off.",
   "sup.l3": "Battery only: Ruru shows the battery and changes nothing.",
   "sup.l4": "Not possible: an iPhone can't open the Bluetooth service that Sony, Sennheiser, Soundcore and Skullcandy headphones use, and Apple doesn't let a Mac or an iPhone app read the battery of AirPods or Beats. Logitech headsets aren't possible on Android and iPhone yet, because Ruru reaches them over USB from a computer.",
-  "sup.soon": "Coming soon: a Headphone report in the app. It asks your headphones what they support and changes nothing, takes out the Bluetooth address and serial number, and shows you the whole report before you choose to send it. Reports from owners will move makers from Experimental to Tested.",
+  "sup.soon": "In the app, the Headphones report reads what your headphones support and changes nothing. It takes out the Bluetooth address and serial number, and shows you the whole report before you choose to send it. Reports from owners move makers from Experimental to Tested.",
 
   "hp.title": "Headphones",
   "hp.tested": "Ruru has been tested with QC Ultra Headphones (1st Gen).",
@@ -169,7 +169,7 @@
   "hp.item5": "QC Earbuds II and QC Earbuds (2020)",
   "hp.item6": "Ultra Open Earbuds",
   "hp.item7": "Noise Cancelling Headphones 700",
-  "hp.report": "Tried Ruru with one of these? <a>Tell me on GitHub</a>. Use the Headphones report form, and paste the report from the bottom of the app.",
+  "hp.report": "Tried Ruru with one of these? <a>Tell me on GitHub</a>. Open Tools in Ruru and choose Review and send: you see the whole report first, then paste it into the Headphones report form.",
 
   "priv.title": "Privacy",
   "priv.p1": "Ruru talks to your headphones. It uses the internet only when you press a button. Check for updates asks GitHub for the newest version and downloads it. On Windows, Download and install Equalizer APO fetches that one program from SourceForge and checks it before opening it.",

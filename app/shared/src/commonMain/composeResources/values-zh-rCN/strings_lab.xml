@@ -18,7 +18,7 @@
     <string name="support_why_adverts">无法支持:Apple 不允许 Mac 或 iPhone 应用读取 AirPods 或 Beats。</string>
     <string name="support_why_usb_android">暂不支持: Ruru 在 Android 上还无法连接 USB 耳机。</string>
     <string name="support_why_usb_iphone">无法支持: iPhone 应用无法访问 USB 耳机的控制。</string>
-    <string name="tools_lab_title">实验室</string>
+    <string name="tools_lab_title">耳机报告</string>
     <string name="tools_lab_text">逐项读取耳机报告的内容并列出来。只读取,不会更改耳机上的任何设置。</string>
     <string name="tools_lab_note">列表不含地址和序列号。分享前请先看一遍。</string>
     <string name="tools_lab_start">开始扫描</string>
@@ -35,4 +35,10 @@
     <string name="pairing_question_plain">耳机请求与 Ruru 配对。只有在你自己发起时才选择配对。</string>
     <string name="pairing_pair">配对</string>
     <string name="pairing_not_now">暂不</string>
+    <string name="tools_lab_review">检查并发送</string>
+    <string name="tools_lab_review_note">这是完整的报告。蓝牙地址、序列号和你的名字都已去掉。在你按“发送”之前，不会复制或打开任何内容。</string>
+    <string name="tools_lab_send">发送</string>
+    <string name="tools_lab_back">返回</string>
+    <string name="tools_lab_report_copied">报告已在剪贴板中。请粘贴到浏览器中打开的 Headphones report 表单，然后选择 Submit。</string>
+    <string name="tools_lab_report_no_browser">报告已在剪贴板中。请打开 github.com/Langkurst/ruru/issues/new，选择 Headphones report 并粘贴。</string>
 </resources>

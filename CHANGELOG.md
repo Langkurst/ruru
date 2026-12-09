@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Headphones report
+
+- The Lab on the Tools page is now the Headphones report. Run scan reads what your headphones support and changes
+  nothing. Review and send shows the whole report, with Bluetooth addresses, serial numbers and your names taken out.
+  Press Send and Ruru copies it and opens the Headphones report form on GitHub, with the version and system filled in.
+  Ruru sends nothing itself, and nothing is copied or opened until you press Send.
+- The website no longer says the report is coming.
+
 ## 0.3.8 (9 December 2026)
 
 ### New look

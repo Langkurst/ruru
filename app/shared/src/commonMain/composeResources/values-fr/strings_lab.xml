@@ -18,7 +18,7 @@
     <string name="support_why_adverts">Impossible : Apple ne laisse pas une app Mac ou iPhone lire les AirPods ou Beats.</string>
     <string name="support_why_usb_android">Pas encore possible : Ruru n'atteint pas encore les casques USB sous Android.</string>
     <string name="support_why_usb_iphone">Impossible : une app iPhone ne peut pas atteindre les commandes d'un casque USB.</string>
-    <string name="tools_lab_title">Labo</string>
+    <string name="tools_lab_title">Rapport du casque</string>
     <string name="tools_lab_text">Lit ce que votre casque indique, élément par élément, et en dresse la liste. Il ne fait que lire : rien ne change sur le casque.</string>
     <string name="tools_lab_note">La liste omet les adresses et les numéros de série. Relisez-la avant de la partager.</string>
     <string name="tools_lab_start">Lancer l'analyse</string>
@@ -36,4 +36,10 @@
     <string name="pairing_question_plain">Votre casque demande à s'associer à Ruru. Choisissez Associer seulement si c'est vous qui l'avez lancé.</string>
     <string name="pairing_pair">Associer</string>
     <string name="pairing_not_now">Pas maintenant</string>
+    <string name="tools_lab_review">Relire et envoyer</string>
+    <string name="tools_lab_review_note">Voici le rapport complet. Les adresses Bluetooth, les numéros de série et vos noms sont déjà retirés. Rien n\'est copié ni ouvert avant que vous appuyiez sur Envoyer.</string>
+    <string name="tools_lab_send">Envoyer</string>
+    <string name="tools_lab_back">Retour</string>
+    <string name="tools_lab_report_copied">Le rapport est dans le presse-papiers. Collez-le dans le formulaire Headphones report ouvert dans votre navigateur, puis choisissez Submit.</string>
+    <string name="tools_lab_report_no_browser">Le rapport est dans le presse-papiers. Ouvrez github.com/Langkurst/ruru/issues/new, choisissez Headphones report et collez-le là.</string>
 </resources>

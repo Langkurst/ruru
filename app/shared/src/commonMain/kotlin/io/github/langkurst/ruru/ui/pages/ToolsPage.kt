@@ -97,7 +97,7 @@ internal fun ToolPanels(state: AppState, controller: HeadsetController, appVersi
 }
 
 /** What the Lab's report buttons last did. */
-private enum class LabDone { Copied, Bug, BugNoBrowser }
+private enum class LabDone { Copied, Bug, BugNoBrowser, Report, ReportNoBrowser }
 
 /**
  * The Lab: a scan that only reads. It asks the open session to read what the headphones report (GET only,
@@ -119,6 +119,8 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
     var done by remember(phase) { mutableStateOf<LabDone?>(null) }
     // The full report: the headset facts, the support tier, the Lab's list once it has run, and the recent log, with the private text taken out.
     fun report(): String = ConnectionReport.build(state, appVersion, lab = (phase as? LabState.Done)?.lines)
+    // The Headphones report: the whole text is shown first, and nothing opens or is copied until Send is pressed.
+    var reviewing by remember(phase) { mutableStateOf<String?>(null) }
     Panel(stringResource(Res.string.tools_lab_title), Modifier.cardMaxWidth(620.dp)) {
         Txt(stringResource(Res.string.tools_lab_text), Ruru.type.body, c.ink2, Modifier.widthIn(max = HintMaxWidth))
         Spacer(Modifier.height(4.dp))
@@ -126,6 +128,7 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
         Spacer(Modifier.height(12.dp))
         ButtonRow {
             QuietButton(stringResource(Res.string.tools_lab_start), lab::start, enabled = phase != LabState.Scanning)
+            QuietButton(stringResource(Res.string.tools_lab_review), { reviewing = report() }, enabled = phase != LabState.Scanning)
             QuietButton(stringResource(if (done == LabDone.Copied) Res.string.tools_lab_copied else Res.string.tools_lab_copy), {
                 clipboard.setText(AnnotatedString(report()))
                 done = LabDone.Copied
@@ -137,7 +140,37 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
                 done = if (opened) LabDone.Bug else LabDone.BugNoBrowser
             })
         }
+        reviewing?.let { text ->
+            Spacer(Modifier.height(12.dp))
+            Txt(stringResource(Res.string.tools_lab_review_note), Ruru.type.small, c.ink2, Modifier.widthIn(max = HintMaxWidth))
+            Spacer(Modifier.height(8.dp))
+            // The whole report, exactly as it will go on the clipboard.
+            Column(
+                Modifier.fillMaxWidth().clip(Shapes.Row).background(c.bough).border(1.dp, c.line, Shapes.Row)
+                    .heightIn(max = 360.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Txt(text, Ruru.type.mono, c.ink2)
+            }
+            Spacer(Modifier.height(8.dp))
+            ButtonRow {
+                QuietButton(stringResource(Res.string.tools_lab_send), {
+                    clipboard.setText(AnnotatedString(text))
+                    val opened = runCatching { browser.openUri(BugReportLink.headphonesReport(state, appVersion)) }.isSuccess
+                    done = if (opened) LabDone.Report else LabDone.ReportNoBrowser
+                    reviewing = null
+                })
+                QuietButton(stringResource(Res.string.tools_lab_back), { reviewing = null })
+            }
+        }
         when (done) {
+            LabDone.Report -> {
+                Spacer(Modifier.height(8.dp))
+                Txt(stringResource(Res.string.tools_lab_report_copied), Ruru.type.small, c.ink2, Modifier.widthIn(max = HintMaxWidth))
+            }
+            LabDone.ReportNoBrowser -> {
+                Spacer(Modifier.height(8.dp))
+                Txt(stringResource(Res.string.tools_lab_report_no_browser), Ruru.type.small, c.ink2, Modifier.widthIn(max = HintMaxWidth))
+            }
             LabDone.Bug -> {
                 Spacer(Modifier.height(8.dp))
                 Txt(stringResource(Res.string.tools_lab_bug_copied), Ruru.type.small, c.ink2, Modifier.widthIn(max = HintMaxWidth))

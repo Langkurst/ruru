@@ -18,7 +18,7 @@
     <string name="support_why_adverts">Not possible: Apple doesn't let a Mac or an iPhone app read AirPods or Beats.</string>
     <string name="support_why_usb_android">Not possible yet: Ruru can't reach USB headsets on Android.</string>
     <string name="support_why_usb_iphone">Not possible: an iPhone app can't reach a USB headset's controls.</string>
-    <string name="tools_lab_title">Lab</string>
+    <string name="tools_lab_title">Headphones report</string>
     <string name="tools_lab_text">Reads what your headphones report, one item at a time, and lists it. It only reads: nothing on the headphones changes.</string>
     <string name="tools_lab_note">The list leaves out addresses and serial numbers. Look it over before you share it.</string>
     <string name="tools_lab_start">Run scan</string>
@@ -36,4 +36,10 @@
     <string name="pairing_question_plain">Your headphones are asking to pair with Ruru. Choose Pair only if you started this.</string>
     <string name="pairing_pair">Pair</string>
     <string name="pairing_not_now">Not now</string>
+    <string name="tools_lab_review">Review and send</string>
+    <string name="tools_lab_review_note">This is the whole report. Bluetooth addresses, serial numbers and your names are already left out. Nothing is copied or opened until you press Send.</string>
+    <string name="tools_lab_send">Send</string>
+    <string name="tools_lab_back">Back</string>
+    <string name="tools_lab_report_copied">The report is on your clipboard. Paste it into the Headphones report form that opened in your browser, then choose Submit.</string>
+    <string name="tools_lab_report_no_browser">The report is on your clipboard. Open github.com/Langkurst/ruru/issues/new, choose Headphones report and paste it there.</string>
 </resources>

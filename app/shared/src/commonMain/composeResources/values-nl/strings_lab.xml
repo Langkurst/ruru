@@ -18,7 +18,7 @@
     <string name="support_why_adverts">Niet mogelijk: Apple laat een Mac- of iPhone-app AirPods of Beats niet uitlezen.</string>
     <string name="support_why_usb_android">Nog niet mogelijk: Ruru kan op Android nog geen USB-headsets bereiken.</string>
     <string name="support_why_usb_iphone">Niet mogelijk: een iPhone-app kan de bediening van een USB-headset niet bereiken.</string>
-    <string name="tools_lab_title">Lab</string>
+    <string name="tools_lab_title">Koptelefoonrapport</string>
     <string name="tools_lab_text">Leest wat je koptelefoon meldt, item voor item, en zet het in een lijst. Het leest alleen: er verandert niets aan de koptelefoon.</string>
     <string name="tools_lab_note">De lijst laat adressen en serienummers weg. Bekijk hem voordat je hem deelt.</string>
     <string name="tools_lab_start">Scan starten</string>
@@ -36,4 +36,10 @@
     <string name="pairing_question_plain">Je koptelefoon wil koppelen met Ruru. Kies Koppelen alleen als jij dit hebt gestart.</string>
     <string name="pairing_pair">Koppelen</string>
     <string name="pairing_not_now">Niet nu</string>
+    <string name="tools_lab_review">Bekijken en versturen</string>
+    <string name="tools_lab_review_note">Dit is het hele rapport. Bluetooth-adressen, serienummers en je namen zijn er al uit. Er wordt niets gekopieerd of geopend voordat je op Versturen drukt.</string>
+    <string name="tools_lab_send">Versturen</string>
+    <string name="tools_lab_back">Terug</string>
+    <string name="tools_lab_report_copied">Het rapport staat op je klembord. Plak het in het formulier Headphones report dat in je browser is geopend en kies Submit.</string>
+    <string name="tools_lab_report_no_browser">Het rapport staat op je klembord. Open github.com/Langkurst/ruru/issues/new, kies Headphones report en plak het daar.</string>
 </resources>

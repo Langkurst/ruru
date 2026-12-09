@@ -18,7 +18,7 @@
     <string name="support_why_adverts">Não é possível: a Apple não deixa um app de Mac ou iPhone ler AirPods ou Beats.</string>
     <string name="support_why_usb_android">Ainda não é possível: o Ruru ainda não alcança headsets USB no Android.</string>
     <string name="support_why_usb_iphone">Não é possível: um app de iPhone não alcança os controles de um headset USB.</string>
-    <string name="tools_lab_title">Laboratório</string>
+    <string name="tools_lab_title">Relatório dos fones</string>
     <string name="tools_lab_text">Lê o que o seu fone informa, item por item, e lista tudo. Só lê: nada muda no fone.</string>
     <string name="tools_lab_note">A lista deixa de fora endereços e números de série. Confira antes de compartilhar.</string>
     <string name="tools_lab_start">Iniciar análise</string>
@@ -36,4 +36,10 @@
     <string name="pairing_question_plain">O seu fone quer parear com o Ruru. Escolha Parear só se foi você que iniciou.</string>
     <string name="pairing_pair">Parear</string>
     <string name="pairing_not_now">Agora não</string>
+    <string name="tools_lab_review">Revisar e enviar</string>
+    <string name="tools_lab_review_note">Este é o relatório completo. Endereços Bluetooth, números de série e seus nomes já foram removidos. Nada é copiado nem aberto até você tocar em Enviar.</string>
+    <string name="tools_lab_send">Enviar</string>
+    <string name="tools_lab_back">Voltar</string>
+    <string name="tools_lab_report_copied">O relatório está na área de transferência. Cole no formulário Headphones report aberto no navegador e escolha Submit.</string>
+    <string name="tools_lab_report_no_browser">O relatório está na área de transferência. Abra github.com/Langkurst/ruru/issues/new, escolha Headphones report e cole lá.</string>
 </resources>
