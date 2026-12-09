@@ -673,7 +673,7 @@ main > section:not(.works) > p { max-width: 42rem; }
 }
 @media (max-width: 859px) {
   .owl-hero { height: 380px; }
-  .owl { --ow: 150px; left: 76%; top: 35%; opacity: .6; }
+  .owl { --ow: 150px; left: 76%; top: 35%; opacity: .2; }
 }
 .o-br, .o-sway { transform-origin: 200px 354px; }
 .o-op { transform-origin: 200px 198px; }

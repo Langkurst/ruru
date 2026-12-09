@@ -11,7 +11,7 @@ import kotlin.math.sqrt
 
 /**
  * What the owl is doing all the time (docs/DESIGN.md, "Ruru the owl"). The mood sets the eyes, the headphones and the loop it moves in.
- * The numbers come from .plan/owl-v2.md, and the shapes from the design source (owl3.py).
+ * The numbers come from docs/DESIGN.md ("Ruru the owl"), and the shapes from the design source (art/owl/owl.py).
  */
 enum class OwlMood {
     /** Open eyes, blinks now and then. The default. */

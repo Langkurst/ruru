@@ -24,7 +24,7 @@ import kotlin.math.min
 import kotlin.math.sqrt
 
 /**
- * Ruru the owl, drawn from the design source (`_private/owl/owl3.py`): the same shapes, colours and draw order, in a 400 x 400 cell that is
+ * Ruru the owl, drawn from the design source (`art/owl/owl.py`): the same shapes, colours and draw order, in a 400 x 400 cell that is
  * scaled to the canvas. [OwlPose] says what the owl is doing; [RuruOwl] moves it, and [OwlMark] and [OwlPainter] draw the still Awake pose.
  */
 object OwlColours {

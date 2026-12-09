@@ -117,7 +117,7 @@ The rules that keep it smooth:
 
 ### Ruru the owl
 
-The owl is the one in `_private/owl/owl3.py` (the design source, kept out of the repository), drawn in a 400 by 400 cell scaled to the
+The owl is the one in `art/owl/owl.py` (the design source, which also draws the icons and the website owl), drawn in a 400 by 400 cell scaled to the
 size it is given: a round brown body lit from the top left, a cream chest with chevrons, wings with spots, big yellow eyes on a dark mask,
 pale brows, a small beak, cheeks, and slim black headphones with a yellow dot on each cup. At 40dp and under (and in every icon of 32px or
 less) the small owl is drawn: no crown speckles, chest chevrons, wing spots, second glint or band highlight, and the eye lines and brows are

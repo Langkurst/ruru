@@ -8,7 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-/** The owl's motion spec (.plan/owl-v2.md) as numbers: each mood and each reaction at chosen times. No drawing here. */
+/** The owl's motion spec (docs/DESIGN.md, "Ruru the owl") as numbers: each mood and each reaction at chosen times. No drawing here. */
 class OwlPoseTest {
     private fun near(expected: Float, actual: Float, tol: Float = 0.002f, what: String = "") =
         assertTrue(abs(expected - actual) <= tol, "$what expected $expected but was $actual")
