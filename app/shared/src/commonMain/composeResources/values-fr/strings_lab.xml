@@ -37,7 +37,7 @@
     <string name="pairing_pair">Associer</string>
     <string name="pairing_not_now">Pas maintenant</string>
     <string name="tools_lab_review">Relire et envoyer</string>
-    <string name="tools_lab_review_note">Voici le rapport complet. Les adresses Bluetooth, les numéros de série et vos noms sont déjà retirés. Rien n\'est copié ni ouvert avant que vous appuyiez sur Envoyer.</string>
+    <string name="tools_lab_review_note">Voici le rapport complet. Les adresses Bluetooth, les numéros de série et vos noms sont déjà retirés. Rien n'est copié ni ouvert avant que vous appuyiez sur Envoyer.</string>
     <string name="tools_lab_send">Envoyer</string>
     <string name="tools_lab_back">Retour</string>
     <string name="tools_lab_report_copied">Le rapport est dans le presse-papiers. Collez-le dans le formulaire Headphones report ouvert dans votre navigateur, puis choisissez Submit.</string>
