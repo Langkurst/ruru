@@ -57,7 +57,7 @@
     "  float rq = (floor(rc * 9.0) + 0.5) / 9.0;",
     "  float r = mix(rc, rq, u_calm);",
     "  r += (fract(a.w * 37.0) - 0.5) * 0.06 * (1.0 - 0.8 * u_calm);",
-    "  float ang = a.x + u_T * 0.1 / (0.35 + r) + u_swirl * (3.0 * r + u_T * 0.08);",
+    "  float ang = a.x + u_T * 0.05 / (0.35 + r) + u_swirl * (3.0 * r + u_T * 0.04);",
     "  vec2 p = u_c + vec2(cos(ang), sin(ang)) * r * u_R;",
     "  p += vec2(sin(u_T * 0.6 + a.z * 5.0 + a.x), cos(u_T * 0.5 + a.z * 3.0 - a.x * 2.0)) * (1.0 - u_calm) * (6.0 + 10.0 * a.w);",
     "  vec2 d = u_p - p;",

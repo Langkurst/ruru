@@ -27,6 +27,7 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
+<link rel="preload" href="/fonts/HubotSans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
@@ -105,11 +106,12 @@
 <header class="header">
   <a class="brand" href="#top"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
-    <a class="optional" href="#compare">比較</a>
+    <a href="#features">機能</a>
     <a href="/ja/eq/">ライブラリ</a>
+    <a class="optional" href="#compare">比較</a>
     <a class="optional" href="#privacy">プライバシー</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">要望と不具合</a>
-    <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>ソースコード</a>
   </nav>
   <div class="tools">
     <div class="lang">
@@ -128,7 +130,7 @@
         <option value="/pl/" lang="pl">Polski</option>
       </select>
     </div>
-    <a class="pill optional" href="#support">応援</a>
+    <a class="pill optional" href="https://ko-fi.com/keaclip" rel="noopener">Ko-fiで応援</a>
     <a class="pill primary" href="#download">ダウンロード</a>
   </div>
 </header>
@@ -200,12 +202,15 @@
 
 <main id="top">
   <section class="hero">
-    <h1>Ruruは、ヘッドホンを操作するアプリです。 <span class="dim">リスニングモード、音、バッテリー、接続機器を、すべてのパソコンとスマートフォンで無料で使えます。</span></h1>
+    <h1>ヘッドホンの音のための、無料のオープンソースアプリ。</h1>
+    <p class="hero-sub">リスニングモードを切り替え、イコライザーで音を整え、イコライザーの設定をほかのリスナーと共有できます。アカウントは要りません。</p>
     <div class="cta">
       <a class="pill primary big" id="hero-button" href="#download">ダウンロード</a>
-      <a class="pill big" href="https://github.com/Langkurst/ruru">GitHubで見る<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="pill big" href="/ja/eq/">共有されたイコライザーを見る<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <p class="version" id="version"><a href="https://github.com/Langkurst/ruru/releases/latest">最新バージョンはGitHubにあります。</a></p>
+    <p class="tested">Bose QuietComfort Ultraヘッドホンで確認済みです。ほかのメーカーは試験的な対応です。</p>
+    <p class="invite">オープンに作っています。<a href="eq/share/">イコライザープロファイルを共有</a>するか、GitHubで機能を提案してください。</p>
     <div class="star">
       <p class="star-text"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Ruruはオープンソースです。気に入ったら、GitHubでスターを付けてください。ほかの人が見つけやすくなります。</p>
       <a class="pill sm star-btn" href="https://github.com/Langkurst/ruru"><svg class="star-i" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"/></svg><span>GitHubでスターを付ける</span><span class="count" id="stars" hidden></span></a>
@@ -465,6 +470,22 @@
       </div>
     </div>
       <p class="after-feats sr">Ruruは、ヘッドホンのファームウェアを更新しません。更新にはメーカーのアプリを使ってください。</p>
+    </div>
+  </section>
+
+<section id="open-source" class="sec sr">
+    <div class="sec-head"><h2>オープンソース</h2></div>
+    <div class="sec-body">
+      <p>Ruruは無料で、MITライセンスのオープンソースです。だれでもコードを読み、何をしているか確かめ、変更を提案できます。</p>
+      <p>コード、変更履歴、不具合と提案の一覧は、すべてGitHubにあります。</p>
+      <p class="cta"><a class="pill big" href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>コードを見る</a><a class="pill big" href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">変更履歴</a></p>
+    </div>
+  </section>
+
+  <section id="soon" class="sec sr">
+    <div class="sec-head"><h2>近日公開</h2></div>
+    <div class="sec-body">
+      <p>次の機能は計画中で、まだできていません。共有イコライザープロファイルへのコメント、ニックネーム用のカスタマイズできるフクロウ、参加日とサポーターバッジが付いたプロフィールページです。Ruruを使うのにも、ライブラリを見るのにも、アカウントは要りません。アカウントは任意で、コミュニティ機能のためだけに使います。</p>
     </div>
   </section>
 

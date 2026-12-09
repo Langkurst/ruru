@@ -27,6 +27,7 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
+<link rel="preload" href="/fonts/HubotSans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/styles.css">
@@ -105,11 +106,12 @@
 <header class="header">
   <a class="brand" href="#top"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
-    <a class="optional" href="#compare">비교</a>
+    <a href="#features">기능</a>
     <a href="/ko/eq/">라이브러리</a>
+    <a class="optional" href="#compare">비교</a>
     <a class="optional" href="#privacy">개인정보</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">건의 및 버그</a>
-    <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+    <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>소스 코드</a>
   </nav>
   <div class="tools">
     <div class="lang">
@@ -128,7 +130,7 @@
         <option value="/pl/" lang="pl">Polski</option>
       </select>
     </div>
-    <a class="pill optional" href="#support">후원</a>
+    <a class="pill optional" href="https://ko-fi.com/keaclip" rel="noopener">Ko-fi에서 후원</a>
     <a class="pill primary" href="#download">다운로드</a>
   </div>
 </header>
@@ -200,12 +202,15 @@
 
 <main id="top">
   <section class="hero">
-    <h1>Ruru가 헤드폰을 다뤄 줘요. <span class="dim">청취 모드, 소리, 배터리, 기기를 모든 컴퓨터와 휴대폰에서 무료로 쓸 수 있어요.</span></h1>
+    <h1>헤드폰 소리를 위한 무료 오픈 소스 앱이에요.</h1>
+    <p class="hero-sub">청취 모드를 바꾸고, 이퀄라이저로 소리를 맞추고, 이퀄라이저 설정을 다른 사람들과 나눌 수 있어요. 계정은 필요 없어요.</p>
     <div class="cta">
       <a class="pill primary big" id="hero-button" href="#download">다운로드</a>
-      <a class="pill big" href="https://github.com/Langkurst/ruru">GitHub에서 보기<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+      <a class="pill big" href="/ko/eq/">공유된 이퀄라이저 둘러보기<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <p class="version" id="version"><a href="https://github.com/Langkurst/ruru/releases/latest">최신 버전은 GitHub에 있어요.</a></p>
+    <p class="tested">Bose QuietComfort Ultra 헤드폰으로 테스트했어요. 다른 브랜드는 실험 단계예요.</p>
+    <p class="invite">공개적으로 만들고 있어요. <a href="eq/share/">이퀄라이저 프로필을 공유</a>하거나 GitHub에서 기능을 제안해 주세요.</p>
     <div class="star">
       <p class="star-text"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Ruru는 오픈 소스예요. 마음에 드셨다면 GitHub에서 별을 눌러 주세요. 다른 사람들이 찾는 데 도움이 돼요.</p>
       <a class="pill sm star-btn" href="https://github.com/Langkurst/ruru"><svg class="star-i" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"/></svg><span>GitHub에서 별 누르기</span><span class="count" id="stars" hidden></span></a>
@@ -465,6 +470,22 @@
       </div>
     </div>
       <p class="after-feats sr">Ruru는 헤드폰의 펌웨어를 업데이트하지 않아요. 업데이트는 제조사의 앱을 쓰세요.</p>
+    </div>
+  </section>
+
+<section id="open-source" class="sec sr">
+    <div class="sec-head"><h2>오픈 소스</h2></div>
+    <div class="sec-body">
+      <p>Ruru는 무료이고 MIT 라이선스의 오픈 소스예요. 누구나 코드를 읽고, 무엇을 하는지 확인하고, 변경을 제안할 수 있어요.</p>
+      <p>코드, 변경 내역, 버그와 제안 목록은 모두 GitHub에 있어요.</p>
+      <p class="cta"><a class="pill big" href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>코드 보기</a><a class="pill big" href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">변경 내역</a></p>
+    </div>
+  </section>
+
+  <section id="soon" class="sec sr">
+    <div class="sec-head"><h2>곧 만나요</h2></div>
+    <div class="sec-body">
+      <p>아래는 계획 중이며 아직 만들지 않았어요. 공유된 이퀄라이저 프로필에 댓글 달기, 닉네임에 맞춰 꾸밀 수 있는 부엉이, 가입일과 후원자 배지가 있는 프로필 페이지예요. Ruru를 쓰거나 라이브러리를 둘러보는 데는 계정이 필요 없어요. 계정은 선택이고, 커뮤니티 기능에만 써요.</p>
     </div>
   </section>
 

@@ -206,11 +206,22 @@
     initLanguageMenu();
     var system = detectSystem();
     markSystem(system);
+    markBusy();
     showStars();
     loadRelease().then(function (release) {
       apply(release, system);
     }).catch(function () {
       hideSizes();
+    });
+  }
+
+  // A press on a download button or file fills a thin bar along its foot for a moment, so the click is seen to land.
+  function markBusy() {
+    document.addEventListener("click", function (e) {
+      var a = e.target && e.target.closest ? e.target.closest("a.file, #hero-button") : null;
+      if (!a || a.classList.contains("busy")) return;
+      a.classList.add("busy");
+      setTimeout(function () { a.classList.remove("busy"); }, 1500);
     });
   }
 

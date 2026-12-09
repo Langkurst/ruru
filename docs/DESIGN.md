@@ -389,6 +389,16 @@ Switching listening mode: the spinner on the chosen row while the command is on 
 settling on it when the headphones confirm, and the activity line with the time it took. That is the one
 thing the app shows off. The website plays the same thing by itself in its live app window.
 
+## Website
+
+The site keeps the app's colours, Mona Sans for text and the eye yellow. Three things are the site's own:
+
+- **Hubot Sans** (GitHub, SIL OFL 1.1, variable weight) for the home page headline and section titles, weight 600, tracking -0.025em on the headline and -0.01em on titles. Nothing else uses it.
+- **The headline names the product, not a mood**: "The free, open source sound app for your headphones." Under it come one sentence on what you can do, a Download button, a "Browse shared equalisers" button, a line saying which headphones are tested, and a quiet invitation to share a profile or suggest a feature. No "first", "best" or "join us" claims.
+- **Calm motion.** The particle field turns at half its old speed. A download press draws a thin bar along the foot of the button for 1.5 s. Reduced motion shows neither.
+
+Download marks are colour: Windows blue, Android green, Linux yellow. Apple's mark follows the text.
+
 ## Words
 
 Plain labels the Bose app's owners already know (Listening mode, Noise cancelling, Wind Block,
