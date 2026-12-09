@@ -20,7 +20,7 @@ class ReportMasking(
 ) {
     fun apply(text: String): String {
         var out = text
-        // Longest first, so "Chris's iPhone" goes before "Chris".
+        // Longest first, so "Alex's iPhone" goes before "Alex".
         for ((secret, instead) in secrets.sortedByDescending { it.first.length }) {
             if (secret.length < MIN_SECRET) continue
             val word = Regex("(^|[^\\p{L}\\p{N}])" + Regex.escape(secret) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
@@ -66,7 +66,7 @@ class ReportMasking(
             h.pairedDevices.forEach { d -> d.name?.takeIf { it.isNotBlank() }?.let { list += it to "[paired device]" } }
             val model = listOfNotNull(info?.modelName, info?.productName)
             for (name in listOfNotNull(info?.customName, h.connection.deviceName, (state.phase as? Phase.Connecting)?.name, (state.phase as? Phase.Failed)?.name)) {
-                // A name with an owner in it ("Chris's QC Ultra"), or one the person chose ("Kitchen"), is private,
+                // A name with an owner in it ("Alex's QC Ultra"), or one the person chose ("Kitchen"), is private,
                 // and so is the owner's name wherever it appears.
                 if (!HeadphoneNaming.isPersonal(name, model)) continue
                 HeadphoneNaming.ownerOf(name)?.let { list += it to "[owner]" }

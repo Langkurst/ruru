@@ -149,7 +149,7 @@ class BugReportTest {
         phase = Phase.Connected,
         platformName = platform,
         headset = HeadphoneState(
-            connection = ConnectionState(status = ConnectionStatus.CONNECTED, deviceName = "Chris's QC Ultra"),
+            connection = ConnectionState(status = ConnectionStatus.CONNECTED, deviceName = "Alex's QC Ultra"),
             info = DeviceInfo(modelName = model, bmapVersion = "1.2.0"),
         ),
     )
@@ -165,7 +165,7 @@ class BugReportTest {
         assertTrue("happened=" in url)
         assertTrue(url.length <= BugReportLink.MAX_LENGTH)
         // Nothing private: not the Bluetooth name, not the owner's name.
-        assertFalse(url.contains("Chris"), url)
+        assertFalse(url.contains("Alex"), url)
         assertFalse(colonOrDash.containsMatchIn(url))
     }
 
