@@ -4,10 +4,10 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -15,190 +15,269 @@ import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import kotlin.math.max
+import kotlin.math.min
+import kotlin.math.sqrt
 
 /**
- * Ruru's mark: a chubby ruru (morepork) with white brows, rosy cheeks, a little open beak and slim
- * black over-ear headphones. Drawn from art/ruru.svg (over 40px: the whole owl with feet, wings, a
- * spotted belly and smiling eyes) and art/ruru-small.svg (40px and less: face and body only), so it
- * is sharp at any size. Those SVGs are the source of truth. Each keeps its own viewBox (1024 and 64)
- * mapped onto the square canvas, so the owl sits inside it with a little space around.
+ * Ruru the owl, drawn from the design source (`_private/owl/owl3.py`): the same shapes, colours and draw order, in a 400 x 400 cell that is
+ * scaled to the canvas. [OwlPose] says what the owl is doing; [RuruOwl] moves it, and [OwlMark] and [OwlPainter] draw the still Awake pose.
  */
 object OwlColours {
-    val Body = Color(0xFF8E5B37)
-    val Wing = Color(0xFF704426)
-    val Belly = Color(0xFFF1DDBE)
-    val BellySpot = Color(0xFFA3734C)
-    val Feet = Color(0xFFF2B33D)
-    val Eye = Color(0xFFF5B82E)
-    val Pupil = Color(0xFF1B1410)
-    val Glint = Color(0xFFFFFFFF)
-    val Brow = Color(0xFFFFF3E0)
-    val Cheek = Color(0xFFFF8F86)
-    val BeakOpen = Color(0xFFB8483F)
-    val Beak = Color(0xFFF2B33D)
-    val Band = Color(0xFF1C1C1E)
-    val BandShine = Color(0xFF3B3C40)
-    val Arm = Color(0xFF7C7F86)
-    val CupBack = Color(0xFF38393D)
-    val CupInner = Color(0xFF26272A)
-    val CupRim = Color(0xFF55575C)
-    val CupShine = Color(0xFF6A6C72)
+    val Mask = Color(0xFF62402A)
+    val Ink = Color(0xFF24140B)
+    val Brow = Color(0xFFF4E4C6)
+    val Line = Color(0xFFEDB540)
+    val Toes = Color(0xFFE8AE40)
+    val Speckle = Color(0xFFD7AE7E)
+    val Chevron = Color(0xFFBE8B5A)
+    val WingSpot = Color(0xFFD8B588)
+    val Pupil = Color(0xFF17100B)
+    val Blush = Color(0xFFFF9A8A)
+    val Band = Color(0xFF26262A)
+    val BandShine = Color(0xFF4A4A52)
+    val CupInner = Color(0xFF2F2F35)
+    val CupDot = Color(0xFFF2B33D)
 }
 
-/** Sizes in pixels above which the whole owl is drawn instead of the small face-and-body one. */
-private const val FULL_MARK_ABOVE_PX = 40f
+/** The side of the design cell. */
+internal const val OWL_CELL = 400f
 
-/** Maps SVG viewBox units onto the canvas: offset ([ox], [oy]) and [k] pixels per unit. */
-private class Fit(val ox: Float, val oy: Float, val k: Float) {
-    fun x(v: Float) = ox + v * k
-    fun y(v: Float) = oy + v * k
-    fun off(px: Float, py: Float) = Offset(x(px), y(py))
-    fun path(build: Path.(Fit) -> Unit): Path = Path().also { it.build(this) }
-}
+/** At this size in dp or less the small owl is drawn (no speckles, chevrons, wing spots, second glint or band highlight; thicker lines). */
+internal val SMALL_OWL_AT_MOST = 40.dp
 
-private fun DrawScope.dot(m: Fit, color: Color, cx: Float, cy: Float, r: Float) =
-    drawCircle(color, r * m.k, m.off(cx, cy))
+private val FEET = Offset(200f, 354f)
+private const val CX = 200f
+private const val EYE_X = 46f
+private const val EYE_Y = 198f
+private const val EYE_R = 40f
 
-private fun DrawScope.oval(m: Fit, color: Color, cx: Float, cy: Float, rx: Float, ry: Float, alpha: Float = 1f) =
-    drawOval(color, m.off(cx - rx, cy - ry), Size(2 * rx * m.k, 2 * ry * m.k), alpha)
-
-private fun DrawScope.ovalLine(m: Fit, color: Color, cx: Float, cy: Float, rx: Float, ry: Float, width: Float) =
-    drawOval(color, m.off(cx - rx, cy - ry), Size(2 * rx * m.k, 2 * ry * m.k), style = Stroke(width * m.k))
-
-private fun DrawScope.line(m: Fit, color: Color, path: Path, width: Float) =
-    drawPath(path, color, style = Stroke(width * m.k, cap = StrokeCap.Round, join = StrokeJoin.Round))
-
-private fun Path.mv(m: Fit, px: Float, py: Float) = moveTo(m.x(px), m.y(py))
-private fun Path.ln(m: Fit, px: Float, py: Float) = lineTo(m.x(px), m.y(py))
-private fun Path.cb(m: Fit, a: Float, b: Float, c: Float, d: Float, e: Float, f: Float) =
-    cubicTo(m.x(a), m.y(b), m.x(c), m.y(d), m.x(e), m.y(f))
-
-/** [blink] is how far the lids are shut, 0 (open) to 1 (shut); only the reacting owl ([RuruOwl]) ever passes it. */
-fun DrawScope.drawOwl(blink: Float = 0f) {
-    val s = size.minDimension
-    val ox = (size.width - s) / 2f
-    val oy = (size.height - s) / 2f
-    if (s > FULL_MARK_ABOVE_PX) {
-        val m = Fit(ox, oy, s / 1024f)
-        drawFullOwl(m)
-        if (blink > 0f) for (cx in listOf(404f, 620f)) oval(m, OwlColours.Body, cx, 452f, 104f, 104f * blink)
-    } else {
-        val m = Fit(ox, oy, s / 64f)
-        drawSmallOwl(m)
-        if (blink > 0f) for (cx in listOf(24.5f, 39.5f)) oval(m, OwlColours.Body, cx, 32f, 7.8f, 7.8f * blink)
+/**
+ * Draws the owl in [pose], centred in the canvas and as big as fits. With [small] it leaves out the fine detail and thickens the thin lines
+ * (1.5 times), so it holds up at 40 dp and less.
+ */
+fun DrawScope.drawOwl(pose: OwlPose, small: Boolean) {
+    val side = size.minDimension
+    val k = side / OWL_CELL
+    withTransform({
+        translate((size.width - side) / 2f, (size.height - side) / 2f)
+        scale(k, k, Offset.Zero)
+    }) {
+        // The shadow stays on the ground while the owl moves.
+        drawOval(Color(0x4D000000), Offset(CX - 98f, 356f), Size(196f, 20f))
+        withTransform({
+            translate(0f, pose.bodyY * OWL_CELL)
+            rotate(pose.tilt, FEET)
+            scale(pose.squashX, pose.squashY, FEET)
+        }) {
+            drawBody(small)
+            drawFace(pose, small)
+            if (pose.headphones > 0.01f) drawHeadphones(pose, small)
+            for (age in pose.zAges) drawZ(age, small)
+        }
     }
 }
 
-/** art/ruru.svg, in its paint order. */
-private fun DrawScope.drawFullOwl(m: Fit) {
-    val c = OwlColours
-    // Feet
-    for ((fx, fy) in listOf(408f to 902f, 440f to 910f, 376f to 910f, 616f to 902f, 648f to 910f, 584f to 910f)) {
-        oval(m, c.Feet, fx, fy, 28f, 22f)
-    }
-    // One chubby body
-    val body = m.path { f ->
-        mv(f, 512f, 150f)
-        cb(f, 720f, 150f, 850f, 290f, 860f, 480f)
-        cb(f, 872f, 700f, 760f, 900f, 512f, 900f)
-        cb(f, 264f, 900f, 152f, 700f, 164f, 480f)
-        cb(f, 174f, 290f, 304f, 150f, 512f, 150f)
-        close()
-    }
-    drawPath(body, c.Body)
-    // Stubby wings
-    rotate(16f, m.off(196f, 660f)) { oval(m, c.Wing, 196f, 660f, 58f, 118f) }
-    rotate(-16f, m.off(828f, 660f)) { oval(m, c.Wing, 828f, 660f, 58f, 118f) }
-    // Spotted belly
-    oval(m, c.Belly, 512f, 730f, 214f, 168f)
-    val spots = listOf(
-        452f to 640f, 512f to 628f, 572f to 640f,
-        392f to 712f, 472f to 704f, 552f to 704f, 632f to 712f,
-        432f to 784f, 512f to 780f, 592f to 784f,
-        472f to 850f, 552f to 850f,
+private fun Color.w(weight: Float): Color = copy(alpha = alpha * weight.coerceIn(0f, 1f))
+
+private fun DrawScope.ell(cx: Float, cy: Float, w: Float, h: Float, color: Color) = drawOval(color, Offset(cx - w / 2f, cy - h / 2f), Size(w, h))
+
+private fun DrawScope.ell(cx: Float, cy: Float, w: Float, h: Float, brush: Brush) = drawOval(brush, Offset(cx - w / 2f, cy - h / 2f), Size(w, h))
+
+private fun DrawScope.line(path: Path, color: Color, width: Float) =
+    drawPath(path, color, style = Stroke(width, cap = StrokeCap.Round, join = StrokeJoin.Round))
+
+private inline fun path(build: Path.() -> Unit): Path = Path().apply(build)
+
+private fun vertical(y0: Float, y1: Float, vararg stops: Pair<Float, Color>, weight: Float = 1f) =
+    Brush.linearGradient(*stops.map { (o, c) -> o to c.w(weight) }.toTypedArray(), start = Offset(0f, y0), end = Offset(0f, y1))
+
+private fun DrawScope.drawBody(small: Boolean) {
+    // Body: a radial gradient lit from the top left.
+    val bodyBrush = Brush.radialGradient(
+        0f to Color(0xFFBC8150), 0.55f to Color(0xFF8A5532), 1f to Color(0xFF5E361D),
+        center = Offset(176f, 170f), radius = 170f,
     )
-    for ((sx, sy) in spots) oval(m, c.BellySpot, sx, sy, 11f, 17f)
-    // Eyes, smiling: the two lid circles are cut out, so the body shows through (the SVG mask).
-    val lids = Path().apply {
-        addOval(Rect(m.off(404f - 112f, 586f - 112f), Size(224f * m.k, 224f * m.k)))
-        addOval(Rect(m.off(620f - 112f, 586f - 112f), Size(224f * m.k, 224f * m.k)))
+    drawPath(
+        path {
+            moveTo(CX, 94f)
+            cubicTo(CX + 88f, 94f, CX + 122f, 156f, CX + 122f, 232f)
+            cubicTo(CX + 122f, 306f, CX + 80f, 354f, CX, 354f)
+            cubicTo(CX - 80f, 354f, CX - 122f, 306f, CX - 122f, 232f)
+            cubicTo(CX - 122f, 156f, CX - 88f, 94f, CX, 94f)
+            close()
+        },
+        bodyBrush,
+    )
+    if (!small) {
+        val speckle = OwlColours.Speckle.copy(alpha = 0.6f)
+        for ((dx, dy, r) in SPECKLES) ell(CX + dx, dy, 2 * r, 2 * r, speckle)
     }
-    clipPath(lids, ClipOp.Difference) {
-        dot(m, c.Eye, 404f, 452f, 98f); dot(m, c.Eye, 620f, 452f, 98f)
-        dot(m, c.Pupil, 408f, 456f, 70f); dot(m, c.Pupil, 616f, 456f, 70f)
-        dot(m, c.Glint, 378f, 418f, 27f); dot(m, c.Glint, 586f, 418f, 27f)
-        dot(m, c.Glint, 434f, 452f, 11f); dot(m, c.Glint, 642f, 452f, 11f)
+    // Chest and its chevrons.
+    drawPath(
+        path {
+            moveTo(CX, 240f)
+            cubicTo(CX + 58f, 240f, CX + 82f, 280f, CX + 78f, 312f)
+            cubicTo(CX + 72f, 344f, CX + 40f, 350f, CX, 350f)
+            cubicTo(CX - 40f, 350f, CX - 72f, 344f, CX - 78f, 312f)
+            cubicTo(CX - 82f, 280f, CX - 58f, 240f, CX, 240f)
+            close()
+        },
+        vertical(240f, 350f, 0f to Color(0xFFF5E3C0), 1f to Color(0xFFDDBF90)),
+    )
+    if (!small) {
+        for ((yy, xs) in CHEVRONS) for (dx in xs) {
+            val x0 = CX + dx
+            line(path { moveTo(x0 - 7f, yy - 3f); lineTo(x0, yy + 3f); lineTo(x0 + 7f, yy - 3f) }, OwlColours.Chevron, 4f)
+        }
     }
-    // White ruru eyebrows
-    line(m, c.Brow, m.path { mv(it, 306f, 318f); cb(it, 352f, 258f, 446f, 252f, 494f, 312f) }, 26f)
-    line(m, c.Brow, m.path { mv(it, 718f, 318f); cb(it, 672f, 258f, 578f, 252f, 530f, 312f) }, 26f)
-    // Rosy cheeks
-    oval(m, c.Cheek, 312f, 538f, 58f, 34f, 0.8f)
-    oval(m, c.Cheek, 712f, 538f, 58f, 34f, 0.8f)
-    // Little open beak
-    oval(m, c.BeakOpen, 512f, 540f, 22f, 17f)
-    val beak = m.path { mv(it, 486f, 488f); ln(it, 538f, 488f); ln(it, 512f, 530f); close() }
-    drawPath(beak, c.Beak)
-    drawPath(beak, c.Beak, style = Stroke(14f * m.k, join = StrokeJoin.Round))
-    // Black headphones: slim band, metal arms, oval cups with cushions
-    line(m, c.Band, m.path { mv(it, 198f, 336f); cb(it, 198f, 92f, 826f, 92f, 826f, 336f) }, 36f)
-    line(m, c.BandShine, m.path { mv(it, 236f, 236f); cb(it, 300f, 128f, 724f, 128f, 788f, 236f) }, 7f)
-    line(m, c.Arm, m.path { mv(it, 198f, 330f); ln(it, 188f, 400f) }, 16f)
-    line(m, c.Arm, m.path { mv(it, 826f, 330f); ln(it, 836f, 400f) }, 16f)
-    oval(m, c.CupBack, 202f, 490f, 34f, 92f)
-    oval(m, c.CupBack, 822f, 490f, 34f, 92f)
-    for (cx in listOf(176f, 848f)) {
-        oval(m, c.Band, cx, 490f, 64f, 100f)
-        ovalLine(m, c.CupRim, cx, 490f, 64f, 100f, 7f)
+    // Wings, and their spots.
+    for (s in listOf(-1f, 1f)) {
+        drawPath(
+            path {
+                moveTo(CX + s * 116f, 214f)
+                cubicTo(CX + s * 140f, 256f, CX + s * 128f, 312f, CX + s * 92f, 336f)
+                cubicTo(CX + s * 104f, 296f, CX + s * 106f, 254f, CX + s * 116f, 214f)
+                close()
+            },
+            vertical(214f, 336f, 0f to Color(0xFF7A4A2A), 1f to Color(0xFF4E2C17)),
+        )
+        if (!small) for ((dx, dy) in WING_SPOTS) ell(CX + s * dx, dy, 7f, 8f, OwlColours.WingSpot)
     }
-    oval(m, c.CupInner, 172f, 490f, 40f, 72f)
-    oval(m, c.CupInner, 852f, 490f, 40f, 72f)
-    line(m, c.CupShine, m.path { mv(it, 146f, 440f); cb(it, 150f, 416f, 162f, 404f, 176f, 400f) }, 8f)
-    line(m, c.CupShine, m.path { mv(it, 878f, 440f); cb(it, 874f, 416f, 862f, 404f, 848f, 400f) }, 8f)
+    // Toes.
+    for (s in listOf(-1f, 1f)) for (t in listOf(-10f, 0f, 10f)) ell(CX + s * 32f + t, 354f, 14f, 13f, OwlColours.Toes)
 }
 
-/** art/ruru-small.svg: face and body, brows, cheeks, beak, black band and two oval cups. */
-private fun DrawScope.drawSmallOwl(m: Fit) {
-    val c = OwlColours
-    val body = m.path { f ->
-        mv(f, 32f, 10f)
-        cb(f, 46f, 10f, 55f, 20f, 55f, 34f)
-        cb(f, 55f, 49f, 46f, 58f, 32f, 58f)
-        cb(f, 18f, 58f, 9f, 49f, 9f, 34f)
-        cb(f, 9f, 20f, 18f, 10f, 32f, 10f)
-        close()
+private val SPECKLES = listOf(
+    Triple(-56f, 128f, 4f), Triple(-28f, 112f, 3.5f), Triple(0f, 106f, 3.5f), Triple(28f, 112f, 3.5f), Triple(56f, 128f, 4f),
+    Triple(-82f, 156f, 3.5f), Triple(82f, 156f, 3.5f),
+)
+private val CHEVRONS = listOf(280f to listOf(-22f, 22f), 306f to listOf(-42f, 0f, 42f))
+private val WING_SPOTS = listOf(120f to 256f, 116f to 286f)
+
+private fun DrawScope.drawFace(p: OwlPose, small: Boolean) {
+    val mask = OwlColours.Mask
+    for (s in listOf(-1f, 1f)) ell(CX + s * EYE_X, EYE_Y, 108f, 104f, mask)
+    val thick = if (small) 1.5f else 1f
+    val open = p.eyesOpen
+    // The eyes' three shapes, each as strong as its weight.
+    val closedWeight = min(1f, p.eyesClosed + p.blink * open)
+    for (s in listOf(-1f, 1f)) {
+        val x = CX + s * EYE_X
+        if (open > 0.01f) {
+            val squash = max(0.04f, 1f - p.blink)
+            val lid = if (s < 0) p.lidLeft else p.lidRight
+            withTransform({ scale(1f, squash, Offset(x, EYE_Y)) }) {
+                val gx = 9f * p.gazeX
+                ell(
+                    x, EYE_Y, 2 * EYE_R, 2 * EYE_R,
+                    Brush.radialGradient(
+                        0f to Color(0xFFFFE98F).w(open), 0.6f to Color(0xFFF6C03E).w(open), 1f to Color(0xFFDC8E1E).w(open),
+                        center = Offset(x - 6f, EYE_Y - 9f), radius = 52f,
+                    ),
+                )
+                ell(x + gx, EYE_Y + 3f, 54f, 54f, OwlColours.Pupil.w(open))
+                ell(x + gx - 10f, EYE_Y - 9f, 18f, 18f, Color.White.w(open))
+                if (!small) ell(x + gx + 11f, EYE_Y + 12f, 7f, 7f, Color(0xD0FFFFFF).w(open))
+                if (lid > 0.001f) drawLid(x, 40f - 16f * lid, open)
+            }
+        }
+        if (closedWeight > 0.01f) {
+            line(path { moveTo(x - 26f, EYE_Y + 2f); quadraticTo(x, EYE_Y + 18f, x + 26f, EYE_Y + 2f) }, OwlColours.Line.w(closedWeight), 6f * thick)
+        }
+        if (p.eyesHappy > 0.01f) {
+            val peak = EYE_Y + 9f - 24f * p.happyHeight
+            line(path { moveTo(x - 25f, EYE_Y + 9f); quadraticTo(x, peak, x + 25f, EYE_Y + 9f) }, OwlColours.Line.w(p.eyesHappy), 6f * thick)
+        }
     }
-    drawPath(body, c.Body)
-    oval(m, c.Belly, 32f, 54f, 12f, 5.5f)
-    dot(m, c.Eye, 24.5f, 32f, 7.4f); dot(m, c.Eye, 39.5f, 32f, 7.4f)
-    dot(m, c.Pupil, 24.8f, 32.6f, 5.3f); dot(m, c.Pupil, 39.2f, 32.6f, 5.3f)
-    dot(m, c.Glint, 22.8f, 30.2f, 2f); dot(m, c.Glint, 37.2f, 30.2f, 2f)
-    line(m, c.Brow, m.path { mv(it, 17.8f, 23f); cb(it, 20.8f, 19f, 27f, 18.8f, 30.2f, 22.6f) }, 2.4f)
-    line(m, c.Brow, m.path { mv(it, 46.2f, 23f); cb(it, 43.2f, 19f, 37f, 18.8f, 33.8f, 22.6f) }, 2.4f)
-    oval(m, c.Cheek, 17.6f, 41f, 3.8f, 2.3f, 0.85f)
-    oval(m, c.Cheek, 46.4f, 41f, 3.8f, 2.3f, 0.85f)
-    val beak = m.path { mv(it, 30f, 37.6f); ln(it, 34f, 37.6f); ln(it, 32f, 40.8f); close() }
-    drawPath(beak, c.Beak)
-    drawPath(beak, c.Beak, style = Stroke(1f * m.k, join = StrokeJoin.Round))
-    line(m, c.Band, m.path { mv(it, 11.5f, 27f); cb(it, 11.5f, 7.5f, 52.5f, 7.5f, 52.5f, 27f) }, 3f)
-    line(m, c.Arm, m.path { mv(it, 11.5f, 27f); ln(it, 10.8f, 30f) }, 1.4f)
-    line(m, c.Arm, m.path { mv(it, 52.5f, 27f); ln(it, 53.2f, 30f) }, 1.4f)
-    for (cx in listOf(10f, 54f)) {
-        oval(m, c.Band, cx, 36f, 5f, 7f)
-        ovalLine(m, c.CupRim, cx, 36f, 5f, 7f, 0.8f)
+    // Brows (a little thicker when small) and the bridge between the eyes.
+    for ((s, lift) in listOf(-1f to p.browLeft, 1f to p.browRight)) {
+        val b = lift
+        val brow = path {
+            moveTo(CX + s * 100f, b + 158f)
+            quadraticTo(CX + s * 60f, b + 124f, CX + s * 10f, b + 150f)
+            quadraticTo(CX + s * 58f, b + 136f, CX + s * 100f, b + 158f)
+            close()
+        }
+        drawPath(brow, OwlColours.Brow)
+        if (small) drawPath(brow, OwlColours.Brow, style = Stroke(3.2f, join = StrokeJoin.Round))
+    }
+    drawPath(
+        path { moveTo(CX - 7f, 158f); quadraticTo(CX, 153f, CX + 7f, 158f); lineTo(CX + 3f, 206f); lineTo(CX - 3f, 206f); close() },
+        OwlColours.Brow,
+    )
+    // Beak and cheeks.
+    drawPath(
+        path { moveTo(CX - 9f, 212f); quadraticTo(CX, 207f, CX + 9f, 212f); quadraticTo(CX + 5f, 225f, CX, 232f); quadraticTo(CX - 5f, 225f, CX - 9f, 212f); close() },
+        vertical(207f, 232f, 0f to Color(0xFFF4BE52), 1f to Color(0xFFCC852C)),
+    )
+    for (s in listOf(-1f, 1f)) ell(CX + s * 80f, 250f, 30f, 14f, OwlColours.Blush.copy(alpha = p.blush.coerceIn(0f, 1f)))
+}
+
+/** The aware lid: a mask-coloured cover from above down to [lid] units over the eye's centre, with a dark edge. Kept inside the eye mask. */
+private fun DrawScope.drawLid(x: Float, lid: Float, weight: Float) {
+    val ey = EYE_Y
+    val maskShape = Path().apply { addOval(androidx.compose.ui.geometry.Rect(x - 54f, ey - 52f, x + 54f, ey + 52f)) }
+    clipPath(maskShape) {
+        drawPath(
+            path { moveTo(x - 44f, ey - lid); quadraticTo(x, ey - lid + 6f, x + 44f, ey - lid); quadraticTo(x, ey - 84f, x - 44f, ey - lid); close() },
+            OwlColours.Mask.w(weight),
+        )
+        val cw = sqrt(max(0f, EYE_R * EYE_R - lid * lid)) - 1f
+        if (cw > 0f) line(path { moveTo(x - cw, ey - lid + 1f); quadraticTo(x, ey - lid + 5f, x + cw, ey - lid + 1f) }, OwlColours.Ink.w(weight), 4f)
     }
 }
 
+private fun DrawScope.drawHeadphones(p: OwlPose, small: Boolean) {
+    val a = p.headphones
+    line(
+        path { moveTo(CX - 126f, 214f); cubicTo(CX - 130f, 52f, CX + 130f, 52f, CX + 126f, 214f) },
+        OwlColours.Band.w(a), 18f,
+    )
+    if (!small) {
+        line(
+            path { moveTo(CX - 112f, 156f); cubicTo(CX - 104f, 74f, CX + 104f, 74f, CX + 112f, 156f) },
+            OwlColours.BandShine.w(a), 3f,
+        )
+    }
+    for (s in listOf(-1f, 1f)) {
+        val x = CX + s * 128f
+        drawRoundRect(
+            vertical(168f, 262f, 0f to Color(0xFF3C3C43), 1f to Color(0xFF18181B), weight = a),
+            Offset(x - 28f, 168f), Size(56f, 94f), CornerRadius(28f),
+        )
+        drawRoundRect(OwlColours.CupInner.w(a), Offset(x - 18f + s * 3f, 180f), Size(36f, 70f), CornerRadius(18f))
+        ell(x + s * 6f, 215f, 12f, 12f, OwlColours.CupDot.w(a * p.dotAlpha))
+    }
+}
+
+/** One "z" rising from the head: [age] 0 (just born) to 1 (gone). It climbs 30 units, grows a little and fades in and out. */
+private fun DrawScope.drawZ(age: Float, small: Boolean) {
+    val a = age.coerceIn(0f, 1f)
+    val alpha = min(1f, a / 0.12f) * (1f - a)
+    if (alpha <= 0.01f) return
+    val x = CX + 92f + 14f * a
+    val y = 92f - 30f * a
+    val r = 9f + 4f * a
+    line(
+        path { moveTo(x - r, y - r); lineTo(x + r, y - r); lineTo(x - r, y + r); lineTo(x + r, y + r) },
+        OwlColours.Line.w(alpha), if (small) 6.5f else 4.5f,
+    )
+}
+
+/** The still Awake owl at [size]; it is the small one at 40 dp or less. The owl that moves is [RuruOwl]. */
 @Composable
 fun OwlMark(size: Dp, modifier: Modifier = Modifier) {
-    Canvas(modifier.size(size)) { drawOwl() }
+    val small = size <= SMALL_OWL_AT_MOST
+    Canvas(modifier.size(size)) { drawOwl(stillPose(OwlMood.Awake), small) }
 }
 
-/** The mark as a [Painter], for window and tray icons. */
+/** The mark as a [Painter], for window and tray icons. Icons are small, so the small owl is drawn at 40 px and less. */
 class OwlPainter : Painter() {
     override val intrinsicSize: Size = Size(64f, 64f)
-    override fun DrawScope.onDraw() = drawOwl()
+    override fun DrawScope.onDraw() = drawOwl(stillPose(OwlMood.Awake), size.minDimension <= 40f)
 }

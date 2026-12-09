@@ -126,6 +126,7 @@ import io.github.langkurst.ruru.ui.MessageBar
 import io.github.langkurst.ruru.ui.QuietButton
 import io.github.langkurst.ruru.ui.ROW_PRESS_SCALE
 import io.github.langkurst.ruru.ui.Ruru
+import io.github.langkurst.ruru.ui.LocalOwlReactions
 import io.github.langkurst.ruru.ui.RuruOwl
 import io.github.langkurst.ruru.ui.Toggle
 import io.github.langkurst.ruru.ui.Txt
@@ -180,6 +181,7 @@ internal fun LibraryPage(
     val c = Ruru.colors
     val desk = LocalDesk.current
     // The owl hops when a library profile has been added, not when Add is pressed (the person may still cancel).
+    val owl = LocalOwlReactions.current
     val added by prompter.added.collectAsState()
     var seenAdded by remember { mutableIntStateOf(added) }
     var hops by remember { mutableIntStateOf(0) }
@@ -187,6 +189,7 @@ internal fun LibraryPage(
         if (added != seenAdded) {
             seenAdded = added
             hops++
+            owl.hop()
         }
     }
     // A notice ("Link copied") stays a few seconds, then goes; Hidden stays a little longer so Undo can be found.
@@ -307,6 +310,7 @@ private fun PageBody(
 ) {
     val c = Ruru.colors
     val clipboard = LocalClipboardManager.current
+    val owl = LocalOwlReactions.current
     // No visible row yet but more to ask for: ask (one page at a time; a failed ask stops here and offers Try again).
     LaunchedEffect(ui.next, ui.loadingMore, ui.moreFailed, ui.profiles.isEmpty(), ui.loading, ui.answered, ui.loadCount) {
         if (ui.answered && !ui.loading && ui.profiles.isEmpty() && ui.next != null && !ui.loadingMore && !ui.moreFailed) model.loadMore()
@@ -354,7 +358,7 @@ private fun PageBody(
                         reported = p.id in ui.reported,
                         versionList = ui.versionLists[p.id],
                         onAdd = onAdd,
-                        onVote = { model.toggleVote(p.id) },
+                        onVote = { if (p.id !in ui.voted) owl.hop(); model.toggleVote(p.id) },
                         onUploader = if (p.owner != null && p.sharedBy != null && !mine) ({ model.setOwner(p.owner, p.sharedBy) }) else null,
                         onToggleVersions = { model.toggleVersions(p.id) },
                         onRetryVersions = { model.retryVersions(p.id) },
@@ -656,7 +660,7 @@ private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = if (desk) Arrangement.spacedBy(12.dp, Alignment.CenterVertically) else Arrangement.spacedBy(12.dp),
     ) {
-        if (!desk) RuruOwl(72.dp, idle = true)
+        if (!desk) RuruOwl(72.dp)
         Txt(text, Ruru.type.body, c.ink2, Modifier.widthIn(max = 420.dp).padding(horizontal = 20.dp), align = TextAlign.Center)
         QuietButton(action, onAction)
     }
