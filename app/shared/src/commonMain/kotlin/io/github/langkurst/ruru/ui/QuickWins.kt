@@ -240,7 +240,7 @@ private fun PlaybackState.words() = when (this) {
 }
 
 @Composable
-private fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifier: Modifier) {
+internal fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifier: Modifier, inline: Boolean = false) {
     val c = Ruru.colors
     val max = h.volumeMax ?: return
     val reported = h.volume ?: return
@@ -256,6 +256,29 @@ private fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifier
     }
     val shown = (chosen ?: reported).coerceIn(0, max)
     val label = stringResource(Res.string.volume_label)
+    if (inline) {
+        // The player bar's volume: a small speaker, the slider and the figure, with no label (the speaker and the slider's name say it).
+        Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+            Canvas(Modifier.size(14.dp).clearAndSetSemantics { }) { drawSpeaker(c.ink2) }
+            Box(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                LevelSlider(
+                    value = shown,
+                    range = 0..max,
+                    onPreview = { chosen = it },
+                    onCommit = {
+                        chosen = it
+                        controller.setVolume(it)
+                    },
+                    live = true,
+                    holdWhile = writing > 0,
+                    label = label,
+                    chip = true,
+                )
+            }
+            FigureSlot(stringResource(Res.string.volume_of, max, max), stringResource(Res.string.volume_of, shown, max), c.ink2)
+        }
+        return
+    }
     if (LocalPanelStyle.current == PanelStyle.Section) {
         // A flat pane section: one control row, the figure ("22 of 31") in its slot at the end.
         ControlRow(label, modifier, figure = { ControlFigure(stringResource(Res.string.volume_of, shown, max)) }) {
@@ -296,6 +319,21 @@ private fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifier
         // ("100 von 100") in the person's language at this font size, so the figure is never cut off.
         FigureSlot(stringResource(Res.string.volume_of, max, max), stringResource(Res.string.volume_of, shown, max), c.ink, Modifier.padding(start = 12.dp))
     }
+}
+
+/** A small speaker: a block and a cone, 16 units square, in [colour]. */
+internal fun DrawScope.drawSpeaker(colour: Color) {
+    val s = size.width / 16f
+    val p = Path().apply {
+        moveTo(2f * s, 6f * s)
+        lineTo(5.5f * s, 6f * s)
+        lineTo(9.5f * s, 2.8f * s)
+        lineTo(9.5f * s, 13.2f * s)
+        lineTo(5.5f * s, 10f * s)
+        lineTo(2f * s, 10f * s)
+        close()
+    }
+    drawPath(p, colour)
 }
 
 /**

@@ -285,7 +285,7 @@ private fun DetailPane(
             CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section) {
                 // Each section draws a hairline above itself; the first one is moved up under the header's own hairline so the two are one line.
                 Column(Modifier.fillMaxWidth().offset(y = (-1).dp)) {
-                    NowPlayingSection(h, controller)
+                    NowPlayingSection(h, controller, playerBar = true)
                     if (noise != null) NoisePanel(h, noise, controller)
                     h.eq?.let { EqPanel(it, h.eqRange ?: -10..10, controller, identity = profileIdentity(h), onOpenEqualiser = onOpenEqualiser) }
                     BrandControlsPanel(h, ControlCategory.SOUND, controller)

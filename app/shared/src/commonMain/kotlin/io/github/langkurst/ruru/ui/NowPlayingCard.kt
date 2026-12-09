@@ -152,7 +152,7 @@ internal fun pressCardButton(action: MediaAction, source: NowPlayingSource?, con
  * headphones' own panel (volume, and buttons when there is no card).
  */
 @Composable
-internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier) {
+internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier, playerBar: Boolean = false) {
     val system = LocalSystemKind.current
     val demo = controller.demo
     val source: NowPlayingSource? = if (demo) NowPlayingHub.demoSource ?: remember { demoNowPlaying() } else NowPlayingHub.source
@@ -162,7 +162,9 @@ internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController,
     val sleepInfo = if (system == SystemKind.IPhone) sleepSoundInfo() else null
     val info = live ?: sleepInfo
 
-    if (info != null) {
+    if (info != null && playerBar) {
+        // The player bar along the bottom of the window shows the song and has the buttons, so the card steps aside.
+    } else if (info != null) {
         NowPlayingCard(
             info, cardButtons(info, h), { pressCardButton(it, if (info === sleepInfo) null else source, controller) }, modifier,
             onSeek = if (info === sleepInfo || source == null || !info.canSeek) null else { ms -> source.seek(ms) },
@@ -176,7 +178,7 @@ internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController,
             if (LocalPanelStyle.current == PanelStyle.Section) modifier.padding(horizontal = sectionSide(), vertical = 12.dp) else modifier.padding(horizontal = 4.dp),
         )
     }
-    CompositionLocalProvider(LocalNowPlayingCardShown provides (info != null)) { NowPlayingPanel(h, controller) }
+    CompositionLocalProvider(LocalNowPlayingCardShown provides (info != null || playerBar)) { NowPlayingPanel(h, controller) }
 }
 
 /** The track demo mode shows (and the snapshots): a made-up song, playing, 1:14 in. */
@@ -289,7 +291,7 @@ internal fun NowPlayingCard(
 
 /** A line that scrolls sideways only while it is too long for its space (a short one stays still). With reduced motion it is cut with an ellipsis instead. */
 @Composable
-private fun MarqueeText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
+internal fun MarqueeText(text: String, style: TextStyle, color: Color, modifier: Modifier = Modifier) {
     if (LocalReduceMotion.current) {
         Txt(text, style, color, modifier, maxLines = 1)
         return
@@ -306,7 +308,7 @@ private fun MarqueeText(text: String, style: TextStyle, color: Color, modifier: 
 
 /** The cover decoded once for this track (off the UI thread) and dropped when the track changes. */
 @Composable
-private fun rememberArt(info: NowPlayingInfo): ImageBitmap? {
+internal fun rememberArt(info: NowPlayingInfo): ImageBitmap? {
     val key = info.artKey
     val bytes = info.art
     val shown = remember(key) { mutableStateOf<ImageBitmap?>(null) }
@@ -317,7 +319,7 @@ private fun rememberArt(info: NowPlayingInfo): ImageBitmap? {
 }
 
 @Composable
-private fun Cover(art: ImageBitmap?, modifier: Modifier) {
+internal fun Cover(art: ImageBitmap?, modifier: Modifier) {
     val c = Ruru.colors
     val shape = if (LocalPanelStyle.current == PanelStyle.Section) RoundedCornerShape(6.dp) else RoundedCornerShape(8.dp)
     Box(
@@ -355,7 +357,7 @@ private fun DrawScope.drawNote(colour: Color) {
  * Without it the bar is the plain 4 dp line it always was, and nothing says why.
  */
 @Composable
-private fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
+internal fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
     val c = Ruru.colors
     var widthPx by remember { mutableIntStateOf(0) }
     val now = rememberNowMs(info, widthPx)
@@ -598,7 +600,7 @@ private fun ButtonRow(info: NowPlayingInfo, buttons: CardButtons, onAction: (Med
     }
 }
 
-private enum class CardGlyph { Previous, Play, Pause, Next }
+internal enum class CardGlyph { Previous, Play, Pause, Next }
 
 @Composable
 private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
@@ -634,7 +636,7 @@ private fun CardButton(glyph: CardGlyph, label: String, onClick: () -> Unit) {
     }
 }
 
-private fun DrawScope.drawCardGlyph(glyph: CardGlyph, colour: Color) {
+internal fun DrawScope.drawCardGlyph(glyph: CardGlyph, colour: Color) {
     val s = size.width / 16f
     val round = Stroke(1.5f * s, cap = StrokeCap.Round, join = StrokeJoin.Round)
     fun triangle(x0: Float, x1: Float) {

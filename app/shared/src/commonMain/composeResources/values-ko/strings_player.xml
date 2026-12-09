@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The player bar along the bottom of every page. -->
+    <string name="player_label">플레이어</string>
+    <string name="player_nothing">재생 중인 항목 없음</string>
+</resources>

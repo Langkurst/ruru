@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The player bar along the bottom of every page. -->
+    <string name="player_label">プレーヤー</string>
+    <string name="player_nothing">再生中のものはありません</string>
+</resources>
