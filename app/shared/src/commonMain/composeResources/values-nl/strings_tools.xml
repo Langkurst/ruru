@@ -13,6 +13,7 @@
     <string name="devices_switch_hint">Schakelen werkt zolang het andere apparaat iets afspeelt.</string>
     <string name="devices_manage_note">Ruru verplaatst alleen het geluid tussen apparaten. Het verwijdert of vergeet er nooit een. Gebruik de Bluetooth-instellingen van je systeem om te koppelen of te verwijderen.</string>
     <string name="message_switch_needs_playback">De koptelefoon kan nog niet schakelen. Speel iets af op het andere apparaat en probeer het opnieuw.</string>
+    <string name="message_nothing_playing">Er wordt niets afgespeeld om te bedienen. Start iets op je computer of telefoon en probeer het opnieuw.</string>
     <string name="setting_touch_controls">Aanraakbediening</string>
     <string name="setting_touch_controls_hint">Veeg en tik op de oorschelp voor volume, pauze en overslaan</string>
     <string name="tools_find_title">Zoek mijn koptelefoon</string>

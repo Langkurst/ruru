@@ -13,6 +13,7 @@
     <string name="devices_switch_hint">Das Umschalten klappt, solange das andere Gerät etwas abspielt.</string>
     <string name="devices_manage_note">Ruru verschiebt nur den Ton zwischen Geräten. Es entfernt oder vergisst nie eines. Zum Koppeln oder Entfernen nutze die Bluetooth-Einstellungen deines Systems.</string>
     <string name="message_switch_needs_playback">Die Kopfhörer können noch nicht wechseln. Starte auf dem anderen Gerät eine Wiedergabe und versuche es dann erneut.</string>
+    <string name="message_nothing_playing">Es läuft nichts, das sich steuern ließe. Starte auf dem Computer oder Handy etwas und versuche es dann erneut.</string>
     <string name="setting_touch_controls">Touch-Steuerung</string>
     <string name="setting_touch_controls_hint">Wische und tippe auf die Ohrmuschel für Lautstärke, Pause und Weiter</string>
     <string name="tools_find_title">Kopfhörer finden</string>

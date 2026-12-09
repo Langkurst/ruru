@@ -13,6 +13,7 @@
     <string name="devices_switch_hint">Przełączanie działa, gdy drugie urządzenie coś odtwarza.</string>
     <string name="devices_manage_note">Ruru tylko przenosi dźwięk między urządzeniami. Nigdy żadnego nie usuwa ani nie zapomina. Aby sparować lub usunąć urządzenie, użyj ustawień Bluetooth w systemie.</string>
     <string name="message_switch_needs_playback">Słuchawki nie mogą jeszcze się przełączyć. Włącz odtwarzanie na drugim urządzeniu i spróbuj ponownie.</string>
+    <string name="message_nothing_playing">Nic nie jest odtwarzane, więc nie ma czym sterować. Włącz coś na komputerze lub telefonie i spróbuj ponownie.</string>
     <string name="setting_touch_controls">Sterowanie dotykiem</string>
     <string name="setting_touch_controls_hint">Przesuwaj i stukaj w muszlę, by zmienić głośność, wstrzymać lub pominąć</string>
     <string name="tools_find_title">Znajdź moje słuchawki</string>
