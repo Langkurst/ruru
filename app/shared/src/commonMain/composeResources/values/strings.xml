@@ -47,12 +47,20 @@
     <string name="starting_body_computer">Ruru checks the Bluetooth devices paired with this computer.</string>
     <string name="blocked_title">Ruru can't see your headphones yet</string>
     <string name="none_found_title">No Bose headphones found</string>
+    <!-- First-run help: the three usual reasons the headphones aren't found -->
+    <string name="firstrun_title">Close the Bose app, then turn your headphones on</string>
+    <string name="firstrun_sub">Ruru connects by itself once it can see them.</string>
+    <string name="firstrun_group">Things to check</string>
+    <string name="firstrun_app_title">The Bose app is closed</string>
+    <string name="firstrun_app_hint">Only one app can control the headphones at a time.</string>
+    <string name="firstrun_paired_title">Paired in Bluetooth settings</string>
+    <string name="firstrun_paired_hint_computer">Pair them in this computer's Bluetooth settings. Ruru looks for Bose in the name.</string>
+    <string name="firstrun_paired_hint_phone">Pair them in this phone's Bluetooth settings. Ruru looks for Bose in the name.</string>
+    <string name="firstrun_paired_found">Found: %1$s</string>
+    <string name="firstrun_awake_title">Headphones are on and awake</string>
+    <string name="firstrun_awake_hint_computer">Turn them on, or put them on if they've gone to sleep.</string>
+    <string name="firstrun_awake_hint_phone">Turn them on, or put them on if they've gone to sleep.</string>
     <string name="none_found_body_iphone">Ruru connects to the Bose headphones this iPhone is playing through. Connect them in Settings &gt; Bluetooth. If iPhone asks to pair them with Ruru, choose Pair. After the Bose app has used them, they can take a few minutes to show up. If you renamed them in iPhone Settings, change the name back. Ruru connects by itself.</string>
-    <string name="none_found_body_phone">Ruru looks for a paired Bluetooth device with Bose in its name. Pair your headphones in this phone's Bluetooth settings. If you renamed them, put Bose back in their name. Ruru connects by itself.</string>
-    <string name="none_found_body_computer">Ruru looks for a paired Bluetooth device with Bose in its name. Pair your headphones in this computer's Bluetooth settings. If you renamed them, put Bose back in their name. Ruru connects by itself.</string>
-    <string name="waiting_title">Waiting for %1$s</string>
-    <string name="waiting_body_phone">Turn the headphones on, or put them on if they've gone to sleep. If they connect to another device first, choose this phone in their Bluetooth list. Ruru connects by itself.</string>
-    <string name="waiting_body_computer">Turn the headphones on, or put them on if they've gone to sleep. If they connect to another device first, choose this computer in their Bluetooth list. Ruru connects by itself.</string>
     <string name="connecting_title">Connecting to %1$s</string>
     <string name="connecting_body_iphone">If iPhone asks to pair them with Ruru, choose Pair.</string>
     <string name="connecting_body">This takes a few seconds.</string>

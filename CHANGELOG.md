@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### First-run help
+
+- When Ruru can't find your headphones, it now says "Close the Bose app, then turn your headphones on" and lists
+  the three usual causes: the Bose app is still open, the headphones aren't paired, or they're asleep. It ticks
+  "Paired" when it can see them in your Bluetooth list. It can't tell whether the Bose app is open, so that one is
+  advice. Translated into all 11 languages.
+
 ## 0.3.9 (9 December 2026)
 
 ### New owl

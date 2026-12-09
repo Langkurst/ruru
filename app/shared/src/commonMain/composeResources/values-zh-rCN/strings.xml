@@ -46,12 +46,20 @@
     <string name="starting_body_computer">Ruru 会检查与这台电脑配对的蓝牙设备。</string>
     <string name="blocked_title">Ruru 暂时看不到你的耳机</string>
     <string name="none_found_title">没有找到 Bose 耳机</string>
+    <!-- First-run help: the three usual reasons the headphones aren't found -->
+    <string name="firstrun_title">请先关闭 Bose 应用，再打开耳机</string>
+    <string name="firstrun_sub">Ruru 一看到耳机就会自动连接。</string>
+    <string name="firstrun_group">请检查</string>
+    <string name="firstrun_app_title">Bose 应用已关闭</string>
+    <string name="firstrun_app_hint">同一时间只有一个应用能控制耳机。</string>
+    <string name="firstrun_paired_title">已在蓝牙设置中配对</string>
+    <string name="firstrun_paired_hint_computer">请在这台电脑的蓝牙设置中配对。Ruru 会查找名称含 Bose 的设备。</string>
+    <string name="firstrun_paired_hint_phone">请在这部手机的蓝牙设置中配对。Ruru 会查找名称含 Bose 的设备。</string>
+    <string name="firstrun_paired_found">已找到：%1$s</string>
+    <string name="firstrun_awake_title">耳机已开机且未休眠</string>
+    <string name="firstrun_awake_hint_computer">请打开耳机；如果它已休眠，戴上即可唤醒。</string>
+    <string name="firstrun_awake_hint_phone">请打开耳机；如果它已休眠，戴上即可唤醒。</string>
     <string name="none_found_body_iphone">Ruru 会连接这台 iPhone 当前播放声音所用的 Bose 耳机。请在“设置”&gt;“蓝牙”中连接耳机。如果 iPhone 询问是否与 Ruru 配对，请选择“配对”。Bose 应用用过耳机之后，可能要过几分钟才会显示出来。如果你在 iPhone 设置中改过耳机的名称，请改回原来的名称。Ruru 会自动连接。</string>
-    <string name="none_found_body_phone">Ruru 会查找名称中含有 Bose 的已配对蓝牙设备。请在这部手机的蓝牙设置中配对耳机。如果你改过耳机的名称，请在名称中加回 Bose。Ruru 会自动连接。</string>
-    <string name="none_found_body_computer">Ruru 会查找名称中含有 Bose 的已配对蓝牙设备。请在这台电脑的蓝牙设置中配对耳机。如果你改过耳机的名称，请在名称中加回 Bose。Ruru 会自动连接。</string>
-    <string name="waiting_title">正在等待 %1$s</string>
-    <string name="waiting_body_phone">请打开耳机；如果耳机已进入睡眠，请戴上它。如果耳机先连接了其他设备，请在耳机的蓝牙列表中选择这部手机。Ruru 会自动连接。</string>
-    <string name="waiting_body_computer">请打开耳机；如果耳机已进入睡眠，请戴上它。如果耳机先连接了其他设备，请在耳机的蓝牙列表中选择这台电脑。Ruru 会自动连接。</string>
     <string name="connecting_title">正在连接 %1$s</string>
     <string name="connecting_body_iphone">如果 iPhone 询问是否与 Ruru 配对，请选择“配对”。</string>
     <string name="connecting_body">这需要几秒钟。</string>

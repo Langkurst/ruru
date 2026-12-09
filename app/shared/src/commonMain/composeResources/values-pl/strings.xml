@@ -46,12 +46,20 @@
     <string name="starting_body_computer">Ruru sprawdza urządzenia Bluetooth sparowane z tym komputerem.</string>
     <string name="blocked_title">Ruru jeszcze nie widzi twoich słuchawek</string>
     <string name="none_found_title">Nie znaleziono słuchawek Bose</string>
+    <!-- First-run help: the three usual reasons the headphones aren't found -->
+    <string name="firstrun_title">Zamknij aplikację Bose, a potem włącz słuchawki</string>
+    <string name="firstrun_sub">Ruru połączy się sam, gdy je zobaczy.</string>
+    <string name="firstrun_group">Co sprawdzić</string>
+    <string name="firstrun_app_title">Aplikacja Bose jest zamknięta</string>
+    <string name="firstrun_app_hint">Słuchawkami może sterować naraz tylko jedna aplikacja.</string>
+    <string name="firstrun_paired_title">Sparowane w ustawieniach Bluetooth</string>
+    <string name="firstrun_paired_hint_computer">Sparuj je w ustawieniach Bluetooth tego komputera. Ruru szuka Bose w nazwie.</string>
+    <string name="firstrun_paired_hint_phone">Sparuj je w ustawieniach Bluetooth tego telefonu. Ruru szuka Bose w nazwie.</string>
+    <string name="firstrun_paired_found">Znaleziono: %1$s</string>
+    <string name="firstrun_awake_title">Słuchawki są włączone i nie śpią</string>
+    <string name="firstrun_awake_hint_computer">Włącz je albo załóż, jeśli zasnęły.</string>
+    <string name="firstrun_awake_hint_phone">Włącz je albo załóż, jeśli zasnęły.</string>
     <string name="none_found_body_iphone">Ruru łączy się ze słuchawkami Bose, przez które ten iPhone odtwarza dźwięk. Połącz je w Ustawienia &gt; Bluetooth. Jeśli iPhone zapyta, czy sparować je z Ruru, wybierz „Sparuj”. Po użyciu aplikacji Bose może minąć kilka minut, zanim się pojawią. Jeśli zmieniono ich nazwę w ustawieniach iPhone'a, przywróć starą nazwę. Ruru łączy się automatycznie.</string>
-    <string name="none_found_body_phone">Ruru szuka sparowanego urządzenia Bluetooth z Bose w nazwie. Sparuj słuchawki w ustawieniach Bluetooth tego telefonu. Jeśli zmieniono ich nazwę, dodaj z powrotem Bose do nazwy. Ruru łączy się automatycznie.</string>
-    <string name="none_found_body_computer">Ruru szuka sparowanego urządzenia Bluetooth z Bose w nazwie. Sparuj słuchawki w ustawieniach Bluetooth tego komputera. Jeśli zmieniono ich nazwę, dodaj z powrotem Bose do nazwy. Ruru łączy się automatycznie.</string>
-    <string name="waiting_title">Oczekiwanie na %1$s</string>
-    <string name="waiting_body_phone">Włącz słuchawki albo załóż je, jeśli przeszły w stan uśpienia. Jeśli najpierw połączą się z innym urządzeniem, wybierz ten telefon na ich liście Bluetooth. Ruru łączy się automatycznie.</string>
-    <string name="waiting_body_computer">Włącz słuchawki albo załóż je, jeśli przeszły w stan uśpienia. Jeśli najpierw połączą się z innym urządzeniem, wybierz ten komputer na ich liście Bluetooth. Ruru łączy się automatycznie.</string>
     <string name="connecting_title">Łączenie z %1$s</string>
     <string name="connecting_body_iphone">Jeśli iPhone zapyta, czy sparować je z Ruru, wybierz „Sparuj”.</string>
     <string name="connecting_body">To potrwa kilka sekund.</string>

@@ -417,15 +417,9 @@ internal fun notConnectedWords(state: AppState): Pair<String, String> {
         } else if (state.platformName == "iPhone") {
             // The iPhone finds headphones over Bluetooth LE, not from the paired list.
             stringResource(Res.string.none_found_title) to stringResource(Res.string.none_found_body_iphone)
-        } else if (p.pairedName != null) {
-            // The 1st Gen sleeps about 5 minutes after its wear sensor reads "off your head" with
-            // nothing playing (firmware 1.6.7), which owners take for a dropped connection.
-            stringResource(Res.string.waiting_title, HeadphoneNaming.sentenceName(p.pairedName)) to
-                stringResource(if (phone) Res.string.waiting_body_phone else Res.string.waiting_body_computer)
         } else {
-            // Ruru finds headphones by name, so renamed ones don't show up.
-            stringResource(Res.string.none_found_title) to
-                stringResource(if (phone) Res.string.none_found_body_phone else Res.string.none_found_body_computer)
+            // Close the other app, pair, wake: the checklist under the title shows the three causes.
+            stringResource(Res.string.firstrun_title) to stringResource(Res.string.firstrun_sub)
         }
         is Phase.Connecting -> stringResource(Res.string.connecting_title, HeadphoneNaming.sentenceName(p.name)) to stringResource(
             if (state.platformName == "iPhone") Res.string.connecting_body_iphone else Res.string.connecting_body,
@@ -453,6 +447,11 @@ private fun NotConnected(state: AppState, controller: HeadsetController, model: 
         Txt(title, Ruru.type.bodyMedium, c.ink)
         Spacer(Modifier.height(4.dp))
         Txt(body, Ruru.type.body, c.ink2)
+        Spacer(Modifier.height(12.dp))
+        if (showsFirstRunChecklist(state)) {
+            Spacer(Modifier.height(12.dp))
+            FirstRunChecklist(state)
+        }
         Spacer(Modifier.height(12.dp))
         NotConnectedButtons(state, controller, model)
     }

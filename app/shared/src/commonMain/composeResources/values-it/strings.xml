@@ -46,12 +46,20 @@
     <string name="starting_body_computer">Ruru controlla i dispositivi Bluetooth associati a questo computer.</string>
     <string name="blocked_title">Ruru non vede ancora le tue cuffie</string>
     <string name="none_found_title">Nessuna cuffia Bose trovata</string>
+    <!-- First-run help: the three usual reasons the headphones aren't found -->
+    <string name="firstrun_title">Chiudi l'app Bose, poi accendi le cuffie</string>
+    <string name="firstrun_sub">Ruru si collega da solo appena le vede.</string>
+    <string name="firstrun_group">Da controllare</string>
+    <string name="firstrun_app_title">L'app Bose è chiusa</string>
+    <string name="firstrun_app_hint">Solo un'app alla volta può controllare le cuffie.</string>
+    <string name="firstrun_paired_title">Associate nelle impostazioni Bluetooth</string>
+    <string name="firstrun_paired_hint_computer">Associale nelle impostazioni Bluetooth di questo computer. Ruru cerca Bose nel nome.</string>
+    <string name="firstrun_paired_hint_phone">Associale nelle impostazioni Bluetooth di questo telefono. Ruru cerca Bose nel nome.</string>
+    <string name="firstrun_paired_found">Trovate: %1$s</string>
+    <string name="firstrun_awake_title">Le cuffie sono accese e attive</string>
+    <string name="firstrun_awake_hint_computer">Accendile, o indossale se si sono addormentate.</string>
+    <string name="firstrun_awake_hint_phone">Accendile, o indossale se si sono addormentate.</string>
     <string name="none_found_body_iphone">Ruru si collega alle cuffie Bose da cui questo iPhone sta riproducendo l'audio. Collegale in Impostazioni &gt; Bluetooth. Se l'iPhone chiede di abbinarle a Ruru, scegli Abbina. Dopo l'uso con l'app Bose, possono volerci alcuni minuti prima che compaiano. Se le hai rinominate nelle Impostazioni dell'iPhone, rimetti il nome originale. Ruru si collega da solo.</string>
-    <string name="none_found_body_phone">Ruru cerca un dispositivo Bluetooth associato con Bose nel nome. Associa le tue cuffie nelle impostazioni Bluetooth di questo telefono. Se le hai rinominate, rimetti Bose nel nome. Ruru si collega da solo.</string>
-    <string name="none_found_body_computer">Ruru cerca un dispositivo Bluetooth associato con Bose nel nome. Associa le tue cuffie nelle impostazioni Bluetooth di questo computer. Se le hai rinominate, rimetti Bose nel nome. Ruru si collega da solo.</string>
-    <string name="waiting_title">In attesa di %1$s</string>
-    <string name="waiting_body_phone">Accendi le cuffie, oppure indossale se si sono messe in standby. Se si collegano prima a un altro dispositivo, scegli questo telefono nel loro elenco Bluetooth. Ruru si collega da solo.</string>
-    <string name="waiting_body_computer">Accendi le cuffie, oppure indossale se si sono messe in standby. Se si collegano prima a un altro dispositivo, scegli questo computer nel loro elenco Bluetooth. Ruru si collega da solo.</string>
     <string name="connecting_title">Connessione a %1$s</string>
     <string name="connecting_body_iphone">Se l'iPhone chiede di abbinarle a Ruru, scegli Abbina.</string>
     <string name="connecting_body">Ci vogliono pochi secondi.</string>

@@ -46,12 +46,20 @@
     <string name="starting_body_computer">Ruruは、このパソコンにペアリングされたBluetooth機器を確認します。</string>
     <string name="blocked_title">Ruruはまだヘッドホンを見つけられません</string>
     <string name="none_found_title">Boseのヘッドホンが見つかりません</string>
+    <!-- First-run help: the three usual reasons the headphones aren't found -->
+    <string name="firstrun_title">Boseアプリを閉じてから、ヘッドホンの電源を入れてください</string>
+    <string name="firstrun_sub">Ruruが見つけ次第、自動で接続します。</string>
+    <string name="firstrun_group">確認すること</string>
+    <string name="firstrun_app_title">Boseアプリが閉じている</string>
+    <string name="firstrun_app_hint">ヘッドホンを操作できるアプリは同時に1つだけです。</string>
+    <string name="firstrun_paired_title">Bluetooth設定でペアリング済み</string>
+    <string name="firstrun_paired_hint_computer">このコンピューターのBluetooth設定でペアリングしてください。Ruruは名前に「Bose」を含む機器を探します。</string>
+    <string name="firstrun_paired_hint_phone">このスマートフォンのBluetooth設定でペアリングしてください。Ruruは名前に「Bose」を含む機器を探します。</string>
+    <string name="firstrun_paired_found">見つかりました: %1$s</string>
+    <string name="firstrun_awake_title">ヘッドホンの電源が入っていて、スリープしていない</string>
+    <string name="firstrun_awake_hint_computer">電源を入れるか、スリープしている場合は装着してください。</string>
+    <string name="firstrun_awake_hint_phone">電源を入れるか、スリープしている場合は装着してください。</string>
     <string name="none_found_body_iphone">Ruruは、このiPhoneで音声を再生しているBoseのヘッドホンに接続します。設定 &gt; Bluetooth で接続してください。iPhoneがRuruとのペアリングを求めたら、「ペアリング」を選びます。Boseアプリで使ったあとは、表示されるまで数分かかることがあります。iPhoneの設定で名前を変えた場合は、元の名前に戻してください。Ruruは自動で接続します。</string>
-    <string name="none_found_body_phone">Ruruは、名前にBoseを含むペアリング済みのBluetooth機器を探します。このスマートフォンのBluetooth設定でヘッドホンをペアリングしてください。名前を変えた場合は、名前にBoseを入れ直してください。Ruruは自動で接続します。</string>
-    <string name="none_found_body_computer">Ruruは、名前にBoseを含むペアリング済みのBluetooth機器を探します。このパソコンのBluetooth設定でヘッドホンをペアリングしてください。名前を変えた場合は、名前にBoseを入れ直してください。Ruruは自動で接続します。</string>
-    <string name="waiting_title">%1$sを待っています</string>
-    <string name="waiting_body_phone">ヘッドホンの電源を入れるか、スリープしている場合は装着してください。先に別の機器に接続してしまう場合は、ヘッドホンのBluetoothリストでこのスマートフォンを選びます。Ruruは自動で接続します。</string>
-    <string name="waiting_body_computer">ヘッドホンの電源を入れるか、スリープしている場合は装着してください。先に別の機器に接続してしまう場合は、ヘッドホンのBluetoothリストでこのパソコンを選びます。Ruruは自動で接続します。</string>
     <string name="connecting_title">%1$sに接続しています</string>
     <string name="connecting_body_iphone">iPhoneがRuruとのペアリングを求めたら、「ペアリング」を選んでください。</string>
     <string name="connecting_body">数秒かかります。</string>

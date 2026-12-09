@@ -46,12 +46,20 @@
     <string name="starting_body_computer">Ruru가 이 컴퓨터에 페어링된 블루투스 기기를 확인해요.</string>
     <string name="blocked_title">Ruru가 아직 헤드폰을 찾지 못했어요</string>
     <string name="none_found_title">Bose 헤드폰을 찾지 못했어요</string>
+    <!-- First-run help: the three usual reasons the headphones aren't found -->
+    <string name="firstrun_title">Bose 앱을 닫고 헤드폰을 켜 주세요</string>
+    <string name="firstrun_sub">Ruru가 헤드폰을 찾으면 알아서 연결합니다.</string>
+    <string name="firstrun_group">확인할 것</string>
+    <string name="firstrun_app_title">Bose 앱이 닫혀 있음</string>
+    <string name="firstrun_app_hint">헤드폰은 한 번에 앱 하나만 제어할 수 있습니다.</string>
+    <string name="firstrun_paired_title">Bluetooth 설정에서 페어링됨</string>
+    <string name="firstrun_paired_hint_computer">이 컴퓨터의 Bluetooth 설정에서 페어링하세요. Ruru는 이름에 Bose가 들어간 기기를 찾습니다.</string>
+    <string name="firstrun_paired_hint_phone">이 휴대폰의 Bluetooth 설정에서 페어링하세요. Ruru는 이름에 Bose가 들어간 기기를 찾습니다.</string>
+    <string name="firstrun_paired_found">찾음: %1$s</string>
+    <string name="firstrun_awake_title">헤드폰이 켜져 있고 깨어 있음</string>
+    <string name="firstrun_awake_hint_computer">헤드폰을 켜거나, 잠들었다면 머리에 써 보세요.</string>
+    <string name="firstrun_awake_hint_phone">헤드폰을 켜거나, 잠들었다면 머리에 써 보세요.</string>
     <string name="none_found_body_iphone">Ruru는 이 iPhone으로 소리를 재생 중인 Bose 헤드폰에 연결해요. 설정 &gt; Bluetooth에서 헤드폰을 연결하세요. iPhone이 Ruru와 페어링할지 물으면 페어링을 선택하세요. Bose 앱에서 사용한 뒤에는 나타나기까지 몇 분 걸릴 수 있어요. iPhone 설정에서 이름을 바꿨다면 원래대로 되돌리세요. Ruru는 자동으로 연결해요.</string>
-    <string name="none_found_body_phone">Ruru는 이름에 Bose가 들어 있는 페어링된 블루투스 기기를 찾아요. 이 휴대폰의 블루투스 설정에서 헤드폰을 페어링하세요. 이름을 바꿨다면 이름에 Bose를 다시 넣어 주세요. Ruru는 자동으로 연결해요.</string>
-    <string name="none_found_body_computer">Ruru는 이름에 Bose가 들어 있는 페어링된 블루투스 기기를 찾아요. 이 컴퓨터의 블루투스 설정에서 헤드폰을 페어링하세요. 이름을 바꿨다면 이름에 Bose를 다시 넣어 주세요. Ruru는 자동으로 연결해요.</string>
-    <string name="waiting_title">%1$s 기다리는 중</string>
-    <string name="waiting_body_phone">헤드폰을 켜거나, 절전 상태라면 착용해 보세요. 다른 기기에 먼저 연결된다면 헤드폰의 블루투스 목록에서 이 휴대폰을 선택하세요. Ruru는 자동으로 연결해요.</string>
-    <string name="waiting_body_computer">헤드폰을 켜거나, 절전 상태라면 착용해 보세요. 다른 기기에 먼저 연결된다면 헤드폰의 블루투스 목록에서 이 컴퓨터를 선택하세요. Ruru는 자동으로 연결해요.</string>
     <string name="connecting_title">%1$s에 연결하는 중</string>
     <string name="connecting_body_iphone">iPhone이 Ruru와 페어링할지 물으면 페어링을 선택하세요.</string>
     <string name="connecting_body">몇 초 걸려요.</string>

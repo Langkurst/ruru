@@ -550,6 +550,10 @@ private fun StatusPage(state: AppState, controller: HeadsetController, model: Ap
                 Txt(title, Ruru.type.title.copy(fontSize = 20.sp, lineHeight = 26.sp), c.ink, Modifier.semantics { heading() }, align = TextAlign.Center)
                 Spacer(Modifier.height(8.dp))
                 Txt(body, Ruru.type.body, c.ink2, align = TextAlign.Center)
+                if (showsFirstRunChecklist(state)) {
+                    Spacer(Modifier.height(20.dp))
+                    FirstRunChecklist(state)
+                }
                 Spacer(Modifier.height(20.dp))
                 NotConnectedButtons(state, controller, model)
             }
