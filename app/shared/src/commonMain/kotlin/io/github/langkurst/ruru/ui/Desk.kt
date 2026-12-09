@@ -280,7 +280,7 @@ private fun Sidebar(
             .padding(start = 10.dp, end = 11.dp, top = 6.dp, bottom = 12.dp),
     ) {
         Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 6.dp, top = 8.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            OwlMark(34.dp)
+            DeviceOwl(34.dp, state)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 // As short as it reads well ("Bose QC Ultra"), on two lines at most; the full name is the accessible name and is in Settings.
@@ -544,7 +544,7 @@ private fun StatusPage(state: AppState, controller: HeadsetController, model: Ap
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(Modifier.widthIn(max = 440.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                OwlMark(96.dp)
+                DeviceOwl(96.dp, state)
                 Spacer(Modifier.height(20.dp))
                 // In sans like every other title now: 20sp SemiBold.
                 Txt(title, Ruru.type.title.copy(fontSize = 20.sp, lineHeight = 26.sp), c.ink, Modifier.semantics { heading() }, align = TextAlign.Center)

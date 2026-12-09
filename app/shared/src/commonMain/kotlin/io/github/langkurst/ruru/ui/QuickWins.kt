@@ -134,12 +134,14 @@ internal fun FavouriteStar(mode: String, favourite: Boolean, onChange: (Boolean)
     val label = stringResource(if (favourite) Res.string.modes_favourite_remove else Res.string.modes_favourite_add, mode)
     // Saving pops the star once (0.85 to 1 on the pop curve, 200 ms at most) and fills it; un-saving only fades the fill out. Both are read while drawing.
     val reduce = LocalReduceMotion.current
+    val owl = LocalOwlReactions.current
     val pop = remember { Animatable(1f) }
     val fill = remember { Animatable(if (favourite) 1f else 0f) }
     var first by remember { mutableStateOf(true) }
     LaunchedEffect(favourite) {
         if (first) { first = false; return@LaunchedEffect }
         if (favourite) {
+            owl.squint()
             if (reduce) { fill.snapTo(1f) } else {
                 fill.snapTo(1f)
                 pop.snapTo(0.85f)

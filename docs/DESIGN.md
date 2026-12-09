@@ -99,8 +99,8 @@ Still outside `Motion`, as they were before it existed (they move to it when the
   and 1500 (settling on its step after a release). It has no token because it is a spring of its own kind.
 - `Status.kt`: the spinner turns once a second (`tween(1000)`), the shimmer sweeps once every 1.6s, and a page's panels
   rise in 250ms (`tween(250)`).
-- `DropZone.kt`, `RuruOwl.kt` and `VotePill.kt`: the drop zone's spring, the owl's blink and lift, and the vote
-  pill's roll and wings, each with its own durations.
+- `DropZone.kt` and `VotePill.kt`: the drop zone's spring and the vote pill's roll and wings, each with its own
+  durations. The owl's timings are in `OwlPose.kt` (see Ruru the owl, below).
 
 The rules that keep it smooth:
 
@@ -114,6 +114,35 @@ The rules that keep it smooth:
   off. A fade stays, under 120ms. The spinner becomes a still ring of bars, the shimmer is off, and a hold ring
   still fills because it is the progress itself.
 - Nothing runs while the app is idle. Battery and changes the headphones push update in place without animation.
+
+### Ruru the owl
+
+The owl is the one in `art/owl/owl.py` (the design source, which also draws the icons and the website owl), drawn in a 400 by 400 cell scaled to the
+size it is given: a round brown body lit from the top left, a cream chest with chevrons, wings with spots, big yellow eyes on a dark mask,
+pale brows, a small beak, cheeks, and slim black headphones with a yellow dot on each cup. At 40dp and under (and in every icon of 32px or
+less) the small owl is drawn: no crown speckles, chest chevrons, wing spots, second glint or band highlight, and the eye lines and brows are
+1.5 times thicker so they survive. `OwlMark` and `OwlPainter` draw the still Awake pose.
+
+`OwlPose.kt` is the pure model: a mood, a reaction and `owlPose(mood, timeMs, reaction, reactionTimeMs, reducedMotion)`, which gives the
+numbers for one frame. `RuruOwl` runs it with one frame clock and reads the time only in the draw step, so a moving owl composes nothing
+(`OwlMotionTest` counts). The clock runs only while the owl is in composition, so it stops when its page or row goes. With reduced motion
+there is no clock: the owl is its mood's still pose and ignores reactions.
+
+| Mood | Where | Eyes and motion |
+| --- | --- | --- |
+| Awake | the default, and any other listening mode | open; blinks every 3.8 to 5.2s (close 110ms, open 140ms) |
+| Quiet | the Quiet mode | shut in a calm curve; breathes, height 1.00 to 1.02 over 3.2s, ease in and out |
+| Aware | the Aware mode | one lid down; looks left, middle, right, each hold 1.4s, each move 260ms; the right brow lifts while it looks right |
+| Immersion | the Immersion mode | open with lids at 0.3; bobs 3% up and tilts 3 degrees each way at 100 bpm; the cup dots pulse |
+| Sleeping | no headphones found, Bluetooth off, an error | headphones off, shut eyes, breathes over 4s, a "z" rises 30 units and fades every 2.4s |
+| Searching | looking for or connecting to headphones | eyes sweep left and right over 1.6s with a 5 degree tilt |
+| Asleep | headphones connected but in standby or off the head | as Sleeping with the headphones on; not wired yet, the app does not know this state |
+
+A change of mood crosses the eyes over in 180ms. The owl by the headphones' name (sidebar 34dp, phone header 36dp, and 96dp on the
+no-headphones page) follows the phase and the current listening mode. Reactions play on top of the mood and end by themselves:
+**hop** (an upvote goes in, a profile is added: a 90ms rise, a springy landing, a squash of 0.92 by 1.05 for 120ms), **squint** (a
+favourite is saved: happy eyes and stronger cheeks for 600ms) and **nod** (the headphones confirm a change: a 0, 6, 0, 4, 0 degree
+tilt about the feet over 520ms). `OwlReactions` (`LocalOwlReactions`) carries them from where they happen to the device owl.
 
 What the person sees:
 
@@ -333,10 +362,10 @@ sentence under the headphones' own 3-band equaliser says why.
   one sentence and a flat two-line row per profile with a hairline under it. Upvote
   answers at once (outlined with an up arrow, then filled and "Upvoted", the count one higher) and is taken back with a short
   plain sentence if the library does not answer. Offline, an empty list or an empty search is one plain sentence and one action
-  (Try again, Show all headphones, Clear search), with a 72dp Ruru that blinks slowly.
+  (Try again, Show all headphones, Clear search), with a 72dp Ruru that blinks now and then.
 - Press feedback: every button and row dips to 0.96 (rows 0.985) on a press and springs back in about 150 ms with a little overshoot,
   one modifier (`pressSpring`) in a graphics layer. Ruru reacts a little: the Upvote arrow pops and a small owl by the count
-  blinks as an upvote goes in, and the owl by the title hops once when Add is pressed. Draw step only; with reduced motion nothing
+  blinks as an upvote goes in, the owl by the headphones' name hops once for an upvote, and the owl by the title hops once when a profile is added. Draw step only; with reduced motion nothing
   moves; nothing animates while the page is idle or off screen.
 - Every way of adding a profile (a file, a pasted code, a drop, a link, the library) ends at one card, "Add this profile?",
   drawn over the whole window: the name, where it was made, the curve exactly as it will play, and, if it had to change, a

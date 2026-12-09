@@ -5,6 +5,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.delay
 import kotlin.time.TimeMark
@@ -78,7 +79,11 @@ internal class ModeChange(private val timeoutMs: Long = MODE_PENDING_MS) {
     @Composable
     fun Watch(current: Int?, pendingName: String?) {
         val chosen = pending
+        val owl = LocalOwlReactions.current
         LaunchedEffect(current) { noteCurrent(current) }
+        // The headphones' own answer is the one thing that makes Ruru nod.
+        val seen = remember { confirmed }
+        LaunchedEffect(confirmed) { if (confirmed != null && confirmed !== seen) owl.nod() }
         LaunchedEffect(chosen, current, attempt) {
             if (chosen == null) return@LaunchedEffect
             if (current == chosen) {
