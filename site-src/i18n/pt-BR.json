@@ -158,7 +158,7 @@
   "sup.l2": "Experimental: feito a partir de pesquisa publicada e de um fone virtual, ainda não testado em hardware real. Algo pode estar errado.",
   "sup.l3": "Só bateria: o Ruru mostra a bateria e não muda nada.",
   "sup.l4": "Não é possível: um iPhone não consegue abrir o serviço Bluetooth dos fones da Sony, Sennheiser, Soundcore e Skullcandy, e a Apple não deixa um app de Mac ou iPhone ler a bateria de AirPods ou Beats. Fones Logitech ainda não são possíveis no Android e no iPhone, porque Ruru os acessa por USB a partir de um computador.",
-  "sup.soon": "Em breve: um relatório de fones no app. Ele pergunta aos seus fones o que eles suportam sem mudar nada, tira o endereço Bluetooth e o número de série e mostra o relatório inteiro antes de você escolher enviá-lo. Relatórios de donos vão levar marcas de Experimental para Testado.",
+  "sup.soon": "No app, o relatório dos fones lê o que os seus fones suportam e não muda nada. Ele tira o endereço Bluetooth e o número de série e mostra o relatório inteiro antes de você escolher enviar. Relatórios de quem tem os fones levam as marcas de Experimental para Testado.",
 
   "hp.title": "Fones de ouvido",
   "hp.tested": "Ruru foi testado com QC Ultra Headphones (1st Gen).",

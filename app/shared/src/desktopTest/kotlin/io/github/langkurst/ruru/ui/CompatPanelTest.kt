@@ -210,6 +210,31 @@ class CompatPanelTest {
     }
 
     @Test
+    fun `Review and send shows the whole report first and copies and opens nothing until Send`() {
+        withApp(DeviceFamily.BOSE, 1100) { run ->
+            val scene = run.scene ?: return@withApp
+            run.model.page.value = DeskPage.Tools
+            scene.frames()
+            assertTrue("Review and send" in read(scene).texts)
+
+            buttonWith("Review and send", scene)!!.config.getOrNull(SemanticsActions.OnClick)!!.action!!()
+            scene.frames()
+            val shown = read(scene).texts
+            assertTrue(shown.any { it.startsWith("This is the whole report") }, "no note in $shown")
+            assertTrue(shown.any { it.startsWith("Ruru 0.0.0 on ") && "Recent log:" in it }, "the report is not shown")
+            assertTrue(run.clipboard.text == null && run.browser.opened.isEmpty(), "something was copied or opened before Send")
+
+            buttonWith("Send", scene)!!.config.getOrNull(SemanticsActions.OnClick)!!.action!!()
+            assertTrue((run.clipboard.text ?: "").startsWith("Ruru 0.0.0 on "), "Send did not copy the report")
+            val page = run.browser.opened.single()
+            assertTrue(page.startsWith(BugReportLink.BASE + "?template=headphones-report.yml"), page)
+            assertTrue(page.length <= BugReportLink.MAX_LENGTH)
+            scene.frames()
+            assertTrue(read(scene).texts.any { it.startsWith("The report is on your clipboard") })
+        }
+    }
+
+    @Test
     fun `the Lab's buttons are on the phone's More tab too`() {
         withApp(DeviceFamily.BOSE, 400) { run ->
             val scene = run.scene ?: return@withApp

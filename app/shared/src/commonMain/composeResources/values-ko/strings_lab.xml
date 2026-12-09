@@ -18,7 +18,7 @@
     <string name="support_why_adverts">불가능: Apple은 Mac이나 iPhone 앱이 AirPods와 Beats를 읽지 못하게 합니다.</string>
     <string name="support_why_usb_android">아직 불가능: Ruru는 Android에서 아직 USB 헤드셋에 연결할 수 없습니다.</string>
     <string name="support_why_usb_iphone">불가능: iPhone 앱은 USB 헤드셋의 제어 기능에 접근할 수 없습니다.</string>
-    <string name="tools_lab_title">랩</string>
+    <string name="tools_lab_title">헤드폰 보고서</string>
     <string name="tools_lab_text">헤드폰이 알려 주는 내용을 항목별로 읽어 목록으로 보여 줍니다. 읽기만 하며 헤드폰은 바뀌지 않습니다.</string>
     <string name="tools_lab_note">목록에는 주소와 일련번호가 빠져 있습니다. 공유하기 전에 확인하세요.</string>
     <string name="tools_lab_start">스캔 실행</string>
@@ -35,4 +35,10 @@
     <string name="pairing_question_plain">헤드폰이 Ruru와 페어링하려 합니다. 직접 시작한 경우에만 페어링을 선택하세요.</string>
     <string name="pairing_pair">페어링</string>
     <string name="pairing_not_now">나중에</string>
+    <string name="tools_lab_review">확인하고 보내기</string>
+    <string name="tools_lab_review_note">이것이 보고서 전체예요. 블루투스 주소, 일련번호, 이름은 이미 뺐어요. 보내기를 누르기 전에는 아무것도 복사하거나 열지 않아요.</string>
+    <string name="tools_lab_send">보내기</string>
+    <string name="tools_lab_back">뒤로</string>
+    <string name="tools_lab_report_copied">보고서가 클립보드에 있어요. 브라우저에서 열린 Headphones report 양식에 붙여 넣고 Submit을 고르세요.</string>
+    <string name="tools_lab_report_no_browser">보고서가 클립보드에 있어요. github.com/Langkurst/ruru/issues/new 를 열고 Headphones report를 골라 붙여 넣으세요.</string>
 </resources>

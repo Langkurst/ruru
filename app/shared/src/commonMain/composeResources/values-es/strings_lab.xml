@@ -18,7 +18,7 @@
     <string name="support_why_adverts">No es posible: Apple no deja que una app de Mac o iPhone lea AirPods o Beats.</string>
     <string name="support_why_usb_android">Aún no es posible: Ruru no llega a los auriculares USB en Android.</string>
     <string name="support_why_usb_iphone">No es posible: una app de iPhone no puede llegar a los controles de unos auriculares USB.</string>
-    <string name="tools_lab_title">Laboratorio</string>
+    <string name="tools_lab_title">Informe de los auriculares</string>
     <string name="tools_lab_text">Lee lo que informan tus auriculares, un dato a la vez, y lo enumera. Solo lee: no cambia nada en los auriculares.</string>
     <string name="tools_lab_note">La lista omite direcciones y números de serie. Revísala antes de compartirla.</string>
     <string name="tools_lab_start">Iniciar análisis</string>
@@ -36,4 +36,10 @@
     <string name="pairing_question_plain">Tus auriculares piden vincularse con Ruru. Elige Vincular solo si lo iniciaste tú.</string>
     <string name="pairing_pair">Vincular</string>
     <string name="pairing_not_now">Ahora no</string>
+    <string name="tools_lab_review">Revisar y enviar</string>
+    <string name="tools_lab_review_note">Este es el informe completo. Las direcciones Bluetooth, los números de serie y tus nombres ya se han quitado. No se copia ni se abre nada hasta que pulses Enviar.</string>
+    <string name="tools_lab_send">Enviar</string>
+    <string name="tools_lab_back">Atrás</string>
+    <string name="tools_lab_report_copied">El informe está en el portapapeles. Pégalo en el formulario Headphones report que se abrió en el navegador y elige Submit.</string>
+    <string name="tools_lab_report_no_browser">El informe está en el portapapeles. Abre github.com/Langkurst/ruru/issues/new, elige Headphones report y pégalo allí.</string>
 </resources>

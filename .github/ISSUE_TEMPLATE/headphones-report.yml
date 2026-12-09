@@ -53,5 +53,5 @@ body:
     id: report
     attributes:
       label: Connection report
-      description: In Ruru, scroll to the bottom, press Copy connection report and paste it here. Bluetooth addresses are masked and the names of your other devices are left out.
+      description: In Ruru, open Tools (More on a phone), press Run scan, then Review and send. Ruru shows you the whole report, copies it and opens this form. Paste it here. Bluetooth addresses and serial numbers are taken out, and so are the names of your other devices.
       render: text

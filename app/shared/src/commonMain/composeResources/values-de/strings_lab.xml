@@ -18,7 +18,7 @@
     <string name="support_why_adverts">Nicht möglich: Apple lässt eine Mac- oder iPhone-App AirPods und Beats nicht auslesen.</string>
     <string name="support_why_usb_android">Noch nicht möglich: Ruru erreicht unter Android noch keine USB-Headsets.</string>
     <string name="support_why_usb_iphone">Nicht möglich: Eine iPhone-App kann die Steuerung eines USB-Headsets nicht erreichen.</string>
-    <string name="tools_lab_title">Labor</string>
+    <string name="tools_lab_title">Kopfhörer-Bericht</string>
     <string name="tools_lab_text">Liest, was deine Kopfhörer melden, Eintrag für Eintrag, und listet es auf. Es wird nur gelesen: Nichts an den Kopfhörern ändert sich.</string>
     <string name="tools_lab_note">Die Liste lässt Adressen und Seriennummern weg. Sieh sie dir an, bevor du sie weitergibst.</string>
     <string name="tools_lab_start">Scan starten</string>
@@ -36,4 +36,10 @@
     <string name="pairing_question_plain">Deine Kopfhörer möchten sich mit Ruru koppeln. Wähle Koppeln nur, wenn du das gestartet hast.</string>
     <string name="pairing_pair">Koppeln</string>
     <string name="pairing_not_now">Nicht jetzt</string>
+    <string name="tools_lab_review">Prüfen und senden</string>
+    <string name="tools_lab_review_note">Das ist der ganze Bericht. Bluetooth-Adressen, Seriennummern und Ihre Namen sind schon entfernt. Erst mit Senden wird etwas kopiert oder geöffnet.</string>
+    <string name="tools_lab_send">Senden</string>
+    <string name="tools_lab_back">Zurück</string>
+    <string name="tools_lab_report_copied">Der Bericht liegt in der Zwischenablage. Fügen Sie ihn in das Formular „Headphones report“ ein, das sich im Browser geöffnet hat, und wählen Sie Submit.</string>
+    <string name="tools_lab_report_no_browser">Der Bericht liegt in der Zwischenablage. Öffnen Sie github.com/Langkurst/ruru/issues/new, wählen Sie Headphones report und fügen Sie ihn dort ein.</string>
 </resources>

@@ -18,27 +18,45 @@ object BugReportLink {
     private val SYSTEMS = setOf("Windows", "macOS", "Linux", "Android", "iPhone")
 
     /** The address to open for the headset in [state] under [appVersion]; never longer than [MAX_LENGTH]. */
-    fun url(state: AppState, appVersion: String, masking: ReportMasking = ReportMasking.forState(state)): String {
+    fun url(state: AppState, appVersion: String, masking: ReportMasking = ReportMasking.forState(state)): String =
+        form(state, appVersion, masking, TEMPLATE, "Bug: ", "happened", BODY, "headphones")
+
+    /**
+     * The Headphones report form: the title, the version and the system filled in, and the report field left for
+     * the person to paste into. The model is not put in the address, because the form's drop-down only takes its own
+     * wording; the report holds it.
+     */
+    fun headphonesReport(state: AppState, appVersion: String, masking: ReportMasking = ReportMasking.forState(state)): String =
+        form(state, appVersion, masking, REPORT_TEMPLATE, "Headphones report: ", "report", REPORT_BODY, null)
+
+    private fun form(
+        state: AppState, appVersion: String, masking: ReportMasking,
+        template: String, titlePrefix: String, bodyField: String, body: String, modelField: String?,
+    ): String {
         val summary = SupportSummary.of(state)
         val model = listOfNotNull(summary.maker?.takeIf { summary.model?.startsWith(it, ignoreCase = true) != true }, summary.model).joinToString(" ")
         val shownModel = masking.apply(HeadphoneNaming.shorten(model))
         val fields = linkedMapOf(
-            "template" to TEMPLATE,
-            "title" to ("Bug: " + shownModel).trim(),
+            "template" to template,
+            "title" to (titlePrefix + shownModel).trim(),
             "version" to appVersion,
             "system" to state.platformName.takeIf { it in SYSTEMS },
-            "headphones" to shownModel.takeIf { it.isNotBlank() },
-            "happened" to BODY,
+            (modelField ?: "") to shownModel.takeIf { it.isNotBlank() && modelField != null },
+            bodyField to body,
         )
         var link = build(fields)
         // A very long model name is the only thing that can push it over; drop the fields that are optional.
-        for (drop in listOf("headphones", "happened")) {
+        for (drop in listOf(modelField ?: "", bodyField)) {
             if (link.length <= MAX_LENGTH) break
             fields.remove(drop)
             link = build(fields)
         }
         return link
     }
+
+    const val REPORT_TEMPLATE = "headphones-report.yml"
+
+    const val REPORT_BODY = "Ruru's full report is on my clipboard; I will paste it here."
 
     const val BODY = "Describe what happened here. Ruru's full report is on my clipboard; I will paste it below."
 

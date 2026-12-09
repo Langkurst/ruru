@@ -18,7 +18,7 @@
     <string name="support_why_adverts">Niemożliwe: Apple nie pozwala aplikacji na Maca ani iPhone'a odczytać AirPods ani Beats.</string>
     <string name="support_why_usb_android">Jeszcze niemożliwe: Ruru nie obsługuje jeszcze zestawów USB na Androidzie.</string>
     <string name="support_why_usb_iphone">Niemożliwe: aplikacja na iPhone'a nie ma dostępu do sterowania zestawem USB.</string>
-    <string name="tools_lab_title">Laboratorium</string>
+    <string name="tools_lab_title">Raport o słuchawkach</string>
     <string name="tools_lab_text">Odczytuje to, co zgłaszają słuchawki, pozycja po pozycji, i wypisuje listę. Tylko czyta: nic w słuchawkach się nie zmienia.</string>
     <string name="tools_lab_note">Lista pomija adresy i numery seryjne. Przejrzyj ją, zanim ją udostępnisz.</string>
     <string name="tools_lab_start">Uruchom skan</string>
@@ -38,4 +38,10 @@
     <string name="pairing_question_plain">Słuchawki proszą o sparowanie z Ruru. Wybierz Sparuj tylko wtedy, gdy sam to zacząłeś.</string>
     <string name="pairing_pair">Sparuj</string>
     <string name="pairing_not_now">Nie teraz</string>
+    <string name="tools_lab_review">Sprawdź i wyślij</string>
+    <string name="tools_lab_review_note">To cały raport. Adresy Bluetooth, numery seryjne i Twoje imiona są już usunięte. Nic nie zostanie skopiowane ani otwarte, dopóki nie naciśniesz Wyślij.</string>
+    <string name="tools_lab_send">Wyślij</string>
+    <string name="tools_lab_back">Wstecz</string>
+    <string name="tools_lab_report_copied">Raport jest w schowku. Wklej go do formularza Headphones report otwartego w przeglądarce i wybierz Submit.</string>
+    <string name="tools_lab_report_no_browser">Raport jest w schowku. Otwórz github.com/Langkurst/ruru/issues/new, wybierz Headphones report i wklej go tam.</string>
 </resources>

@@ -94,8 +94,8 @@ QC Ultra Earbuds (1st and 2nd Gen), QC Headphones (1st and 2nd Gen), QC SC, QC45
 QC Earbuds II, QC Earbuds (2020), Ultra Open Earbuds and Noise Cancelling Headphones 700.
 
 If you have any of these, or headphones from another maker in the table, a report helps a lot:
-open an issue with the **Headphones report** form and paste the connection report from the bottom
-of the app.
+open Tools in Ruru (More on a phone), run the scan and press **Review and send**. You see the whole report
+before anything is copied, and Ruru opens the **Headphones report** form for you to paste it into.
 
 ## Install
 

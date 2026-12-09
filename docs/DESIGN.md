@@ -319,9 +319,10 @@ its own page file and adds its page to `PageAvailability.ShippedPages`.
   starts quiet, gets louder over 6 s and stops by itself after 30 s; it is listed only while connected and
   stops when the page is left. Mic check records 5 s, plays it back and keeps nothing; Windows (and often
   other systems) switch the headphones to call quality while it records, and the panel says so. On a phone
-  both panels sit in More. The iPhone has neither yet, so it shows neither. The Lab panel (any headphones Ruru has a
+  both panels sit in More. The iPhone has neither yet, so it shows neither. The Lab panel, titled Headphones report (any headphones Ruru has a
   session for; not AirPods or Beats) runs the session's read-only scan, GET only through the write guards, and lists what it
-  read in a scrolling box (addresses masked); Copy report puts the list on the clipboard.
+  read in a scrolling box (addresses masked); Copy report puts the list on the clipboard. Review and send shows the whole
+  report in a second scrolling box with a note; only Send copies it and opens the Headphones report form (Back closes the box).
 - About has a "What works where" table beside the version panel: every maker against every system, from `SupportMatrix` (the
   same data the README and the site are generated from). A phone shows only its own system.
 - A pairing question (Skullcandy Crusher) covers the window: a title, one sentence, the six-digit code in 20sp with wide
