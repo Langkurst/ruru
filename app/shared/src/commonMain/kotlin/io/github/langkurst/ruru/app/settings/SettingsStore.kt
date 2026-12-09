@@ -1,6 +1,7 @@
 package io.github.langkurst.ruru.app.settings
 
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 
 /**
@@ -34,4 +35,7 @@ expect fun createSettingsStore(): SettingsStore
 /** The change feed every store in one process shares, so two parts of the app see each other's writes. */
 internal object SettingsChanges {
     val flow = MutableSharedFlow<String>(extraBufferCapacity = 64)
+
+    /** True from a settings save that failed until the next one that works. The status strip says so. */
+    val saveFailed = MutableStateFlow(false)
 }

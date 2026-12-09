@@ -8,6 +8,7 @@
     <string name="sound_open_eq">打开均衡器</string>
     <string name="sound_add_mode_short">添加模式</string>
     <string name="status_strip_battery_low">电量低，%1$d%</string>
+    <string name="status_strip_save_failed">无法保存设置</string>
     <string name="status_strip_switching">正在切换到 %1$s</string>
     <string name="status_label">状态</string>
     <string name="noise_wind_explain">减弱麦克风上的风噪。</string>

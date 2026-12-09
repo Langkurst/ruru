@@ -8,6 +8,7 @@
     <string name="sound_open_eq">Ouvrir l'égaliseur</string>
     <string name="sound_add_mode_short">Ajouter un mode</string>
     <string name="status_strip_battery_low">Batterie faible, %1$d%</string>
+    <string name="status_strip_save_failed">Impossible d'enregistrer les réglages</string>
     <string name="status_strip_switching">Passage à %1$s</string>
     <string name="status_label">État</string>
     <string name="noise_wind_explain">Réduit le bruit du vent sur les microphones.</string>

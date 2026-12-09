@@ -8,6 +8,7 @@
     <string name="sound_open_eq">Equalizer öffnen</string>
     <string name="sound_add_mode_short">Modus hinzufügen</string>
     <string name="status_strip_battery_low">Akku schwach, %1$d%</string>
+    <string name="status_strip_save_failed">Einstellungen konnten nicht gespeichert werden</string>
     <string name="status_strip_switching">Wechsel zu %1$s</string>
     <string name="status_label">Status</string>
     <string name="noise_wind_explain">Dämpft das Rauschen von Wind an den Mikrofonen.</string>

@@ -8,6 +8,7 @@
     <string name="sound_open_eq">Otwórz korektor</string>
     <string name="sound_add_mode_short">Dodaj tryb</string>
     <string name="status_strip_battery_low">Niski poziom baterii, %1$d%</string>
+    <string name="status_strip_save_failed">Nie udało się zapisać ustawień</string>
     <string name="status_strip_switching">Przełączanie na %1$s</string>
     <string name="status_label">Stan</string>
     <string name="noise_wind_explain">Tłumi szum wiatru na mikrofonach.</string>

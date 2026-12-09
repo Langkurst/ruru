@@ -45,6 +45,16 @@ class EqualiserPageTest {
         val model = AppModel(DemoPlatform(), scope, startInDemo = true)
         val eq = ProEqModel(MemorySettingsStore(), scope, backend, demoBackend = { backend }, debounceMs = 0, saveMs = 0)
         model.start()
+        var stopped = false
+        // Stop everything that can change state before the scene closes. CI once failed on `scene.close()` with an
+        // IllegalArgumentException (no stack was kept); the model's threads were still pushing changes into the scene then.
+        fun stopSources() {
+            if (stopped) return
+            stopped = true
+            eq.close()
+            model.stop()
+            scope.cancel()
+        }
         try {
             runBlocking { withTimeout(20_000) { model.controller.value.state.first { it.phase == Phase.Connected } } }
             // One thread owns the scene: its recomposition, its frames and the test steps. With the default
@@ -64,7 +74,11 @@ class EqualiserPageTest {
                     try {
                         scene?.let { for (i in 0..10) it.render(i * 50_000_000L) }
                         block(model, eq, scene)
+                    } catch (t: Throwable) {
+                        t.printStackTrace() // keep the whole stack in the CI log; the test report cuts it to one line
+                        throw t
                     } finally {
+                        stopSources()
                         scene?.close()
                     }
                 }.get()
@@ -74,9 +88,7 @@ class EqualiserPageTest {
                 ui.shutdown()
             }
         } finally {
-            eq.close()
-            model.stop()
-            scope.cancel()
+            stopSources()
         }
     }
 
