@@ -170,7 +170,7 @@
   "hp.item5": "QC Earbuds II and QC Earbuds (2020)",
   "hp.item6": "Ultra Open Earbuds",
   "hp.item7": "Noise Cancelling Headphones 700",
-  "hp.report": "用 Ruru 试过其中某一款？<a>请在 GitHub 上告诉我</a>。请使用 Headphones report 表单，并粘贴应用底部的报告。",
+  "hp.report": "用 Ruru 试过其中某一款？<a>请在 GitHub 上告诉我</a>。在 Ruru 中打开“工具”并选择“检查并发送”：你会先看到完整报告，然后把它粘贴到 Headphones report 表单中。",
 
   "priv.title": "隐私",
   "priv.p1": "Ruru 与你的耳机通信。只有当你按下按钮时才会联网。“检查更新”会向 GitHub 查询最新版本并下载。在 Windows 上，“下载并安装 Equalizer APO”只会从 SourceForge 获取这一个程序，并在打开前先检查它。",

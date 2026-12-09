@@ -160,7 +160,7 @@
   "hp.item5": "QC Earbuds IIとQC Earbuds (2020)",
   "hp.item6": "Ultra Open Earbuds",
   "hp.item7": "Noise Cancelling Headphones 700",
-  "hp.report": "これらのどれかでRuruを試しましたか？ <a>GitHubで教えてください</a>。「Headphones report」フォームを使い、アプリの下部にあるレポートを貼り付けてください。",
+  "hp.report": "これらのどれかでRuruを試しましたか？ <a>GitHubで教えてください</a>。Ruruでツールを開き、「確認して送る」を選ぶと、まずレポート全体が表示されます。それをHeadphones reportフォームに貼り付けてください。",
   "priv.title": "プライバシー",
   "priv.p1": "Ruruはヘッドホンと通信します。インターネットを使うのは、ボタンを押したときだけです。「アップデートを確認」はGitHubに最新バージョンを問い合わせて、ダウンロードします。Windowsでは「Equalizer APOをダウンロードしてインストール」が、そのプログラム1つだけをSourceForgeから取得し、開く前に確認します。",
   "priv.p2": "アカウントも、トラッキングも、クラッシュレポートもありません。Android版は、インターネットをまったく使えません。",

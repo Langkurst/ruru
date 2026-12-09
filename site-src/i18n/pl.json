@@ -170,7 +170,7 @@
   "hp.item5": "QC Earbuds II and QC Earbuds (2020)",
   "hp.item6": "Ultra Open Earbuds",
   "hp.item7": "Noise Cancelling Headphones 700",
-  "hp.report": "Wypróbowano Ruru z którymiś z nich? <a>Napisz do mnie na GitHub</a>. Użyj formularza Headphones report i wklej raport z dołu aplikacji.",
+  "hp.report": "Wypróbowano Ruru z którymiś z nich? <a>Napisz do mnie na GitHub</a>. Otwórz w Ruru Narzędzia i wybierz Sprawdź i wyślij: najpierw zobaczysz cały raport, a potem wklejisz go do formularza Headphones report.",
 
   "priv.title": "Prywatność",
   "priv.p1": "Ruru komunikuje się z twoimi słuchawkami. Z internetu korzysta tylko po naciśnięciu przycisku. Sprawdź aktualizacje pyta GitHub o najnowszą wersję i ją pobiera. W Windows Pobierz i zainstaluj Equalizer APO pobiera z SourceForge tylko ten jeden program i sprawdza go przed otwarciem.",

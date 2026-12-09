@@ -20,7 +20,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.langkurst.ruru
-        MARKETING_VERSION: "0.3.8"
+        MARKETING_VERSION: "0.3.9"
         CURRENT_PROJECT_VERSION: "14"
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: Ruru/Info.plist

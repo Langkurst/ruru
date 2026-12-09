@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+## 0.3.9 (9 December 2026)
+
+### New owl
+
+- Ruru has a new owl. It follows your listening mode: eyes shut and breathing in Quiet, looking left and right in
+  Aware, and bobbing to a beat in Immersion. It sleeps when no headphones are found and looks around while it connects.
+- The owl reacts to what you do: a hop when you upvote or add a profile, a happy squint when you save a favourite, and
+  a nod when the headphones confirm a change. With reduced motion on, it stays still.
+- New app icons on every system, drawn from the same owl.
+- The website owl loops, starts awake and blinks, and follows the demo as you change the mode.
+
 ### Headphones report
 
 - The Lab on the Tools page is now the Headphones report. Run scan reads what your headphones support and changes
