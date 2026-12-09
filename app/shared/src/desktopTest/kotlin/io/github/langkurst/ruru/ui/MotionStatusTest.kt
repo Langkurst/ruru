@@ -40,6 +40,7 @@ class MotionStatusTest {
         assertNull(stripKind(Phase.Connected, 80, false, null, false), "nothing to say: no strip")
         assertNull(stripKind(Phase.Connected, 5, true, null, false), "charging is not a low battery")
         assertNull(stripKind(Phase.NoHeadset(null), 5, false, null, true), "no headphones, no strip (the page says so itself)")
+        assertEquals(StripKind.SaveFailed, stripKind(Phase.NoHeadset(null), 5, false, null, true, saveFailed = true), "a failed save is said whatever else is going on")
         assertNull(stripKind(Phase.Starting, null, null, null, true))
     }
 

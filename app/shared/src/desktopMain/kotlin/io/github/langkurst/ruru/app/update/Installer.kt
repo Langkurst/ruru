@@ -89,7 +89,15 @@ object Installer {
         fi
         DONE=0
         if [ -w "${'$'}(dirname "${'$'}APP")" ] && [ -d "${'$'}MNT/Ruru.app" ]; then
-          if ditto "${'$'}MNT/Ruru.app" "${'$'}APP.new" && rm -rf "${'$'}APP" && mv "${'$'}APP.new" "${'$'}APP"; then DONE=1; fi
+          # The old app is moved aside, not deleted, until the new one is in place; if the swap fails it is put back.
+          rm -rf "${'$'}APP.new" "${'$'}APP.old"
+          if ditto "${'$'}MNT/Ruru.app" "${'$'}APP.new" && mv "${'$'}APP" "${'$'}APP.old" && mv "${'$'}APP.new" "${'$'}APP"; then
+            DONE=1
+            rm -rf "${'$'}APP.old"
+          else
+            [ -d "${'$'}APP" ] || mv "${'$'}APP.old" "${'$'}APP" 2>/dev/null
+            rm -rf "${'$'}APP.new"
+          fi
         fi
         hdiutil detach "${'$'}MNT" -force >/dev/null 2>&1
         rmdir "${'$'}MNT" 2>/dev/null

@@ -80,3 +80,11 @@ compose.resources {
 // Only phones play the sleep recordings (Android and iPhone Sleep). Leaving them out of the desktop jar keeps
 // 2.7 MB out of every Windows, Mac and Linux installer.
 tasks.named<Jar>("desktopJar") { exclude("**/files/sleep/*.m4a") }
+
+// A failed test shows its whole stack in the CI log, not only the line it failed on.
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    testLogging {
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        showStackTraces = true
+    }
+}

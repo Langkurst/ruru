@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -35,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.Phase
+import io.github.langkurst.ruru.app.settings.SettingsChanges
 import io.github.langkurst.ruru.ui.res.*
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -50,6 +52,9 @@ internal sealed interface StripKind {
     /** The battery is under [LOW_BATTERY_PERCENT] and not charging. */
     data class LowBattery(val percent: Int) : StripKind
 
+    /** The last save of the settings failed (the system refused the write). Said until a save works again. */
+    data object SaveFailed : StripKind
+
     /** Just connected: shown for [CONNECTED_TICK_MS], then it goes. */
     data object Connected : StripKind
 }
@@ -64,7 +69,8 @@ internal const val CONNECTED_TICK_MS = 3_000L
  * The one thing the strip says now, or null for an empty strip. Only what the controller already knows: the connection phase, the battery, and the mode
  * change this screen is waiting on. The order is the order of what matters most: connecting, a mode change waiting, a low battery, then the connected tick.
  */
-internal fun stripKind(phase: Phase, battery: Int?, charging: Boolean?, switchingTo: String?, justConnected: Boolean): StripKind? = when {
+internal fun stripKind(phase: Phase, battery: Int?, charging: Boolean?, switchingTo: String?, justConnected: Boolean, saveFailed: Boolean = false): StripKind? = when {
+    saveFailed -> StripKind.SaveFailed
     phase is Phase.Connecting -> StripKind.Connecting
     phase != Phase.Connected -> null
     switchingTo != null -> StripKind.Switching(switchingTo)
@@ -101,7 +107,8 @@ internal fun StatusStrip(
         justConnected = false
         wasConnected = connected
     }
-    val kind = stripKind(state.phase, state.headset.batteryPercent, state.headset.isCharging, switchingTo, justConnected)
+    val saveFailed by SettingsChanges.saveFailed.collectAsState()
+    val kind = stripKind(state.phase, state.headset.batteryPercent, state.headset.isCharging, switchingTo, justConnected, saveFailed)
     // The last thing said stays on show while the strip fades out.
     var shown by remember { mutableStateOf(kind) }
     if (kind != null) shown = kind
@@ -136,7 +143,7 @@ internal fun StatusStrip(
             Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
                 when (what) {
                     StripKind.Connecting, is StripKind.Switching -> Spinner(size = 14.dp, colour = c.ink3)
-                    is StripKind.LowBattery -> Box(Modifier.size(7.dp).clip(CircleShape).background(c.alarm))
+                    is StripKind.LowBattery, StripKind.SaveFailed -> Box(Modifier.size(7.dp).clip(CircleShape).background(c.alarm))
                     StripKind.Connected -> DrawnTick(c.calm, size = 14.dp)
                 }
             }
@@ -145,9 +152,10 @@ internal fun StatusStrip(
                 StripKind.Connecting -> stringResource(Res.string.header_connecting)
                 is StripKind.Switching -> stringResource(Res.string.status_strip_switching, what.name)
                 is StripKind.LowBattery -> stringResource(Res.string.status_strip_battery_low, what.percent)
+                StripKind.SaveFailed -> stringResource(Res.string.status_strip_save_failed)
                 StripKind.Connected -> stringResource(Res.string.header_connected)
             }
-            Txt(text, Ruru.type.small, if (what is StripKind.LowBattery) c.alarm else c.ink2, maxLines = 1)
+            Txt(text, Ruru.type.small, if (what is StripKind.LowBattery || what == StripKind.SaveFailed) c.alarm else c.ink2, maxLines = 1)
         }
     }
     if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("StatusStrip") }
