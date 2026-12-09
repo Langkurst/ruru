@@ -46,12 +46,20 @@
     <string name="starting_body_computer">Ruru prüft die Bluetooth-Geräte, die mit diesem Computer gekoppelt sind.</string>
     <string name="blocked_title">Ruru kann deine Kopfhörer noch nicht sehen</string>
     <string name="none_found_title">Keine Bose-Kopfhörer gefunden</string>
+    <!-- First-run help: the three usual reasons the headphones aren't found -->
+    <string name="firstrun_title">Schließe die Bose-App und schalte dann deine Kopfhörer ein</string>
+    <string name="firstrun_sub">Ruru verbindet sich von selbst, sobald es sie sieht.</string>
+    <string name="firstrun_group">Das solltest du prüfen</string>
+    <string name="firstrun_app_title">Die Bose-App ist geschlossen</string>
+    <string name="firstrun_app_hint">Nur eine App kann die Kopfhörer gleichzeitig steuern.</string>
+    <string name="firstrun_paired_title">In den Bluetooth-Einstellungen gekoppelt</string>
+    <string name="firstrun_paired_hint_computer">Koppele sie in den Bluetooth-Einstellungen dieses Computers. Ruru sucht nach Bose im Namen.</string>
+    <string name="firstrun_paired_hint_phone">Koppele sie in den Bluetooth-Einstellungen dieses Telefons. Ruru sucht nach Bose im Namen.</string>
+    <string name="firstrun_paired_found">Gefunden: %1$s</string>
+    <string name="firstrun_awake_title">Kopfhörer sind an und wach</string>
+    <string name="firstrun_awake_hint_computer">Schalte sie ein oder setze sie auf, falls sie eingeschlafen sind.</string>
+    <string name="firstrun_awake_hint_phone">Schalte sie ein oder setze sie auf, falls sie eingeschlafen sind.</string>
     <string name="none_found_body_iphone">Ruru verbindet sich mit den Bose-Kopfhörern, über die dieses iPhone gerade Audio wiedergibt. Verbinde sie unter Einstellungen &gt; Bluetooth. Wenn das iPhone fragt, ob es sie mit Ruru koppeln soll, wähle Koppeln. Nachdem die Bose-App sie benutzt hat, kann es einige Minuten dauern, bis sie erscheinen. Falls du sie in den iPhone-Einstellungen umbenannt hast, ändere den Namen zurück. Ruru verbindet sich von selbst.</string>
-    <string name="none_found_body_phone">Ruru sucht nach einem gekoppelten Bluetooth-Gerät mit Bose im Namen. Koppele deine Kopfhörer in den Bluetooth-Einstellungen dieses Handys. Falls du sie umbenannt hast, setze Bose wieder in den Namen. Ruru verbindet sich von selbst.</string>
-    <string name="none_found_body_computer">Ruru sucht nach einem gekoppelten Bluetooth-Gerät mit Bose im Namen. Koppele deine Kopfhörer in den Bluetooth-Einstellungen dieses Computers. Falls du sie umbenannt hast, setze Bose wieder in den Namen. Ruru verbindet sich von selbst.</string>
-    <string name="waiting_title">Warte auf %1$s</string>
-    <string name="waiting_body_phone">Schalte die Kopfhörer ein oder setze sie auf, falls sie eingeschlafen sind. Wenn sie sich zuerst mit einem anderen Gerät verbinden, wähle in ihrer Bluetooth-Liste dieses Handy aus. Ruru verbindet sich von selbst.</string>
-    <string name="waiting_body_computer">Schalte die Kopfhörer ein oder setze sie auf, falls sie eingeschlafen sind. Wenn sie sich zuerst mit einem anderen Gerät verbinden, wähle in ihrer Bluetooth-Liste diesen Computer aus. Ruru verbindet sich von selbst.</string>
     <string name="connecting_title">Verbindung mit %1$s wird hergestellt</string>
     <string name="connecting_body_iphone">Wenn das iPhone fragt, ob es sie mit Ruru koppeln soll, wähle Koppeln.</string>
     <string name="connecting_body">Das dauert ein paar Sekunden.</string>

@@ -5,6 +5,14 @@
 - When your computer refuses to save Ruru's settings, a line at the top says "Couldn't save your settings", in all 11 languages, until a save works again.
 - On a Mac, an update keeps the old Ruru until the new one is in place, and puts it back if the swap fails.
 
+### First-run help
+
+- When Ruru can't find your headphones, it now says "Close the Bose app, then turn your headphones on" and lists
+  the three usual causes: the Bose app is still open, the headphones aren't paired, or they're asleep. It ticks
+  "Paired" when it can see them in your Bluetooth list. It can't tell whether the Bose app is open, so that one is
+  advice. Translated into all 11 languages.
+
+
 ## 0.3.9 (9 December 2026)
 
 ### New owl

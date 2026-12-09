@@ -46,12 +46,20 @@
     <string name="starting_body_computer">Ruru kijkt naar de Bluetooth-apparaten die met deze computer zijn gekoppeld.</string>
     <string name="blocked_title">Ruru kan je koptelefoon nog niet zien</string>
     <string name="none_found_title">Geen Bose-koptelefoon gevonden</string>
+    <!-- First-run help: the three usual reasons the headphones aren't found -->
+    <string name="firstrun_title">Sluit de Bose-app en zet dan je koptelefoon aan</string>
+    <string name="firstrun_sub">Ruru verbindt zelf zodra het hem ziet.</string>
+    <string name="firstrun_group">Dit kun je controleren</string>
+    <string name="firstrun_app_title">De Bose-app is gesloten</string>
+    <string name="firstrun_app_hint">Maar één app tegelijk kan de koptelefoon bedienen.</string>
+    <string name="firstrun_paired_title">Gekoppeld in de Bluetooth-instellingen</string>
+    <string name="firstrun_paired_hint_computer">Koppel hem in de Bluetooth-instellingen van deze computer. Ruru zoekt naar Bose in de naam.</string>
+    <string name="firstrun_paired_hint_phone">Koppel hem in de Bluetooth-instellingen van deze telefoon. Ruru zoekt naar Bose in de naam.</string>
+    <string name="firstrun_paired_found">Gevonden: %1$s</string>
+    <string name="firstrun_awake_title">De koptelefoon staat aan en is wakker</string>
+    <string name="firstrun_awake_hint_computer">Zet hem aan, of zet hem op als hij in slaap is gevallen.</string>
+    <string name="firstrun_awake_hint_phone">Zet hem aan, of zet hem op als hij in slaap is gevallen.</string>
     <string name="none_found_body_iphone">Ruru verbindt met de Bose-koptelefoon waarmee deze iPhone nu geluid afspeelt. Verbind hem via Instellingen &gt; Bluetooth. Als de iPhone vraagt of hij de koptelefoon met Ruru mag koppelen, kies dan Koppel. Nadat de Bose-app hem heeft gebruikt, kan het een paar minuten duren voordat hij verschijnt. Als je de naam in de iPhone-instellingen hebt gewijzigd, zet de naam dan terug. Ruru verbindt vanzelf.</string>
-    <string name="none_found_body_phone">Ruru zoekt een gekoppeld Bluetooth-apparaat met Bose in de naam. Koppel je koptelefoon in de Bluetooth-instellingen van deze telefoon. Als je de naam hebt gewijzigd, zet Bose dan terug in de naam. Ruru verbindt vanzelf.</string>
-    <string name="none_found_body_computer">Ruru zoekt een gekoppeld Bluetooth-apparaat met Bose in de naam. Koppel je koptelefoon in de Bluetooth-instellingen van deze computer. Als je de naam hebt gewijzigd, zet Bose dan terug in de naam. Ruru verbindt vanzelf.</string>
-    <string name="waiting_title">Wachten op %1$s</string>
-    <string name="waiting_body_phone">Zet de koptelefoon aan, of zet hem op als hij in slaap is gevallen. Als hij eerst met een ander apparaat verbindt, kies dan in zijn Bluetooth-lijst deze telefoon. Ruru verbindt vanzelf.</string>
-    <string name="waiting_body_computer">Zet de koptelefoon aan, of zet hem op als hij in slaap is gevallen. Als hij eerst met een ander apparaat verbindt, kies dan in zijn Bluetooth-lijst deze computer. Ruru verbindt vanzelf.</string>
     <string name="connecting_title">Verbinden met %1$s</string>
     <string name="connecting_body_iphone">Als de iPhone vraagt of hij de koptelefoon met Ruru mag koppelen, kies dan Koppel.</string>
     <string name="connecting_body">Dit duurt een paar seconden.</string>

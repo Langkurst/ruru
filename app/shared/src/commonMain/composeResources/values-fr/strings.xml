@@ -46,12 +46,20 @@
     <string name="starting_body_computer">Ruru vérifie les appareils Bluetooth associés à cet ordinateur.</string>
     <string name="blocked_title">Ruru ne voit pas encore votre casque</string>
     <string name="none_found_title">Aucun casque Bose trouvé</string>
+    <!-- First-run help: the three usual reasons the headphones aren't found -->
+    <string name="firstrun_title">Fermez l'appli Bose, puis allumez votre casque</string>
+    <string name="firstrun_sub">Ruru se connecte tout seul dès qu'il le voit.</string>
+    <string name="firstrun_group">À vérifier</string>
+    <string name="firstrun_app_title">L'appli Bose est fermée</string>
+    <string name="firstrun_app_hint">Une seule appli à la fois peut contrôler le casque.</string>
+    <string name="firstrun_paired_title">Associé dans les réglages Bluetooth</string>
+    <string name="firstrun_paired_hint_computer">Associez-le dans les réglages Bluetooth de cet ordinateur. Ruru cherche Bose dans le nom.</string>
+    <string name="firstrun_paired_hint_phone">Associez-le dans les réglages Bluetooth de ce téléphone. Ruru cherche Bose dans le nom.</string>
+    <string name="firstrun_paired_found">Trouvé : %1$s</string>
+    <string name="firstrun_awake_title">Le casque est allumé et réveillé</string>
+    <string name="firstrun_awake_hint_computer">Allumez-le, ou mettez-le sur la tête s'il s'est endormi.</string>
+    <string name="firstrun_awake_hint_phone">Allumez-le, ou mettez-le sur la tête s'il s'est endormi.</string>
     <string name="none_found_body_iphone">Ruru se connecte au casque Bose sur lequel cet iPhone diffuse le son. Connectez-le dans Réglages &gt; Bluetooth. Si l'iPhone demande de le jumeler avec Ruru, choisissez Jumeler. Après une utilisation avec l'app Bose, il peut mettre quelques minutes à apparaître. Si vous l'avez renommé dans les Réglages de l'iPhone, remettez son nom d'origine. Ruru se connecte tout seul.</string>
-    <string name="none_found_body_phone">Ruru cherche un appareil Bluetooth associé dont le nom contient Bose. Associez votre casque dans les réglages Bluetooth de ce téléphone. Si vous l'avez renommé, remettez Bose dans son nom. Ruru se connecte tout seul.</string>
-    <string name="none_found_body_computer">Ruru cherche un appareil Bluetooth associé dont le nom contient Bose. Associez votre casque dans les réglages Bluetooth de cet ordinateur. Si vous l'avez renommé, remettez Bose dans son nom. Ruru se connecte tout seul.</string>
-    <string name="waiting_title">En attente de %1$s</string>
-    <string name="waiting_body_phone">Allumez le casque, ou mettez-le sur vos oreilles s'il s'est mis en veille. S'il se connecte d'abord à un autre appareil, choisissez ce téléphone dans sa liste Bluetooth. Ruru se connecte tout seul.</string>
-    <string name="waiting_body_computer">Allumez le casque, ou mettez-le sur vos oreilles s'il s'est mis en veille. S'il se connecte d'abord à un autre appareil, choisissez cet ordinateur dans sa liste Bluetooth. Ruru se connecte tout seul.</string>
     <string name="connecting_title">Connexion à %1$s</string>
     <string name="connecting_body_iphone">Si l'iPhone demande de le jumeler avec Ruru, choisissez Jumeler.</string>
     <string name="connecting_body">Cela prend quelques secondes.</string>

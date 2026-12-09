@@ -46,12 +46,20 @@
     <string name="starting_body_computer">Ruru revisa los dispositivos Bluetooth emparejados con esta computadora.</string>
     <string name="blocked_title">Ruru aún no puede ver tus auriculares</string>
     <string name="none_found_title">No se encontraron auriculares Bose</string>
+    <!-- First-run help: the three usual reasons the headphones aren't found -->
+    <string name="firstrun_title">Cierra la app de Bose y luego enciende tus auriculares</string>
+    <string name="firstrun_sub">Ruru se conecta solo en cuanto los ve.</string>
+    <string name="firstrun_group">Qué comprobar</string>
+    <string name="firstrun_app_title">La app de Bose está cerrada</string>
+    <string name="firstrun_app_hint">Solo una app puede controlar los auriculares a la vez.</string>
+    <string name="firstrun_paired_title">Emparejados en los ajustes de Bluetooth</string>
+    <string name="firstrun_paired_hint_computer">Empárejalos en los ajustes de Bluetooth de este ordenador. Ruru busca Bose en el nombre.</string>
+    <string name="firstrun_paired_hint_phone">Empárejalos en los ajustes de Bluetooth de este teléfono. Ruru busca Bose en el nombre.</string>
+    <string name="firstrun_paired_found">Encontrados: %1$s</string>
+    <string name="firstrun_awake_title">Los auriculares están encendidos y activos</string>
+    <string name="firstrun_awake_hint_computer">Enciéndelos o póntelos si se han dormido.</string>
+    <string name="firstrun_awake_hint_phone">Enciéndelos o póntelos si se han dormido.</string>
     <string name="none_found_body_iphone">Ruru se conecta a los auriculares Bose por los que este iPhone reproduce el sonido. Conéctalos en Configuración &gt; Bluetooth. Si el iPhone pide enlazarlos con Ruru, elige Enlazar. Después de que la app de Bose los haya usado, pueden tardar unos minutos en aparecer. Si les cambiaste el nombre en la configuración del iPhone, vuelve a ponerles el original. Ruru se conecta solo.</string>
-    <string name="none_found_body_phone">Ruru busca un dispositivo Bluetooth emparejado que tenga Bose en el nombre. Empareja tus auriculares en la configuración de Bluetooth de este teléfono. Si les cambiaste el nombre, vuelve a incluir Bose en él. Ruru se conecta solo.</string>
-    <string name="none_found_body_computer">Ruru busca un dispositivo Bluetooth emparejado que tenga Bose en el nombre. Empareja tus auriculares en la configuración de Bluetooth de esta computadora. Si les cambiaste el nombre, vuelve a incluir Bose en él. Ruru se conecta solo.</string>
-    <string name="waiting_title">Esperando a %1$s</string>
-    <string name="waiting_body_phone">Enciende los auriculares, o póntelos si entraron en reposo. Si se conectan antes a otro dispositivo, elige este teléfono en su lista de Bluetooth. Ruru se conecta solo.</string>
-    <string name="waiting_body_computer">Enciende los auriculares, o póntelos si entraron en reposo. Si se conectan antes a otro dispositivo, elige esta computadora en su lista de Bluetooth. Ruru se conecta solo.</string>
     <string name="connecting_title">Conectando con %1$s</string>
     <string name="connecting_body_iphone">Si el iPhone pide enlazarlos con Ruru, elige Enlazar.</string>
     <string name="connecting_body">Esto tarda unos segundos.</string>
