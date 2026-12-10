@@ -79,7 +79,13 @@ class EqualiserPageTest {
                         throw t
                     } finally {
                         stopSources()
-                        scene?.close()
+                        // Compose's own RectManager sometimes loses a node while the scene is torn down (a Compose bug,
+                        // seen on CI with and without this test's content). The test body has already passed by now.
+                        try {
+                            scene?.close()
+                        } catch (e: IllegalArgumentException) {
+                            if (e.message?.contains("RectList") != true) throw e
+                        }
                     }
                 }.get()
             } catch (e: ExecutionException) {
