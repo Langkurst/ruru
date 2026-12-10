@@ -69,6 +69,12 @@ import io.github.langkurst.ruru.link.LogRing
 import io.github.langkurst.ruru.link.Logging
 import io.github.langkurst.ruru.platform.macos.MacHeadsetPlatform
 import io.github.langkurst.ruru.platform.windows.WinSystem
+import io.github.langkurst.ruru.platform.windows.WinTaskbarButtons
+import io.github.langkurst.ruru.ui.res.Res
+import io.github.langkurst.ruru.ui.res.transport_next
+import io.github.langkurst.ruru.ui.res.transport_pause
+import io.github.langkurst.ruru.ui.res.transport_play
+import io.github.langkurst.ruru.ui.res.transport_previous
 import io.github.langkurst.ruru.platform.windows.WinWindowChrome
 import io.github.langkurst.ruru.platform.windows.WindowsHeadsetPlatform
 import io.github.langkurst.ruru.ui.DarkColors
@@ -292,6 +298,8 @@ private class WindowHost(
     private val exitAfterFirstFrame: Boolean = false,
 ) {
     private val open = AtomicBoolean(false)
+    @Volatile private var taskbarPlaying = false
+    @Volatile private var taskbarSink: WinTaskbarButtons? = null
     private val memory = WindowMemory()
     private val reduceMotion = os.startsWith("Windows") && !WinSystem.animationsEnabled()
     private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray), musicVisualsSwitch(MusicVisualsPreference()), MiniPlayerSetting.switch)
@@ -426,13 +434,34 @@ private class WindowHost(
                             bringToFront()
                         }
                     }
+                    // Previous, play or pause and next on the taskbar thumbnail (Windows 10 or later). Without them nothing else changes.
+                    var taskbar: WinTaskbarButtons? = null
+                    fun addTaskbarButtons() {
+                        if (taskbar != null || !WinTaskbarButtons.supported) return
+                        taskbar = WinTaskbarButtons.attach(window, taskbarTips()) { button ->
+                            val action = when (button) {
+                                WinTaskbarButtons.Button.PREVIOUS -> io.github.langkurst.ruru.media.MediaAction.PREVIOUS
+                                WinTaskbarButtons.Button.NEXT -> io.github.langkurst.ruru.media.MediaAction.NEXT
+                                WinTaskbarButtons.Button.PLAY_PAUSE ->
+                                    if (taskbarPlaying) io.github.langkurst.ruru.media.MediaAction.PAUSE else io.github.langkurst.ruru.media.MediaAction.PLAY
+                            }
+                            io.github.langkurst.ruru.ui.pressTransport(action, model.controller.value)
+                        }
+                        taskbarSink = taskbar
+                    }
+                    window.addWindowListener(object : WindowAdapter() {
+                        override fun windowOpened(e: WindowEvent) = addTaskbarButtons()
+                    })
                     window.addWindowListener(opened)
                     if (window.isShowing) {
+                        addTaskbarButtons()
                         drawOwnTitleBar() // already on screen: its "opened" event has been and gone
                         openedSize = window.size
                         bringToFront()
                     }
                     onDispose {
+                        taskbarSink = null
+                        taskbar?.detach()
                         memory.save(normal, chrome.isMaximised, userResized)
                         dropper.detach(window.contentPane)
                         window.removeWindowListener(opened)
@@ -443,6 +472,15 @@ private class WindowHost(
                     }
                 }
                 LaunchedEffect(dark) { chrome.native?.let { applyWindowTheme(it, dark) } }
+                // The middle taskbar button shows pause while a song plays.
+                LaunchedEffect(Unit) {
+                    val source = io.github.langkurst.ruru.media.NowPlayingHub.source ?: return@LaunchedEffect
+                    source.start()
+                    source.info.collect { info ->
+                        taskbarPlaying = info?.playing == true
+                        taskbarSink?.setPlaying(taskbarPlaying)
+                    }
+                }
                 if (StartTiming.on || exitAfterFirstFrame) LaunchedEffect(Unit) {
                     withFrameNanos { }
                     withFrameNanos { }
@@ -457,6 +495,15 @@ private class WindowHost(
             }
             if (state.isMinimized && MiniPlayerSetting.on) MiniPlayerWindow(model)
         }
+    }
+
+    private fun taskbarTips() = kotlinx.coroutines.runBlocking {
+        WinTaskbarButtons.Tips(
+            org.jetbrains.compose.resources.getString(Res.string.transport_previous),
+            org.jetbrains.compose.resources.getString(Res.string.transport_play),
+            org.jetbrains.compose.resources.getString(Res.string.transport_pause),
+            org.jetbrains.compose.resources.getString(Res.string.transport_next),
+        )
     }
 
     private fun bringToFront() = SwingUtilities.invokeLater {

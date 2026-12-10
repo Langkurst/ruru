@@ -437,7 +437,7 @@ artwork or product photos.
 
 ### Music visuals
 
-Three 1dp lines in the quiet text colour (20, 15 and 10% opacity) drift behind the player bar over 14s, fading in and out over 180ms. Off by default, a desktop-only switch in Settings (`MusicVisuals.enabled`). The phase is read while drawing; nothing is composed when off, paused or on reduced motion. They never follow the audio: reading what plays needs the person's yes first.
+Three 1dp lines in the quiet text colour (11, 8 and 5% opacity, low enough to stay behind the words) drift behind the player bar over 14s, fading in and out over 180ms. Off by default, a desktop-only switch in Settings (`MusicVisuals.enabled`). The phase is read while drawing; nothing is composed when off, paused or on reduced motion. They never follow the audio: reading what plays needs the person's yes first.
 
 ### Mini player
 

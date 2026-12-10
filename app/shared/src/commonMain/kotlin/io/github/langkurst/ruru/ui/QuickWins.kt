@@ -259,7 +259,7 @@ internal fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifie
     if (inline) {
         // The player bar's volume: a small speaker, the slider and the figure, with no label (the speaker and the slider's name say it).
         Row(modifier, verticalAlignment = Alignment.CenterVertically) {
-            Canvas(Modifier.size(14.dp).clearAndSetSemantics { }) { drawSpeaker(c.ink2) }
+            Canvas(Modifier.size(18.dp).clearAndSetSemantics { }) { drawSpeaker(c.ink2) }
             Box(Modifier.weight(1f).padding(horizontal = 10.dp)) {
                 LevelSlider(
                     value = shown,
