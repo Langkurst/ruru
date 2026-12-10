@@ -9,6 +9,7 @@
 //   POST /api/me                (Bearer) {name?, avatar?}    pick a name (once settled, it can be changed) or an owl look
 //   POST /api/me/delete         (Bearer)                     removes the account, its sessions, votes and comments
 //   POST /api/account/vote      (Bearer) {id, value}         value 1, -1 or 0 (take it back); answers {votes, mine}
+//   POST /api/comments/list     {profile, sort?, limit?, cursor?, session?}   the same as the GET below, for apps that cannot send a header
 //   GET  /api/comments?profile=&sort=best|new&limit=&cursor=      comments on a profile (Bearer optional, to include my votes)
 //   GET  /api/comments/counts?ids=                           how many visible comments each profile has
 //   POST /api/comments          (Bearer) {profile, body, parent?}
@@ -18,6 +19,8 @@
 //   GET  /api/admin/comments?status=hidden|removed|visible   owner only
 //   POST /api/admin/comment     owner only {id, action: restore | remove}
 //   POST /api/admin/account     owner only {id, banned: true|false}
+//
+// Every POST may carry the session as "session" in its body instead of the Bearer header.
 //
 // env: MAIL_PROVIDER ("brevo" or "resend"), MAIL_API_KEY, MAIL_FROM (a sender the provider has verified).
 
@@ -89,9 +92,10 @@ export async function sendMail(env, deps, to, subject, text, H) {
 
 // ---------------------------------------------------------------- who is asking
 
-async function sessionFrom(request, env, now) {
+// The apps' one network file can send a body but not a header, so the session may come in the body as "session" (a Bearer header works too).
+async function sessionFrom(request, env, now, bodySession) {
   const h = request.headers.get('authorization') || '';
-  const m = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(h);
+  const m = /^Bearer ([A-Za-z0-9_-]{43})$/.exec(h) || (typeof bodySession === 'string' ? /^([A-Za-z0-9_-]{43})$/.exec(bodySession) : null);
   if (!m) return null;
   const tokenHash = await hmacHex(await derive(env.LIBRARY_SECRET, 'session'), m[1]);
   const row = await env.DB.prepare(
@@ -107,9 +111,11 @@ export async function communityRoute(path, m, request, env, deps, H) {
   const { json, Refusal } = H;
   const now = Math.floor(deps.now() / 1000);
   const day = Math.floor(now / 86400);
+  let bodyMemo = null;
+  const readBody = () => (bodyMemo ||= H.readJson(request));
   const needAccount = async () => {
     H.needSecret(env);
-    const a = await sessionFrom(request, env, now);
+    const a = await sessionFrom(request, env, now, m === 'POST' ? (await readBody().catch(() => ({}))).session : undefined);
     if (!a) throw new Refusal(401, 'sign_in', 'Please sign in.');
     return a;
   };
@@ -124,7 +130,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
   // ---- signing in
   if (path === '/api/auth/start' && m === 'POST') {
     H.sameOrigin(request); H.needSecret(env);
-    const body = await H.readJson(request);
+    const body = await readBody();
     const email = normaliseEmail(body.email);
     await limit('authStart');
     await limit('authStartAll', 'all');
@@ -144,7 +150,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
 
   if (path === '/api/auth/verify' && m === 'POST') {
     H.sameOrigin(request); H.needSecret(env);
-    const body = await H.readJson(request);
+    const body = await readBody();
     const email = normaliseEmail(body.email);
     const code = typeof body.code === 'string' ? body.code.toUpperCase().replace(/[\s-]/g, '') : '';
     await limit('authTry');
@@ -193,7 +199,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
     H.sameOrigin(request);
     const a = await needAccount();
     await limit('me', a.id);
-    const body = await H.readJson(request);
+    const body = await readBody();
     const sets = [], args = [];
     if (body.name !== undefined) {
       const name = typeof body.name === 'string' ? body.name.trim() : '';
@@ -237,7 +243,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
   if (path === '/api/account/vote' && m === 'POST') {
     H.sameOrigin(request);
     const a = await needNamed();
-    const body = await H.readJson(request);
+    const body = await readBody();
     const id = typeof body.id === 'string' ? body.id : '';
     if (!H.ID_RE.test(id)) throw new Refusal(400, 'bad_id', 'That profile id is not valid.');
     if (![1, -1, 0].includes(body.value)) throw new Refusal(400, 'bad_value', 'Vote 1, -1 or 0.');
@@ -278,14 +284,15 @@ export async function communityRoute(path, m, request, env, deps, H) {
     return json({ counts }, 200, { 'Cache-Control': 'public, max-age=60' });
   }
 
-  if (path === '/api/comments' && m === 'GET') {
+  if ((path === '/api/comments' && m === 'GET') || (path === '/api/comments/list' && m === 'POST')) {
     H.needSecret(env);
-    const u = new URL(request.url).searchParams;
+    const asBody = m === 'POST' ? await readBody() : null;
+    const u = { get: (k) => (asBody ? (typeof asBody[k] === 'string' || typeof asBody[k] === 'number' ? String(asBody[k]) : null) : new URL(request.url).searchParams.get(k)) };
     const profile = u.get('profile') || '';
     if (!H.ID_RE.test(profile)) throw new Refusal(400, 'bad_id', 'That profile id is not valid.');
     const sort = u.get('sort') === 'new' ? 'new' : 'best';
     const lim = Math.min(PAGE_MAX, Math.max(1, parseInt(u.get('limit') || '', 10) || PAGE_DEFAULT));
-    const me = await sessionFrom(request, env, now);
+    const me = await sessionFrom(request, env, now, asBody ? asBody.session : undefined);
     let cur = null;
     if (u.get('cursor')) {
       try { cur = JSON.parse(atob(u.get('cursor').replace(/-/g, '+').replace(/_/g, '/'))); } catch { cur = null; }
@@ -331,7 +338,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
   if (path === '/api/comments' && m === 'POST') {
     H.sameOrigin(request);
     const a = await needNamed();
-    const body = await H.readJson(request);
+    const body = await readBody();
     const profile = typeof body.profile === 'string' ? body.profile : '';
     if (!H.ID_RE.test(profile)) throw new Refusal(400, 'bad_id', 'That profile id is not valid.');
     if (typeof body.body !== 'string') throw new Refusal(400, 'missing_body', 'Write something first.');
@@ -361,7 +368,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
   if (path === '/api/comments/delete' && m === 'POST') {
     H.sameOrigin(request);
     const a = await needAccount();
-    const body = await H.readJson(request);
+    const body = await readBody();
     if (typeof body.id !== 'string' || !H.ID_RE.test(body.id)) throw new Refusal(400, 'bad_id', 'That comment id is not valid.');
     await env.DB.prepare("UPDATE comments SET status = 'removed' WHERE id = ?1 AND account_id = ?2 AND status <> 'removed'").bind(body.id, a.id).run();
     return json({ ok: true });
@@ -370,7 +377,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
   if (path === '/api/comments/vote' && m === 'POST') {
     H.sameOrigin(request);
     const a = await needNamed();
-    const body = await H.readJson(request);
+    const body = await readBody();
     if (typeof body.id !== 'string' || !H.ID_RE.test(body.id)) throw new Refusal(400, 'bad_id', 'That comment id is not valid.');
     if (![1, -1, 0].includes(body.value)) throw new Refusal(400, 'bad_value', 'Vote 1, -1 or 0.');
     if (!oldEnough(a)) throw new Refusal(403, 'too_new', 'Accounts can vote on comments after a day.');
@@ -395,7 +402,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
   if (path === '/api/comments/report' && m === 'POST') {
     H.sameOrigin(request);
     const a = await needNamed();
-    const body = await H.readJson(request);
+    const body = await readBody();
     if (typeof body.id !== 'string' || !H.ID_RE.test(body.id)) throw new Refusal(400, 'bad_id', 'That comment id is not valid.');
     if (!REASONS.includes(body.reason)) throw new Refusal(400, 'bad_reason', 'Choose a reason.');
     await limit('commentReport', a.id);
@@ -427,7 +434,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
   if (path === '/api/admin/comment' && m === 'POST') {
     H.sameOrigin(request);
     await H.adminAuth(request, env, deps);
-    const body = await H.readJson(request);
+    const body = await readBody();
     if (typeof body.id !== 'string' || !H.ID_RE.test(body.id)) throw new Refusal(400, 'bad_id', 'That comment id is not valid.');
     if (!['restore', 'remove'].includes(body.action)) throw new Refusal(400, 'bad_action', 'Choose restore or remove.');
     const found = await env.DB.prepare('SELECT 1 AS ok FROM comments WHERE id = ?1').bind(body.id).first();
@@ -440,7 +447,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
   if (path === '/api/admin/account' && m === 'POST') {
     H.sameOrigin(request);
     await H.adminAuth(request, env, deps);
-    const body = await H.readJson(request);
+    const body = await readBody();
     if (typeof body.id !== 'string' || !H.ID_RE.test(body.id) || typeof body.banned !== 'boolean') throw new Refusal(400, 'bad_request', 'Send an account id and banned true or false.');
     const r = await env.DB.prepare('UPDATE accounts SET banned = ?2 WHERE id = ?1').bind(body.id, body.banned ? 1 : 0).run();
     if (!(r.meta && r.meta.changes > 0)) throw new Refusal(404, 'not_found', 'There is no such account.');

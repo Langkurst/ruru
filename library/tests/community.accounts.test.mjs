@@ -192,3 +192,15 @@ test('a banned account loses its sessions; deleting an account takes its votes a
   assert.equal((await s.adminCall('POST', '/api/admin/account', { id: accountB, banned: true })).status, 200);
   assert.equal((await s.call('GET', '/api/me', { token: b })).status, 401);
 });
+
+test('the session can travel in the body (the apps cannot send a header), and comments can be listed with a POST', async () => {
+  const s = await setup();
+  const id = s.profile();
+  const a = await s.signIn('a@example.com', 'aroha');
+  assert.equal((await s.call('POST', '/api/comments', { body: { profile: id, body: 'Nice and warm.', session: a } })).status, 201);
+  const list = await s.j(await s.call('POST', '/api/comments/list', { body: { profile: id, sort: 'new', limit: 10, session: a } }));
+  assert.equal(list.comments.length, 1);
+  assert.equal(list.comments[0].own, true);
+  assert.equal((await s.j(await s.call('POST', '/api/comments/list', { body: { profile: id } }))).comments[0].own, false);
+  assert.deepEqual(await s.j(await s.call('POST', '/api/account/vote', { body: { id, value: 1, session: a } })), { votes: 1, mine: 1 });
+});
