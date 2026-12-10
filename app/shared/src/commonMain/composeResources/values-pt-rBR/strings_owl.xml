@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The owl editor on the Library page. -->
+    <string name="owl_open">Vestir a coruja</string>
+    <string name="owl_title">Sua coruja</string>
+    <string name="owl_done">Pronto</string>
+    <string name="owl_fur">Penas</string>
+    <string name="owl_none">Simples</string>
+    <string name="owl_beanie">Gorro</string>
+    <string name="owl_top_hat">Cartola</string>
+    <string name="owl_bow">Gravata-borboleta</string>
+    <string name="owl_glasses">Óculos</string>
+    <string name="owl_scarf">Cachecol</string>
+    <string name="owl_crown">Coroa</string>
+    <string name="owl_flower">Flor</string>
+    <string name="owl_note">Salvo neste dispositivo. Não precisa de conta.</string>
+</resources>

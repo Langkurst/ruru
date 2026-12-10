@@ -97,3 +97,20 @@ internal fun DrawScope.drawAccessory(accessory: OwlAccessory, small: Boolean) {
         }
     }
 }
+
+/** Holds the owl's look and keeps it in the settings, so it survives a restart. It needs no account and nothing is sent anywhere. */
+class OwlLookStore(private val settings: io.github.langkurst.ruru.app.settings.SettingsStore) {
+    private val state = androidx.compose.runtime.mutableStateOf(OwlLook.decode(settings.getString(KEY)))
+    val look: OwlLook get() = state.value
+
+    fun set(next: OwlLook) {
+        state.value = next
+        settings.putString(KEY, next.encode())
+    }
+
+    private companion object {
+        const val KEY = "owl.look"
+    }
+}
+
+val LocalOwlLookStore = compositionLocalOf<OwlLookStore?> { null }
