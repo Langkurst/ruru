@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The player bar along the bottom of every page. -->
+    <string name="player_label">Player</string>
+    <string name="player_nothing">Nada tocando</string>
+    <string name="desktop_music_visuals">Efeitos visuais da música</string>
+    <string name="desktop_music_visuals_hint">Linhas lentas passam pelo player enquanto uma música toca. Ele não escuta o som. Desativado por padrão.</string>
+</resources>

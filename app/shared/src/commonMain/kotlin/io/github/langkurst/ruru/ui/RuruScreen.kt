@@ -263,6 +263,8 @@ fun RuruScreen(
                         }
                     }
                 }
+                // The Headphones tab already opens with the full Now playing card, so the slim player is for the other tabs.
+                if (state.phase == Phase.Connected && tab != PhoneTab.Headphones) PlayerBar(state.headset, controller)
                 if (tabs.size > 1) BottomBar(tabs, if (tab == PhoneTab.Library) PhoneTab.Sound else tab) { model.tab.value = it }
             }
             }

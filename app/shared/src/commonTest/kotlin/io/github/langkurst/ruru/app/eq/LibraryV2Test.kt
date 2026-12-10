@@ -339,7 +339,8 @@ class LibraryV2Test {
         assertEquals(listOf("c", "a"), m.ui.value.saved)
         assertEquals(listOf("c", "a"), model(inner, store).ui.value.saved, "kept in the settings")
         m.setShowSaved(true)
-        until("saved list") { m.ui.value.showSaved && m.ui.value.profiles.size == 2 }
+        // on a busy runner an older, unfiltered ask can still be in flight, so wait for the one that names the saved ids
+        until("saved list") { m.ui.value.showSaved && m.ui.value.profiles.size == 2 && inner.asked.lastOrNull()?.ids == listOf("c", "a") }
         assertEquals(listOf("c", "a"), inner.asked.last().ids)
         assertEquals(listOf("c", "a"), m.ui.value.profiles.map { it.id }, "in the order they were saved")
         m.toggleSaved("c")

@@ -263,7 +263,7 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
       their width in any language; the end of the header gives way first. Remove opens its question right under the
       header, in one line with Remove and Cancel after it (and closes the editor if that was open). Under that the
       pane scrolls: flat sections with 20dp side and 16dp top and bottom padding and a `line-soft` hairline between
-      them, each headed by a group label. In order: NOW PLAYING (a 44dp cover with 6dp corners, the title 14 / 500,
+      them, each headed by a group label. In order: NOW PLAYING (since the player bar, see below, this section is not drawn on a computer; the card below is the phone's and the old Sound page's: a 44dp cover with 6dp corners, the title 14 / 500,
       "artist · album" in small ink-3, previous, play or pause and next as 28dp squares with a 1px line, and under
       them one mono 11sp row: the time, a 2dp bar filled in ink-2, the time left; it can be dragged where the
       playing app allows it); the volume as one control row; NOISE (Noise cancelling, Wind Block, Immersive Audio);
@@ -290,6 +290,27 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
 - No rows of equal cards, no stat tiles, no hero.
 - The first window is 1100 x 720, or 92% of the screen's work area (the screen without the taskbar or
   menu bar) when that is smaller, centred. A remembered window is also kept inside the work area.
+
+### Player bar
+
+The player is the hero of a music app, so it is on every page and not only on Sound. On a computer it is one bar along the bottom of the
+window, under the sidebar and the page, 84dp high, with a hairline on top and the bough colour behind it. It shows while the headphones are
+connected and there is a song, or the headphones list transport buttons or a volume.
+
+- Left, a third of the width: the cover (52dp, 6dp corners, fades in 180ms when the song changes) and the title (14 / 500, scrolls only when too long) over
+  "artist, album" (12 / 400 ink-3). With nothing playing it says "Nothing playing" in ink-3 and keeps the cover's note.
+- Middle, half of the width: previous, play or pause and next, centred, then the time track under them (the same ticks, scrubbing and
+  "2 min left" as the Now playing card, up to 520dp wide). Play or pause is the one ink pill (36dp, night glyph); previous and next are
+  30dp outlined circles. Every button has a 40dp tap area, 48dp on a phone. This is the order and place that Spotify, Apple Music and
+  YouTube Music use, so nobody has to learn it.
+- Right, a third: a small speaker, the volume slider and "22 of 31" in mono. It steps aside under 720dp.
+- A button goes to the playing app first and to the headphones' own transport only when the app will not take it, as the card does. Nothing
+  new is sent to the headphones.
+- On a phone (under 560dp) the bar is one slim 64dp row: cover (40dp), the words, and the three buttons, above the bottom tabs on every tab
+  except Headphones, which already opens with the full card. The track and the volume stay on the Headphones tab.
+- The Sound page's own NOW PLAYING section is not drawn on a computer, so the song is written once. The headphones' volume row stays there.
+- Kept free for later, off by default: a calm, moving effect behind the cover and words. The bar draws nothing but its own content, so one
+  can sit behind it without changing the layout.
 
 ## Pages
 
@@ -413,3 +434,7 @@ Inter, Geist, Instrument Serif, Space Grotesk, Fraunces or Newsreader; Cursor's 
 anywhere but group labels; serif in buttons, rows or sentences; 01 / 02 / 03 markers; animation on load
 outside the page stream-in and the website's demo; purple to blue gradients; emoji icons; Bose's logo,
 artwork or product photos.
+
+### Music visuals
+
+Three 1dp lines in the quiet text colour (20, 15 and 10% opacity) drift behind the player bar over 14s, fading in and out over 180ms. Off by default, a desktop-only switch in Settings (`MusicVisuals.enabled`). The phase is read while drawing; nothing is composed when off, paused or on reduced motion. They never follow the audio: reading what plays needs the person's yes first.

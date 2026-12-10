@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Music visuals
+
+- Settings has a new switch, Music visuals (Windows, macOS and Linux, off by default). On, slow lines drift behind the player bar while a song plays. They don't listen to the sound, stop when nothing is playing or when reduced motion is on, and cost nothing when the switch is off.
+
+### Player bar
+
+- The player is now on every page. A bar along the bottom of the window shows the song, its cover, previous, play or pause and next,
+  the time track and the volume, so you can stop the music without going back to the Sound page.
+- On a phone, a slim player sits above the tabs on every tab except Headphones, which already opens with the full player.
+- With nothing playing the bar says "Nothing playing" and keeps the buttons your headphones have.
+- The buttons work the same way as before: they go to the app that is playing, and to the headphones only when that app won't take them.
+
 - When your computer refuses to save Ruru's settings, a line at the top says "Couldn't save your settings", in all 11 languages, until a save works again.
 - On a Mac, an update keeps the old Ruru until the new one is in place, and puts it back if the swap fails.
 

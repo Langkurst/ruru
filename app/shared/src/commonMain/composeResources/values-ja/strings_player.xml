@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The player bar along the bottom of every page. -->
+    <string name="player_label">プレーヤー</string>
+    <string name="player_nothing">再生中のものはありません</string>
+    <string name="desktop_music_visuals">音楽ビジュアル</string>
+    <string name="desktop_music_visuals_hint">曲の再生中、プレーヤーの上をゆっくりした線が流れます。音を聞き取ることはありません。初期設定ではオフです。</string>
+</resources>

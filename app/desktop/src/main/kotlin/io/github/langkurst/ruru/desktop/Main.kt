@@ -37,6 +37,7 @@ import io.github.langkurst.ruru.app.SingleInstance
 import io.github.langkurst.ruru.app.UnsupportedPlatform
 import io.github.langkurst.ruru.app.CloseAction
 import io.github.langkurst.ruru.app.PrefsRoot
+import io.github.langkurst.ruru.app.MusicVisualsPreference
 import io.github.langkurst.ruru.app.TrayPreference
 import io.github.langkurst.ruru.app.WindowMemory
 import io.github.langkurst.ruru.desktop.chrome.CaptionButtonWidth
@@ -95,7 +96,7 @@ import kotlin.math.roundToInt
 import io.github.langkurst.ruru.app.QuickExit
 import kotlin.system.exitProcess
 
-private val os: String = System.getProperty("os.name").orEmpty()
+internal val os: String = System.getProperty("os.name").orEmpty()
 
 /** [text] with this person's home folder and sign-in name taken out, for the log that goes into a bug report. */
 private fun scrubbed(text: String): String {
@@ -234,7 +235,9 @@ fun main(args: Array<String>) {
     macAppHooks(window::open)
 
     if (hasTray) {
-        trayMenu = TrayMenu(model, scope, onOpen = window::open, onQuit = quit).also { it.install() }
+        // Windows draws the tray menu in the app's own look (a small window); the other systems keep their own menu.
+        val themed = if (os.startsWith("Windows")) TrayPopupHost(model, window::open, quit, onFailure = { trayMenu?.useSystemMenu() }) else null
+        trayMenu = TrayMenu(model, scope, onOpen = window::open, onQuit = quit, popupHost = themed).also { it.install() }
         if ("--hidden" !in args || openedProfile) window.open()
     } else {
         // No tray (some Linux desktops): the window is the app, and closing it quits.
@@ -291,7 +294,7 @@ private class WindowHost(
     private val open = AtomicBoolean(false)
     private val memory = WindowMemory()
     private val reduceMotion = os.startsWith("Windows") && !WinSystem.animationsEnabled()
-    private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray))
+    private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray), musicVisualsSwitch(MusicVisualsPreference()))
 
     @Volatile
     private var frame: Frame? = null
@@ -491,7 +494,7 @@ private fun wantedChrome(): ChromeKind = when {
 }
 
 /** RURU_THEME=light or dark (or -Druru.theme) overrides the system theme, for screenshots. */
-private fun themeOverride(): Boolean? = when ((System.getProperty("ruru.theme") ?: System.getenv("RURU_THEME")).orEmpty().lowercase()) {
+internal fun themeOverride(): Boolean? = when ((System.getProperty("ruru.theme") ?: System.getenv("RURU_THEME")).orEmpty().lowercase()) {
     "dark" -> true
     "light" -> false
     else -> null

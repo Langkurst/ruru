@@ -190,9 +190,11 @@ internal fun DeskLayout(
     }
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    Column(Modifier.fillMaxSize()) {
     Row(
         Modifier
-            .fillMaxSize()
+            .weight(1f)
+            .fillMaxWidth()
             .focusRequester(focus)
             .focusable()
             // Ctrl+1 to 7 (Command on a Mac) open the pages in the sidebar, top to bottom.
@@ -246,6 +248,9 @@ internal fun DeskLayout(
                 }
             }
         }
+    }
+    // The player along the bottom of every page, so the music can be stopped from anywhere.
+    if (connected) PlayerBar(h, controller)
     }
 }
 
