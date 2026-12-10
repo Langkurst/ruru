@@ -315,7 +315,7 @@ fun main(args: Array<String>) {
             if (mode == "signedin") { s.putString(CommunityModel.SESSION_KEY, "a".repeat(43)); s.putString(CommunityModel.NAME_KEY, "kiwi_tui") }
         }
         CommunityModel(SampleCommunityApi(), store, scope).also { m ->
-            m.check()
+            m.probe()
             scope.launch { kotlinx.coroutines.delay(1500); m.open("b2", "Warm evening") }
         }
     }

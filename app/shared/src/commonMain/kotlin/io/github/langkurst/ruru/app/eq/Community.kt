@@ -267,7 +267,7 @@ class CommunityModel(
     private val session: String? get() = settings.getString(SESSION_KEY)
 
     /** Called when the Library page opens: asks once whether the community side is on. */
-    fun check() {
+    fun probe() {
         if (checked) return
         checked = true
         scope.launch { current.update { it.copy(enabled = runCatching { api.enabled() }.getOrDefault(false)) } }

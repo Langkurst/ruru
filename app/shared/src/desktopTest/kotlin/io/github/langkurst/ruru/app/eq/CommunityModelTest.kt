@@ -47,7 +47,7 @@ class CommunityModelTest {
         val api = Fake(on = false)
         val m = CommunityModel(api, MemorySettingsStore(), scope)
         assertNull(m.ui.value.enabled)
-        m.check(); until("answered") { m.ui.value.enabled != null }
+        m.probe(); until("answered") { m.ui.value.enabled != null }
         assertEquals(false, m.ui.value.enabled)
         assertTrue(api.sent.isEmpty())
     }

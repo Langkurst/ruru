@@ -291,7 +291,7 @@ internal fun LibraryPageHost(
     val tag = ownerTag ?: remember(owner) { owner.tag() }
     val override = LocalCommunityOverride.current
     val community = remember(model, override) { override ?: createCommunityModel(scope) { model.retry() } }
-    LaunchedEffect(community) { community.check() }
+    LaunchedEffect(community) { community.probe() }
     CompositionLocalProvider(LocalCommunity provides community) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val cardsMax = maxHeight * 0.6f
