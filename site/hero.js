@@ -33,10 +33,10 @@
     var n = st && typeof st.noise === "number" ? st.noise : 10;
     return { calm: Math.max(0, Math.min(1, n / 10)), swirl: st && st.kind === "immersion" ? 1 : 0 };
   }
-  // The core sits to the right of the headline on a wide screen, and behind the top right on a narrow one.
+  // The core sits in the middle, behind the owl, above the headline.
   function coreAt(w, h) {
     var narrow = w < 860;
-    return { x: narrow ? w * 0.74 : w / 2 + Math.min(w * 0.3, 432), y: narrow ? h * 0.4 : h * 0.5, r: Math.min(h * 0.42, narrow ? 140 : 250) };
+    return { x: w / 2, y: narrow ? 190 : 210, r: Math.min(h * 0.4, narrow ? 130 : 200) };
   }
 
   if (typeof document === "undefined") { module.exports = { spring: spring, approach: approach, ringRadius: ringRadius, aim: aim, coreAt: coreAt, SNAP: SNAP, SETTLE: SETTLE }; return; }

@@ -173,7 +173,7 @@ for (const rel of pages) {
   // the demo's modes and noise level
   check('hero: Quiet at noise 10 is fully calm, Aware at noise 3 mostly loose, Immersion turns', hero.aim({ kind: 'quiet', noise: 10 }).calm === 1 && hero.aim({ kind: 'aware', noise: 3 }).calm === 0.3 && hero.aim({ kind: 'immersion', noise: 6 }).swirl === 1 && hero.aim({ kind: 'custom', noise: 7 }).swirl === 0 && hero.aim(undefined).calm === 1);
   const wide = hero.coreAt(1440, 520), phone = hero.coreAt(390, 380);
-  check('hero: the core sits right of the headline on a wide screen and inside the strip on a phone', wide.x > 1000 && wide.x < 1440 - wide.r && phone.x > 200 && phone.x < 390 && phone.y < 380);
+  check('hero: the core sits in the middle, above the headline, on a wide screen and on a phone', wide.x === 720 && wide.y < 240 && phone.x === 195 && phone.y < 380);
   // size budget and the fallbacks, from the source
   const src = fs.readFileSync(path.join(site, 'hero.js'), 'utf8');
   const gz = zlib.gzipSync(src).length;
