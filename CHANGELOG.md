@@ -8,7 +8,7 @@
 
 ### Music visuals
 
-- Settings has a new switch, Music visuals (Windows, macOS and Linux, off by default). On, slow lines drift behind the player bar while a song plays. They don't listen to the sound, stop when nothing is playing or when reduced motion is on, and cost nothing when the switch is off.
+- Settings has a new switch, Music visuals (Windows, macOS and Linux, off by default). On, slow lines drift behind the player bar and the owl sways gently while a song plays. They don't listen to the sound, stop when nothing is playing or when reduced motion is on, and cost nothing when the switch is off.
 
 ### Player bar
 
