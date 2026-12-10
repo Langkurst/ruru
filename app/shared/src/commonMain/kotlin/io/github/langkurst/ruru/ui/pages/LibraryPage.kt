@@ -103,6 +103,7 @@ import io.github.langkurst.ruru.app.eq.LibraryClient
 import io.github.langkurst.ruru.app.eq.LibraryModel
 import io.github.langkurst.ruru.app.eq.LibraryNotice
 import io.github.langkurst.ruru.app.eq.LibraryProfile
+import io.github.langkurst.ruru.app.eq.createCommunityModel
 import io.github.langkurst.ruru.app.eq.LibraryReason
 import io.github.langkurst.ruru.app.eq.LibrarySort
 import io.github.langkurst.ruru.app.eq.LibraryTags
@@ -165,6 +166,12 @@ private val SegmentShape = Shapes.Panel
  *
  * Ruru the owl sits by the title and hops once when a profile has been added (after it is confirmed); in an empty or offline state it is bigger and blinks slowly.
  */
+/** Stands in for the real community model (the picture tool and tests give it a fake one). Null in the app. */
+val LocalCommunityOverride = androidx.compose.runtime.staticCompositionLocalOf<io.github.langkurst.ruru.app.eq.CommunityModel?> { null }
+
+/** The community model while the Library page is up; the row menu reads it to offer Comments. Null elsewhere. */
+internal val LocalCommunity = androidx.compose.runtime.staticCompositionLocalOf<io.github.langkurst.ruru.app.eq.CommunityModel?> { null }
+
 @Composable
 internal fun LibraryPage(
     model: LibraryModel,
@@ -282,6 +289,10 @@ internal fun LibraryPageHost(
         createLibraryManageModel(owner, { proEq?.exportCode().orEmpty() }, scope, onChanged = { model.retry() })
     }
     val tag = ownerTag ?: remember(owner) { owner.tag() }
+    val override = LocalCommunityOverride.current
+    val community = remember(model, override) { override ?: createCommunityModel(scope) { model.retry() } }
+    LaunchedEffect(community) { community.check() }
+    CompositionLocalProvider(LocalCommunity provides community) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val cardsMax = maxHeight * 0.6f
         LibraryPage(
@@ -293,9 +304,11 @@ internal fun LibraryPageHost(
                 Column(Modifier.fillMaxWidth().heightIn(max = cardsMax).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     if (proEq != null) PreviewBar(proEq, prompter)
                     LibraryManageSheet(manage)
+                    CommunitySheet(community)
                 }
             },
         )
+    }
     }
 }
 
@@ -928,6 +941,8 @@ private fun RowMenu(
     onManage: ((LibraryProfile) -> Unit)?,
 ) {
     val c = Ruru.colors
+    val community = LocalCommunity.current
+    val communityOn = community?.ui?.collectAsState()?.value?.enabled == true
     var open by remember { mutableStateOf(false) }
     var reporting by remember { mutableStateOf(false) }
     val interaction = remember { MutableInteractionSource() }
@@ -991,6 +1006,7 @@ private fun RowMenu(
                         MenuItem(stringResource(Res.string.library_copy_code)) { close(); onCopyCode() }
                         MenuItem(if (saved) stringResource(Res.string.library_unsave) else stringResource(Res.string.library_save)) { close(); onSave() }
                         if (onManage != null) MenuItem(stringResource(Res.string.library_manage)) { close(); onManage(p) }
+                        if (communityOn) MenuItem(stringResource(Res.string.community_menu)) { close(); community?.open(p.id, p.title) }
                         if (!mine) {
                             // AutoEq rows have no uploader to report: only the community's profiles can be reported.
                             if (p.source != "autoeq") {

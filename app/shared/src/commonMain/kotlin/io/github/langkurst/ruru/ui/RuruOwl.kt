@@ -89,5 +89,6 @@ fun RuruOwl(
     LaunchedEffect(squint) { if (squint != first[2] && !reduce) clock.start(OwlReaction.Squint) }
     LaunchedEffect(nod) { if (nod != first[3] && !reduce) clock.start(OwlReaction.Nod) }
     if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("RuruOwl") }
-    Canvas(modifier.size(size)) { drawOwl(clock.pose(reduce), small) }
+    val look = LocalOwlLook.current
+    Canvas(modifier.size(size)) { drawOwl(clock.pose(reduce), small, look) }
 }

@@ -197,7 +197,7 @@ test('the session can travel in the body (the apps cannot send a header), and co
   const s = await setup();
   const id = s.profile();
   const a = await s.signIn('a@example.com', 'aroha');
-  assert.equal((await s.call('POST', '/api/comments', { body: { profile: id, body: 'Nice and warm.', session: a } })).status, 201);
+  assert.equal((await s.call('POST', '/api/comments', { body: { profile: id, body: 'Nice and warm.', session: a } })).status, 200);
   const list = await s.j(await s.call('POST', '/api/comments/list', { body: { profile: id, sort: 'new', limit: 10, session: a } }));
   assert.equal(list.comments.length, 1);
   assert.equal(list.comments[0].own, true);

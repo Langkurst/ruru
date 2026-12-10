@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">Commentaires</string>
+    <string name="community_title">Commentaires sur %1$s</string>
+    <string name="community_intro">Connectez-vous pour voter et commenter. Aucun compte n'est nécessaire pour parcourir ou utiliser les profils.</string>
+    <string name="community_email">Votre e-mail</string>
+    <string name="community_send_code">Envoyez-moi un code</string>
+    <string name="community_code_sent">Nous vous avons envoyé un code. Il est valable 15 minutes.</string>
+    <string name="community_code">Code reçu par e-mail</string>
+    <string name="community_sign_in">Se connecter</string>
+    <string name="community_name_hint">Choisissez un nom visible par les autres : 3 à 20 lettres, chiffres, - ou _</string>
+    <string name="community_save_name">Enregistrer le nom</string>
+    <string name="community_signed_in">Connecté en tant que %1$s</string>
+    <string name="community_sign_out">Se déconnecter</string>
+    <string name="community_compose">Dites quelque chose sur ce profil</string>
+    <string name="community_post">Publier</string>
+    <string name="community_empty">Pas encore de commentaires. Soyez le premier.</string>
+    <string name="community_removed">Supprimé</string>
+    <string name="community_report">Signaler</string>
+    <string name="community_reply">Répondre</string>
+    <string name="community_delete">Supprimer</string>
+    <string name="community_downvote">Pas pour moi</string>
+    <string name="community_noted_report">Merci. Trois signalements masquent un commentaire jusqu'à ce que le propriétaire l'ait examiné.</string>
+    <string name="community_noted_down">Noté. Les votes négatifs ne changent que l'ordre.</string>
+    <string name="community_close">Fermer</string>
+    <string name="community_account_note">Ruru garde votre nom, vos votes et commentaires, et une copie brouillée de votre e-mail pour vous reconnecter, jamais l'adresse elle-même.</string>
+    <string name="community_delete_account">Supprimer mon compte</string>
+    <string name="community_err_offline">Bibliothèque injoignable. Vérifiez votre connexion et réessayez.</string>
+    <string name="community_err_code">Ce code est incorrect ou a expiré. Demandez-en un nouveau.</string>
+    <string name="community_err_refused">Refusé. Vérifiez, retirez les liens et réessayez.</string>
+    <string name="community_err_sign_in">Veuillez vous reconnecter.</string>
+    <string name="community_err_new">Il faut un nom, et certaines actions demandent un compte vieux d'un jour.</string>
+    <string name="community_err_taken">Ce nom est pris, ou vous l'avez déjà dit ici.</string>
+    <string name="community_err_many">Trop d'essais. Réessayez plus tard.</string>
+    <string name="community_err_off">La connexion n'est pas encore activée.</string>
+    <string name="community_err_other">Une erreur s'est produite. Réessayez.</string>
+</resources>

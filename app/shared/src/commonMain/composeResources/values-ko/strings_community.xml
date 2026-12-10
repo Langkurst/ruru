@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">댓글</string>
+    <string name="community_title">%1$s 댓글</string>
+    <string name="community_intro">투표와 댓글에는 로그인이 필요합니다. 프로필을 둘러보거나 쓰는 데는 계정이 필요 없습니다.</string>
+    <string name="community_email">이메일</string>
+    <string name="community_send_code">코드를 이메일로 받기</string>
+    <string name="community_code_sent">코드를 이메일로 보냈습니다. 15분 동안 유효합니다.</string>
+    <string name="community_code">이메일의 코드</string>
+    <string name="community_sign_in">로그인</string>
+    <string name="community_name_hint">다른 사람에게 보일 이름을 정하세요: 영문자, 숫자, -, _ 3~20자</string>
+    <string name="community_save_name">이름 저장</string>
+    <string name="community_signed_in">%1$s 로 로그인함</string>
+    <string name="community_sign_out">로그아웃</string>
+    <string name="community_compose">이 프로필에 대해 한마디</string>
+    <string name="community_post">올리기</string>
+    <string name="community_empty">아직 댓글이 없습니다. 첫 댓글을 남겨 보세요.</string>
+    <string name="community_removed">삭제됨</string>
+    <string name="community_report">신고</string>
+    <string name="community_reply">답글</string>
+    <string name="community_delete">삭제</string>
+    <string name="community_downvote">별로예요</string>
+    <string name="community_noted_report">감사합니다. 신고 3건이면 운영자가 확인할 때까지 댓글이 숨겨집니다.</string>
+    <string name="community_noted_down">기록했습니다. 비추천은 순서만 바꿉니다.</string>
+    <string name="community_close">닫기</string>
+    <string name="community_account_note">Ruru는 이름, 투표, 댓글과 다시 로그인하기 위한 이메일의 변환본을 보관하며, 주소 자체는 보관하지 않습니다.</string>
+    <string name="community_delete_account">내 계정 삭제</string>
+    <string name="community_err_offline">라이브러리에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
+    <string name="community_err_code">코드가 틀렸거나 만료되었습니다. 새 코드를 요청하세요.</string>
+    <string name="community_err_refused">받아들여지지 않았습니다. 확인하고 링크를 빼고 다시 시도하세요.</string>
+    <string name="community_err_sign_in">다시 로그인해 주세요.</string>
+    <string name="community_err_new">이름이 필요하며, 일부 동작은 만든 지 하루 지난 계정이 필요합니다.</string>
+    <string name="community_err_taken">이미 쓰는 이름이거나 이미 여기에 쓴 내용입니다.</string>
+    <string name="community_err_many">시도가 너무 많습니다. 나중에 다시 시도하세요.</string>
+    <string name="community_err_off">로그인이 아직 켜져 있지 않습니다.</string>
+    <string name="community_err_other">문제가 생겼습니다. 다시 시도하세요.</string>
+</resources>

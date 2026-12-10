@@ -362,7 +362,7 @@ export async function communityRoute(path, m, request, env, deps, H) {
     if (dup) throw new Refusal(409, 'duplicate', 'You already said that here.');
     const id = randomId();
     await env.DB.prepare('INSERT INTO comments (id, profile_id, account_id, parent_id, body, created_at, score, status) VALUES (?1, ?2, ?3, ?4, ?5, ?6, 0, \'visible\')').bind(id, profile, a.id, parent, text, now).run();
-    return json({ id }, 201);
+    return json({ id });
   }
 
   if (path === '/api/comments/delete' && m === 'POST') {

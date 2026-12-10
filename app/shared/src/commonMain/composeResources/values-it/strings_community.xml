@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">Commenti</string>
+    <string name="community_title">Commenti su %1$s</string>
+    <string name="community_intro">Accedi per votare e commentare. Non serve un account per sfogliare o usare i profili.</string>
+    <string name="community_email">La tua email</string>
+    <string name="community_send_code">Mandami un codice</string>
+    <string name="community_code_sent">Ti abbiamo mandato un codice. Dura 15 minuti.</string>
+    <string name="community_code">Codice dall'email</string>
+    <string name="community_sign_in">Accedi</string>
+    <string name="community_name_hint">Scegli un nome visibile agli altri: da 3 a 20 lettere, cifre, - o _</string>
+    <string name="community_save_name">Salva nome</string>
+    <string name="community_signed_in">Accesso come %1$s</string>
+    <string name="community_sign_out">Esci</string>
+    <string name="community_compose">Scrivi qualcosa su questo profilo</string>
+    <string name="community_post">Pubblica</string>
+    <string name="community_empty">Ancora nessun commento. Sii il primo.</string>
+    <string name="community_removed">Rimosso</string>
+    <string name="community_report">Segnala</string>
+    <string name="community_reply">Rispondi</string>
+    <string name="community_delete">Elimina</string>
+    <string name="community_downvote">Non fa per me</string>
+    <string name="community_noted_report">Grazie. Tre segnalazioni nascondono un commento finché il proprietario non lo controlla.</string>
+    <string name="community_noted_down">Annotato. I voti negativi cambiano solo l'ordine.</string>
+    <string name="community_close">Chiudi</string>
+    <string name="community_account_note">Ruru conserva il tuo nome, i tuoi voti e commenti e una copia cifrata della tua email per farti riaccedere, mai l'indirizzo stesso.</string>
+    <string name="community_delete_account">Elimina il mio account</string>
+    <string name="community_err_offline">Impossibile raggiungere la libreria. Controlla la connessione e riprova.</string>
+    <string name="community_err_code">Codice errato o scaduto. Chiedine uno nuovo.</string>
+    <string name="community_err_refused">Non accettato. Controlla, togli i link e riprova.</string>
+    <string name="community_err_sign_in">Accedi di nuovo.</string>
+    <string name="community_err_new">Serve un nome, e alcune azioni un account di almeno un giorno.</string>
+    <string name="community_err_taken">Nome già usato, oppure l'hai già scritto qui.</string>
+    <string name="community_err_many">Troppi tentativi. Riprova più tardi.</string>
+    <string name="community_err_off">L'accesso non è ancora attivo.</string>
+    <string name="community_err_other">Qualcosa è andato storto. Riprova.</string>
+</resources>

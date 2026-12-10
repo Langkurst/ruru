@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">Comentários</string>
+    <string name="community_title">Comentários sobre %1$s</string>
+    <string name="community_intro">Entre para votar e comentar. Você não precisa de conta para navegar ou usar os perfis.</string>
+    <string name="community_email">Seu e-mail</string>
+    <string name="community_send_code">Enviar um código</string>
+    <string name="community_code_sent">Enviamos um código por e-mail. Vale por 15 minutos.</string>
+    <string name="community_code">Código do e-mail</string>
+    <string name="community_sign_in">Entrar</string>
+    <string name="community_name_hint">Escolha um nome que os outros verão: 3 a 20 letras, dígitos, - ou _</string>
+    <string name="community_save_name">Salvar nome</string>
+    <string name="community_signed_in">Conectado como %1$s</string>
+    <string name="community_sign_out">Sair</string>
+    <string name="community_compose">Diga algo sobre este perfil</string>
+    <string name="community_post">Publicar</string>
+    <string name="community_empty">Ainda sem comentários. Seja o primeiro.</string>
+    <string name="community_removed">Removido</string>
+    <string name="community_report">Denunciar</string>
+    <string name="community_reply">Responder</string>
+    <string name="community_delete">Excluir</string>
+    <string name="community_downvote">Não é para mim</string>
+    <string name="community_noted_report">Obrigado. Três denúncias escondem um comentário até o dono revisar.</string>
+    <string name="community_noted_down">Anotado. Votos negativos só mudam a ordem.</string>
+    <string name="community_close">Fechar</string>
+    <string name="community_account_note">O Ruru guarda seu nome, seus votos e comentários e uma cópia embaralhada do seu e-mail para você entrar de novo, nunca o endereço em si.</string>
+    <string name="community_delete_account">Excluir minha conta</string>
+    <string name="community_err_offline">Não foi possível acessar a biblioteca. Verifique a conexão e tente de novo.</string>
+    <string name="community_err_code">Esse código está errado ou expirou. Peça um novo.</string>
+    <string name="community_err_refused">Não foi aceito. Verifique, tire links e tente de novo.</string>
+    <string name="community_err_sign_in">Entre novamente.</string>
+    <string name="community_err_new">Isso exige um nome, e algumas ações uma conta com mais de um dia.</string>
+    <string name="community_err_taken">Esse nome já existe, ou você já disse isso aqui.</string>
+    <string name="community_err_many">Muitas tentativas. Tente mais tarde.</string>
+    <string name="community_err_off">O login ainda não está ativado.</string>
+    <string name="community_err_other">Algo deu errado. Tente de novo.</string>
+</resources>

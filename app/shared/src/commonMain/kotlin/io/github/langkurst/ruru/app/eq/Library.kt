@@ -248,7 +248,7 @@ object LibraryClient {
         val root = runCatching { Json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: return null
         val v = root["votes"] as? JsonPrimitive ?: return null
         if (v.isString || v is JsonNull) return null
-        return v.content.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 && it < 1e9 }?.toInt()
+        return v.content.toDoubleOrNull()?.takeIf { it.isFinite() && it > -1e9 && it < 1e9 }?.toInt()
     }
 
     /** Whether a report answer says `"ok": true`. */
@@ -274,7 +274,7 @@ object LibraryClient {
     private fun votes(e: JsonElement?): Int {
         val p = e as? JsonPrimitive ?: return 0
         if (p.isString || p is JsonNull) return 0
-        return p.content.toDoubleOrNull()?.takeIf { it.isFinite() }?.toInt()?.coerceIn(0, 999_999_999) ?: 0
+        return p.content.toDoubleOrNull()?.takeIf { it.isFinite() }?.toInt()?.coerceIn(-999_999_999, 999_999_999) ?: 0
     }
 
     /** A whole number from 1 to 9999 (a version count), 1 when it is anything else. */
@@ -486,7 +486,7 @@ class LibraryModel(
     private fun derive(u: LibraryUi): LibraryUi {
         val counted = if (u.pending.isEmpty() && u.removing.isEmpty()) u.loaded else u.loaded.map {
             val delta = (if (it.id in u.pending) 1 else 0) - (if (it.id in u.removing) 1 else 0)
-            if (delta == 0) it else it.copy(votes = (it.votes + delta).coerceAtLeast(0))
+            if (delta == 0) it else it.copy(votes = it.votes + delta)
         }
         val hiddenCount = counted.count { it.id in u.hidden }
         var rows = if (u.showHidden) counted else counted.filter { it.id !in u.hidden }
