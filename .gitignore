@@ -41,3 +41,17 @@ library/seed/work/
 .dev.vars
 .wrangler/
 library/seed/*.sql
+
+# Never publish: environment files, keys and certificates, AI working folders, drafts, backups
+.env
+.env.*
+!.env.example
+*.pem
+*.p12
+*.pfx
+*.key
+.taste/
+.claude/
+_backups/
+_removed*/
+*.bak

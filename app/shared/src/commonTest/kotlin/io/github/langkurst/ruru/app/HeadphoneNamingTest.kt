@@ -20,12 +20,12 @@ class HeadphoneNamingTest {
 
     @Test
     fun `the protocol's model name comes first and gets its maker in front`() {
-        assertEquals("Bose QuietComfort Ultra Headphones (1st Gen)", shown("Chris's QC Ultra", "QuietComfort Ultra Headphones (1st Gen)", DeviceFamily.BOSE))
+        assertEquals("Bose QuietComfort Ultra Headphones (1st Gen)", shown("Alex's QC Ultra", "QuietComfort Ultra Headphones (1st Gen)", DeviceFamily.BOSE))
         assertEquals("Sony WH-1000XM5", shown("LE-WH-1000XM5", "WH-1000XM5", DeviceFamily.SONY))
         // Not twice, when the model already carries the maker.
         assertEquals("Soundcore Sleep A30", shown("Sleep A30", "Soundcore Sleep A30", DeviceFamily.SOUNDCORE))
         // AirPods are already named by their model.
-        assertEquals("AirPods Pro", shown("Chris's AirPods Pro", "AirPods Pro", DeviceFamily.APPLE_ADVERT))
+        assertEquals("AirPods Pro", shown("Alex's AirPods Pro", "AirPods Pro", DeviceFamily.APPLE_ADVERT))
         // No maker known: the model as it is.
         assertEquals("Mystery 9", shown("x", "Mystery 9", null))
     }
@@ -42,23 +42,23 @@ class HeadphoneNamingTest {
         assertEquals("Bose QuietComfort Ultra Headphones (1st Gen)", shown("Bose QuietComfort Ultra Headphones (1st Gen)"))
         assertEquals("Bose QuietComfort Ultra Earbuds", shown("Bose QC Ultra Earbuds"))
         assertEquals("Bose QuietComfort 45", shown("Bose QC45"))
-        assertEquals("AirPods Pro", shown("Chris's AirPods Pro"))
+        assertEquals("AirPods Pro", shown("Alex's AirPods Pro"))
     }
 
     @Test
     fun `a Bluetooth name is cleaned up when the table has nothing for it`() {
-        assertEquals("QC Ultra", shown("Chris's QC Ultra"))
-        assertEquals("QC Ultra", shown("Chris’s QC Ultra"))
-        assertEquals("QC Ultra", shown("Chris's   QC  Ultra "))
+        assertEquals("QC Ultra", shown("Alex's QC Ultra"))
+        assertEquals("QC Ultra", shown("Alex’s QC Ultra"))
+        assertEquals("QC Ultra", shown("Alex's   QC  Ultra "))
         assertEquals("My Buds", shown("LE-My Buds"))
         assertEquals("My Buds", shown("My Buds (AA:BB:CC)"))
         assertEquals("My Buds", shown("My Buds_1A2B3C"))
         assertEquals("My Buds", shown("My Buds 4F:21:9C:00"))
-        assertEquals("QC Ultra", shown("Chris's QC Ultra 1A2B3C"))
+        assertEquals("QC Ultra", shown("Alex's QC Ultra 1A2B3C"))
         assertEquals("Tune 500", shown("Tune 500"), "a plain number is part of the name")
         assertEquals("Elite 85h", shown("Elite 85h"))
         assertEquals("QC Ultra", shown("QC\u0000 Ultra\n"))
-        assertEquals("Chris's", shown("Chris's"), "an owner with nothing after is left as the name")
+        assertEquals("Alex's", shown("Alex's"), "an owner with nothing after is left as the name")
     }
 
     @Test
@@ -101,9 +101,9 @@ class HeadphoneNamingTest {
 
     @Test
     fun `owners are found, and a maker's own word is not an owner`() {
-        assertEquals("Chris", HeadphoneNaming.ownerOf("Chris's QC Ultra"))
+        assertEquals("Alex", HeadphoneNaming.ownerOf("Alex's QC Ultra"))
         assertNull(HeadphoneNaming.ownerOf("QC Ultra"))
-        assertTrue(HeadphoneNaming.isPersonal("Chris's QC Ultra"))
+        assertTrue(HeadphoneNaming.isPersonal("Alex's QC Ultra"))
         assertTrue(HeadphoneNaming.isPersonal("Kitchen"))
         assertFalse(HeadphoneNaming.isPersonal("Bose QC Ultra Headphones"))
         assertFalse(HeadphoneNaming.isPersonal("LE-WH-1000XM5"))
@@ -120,8 +120,8 @@ class HeadphoneNamingTest {
                 info = if (model == null && custom == null) null else DeviceInfo(modelName = model, customName = custom, bmapVersion = bmap),
             ),
         )
-        assertEquals("Bose QuietComfort Ultra Headphones", HeadphoneNaming.display(state("QuietComfort Ultra Headphones", "Chris's QC Ultra", bmap = "1.2.0")))
-        assertEquals("QC Ultra", HeadphoneNaming.display(state(null, "Chris's QC Ultra")))
+        assertEquals("Bose QuietComfort Ultra Headphones", HeadphoneNaming.display(state("QuietComfort Ultra Headphones", "Alex's QC Ultra", bmap = "1.2.0")))
+        assertEquals("QC Ultra", HeadphoneNaming.display(state(null, "Alex's QC Ultra")))
         assertEquals("Sony WH-1000XM5", HeadphoneNaming.display(state(null, "LE-WH-1000XM5")))
         assertEquals("Headphones", HeadphoneNaming.display(state(null, "AA:BB:CC:DD:EE:FF")))
         assertEquals("Headphones", HeadphoneNaming.display(state(null, null)))
@@ -135,7 +135,7 @@ class HeadphoneNamingTest {
         val key = names.keyOf("LE-WH-1000XM5", "WH-1000XM5")
         assertNotNull(key)
         assertEquals(key, names.keyOf("WH-1000XM5", null))
-        assertEquals(key, names.keyOf("Chris's WH-1000XM5", null))
+        assertEquals(key, names.keyOf("Alex's WH-1000XM5", null))
         names.rename(key, "  Kitchen   cans ")
         assertEquals("Kitchen cans", names.renameOf(key))
         names.rename(key, "")
