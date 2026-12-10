@@ -97,7 +97,7 @@ p a:hover, .list a:hover, .version a:hover { text-decoration-color: var(--ink); 
 
 .header, main, .footer {
   width: 100%;
-  max-width: 1440px;
+  max-width: 1240px;
   margin: 0 auto;
   padding-left: var(--gutter);
   padding-right: var(--gutter);
@@ -224,7 +224,7 @@ section { scroll-margin-top: 16px; }
 
 /* Wide screens: text on the left, the owl and its field on the right, the way a product page leads with the thing itself. */
 @media (min-width: 1000px) {
-  .hero { max-width: 1180px; padding: 176px 0 40px; text-align: left; }
+  .hero { max-width: none; padding: 176px 0 40px; text-align: left; }
   .hero h1 { max-width: 11.6em; font-size: clamp(48px, 4.4vw, 64px); line-height: 1.02; text-wrap: balance; }
   .hero-sub, .tested, .invite { margin-left: 0; margin-right: 0; }
   .hero .cta, .hero .platforms, .hero .star { justify-content: flex-start; }
@@ -233,9 +233,9 @@ section { scroll-margin-top: 16px; }
 
 /* The stage: a recessed frame with the live app window and a phone over its lower right corner. Layout is in
    unscaled pixels; transforms scale it (--k for the window, --pk for the phone). */
-.stage { --k: .92; --pk: .66; --gap: 28px; --tot: calc(1100px * var(--k) + var(--gap) + 390px * var(--pk)); position: relative; height: 712px; background: var(--frame); border-radius: 4px; overflow: hidden; }
-@media (min-width: 1500px) { .stage { --k: 1; --pk: .72; height: 768px; } }
-@media (max-width: 1359px) { .stage { --k: .8; --pk: .56; height: 626px; } }
+.stage { --k: .82; --pk: .58; --gap: 28px; --tot: calc(1100px * var(--k) + var(--gap) + 390px * var(--pk)); position: relative; height: 640px; background: var(--frame); border-radius: 4px; overflow: hidden; }
+
+@media (max-width: 1279px) { .stage { --k: .78; --pk: .54; height: 610px; } }
 @media (max-width: 1179px) { .stage { --k: .64; --pk: .46; height: 512px; } }
 @media (max-width: 979px) { .stage { --k: .56; --pk: .4; height: 454px; } }
 .appwin {
@@ -839,3 +839,9 @@ main > section:not(.works) > p { max-width: 42rem; }
   .menu-list a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--ink); text-decoration: none; }
   .menu-list a:hover { background: var(--bark); }
 }
+
+/* Not every section is the same band: Open source leads with a statement, Night sits on its own surface. */
+#open-source .sec-body > p:first-child { max-width: 34rem; font: 500 clamp(22px, 2.2vw, 28px)/1.25 var(--display); letter-spacing: -.01em; }
+#open-source .star-text { font-size: 14px; max-width: 26rem; }
+#night { padding: 72px 32px; margin: 32px 0; background: var(--bough); border: 1px solid var(--line-soft); border-radius: 6px; }
+@media (max-width: 859px) { #night { padding: 36px 16px; } }
