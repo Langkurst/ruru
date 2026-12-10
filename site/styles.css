@@ -5,6 +5,9 @@
 @font-face { font-family: "Mona Sans"; src: url("fonts/MonaSans-Regular-ext.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; unicode-range: U+0100-017F, U+201A, U+201E, U+2039, U+203A; }
 @font-face { font-family: "Mona Sans"; src: url("fonts/MonaSans-Medium-ext.woff2") format("woff2"); font-weight: 500; font-style: normal; font-display: swap; unicode-range: U+0100-017F, U+201A, U+201E, U+2039, U+203A; }
 @font-face { font-family: "Mona Sans"; src: url("fonts/MonaSans-SemiBold-ext.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; unicode-range: U+0100-017F, U+201A, U+201E, U+2039, U+203A; }
+/* Hubot Sans (variable weight): the website's headlines only. A Latin Extended-A file is fetched only by a page that uses one of those characters. */
+@font-face { font-family: "Hubot Sans"; src: url("fonts/HubotSans-latin.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Hubot Sans"; src: url("fonts/HubotSans-latin-ext.woff2") format("woff2"); font-weight: 200 900; font-style: normal; font-display: swap; unicode-range: U+0100-017F, U+201A, U+201E, U+2039, U+203A; }
 /* Ruru Mono: versions, file types, sizes, figures and the install command. EB Garamond: only the page title inside the app window. */
 @font-face { font-family: "Ruru Mono"; src: url("fonts/RuruMono-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "EB Garamond"; src: url("fonts/EBGaramond-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
@@ -28,6 +31,7 @@
   --eye: #E8C547;
   --on-eye: #1A1914;
   --calm: #5BD08E;
+  --display: "Hubot Sans", "Mona Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --sans: "Mona Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --mono: "Ruru Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
   --serif: "EB Garamond", Georgia, serif;
@@ -93,7 +97,7 @@ p a:hover, .list a:hover, .version a:hover { text-decoration-color: var(--ink); 
 
 .header, main, .footer {
   width: 100%;
-  max-width: 1440px;
+  max-width: 1240px;
   margin: 0 auto;
   padding-left: var(--gutter);
   padding-right: var(--gutter);
@@ -124,6 +128,10 @@ html:not(:lang(en)) main { hyphens: auto; }
 
 /* Header */
 .header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 60px; gap: 12px; }
+@media (min-width: 900px) {
+  .header { max-width: 1240px; margin-top: 16px; padding: 0 16px; min-height: 56px; border: 1px solid var(--line); border-radius: 14px; background: color-mix(in srgb, var(--night) 72%, transparent); }
+  .nav a { letter-spacing: .2px; font-weight: 500; }
+}
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; font-size: 16px; font-weight: 500; text-decoration: none; justify-self: start; }
 .nav { display: flex; align-items: center; gap: 4px; }
 .nav a {
@@ -181,52 +189,65 @@ section { scroll-margin-top: 16px; }
    is the soft glow below. Text sits above it and a scrim keeps it readable either way. */
 .header, main { position: relative; z-index: 1; }
 .qf {
-  position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: clamp(440px, 52vw, 600px); overflow: hidden; pointer-events: none;
-  background: radial-gradient(circle at calc(50% + min(30vw, 432px)) 50%, color-mix(in srgb, var(--eye) 20%, transparent), transparent 230px);
+  position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: 620px; overflow: hidden; pointer-events: none;
   -webkit-mask-image: linear-gradient(#000 68%, transparent); mask-image: linear-gradient(#000 68%, transparent);
 }
 .qf::after {
   content: ""; position: absolute; inset: 0;
-  background: linear-gradient(90deg, var(--night) 0%, color-mix(in srgb, var(--night) 86%, transparent) 36%, transparent 62%);
+  background: linear-gradient(0deg, var(--night) 0%, color-mix(in srgb, var(--night) 70%, transparent) 22%, transparent 48%);
 }
 .qf canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity var(--reveal) var(--ease); }
 .qf.on canvas { opacity: 1; }
 @media (max-width: 859px) {
-  .qf { height: 380px; background: radial-gradient(circle at 74% 40%, color-mix(in srgb, var(--eye) 20%, transparent), transparent 150px); }
-  .qf::after { background: color-mix(in srgb, var(--night) 72%, transparent); }
+  .qf { height: 420px; }
 }
 
 /* Hero */
-.hero { max-width: 640px; padding: 72px 0 40px; }
-.hero h1 { margin: 0; }
-.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
-.version { min-height: 18px; margin: 14px 0 0; font-size: 12px; line-height: 18px; color: var(--ink-3); }
+.hero { max-width: 940px; margin: 0 auto; padding: 268px 0 32px; text-align: center; }
+.hero h1 { margin: 0; font: 600 clamp(36px, 4.2vw, 60px)/1.04 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+.hero-sub { margin: 24px auto 0; max-width: 36rem; font-size: 18px; line-height: 28px; letter-spacing: .2px; color: var(--ink-2); text-wrap: pretty; }
+.tested, .invite { margin: 10px auto 0; max-width: 34rem; font-size: 13px; line-height: 20px; color: var(--ink-3); }
+.invite { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
+.cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
+.hero .cta, .hero .platforms, .hero .star { justify-content: center; }
+.version { min-height: 20px; margin: 14px 0 0; font-family: var(--sans); font-size: 13px; line-height: 20px; color: var(--ink-3); }
 .star { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; }
-.star-text { display: flex; align-items: flex-start; gap: 8px; margin: 0; max-width: 30rem; font-size: 13px; line-height: 20px; color: var(--ink-3); }
+.star-text { display: flex; align-items: flex-start; text-align: left; gap: 8px; margin: 0; max-width: 30rem; font-size: 13px; line-height: 20px; color: var(--ink-3); }
 .star-text .gh { flex: none; margin-top: 2px; }
 .star-btn .star-i { flex: none; margin-right: -2px; }
 .count { color: var(--ink-3); font-family: var(--mono); letter-spacing: 0; }
 @media (max-width: 639px) {
-  .hero { padding: 28px 0 28px; }
-  .hero h1 { font-size: 26px; line-height: 32px; }
+  .hero { padding: 250px 0 28px; }
+  .hero h1 { font-size: 34px; line-height: 38px; }
+  .hero-sub { font-size: 16px; line-height: 24px; }
+}
+
+/* Wide screens: text on the left, the owl and its field on the right, the way a product page leads with the thing itself. */
+@media (min-width: 1000px) {
+  .hero { max-width: none; padding: 176px 0 40px; text-align: left; }
+  .hero h1 { max-width: 11.6em; font-size: clamp(48px, 4.4vw, 64px); line-height: 1.02; text-wrap: balance; }
+  .hero-sub, .tested, .invite { margin-left: 0; margin-right: 0; }
+  .hero .cta, .hero .platforms, .hero .star { justify-content: flex-start; }
+  .hero .platforms { margin-left: 0; margin-right: 0; }
 }
 
 /* The stage: a recessed frame with the live app window and a phone over its lower right corner. Layout is in
    unscaled pixels; transforms scale it (--k for the window, --pk for the phone). */
-.stage { --k: .92; --pk: .66; position: relative; height: 700px; background: var(--frame); border-radius: 4px; overflow: hidden; }
-@media (min-width: 1500px) { .stage { --k: 1; --pk: .72; height: 768px; } }
-@media (max-width: 1179px) { .stage { --k: .76; --pk: .55; height: 596px; } }
-@media (max-width: 979px) { .stage { --k: .66; --pk: .48; height: 524px; } }
+.stage { --k: .82; --pk: .58; --gap: 28px; --tot: calc(1100px * var(--k) + var(--gap) + 390px * var(--pk)); position: relative; height: 640px; background: var(--frame); border-radius: 4px; overflow: hidden; }
+
+@media (max-width: 1279px) { .stage { --k: .78; --pk: .54; height: 610px; } }
+@media (max-width: 1179px) { .stage { --k: .64; --pk: .46; height: 512px; } }
+@media (max-width: 979px) { .stage { --k: .56; --pk: .4; height: 454px; } }
 .appwin {
   position: absolute; left: 50%; top: 48px; width: 1100px; height: 720px;
-  transform-origin: 0 0; transform: translateX(calc(-550px * var(--k))) scale(var(--k));
+  transform-origin: 0 0; transform: translateX(calc(var(--tot) / -2)) scale(var(--k));
   display: grid; grid-template-rows: 36px minmax(0, 1fr);
   background: var(--night); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
   font: 14px/20px var(--sans); letter-spacing: .014em; color: var(--ink); contain: layout paint;
 }
 .phone {
   position: absolute; left: 50%; top: calc(48px + 150px * var(--k)); width: 390px; height: 844px;
-  transform-origin: 0 0; transform: translateX(calc(550px * var(--k) - 390px * var(--pk) - 8px)) scale(var(--pk));
+  transform-origin: 0 0; transform: translateX(calc(var(--tot) / -2 + 1100px * var(--k) + var(--gap))) scale(var(--pk));
   background: var(--night); border: 1px solid var(--line); border-radius: 38px; outline: 10px solid var(--bezel); overflow: hidden;
   font: 14px/20px var(--sans); letter-spacing: .014em; color: var(--ink); contain: layout paint;
 }
@@ -425,15 +446,14 @@ section { scroll-margin-top: 16px; }
 .tile { display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 84px; padding: 8px; background: var(--bough); border: 1px solid var(--line-soft); border-radius: 4px; text-decoration: none; font-size: 18px; font-weight: 500; transition: background-color 160ms var(--ease); }
 .tile small { font-size: 11px; color: var(--ink-3); font-weight: 400; }
 .tile:hover { background: var(--hover); }
-@media (max-width: 719px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile:last-child { grid-column: 1 / -1; } .works { margin-top: 32px; } }
+@media (max-width: 719px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile:last-child { grid-column: 1 / -1; } }
 
 /* Sections: a bough panel, the heading at the lower left in two tones, the content at the right */
-.sec { display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: 20px 40px; align-items: end; margin-top: 12px; padding: 20px; background: var(--bough); border: 1px solid var(--line-soft); border-radius: 4px; content-visibility: auto; contain-intrinsic-size: auto 420px; }
-.works + .sec { margin-top: 48px; }
-.sec-head { display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; }
-.sec h2 { font-size: 21px; line-height: 28px; font-weight: 400; letter-spacing: 0; }
-.sec h2 .dim { display: inline; }
-.sec .go { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; color: var(--eye); text-decoration: none; transition: opacity 160ms var(--ease); }
+.sec { display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: 20px 48px; align-items: start; margin-top: 0; padding: 56px 0; border-top: 1px solid var(--line-soft); content-visibility: auto; contain-intrinsic-size: auto 420px; }
+.sec-head { display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; position: sticky; top: 88px; align-self: start; }
+.sec h2 { font: 600 22px/28px var(--display); letter-spacing: -.01em; }
+.sec h2 .dim { display: block; margin-top: 8px; font: 400 15px/22px var(--sans); letter-spacing: .2px; }
+.sec .go { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--eye); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: opacity 160ms var(--ease); }
 .sec .go:hover { opacity: .8; }
 .sec-body { min-width: 0; }
 .sec-body > p, .sec-body > .list { max-width: 42rem; }
@@ -441,9 +461,8 @@ section { scroll-margin-top: 16px; }
 .sec h3 { margin: 24px 0 8px; font-size: 16px; line-height: 1.4; font-weight: 500; }
 .inv-head { font-weight: 500; margin-bottom: 8px; }
 @media (max-width: 859px) {
-  .sec { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 16px; }
-  .sec-head { justify-content: flex-start; }
-  .works + .sec { margin-top: 32px; }
+  .sec { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 36px 0; }
+  .sec-head { justify-content: flex-start; position: static; }
 }
 
 .list { list-style: none; padding: 0; margin-bottom: 16px; }
@@ -554,8 +573,11 @@ tbody td:nth-child(2) { color: var(--ink); }
 #headphones { contain-intrinsic-size: auto 560px; }
 #privacy { contain-intrinsic-size: auto 1300px; }
 #support { contain-intrinsic-size: auto 120px; }
+#open-source { contain-intrinsic-size: auto 200px; }
+#soon { contain-intrinsic-size: auto 160px; }
 @media (max-width: 859px) {
   .sec { contain-intrinsic-size: auto 560px; }
+  #open-source { contain-intrinsic-size: auto 320px; } #soon { contain-intrinsic-size: auto 340px; }
   #features { contain-intrinsic-size: auto 1500px; } #desktop { contain-intrinsic-size: auto 480px; }
   #how { contain-intrinsic-size: auto 320px; } #download { contain-intrinsic-size: auto 1050px; } #library { contain-intrinsic-size: auto 540px; }
   #night { contain-intrinsic-size: auto 380px; } #compare { contain-intrinsic-size: auto 720px; } #supported { contain-intrinsic-size: auto 800px; }
@@ -665,22 +687,23 @@ main > section:not(.works) > p { max-width: 42rem; }
    Its pose follows the demo's listening mode (owl.js sets data-mode): Quiet shuts its eyes and breathes, Aware looks around, Immersion
    bobs to the music, any other mode is awake and blinks. The poses below always apply, so without the script, or with reduced
    motion, it is a still owl in the mode's pose. The loops run only with the script and when motion is allowed (html.js). */
-.owl-hero { position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: clamp(440px, 52vw, 600px); overflow: hidden; pointer-events: none; }
+.owl-hero { position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: 620px; overflow: hidden; pointer-events: none; }
 .owl {
-  --ow: clamp(200px, 23vw, 330px); position: absolute; left: calc(50% + min(30vw, 432px)); top: 50%; display: block;
+  --ow: 230px; position: absolute; left: 50%; top: 210px; display: block;
   width: var(--ow); height: var(--ow); margin: calc(var(--ow) / -2) 0 0 calc(var(--ow) / -2);
   --o-bob: 0; --o-sw: 0; --o-br: 0; --o-lk: 0;
 }
 @media (max-width: 859px) {
-  .owl-hero { height: 380px; }
-  .owl { --ow: 150px; left: 76%; top: 35%; opacity: .2; }
+  .owl-hero { height: 420px; }
+  .owl { --ow: 170px; left: 50%; top: 200px; }
 }
+@media (min-width: 1000px) { .owl { --ow: 300px; left: calc(50% + 330px); top: 330px; } }
 .o-br, .o-sway { transform-origin: 200px 354px; }
 .o-op { transform-origin: 200px 198px; }
 .o-cl, .o-ld, .o-bw, .o-gz { transition: transform 180ms ease-out, opacity 180ms ease-out; }
 .o-op { transition: transform 140ms ease-out, opacity 180ms ease-out; }
 .owl .o-cl { opacity: 0; }
-.owl .o-bw { transform: translateY(-4px); }
+.owl .o-bw { transform: translateY(-8px); }
 .owl .o-ld { transform: translateY(-22px); }
 .owl[data-mode="quiet"] .o-cl, .owl.bk .o-cl { opacity: 1; }
 .owl[data-mode="quiet"] .o-op { opacity: 0; }
@@ -691,6 +714,7 @@ main > section:not(.works) > p { max-width: 42rem; }
 .owl[data-mode="aware"] .o-gz { transform: translateX(9px); }
 .owl[data-mode="aware"] .o-ld-r { transform: none; }
 .owl[data-mode="immersion"] .o-ld { transform: translateY(-11px); }
+.owl[data-mode="awake"] { --o-br: .7; }
 .owl[data-mode="quiet"] { --o-br: 1; }
 .owl[data-mode="aware"] { --o-lk: 1; }
 .owl[data-mode="immersion"] { --o-bob: 1; --o-sw: 1; }
@@ -706,6 +730,9 @@ main > section:not(.works) > p { max-width: 42rem; }
   html.js .o-gz { animation: o-look 6640ms ease-out infinite; }
   html.js .o-bw-r .o-bi { animation: o-brow 6640ms ease-out infinite; }
   html.js .o-dot { animation: o-pulse 600ms ease-in-out infinite; }
+  html.js .owl { animation: o-float 5200ms ease-in-out infinite; }
+  html.js .owl.hop { animation: o-hop 640ms cubic-bezier(.3, 1.5, .5, 1); }
+  html.js .owl.hop .o-dot { animation: o-flash 640ms ease-out; }
   html.js .owl.is-off, html.js .owl.is-off * { animation-play-state: paused !important; }
 }
 @keyframes o-bob { 0%, 100% { transform: none; } 50% { transform: translateY(calc(var(--o-bob) * -8px)); } }
@@ -717,6 +744,12 @@ main > section:not(.works) > p { max-width: 42rem; }
 }
 @keyframes o-brow { 0%, 71% { transform: none; } 75%, 96% { transform: translateY(calc(var(--o-lk) * -6px)); } 100% { transform: none; } }
 @keyframes o-pulse { 0%, 100% { opacity: 1; } 50% { opacity: calc(1 - var(--o-bob) * .4); } }
+/* Awake owl: it looks toward the pointer (owl.js sets --gx and --gy, each -1 to 1), tilts its head a little, floats, and hops when clicked. */
+.owl { transform-origin: 50% 88%; rotate: calc(var(--gx, 0) * 2.5deg); }
+.o-gz { translate: calc(var(--gx, 0) * 7px) calc(var(--gy, 0) * 5px); }
+@keyframes o-float { 0%, 100% { transform: none; } 50% { transform: translateY(-6px); } }
+@keyframes o-hop { 0% { transform: none; } 35% { transform: translateY(-26px) scale(1.03, .98); } 70% { transform: translateY(2px) scale(.98, 1.03); } 100% { transform: none; } }
+@keyframes o-flash { 0%, 100% { opacity: 1; } 30% { opacity: .25; } 60% { opacity: 1; } }
 /* owl:end */
 /* Reduced motion: movement stops and every finished state shows. Animations are cut to a hundredth of a millisecond and run once, so
    they end on their last frame ("animation: none" would show their first and leave things blank, and a loop would not stop).
@@ -729,3 +762,86 @@ main > section:not(.works) > p { max-width: 42rem; }
   a, .pill, .button, .file, .tile, .row, .lang select, .mode::before, .lk, .d-lock, .sw::before, .knob::after, .sg button, .ib, .qf canvas { transition-duration: 100ms !important; }
   .pill:active, .button:active, .file:active, .appwin .mode:active, .appwin .pill:active, .appwin .ib:active, .appwin .sg button:active, .appwin .sw:active { transform: none !important; }
 }
+
+/* Download marks in their own colours. Apple's mark follows the text colour. */
+#dl-windows .name .os { fill: #3AA0F2; }
+#dl-android .name .os { fill: #3DDC84; }
+#dl-linux .name .os { fill: #F2C94C; }
+@media (prefers-color-scheme: light) {
+  #dl-windows .name .os { fill: #0A6CC4; }
+  #dl-android .name .os { fill: #1E9E58; }
+  #dl-linux .name .os { fill: #B88A00; }
+}
+
+/* Buttons: the arrow leans forward on hover, and a download press fills a thin bar along the button's foot while the file is
+   asked for (app.js adds .busy for 1.5 s). Both stand still under reduced motion. */
+.pill .ar { transition: transform var(--base) var(--ease); }
+.pill, .file { position: relative; overflow: hidden; }
+.pill::after, .file::after { content: ""; position: absolute; left: 0; bottom: 0; height: 2px; width: 100%; background: currentColor; opacity: 0; transform: translateX(-100%); }
+.busy::after { opacity: .55; animation: busy-bar 1.4s var(--ease-io) forwards; }
+@keyframes busy-bar { 0% { transform: translateX(-100%); } 60% { transform: translateX(0); } 100% { transform: translateX(100%); } }
+@media (prefers-reduced-motion: no-preference) { .pill:hover .ar { transform: translateX(2px); } }
+
+/* Platforms line under the hero buttons: the five system marks in colour, then the words. */
+.platforms { display: flex; align-items: center; gap: 12px; margin: 20px auto 0; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.plat-icons { display: inline-flex; gap: 6px; }
+.pi { width: 20px; height: 20px; fill: var(--ink-2); }
+.pi.pw { fill: #3AA0F2; } .pi.pa { fill: #3DDC84; } .pi.pl { fill: #F2C94C; }
+@media (prefers-color-scheme: light) { .pi.pw { fill: #0A6CC4; } .pi.pa { fill: #1E9E58; } .pi.pl { fill: #B88A00; } }
+@media (max-width: 639px) { .platforms { flex-direction: column; align-items: center; gap: 8px; } }
+
+/* Now playing: five bars beside "Playing from this computer" that rise and fall while it plays. */
+.eqbars { display: inline-flex; align-items: flex-end; gap: 2px; width: 22px; height: 12px; margin-right: 10px; vertical-align: -1px; }
+.eqbars i { display: block; width: 3px; height: 100%; background: var(--eye); border-radius: 1px; transform: scaleY(.35); transform-origin: bottom; }
+
+/* A hero that arrives in order: each piece rises in 600 ms, 90 ms after the one before. Once, on load, and only with motion allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero-sub, html.js .hero .cta { animation: hero-in 600ms var(--ease) backwards; }
+  html.js .hero-sub { animation-delay: 380ms; }
+  html.js .hero .cta { animation-delay: 470ms; }
+  .plat-icons .pi { transition: transform var(--base) var(--ease); }
+  .plat-icons .pi:hover { transform: translateY(-2px) scale(1.12); }
+  .eqbars i { animation: eq-bar 900ms ease-in-out infinite alternate; }
+  .eqbars i:nth-child(1) { animation-duration: 780ms; } .eqbars i:nth-child(2) { animation-duration: 1020ms; animation-delay: -300ms; }
+  .eqbars i:nth-child(3) { animation-duration: 640ms; animation-delay: -150ms; } .eqbars i:nth-child(4) { animation-duration: 940ms; animation-delay: -500ms; }
+  .eqbars i:nth-child(5) { animation-duration: 720ms; animation-delay: -250ms; }
+  /* A soft light crosses the main button on hover. */
+  .pill.primary::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
+  .pill.primary:hover::before { transform: translateX(120%); transition: transform 650ms var(--ease); }
+}
+@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes pi-pop { from { opacity: 0; transform: scale(.5); } }
+@keyframes eq-bar { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
+
+/* Library cards: a flat row of four, so nothing is tilted or cut off. The drum markup stays; its 3D layout is switched off here. */
+.drum { height: auto; margin-top: 16px; perspective: none; }
+.drum-ring { position: static; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; width: auto; height: auto; transform: none; }
+.dc { position: static; width: auto; height: auto; min-height: 150px; transform: none; backface-visibility: visible; -webkit-backface-visibility: visible; }
+.dc:nth-child(n+5) { display: none; }
+.dc svg { height: 84px; }
+.dc .ax { font-size: 12px; }
+.dc .dn { font-size: 15px; }
+@media (max-width: 639px) { .drum-ring { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Features: six items a column, the rest behind a button. */
+.more { margin-top: 12px; }
+.more summary { display: inline-flex; align-items: center; min-height: 32px; cursor: pointer; color: var(--ink); text-decoration: underline; text-decoration-color: var(--eye); text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.more[open] summary { margin-bottom: 8px; }
+
+/* Phone menu: a plain details element, so it needs no script. */
+.menu { display: none; position: relative; }
+@media (max-width: 899px) {
+  .menu { display: block; }
+  .menu summary { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; cursor: pointer; list-style: none; color: var(--ink); }
+  .menu summary::-webkit-details-marker { display: none; }
+  .menu[open] summary { background: var(--bark); }
+  .menu-list { position: absolute; right: 0; top: 48px; z-index: 5; display: flex; flex-direction: column; min-width: 230px; padding: 6px; background: var(--bough); border: 1px solid var(--line); border-radius: 12px; }
+  .menu-list a { display: flex; align-items: center; min-height: 44px; padding: 0 12px; border-radius: 8px; color: var(--ink); text-decoration: none; }
+  .menu-list a:hover { background: var(--bark); }
+}
+
+/* Not every section is the same band: Open source leads with a statement, Night sits on its own surface. */
+#open-source .sec-body > p:first-child { max-width: 34rem; font: 500 clamp(22px, 2.2vw, 28px)/1.25 var(--display); letter-spacing: -.01em; }
+#open-source .star-text { font-size: 14px; max-width: 26rem; }
+#night { padding: 72px 32px; margin: 32px 0; background: var(--bough); border: 1px solid var(--line-soft); border-radius: 6px; }
+@media (max-width: 859px) { #night { padding: 36px 16px; } }

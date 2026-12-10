@@ -33,10 +33,11 @@
     var n = st && typeof st.noise === "number" ? st.noise : 10;
     return { calm: Math.max(0, Math.min(1, n / 10)), swirl: st && st.kind === "immersion" ? 1 : 0 };
   }
-  // The core sits to the right of the headline on a wide screen, and behind the top right on a narrow one.
+  // The core sits behind the owl: right of the text on wide screens, above the headline on narrow ones.
   function coreAt(w, h) {
+    if (w >= 1000) return { x: w / 2 + 330, y: 330, r: Math.min(h * 0.45, 260) };
     var narrow = w < 860;
-    return { x: narrow ? w * 0.74 : w / 2 + Math.min(w * 0.3, 432), y: narrow ? h * 0.4 : h * 0.5, r: Math.min(h * 0.42, narrow ? 140 : 250) };
+    return { x: w / 2, y: narrow ? 190 : 210, r: Math.min(h * 0.4, narrow ? 130 : 200) };
   }
 
   if (typeof document === "undefined") { module.exports = { spring: spring, approach: approach, ringRadius: ringRadius, aim: aim, coreAt: coreAt, SNAP: SNAP, SETTLE: SETTLE }; return; }
@@ -57,7 +58,7 @@
     "  float rq = (floor(rc * 9.0) + 0.5) / 9.0;",
     "  float r = mix(rc, rq, u_calm);",
     "  r += (fract(a.w * 37.0) - 0.5) * 0.06 * (1.0 - 0.8 * u_calm);",
-    "  float ang = a.x + u_T * 0.1 / (0.35 + r) + u_swirl * (3.0 * r + u_T * 0.08);",
+    "  float ang = a.x + u_T * 0.05 / (0.35 + r) + u_swirl * (3.0 * r + u_T * 0.04);",
     "  vec2 p = u_c + vec2(cos(ang), sin(ang)) * r * u_R;",
     "  p += vec2(sin(u_T * 0.6 + a.z * 5.0 + a.x), cos(u_T * 0.5 + a.z * 3.0 - a.x * 2.0)) * (1.0 - u_calm) * (6.0 + 10.0 * a.w);",
     "  vec2 d = u_p - p;",
