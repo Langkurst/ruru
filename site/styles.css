@@ -233,20 +233,21 @@ section { scroll-margin-top: 16px; }
 
 /* The stage: a recessed frame with the live app window and a phone over its lower right corner. Layout is in
    unscaled pixels; transforms scale it (--k for the window, --pk for the phone). */
-.stage { --k: .92; --pk: .66; position: relative; height: 700px; background: var(--frame); border-radius: 4px; overflow: hidden; }
+.stage { --k: .92; --pk: .66; --gap: 28px; --tot: calc(1100px * var(--k) + var(--gap) + 390px * var(--pk)); position: relative; height: 712px; background: var(--frame); border-radius: 4px; overflow: hidden; }
 @media (min-width: 1500px) { .stage { --k: 1; --pk: .72; height: 768px; } }
-@media (max-width: 1179px) { .stage { --k: .76; --pk: .55; height: 596px; } }
-@media (max-width: 979px) { .stage { --k: .66; --pk: .48; height: 524px; } }
+@media (max-width: 1359px) { .stage { --k: .8; --pk: .56; height: 626px; } }
+@media (max-width: 1179px) { .stage { --k: .64; --pk: .46; height: 512px; } }
+@media (max-width: 979px) { .stage { --k: .56; --pk: .4; height: 454px; } }
 .appwin {
   position: absolute; left: 50%; top: 48px; width: 1100px; height: 720px;
-  transform-origin: 0 0; transform: translateX(calc(-550px * var(--k))) scale(var(--k));
+  transform-origin: 0 0; transform: translateX(calc(var(--tot) / -2)) scale(var(--k));
   display: grid; grid-template-rows: 36px minmax(0, 1fr);
   background: var(--night); border: 1px solid var(--line); border-radius: 10px; overflow: hidden;
   font: 14px/20px var(--sans); letter-spacing: .014em; color: var(--ink); contain: layout paint;
 }
 .phone {
   position: absolute; left: 50%; top: calc(48px + 150px * var(--k)); width: 390px; height: 844px;
-  transform-origin: 0 0; transform: translateX(calc(550px * var(--k) - 390px * var(--pk) - 8px)) scale(var(--pk));
+  transform-origin: 0 0; transform: translateX(calc(var(--tot) / -2 + 1100px * var(--k) + var(--gap))) scale(var(--pk));
   background: var(--night); border: 1px solid var(--line); border-radius: 38px; outline: 10px solid var(--bezel); overflow: hidden;
   font: 14px/20px var(--sans); letter-spacing: .014em; color: var(--ink); contain: layout paint;
 }
