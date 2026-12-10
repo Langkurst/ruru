@@ -33,8 +33,9 @@
     var n = st && typeof st.noise === "number" ? st.noise : 10;
     return { calm: Math.max(0, Math.min(1, n / 10)), swirl: st && st.kind === "immersion" ? 1 : 0 };
   }
-  // The core sits in the middle, behind the owl, above the headline.
+  // The core sits behind the owl: right of the text on wide screens, above the headline on narrow ones.
   function coreAt(w, h) {
+    if (w >= 1000) return { x: w / 2 + 330, y: 330, r: Math.min(h * 0.45, 260) };
     var narrow = w < 860;
     return { x: w / 2, y: narrow ? 190 : 210, r: Math.min(h * 0.4, narrow ? 130 : 200) };
   }

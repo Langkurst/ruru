@@ -190,7 +190,6 @@ section { scroll-margin-top: 16px; }
 .header, main { position: relative; z-index: 1; }
 .qf {
   position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: 620px; overflow: hidden; pointer-events: none;
-  background: radial-gradient(circle at 50% 210px, color-mix(in srgb, var(--eye) 20%, transparent), transparent 230px);
   -webkit-mask-image: linear-gradient(#000 68%, transparent); mask-image: linear-gradient(#000 68%, transparent);
 }
 .qf::after {
@@ -200,7 +199,7 @@ section { scroll-margin-top: 16px; }
 .qf canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity var(--reveal) var(--ease); }
 .qf.on canvas { opacity: 1; }
 @media (max-width: 859px) {
-  .qf { height: 420px; background: radial-gradient(circle at 50% 200px, color-mix(in srgb, var(--eye) 20%, transparent), transparent 150px); }
+  .qf { height: 420px; }
 }
 
 /* Hero */
@@ -221,6 +220,15 @@ section { scroll-margin-top: 16px; }
   .hero { padding: 250px 0 28px; }
   .hero h1 { font-size: 34px; line-height: 38px; }
   .hero-sub { font-size: 16px; line-height: 24px; }
+}
+
+/* Wide screens: text on the left, the owl and its field on the right, the way a product page leads with the thing itself. */
+@media (min-width: 1000px) {
+  .hero { max-width: 1180px; padding: 176px 0 40px; text-align: left; }
+  .hero h1 { max-width: 11.6em; font-size: clamp(48px, 4.4vw, 64px); line-height: 1.02; text-wrap: balance; }
+  .hero-sub, .tested, .invite { margin-left: 0; margin-right: 0; }
+  .hero .cta, .hero .platforms, .hero .star { justify-content: flex-start; }
+  .hero .platforms { margin-left: 0; margin-right: 0; }
 }
 
 /* The stage: a recessed frame with the live app window and a phone over its lower right corner. Layout is in
@@ -690,6 +698,7 @@ main > section:not(.works) > p { max-width: 42rem; }
   .owl-hero { height: 420px; }
   .owl { --ow: 170px; left: 50%; top: 200px; }
 }
+@media (min-width: 1000px) { .owl { --ow: 300px; left: calc(50% + 330px); top: 330px; } }
 .o-br, .o-sway { transform-origin: 200px 354px; }
 .o-op { transform-origin: 200px 198px; }
 .o-cl, .o-ld, .o-bw, .o-gz { transition: transform 180ms ease-out, opacity 180ms ease-out; }
