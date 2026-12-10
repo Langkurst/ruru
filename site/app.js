@@ -182,9 +182,10 @@
     showUpdateNotice(readHaveVersion(), tag);
 
     var hero = document.getElementById("hero-button");
-    var choice = HERO[system];
-    if (hero && choice && S["hero." + system]) {
-      hero.textContent = S["hero." + system];
+    var heroSystem = HERO[system] ? system : "windows";   // unsure which system it is: offer Windows
+    var choice = HERO[heroSystem];
+    if (hero && choice && S["hero." + heroSystem]) {
+      hero.textContent = S["hero." + heroSystem];
       if (choice.asset && urls[choice.asset]) hero.href = urls[choice.asset];
       else hero.setAttribute("href", "#download");
     }

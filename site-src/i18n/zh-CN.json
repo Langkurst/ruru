@@ -20,6 +20,7 @@
   "intro.browse": "浏览共享的均衡器",
   "intro.invite": "公开开发。<a>分享一个均衡器配置</a>，或在 GitHub 上提出功能建议。",
   "intro.tested": "已在 Bose QuietComfort Ultra 耳机上测试。其他品牌仍属实验性支持。",
+  "intro.platforms": "支持 Windows、Mac、Linux、Android 和 iPhone",
   "version.link": "<a>最新版本在 GitHub 上。</a>",
   "star.text": "Ruru 是开源的。如果你喜欢它，请在 GitHub 上给它点个星标，这能帮助更多人找到它。",
   "star.button": "在 GitHub 上点星标",

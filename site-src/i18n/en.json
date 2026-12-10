@@ -19,6 +19,7 @@
   "intro.browse": "Browse shared equalisers",
   "intro.invite": "Built in the open. <a>Share an equaliser profile</a> or suggest a feature on GitHub.",
   "intro.tested": "Tested with Bose QuietComfort Ultra headphones. Other brands are experimental.",
+  "intro.platforms": "Available on Windows, Mac, Linux, Android and iPhone",
   "version.link": "<a>The latest version is on GitHub.</a>",
   "star.text": "Ruru is open source. If you like it, please give it a star on GitHub. It helps other people find it.",
   "star.button": "Star on GitHub",

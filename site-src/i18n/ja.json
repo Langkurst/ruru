@@ -17,6 +17,7 @@
   "intro.browse": "共有されたイコライザーを見る",
   "intro.invite": "オープンに作っています。<a>イコライザープロファイルを共有</a>するか、GitHubで機能を提案してください。",
   "intro.tested": "Bose QuietComfort Ultraヘッドホンで確認済みです。ほかのメーカーは試験的な対応です。",
+  "intro.platforms": "Windows、Mac、Linux、Android、iPhoneで使えます",
   "version.link": "<a>最新バージョンはGitHubにあります。</a>",
   "star.text": "Ruruはオープンソースです。気に入ったら、GitHubでスターを付けてください。ほかの人が見つけやすくなります。",
   "star.button": "GitHubでスターを付ける",

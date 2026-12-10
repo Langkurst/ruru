@@ -678,7 +678,7 @@ main > section:not(.works) > p { max-width: 42rem; }
    motion, it is a still owl in the mode's pose. The loops run only with the script and when motion is allowed (html.js). */
 .owl-hero { position: absolute; top: 0; left: 0; right: 0; z-index: 0; height: clamp(440px, 52vw, 600px); overflow: hidden; pointer-events: none; }
 .owl {
-  --ow: clamp(200px, 23vw, 330px); position: absolute; left: calc(50% + min(30vw, 432px)); top: 50%; display: block;
+  --ow: clamp(230px, 28vw, 400px); position: absolute; left: calc(50% + min(30vw, 432px)); top: 50%; display: block;
   width: var(--ow); height: var(--ow); margin: calc(var(--ow) / -2) 0 0 calc(var(--ow) / -2);
   --o-bob: 0; --o-sw: 0; --o-br: 0; --o-lk: 0;
 }
@@ -691,7 +691,7 @@ main > section:not(.works) > p { max-width: 42rem; }
 .o-cl, .o-ld, .o-bw, .o-gz { transition: transform 180ms ease-out, opacity 180ms ease-out; }
 .o-op { transition: transform 140ms ease-out, opacity 180ms ease-out; }
 .owl .o-cl { opacity: 0; }
-.owl .o-bw { transform: translateY(-4px); }
+.owl .o-bw { transform: translateY(-8px); }
 .owl .o-ld { transform: translateY(-22px); }
 .owl[data-mode="quiet"] .o-cl, .owl.bk .o-cl { opacity: 1; }
 .owl[data-mode="quiet"] .o-op { opacity: 0; }
@@ -702,6 +702,7 @@ main > section:not(.works) > p { max-width: 42rem; }
 .owl[data-mode="aware"] .o-gz { transform: translateX(9px); }
 .owl[data-mode="aware"] .o-ld-r { transform: none; }
 .owl[data-mode="immersion"] .o-ld { transform: translateY(-11px); }
+.owl[data-mode="awake"] { --o-br: .7; }
 .owl[data-mode="quiet"] { --o-br: 1; }
 .owl[data-mode="aware"] { --o-lk: 1; }
 .owl[data-mode="immersion"] { --o-bob: 1; --o-sw: 1; }
@@ -717,6 +718,9 @@ main > section:not(.works) > p { max-width: 42rem; }
   html.js .o-gz { animation: o-look 6640ms ease-out infinite; }
   html.js .o-bw-r .o-bi { animation: o-brow 6640ms ease-out infinite; }
   html.js .o-dot { animation: o-pulse 600ms ease-in-out infinite; }
+  html.js .owl { animation: o-float 5200ms ease-in-out infinite; }
+  html.js .owl.hop { animation: o-hop 640ms cubic-bezier(.3, 1.5, .5, 1); }
+  html.js .owl.hop .o-dot { animation: o-flash 640ms ease-out; }
   html.js .owl.is-off, html.js .owl.is-off * { animation-play-state: paused !important; }
 }
 @keyframes o-bob { 0%, 100% { transform: none; } 50% { transform: translateY(calc(var(--o-bob) * -8px)); } }
@@ -728,6 +732,12 @@ main > section:not(.works) > p { max-width: 42rem; }
 }
 @keyframes o-brow { 0%, 71% { transform: none; } 75%, 96% { transform: translateY(calc(var(--o-lk) * -6px)); } 100% { transform: none; } }
 @keyframes o-pulse { 0%, 100% { opacity: 1; } 50% { opacity: calc(1 - var(--o-bob) * .4); } }
+/* Awake owl: it looks toward the pointer (owl.js sets --gx and --gy, each -1 to 1), tilts its head a little, floats, and hops when clicked. */
+.owl { transform-origin: 50% 88%; rotate: calc(var(--gx, 0) * 2.5deg); }
+.o-gz { translate: calc(var(--gx, 0) * 7px) calc(var(--gy, 0) * 5px); }
+@keyframes o-float { 0%, 100% { transform: none; } 50% { transform: translateY(-6px); } }
+@keyframes o-hop { 0% { transform: none; } 35% { transform: translateY(-26px) scale(1.03, .98); } 70% { transform: translateY(2px) scale(.98, 1.03); } 100% { transform: none; } }
+@keyframes o-flash { 0%, 100% { opacity: 1; } 30% { opacity: .25; } 60% { opacity: 1; } }
 /* owl:end */
 /* Reduced motion: movement stops and every finished state shows. Animations are cut to a hundredth of a millisecond and run once, so
    they end on their last frame ("animation: none" would show their first and leave things blank, and a loop would not stop).
@@ -759,3 +769,42 @@ main > section:not(.works) > p { max-width: 42rem; }
 .busy::after { opacity: .55; animation: busy-bar 1.4s var(--ease-io) forwards; }
 @keyframes busy-bar { 0% { transform: translateX(-100%); } 60% { transform: translateX(0); } 100% { transform: translateX(100%); } }
 @media (prefers-reduced-motion: no-preference) { .pill:hover .ar { transform: translateX(2px); } }
+
+/* Platforms line under the hero buttons: the five system marks in colour, then the words. */
+.platforms { display: flex; align-items: center; gap: 12px; margin: 22px 0 0; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.plat-icons { display: inline-flex; gap: 6px; }
+.pi { width: 20px; height: 20px; fill: var(--ink-2); }
+.pi.pw { fill: #3AA0F2; } .pi.pa { fill: #3DDC84; } .pi.pl { fill: #F2C94C; }
+@media (prefers-color-scheme: light) { .pi.pw { fill: #0A6CC4; } .pi.pa { fill: #1E9E58; } .pi.pl { fill: #B88A00; } }
+@media (max-width: 639px) { .platforms { flex-direction: column; align-items: flex-start; gap: 8px; } }
+
+/* Now playing: five bars beside "Playing from this computer" that rise and fall while it plays. */
+.eqbars { display: inline-flex; align-items: flex-end; gap: 2px; width: 22px; height: 12px; margin-right: 10px; vertical-align: -1px; }
+.eqbars i { display: block; width: 3px; height: 100%; background: var(--eye); border-radius: 1px; transform: scaleY(.35); transform-origin: bottom; }
+
+/* A hero that arrives in order: each piece rises in 600 ms, 90 ms after the one before. Once, on load, and only with motion allowed. */
+@media (prefers-reduced-motion: no-preference) {
+  html.js .hero-sub, html.js .hero .cta, html.js .platforms, html.js .hero .version, html.js .tested, html.js .invite, html.js .star { animation: hero-in 600ms var(--ease) backwards; }
+  html.js .hero-sub { animation-delay: 380ms; }
+  html.js .hero .cta { animation-delay: 470ms; }
+  html.js .platforms { animation-delay: 560ms; }
+  html.js .hero .version { animation-delay: 650ms; }
+  html.js .tested { animation-delay: 740ms; }
+  html.js .invite { animation-delay: 830ms; }
+  html.js .star { animation-delay: 920ms; }
+  html.js .pi { animation: pi-pop 520ms var(--ease-pop) backwards; }
+  html.js .pi:nth-child(1) { animation-delay: 640ms; } html.js .pi:nth-child(2) { animation-delay: 700ms; } html.js .pi:nth-child(3) { animation-delay: 760ms; }
+  html.js .pi:nth-child(4) { animation-delay: 820ms; } html.js .pi:nth-child(5) { animation-delay: 880ms; }
+  .plat-icons .pi { transition: transform var(--base) var(--ease); }
+  .plat-icons .pi:hover { transform: translateY(-2px) scale(1.12); }
+  .eqbars i { animation: eq-bar 900ms ease-in-out infinite alternate; }
+  .eqbars i:nth-child(1) { animation-duration: 780ms; } .eqbars i:nth-child(2) { animation-duration: 1020ms; animation-delay: -300ms; }
+  .eqbars i:nth-child(3) { animation-duration: 640ms; animation-delay: -150ms; } .eqbars i:nth-child(4) { animation-duration: 940ms; animation-delay: -500ms; }
+  .eqbars i:nth-child(5) { animation-duration: 720ms; animation-delay: -250ms; }
+  /* A soft light crosses the main button on hover. */
+  .pill.primary::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
+  .pill.primary:hover::before { transform: translateX(120%); transition: transform 650ms var(--ease); }
+}
+@keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
+@keyframes pi-pop { from { opacity: 0; transform: scale(.5); } }
+@keyframes eq-bar { from { transform: scaleY(.2); } to { transform: scaleY(1); } }
