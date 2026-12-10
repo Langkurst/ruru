@@ -8,4 +8,6 @@
     <string name="library_link_title">Wspólna biblioteka</string>
     <string name="library_link_body">Profile, które inni udostępnili dla Twoich słuchawek, od najwyżej ocenianych.</string>
     <string name="library_browse_page">Przeglądaj wspólną bibliotekę</string>
+    <string name="library_intro">Udostępnione ustawienia dźwięku dla Twoich słuchawek. Naciśnij Dodaj, aby zachować jedno, albo otwórz jego menu i wybierz Wypróbuj, aby najpierw posłuchać. Głosuj strzałką, aby dobre trafiały na górę.</string>
+    <string name="library_for_all">Wszystkie słuchawki</string>
 </resources>

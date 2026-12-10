@@ -8,4 +8,6 @@
     <string name="library_link_title">共享资料库</string>
     <string name="library_link_body">其他人为你的耳机分享的方案，点赞最多的排在最前。</string>
     <string name="library_browse_page">浏览共享资料库</string>
+    <string name="library_intro">为你的耳机分享的音效设置。点“添加”保存，或在菜单里选“试用”先听一下。用箭头投票，好的会排到前面。</string>
+    <string name="library_for_all">所有耳机</string>
 </resources>

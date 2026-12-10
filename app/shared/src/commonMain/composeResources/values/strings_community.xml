@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">Comments</string>
+    <string name="community_title">Comments on %1$s</string>
+    <string name="community_intro">Sign in to vote and comment. You don't need an account to browse or use profiles.</string>
+    <string name="community_email">Your email</string>
+    <string name="community_send_code">Email me a code</string>
+    <string name="community_code_sent">We emailed you a code. It lasts 15 minutes.</string>
+    <string name="community_code">Code from the email</string>
+    <string name="community_sign_in">Sign in</string>
+    <string name="community_name_hint">Pick a name others will see: 3 to 20 letters, digits, - or _</string>
+    <string name="community_save_name">Save name</string>
+    <string name="community_signed_in">Signed in as %1$s</string>
+    <string name="community_sign_out">Sign out</string>
+    <string name="community_compose">Say something about this profile</string>
+    <string name="community_post">Post</string>
+    <string name="community_empty">No comments yet. Be the first.</string>
+    <string name="community_removed">Removed</string>
+    <string name="community_report">Report</string>
+    <string name="community_reply">Reply</string>
+    <string name="community_delete">Delete</string>
+    <string name="community_downvote">Not for me</string>
+    <string name="community_noted_report">Thanks. Three reports hide a comment until the owner has looked.</string>
+    <string name="community_noted_down">Noted. Downvotes only change the order.</string>
+    <string name="community_close">Close</string>
+    <string name="community_account_note">Ruru keeps your name, your votes and comments, and a scrambled copy of your email so you can sign in again, never the address itself.</string>
+    <string name="community_delete_account">Delete my account</string>
+    <string name="community_err_offline">Couldn't reach the library. Check your connection and try again.</string>
+    <string name="community_err_code">That code isn't right, or it has run out. Ask for a new one.</string>
+    <string name="community_err_refused">That wasn't accepted. Check it, leave out links, and try again.</string>
+    <string name="community_err_sign_in">Please sign in again.</string>
+    <string name="community_err_new">This needs a name, and some actions need an account that is a day old.</string>
+    <string name="community_err_taken">That name is taken, or you already said that here.</string>
+    <string name="community_err_many">Too many tries. Please try again later.</string>
+    <string name="community_err_off">Sign-in isn't switched on yet.</string>
+    <string name="community_err_other">Something went wrong. Please try again.</string>
+</resources>

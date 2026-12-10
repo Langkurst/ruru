@@ -45,6 +45,9 @@ data class LibraryProfile(
     /** The public owner tag (32 hex characters), null for AutoEq rows. */
     val owner: String? = null,
 ) {
+    /** A starter profile, made for every headphone (the library gives these the maker "Any"). */
+    val forAll: Boolean get() = maker.equals("Any", ignoreCase = true)
+
     /** "Sony WH-1000XM5" (the maker once). */
     val headphones: String? get() = io.github.langkurst.ruru.dsp.EqProfile.madeOnText(maker, model)
 
@@ -245,7 +248,7 @@ object LibraryClient {
         val root = runCatching { Json.parseToJsonElement(text) }.getOrNull() as? JsonObject ?: return null
         val v = root["votes"] as? JsonPrimitive ?: return null
         if (v.isString || v is JsonNull) return null
-        return v.content.toDoubleOrNull()?.takeIf { it.isFinite() && it >= 0 && it < 1e9 }?.toInt()
+        return v.content.toDoubleOrNull()?.takeIf { it.isFinite() && it > -1e9 && it < 1e9 }?.toInt()
     }
 
     /** Whether a report answer says `"ok": true`. */
@@ -271,7 +274,7 @@ object LibraryClient {
     private fun votes(e: JsonElement?): Int {
         val p = e as? JsonPrimitive ?: return 0
         if (p.isString || p is JsonNull) return 0
-        return p.content.toDoubleOrNull()?.takeIf { it.isFinite() }?.toInt()?.coerceIn(0, 999_999_999) ?: 0
+        return p.content.toDoubleOrNull()?.takeIf { it.isFinite() }?.toInt()?.coerceIn(-999_999_999, 999_999_999) ?: 0
     }
 
     /** A whole number from 1 to 9999 (a version count), 1 when it is anything else. */
@@ -344,6 +347,7 @@ object BrowseFilter {
 
     /** Whether [p] is for these headphones (the same maker, and a model that is the same or contains the other). Used for stand-in libraries. */
     fun matches(p: LibraryProfile, maker: String?, model: String?): Boolean {
+        if (p.forAll) return true
         val wantMaker = maker?.trim()?.ifEmpty { null }
         val wantModel = modelFor(maker, model)?.lowercase()
         if (wantMaker != null && !p.maker.equals(wantMaker, ignoreCase = true)) return false
@@ -482,7 +486,7 @@ class LibraryModel(
     private fun derive(u: LibraryUi): LibraryUi {
         val counted = if (u.pending.isEmpty() && u.removing.isEmpty()) u.loaded else u.loaded.map {
             val delta = (if (it.id in u.pending) 1 else 0) - (if (it.id in u.removing) 1 else 0)
-            if (delta == 0) it else it.copy(votes = (it.votes + delta).coerceAtLeast(0))
+            if (delta == 0) it else it.copy(votes = it.votes + delta)
         }
         val hiddenCount = counted.count { it.id in u.hidden }
         var rows = if (u.showHidden) counted else counted.filter { it.id !in u.hidden }

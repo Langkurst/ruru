@@ -8,4 +8,6 @@
     <string name="library_link_title">Geteilte Bibliothek</string>
     <string name="library_link_body">Profile, die andere für deine Kopfhörer geteilt haben, die am besten bewerteten zuerst.</string>
     <string name="library_browse_page">Geteilte Bibliothek durchsuchen</string>
+    <string name="library_intro">Geteilte Klangeinstellungen für deine Kopfhörer. Mit Hinzufügen behältst du eine, oder du öffnest ihr Menü und hörst sie mit Testen zuerst an. Stimme mit dem Pfeil ab, damit die guten oben stehen.</string>
+    <string name="library_for_all">Alle Kopfhörer</string>
 </resources>

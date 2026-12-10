@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">Reacties</string>
+    <string name="community_title">Reacties op %1$s</string>
+    <string name="community_intro">Log in om te stemmen en te reageren. Voor bladeren en gebruiken van profielen heb je geen account nodig.</string>
+    <string name="community_email">Je e-mailadres</string>
+    <string name="community_send_code">Mail me een code</string>
+    <string name="community_code_sent">We hebben je een code gemaild. Hij werkt 15 minuten.</string>
+    <string name="community_code">Code uit de e-mail</string>
+    <string name="community_sign_in">Inloggen</string>
+    <string name="community_name_hint">Kies een naam die anderen zien: 3 tot 20 letters, cijfers, - of _</string>
+    <string name="community_save_name">Naam opslaan</string>
+    <string name="community_signed_in">Ingelogd als %1$s</string>
+    <string name="community_sign_out">Uitloggen</string>
+    <string name="community_compose">Zeg iets over dit profiel</string>
+    <string name="community_post">Plaatsen</string>
+    <string name="community_empty">Nog geen reacties. Wees de eerste.</string>
+    <string name="community_removed">Verwijderd</string>
+    <string name="community_report">Melden</string>
+    <string name="community_reply">Reageren</string>
+    <string name="community_delete">Verwijderen</string>
+    <string name="community_downvote">Niets voor mij</string>
+    <string name="community_noted_report">Bedankt. Drie meldingen verbergen een reactie tot de eigenaar hem heeft bekeken.</string>
+    <string name="community_noted_down">Genoteerd. Negatieve stemmen veranderen alleen de volgorde.</string>
+    <string name="community_close">Sluiten</string>
+    <string name="community_account_note">Ruru bewaart je naam, je stemmen en reacties en een versleutelde kopie van je e-mail zodat je weer kunt inloggen, nooit het adres zelf.</string>
+    <string name="community_delete_account">Mijn account verwijderen</string>
+    <string name="community_err_offline">De bibliotheek is niet bereikbaar. Controleer je verbinding en probeer opnieuw.</string>
+    <string name="community_err_code">Die code klopt niet of is verlopen. Vraag een nieuwe aan.</string>
+    <string name="community_err_refused">Dat is niet geaccepteerd. Controleer het, laat links weg en probeer opnieuw.</string>
+    <string name="community_err_sign_in">Log opnieuw in.</string>
+    <string name="community_err_new">Hiervoor is een naam nodig, en sommige acties een account van een dag oud.</string>
+    <string name="community_err_taken">Die naam is al bezet, of je hebt dat hier al gezegd.</string>
+    <string name="community_err_many">Te veel pogingen. Probeer het later opnieuw.</string>
+    <string name="community_err_off">Inloggen staat nog niet aan.</string>
+    <string name="community_err_other">Er ging iets mis. Probeer het opnieuw.</string>
+</resources>

@@ -153,7 +153,7 @@ class NetworkGuardTest {
         val posters = sources().filter { Regex("""\.postJson\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("LibraryTransport.desktop.kt"), posters)
         val transportCallers = sources().filter { Regex("""\btransport\.(get|post)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
-        assertEquals(listOf("LibraryOwner.kt", "LibraryTransport.kt"), transportCallers, "only TransportLibraryApi and the owner requests call a transport")
+        assertEquals(listOf("Community.kt", "LibraryOwner.kt", "LibraryTransport.kt"), transportCallers, "only TransportLibraryApi and the owner requests call a transport")
         // The owner requests (edit, new version, delete) are made only by the manage sheet's model, after a button press.
         val ownerCallers = sources().filter { Regex("""\bapi\.(edit|newVersion|delete)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("LibraryManage.kt"), ownerCallers, "only the manage sheet's model sends an owner request")
@@ -170,7 +170,7 @@ class NetworkGuardTest {
         val makesModel = sources().filter { Regex("""\bcreateLibraryModel\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("LibraryTransport.kt", "Main.kt", "MainViewController.kt", "RuruApplication.kt"), makesModel)
         val makesTransport = sources().filter { Regex("""\bsystemLibraryTransport\(\)""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
-        assertEquals(listOf("LibraryTransport.android.kt", "LibraryTransport.desktop.kt", "LibraryTransport.ios.kt", "LibraryTransport.kt"), makesTransport)
+        assertEquals(listOf("Community.kt", "LibraryTransport.android.kt", "LibraryTransport.desktop.kt", "LibraryTransport.ios.kt", "LibraryTransport.kt"), makesTransport)
         val press = Regex("""\blibrary\??\.(open|retry|vote|loadMore|setSearch|setAllHeadphones|close)\(""")
         for (entry in listOf("Main.kt", "MainViewController.kt", "RuruApplication.kt", "MainActivity.kt")) {
             val text = sources().single { it.name == entry }.readText()

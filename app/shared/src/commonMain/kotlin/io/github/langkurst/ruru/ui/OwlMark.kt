@@ -60,7 +60,7 @@ private const val EYE_R = 40f
  * Draws the owl in [pose], centred in the canvas and as big as fits. With [small] it leaves out the fine detail and thickens the thin lines
  * (1.5 times), so it holds up at 40 dp and less.
  */
-fun DrawScope.drawOwl(pose: OwlPose, small: Boolean) {
+fun DrawScope.drawOwl(pose: OwlPose, small: Boolean, look: OwlLook = OwlLook.Default) {
     val side = size.minDimension
     val k = side / OWL_CELL
     withTransform({
@@ -74,9 +74,10 @@ fun DrawScope.drawOwl(pose: OwlPose, small: Boolean) {
             rotate(pose.tilt, FEET)
             scale(pose.squashX, pose.squashY, FEET)
         }) {
-            drawBody(small)
+            drawBody(small, look.fur)
             drawFace(pose, small)
             if (pose.headphones > 0.01f) drawHeadphones(pose, small)
+            drawAccessory(look.accessory, small)
             for (age in pose.zAges) drawZ(age, small)
         }
     }
@@ -96,10 +97,10 @@ private inline fun path(build: Path.() -> Unit): Path = Path().apply(build)
 private fun vertical(y0: Float, y1: Float, vararg stops: Pair<Float, Color>, weight: Float = 1f) =
     Brush.linearGradient(*stops.map { (o, c) -> o to c.w(weight) }.toTypedArray(), start = Offset(0f, y0), end = Offset(0f, y1))
 
-private fun DrawScope.drawBody(small: Boolean) {
+private fun DrawScope.drawBody(small: Boolean, fur: OwlFur = OwlFur.Brown) {
     // Body: a radial gradient lit from the top left.
     val bodyBrush = Brush.radialGradient(
-        0f to Color(0xFFBC8150), 0.55f to Color(0xFF8A5532), 1f to Color(0xFF5E361D),
+        0f to fur.light, 0.55f to fur.mid, 1f to fur.dark,
         center = Offset(176f, 170f), radius = 170f,
     )
     drawPath(
@@ -144,7 +145,7 @@ private fun DrawScope.drawBody(small: Boolean) {
                 cubicTo(CX + s * 104f, 296f, CX + s * 106f, 254f, CX + s * 116f, 214f)
                 close()
             },
-            vertical(214f, 336f, 0f to Color(0xFF7A4A2A), 1f to Color(0xFF4E2C17)),
+            vertical(214f, 336f, 0f to fur.wingTop, 1f to fur.wingBottom),
         )
         if (!small) for ((dx, dy) in WING_SPOTS) ell(CX + s * dx, dy, 7f, 8f, OwlColours.WingSpot)
     }
@@ -273,7 +274,8 @@ private fun DrawScope.drawZ(age: Float, small: Boolean) {
 @Composable
 fun OwlMark(size: Dp, modifier: Modifier = Modifier) {
     val small = size <= SMALL_OWL_AT_MOST
-    Canvas(modifier.size(size)) { drawOwl(stillPose(OwlMood.Awake), small) }
+    val look = LocalOwlLook.current
+    Canvas(modifier.size(size)) { drawOwl(stillPose(OwlMood.Awake), small, look) }
 }
 
 /** The mark as a [Painter], for window and tray icons. Icons are small, so the small owl is drawn at 40 px and less. */

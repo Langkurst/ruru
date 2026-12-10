@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Library
+
+- The Library page opens with one plain line saying what it is and how to use it (Add keeps a profile, Try plays it first, the arrow votes), in all 11 languages.
+- Profiles made for every headphone show "All headphones", and a list narrowed to your headphones still includes them.
+
 - When your computer refuses to save Ruru's settings, a line at the top says "Couldn't save your settings", in all 11 languages, until a save works again.
 - On a Mac, an update keeps the old Ruru until the new one is in place, and puts it back if the swap fails.
 

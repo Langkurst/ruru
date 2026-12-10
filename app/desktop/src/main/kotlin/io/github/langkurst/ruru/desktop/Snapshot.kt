@@ -37,6 +37,11 @@ import io.github.langkurst.ruru.app.eq.ProEqModel
 import io.github.langkurst.ruru.app.night.NightRunner
 import io.github.langkurst.ruru.app.eq.DropHover
 import io.github.langkurst.ruru.app.eq.EqFiles
+import io.github.langkurst.ruru.app.eq.CommentPage
+import io.github.langkurst.ruru.app.eq.CommunityApi
+import io.github.langkurst.ruru.app.eq.CommunityComment
+import io.github.langkurst.ruru.app.eq.CommunityModel
+import io.github.langkurst.ruru.ui.pages.LocalCommunityOverride
 import io.github.langkurst.ruru.app.eq.FakeLibraryApi
 import io.github.langkurst.ruru.app.eq.FileDropState
 import io.github.langkurst.ruru.app.eq.LibraryException
@@ -303,6 +308,17 @@ fun main(args: Array<String>) {
     val drops = args.firstOrNull { it.startsWith("--drop=") }?.substringAfter('=')?.let {
         FileDropState().also { d -> d.set(if (it == "other") DropHover.Other else DropHover.Profile) }
     }
+    // --community=signin|signedin opens the comments sheet on Warm evening over a made-up community (nothing goes online): signin shows the sign-in steps, signedin the comments.
+    val communityArg = args.firstOrNull { it.startsWith("--community=") }?.substringAfter('=')
+    val communityModel = communityArg?.let { mode ->
+        val store = MemorySettingsStore().also { s ->
+            if (mode == "signedin") { s.putString(CommunityModel.SESSION_KEY, "a".repeat(43)); s.putString(CommunityModel.NAME_KEY, "kiwi_tui") }
+        }
+        CommunityModel(SampleCommunityApi(), store, scope).also { m ->
+            m.probe()
+            scope.launch { kotlinx.coroutines.delay(1500); m.open("b2", "Warm evening") }
+        }
+    }
     val prompter = ProfilePrompter()
     if ("--prompt=1" in args) {
         prompter.propose(
@@ -316,7 +332,7 @@ fun main(args: Array<String>) {
     val scene = ImageComposeScene(width = (widthDp * scale).toInt(), height = (heightDp * scale).toInt(), density = Density(scale)) {
         RuruTheme(dark = dark) {
             RuruWindowFrame(chrome) {
-                CompositionLocalProvider(LocalLabAutoStart provides ("--lab" in args)) {
+                CompositionLocalProvider(LocalLabAutoStart provides ("--lab" in args), LocalCommunityOverride provides communityModel) {
                     RuruScreen(model, RURU_VERSION, extras = extras, updates = update?.let(::StillUpdates), pages = pages, proEq = proEq, night = night, sleep = sleep, backup = backup, library = library, profiles = prompter, drops = drops)
                 }
             }
@@ -412,4 +428,27 @@ private fun demoCover(): ByteArray {
     g.fillOval(60, 60, 136, 136)
     g.dispose()
     return ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
+}
+
+/** A made-up community for the picture tool: it is on, and has three comments on any profile. */
+private class SampleCommunityApi : CommunityApi {
+    override suspend fun enabled() = true
+    override suspend fun start(email: String) {}
+    override suspend fun verify(email: String, code: String): Pair<String, String?> = "a".repeat(43) to null
+    override suspend fun setName(session: String, name: String) = name
+    override suspend fun signOut(session: String) {}
+    override suspend fun deleteAccount(session: String) {}
+    override suspend fun comments(session: String?, profile: String, cursor: String?) = CommentPage(
+        listOf(
+            CommunityComment("000000000001", null, "morepork", "", "Lovely on my QC Ultra. A bit much on rock though, drop the 60 Hz band.", false, 12, 1, false),
+            CommunityComment("000000000002", "000000000001", "kiwi_tui", "", "Same here. I added it, then lowered the bass two clicks.", false, 5, 0, true),
+            CommunityComment("000000000003", null, "sam", "", "", true, 0, 0, false),
+        ),
+        null,
+    )
+    override suspend fun post(session: String, profile: String, body: String, parent: String?) {}
+    override suspend fun voteComment(session: String, id: String, value: Int) = 0
+    override suspend fun reportComment(session: String, id: String) {}
+    override suspend fun deleteComment(session: String, id: String) {}
+    override suspend fun voteProfile(session: String, id: String, value: Int) = 0
 }

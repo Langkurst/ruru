@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">评论</string>
+    <string name="community_title">%1$s 的评论</string>
+    <string name="community_intro">登录后才能投票和评论。浏览和使用配置文件不需要账号。</string>
+    <string name="community_email">你的邮箱</string>
+    <string name="community_send_code">给我发验证码</string>
+    <string name="community_code_sent">验证码已发到你的邮箱，15 分钟内有效。</string>
+    <string name="community_code">邮件中的验证码</string>
+    <string name="community_sign_in">登录</string>
+    <string name="community_name_hint">取个别人能看到的名字：3 到 20 个字母、数字、- 或 _</string>
+    <string name="community_save_name">保存名字</string>
+    <string name="community_signed_in">已登录：%1$s</string>
+    <string name="community_sign_out">退出登录</string>
+    <string name="community_compose">说说这个配置文件</string>
+    <string name="community_post">发布</string>
+    <string name="community_empty">还没有评论，来当第一个。</string>
+    <string name="community_removed">已删除</string>
+    <string name="community_report">举报</string>
+    <string name="community_reply">回复</string>
+    <string name="community_delete">删除</string>
+    <string name="community_downvote">不适合我</string>
+    <string name="community_noted_report">谢谢。收到三次举报后，评论会先隐藏，等所有者查看。</string>
+    <string name="community_noted_down">已记下。踩只会改变排序。</string>
+    <string name="community_close">关闭</string>
+    <string name="community_account_note">Ruru 会保存你的名字、投票和评论，以及邮箱的加密副本以便你再次登录，绝不保存邮箱地址本身。</string>
+    <string name="community_delete_account">删除我的账号</string>
+    <string name="community_err_offline">无法连接到资料库。请检查网络后重试。</string>
+    <string name="community_err_code">验证码不对或已过期。请重新获取。</string>
+    <string name="community_err_refused">未被接受。请检查内容，去掉链接后重试。</string>
+    <string name="community_err_sign_in">请重新登录。</string>
+    <string name="community_err_new">需要先取名字，部分操作还要求账号满一天。</string>
+    <string name="community_err_taken">这个名字已被占用，或你已在这里说过。</string>
+    <string name="community_err_many">尝试次数太多，请稍后再试。</string>
+    <string name="community_err_off">登录功能尚未开启。</string>
+    <string name="community_err_other">出错了，请重试。</string>
+</resources>

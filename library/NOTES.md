@@ -285,3 +285,32 @@ languages use Etiqueta, Étiquette, tag or a loan word that is not their word fo
 `community.test.mjs` (the owner-tag vector, auto-publish, HOLD, validation, rate limits, old-app compatibility, week and trending ordering and paging, query cost, vote_days pruning, tag, owner and ids filters, the cache, versions, mine/*, unvote, reports, restore, admin, privacy),
 `migration.test.mjs` (0002 on existing data), `wordfilter.test.mjs` (clean words must pass, evasions must be caught), `round1.test.mjs` (races, plans, trend, HOLD), `wordfilter2.test.mjs` (the reviewer's lists), `cards.test.mjs` (card lines, admin, German, owl). 148 library tests. The privacy test also searches every table for a raw owner key.
 Not covered: the real Cloudflare runtime, the real Turnstile, `caches.default` on `pages.dev`, and the Kotlin app side of the contract (another builder's job).
+
+
+## Starter profiles and plainer titles (not live until the owner applies them)
+
+`node library/seed/build-starter.mjs` writes `library/seed/starter.sql`: five gentle starter profiles for every headphone (maker "Any", model
+"All headphones", shared by "Ruru") and plain titles and notes for the four AutoEq rows. It is safe to run twice. Apply it once with
+`npx wrangler@4 d1 execute ruru-library --remote --file library/seed/starter.sql`. The curves were reasoned, not listened to: listen to each on real
+headphones before calling any of them recommended. The list API includes maker "Any" rows whenever it is narrowed by maker, model or generation.
+
+## Community: accounts, account votes, comments (off until the owner switches it on)
+
+Code: `library/src/community.mjs` (routes listed at its top), schema: `library/migrations/0003_accounts_comments.sql`. Nothing in it runs unless the
+environment variable `LIBRARY_COMMUNITY` is `1`; with it off the routes answer 404 and no new table is touched, so the migration can be applied before
+or after a deploy of this code.
+
+- **Sign-in is an emailed code**, not a link: a link needs a page or a deep link on five platforms, a code can be typed into any of the apps.
+  Eight characters (about 40 bits), good for 15 minutes, five tries, used once. The email address is used to send the code and then forgotten: the
+  database holds only an HMAC of it (so the same address finds the same account), a random account id, the name the person picked, an owl look and the join date.
+  Session tokens are random, kept by the app, stored here only as a hash, and last 90 days. Deleting the account (`/api/me/delete`) removes all of it.
+- **Votes**: a signed-in account votes up (any time) or down (once the account is a day old), one vote per profile, changeable and removable. The profile's
+  `votes` column is the net score, so every existing sort keeps working; scores can go below zero. The old anonymous upvote still works for 0.3.9 apps.
+- **Comments**: 600 characters, no links, the library word filter, one level of replies, 20 a day (5 for an account under a day old). Votes on comments need a day-old
+  account and not your own. Three reports from different day-old accounts hide a comment; the owner restores or removes it at `/api/admin/comments` and
+  `/api/admin/comment`, and can ban an account (`/api/admin/account`), which ends its sessions.
+- **Mail**: `MAIL_PROVIDER` (`brevo` or `resend`), `MAIL_API_KEY` (a secret), `MAIL_FROM` (a sender the provider has verified). Brevo's free plan allows 300 emails a
+  day from one verified sender address, with no domain of our own. Resend's free plan allows 3,000 a month but only sends to other people from a verified domain, and
+  `pages.dev` can't be verified, so it needs a domain bought first. The API caps sign-in emails at 300 a day across everyone (`authStartAll`) and 3 an hour per address.
+- To turn on: apply the migration (`npx wrangler@4 d1 migrations apply ruru-library --remote`), set the three mail values with `pages secret put`/`pages env`, set
+  `LIBRARY_COMMUNITY=1`, deploy from the repo root, and check `/api/config` says `"community":true`.
