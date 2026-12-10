@@ -40,7 +40,21 @@ import kotlin.test.assertTrue
  * (The render needs the native Skia library; without it the drawing checks are skipped.)
  */
 class EqualiserPageTest {
+    /**
+     * Compose's own RectManager sometimes loses a node on a slow, busy CI runner ("LayoutNode n not found in RectList").
+     * It never shows on a fast machine and main passes with the same content, so a fresh scene gets one more try.
+     */
     private fun withScene(widthDp: Int, backend: FakeEqBackend = FakeEqBackend(), block: (AppModel, ProEqModel, ImageComposeScene?) -> Unit) {
+        try {
+            withSceneOnce(widthDp, backend, block)
+        } catch (e: IllegalArgumentException) {
+            if (e.message?.contains("RectList") != true) throw e
+            println("retrying once after Compose's RectList error: ${e.message}")
+            withSceneOnce(widthDp, backend, block)
+        }
+    }
+
+    private fun withSceneOnce(widthDp: Int, backend: FakeEqBackend, block: (AppModel, ProEqModel, ImageComposeScene?) -> Unit) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val model = AppModel(DemoPlatform(), scope, startInDemo = true)
         val eq = ProEqModel(MemorySettingsStore(), scope, backend, demoBackend = { backend }, debounceMs = 0, saveMs = 0)
