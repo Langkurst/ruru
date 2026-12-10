@@ -434,3 +434,7 @@ Inter, Geist, Instrument Serif, Space Grotesk, Fraunces or Newsreader; Cursor's 
 anywhere but group labels; serif in buttons, rows or sentences; 01 / 02 / 03 markers; animation on load
 outside the page stream-in and the website's demo; purple to blue gradients; emoji icons; Bose's logo,
 artwork or product photos.
+
+### Music visuals
+
+Three 1dp lines in the quiet text colour (20, 15 and 10% opacity) drift behind the player bar over 14s, fading in and out over 180ms. Off by default, a desktop-only switch in Settings (`MusicVisuals.enabled`). The phase is read while drawing; nothing is composed when off, paused or on reduced motion. They never follow the audio: reading what plays needs the person's yes first.

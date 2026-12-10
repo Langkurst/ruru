@@ -3,4 +3,6 @@
     <!-- The player bar along the bottom of every page. -->
     <string name="player_label">播放器</string>
     <string name="player_nothing">没有正在播放的内容</string>
+    <string name="desktop_music_visuals">音乐视觉效果</string>
+    <string name="desktop_music_visuals_hint">播放歌曲时,播放器上会缓缓流动几条线。它不会监听声音。默认关闭。</string>
 </resources>

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Music visuals
+
+- Settings has a new switch, Music visuals (Windows, macOS and Linux, off by default). On, slow lines drift behind the player bar while a song plays. They don't listen to the sound, stop when nothing is playing or when reduced motion is on, and cost nothing when the switch is off.
+
 ### Player bar
 
 - The player is now on every page. A bar along the bottom of the window shows the song, its cover, previous, play or pause and next,

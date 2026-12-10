@@ -3,4 +3,6 @@
     <!-- The player bar along the bottom of every page. -->
     <string name="player_label">Speler</string>
     <string name="player_nothing">Er speelt niets</string>
+    <string name="desktop_music_visuals">Muziekvisuals</string>
+    <string name="desktop_music_visuals_hint">Langzame lijnen glijden over de speler terwijl een nummer speelt. Er wordt niet naar het geluid geluisterd. Standaard uit.</string>
 </resources>

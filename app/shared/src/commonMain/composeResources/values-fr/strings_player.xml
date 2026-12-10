@@ -3,4 +3,6 @@
     <!-- The player bar along the bottom of every page. -->
     <string name="player_label">Lecteur</string>
     <string name="player_nothing">Rien en lecture</string>
+    <string name="desktop_music_visuals">Effets visuels musicaux</string>
+    <string name="desktop_music_visuals_hint">De lentes lignes glissent sur le lecteur pendant un morceau. Rien n\'écoute le son. Désactivé par défaut.</string>
 </resources>

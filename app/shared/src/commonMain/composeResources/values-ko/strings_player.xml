@@ -3,4 +3,6 @@
     <!-- The player bar along the bottom of every page. -->
     <string name="player_label">플레이어</string>
     <string name="player_nothing">재생 중인 항목 없음</string>
+    <string name="desktop_music_visuals">음악 비주얼</string>
+    <string name="desktop_music_visuals_hint">곡이 재생되는 동안 플레이어 위로 느린 선이 흐릅니다. 소리를 듣지는 않습니다. 기본값은 꺼짐입니다.</string>
 </resources>

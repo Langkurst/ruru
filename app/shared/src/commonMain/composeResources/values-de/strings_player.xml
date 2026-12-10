@@ -3,4 +3,6 @@
     <!-- The player bar along the bottom of every page. -->
     <string name="player_label">Wiedergabe</string>
     <string name="player_nothing">Es läuft nichts</string>
+    <string name="desktop_music_visuals">Musikvisualisierung</string>
+    <string name="desktop_music_visuals_hint">Langsame Linien ziehen über den Player, solange ein Titel läuft. Der Ton wird nicht abgehört. Standardmäßig aus.</string>
 </resources>

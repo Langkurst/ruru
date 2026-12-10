@@ -37,6 +37,7 @@ import io.github.langkurst.ruru.app.SingleInstance
 import io.github.langkurst.ruru.app.UnsupportedPlatform
 import io.github.langkurst.ruru.app.CloseAction
 import io.github.langkurst.ruru.app.PrefsRoot
+import io.github.langkurst.ruru.app.MusicVisualsPreference
 import io.github.langkurst.ruru.app.TrayPreference
 import io.github.langkurst.ruru.app.WindowMemory
 import io.github.langkurst.ruru.desktop.chrome.CaptionButtonWidth
@@ -293,7 +294,7 @@ private class WindowHost(
     private val open = AtomicBoolean(false)
     private val memory = WindowMemory()
     private val reduceMotion = os.startsWith("Windows") && !WinSystem.animationsEnabled()
-    private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray))
+    private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray), musicVisualsSwitch(MusicVisualsPreference()))
 
     @Volatile
     private var frame: Frame? = null

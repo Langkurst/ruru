@@ -3,4 +3,6 @@
     <!-- The player bar along the bottom of every page. -->
     <string name="player_label">Odtwarzacz</string>
     <string name="player_nothing">Nic nie jest odtwarzane</string>
+    <string name="desktop_music_visuals">Efekty wizualne do muzyki</string>
+    <string name="desktop_music_visuals_hint">Powolne linie przesuwają się po odtwarzaczu, gdy gra utwór. Dźwięk nie jest podsłuchiwany. Domyślnie wyłączone.</string>
 </resources>

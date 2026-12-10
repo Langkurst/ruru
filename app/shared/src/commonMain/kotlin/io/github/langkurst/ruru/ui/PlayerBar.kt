@@ -82,6 +82,7 @@ internal fun PlayerBar(h: HeadphoneState, controller: HeadsetController, modifie
                 .semantics { contentDescription = label }
                 .drawBehind { drawRect(c.line, Offset.Zero, Size(size.width, 1.dp.toPx())) },
         ) {
+            MusicWaves(playing)
             val showVolume = hasVolume(h) && maxWidth >= VolumeMinWidth
             val compact = maxWidth < CompactWidth
             @Composable

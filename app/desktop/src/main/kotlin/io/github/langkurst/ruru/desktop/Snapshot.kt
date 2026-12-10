@@ -319,6 +319,7 @@ fun main(args: Array<String>) {
     }
     val scene = ImageComposeScene(width = (widthDp * scale).toInt(), height = (heightDp * scale).toInt(), density = Density(scale)) {
         // --tray draws the tray menu's window (as it opens on Windows) on a plain desktop colour, instead of the app.
+        if ("--visuals" in args) io.github.langkurst.ruru.ui.MusicVisuals.enabled = true
         if ("--tray" in args) RuruTheme(dark = dark) {
             androidx.compose.foundation.layout.Box(
                 androidx.compose.ui.Modifier

@@ -3,4 +3,6 @@
     <!-- The player bar along the bottom of every page. -->
     <string name="player_label">Reproductor</string>
     <string name="player_nothing">No se reproduce nada</string>
+    <string name="desktop_music_visuals">Efectos visuales con la música</string>
+    <string name="desktop_music_visuals_hint">Unas líneas lentas cruzan el reproductor mientras suena una canción. No escucha el sonido. Desactivado por defecto.</string>
 </resources>
