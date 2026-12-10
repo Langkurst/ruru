@@ -124,7 +124,7 @@ for (const rel of pages) {
   for (const rel of pages) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
     const home = rel === 'index.html' ? '/' : '/' + rel.replace('index.html', '');
-    check(`${rel}: links to its own language's library, in the nav, the hero, the library section and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 4);
+    check(`${rel}: links to its own language's library, in the nav, the phone menu, the hero, the library section and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 5);
     check(`${rel}: the privacy section lists what is stored and what is not`, /class="inv-head"/.test(html) && (html.match(/<li>/g) || []).length > 0 && html.split('class="inv-head"').length === 3);
   }
   const share = fs.readFileSync(path.join(site, 'eq/share/index.html'), 'utf8');
