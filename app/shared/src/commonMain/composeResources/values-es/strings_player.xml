@@ -5,4 +5,6 @@
     <string name="player_nothing">No se reproduce nada</string>
     <string name="desktop_music_visuals">Visuales con la música</string>
     <string name="desktop_music_visuals_hint">Unas líneas lentas cruzan el reproductor mientras suena una canción. No escucha el sonido. Desactivado por defecto.</string>
+    <string name="desktop_mini_player">Minirreproductor al minimizar</string>
+    <string name="desktop_mini_player_hint">Un reproductor pequeño aparece en la esquina de la pantalla mientras Ruru está minimizado. Nunca toma el foco del teclado.</string>
 </resources>

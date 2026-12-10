@@ -294,7 +294,7 @@ private class WindowHost(
     private val open = AtomicBoolean(false)
     private val memory = WindowMemory()
     private val reduceMotion = os.startsWith("Windows") && !WinSystem.animationsEnabled()
-    private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray), musicVisualsSwitch(MusicVisualsPreference()))
+    private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray), musicVisualsSwitch(MusicVisualsPreference()), MiniPlayerSetting.switch)
 
     @Volatile
     private var frame: Frame? = null
@@ -455,6 +455,7 @@ private class WindowHost(
                     RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) }
                 }
             }
+            if (state.isMinimized && MiniPlayerSetting.on) MiniPlayerWindow(model)
         }
     }
 
