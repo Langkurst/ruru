@@ -4,5 +4,5 @@
     <string name="player_label">Lettore</string>
     <string name="player_nothing">Nessuna riproduzione</string>
     <string name="desktop_music_visuals">Effetti visivi con la musica</string>
-    <string name="desktop_music_visuals_hint">Linee lente scorrono sul lettore mentre suona un brano. Non ascolta l\'audio. Disattivato per impostazione predefinita.</string>
+    <string name="desktop_music_visuals_hint">Linee lente scorrono sul lettore mentre suona un brano. Non ascolta l'audio. Disattivato per impostazione predefinita.</string>
 </resources>
