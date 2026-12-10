@@ -210,7 +210,7 @@ section { scroll-margin-top: 16px; }
 .invite { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 .hero .cta, .hero .platforms, .hero .star { justify-content: center; }
-.version { min-height: 18px; margin: 14px 0 0; font-size: 12px; line-height: 18px; color: var(--ink-3); }
+.version { min-height: 20px; margin: 14px 0 0; font-family: var(--sans); font-size: 13px; line-height: 20px; color: var(--ink-3); }
 .star { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 18px; }
 .star-text { display: flex; align-items: flex-start; text-align: left; gap: 8px; margin: 0; max-width: 30rem; font-size: 13px; line-height: 20px; color: var(--ink-3); }
 .star-text .gh { flex: none; margin-top: 2px; }
@@ -446,15 +446,14 @@ section { scroll-margin-top: 16px; }
 .tile { display: grid; place-content: center; justify-items: center; gap: 2px; min-height: 84px; padding: 8px; background: var(--bough); border: 1px solid var(--line-soft); border-radius: 4px; text-decoration: none; font-size: 18px; font-weight: 500; transition: background-color 160ms var(--ease); }
 .tile small { font-size: 11px; color: var(--ink-3); font-weight: 400; }
 .tile:hover { background: var(--hover); }
-@media (max-width: 719px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile:last-child { grid-column: 1 / -1; } .works { margin-top: 32px; } }
+@media (max-width: 719px) { .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); } .tile:last-child { grid-column: 1 / -1; } }
 
 /* Sections: a bough panel, the heading at the lower left in two tones, the content at the right */
-.sec { display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: 20px 40px; align-items: end; margin-top: 12px; padding: 20px; background: var(--bough); border: 1px solid var(--line-soft); border-radius: 4px; content-visibility: auto; contain-intrinsic-size: auto 420px; }
-.works + .sec { margin-top: 48px; }
-.sec-head { display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; }
+.sec { display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: 20px 48px; align-items: start; margin-top: 0; padding: 56px 0; border-top: 1px solid var(--line-soft); content-visibility: auto; contain-intrinsic-size: auto 420px; }
+.sec-head { display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; position: sticky; top: 88px; align-self: start; }
 .sec h2 { font: 600 22px/28px var(--display); letter-spacing: -.01em; }
-.sec h2 .dim { display: inline; font: 400 15px/22px var(--sans); letter-spacing: .2px; }
-.sec .go { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; color: var(--eye); text-decoration: none; transition: opacity 160ms var(--ease); }
+.sec h2 .dim { display: block; margin-top: 8px; font: 400 15px/22px var(--sans); letter-spacing: .2px; }
+.sec .go { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--eye); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: opacity 160ms var(--ease); }
 .sec .go:hover { opacity: .8; }
 .sec-body { min-width: 0; }
 .sec-body > p, .sec-body > .list { max-width: 42rem; }
@@ -462,9 +461,8 @@ section { scroll-margin-top: 16px; }
 .sec h3 { margin: 24px 0 8px; font-size: 16px; line-height: 1.4; font-weight: 500; }
 .inv-head { font-weight: 500; margin-bottom: 8px; }
 @media (max-width: 859px) {
-  .sec { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 16px; }
-  .sec-head { justify-content: flex-start; }
-  .works + .sec { margin-top: 32px; }
+  .sec { grid-template-columns: minmax(0, 1fr); align-items: start; padding: 36px 0; }
+  .sec-head { justify-content: flex-start; position: static; }
 }
 
 .list { list-style: none; padding: 0; margin-bottom: 16px; }
@@ -798,17 +796,9 @@ main > section:not(.works) > p { max-width: 42rem; }
 
 /* A hero that arrives in order: each piece rises in 600 ms, 90 ms after the one before. Once, on load, and only with motion allowed. */
 @media (prefers-reduced-motion: no-preference) {
-  html.js .hero-sub, html.js .hero .cta, html.js .platforms, html.js .hero .version, html.js .tested, html.js .invite, html.js .star { animation: hero-in 600ms var(--ease) backwards; }
+  html.js .hero-sub, html.js .hero .cta { animation: hero-in 600ms var(--ease) backwards; }
   html.js .hero-sub { animation-delay: 380ms; }
   html.js .hero .cta { animation-delay: 470ms; }
-  html.js .platforms { animation-delay: 560ms; }
-  html.js .hero .version { animation-delay: 650ms; }
-  html.js .tested { animation-delay: 740ms; }
-  html.js .invite { animation-delay: 830ms; }
-  html.js .star { animation-delay: 920ms; }
-  html.js .pi { animation: pi-pop 520ms var(--ease-pop) backwards; }
-  html.js .pi:nth-child(1) { animation-delay: 640ms; } html.js .pi:nth-child(2) { animation-delay: 700ms; } html.js .pi:nth-child(3) { animation-delay: 760ms; }
-  html.js .pi:nth-child(4) { animation-delay: 820ms; } html.js .pi:nth-child(5) { animation-delay: 880ms; }
   .plat-icons .pi { transition: transform var(--base) var(--ease); }
   .plat-icons .pi:hover { transform: translateY(-2px) scale(1.12); }
   .eqbars i { animation: eq-bar 900ms ease-in-out infinite alternate; }
