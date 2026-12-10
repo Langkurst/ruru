@@ -188,7 +188,7 @@ private fun DockButton(glyph: CardGlyph, label: String, primary: Boolean, onClic
                 .focusRing(interaction, Shapes.Pill, outside = primary)
                 .clip(Shapes.Pill)
                 .fillBehind(fill)
-                .then(if (primary) Modifier else Modifier.border(1.dp, c.line, Shapes.Pill)),
+                .then(if (primary) Modifier else Modifier.border(1.dp, c.ink4, Shapes.Pill)),
             contentAlignment = Alignment.Center,
         ) {
             Canvas(Modifier.size(if (primary) 16.dp else 14.dp)) { drawCardGlyph(glyph, if (primary) c.night else c.ink2) }

@@ -66,7 +66,7 @@ internal fun BoxScope.MusicWaves(playing: Boolean) {
                     val y = h * (mid + amp * sin(2 * PI * (t * (1.2f + i * 0.35f) + phase * speed)).toFloat())
                     if (s == 0) path.moveTo(x, y) else path.lineTo(x, y)
                 }
-                drawPath(path, c.ink3.copy(alpha = (0.20f - i * 0.05f) * a), style = Stroke(1.dp.toPx()))
+                drawPath(path, c.ink3.copy(alpha = (0.11f - i * 0.03f) * a), style = Stroke(1.dp.toPx()))
             }
         },
     )
