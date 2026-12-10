@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Taskbar buttons
+
+- On Windows 10 and 11, resting the pointer on Ruru's taskbar button shows previous, play or pause, and next under its thumbnail. They use the same path as the player bar, and the middle one shows pause while a song plays. If Windows refuses them, Ruru carries on without them.
+
 ### Mini player
 
 - While the window is minimised, a small player (cover, song, previous, play or pause, next) sits in the bottom right corner of the screen. It never takes the keyboard focus. Settings has a switch, Mini player when minimised (Windows, macOS and Linux, on by default).
