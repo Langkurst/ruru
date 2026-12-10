@@ -145,6 +145,7 @@ internal fun PlayerBar(h: HeadphoneState, controller: HeadsetController, modifie
                     Column(Modifier.weight(1.5f).padding(horizontal = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Buttons()
                         if (info?.positionMs != null) {
+                            Spacer(Modifier.height(6.dp))
                             val seek: ((Long) -> Boolean)? = if (!info.canSeek) null else { ms -> source?.seek(ms) == true }
                             Box(Modifier.widthIn(max = 520.dp)) { Progress(info, seek) }
                         }

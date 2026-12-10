@@ -323,13 +323,15 @@ internal fun Cover(art: ImageBitmap?, modifier: Modifier) {
     val c = Ruru.colors
     val shape = if (LocalPanelStyle.current == PanelStyle.Section) RoundedCornerShape(6.dp) else RoundedCornerShape(8.dp)
     Box(
-        modifier.clip(shape).background(Brush.linearGradient(listOf(c.bark, c.line))).border(1.dp, c.line, shape),
+        modifier.clip(shape)
+            .then(if (LocalPanelStyle.current == PanelStyle.Section) Modifier.background(c.bark) else Modifier.background(Brush.linearGradient(listOf(c.bark, c.line))))
+            .border(1.dp, c.line, shape),
         contentAlignment = Alignment.Center,
     ) {
         if (art != null) {
             Image(art, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop, filterQuality = FilterQuality.Medium)
         } else {
-            Canvas(Modifier.size(if (LocalPanelStyle.current == PanelStyle.Section) 18.dp else 26.dp)) { drawNote(c.ink3) }
+            Canvas(Modifier.size(if (LocalPanelStyle.current == PanelStyle.Section) 22.dp else 26.dp)) { drawNote(c.ink3) }
         }
     }
 }
