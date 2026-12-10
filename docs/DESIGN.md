@@ -438,3 +438,7 @@ artwork or product photos.
 ### Music visuals
 
 Three 1dp lines in the quiet text colour (20, 15 and 10% opacity) drift behind the player bar over 14s, fading in and out over 180ms. Off by default, a desktop-only switch in Settings (`MusicVisuals.enabled`). The phase is read while drawing; nothing is composed when off, paused or on reduced motion. They never follow the audio: reading what plays needs the person's yes first.
+
+### Mini player
+
+The phone player bar in a 340dp panel (bough fill, hairline border, no shadow), 16dp in from the bottom right of the work area. Its window is on top, cannot be focused or resized, and exists only while the main window is minimised and the Settings switch is on.

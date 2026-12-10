@@ -5,4 +5,6 @@
     <string name="player_nothing">Es läuft nichts</string>
     <string name="desktop_music_visuals">Musikvisualisierung</string>
     <string name="desktop_music_visuals_hint">Langsame Linien ziehen über den Player, solange ein Titel läuft. Der Ton wird nicht abgehört. Standardmäßig aus.</string>
+    <string name="desktop_mini_player">Mini-Player beim Minimieren</string>
+    <string name="desktop_mini_player_hint">Ein kleiner Player erscheint in der Bildschirmecke, solange Ruru minimiert ist. Er nimmt nie den Tastaturfokus.</string>
 </resources>

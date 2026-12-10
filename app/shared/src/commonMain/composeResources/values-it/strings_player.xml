@@ -5,4 +5,6 @@
     <string name="player_nothing">Nessuna riproduzione</string>
     <string name="desktop_music_visuals">Effetti visivi con la musica</string>
     <string name="desktop_music_visuals_hint">Linee lente scorrono sul lettore mentre suona un brano. Non ascolta l'audio. Disattivato per impostazione predefinita.</string>
+    <string name="desktop_mini_player">Mini player da minimizzato</string>
+    <string name="desktop_mini_player_hint">Un piccolo player compare nell'angolo dello schermo mentre Ruru è ridotto a icona. Non prende mai il focus della tastiera.</string>
 </resources>

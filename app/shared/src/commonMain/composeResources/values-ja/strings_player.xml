@@ -5,4 +5,6 @@
     <string name="player_nothing">再生中のものはありません</string>
     <string name="desktop_music_visuals">音楽ビジュアル</string>
     <string name="desktop_music_visuals_hint">曲の再生中、プレーヤーの上をゆっくりした線が流れます。音を聞き取ることはありません。初期設定ではオフです。</string>
+    <string name="desktop_mini_player">最小化中のミニプレーヤー</string>
+    <string name="desktop_mini_player_hint">Ruruを最小化している間、画面の隅に小さなプレーヤーを表示します。キーボードのフォーカスは奪いません。</string>
 </resources>

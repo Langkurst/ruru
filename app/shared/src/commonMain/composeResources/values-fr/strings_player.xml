@@ -5,4 +5,6 @@
     <string name="player_nothing">Rien en lecture</string>
     <string name="desktop_music_visuals">Effets visuels musicaux</string>
     <string name="desktop_music_visuals_hint">De lentes lignes glissent sur le lecteur pendant un morceau. Rien n'écoute le son. Désactivé par défaut.</string>
+    <string name="desktop_mini_player">Mini-lecteur à la réduction</string>
+    <string name="desktop_mini_player_hint">Un petit lecteur s'affiche dans un coin de l'écran quand Ruru est réduit. Il ne prend jamais le focus du clavier.</string>
 </resources>

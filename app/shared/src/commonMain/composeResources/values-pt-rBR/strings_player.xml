@@ -5,4 +5,6 @@
     <string name="player_nothing">Nada tocando</string>
     <string name="desktop_music_visuals">Efeitos visuais da música</string>
     <string name="desktop_music_visuals_hint">Linhas lentas passam pelo player enquanto uma música toca. Ele não escuta o som. Desativado por padrão.</string>
+    <string name="desktop_mini_player">Mini player ao minimizar</string>
+    <string name="desktop_mini_player_hint">Um player pequeno fica no canto da tela enquanto o Ruru está minimizado. Ele nunca toma o foco do teclado.</string>
 </resources>
