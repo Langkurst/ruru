@@ -1,5 +1,9 @@
 package io.github.langkurst.ruru.desktop
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.unit.Density
 import io.github.langkurst.ruru.app.AppModel
@@ -314,7 +318,15 @@ fun main(args: Array<String>) {
         )
     }
     val scene = ImageComposeScene(width = (widthDp * scale).toInt(), height = (heightDp * scale).toInt(), density = Density(scale)) {
-        RuruTheme(dark = dark) {
+        // --tray draws the tray menu's window (as it opens on Windows) on a plain desktop colour, instead of the app.
+        if ("--tray" in args) RuruTheme(dark = dark) {
+            androidx.compose.foundation.layout.Box(
+                androidx.compose.ui.Modifier
+                    .fillMaxSize()
+                    .background(if (dark) androidx.compose.ui.graphics.Color(0xFF0A0907) else androidx.compose.ui.graphics.Color(0xFFD8D6CE))
+                    .padding(20.dp),
+            ) { io.github.langkurst.ruru.ui.TrayPopup(model, onOpen = {}, onQuit = {}, onClose = {}) }
+        } else RuruTheme(dark = dark) {
             RuruWindowFrame(chrome) {
                 CompositionLocalProvider(LocalLabAutoStart provides ("--lab" in args)) {
                     RuruScreen(model, RURU_VERSION, extras = extras, updates = update?.let(::StillUpdates), pages = pages, proEq = proEq, night = night, sleep = sleep, backup = backup, library = library, profiles = prompter, drops = drops)

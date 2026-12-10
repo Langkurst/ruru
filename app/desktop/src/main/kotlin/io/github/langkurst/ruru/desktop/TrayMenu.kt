@@ -21,6 +21,9 @@ import java.awt.CheckboxMenuItem
 import java.awt.Color
 import java.awt.Image
 import java.awt.MenuItem
+import java.awt.MouseInfo
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
 import java.awt.PopupMenu
 import java.awt.RenderingHints
 import java.awt.SystemTray
@@ -39,15 +42,27 @@ internal class TrayMenu(
     private val scope: CoroutineScope,
     private val onOpen: () -> Unit,
     private val onQuit: () -> Unit,
+    /** Opens the menu in the app's own look. Left out, the tray uses the system's menu. */
+    private val popupHost: TrayPopupHost? = null,
 ) {
     private val popup = PopupMenu()
-    private val icon = TrayIcon(owlImage(64), "Ruru", popup).apply {
+    private val icon = TrayIcon(owlImage(64), "Ruru", if (popupHost == null) popup else null).apply {
         isImageAutoSize = true
         addActionListener { onOpen() } // double-click on Windows, click elsewhere
     }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun install() {
+        if (popupHost != null) {
+            icon.addMouseListener(object : MouseAdapter() {
+                // A right click (the system's "popup" click) opens the menu next to the pointer, which is where the tray icon is.
+                override fun mouseReleased(e: MouseEvent) {
+                    if (!e.isPopupTrigger && e.button != MouseEvent.BUTTON3) return
+                    val at = MouseInfo.getPointerInfo()?.location ?: return
+                    popupHost.show(at.x, at.y)
+                }
+            })
+        }
         SystemTray.getSystemTray().add(icon)
         scope.launch {
             model.controller
@@ -78,6 +93,11 @@ internal class TrayMenu(
                     }
                 }
         }
+    }
+
+    /** The themed menu could not open: from now on the tray uses the system's own menu. */
+    fun useSystemMenu() {
+        SwingUtilities.invokeLater { icon.popupMenu = popup }
     }
 
     /** The one-time notice after the window first closes to the tray. */

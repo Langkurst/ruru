@@ -87,7 +87,7 @@ internal fun PlayerBar(h: HeadphoneState, controller: HeadsetController, modifie
             @Composable
             fun Buttons() {
                 if (!buttons.any) return
-                Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(horizontalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (buttons.previous) DockButton(CardGlyph.Previous, stringResource(Res.string.transport_previous), false) { press(MediaAction.PREVIOUS) }
                     if (buttons.playPause) {
                         DockButton(

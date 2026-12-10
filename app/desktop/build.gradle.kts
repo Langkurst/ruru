@@ -246,6 +246,8 @@ tasks.register<JavaExec>("snapshot") {
             providers.gradleProperty("libraryView").orNull?.let { "--library-view=$it" },
             providers.gradleProperty("drop").orNull?.let { "--drop=$it" },
             providers.gradleProperty("prompt").orNull?.let { "--prompt=$it" },
+            // -Ptray draws the tray menu's window (the one that opens from the tray icon on Windows) instead of the app.
+            if (providers.gradleProperty("tray").isPresent) "--tray" else null,
         ),
     )
 }
