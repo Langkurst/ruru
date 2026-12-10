@@ -45,6 +45,28 @@
     if (baseline) { if (m === baseline) return; baseline = ""; }
     set(m);
   });
+
+  // Pointer: the eyes follow it, the head tilts a little, and a click on the owl makes it hop. Only while it is awake and on screen.
+  var gx = 0, gy = 0, tx = 0, ty = 0, raf = 0;
+  function easeLook() {
+    gx += (tx - gx) * 0.14; gy += (ty - gy) * 0.14;
+    owl.style.setProperty("--gx", gx.toFixed(3)); owl.style.setProperty("--gy", gy.toFixed(3));
+    raf = Math.abs(tx - gx) + Math.abs(ty - gy) > 0.004 ? win.requestAnimationFrame(easeLook) : 0;
+  }
+  win.addEventListener("pointermove", function (e) {
+    if (!live() || mode === "quiet" || e.pointerType === "touch") return;
+    var r = owl.getBoundingClientRect();
+    tx = Math.max(-1, Math.min(1, (e.clientX - (r.left + r.width / 2)) / (win.innerWidth * 0.4)));
+    ty = Math.max(-1, Math.min(1, (e.clientY - (r.top + r.height * 0.4)) / (win.innerHeight * 0.4)));
+    if (!raf) raf = win.requestAnimationFrame(easeLook);
+  }, { passive: true });
+  win.addEventListener("click", function (e) {
+    if (!live()) return;
+    var r = owl.getBoundingClientRect();
+    if (e.clientX < r.left + r.width * 0.15 || e.clientX > r.right - r.width * 0.15 || e.clientY < r.top + r.height * 0.1 || e.clientY > r.bottom - r.height * 0.1) return;
+    owl.classList.remove("hop"); void owl.getBoundingClientRect(); owl.classList.add("hop");
+    win.setTimeout(function () { owl.classList.remove("hop"); }, 700);
+  });
   if (win.IntersectionObserver) new win.IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; sync(); }).observe(owl);
   d.addEventListener("visibilitychange", sync);
   if (reduce.addEventListener) reduce.addEventListener("change", plan);

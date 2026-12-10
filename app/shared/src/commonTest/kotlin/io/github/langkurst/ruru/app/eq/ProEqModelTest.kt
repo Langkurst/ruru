@@ -116,16 +116,16 @@ class ProEqModelTest {
     @Test
     fun `each pair of headphones gets its own preset back, found by name and never by address`() {
         val m = model()
-        m.setHeadphone("Chris QC Ultra")
+        m.setHeadphone("Alex QC Ultra")
         m.applyPreset(BuiltInPresets.BASS_ID)
         m.setHeadphone("Spare Headphones")
         m.applyPreset(BuiltInPresets.VOCAL_ID)
-        m.setHeadphone("  chris   qc ULTRA ")
+        m.setHeadphone("  alex   qc ULTRA ")
         assertEquals(BuiltInPresets.BASS_ID, m.ui.value.eq.activePresetId)
         m.setHeadphone("Spare Headphones")
         assertEquals(BuiltInPresets.VOCAL_ID, m.ui.value.eq.activePresetId)
         val stored = m.ui.value.presets.perHeadset
-        assertEquals(setOf("chris qc ultra", "spare headphones"), stored.keys)
+        assertEquals(setOf("alex qc ultra", "spare headphones"), stored.keys)
         m.setHeadphone(null)
         assertEquals(BuiltInPresets.VOCAL_ID, m.ui.value.eq.activePresetId, "no headphones: the sound stays")
     }
@@ -133,14 +133,14 @@ class ProEqModelTest {
     @Test
     fun `the headphones used last time keep the sound the person left, edits included`() = runBlocking {
         val first = model()
-        first.setHeadphone("Chris QC Ultra")
+        first.setHeadphone("Alex QC Ultra")
         first.applyPreset(BuiltInPresets.BASS_ID)
         first.setMode(ProEqMode.PARAMETRIC)
         first.setBand(0, first.ui.value.eq.bands[0].copy(gainDb = -4.0))
         first.flushSave()
         val gain = first.ui.value.eq.bands[0].gainDb
         val second = model()
-        second.setHeadphone("Chris QC Ultra")
+        second.setHeadphone("Alex QC Ultra")
         assertEquals(gain, second.ui.value.eq.bands[0].gainDb)
         assertNull(second.ui.value.activePreset)
     }
