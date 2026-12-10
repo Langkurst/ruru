@@ -252,7 +252,7 @@ jobs:
             cp app/android/build/outputs/apk/release/*.apk "out/ruru-$version-unsigned.apk"
           fi
       - name: Size budget (the APK can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 7850000 out/*.apk # 0.3.8 owl: 7.82 MB with the animated owl and the new icons; 0.3.7: 7.62 MB with library v2 (sorts, tags, versions, own uploads, Try); 0.3.5: 7.41 MB with the shared library, Now Playing and scrubbing
+        run: bash .github/size-budget.sh 7900000 out/*.apk # player bar: 7.86 MB (the bar and its strings in 11 languages); 0.3.8 owl: 7.82 MB with the animated owl and the new icons; 0.3.7: 7.62 MB with library v2 (sorts, tags, versions, own uploads, Try); 0.3.5: 7.41 MB with the shared library, Now Playing and scrubbing
       - name: Let the emulator use hardware acceleration
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
