@@ -22,6 +22,7 @@
 import { validateForLibrary, toCode, curveJson } from './eqcore.mjs';
 import { clean, hasProfanity, hasLink, LIMITS } from './text.mjs';
 import { derive, hmacHex, sha256Hex, safeEqual, randomId, ownerTag, OWNER_KEY_RE } from './crypto.mjs';
+import { communityRoute, RATE as COMMUNITY_RATE } from './community.mjs';
 
 export const RATE = Object.freeze({
   vote: { limit: 60, seconds: 86400 },
@@ -34,6 +35,7 @@ export const RATE = Object.freeze({
   mineEditOwner: { limit: 30, seconds: 86400 },
   mineDeleteOwner: { limit: 20, seconds: 86400 },
   adminFail: { limit: 10, seconds: 3600 },
+  ...COMMUNITY_RATE,
 });
 export const MAX_PENDING = 200;
 export const MAX_BODY = 24 * 1024;
@@ -58,6 +60,12 @@ const fail = (status, error, message) => json({ error, message }, status);
 class Refusal extends Error { constructor(status, error, message) { super(error); this.status = status; this.error = error; this.msg = message || error; } }
 
 /** The hold switch: 1, true or yes (any case, spaces ignored) means new uploads, edits and versions wait for the site owner. */
+/** The community switch: 1, true or yes turns on accounts, account votes and comments (library/src/community.mjs). Off, none of it exists. */
+export const isCommunity = (env) => {
+  const v = env.LIBRARY_COMMUNITY;
+  return v === true || v === 1 || (typeof v === 'string' && ['1', 'true', 'yes'].includes(v.trim().toLowerCase()));
+};
+
 const isHold = (env) => {
   const v = env.LIBRARY_HOLD;
   return v === true || v === 1 || (typeof v === 'string' && ['1', 'true', 'yes'].includes(v.trim().toLowerCase()));
@@ -768,7 +776,7 @@ export async function route(request, env, deps = {}) {
   const m = request.method;
   try {
     if (path === '/api/config' && m === 'GET') {
-      return etagged(request, JSON.stringify({ turnstileSiteKey: env.TURNSTILE_SITEKEY || '' }), 300);
+      return etagged(request, JSON.stringify({ turnstileSiteKey: env.TURNSTILE_SITEKEY || '', ...(isCommunity(env) ? { community: true } : {}) }), 300);
     }
     if (path === '/api/library' && (m === 'GET' || m === 'HEAD')) return await front(request, deps, () => listLibrary(request, env, deps));
     if (path === '/api/library/makers' && (m === 'GET' || m === 'HEAD')) return await front(request, deps, () => makers(request, env));
@@ -782,6 +790,10 @@ export async function route(request, env, deps = {}) {
     if (path === '/api/mine/delete' && m === 'POST') return await mineDelete(request, env, deps);
     if (path === '/api/admin/list' && m === 'GET') return await adminList(request, env, deps);
     if (path === '/api/admin/decide' && m === 'POST') return await adminDecide(request, env, deps);
+    if (isCommunity(env) && path.startsWith('/api/')) {
+      const answer = await communityRoute(path, m, request, env, deps, { json, Refusal, readJson, sameOrigin, needSecret, rateLimit, ID_RE, syncTags, adminAuth });
+      if (answer) return answer;
+    }
     if (path.startsWith('/api/')) return fail(m === 'GET' || m === 'POST' ? 404 : 405, 'not_found', 'There is nothing here.');
     return fail(404, 'not_found', 'There is nothing here.');
   } catch (e) {
