@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">Komentarze</string>
+    <string name="community_title">Komentarze do %1$s</string>
+    <string name="community_intro">Zaloguj się, aby głosować i komentować. Do przeglądania i używania profili konto nie jest potrzebne.</string>
+    <string name="community_email">Twój e-mail</string>
+    <string name="community_send_code">Wyślij mi kod</string>
+    <string name="community_code_sent">Wysłaliśmy Ci kod. Działa 15 minut.</string>
+    <string name="community_code">Kod z e-maila</string>
+    <string name="community_sign_in">Zaloguj się</string>
+    <string name="community_name_hint">Wybierz nazwę widoczną dla innych: 3 do 20 liter, cyfr, - lub _</string>
+    <string name="community_save_name">Zapisz nazwę</string>
+    <string name="community_signed_in">Zalogowano jako %1$s</string>
+    <string name="community_sign_out">Wyloguj się</string>
+    <string name="community_compose">Napisz coś o tym profilu</string>
+    <string name="community_post">Opublikuj</string>
+    <string name="community_empty">Brak komentarzy. Bądź pierwszy.</string>
+    <string name="community_removed">Usunięty</string>
+    <string name="community_report">Zgłoś</string>
+    <string name="community_reply">Odpowiedz</string>
+    <string name="community_delete">Usuń</string>
+    <string name="community_downvote">Nie dla mnie</string>
+    <string name="community_noted_report">Dziękujemy. Trzy zgłoszenia ukrywają komentarz, dopóki właściciel go nie sprawdzi.</string>
+    <string name="community_noted_down">Zapisano. Głosy przeciw zmieniają tylko kolejność.</string>
+    <string name="community_close">Zamknij</string>
+    <string name="community_account_note">Ruru przechowuje Twoją nazwę, głosy i komentarze oraz zaszyfrowaną kopię e-maila, byś mógł się znów zalogować, nigdy sam adres.</string>
+    <string name="community_delete_account">Usuń moje konto</string>
+    <string name="community_err_offline">Nie można połączyć z biblioteką. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="community_err_code">Kod jest błędny lub wygasł. Poproś o nowy.</string>
+    <string name="community_err_refused">Nie przyjęto. Sprawdź, usuń linki i spróbuj ponownie.</string>
+    <string name="community_err_sign_in">Zaloguj się ponownie.</string>
+    <string name="community_err_new">Potrzebna jest nazwa, a niektóre działania konto starsze niż doba.</string>
+    <string name="community_err_taken">Nazwa jest zajęta albo już to tu napisano.</string>
+    <string name="community_err_many">Za dużo prób. Spróbuj później.</string>
+    <string name="community_err_off">Logowanie nie jest jeszcze włączone.</string>
+    <string name="community_err_other">Coś poszło nie tak. Spróbuj ponownie.</string>
+</resources>

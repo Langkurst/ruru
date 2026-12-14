@@ -8,4 +8,6 @@
     <string name="library_link_title">Shared library</string>
     <string name="library_link_body">Profiles other people have shared for your headphones, most upvoted first.</string>
     <string name="library_browse_page">Browse the shared library</string>
+    <string name="library_intro">Shared sound settings for your headphones. Press Add to keep one, or open its menu and choose Try to hear it first. Vote with the arrow so the good ones rise to the top.</string>
+    <string name="library_for_all">All headphones</string>
 </resources>

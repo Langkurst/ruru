@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The owl editor on the Library page. -->
+    <string name="owl_open">Eule einkleiden</string>
+    <string name="owl_title">Deine Eule</string>
+    <string name="owl_done">Fertig</string>
+    <string name="owl_fur">Fell</string>
+    <string name="owl_none">Schlicht</string>
+    <string name="owl_beanie">Mütze</string>
+    <string name="owl_top_hat">Zylinder</string>
+    <string name="owl_bow">Fliege</string>
+    <string name="owl_glasses">Brille</string>
+    <string name="owl_scarf">Schal</string>
+    <string name="owl_crown">Krone</string>
+    <string name="owl_flower">Blume</string>
+    <string name="owl_note">Nur auf diesem Gerät gespeichert. Kein Konto nötig.</string>
+</resources>

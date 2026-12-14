@@ -8,4 +8,6 @@
     <string name="library_link_title">Gedeelde bibliotheek</string>
     <string name="library_link_body">Profielen die anderen voor jouw koptelefoon hebben gedeeld, de meest gestemde eerst.</string>
     <string name="library_browse_page">De gedeelde bibliotheek bekijken</string>
+    <string name="library_intro">Gedeelde geluidsinstellingen voor je koptelefoon. Kies Toevoegen om er een te bewaren, of open het menu en kies Proberen om eerst te luisteren. Stem met de pijl zodat de goede bovenaan komen.</string>
+    <string name="library_for_all">Alle koptelefoons</string>
 </resources>

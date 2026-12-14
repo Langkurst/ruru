@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The owl editor on the Library page. -->
+    <string name="owl_open">Kleed de uil aan</string>
+    <string name="owl_title">Jouw uil</string>
+    <string name="owl_done">Klaar</string>
+    <string name="owl_fur">Veren</string>
+    <string name="owl_none">Gewoon</string>
+    <string name="owl_beanie">Muts</string>
+    <string name="owl_top_hat">Hoge hoed</string>
+    <string name="owl_bow">Strikje</string>
+    <string name="owl_glasses">Bril</string>
+    <string name="owl_scarf">Sjaal</string>
+    <string name="owl_crown">Kroon</string>
+    <string name="owl_flower">Bloem</string>
+    <string name="owl_note">Opgeslagen op dit apparaat. Geen account nodig.</string>
+</resources>

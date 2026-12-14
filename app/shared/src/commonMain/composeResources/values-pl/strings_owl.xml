@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The owl editor on the Library page. -->
+    <string name="owl_open">Ubierz sowę</string>
+    <string name="owl_title">Twoja sowa</string>
+    <string name="owl_done">Gotowe</string>
+    <string name="owl_fur">Upierzenie</string>
+    <string name="owl_none">Zwykła</string>
+    <string name="owl_beanie">Czapka</string>
+    <string name="owl_top_hat">Cylinder</string>
+    <string name="owl_bow">Mucha</string>
+    <string name="owl_glasses">Okulary</string>
+    <string name="owl_scarf">Szalik</string>
+    <string name="owl_crown">Korona</string>
+    <string name="owl_flower">Kwiatek</string>
+    <string name="owl_note">Zapisane na tym urządzeniu. Konto nie jest potrzebne.</string>
+</resources>

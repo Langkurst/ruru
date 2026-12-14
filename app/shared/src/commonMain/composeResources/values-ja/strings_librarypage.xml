@@ -8,4 +8,6 @@
     <string name="library_link_title">共有ライブラリ</string>
     <string name="library_link_body">ほかの人があなたのヘッドホン向けに共有したプロファイルを、投票の多い順に表示します。</string>
     <string name="library_browse_page">共有ライブラリを見る</string>
+    <string name="library_intro">ヘッドホン向けの共有サウンド設定です。「追加」で保存するか、メニューの「試す」で先に聴けます。矢印で投票すると、良いものが上に上がります。</string>
+    <string name="library_for_all">すべてのヘッドホン</string>
 </resources>

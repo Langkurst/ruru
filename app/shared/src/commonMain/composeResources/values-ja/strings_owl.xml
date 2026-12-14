@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The owl editor on the Library page. -->
+    <string name="owl_open">フクロウを着替えさせる</string>
+    <string name="owl_title">あなたのフクロウ</string>
+    <string name="owl_done">完了</string>
+    <string name="owl_fur">毛色</string>
+    <string name="owl_none">なし</string>
+    <string name="owl_beanie">ニット帽</string>
+    <string name="owl_top_hat">シルクハット</string>
+    <string name="owl_bow">蝶ネクタイ</string>
+    <string name="owl_glasses">メガネ</string>
+    <string name="owl_scarf">マフラー</string>
+    <string name="owl_crown">王冠</string>
+    <string name="owl_flower">花</string>
+    <string name="owl_note">この端末に保存されます。アカウントは不要です。</string>
+</resources>
