@@ -5,7 +5,7 @@ when you press one of these buttons: Check for updates in the Windows, macOS or 
 Windows, Download and install Equalizer APO on the Equaliser page, and, in every app including Android and
 iPhone, Browse profiles and Upvote (and Share, which opens the website in your browser).
 
-- No account, no sign-in.
+- No account is needed for anything in Ruru. An account is optional, and only for the Library's community side (see Comments and sign-in below).
 - No analytics, crash reporting or advertising. No update checks in the background: Ruru never
   connects to anything until you press one of those buttons.
 - Check for updates asks GitHub (`api.github.com`, then the release file from `github.com`) for the
@@ -27,11 +27,19 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
   profile after a `#` in the address, which your browser does not send until you press Submit there. The
   page's bot check (Cloudflare Turnstile) also loads only when you press Submit. Adding
   a profile (from a file, a code, a link or a drop) never connects to anything.
-- On Android and iPhone the only things that connect are Browse profiles and Upvote. Check for updates
+- On Android and iPhone the only things that connect are Browse profiles, Upvote and Comments. Check for updates
   still just opens the Ruru website in your browser. The Android app asks for the internet permission and
   nothing else network related (no network or Wi-Fi state), and only one file of code makes the connection.
   It asks for `ruru-app.pages.dev/api/library` and sends upvotes to `ruru-app.pages.dev/api/vote`, over https
   only, with short time limits. The iPhone app does the same through the system's own network library.
+- Comments and sign-in are off until you choose Comments on a profile, and only work when the Ruru website has them switched
+  on. Signing in sends your email address once, over https, to the Ruru website, which emails you an eight-character code through
+  an email service. The website keeps only a one-way hash of your address, never the address itself, plus the nickname you pick, a
+  random sign-in key (stored hashed, kept on this device and valid for 90 days), your votes and your comments. Your nickname and
+  comments are public. Not for me and comment votes are tied to your account instead of the install number. Sign out removes the key
+  from this device, and Delete account removes the account, its comments and its votes from the website. Nothing here is sent until you
+  press a button on that sheet.
+- The owl's fur and accessory are saved on this device only. They need no account and are not sent anywhere.
 - Bluetooth permission is used to see your paired headphones and talk to them. Ruru does not
   scan for other devices and does not ask for location.
 - Settings live on the headphones themselves. Ruru stores nothing about you.

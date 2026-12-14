@@ -24,6 +24,7 @@
 
 ### Library
 
+- Dress the owl: on the Library page, pick the owl's fur (7 colours) and an accessory (beanie, top hat, bow tie, glasses, scarf, crown or flower). It is saved on your device and needs no account.
 - The Library page opens with one plain line saying what it is and how to use it (Add keeps a profile, Try plays it first, the arrow votes), in all 11 languages.
 - Profiles made for every headphone show "All headphones", and a list narrowed to your headphones still includes them.
 
