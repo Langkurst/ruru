@@ -47,53 +47,58 @@ private val Ink = Color(0xFF24140B)
 
 /** Draws [accessory] on the 400 by 400 owl cell. Fine detail is left out when [small]. */
 internal fun DrawScope.drawAccessory(accessory: OwlAccessory, small: Boolean) {
+    val edge = Color(0xFF1B1008)
+    val w = if (small) 6f else 4f
     when (accessory) {
         OwlAccessory.None -> Unit
         OwlAccessory.Beanie -> {
-            val dome = Path().apply {
-                moveTo(120f, 150f); cubicTo(120f, 70f, 280f, 70f, 280f, 150f); close()
-            }
-            drawPath(dome, Color(0xFFD1493F))
-            drawRect(Color(0xFFF2E6D0), Offset(116f, 138f), Size(168f, 24f))
-            drawCircle(Color(0xFFF2E6D0), 16f, Offset(200f, 84f))
+            val dome = Path().apply { moveTo(112f, 122f); cubicTo(112f, 34f, 288f, 34f, 288f, 122f); close() }
+            drawPath(dome, Color(0xFFE0524A)); drawPath(dome, edge, style = Stroke(w))
+            drawRect(Color(0xFFF6ECD8), Offset(108f, 112f), Size(184f, 24f)); drawRect(edge, Offset(108f, 112f), Size(184f, 24f), style = Stroke(w))
+            drawCircle(Color(0xFFF6ECD8), 17f, Offset(200f, 44f)); drawCircle(edge, 17f, Offset(200f, 44f), style = Stroke(w))
         }
         OwlAccessory.TopHat -> {
-            drawRect(Ink, Offset(150f, 56f), Size(100f, 86f))
-            drawRect(Color(0xFFB8322E), Offset(150f, 116f), Size(100f, 14f))
-            drawRect(Ink, Offset(122f, 138f), Size(156f, 12f))
+            drawRect(Color(0xFF3A3F55), Offset(146f, 24f), Size(108f, 96f)); drawRect(edge, Offset(146f, 24f), Size(108f, 96f), style = Stroke(w))
+            drawRect(Color(0xFFF2B33D), Offset(146f, 92f), Size(108f, 20f))
+            drawRect(Color(0xFF3A3F55), Offset(112f, 118f), Size(176f, 16f)); drawRect(edge, Offset(112f, 118f), Size(176f, 16f), style = Stroke(w))
         }
         OwlAccessory.Bow -> {
-            val a = Path().apply { moveTo(200f, 292f); lineTo(160f, 270f); lineTo(160f, 314f); close() }
-            val b = Path().apply { moveTo(200f, 292f); lineTo(240f, 270f); lineTo(240f, 314f); close() }
-            drawPath(a, Color(0xFFD1493F)); drawPath(b, Color(0xFFD1493F))
-            drawCircle(Color(0xFF9E2F28), 9f, Offset(200f, 292f))
+            val a = Path().apply { moveTo(200f, 284f); lineTo(146f, 254f); lineTo(146f, 314f); close() }
+            val b = Path().apply { moveTo(200f, 284f); lineTo(254f, 254f); lineTo(254f, 314f); close() }
+            for (t in listOf(a, b)) { drawPath(t, Color(0xFFE0524A)); drawPath(t, edge, style = Stroke(w)) }
+            drawCircle(Color(0xFFB03029), 12f, Offset(200f, 284f)); drawCircle(edge, 12f, Offset(200f, 284f), style = Stroke(w))
         }
         OwlAccessory.Glasses -> {
-            val w = if (small) 7f else 5f
-            drawCircle(Ink, 38f, Offset(154f, 198f), style = Stroke(w))
-            drawCircle(Ink, 38f, Offset(246f, 198f), style = Stroke(w))
-            drawLine(Ink, Offset(190f, 198f), Offset(210f, 198f), w)
+            // Square frames, so they do not read as a second ring around the eyes.
+            val frame = Color(0xFF1B1008)
+            for (cx in listOf(154f, 246f)) {
+                drawRoundRect(Color(0x33BFE8FF), Offset(cx - 44f, 156f), Size(88f, 84f), androidx.compose.ui.geometry.CornerRadius(14f))
+                drawRoundRect(frame, Offset(cx - 44f, 156f), Size(88f, 84f), androidx.compose.ui.geometry.CornerRadius(14f), style = Stroke(w + 2f))
+            }
+            drawLine(frame, Offset(198f, 190f), Offset(202f, 190f), w + 2f)
         }
         OwlAccessory.Scarf -> {
-            drawRect(Color(0xFF3E8E9E), Offset(118f, 276f), Size(164f, 26f))
-            drawRect(Color(0xFF3E8E9E), Offset(236f, 296f), Size(26f, 62f))
-            if (!small) drawRect(Color(0xFFF2E6D0), Offset(236f, 326f), Size(26f, 8f))
+            val col = Color(0xFF2FA3B8)
+            drawRoundRect(col, Offset(104f, 262f), Size(192f, 36f), androidx.compose.ui.geometry.CornerRadius(16f))
+            drawRoundRect(edge, Offset(104f, 262f), Size(192f, 36f), androidx.compose.ui.geometry.CornerRadius(16f), style = Stroke(w))
+            drawRect(col, Offset(238f, 290f), Size(34f, 70f)); drawRect(edge, Offset(238f, 290f), Size(34f, 70f), style = Stroke(w))
+            if (!small) { drawRect(Color(0xFFF6ECD8), Offset(238f, 322f), Size(34f, 10f)); drawRect(Color(0xFFF6ECD8), Offset(238f, 342f), Size(34f, 10f)) }
         }
         OwlAccessory.Crown -> {
             val c = Path().apply {
-                moveTo(144f, 146f); lineTo(144f, 100f); lineTo(172f, 124f); lineTo(200f, 88f)
-                lineTo(228f, 124f); lineTo(256f, 100f); lineTo(256f, 146f); close()
+                moveTo(134f, 140f); lineTo(128f, 64f); lineTo(166f, 100f); lineTo(200f, 48f)
+                lineTo(234f, 100f); lineTo(272f, 64f); lineTo(266f, 140f); close()
             }
-            drawPath(c, Color(0xFFF2B33D))
-            if (!small) drawCircle(Color(0xFFD1493F), 6f, Offset(200f, 128f))
+            drawPath(c, Color(0xFFFFD04A)); drawPath(c, edge, style = Stroke(w))
+            if (!small) { drawCircle(Color(0xFFE0524A), 8f, Offset(200f, 118f)); drawCircle(Color(0xFF3E8E9E), 6f, Offset(160f, 124f)); drawCircle(Color(0xFF3E8E9E), 6f, Offset(240f, 124f)) }
         }
         OwlAccessory.Flower -> {
-            val petals = Color(0xFFFF9A8A)
-            for (i in 0 until 5) {
-                val a = i * 1.2566f
-                drawCircle(petals, 12f, Offset(268f + 14f * kotlin.math.cos(a), 128f + 14f * kotlin.math.sin(a)))
+            for (i in 0 until 6) {
+                val a = i * 1.0472f
+                val o = Offset(278f + 22f * kotlin.math.cos(a), 112f + 22f * kotlin.math.sin(a))
+                drawCircle(Color(0xFFFFFFFF), 17f, o); drawCircle(edge, 17f, o, style = Stroke(w - 1f))
             }
-            drawCircle(Color(0xFFF2B33D), 8f, Offset(268f, 128f))
+            drawCircle(Color(0xFFF2B33D), 13f, Offset(278f, 112f)); drawCircle(edge, 13f, Offset(278f, 112f), style = Stroke(w - 1f))
         }
     }
 }

@@ -81,7 +81,7 @@ fun OwlEditor(modifier: Modifier = Modifier) {
     Panel(stringResource(Res.string.owl_title), modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.Top) {
             // The preview wears the look being picked, whatever the rest of the app shows.
-            CompositionLocalProvider(LocalOwlLook provides look) { OwlMark(96.dp) }
+            CompositionLocalProvider(LocalOwlLook provides look) { OwlMark(150.dp) }
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Txt(stringResource(Res.string.owl_fur), Ruru.type.small, c.ink2)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -97,12 +97,12 @@ fun OwlEditor(modifier: Modifier = Modifier) {
                     for (acc in OwlAccessory.entries) {
                         val on = acc == look.accessory
                         Box(
-                            Modifier.heightIn(min = 36.dp).clip(Shapes.Row).background(if (on) c.bark else androidx.compose.ui.graphics.Color.Transparent)
-                                .border(1.dp, if (on) c.ink3 else c.line, Shapes.Row)
+                            Modifier.heightIn(min = 36.dp).clip(Shapes.Row).background(if (on) c.ink else androidx.compose.ui.graphics.Color.Transparent)
+                                .border(1.dp, if (on) c.ink else c.line, Shapes.Row)
                                 .clickable { store.set(look.copy(accessory = acc)) }
                                 .padding(horizontal = 12.dp, vertical = 7.dp),
                             contentAlignment = Alignment.Center,
-                        ) { Txt(stringResource(acc.label()), if (on) Ruru.type.bodyMedium else Ruru.type.body, if (on) c.ink else c.ink2, maxLines = 1) }
+                        ) { Txt(stringResource(acc.label()), if (on) Ruru.type.bodyMedium else Ruru.type.body, if (on) c.night else c.ink2, maxLines = 1) }
                     }
                 }
                 Txt(stringResource(Res.string.owl_note), Ruru.type.small, c.ink3)
