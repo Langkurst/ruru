@@ -18,6 +18,7 @@ Ruru stands on other people's careful work. Thank you.
 | [AutoEq](https://github.com/jaakkopasanen/AutoEq) | The "Tuned for QC Ultra" correction curve. | MIT |
 | [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) (Jonas Thedering and contributors) | Filters the sound on Windows for the Equaliser page. It is not bundled with Ruru: it is downloaded from SourceForge only when you press Download and install Equalizer APO, and it stays a separate program with its own licence. | GPL 2.0 or later (see its own page) |
 | [Mona Sans](https://github.com/github/mona-sans) | The typeface (`third_party/mona-sans/OFL.txt`). | SIL OFL 1.1 |
+| [Hubot Sans](https://github.com/github/hubot-sans) | The website's headlines (`third_party/hubot-sans/OFL.txt`). | SIL OFL 1.1 |
 | [Monaspace Neon](https://github.com/githubnext/monaspace) | Figures and status lines, cut down and renamed "Ruru Mono" as the licence asks for its reserved name (`third_party/monaspace/OFL.txt`). | SIL OFL 1.1 |
 | [EB Garamond](https://github.com/octaviopardo/EBGaramond12) | The website's app pictures only, cut down (`third_party/eb-garamond/OFL.txt`). | SIL OFL 1.1 |
 | [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform), [Kotlin](https://kotlinlang.org), [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines), [kotlinx-io](https://github.com/Kotlin/kotlinx-io) | The app framework and language. | Apache 2.0 |

@@ -66,5 +66,6 @@ internal fun owlMoodFor(state: AppState): OwlMood = owlMoodFor(state.phase, stat
 @Composable
 internal fun DeviceOwl(size: Dp, state: AppState, modifier: Modifier = Modifier) {
     val reactions = LocalOwlReactions.current
-    RuruOwl(size, modifier, mood = owlMoodFor(state), hop = reactions.hops, squint = reactions.squints, nod = reactions.nods)
+    val playing = MusicVisuals.enabled && state.headset.playback?.state == io.github.langkurst.ruru.core.PlaybackState.PLAYING
+    RuruOwl(size, modifier, mood = owlMoodFor(state), hop = reactions.hops, squint = reactions.squints, nod = reactions.nods, groove = playing)
 }

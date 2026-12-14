@@ -263,7 +263,7 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
       their width in any language; the end of the header gives way first. Remove opens its question right under the
       header, in one line with Remove and Cancel after it (and closes the editor if that was open). Under that the
       pane scrolls: flat sections with 20dp side and 16dp top and bottom padding and a `line-soft` hairline between
-      them, each headed by a group label. In order: NOW PLAYING (a 44dp cover with 6dp corners, the title 14 / 500,
+      them, each headed by a group label. In order: NOW PLAYING (since the player bar, see below, this section is not drawn on a computer; the card below is the phone's and the old Sound page's: a 44dp cover with 6dp corners, the title 14 / 500,
       "artist · album" in small ink-3, previous, play or pause and next as 28dp squares with a 1px line, and under
       them one mono 11sp row: the time, a 2dp bar filled in ink-2, the time left; it can be dragged where the
       playing app allows it); the volume as one control row; NOISE (Noise cancelling, Wind Block, Immersive Audio);
@@ -290,6 +290,27 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
 - No rows of equal cards, no stat tiles, no hero.
 - The first window is 1100 x 720, or 92% of the screen's work area (the screen without the taskbar or
   menu bar) when that is smaller, centred. A remembered window is also kept inside the work area.
+
+### Player bar
+
+The player is the hero of a music app, so it is on every page and not only on Sound. On a computer it is one bar along the bottom of the
+window, under the sidebar and the page, 84dp high, with a hairline on top and the bough colour behind it. It shows while the headphones are
+connected and there is a song, or the headphones list transport buttons or a volume.
+
+- Left, a third of the width: the cover (52dp, 6dp corners, fades in 180ms when the song changes) and the title (14 / 500, scrolls only when too long) over
+  "artist, album" (12 / 400 ink-3). With nothing playing it says "Nothing playing" in ink-3 and keeps the cover's note.
+- Middle, half of the width: previous, play or pause and next, centred, then the time track under them (the same ticks, scrubbing and
+  "2 min left" as the Now playing card, up to 520dp wide). Play or pause is the one ink pill (36dp, night glyph); previous and next are
+  30dp outlined circles. Every button has a 40dp tap area, 48dp on a phone. This is the order and place that Spotify, Apple Music and
+  YouTube Music use, so nobody has to learn it.
+- Right, a third: a small speaker, the volume slider and "22 of 31" in mono. It steps aside under 720dp.
+- A button goes to the playing app first and to the headphones' own transport only when the app will not take it, as the card does. Nothing
+  new is sent to the headphones.
+- On a phone (under 560dp) the bar is one slim 64dp row: cover (40dp), the words, and the three buttons, above the bottom tabs on every tab
+  except Headphones, which already opens with the full card. The track and the volume stay on the Headphones tab.
+- The Sound page's own NOW PLAYING section is not drawn on a computer, so the song is written once. The headphones' volume row stays there.
+- Kept free for later, off by default: a calm, moving effect behind the cover and words. The bar draws nothing but its own content, so one
+  can sit behind it without changing the layout.
 
 ## Pages
 
@@ -389,6 +410,17 @@ Switching listening mode: the spinner on the chosen row while the command is on 
 settling on it when the headphones confirm, and the activity line with the time it took. That is the one
 thing the app shows off. The website plays the same thing by itself in its live app window.
 
+## Website
+
+The site keeps the app's colours, Mona Sans for text and the eye yellow. Three things are the site's own:
+
+- **Hubot Sans** (GitHub, SIL OFL 1.1, variable weight) for the home page headline and section titles, weight 600, tracking -0.025em on the headline and -0.01em on titles. Nothing else uses it.
+- **The headline names the product, not a mood**: "The free, open source sound app for your headphones." Under it come one sentence on what you can do, a Download button, a "Browse shared equalisers" button, a line saying which headphones are tested, and a quiet invitation to share a profile or suggest a feature. No "first", "best" or "join us" claims.
+- **The hero is centred, led by the owl.** A floating bordered bar sits at the top. The owl is the art, with the particle field centred on it, and the two-line headline sits under it. Structure follows Raycast's home page; values are our own.
+- **Calm but alive.** The particle field turns at about a twentieth of its first speed. The owl follows the pointer and hops when clicked, the demo's equaliser bars move while music plays, and the hero parts arrive one after another over about a second. A download press draws a thin bar along the foot of the button for 1.5 s. Reduced motion shows none of it.
+
+Download marks are colour: Windows blue, Android green, Linux yellow. Apple's mark follows the text.
+
 ## Words
 
 Plain labels the Bose app's owners already know (Listening mode, Noise cancelling, Wind Block,
@@ -402,3 +434,11 @@ Inter, Geist, Instrument Serif, Space Grotesk, Fraunces or Newsreader; Cursor's 
 anywhere but group labels; serif in buttons, rows or sentences; 01 / 02 / 03 markers; animation on load
 outside the page stream-in and the website's demo; purple to blue gradients; emoji icons; Bose's logo,
 artwork or product photos.
+
+### Music visuals
+
+Three 1dp lines in the quiet text colour (11, 8 and 5% opacity, low enough to stay behind the words) drift behind the player bar over 14s, fading in and out over 180ms. Off by default, a desktop-only switch in Settings (`MusicVisuals.enabled`). The phase is read while drawing; nothing is composed when off, paused or on reduced motion. They never follow the audio: reading what plays needs the person's yes first.
+
+### Mini player
+
+The phone player bar in a 340dp panel (bough fill, hairline border, no shadow), 16dp in from the bottom right of the work area. Its window is on top, cannot be focused or resized, and exists only while the main window is minimised and the Settings switch is on.

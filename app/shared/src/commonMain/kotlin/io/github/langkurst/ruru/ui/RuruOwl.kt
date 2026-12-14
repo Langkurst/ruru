@@ -3,6 +3,8 @@ package io.github.langkurst.ruru.ui
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.drawscope.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -70,8 +72,12 @@ fun RuruOwl(
     blink: Int = 0,
     squint: Int = 0,
     nod: Int = 0,
+    groove: Boolean = false,
 ) {
     val reduce = LocalReduceMotion.current
+    // Music visuals: a slow sway while a song plays. The strength eases in and out over 180 ms and is read while drawing.
+    val sway = remember { androidx.compose.animation.core.Animatable(0f) }
+    LaunchedEffect(groove && !reduce) { sway.animateTo(if (groove && !reduce) 1f else 0f, androidx.compose.animation.core.tween(Motion.BASE_MS)) }
     val clock = remember { OwlClock(mood) }
     val small = size <= SMALL_OWL_AT_MOST
     val first = remember { intArrayOf(hop, blink, squint, nod) }
@@ -90,5 +96,14 @@ fun RuruOwl(
     LaunchedEffect(nod) { if (nod != first[3] && !reduce) clock.start(OwlReaction.Nod) }
     if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("RuruOwl") }
     val look = LocalOwlLook.current
-    Canvas(modifier.size(size)) { drawOwl(clock.pose(reduce), small, look) }
+    Canvas(modifier.size(size)) {
+        val strength = sway.value
+        if (strength == 0f) {
+            drawOwl(clock.pose(reduce), small, look)
+        } else {
+            // A 2.4 s sway of up to 4 degrees about the feet, the way a head moves to a slow beat.
+            val angle = strength * 4f * kotlin.math.sin(clock.time / 2_400.0 * 2 * kotlin.math.PI).toFloat()
+            rotate(angle, Offset(this.size.width / 2f, this.size.height)) { drawOwl(clock.pose(reduce), small, look) }
+        }
+    }
 }

@@ -196,7 +196,7 @@ class LibraryFixRound2Test {
         until("all twenty reached") {
             val u = m.ui.value
             if (u.showSaved && u.answered && !u.loading && !u.loadingMore && u.next != null && rounds < 10) { rounds++; m.loadMore() }
-            u.profiles.size == 20 && u.next == null
+            u.profiles.size == 20 && u.next == null && u.saved == ids.drop(100) // the drop lands a moment after the last page on a busy runner
         }
         assertEquals(ids.drop(100), m.ui.value.saved, "the hundred the library no longer has are dropped")
         assertTrue(rounds <= 3, "no more asks than there are chunks: $rounds")

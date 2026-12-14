@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The player bar along the bottom of every page. -->
+    <string name="player_label">Player</string>
+    <string name="player_nothing">Nothing playing</string>
+    <string name="desktop_music_visuals">Music visuals</string>
+    <string name="desktop_music_visuals_hint">Slow lines drift across the player while a song plays. It does not listen to the sound. Off by default.</string>
+    <string name="desktop_mini_player">Mini player when minimised</string>
+    <string name="desktop_mini_player_hint">A small player sits in the corner of the screen while Ruru is minimised. It never takes the keyboard focus.</string>
+</resources>
