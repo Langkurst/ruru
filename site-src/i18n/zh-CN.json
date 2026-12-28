@@ -139,7 +139,7 @@
   "cmp.account.ruru": "不需要",
   "cmp.account.bose": "可选",
   "cmp.internet": "联网",
-  "cmp.internet.ruru": "仅在你要求时：更新、Equalizer APO",
+  "cmp.internet.ruru": "仅在你要求时：更新、Equalizer APO、共享配置",
   "cmp.internet.bose": "使用",
   "cmp.size": "在 iPhone 上的大小",
   "cmp.size.ruru": "12 MB",
@@ -181,7 +181,7 @@
 
   "priv.title": "隐私",
   "priv.p1": "Ruru 与你的耳机通信。只有当你按下按钮时才会联网。“检查更新”会向 GitHub 查询最新版本并下载。在 Windows 上，“下载并安装 Equalizer APO”只会从 SourceForge 获取这一个程序，并在打开前先检查它。",
-  "priv.p2": "没有账号，没有跟踪，也没有崩溃报告。Android 版应用完全不能使用互联网。",
+  "priv.p2": "没有账号，没有跟踪，也没有崩溃报告。浏览共享的均衡器配置或为其点赞时，Ruru 也会联网。在 Android 和 iPhone 上，只有这时才会联网。",
   "priv.p3": "本网站没有 Cookie，也没有跟踪。它只会向 GitHub 查询哪个版本是最新的。",
 
   "support.title": "支持",

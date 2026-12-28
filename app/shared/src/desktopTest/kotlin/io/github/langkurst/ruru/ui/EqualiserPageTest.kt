@@ -130,7 +130,7 @@ class EqualiserPageTest {
         repeat(4) { frame() }
         val parametric = frame()
         assertNotEquals(graphic, parametric.hashCode(), "switching the editor changed nothing on screen")
-        eq.applyPreset(io.github.langkurst.ruru.dsp.BuiltInPresets.QC_ULTRA_ID)
+        eq.applyPreset(io.github.langkurst.ruru.dsp.BuiltInPresets.PODCAST_ID)
         repeat(4) { frame() }
         // The backend answers on its own thread; wait for that answer instead of reading the status at once.
         runBlocking { withTimeout(5_000) { eq.settle(); eq.ui.first { it.status == EqBackendStatus.On } } }

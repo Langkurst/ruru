@@ -12,8 +12,29 @@ import kotlin.test.assertTrue
 class ProEqTest {
     private val flat = ProEqState(enabled = true)
 
-    private val tuned: ProEqState =
-        ProEqPreset.builtIn.first { it.id == BuiltInPresets.QC_ULTRA_ID }.applyTo(ProEqState(enabled = true))
+    /**
+     * Ten bands made up for these tests, played as a preset: both shelf kinds, a frequency with a
+     * fraction, and a preamp that asks for more than the headroom allows.
+     */
+    private val tenBands = EqPreset(
+        id = "ten",
+        name = "Ten",
+        bands = listOf(
+            ParametricBand(70.0, 3.0, 0.8, FilterType.LOW_SHELF),
+            ParametricBand(40.0, 0.5, 1.4),
+            ParametricBand(140.0, -1.5, 1.1),
+            ParametricBand(320.0, -2.0, 1.8),
+            ParametricBand(650.0, 0.8, 2.2),
+            ParametricBand(1250.5, 1.6, 3.0),
+            ParametricBand(2900.0, -1.2, 4.5),
+            ParametricBand(4400.0, 2.2, 2.6),
+            ParametricBand(7000.0, -0.7, 5.0),
+            ParametricBand(11000.0, -2.5, 0.9, FilterType.HIGH_SHELF),
+        ),
+        preampDb = -1.0,
+    )
+
+    private val ten: ProEqState = ProEqPreset.fromEqPreset(tenBands).applyTo(ProEqState(enabled = true))
 
     private val custom = ProEqState(
         enabled = true,
@@ -33,14 +54,14 @@ class ProEqTest {
     @Test
     fun `apo golden output`() {
         assertEquals(EqGolden.apoFlat, ApoConfigWriter.write(flat))
-        assertEquals(EqGolden.apoTuned, ApoConfigWriter.write(tuned))
+        assertEquals(EqGolden.apoTen, ApoConfigWriter.write(ten))
         assertEquals(EqGolden.apoCustom, ApoConfigWriter.write(custom))
     }
 
     @Test
     fun `pipewire golden output`() {
         assertEquals(EqGolden.pwFlat, FilterChainWriter.write(flat, target))
-        assertEquals(EqGolden.pwTuned, FilterChainWriter.write(tuned, target))
+        assertEquals(EqGolden.pwTen, FilterChainWriter.write(ten, target))
         assertEquals(EqGolden.pwCustom, FilterChainWriter.write(custom, target))
     }
 
@@ -96,7 +117,7 @@ class ProEqTest {
     @Test
     fun `headroom keeps the summed peak at or below 0 dB`() {
         val states = ArrayList<ProEqState>()
-        states += tuned
+        states += ten
         states += custom
         states += flat.copy(graphicGainsDb = List(10) { 12.0 })
         states += flat.copy(graphicGainsDb = List(10) { if (it % 2 == 0) 12.0 else -12.0 })
@@ -240,11 +261,11 @@ class ProEqTest {
     fun `AutoEq import to parametric to APO and back gives the same bands`() {
         val autoEq = """
             Preamp: -6.0 dB
-            Filter 1: ON LSC Fc 105 Hz Gain -3.0 dB Q 0.70
-            Filter 2: ON PK Fc 5032 Hz Gain 2.8 dB Q 3.69
-            Filter 3: ON PK Fc 156 Hz Gain 1.5 dB Q 1.61
-            Filter 4: ON HSC Fc 10000 Hz Gain 2.7 dB Q 0.70
-            Filter 5: ON PK Fc 1633.5 Hz Gain 2.6 dB Q 3.51
+            Filter 1: ON LSC Fc 90 Hz Gain -2.0 dB Q 0.80
+            Filter 2: ON PK Fc 4200 Hz Gain 2.4 dB Q 2.75
+            Filter 3: ON PK Fc 180 Hz Gain 1.2 dB Q 1.35
+            Filter 4: ON HSC Fc 9000 Hz Gain 1.8 dB Q 0.80
+            Filter 5: ON PK Fc 1250.5 Hz Gain 2.1 dB Q 3.25
         """.trimIndent()
         val (store, preset) = PresetStore().importAutoEq(autoEq, "My AutoEq")
         assertEquals("My AutoEq", preset.name)
@@ -258,16 +279,35 @@ class ProEqTest {
         val back = AutoEqParser.parse(apo, "back", "back")
         assertEquals(state.outputBands(), back.bands)
         assertEquals(state.desktopPreampDb(), back.preampDb, 0.0)
-        assertTrue(apo.contains("Fc 1633.5 Hz"))
+        assertTrue(apo.contains("Fc 1250.5 Hz"))
     }
 
     @Test
-    fun `the built-in QC Ultra preset survives the APO round trip`() {
-        val original = BuiltInPresets.tunedForQcUltra
-        val back = AutoEqParser.parse(ApoConfigWriter.write(tuned), "b", "b")
-        assertEquals(original.bands, back.bands)
-        // Never louder than AutoEq's own preamp, so never clips.
-        assertTrue(back.preampDb <= original.preampDb + 1e-9, "${back.preampDb} vs ${original.preampDb}")
+    fun `a preset survives the APO round trip`() {
+        // Flat writes no filter lines, so there is nothing to read back.
+        for (original in BuiltInPresets.all.filter { it.id != BuiltInPresets.FLAT_ID } + tenBands) {
+            val state = ProEqPreset.fromEqPreset(original).applyTo(ProEqState(enabled = true))
+            val back = AutoEqParser.parse(ApoConfigWriter.write(state), "b", "b")
+            assertEquals(original.bands, back.bands, original.id)
+            // Never louder than the preset's own preamp, so never clips.
+            assertTrue(back.preampDb <= original.preampDb + 1e-9, "${original.id}: ${back.preampDb} vs ${original.preampDb}")
+        }
+    }
+
+    @Test
+    fun `a save that names the preset taken out after 0_3_9 reads cleanly and keeps its sound`() {
+        // "qc_ultra" was a built-in up to 0.3.9. A save made while it played holds that id and the bands themselves.
+        val old = ten.copy(activePresetId = "qc_ultra")
+        val back = ProEqState.decode(old.encode())
+        assertEquals(old.bands, back.bands)
+        assertEquals(old.preampDb, back.preampDb, 0.0)
+        assertEquals(old.enabled, back.enabled)
+
+        val store = PresetStore.decode("""{"saved":[],"perHeadset":{"my headphones":"qc_ultra","other pair":"bass"}}""")
+        assertNull(store.byId(back.activePresetId), "it is no longer a preset, so the page calls the sound Custom")
+        assertNull(store.presetIdFor("My Headphones"), "nothing is played over the sound when these headphones connect")
+        assertEquals(BuiltInPresets.BASS_ID, store.presetIdFor("Other pair"), "what other headphones remember is kept")
+        assertEquals(store, PresetStore.decode(store.encode()))
     }
 
     @Test
@@ -294,7 +334,7 @@ class ProEqTest {
     fun `state serialises and deserialises`() {
         val s = custom.copy(preampDb = -3.5, autoPreamp = false, limiterEnabled = false, activePresetId = "user-1")
         assertEquals(s, ProEqState.decode(s.encode()))
-        assertEquals(tuned, ProEqState.decode(tuned.encode()))
+        assertEquals(ten, ProEqState.decode(ten.encode()))
         assertEquals(ProEqState(), ProEqState.decode("not json"))
         assertEquals(ProEqState(), ProEqState.decode(null))
         assertEquals(ProEqState(), ProEqState.decode("{}"))
@@ -353,7 +393,7 @@ class ProEqTest {
         val (_, c) = after.saveNew("C", flat)
         assertEquals("user-1", c.id)
         // Built-in ids work for a headset; unknown ids and blank names are ignored.
-        assertEquals(BuiltInPresets.QC_ULTRA_ID, after.withPresetFor("Headset 3", BuiltInPresets.QC_ULTRA_ID).presetIdFor("Headset 3"))
+        assertEquals(BuiltInPresets.BASS_ID, after.withPresetFor("Headset 3", BuiltInPresets.BASS_ID).presetIdFor("Headset 3"))
         assertEquals(after, after.withPresetFor("Headset 3", "missing"))
         assertEquals(after, after.withPresetFor("   ", BuiltInPresets.FLAT_ID))
         assertNull(after.withPresetFor("Headset 2", null).presetIdFor("Headset 2"))

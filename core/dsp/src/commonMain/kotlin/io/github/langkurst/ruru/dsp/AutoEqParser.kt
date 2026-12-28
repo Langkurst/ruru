@@ -9,9 +9,9 @@ import kotlin.math.roundToInt
  *
  * ```
  * Preamp: -6.4 dB
- * Filter 1: ON PK Fc 105 Hz Gain -3.2 dB Q 0.70
- * Filter 2: ON LSC Fc 105 Hz Gain -3.0 dB Q 0.70
- * Filter 3: ON HSC Fc 10000 Hz Gain 2.7 dB Q 0.70
+ * Filter 1: ON PK Fc 120 Hz Gain -3.2 dB Q 0.80
+ * Filter 2: ON LSC Fc 90 Hz Gain -2.0 dB Q 0.80
+ * Filter 3: ON HSC Fc 9000 Hz Gain 1.8 dB Q 0.80
  * ```
  *
  * `PK` = peaking, `LSC` = low shelf, `HSC` = high shelf. AutoEq's shelves are the RBJ Q-form

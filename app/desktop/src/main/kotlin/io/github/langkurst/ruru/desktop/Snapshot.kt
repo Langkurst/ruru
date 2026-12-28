@@ -204,7 +204,7 @@ fun main(args: Array<String>) {
     val proEq = ProEqModel(MemorySettingsStore(), scope, real = fake, demoBackend = { fake }, saveMs = 0, debounceMs = 0)
     if (demo) proEq.setDemo(true)
     if (args.firstOrNull { it.startsWith("--eq-view=") }?.substringAfter('=') == "parametric") {
-        proEq.applyPreset(BuiltInPresets.QC_ULTRA_ID)
+        proEq.applyPreset(BuiltInPresets.PODCAST_ID)
     } else {
         listOf(4.0, 3.5, 2.0, 0.0, -1.5, 0.0, 1.0, 2.5, 3.0, 1.5).forEachIndexed { i, g -> proEq.setGraphicGain(i, g) }
     }

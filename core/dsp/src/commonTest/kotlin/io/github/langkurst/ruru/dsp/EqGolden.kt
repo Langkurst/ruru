@@ -50,21 +50,21 @@ context.modules = [
 ]
 """.lf()
 
-    val apoTuned = """# Written by Ruru. Changes are overwritten.
-Preamp: -2.9 dB
-Filter 1: ON LSC Fc 105 Hz Gain -3.0 dB Q 0.70
-Filter 2: ON PK Fc 5032 Hz Gain 2.8 dB Q 3.69
-Filter 3: ON PK Fc 156 Hz Gain 1.5 dB Q 1.61
-Filter 4: ON PK Fc 94 Hz Gain -2.4 dB Q 2.32
-Filter 5: ON PK Fc 2373 Hz Gain -2.8 dB Q 5.58
-Filter 6: ON HSC Fc 10000 Hz Gain 2.7 dB Q 0.70
-Filter 7: ON PK Fc 1633 Hz Gain 2.6 dB Q 3.51
-Filter 8: ON PK Fc 491 Hz Gain -1.1 dB Q 2.50
-Filter 9: ON PK Fc 2194 Hz Gain -1.0 dB Q 3.76
-Filter 10: ON PK Fc 36 Hz Gain -0.5 dB Q 2.83
+    val apoTen = """# Written by Ruru. Changes are overwritten.
+Preamp: -3.4 dB
+Filter 1: ON LSC Fc 70 Hz Gain 3.0 dB Q 0.80
+Filter 2: ON PK Fc 40 Hz Gain 0.5 dB Q 1.40
+Filter 3: ON PK Fc 140 Hz Gain -1.5 dB Q 1.10
+Filter 4: ON PK Fc 320 Hz Gain -2.0 dB Q 1.80
+Filter 5: ON PK Fc 650 Hz Gain 0.8 dB Q 2.20
+Filter 6: ON PK Fc 1250.5 Hz Gain 1.6 dB Q 3.00
+Filter 7: ON PK Fc 2900 Hz Gain -1.2 dB Q 4.50
+Filter 8: ON PK Fc 4400 Hz Gain 2.2 dB Q 2.60
+Filter 9: ON PK Fc 7000 Hz Gain -0.7 dB Q 5.00
+Filter 10: ON HSC Fc 11000 Hz Gain -2.5 dB Q 0.90
 """.lf()
 
-    val pwTuned = """# Written by Ruru. Changes are overwritten.
+    val pwTen = """# Written by Ruru. Changes are overwritten.
 context.spa-libs = {
     audio.convert.* = audioconvert/libspa-audioconvert
     support.*       = support/libspa-support
@@ -83,17 +83,17 @@ context.modules = [
             media.name = "Ruru EQ"
             filter.graph = {
                 nodes = [
-                    { type = builtin name = eq_pre label = linear control = { "Mult" = 0.716143 "Add" = 0.0 } }
-                    { type = builtin name = eq_band_1 label = bq_lowshelf control = { "Freq" = 105.0 "Q" = 0.70 "Gain" = -3.0 } }
-                    { type = builtin name = eq_band_2 label = bq_peaking control = { "Freq" = 5032.0 "Q" = 3.69 "Gain" = 2.8 } }
-                    { type = builtin name = eq_band_3 label = bq_peaking control = { "Freq" = 156.0 "Q" = 1.61 "Gain" = 1.5 } }
-                    { type = builtin name = eq_band_4 label = bq_peaking control = { "Freq" = 94.0 "Q" = 2.32 "Gain" = -2.4 } }
-                    { type = builtin name = eq_band_5 label = bq_peaking control = { "Freq" = 2373.0 "Q" = 5.58 "Gain" = -2.8 } }
-                    { type = builtin name = eq_band_6 label = bq_highshelf control = { "Freq" = 10000.0 "Q" = 0.70 "Gain" = 2.7 } }
-                    { type = builtin name = eq_band_7 label = bq_peaking control = { "Freq" = 1633.0 "Q" = 3.51 "Gain" = 2.6 } }
-                    { type = builtin name = eq_band_8 label = bq_peaking control = { "Freq" = 491.0 "Q" = 2.50 "Gain" = -1.1 } }
-                    { type = builtin name = eq_band_9 label = bq_peaking control = { "Freq" = 2194.0 "Q" = 3.76 "Gain" = -1.0 } }
-                    { type = builtin name = eq_band_10 label = bq_peaking control = { "Freq" = 36.0 "Q" = 2.83 "Gain" = -0.5 } }
+                    { type = builtin name = eq_pre label = linear control = { "Mult" = 0.676083 "Add" = 0.0 } }
+                    { type = builtin name = eq_band_1 label = bq_lowshelf control = { "Freq" = 70.0 "Q" = 0.80 "Gain" = 3.0 } }
+                    { type = builtin name = eq_band_2 label = bq_peaking control = { "Freq" = 40.0 "Q" = 1.40 "Gain" = 0.5 } }
+                    { type = builtin name = eq_band_3 label = bq_peaking control = { "Freq" = 140.0 "Q" = 1.10 "Gain" = -1.5 } }
+                    { type = builtin name = eq_band_4 label = bq_peaking control = { "Freq" = 320.0 "Q" = 1.80 "Gain" = -2.0 } }
+                    { type = builtin name = eq_band_5 label = bq_peaking control = { "Freq" = 650.0 "Q" = 2.20 "Gain" = 0.8 } }
+                    { type = builtin name = eq_band_6 label = bq_peaking control = { "Freq" = 1250.5 "Q" = 3.00 "Gain" = 1.6 } }
+                    { type = builtin name = eq_band_7 label = bq_peaking control = { "Freq" = 2900.0 "Q" = 4.50 "Gain" = -1.2 } }
+                    { type = builtin name = eq_band_8 label = bq_peaking control = { "Freq" = 4400.0 "Q" = 2.60 "Gain" = 2.2 } }
+                    { type = builtin name = eq_band_9 label = bq_peaking control = { "Freq" = 7000.0 "Q" = 5.00 "Gain" = -0.7 } }
+                    { type = builtin name = eq_band_10 label = bq_highshelf control = { "Freq" = 11000.0 "Q" = 0.90 "Gain" = -2.5 } }
                 ]
                 links = [
                     { output = "eq_pre:Out" input = "eq_band_1:In" }

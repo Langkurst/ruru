@@ -7,7 +7,7 @@ package io.github.langkurst.ruru.dsp
  * # Written by Ruru. Changes are overwritten.
  * Device: <part of the output's name>      (only when a device is given)
  * Preamp: -3.0 dB
- * Filter 1: ON PK Fc 105 Hz Gain -3.0 dB Q 0.70
+ * Filter 1: ON PK Fc 120 Hz Gain -3.2 dB Q 0.80
  * ```
  *
  * `PK` peaking, `LSC` low shelf, `HSC` high shelf. Values are rounded to what is printed and
