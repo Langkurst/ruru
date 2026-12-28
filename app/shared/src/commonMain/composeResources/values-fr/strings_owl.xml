@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The owl editor on the Library page. -->
+    <string name="owl_open">Habiller la chouette</string>
+    <string name="owl_title">Ta chouette</string>
+    <string name="owl_done">Terminé</string>
+    <string name="owl_fur">Plumage</string>
+    <string name="owl_none">Simple</string>
+    <string name="owl_beanie">Bonnet</string>
+    <string name="owl_top_hat">Haut-de-forme</string>
+    <string name="owl_bow">Nœud papillon</string>
+    <string name="owl_glasses">Lunettes</string>
+    <string name="owl_scarf">Écharpe</string>
+    <string name="owl_crown">Couronne</string>
+    <string name="owl_flower">Fleur</string>
+    <string name="owl_note">Enregistré sur cet appareil. Aucun compte nécessaire.</string>
+</resources>

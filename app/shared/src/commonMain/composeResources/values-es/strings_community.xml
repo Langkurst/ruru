@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">Comentarios</string>
+    <string name="community_title">Comentarios sobre %1$s</string>
+    <string name="community_intro">Inicia sesión para votar y comentar. No necesitas una cuenta para explorar ni usar perfiles.</string>
+    <string name="community_email">Tu correo</string>
+    <string name="community_send_code">Envíame un código</string>
+    <string name="community_code_sent">Te enviamos un código por correo. Dura 15 minutos.</string>
+    <string name="community_code">Código del correo</string>
+    <string name="community_sign_in">Iniciar sesión</string>
+    <string name="community_name_hint">Elige un nombre que verán los demás: de 3 a 20 letras, dígitos, - o _</string>
+    <string name="community_save_name">Guardar nombre</string>
+    <string name="community_signed_in">Sesión iniciada como %1$s</string>
+    <string name="community_sign_out">Cerrar sesión</string>
+    <string name="community_compose">Di algo sobre este perfil</string>
+    <string name="community_post">Publicar</string>
+    <string name="community_empty">Aún no hay comentarios. Sé el primero.</string>
+    <string name="community_removed">Eliminado</string>
+    <string name="community_report">Denunciar</string>
+    <string name="community_reply">Responder</string>
+    <string name="community_delete">Borrar</string>
+    <string name="community_downvote">No es para mí</string>
+    <string name="community_noted_report">Gracias. Tres denuncias ocultan un comentario hasta que el propietario lo revise.</string>
+    <string name="community_noted_down">Anotado. Los votos negativos solo cambian el orden.</string>
+    <string name="community_close">Cerrar</string>
+    <string name="community_account_note">Ruru guarda tu nombre, tus votos y comentarios, y una copia cifrada de tu correo para que puedas volver a entrar, nunca la dirección en sí.</string>
+    <string name="community_delete_account">Borrar mi cuenta</string>
+    <string name="community_err_offline">No se pudo conectar con la biblioteca. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="community_err_code">Ese código no es correcto o ha caducado. Pide uno nuevo.</string>
+    <string name="community_err_refused">No se aceptó. Revísalo, quita los enlaces e inténtalo de nuevo.</string>
+    <string name="community_err_sign_in">Inicia sesión de nuevo.</string>
+    <string name="community_err_new">Esto necesita un nombre, y algunas acciones una cuenta de más de un día.</string>
+    <string name="community_err_taken">Ese nombre ya está en uso, o ya dijiste eso aquí.</string>
+    <string name="community_err_many">Demasiados intentos. Inténtalo más tarde.</string>
+    <string name="community_err_off">El inicio de sesión aún no está activado.</string>
+    <string name="community_err_other">Algo salió mal. Inténtalo de nuevo.</string>
+</resources>

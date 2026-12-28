@@ -8,4 +8,6 @@
     <string name="library_link_title">Biblioteca compartida</string>
     <string name="library_link_body">Perfiles que otras personas han compartido para tus auriculares, los más votados primero.</string>
     <string name="library_browse_page">Explorar la biblioteca compartida</string>
+    <string name="library_intro">Ajustes de sonido compartidos para tus auriculares. Pulsa Agregar para quedarte con uno, o abre su menú y elige Probar para oírlo antes. Vota con la flecha para que los buenos suban.</string>
+    <string name="library_for_all">Todos los auriculares</string>
 </resources>

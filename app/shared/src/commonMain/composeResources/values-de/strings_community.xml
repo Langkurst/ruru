@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">Kommentare</string>
+    <string name="community_title">Kommentare zu %1$s</string>
+    <string name="community_intro">Melde dich an, um abzustimmen und zu kommentieren. Zum Stöbern und Benutzen brauchst du kein Konto.</string>
+    <string name="community_email">Deine E-Mail</string>
+    <string name="community_send_code">Code per E-Mail senden</string>
+    <string name="community_code_sent">Wir haben dir einen Code gemailt. Er gilt 15 Minuten.</string>
+    <string name="community_code">Code aus der E-Mail</string>
+    <string name="community_sign_in">Anmelden</string>
+    <string name="community_name_hint">Wähle einen Namen, den andere sehen: 3 bis 20 Buchstaben, Ziffern, - oder _</string>
+    <string name="community_save_name">Name speichern</string>
+    <string name="community_signed_in">Angemeldet als %1$s</string>
+    <string name="community_sign_out">Abmelden</string>
+    <string name="community_compose">Schreib etwas zu diesem Profil</string>
+    <string name="community_post">Senden</string>
+    <string name="community_empty">Noch keine Kommentare. Sei der Erste.</string>
+    <string name="community_removed">Entfernt</string>
+    <string name="community_report">Melden</string>
+    <string name="community_reply">Antworten</string>
+    <string name="community_delete">Löschen</string>
+    <string name="community_downvote">Nichts für mich</string>
+    <string name="community_noted_report">Danke. Drei Meldungen blenden einen Kommentar aus, bis der Betreiber ihn geprüft hat.</string>
+    <string name="community_noted_down">Notiert. Abwertungen ändern nur die Reihenfolge.</string>
+    <string name="community_close">Schließen</string>
+    <string name="community_account_note">Ruru speichert deinen Namen, deine Stimmen und Kommentare und eine verschlüsselte Kopie deiner E-Mail, damit du dich wieder anmelden kannst, nie die Adresse selbst.</string>
+    <string name="community_delete_account">Mein Konto löschen</string>
+    <string name="community_err_offline">Die Bibliothek ist nicht erreichbar. Prüfe die Verbindung und versuche es erneut.</string>
+    <string name="community_err_code">Der Code stimmt nicht oder ist abgelaufen. Fordere einen neuen an.</string>
+    <string name="community_err_refused">Das wurde nicht angenommen. Prüfe es, lass Links weg und versuche es erneut.</string>
+    <string name="community_err_sign_in">Bitte melde dich erneut an.</string>
+    <string name="community_err_new">Dafür brauchst du einen Namen, manche Aktionen ein Konto, das einen Tag alt ist.</string>
+    <string name="community_err_taken">Der Name ist vergeben, oder du hast das hier schon geschrieben.</string>
+    <string name="community_err_many">Zu viele Versuche. Bitte später erneut versuchen.</string>
+    <string name="community_err_off">Die Anmeldung ist noch nicht eingeschaltet.</string>
+    <string name="community_err_other">Etwas ist schiefgelaufen. Bitte versuche es erneut.</string>
+</resources>

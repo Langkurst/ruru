@@ -107,7 +107,7 @@ class LibraryTest {
         for (bad in listOf("", "not json", "[]", "{}", """{"profiles":"no"}""", """{"profiles":{}}""", "null", "<html>")) assertNull(LibraryClient.parsePage(bad), bad)
         assertEquals(41, LibraryClient.parseVotes("""{"votes":41}"""))
         assertNull(LibraryClient.parseVotes("""{"votes":"41"}"""))
-        assertNull(LibraryClient.parseVotes("""{"votes":-1}"""))
+        assertEquals(-1, LibraryClient.parseVotes("""{"votes":-1}"""))
         assertNull(LibraryClient.parseVotes("{}"))
         assertNull(LibraryClient.parseVotes("nope"))
     }

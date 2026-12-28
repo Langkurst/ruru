@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The optional community side of the Library page: sign-in by emailed code, comments and the downvote. -->
+    <string name="community_menu">コメント</string>
+    <string name="community_title">%1$s へのコメント</string>
+    <string name="community_intro">投票やコメントにはサインインが必要です。プロファイルの閲覧や使用にアカウントは不要です。</string>
+    <string name="community_email">メールアドレス</string>
+    <string name="community_send_code">コードをメールで送る</string>
+    <string name="community_code_sent">コードをメールで送りました。15分間有効です。</string>
+    <string name="community_code">メールのコード</string>
+    <string name="community_sign_in">サインイン</string>
+    <string name="community_name_hint">他の人に見える名前を決めてください：3〜20文字の英数字、- または _</string>
+    <string name="community_save_name">名前を保存</string>
+    <string name="community_signed_in">%1$s でサインイン中</string>
+    <string name="community_sign_out">サインアウト</string>
+    <string name="community_compose">このプロファイルについて書く</string>
+    <string name="community_post">投稿</string>
+    <string name="community_empty">まだコメントはありません。最初の1人になりましょう。</string>
+    <string name="community_removed">削除済み</string>
+    <string name="community_report">報告</string>
+    <string name="community_reply">返信</string>
+    <string name="community_delete">削除</string>
+    <string name="community_downvote">合わない</string>
+    <string name="community_noted_report">ありがとうございます。3件の報告で、オーナーが確認するまでコメントを非表示にします。</string>
+    <string name="community_noted_down">記録しました。低評価は並び順だけを変えます。</string>
+    <string name="community_close">閉じる</string>
+    <string name="community_account_note">Ruru は名前、投票、コメントと、再サインイン用にメールを変換したものを保管します。アドレスそのものは保管しません。</string>
+    <string name="community_delete_account">アカウントを削除</string>
+    <string name="community_err_offline">ライブラリに接続できません。通信を確認してもう一度お試しください。</string>
+    <string name="community_err_code">コードが違うか、期限切れです。新しいコードを請求してください。</string>
+    <string name="community_err_refused">受け付けられませんでした。内容を確認し、リンクを外してもう一度お試しください。</string>
+    <string name="community_err_sign_in">もう一度サインインしてください。</string>
+    <string name="community_err_new">名前が必要です。操作によっては作成から1日たったアカウントが必要です。</string>
+    <string name="community_err_taken">その名前は使われているか、すでにここに書いています。</string>
+    <string name="community_err_many">試行が多すぎます。後でもう一度お試しください。</string>
+    <string name="community_err_off">サインインはまだ有効になっていません。</string>
+    <string name="community_err_other">問題が起きました。もう一度お試しください。</string>
+</resources>

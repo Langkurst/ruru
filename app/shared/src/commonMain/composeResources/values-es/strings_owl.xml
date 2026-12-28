@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The owl editor on the Library page. -->
+    <string name="owl_open">Vestir al búho</string>
+    <string name="owl_title">Tu búho</string>
+    <string name="owl_done">Listo</string>
+    <string name="owl_fur">Plumaje</string>
+    <string name="owl_none">Sencillo</string>
+    <string name="owl_beanie">Gorro</string>
+    <string name="owl_top_hat">Chistera</string>
+    <string name="owl_bow">Pajarita</string>
+    <string name="owl_glasses">Gafas</string>
+    <string name="owl_scarf">Bufanda</string>
+    <string name="owl_crown">Corona</string>
+    <string name="owl_flower">Flor</string>
+    <string name="owl_note">Se guarda en este dispositivo. No hace falta cuenta.</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The owl editor on the Library page. -->
+    <string name="owl_open">给猫头鹰换装</string>
+    <string name="owl_title">你的猫头鹰</string>
+    <string name="owl_done">完成</string>
+    <string name="owl_fur">羽色</string>
+    <string name="owl_none">朴素</string>
+    <string name="owl_beanie">毛线帽</string>
+    <string name="owl_top_hat">礼帽</string>
+    <string name="owl_bow">领结</string>
+    <string name="owl_glasses">眼镜</string>
+    <string name="owl_scarf">围巾</string>
+    <string name="owl_crown">王冠</string>
+    <string name="owl_flower">花</string>
+    <string name="owl_note">保存在此设备上，无需账号。</string>
+</resources>

@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.ui
 
+import io.github.langkurst.ruru.app.settings.createSettingsStore
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.animateColorAsState
@@ -217,7 +218,8 @@ fun RuruScreen(
     // The Library page is a row in the sidebar (or a card on the phone's Sound tab); the Equaliser page's link goes to it too.
     val openLibrary: (() -> Unit)? = if (library == null) null else model::openLibrary
     val owlReactions = remember { OwlReactions() }
-    CompositionLocalProvider(LocalOwlReactions provides owlReactions, LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
+    val owlLookStore = remember { OwlLookStore(createSettingsStore()) }
+    CompositionLocalProvider(LocalOwlLookStore provides owlLookStore, LocalOwlLook provides owlLookStore.look, LocalOwlReactions provides owlReactions, LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night).then(modifier)) {
         if (maxWidth >= DeskMinWidth) {
             // A computer window: sidebar and pages, as in docs/DESIGN.md.

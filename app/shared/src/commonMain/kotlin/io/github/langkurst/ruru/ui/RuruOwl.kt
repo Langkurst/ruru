@@ -95,14 +95,15 @@ fun RuruOwl(
     LaunchedEffect(squint) { if (squint != first[2] && !reduce) clock.start(OwlReaction.Squint) }
     LaunchedEffect(nod) { if (nod != first[3] && !reduce) clock.start(OwlReaction.Nod) }
     if (RecomposeProbe.enabled) SideEffect { RecomposeProbe.note("RuruOwl") }
+    val look = LocalOwlLook.current
     Canvas(modifier.size(size)) {
         val strength = sway.value
         if (strength == 0f) {
-            drawOwl(clock.pose(reduce), small)
+            drawOwl(clock.pose(reduce), small, look)
         } else {
             // A 2.4 s sway of up to 4 degrees about the feet, the way a head moves to a slow beat.
             val angle = strength * 4f * kotlin.math.sin(clock.time / 2_400.0 * 2 * kotlin.math.PI).toFloat()
-            rotate(angle, Offset(this.size.width / 2f, this.size.height)) { drawOwl(clock.pose(reduce), small) }
+            rotate(angle, Offset(this.size.width / 2f, this.size.height)) { drawOwl(clock.pose(reduce), small, look) }
         }
     }
 }

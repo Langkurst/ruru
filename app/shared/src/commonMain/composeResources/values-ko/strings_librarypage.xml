@@ -8,4 +8,6 @@
     <string name="library_link_title">공유 라이브러리</string>
     <string name="library_link_body">다른 사람이 내 헤드폰용으로 공유한 프로필을 추천이 많은 순서로 보여 줍니다.</string>
     <string name="library_browse_page">공유 라이브러리 둘러보기</string>
+    <string name="library_intro">헤드폰용 공유 사운드 설정입니다. 추가를 눌러 저장하거나, 메뉴에서 써 보기로 먼저 들어 보세요. 화살표로 투표하면 좋은 설정이 위로 올라갑니다.</string>
+    <string name="library_for_all">모든 헤드폰</string>
 </resources>
