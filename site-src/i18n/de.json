@@ -139,7 +139,7 @@
   "cmp.account.ruru": "Nicht nötig",
   "cmp.account.bose": "Optional",
   "cmp.internet": "Internet",
-  "cmp.internet.ruru": "Nur auf Wunsch: Updates, Equalizer APO",
+  "cmp.internet.ruru": "Nur auf Wunsch: Updates, Equalizer APO, geteilte Profile",
   "cmp.internet.bose": "Wird genutzt",
   "cmp.size": "Größe auf dem iPhone",
   "cmp.size.ruru": "12 MB",
@@ -181,7 +181,7 @@
 
   "priv.title": "Datenschutz",
   "priv.p1": "Ruru spricht mit deinen Kopfhörern. Das Internet nutzt es nur, wenn du eine Schaltfläche drückst. „Nach Updates suchen“ fragt bei GitHub nach der neuesten Version und lädt sie herunter. Unter Windows holt „Equalizer APO herunterladen und installieren“ genau dieses eine Programm von SourceForge und prüft es, bevor es geöffnet wird.",
-  "priv.p2": "Es gibt kein Konto, kein Tracking und keine Absturzberichte. Die Android-App kann das Internet gar nicht nutzen.",
+  "priv.p2": "Es gibt kein Konto, kein Tracking und keine Absturzberichte. Ruru geht auch online, wenn du geteilte Equalizer-Profile durchsuchst oder für sie stimmst. Auf Android und iPhone ist das der einzige Fall.",
   "priv.p3": "Diese Website hat keine Cookies und kein Tracking. Sie fragt bei GitHub nach, welche Version die neueste ist.",
 
   "support.title": "Unterstützen",

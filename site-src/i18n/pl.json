@@ -139,7 +139,7 @@
   "cmp.account.ruru": "Niepotrzebne",
   "cmp.account.bose": "Opcjonalne",
   "cmp.internet": "Internet",
-  "cmp.internet.ruru": "Tylko na prośbę: aktualizacje, Equalizer APO",
+  "cmp.internet.ruru": "Tylko na prośbę: aktualizacje, Equalizer APO, udostępnione profile",
   "cmp.internet.bose": "Używany",
   "cmp.size": "Rozmiar na iPhonie",
   "cmp.size.ruru": "12 MB",
@@ -181,7 +181,7 @@
 
   "priv.title": "Prywatność",
   "priv.p1": "Ruru komunikuje się z twoimi słuchawkami. Z internetu korzysta tylko po naciśnięciu przycisku. Sprawdź aktualizacje pyta GitHub o najnowszą wersję i ją pobiera. W Windows Pobierz i zainstaluj Equalizer APO pobiera z SourceForge tylko ten jeden program i sprawdza go przed otwarciem.",
-  "priv.p2": "Nie ma konta, śledzenia ani raportów o awariach. Aplikacja na Androida w ogóle nie może korzystać z internetu.",
+  "priv.p2": "Nie ma konta, śledzenia ani raportów o awariach. Ruru łączy się z internetem także wtedy, gdy przeglądasz udostępnione profile equalizera lub na nie głosujesz. Na Androidzie i iPhonie to jedyny taki przypadek.",
   "priv.p3": "Ta strona nie używa plików cookie ani śledzenia. Pyta GitHub, która wersja jest najnowsza.",
 
   "support.title": "Wsparcie",

@@ -139,7 +139,7 @@
   "cmp.account.ruru": "Não precisa",
   "cmp.account.bose": "Opcional",
   "cmp.internet": "Internet",
-  "cmp.internet.ruru": "Só se você pedir: atualizações, Equalizer APO",
+  "cmp.internet.ruru": "Só se você pedir: atualizações, Equalizer APO, perfis compartilhados",
   "cmp.internet.bose": "Usa",
   "cmp.size": "Tamanho no iPhone",
   "cmp.size.ruru": "12 MB",
@@ -181,7 +181,7 @@
 
   "priv.title": "Privacidade",
   "priv.p1": "Ruru se comunica com os seus fones de ouvido. Ele só usa a internet quando você aperta um botão. Verificar atualizações pergunta ao GitHub qual é a versão mais recente e a baixa. No Windows, Baixar e instalar o Equalizer APO busca só esse programa no SourceForge e o confere antes de abri-lo.",
-  "priv.p2": "Não há conta, rastreamento nem relatórios de falhas. O app para Android não consegue usar a internet de jeito nenhum.",
+  "priv.p2": "Não há conta, rastreamento nem relatórios de falhas. O Ruru também fica on-line quando você procura perfis de equalizador compartilhados ou vota neles. No Android e no iPhone, esse é o único caso.",
   "priv.p3": "Este site não tem cookies nem rastreamento. Ele só pergunta ao GitHub qual é a versão mais recente.",
 
   "support.title": "Apoio",
