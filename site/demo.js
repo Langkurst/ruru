@@ -26,22 +26,16 @@
 
   var demo = $("#demo");
   if (!demo) return;
-  var stage = demo.parentNode;
   var modesEl = $(".modes", demo), mb = $$(".mode", demo), nz = $("#nz"), lockName = $("#ln");
-  var sw = $(".sw", demo), segEl = $(".seg", demo), segs = $$(".sg button", demo);
   var sls = $$(".sl", demo), noise = sls[0], eqs = sls.slice(1);
-  var reset = $("#d-reset", demo), cv = $("#cv", demo), actName = $("#am", demo);
-  var phoneRows = $$(".prow", stage), phoneNoise = $(".pslider", stage), phoneVal = $(".pv", stage), phoneAct = $(".pam", stage);
+  var reset = $("#d-reset", demo), actName = $("#am", demo);
   // p marks the built-in modes; the names are the ones written in the page, so they follow its language.
-  var M = [
-    { p: 1, v: [10, 0, 0] }, { p: 1, v: [3, 0, 0] }, { p: 1, v: [6, 0, 0] },
-    { v: [7, 0, 0] }, { v: [10, 0, 0] }
-  ];
+  var M = [{ p: 1, v: 10 }, { p: 1, v: 3 }, { p: 1, v: 6 }, { v: 7 }, { v: 10 }];   // v: the noise cancelling level
   M.forEach(function (m, i) { m.n = $(".lb", mb[i]).textContent; });
-  var cur = 0, ready = 0;
+  var cur = 0;
 
   // Every status glyph gets a spinner (eight short bars); it shows only while its row is waiting for the headphones.
-  $$(".gl", stage).forEach(function (g) {
+  $$(".gl", demo).forEach(function (g) {
     var s = d.createElement("span");
     s.className = "spin"; s.setAttribute("aria-hidden", "true");
     for (var k = 0; k < 8; k++) { var b = d.createElement("i"); b.style.setProperty("--n", k); s.appendChild(b); }
@@ -51,13 +45,6 @@
 
   function fmt(el, v) { return v < 0 ? "−" + -v : v > 0 && el._min < 0 ? "+" + v : "" + v; }
 
-  // The curve in the equaliser panel follows the three bands.
-  function curve() {
-    var y = function (v) { return +(55 - v * 5).toFixed(1); };
-    var b = y(eqs[0]._v), m = y(eqs[1]._v), t = y(eqs[2]._v);
-    cv.setAttribute("d", "M0 " + b + "C110 " + b + " 150 " + m + " 200 " + m + "S300 " + t + " 400 " + t);
-  }
-
   function put(el, v, noText) {
     v = Math.max(el._min, Math.min(el._max, v));
     el._v = v; el._g = (el._g || 0) + 1;
@@ -65,7 +52,6 @@
     el.setAttribute("aria-valuenow", v);
     el.setAttribute("aria-valuetext", fmt(el, v));
     if (!noText) el._o.textContent = fmt(el, v);
-    if (ready && el !== noise) curve();
   }
 
   function move(el, ms) { $$(".th,.trk > *", el).forEach(function (n) { hold(n, ms); }); }
@@ -84,53 +70,34 @@
     })(k);
   }
 
-  // The phone shows the same noise level as the window.
-  function mirrorNoise() {
-    var v = M[cur].v[0];
-    phoneNoise.style.setProperty("--f", v / 10);
-    phoneVal.textContent = v;
-  }
-
   function summary(i) {
-    var v = M[i].v;
-    if (M[i].p || !S.noiseN) return;
-    var text = S.noiseN.replace("{n}", v[0]) + (v[1] ? S.join + S.windBlock : "") + (v[2] ? S.join + S.immersive : "");
-    $(".end .a", mb[i]).textContent = text;
+    if (!M[i].p && S.noiseN) $(".end .a", mb[i]).textContent = S.noiseN.replace("{n}", M[i].v);
   }
 
-  // The hero's particle field listens: window.ruruDemo holds the listening mode and noise level, and "ruru-demo" fires on every change.
+  // The owl (owl.js) and the cards (home.js) listen: window.ruruDemo holds the listening mode and noise level, and "ruru-demo" fires on every change.
   var KIND = ["quiet", "aware", "immersion"];
   function announce() {
-    var st = win.ruruDemo = { mode: cur, kind: KIND[cur] || "custom", noise: M[cur].v[0] };
-    try { win.dispatchEvent(new win.CustomEvent("ruru-demo", { detail: st })); } catch (e) { /* an old browser: the field keeps its last state */ }
+    var st = win.ruruDemo = { mode: cur, kind: KIND[cur] || "custom", noise: M[cur].v };
+    try { win.dispatchEvent(new win.CustomEvent("ruru-demo", { detail: st })); } catch (e) { /* an old browser: they keep their last state */ }
   }
-
-  function paintSw(on) { sw.setAttribute("aria-checked", on ? "true" : "false"); }
-  function paintSeg(i) {
-    segEl.style.setProperty("--i", i);
-    segs.forEach(function (b, j) { b.setAttribute("aria-checked", j === i ? "true" : "false"); b.tabIndex = j === i ? 0 : -1; });
-  }
-  function setSw(on) { paintSw(on); M[cur].v[1] = on ? 1 : 0; summary(cur); }
-  function setSeg(i) { hold($(".sk", segEl), 450); paintSeg(i); M[cur].v[2] = i; summary(cur); }
 
   // The row shows the spinner and a shimmering "Switching" for about 600 ms, then the dot settles (scale 0.6 to 1) and the
   // activity line says the headphones confirmed it. With reduced motion there is no wait and nothing moves.
   var pendT = 0, settleT = 0, DELAY = 600;
-  function clearPending() { mb.concat(phoneRows).forEach(function (el) { el.classList.remove("pending", "settle"); }); }
+  function clearPending() { mb.forEach(function (el) { el.classList.remove("pending", "settle"); }); }
   function confirmed(i) {
     actName.textContent = M[i].n;
-    if (phoneAct) phoneAct.textContent = M[i].n;
   }
   function pending(i) {
     win.clearTimeout(pendT); win.clearTimeout(settleT);
     clearPending();
     if (reduce) { confirmed(i); return; }
-    var rows = [mb[i], phoneRows[i]].filter(Boolean);
-    rows.forEach(function (r) { r.classList.add("pending"); });
+    var row = mb[i];
+    row.classList.add("pending");
     pendT = win.setTimeout(function () {
-      rows.forEach(function (r) { r.classList.remove("pending"); r.classList.add("settle"); });
+      row.classList.remove("pending"); row.classList.add("settle");
       confirmed(i);
-      settleT = win.setTimeout(function () { rows.forEach(function (r) { r.classList.remove("settle"); }); }, 260);
+      settleT = win.setTimeout(function () { row.classList.remove("settle"); }, 260);
     }, DELAY);
   }
 
@@ -139,18 +106,11 @@
     modesEl.style.setProperty("--i", i);
     hold($(".mk", modesEl), 450);
     mb.forEach(function (b, j) { b.setAttribute("aria-checked", j === i ? "true" : "false"); b.tabIndex = j === i ? 0 : -1; });
-    phoneRows.forEach(function (r, j) { r.classList.toggle("on", j === i); });
     nz.classList.toggle("locked", !!m.p);
     lockName.textContent = m.n;
     noise.setAttribute("aria-disabled", m.p ? "true" : "false");
     noise.tabIndex = m.p ? -1 : 0;
-    sw.disabled = !!m.p;
-    segs.forEach(function (b) { b.disabled = !!m.p; });
-    glide(noise, m.v[0]);
-    mirrorNoise();
-    paintSw(m.v[1]);
-    hold($(".sk", segEl), 450);
-    paintSeg(m.v[2]);
+    glide(noise, m.v);
     if (!silent) pending(i);
     announce();
   }
@@ -162,7 +122,7 @@
     el._o = $("#" + el.getAttribute("data-o"));
     put(el, +el.getAttribute("aria-valuenow"));
     var rail = $(".rail", el), r, x, raf, drag;
-    function edit() { if (el === noise) { M[cur].v[0] = el._v; summary(cur); mirrorNoise(); announce(); } }
+    function edit() { if (el === noise) { M[cur].v = el._v; summary(cur); announce(); } }
     function draw() {
       raf = 0;
       var v = valueAt(x, r.left, r.width, el._min, el._max);
@@ -194,7 +154,6 @@
       put(el, v); edit();
     });
   });
-  ready = 1; curve();
 
   // Radio groups: arrow keys move the choice, as in the app.
   function arrows(group, items, choose) {
@@ -206,11 +165,8 @@
     });
   }
   mb.forEach(function (b, i) { b.addEventListener("click", function () { pick(i); }); });
-  segs.forEach(function (b, i) { b.addEventListener("click", function () { setSeg(i); }); });
-  sw.addEventListener("click", function () { setSw(sw.getAttribute("aria-checked") !== "true"); });
   reset.addEventListener("click", flat);
   arrows(modesEl, mb, pick);
-  arrows(segEl, segs, setSeg);
   pick(0, true);
 
   // Autoplay: while the window is on screen and nobody has touched it, the next listening mode is chosen every 3.5 s.

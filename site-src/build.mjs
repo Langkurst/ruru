@@ -12,14 +12,17 @@
 //   _htmlLang   the lang attribute of its page (default: the file name)
 //   _status     "pending" keeps the language out of the build until it is removed
 // Keys starting with "js." are also written into the page as <script type="application/json" id="strings">
-// for app.js and demo.js (without the "js." prefix). A text may hold {name} values and one <a>...</a> link.
+// for app.js and demo.js (without the "js." prefix). A text may hold {name} values and one <a>...</a> link, plus the
+// two headline marks: <b>...</b> for the bright words and <i>...</i> for the small box around a model name.
 //
 // Pages: template.html is the home page; the others are listed in PAGES (templates in site-src/pages/).
 // {{>name}} includes site-src/pages/_name.html. library/src/eqcore.mjs is copied to site/eq/eqcore.js.
 //
 // Template slots: {{key}}, {{key|name=value|a=https://...}} and the page-wide {{@base}} (where the site's files are:
 // "" on the English home page, "/" elsewhere), {{@home}} (this language's home: "/" or "/de/"), {{@htmlLang}},
-// {{@head}}, {{@strings}}, {{@langmenu}}. Parameter values are trusted HTML written in the template.
+// {{@head}}, {{@strings}}, {{@langmenu}}, and from release.json {{@release}} ("Version 0.3.9, released ...") and
+// {{@size.exe}}, {{@size.msi}} and so on. app.js replaces those with GitHub's latest when the page loads, so release.json
+// is only what a visitor sees before that, or without it. Parameter values are trusted HTML written in the template.
 
 import fs from 'node:fs';
 import path from 'node:path';
@@ -60,6 +63,33 @@ const en = data.en;
 const textKeys = (o) => Object.keys(o).filter((k) => !k.startsWith('_'));
 const holes = (t) => (t.match(/\{[A-Za-z]+\}/g) || []).sort().join(',');
 const anchors = (t) => (t.match(/<\/?a>/g) || []).join('');
+const marks = (t) => (t.match(/<\/?[bi]>/g) || []).sort().join('');
+const paired = (t) => /^(?:[^<]|<\/?a>|<b>[^<]*<\/b>|<i>[^<]*<\/i>)*$/.test(t);
+
+// The release the page names before GitHub has answered.
+const release = JSON.parse(read(path.join(here, 'release.json')));
+// Written out here instead of with Intl, so every Node version builds the same page.
+const MONTHS = {
+  en: 'January February March April May June July August September October November December',
+  de: 'Januar Februar März April Mai Juni Juli August September Oktober November Dezember',
+  fr: 'janvier février mars avril mai juin juillet août septembre octobre novembre décembre',
+  es: 'enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre',
+  it: 'gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre',
+  nl: 'januari februari maart april mei juni juli augustus september oktober november december',
+  'pt-BR': 'janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro',
+  pl: 'stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia',
+};
+function releaseDate(code) {
+  const [y, m, d] = new Intl.DateTimeFormat('en-CA', { timeZone: 'Pacific/Auckland', year: 'numeric', month: '2-digit', day: '2-digit' })
+    .formatToParts(new Date(release.published)).filter((p) => p.type !== 'literal').map((p) => Number(p.value));
+  if (code === 'ja' || code === 'zh-CN') return `${y}年${m}月${d}日`;
+  if (code === 'ko') return `${y}년 ${m}월 ${d}일`;
+  const month = (MONTHS[code] || MONTHS.en).split(' ')[m - 1];
+  if (code === 'de') return `${d}. ${month} ${y}`;
+  if (code === 'es' || code === 'pt-BR') return `${d} de ${month} de ${y}`;
+  return `${d} ${month} ${y}`;
+}
+const sizeOf = (code, bytes) => { const n = (bytes / 1e6).toFixed(1); return ['en', 'ja', 'zh-CN', 'ko'].includes(code) ? n : n.replace('.', ','); };
 
 // Every built language must have exactly the English keys, the same {values} and the same links.
 for (const c of built) {
@@ -73,6 +103,7 @@ for (const c of built) {
     if (!d[k].trim()) fail(`${c}.json: "${k}" is empty`);
     if (holes(d[k]) !== holes(en[k])) fail(`${c}.json: "${k}" has values ${holes(d[k]) || 'none'}, English has ${holes(en[k]) || 'none'}`);
     if (anchors(d[k]) !== anchors(en[k])) fail(`${c}.json: "${k}" must keep the <a>...</a> link of the English text`);
+    if (marks(d[k]) !== marks(en[k]) || !paired(d[k])) fail(`${c}.json: "${k}" must keep the <b> and <i> marks of the English text`);
   }
 }
 
@@ -82,9 +113,9 @@ function renderText(S, key, params) {
   if (typeof value !== 'string') fail(`template uses "${key}", which the language file does not have`);
   const hasLink = anchors(value) === '<a></a>';
   if (hasLink !== ('a' in params)) fail(`"${key}": the template and the text disagree about a link`);
-  let out = value.split(/(<\/?a>)/).map((part) => {
+  let out = value.split(/(<\/?[abi]>)/).map((part) => {
     if (part === '<a>') return `<a href="${esc(params.a)}">`;
-    if (part === '</a>') return '</a>';
+    if (/^<\/?[abi]>$/.test(part)) return part;
     return esc(part);
   }).join('');
   out = out.replace(/\{([A-Za-z]+)\}/g, (m, n) => { if (!(n in params)) fail(`"${key}": no value for {${n}}`); return params[n]; });
@@ -129,6 +160,8 @@ function renderPage(code, page, template, used) {
     head,
     strings: stringsJson,
     langmenu,
+    release: esc(S['js.version'].replace('{version}', release.version).replace('{date}', releaseDate(code))),
+    ...Object.fromEntries(Object.entries(release.bytes).map(([k, n]) => [`size.${k}`, esc(S['js.size'].replace('{n}', sizeOf(code, n)))])),
   };
   const included = template.replace(/\{\{>([a-z-]+)\}\}/g, (m, n) => read(path.join(here, 'pages', `_${n}.html`)));
   return included.replace(/\{\{([^{}]*)\}\}/g, (m, inner) => {
