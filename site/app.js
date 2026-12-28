@@ -2,7 +2,6 @@
   "use strict";
 
   var API_URL = "https://api.github.com/repos/Langkurst/ruru/releases/latest";
-  var REPO_URL = "https://api.github.com/repos/Langkurst/ruru";
   var CACHE_KEY = "ruru-latest-release";
   var CACHE_MS = 10 * 60 * 1000;
 
@@ -14,15 +13,6 @@
     rpm: ".x86_64.rpm",
     apk: ".apk",
     ipa: ".ipa"
-  };
-
-  // Which file the big button gets on each system. Its words are in the page's strings.
-  var HERO = {
-    windows: { asset: "exe" },
-    mac: { asset: "dmg" },
-    android: { asset: "apk" },
-    ios: {},
-    linux: {}
   };
 
   // The words come from the page: build.mjs writes them as JSON in <script id="strings">.
@@ -74,17 +64,6 @@
 
   function loadRelease() { return getJson(CACHE_KEY, API_URL); }
 
-  // The star count stays hidden until GitHub has answered.
-  function showStars() {
-    getJson("ruru-repo", REPO_URL).then(function (repo) {
-      var el = document.getElementById("stars");
-      // No count until there is at least one star: a 0 next to the button puts people off.
-      if (!el || typeof repo.stargazers_count !== "number" || repo.stargazers_count < 1) return;
-      el.textContent = new Intl.NumberFormat(LOCALE).format(repo.stargazers_count);
-      el.hidden = false;
-    }).catch(function () { /* the button works without the count */ });
-  }
-
   var VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 
   // Returns 1 if a is newer than b, -1 if older, 0 if equal. Both are "1.2.3" strings.
@@ -107,7 +86,7 @@
   }
 
   function showUpdateNotice(have, newest) {
-    var panel = document.querySelector("#download .panel");
+    var panel = document.querySelector("#dl-windows");
     if (!panel || !have || !VERSION_PATTERN.test(newest) || !S["update.newer"] || !S["update.same"]) return;
     var note = document.createElement("p");
     note.className = "notice";
@@ -135,11 +114,6 @@
     return null;
   }
 
-  function hideSizes() {
-    var sizes = document.querySelectorAll(".size");
-    for (var i = 0; i < sizes.length; i++) sizes[i].hidden = true;
-  }
-
   function markSystem(system) {
     if (!system) return;
     var row = document.querySelector('.row[data-os="' + system + '"]');
@@ -149,27 +123,17 @@
 
   function apply(release, system) {
     var assets = Array.isArray(release.assets) ? release.assets : [];
-    var urls = {};
-
-    var links = document.querySelectorAll(".file[data-asset]");
+    // The page already names a version and sizes (site-src/release.json). GitHub's newest release replaces them, all or none, so
+    // the size never belongs to another version than the one shown.
+    var mb = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    var links = document.querySelectorAll("a[data-asset]");
     for (var i = 0; i < links.length; i++) {
-      var link = links[i];
-      var key = link.getAttribute("data-asset");
-      var asset = SUFFIXES[key] ? findAsset(assets, SUFFIXES[key]) : null;
-      var size = link.querySelector(".size");
-      if (asset && asset.browser_download_url) {
-        link.href = asset.browser_download_url;
-        urls[key] = asset.browser_download_url;
-        if (size && typeof asset.size === "number") {
-          size.textContent = fill(S.size || "{n} MB", { n: new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(asset.size / 1e6) });
-          size.classList.add("ready");
-          size.removeAttribute("aria-hidden");
-        } else if (size) {
-          size.hidden = true;
-        }
-      } else if (size) {
-        size.hidden = true;
-      }
+      var asset = findAsset(assets, SUFFIXES[links[i].getAttribute("data-asset")]);
+      var size = links[i].id === "hero-button" ? document.getElementById("hero-size") : links[i].querySelector(".size");
+      if (asset && asset.browser_download_url) links[i].href = asset.browser_download_url;
+      if (!size) continue;
+      if (asset && typeof asset.size === "number") size.textContent = fill(S.size || "{n} MB", { n: mb.format(asset.size / 1e6) });
+      else size.hidden = true;
     }
 
     var version = document.getElementById("version");
@@ -180,15 +144,6 @@
     }
 
     showUpdateNotice(readHaveVersion(), tag);
-
-    var hero = document.getElementById("hero-button");
-    var heroSystem = HERO[system] ? system : "windows";   // unsure which system it is: offer Windows
-    var choice = HERO[heroSystem];
-    if (hero && choice && S["hero." + heroSystem]) {
-      hero.textContent = S["hero." + heroSystem];
-      if (choice.asset && urls[choice.asset]) hero.href = urls[choice.asset];
-      else hero.setAttribute("href", "#download");
-    }
   }
 
   // The language menu: go to that language's page and remember the choice (build.mjs writes the options).
@@ -208,18 +163,15 @@
     var system = detectSystem();
     markSystem(system);
     markBusy();
-    showStars();
     loadRelease().then(function (release) {
       apply(release, system);
-    }).catch(function () {
-      hideSizes();
-    });
+    }).catch(function () { /* the links go to the latest release page, and the page's own version and sizes stay */ });
   }
 
   // A press on a download button or file fills a thin bar along its foot for a moment, so the click is seen to land.
   function markBusy() {
     document.addEventListener("click", function (e) {
-      var a = e.target && e.target.closest ? e.target.closest("a.file, #hero-button") : null;
+      var a = e.target && e.target.closest ? e.target.closest("a.file") : null;
       if (!a || a.classList.contains("busy")) return;
       a.classList.add("busy");
       setTimeout(function () { a.classList.remove("busy"); }, 1500);

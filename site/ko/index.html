@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ruru, 헤드폰용 무료 오픈 소스 앱</title>
-<meta name="description" content="Ruru는 Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy, Logitech 헤드폰의 설정을 바꿔 주는 앱이에요. 컴퓨터와 휴대폰에서 쓸 수 있어요.">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#13120D" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
+<title>Ruru: Windows에서 Bose QC Ultra Headphones (1st Gen) 조절</title>
+<meta name="description" content="Ruru는 Bose QC Ultra Headphones (1st Gen)용 무료 Windows 앱이에요. 청취 모드, 저음, 중음, 고음을 바꾸고 배터리 잔량을 보여 줘요. 계정은 필요 없어요.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#1B1A13">
 <meta property="og:title" content="Ruru">
-<meta property="og:description" content="Ruru는 Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy, Logitech 헤드폰의 설정을 바꿔 주는 앱이에요. 컴퓨터와 휴대폰에서 쓸 수 있어요.">
+<meta property="og:description" content="Ruru는 Bose QC Ultra Headphones (1st Gen)용 무료 Windows 앱이에요. 청취 모드, 저음, 중음, 고음을 바꾸고 배터리 잔량을 보여 줘요. 계정은 필요 없어요.">
 <link rel="canonical" href="https://ruru-app.pages.dev/ko/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/">
@@ -27,26 +26,16 @@
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
-<link rel="preload" href="/fonts/HubotSans-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/styles.css">
+<link rel="preload" href="/fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/home.css">
 <script id="strings" type="application/json">{
  "locale": "ko",
- "hero.windows": "Windows용 다운로드",
- "hero.mac": "Mac용 다운로드",
- "hero.android": "Android용 다운로드",
- "hero.ios": "iPhone용 다운로드",
- "hero.linux": "Linux용 다운로드",
  "version": "버전 {version}, {date} 출시",
  "versionNoDate": "버전 {version}",
  "update.newer": "현재 버전: {have}. 최신 버전: {newest}.",
  "update.same": "최신 버전을 쓰고 있어요.",
  "size": "{n} MB",
  "noiseN": "노이즈 {n}",
- "windBlock": "Wind Block",
- "immersive": "이머시브",
- "join": ", ",
  "switching": "전환 중",
  "eq.upvote": "추천",
  "eq.upvoted": "추천함",
@@ -98,22 +87,38 @@
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
 <script src="/demo.js" defer></script>
-<script src="/hero.js" defer></script>
 <script src="/owl.js" defer></script>
-<script src="/panel.js" defer></script>
+<script src="/home.js" defer></script>
 </head>
 <body>
+<!-- The page's icons. The system marks are from Simple Icons 11.14.0 (CC0); they are trademarks of their owners. -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+<symbol id="i-modes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13.5" width="4.5" height="7" rx="2"/><rect x="16.5" y="13.5" width="4.5" height="7" rx="2"/></symbol>
+<symbol id="i-noise" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h1.5M7 8.5v7M10.5 5v14M14 9v6M17.5 6.5v11M21 11v2"/></symbol>
+<symbol id="i-eq" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15c4 0 4-8 8-8s4 10 10 6"/><path d="M3 20h18"/></symbol>
+<symbol id="i-battery" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7.5" width="15.5" height="9" rx="2.5"/><path d="M21 10.8v2.4"/><path d="M6.2 10.5v3M9.4 10.5v3M12.6 10.5v3"/></symbol>
+<symbol id="i-tone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="15" r="2.2" fill="currentColor"/><circle cx="12" cy="8" r="2.2" fill="currentColor"/><circle cx="18" cy="12" r="2.2" fill="currentColor"/></symbol>
+<symbol id="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5v8"/><path d="M7 6.5a7.5 7.5 0 1 0 10 0"/></symbol>
+<symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M4 7.5l8 6 8-6"/></symbol>
+<symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h12v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M16 9.5h1.6a2.7 2.7 0 0 1 0 5.4H16"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v12M6.5 11l5.5 5.5L17.5 11M5 20.5h14"/></symbol>
+<symbol fill="currentColor" id="i-windows" viewBox="0 0 24 24"><path d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/></symbol>
+<symbol fill="currentColor" id="i-mac" viewBox="0 0 24 24"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></symbol>
+<symbol fill="currentColor" id="i-linux" viewBox="0 0 24 24"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></symbol>
+<symbol fill="currentColor" id="i-android" viewBox="0 0 24 24"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></symbol>
+<symbol id="i-gh" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></symbol>
+</svg>
 <header class="header">
-  <a class="brand" href="#top"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
-  <nav class="nav">
-    <a href="#features">기능</a>
-    <a href="/ko/eq/">라이브러리</a>
-    <a class="optional" href="#compare">비교</a>
-    <a class="optional" href="#privacy">개인정보</a>
-    <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">건의 및 버그</a>
-    <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>소스 코드</a>
-  </nav>
-  <div class="tools">
+  <div class="bar-in">
+    <a class="brand" href="#top"><img src="/img/owl-64.png" width="32" height="32" alt="">Ruru</a>
+    <nav class="nav">
+      <a href="#settings">설정</a>
+      <a href="#headphones">헤드폰</a>
+      <a href="/ko/eq/">EQ 라이브러리</a>
+      <a href="https://github.com/Langkurst/ruru">소스 코드</a>
+    </nav>
+    <div class="tools">
     <div class="lang">
       <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
       <select id="lang" aria-label="언어">
@@ -130,23 +135,83 @@
         <option value="/pl/" lang="pl">Polski</option>
       </select>
     </div>
-    <details class="menu"><summary aria-label="메뉴"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 5h12M3 9h12M3 13h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
-      <nav class="menu-list" aria-label="메뉴">
-        <a href="#features">기능</a>
-        <a href="/ko/eq/">라이브러리</a>
-        <a href="#compare">비교</a>
-        <a href="#privacy">개인정보</a>
-        <a href="https://github.com/Langkurst/ruru/issues/new/choose">건의 및 버그</a>
-        <a href="https://github.com/Langkurst/ruru">소스 코드</a>
-      </nav>
-    </details>
-    <!-- Ko-fi button hidden until the right Ko-fi address is confirmed: <a class="pill optional" href="https://ko-fi.com/keaclip" rel="noopener">Ko-fi에서 후원</a> -->
-    <a class="pill primary" href="#download">다운로드</a>
+      <details class="menu"><summary aria-label="메뉴"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 6h12M3 12h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
+        <nav class="menu-list" aria-label="메뉴">
+          <a href="#settings">설정</a>
+          <a href="#headphones">헤드폰</a>
+          <a href="/ko/eq/">EQ 라이브러리</a>
+          <a href="https://github.com/Langkurst/ruru">소스 코드</a>
+          <a href="https://ko-fi.com/keaclip">Ko-fi에서 후원</a>
+        </nav>
+      </details>
+      <a class="pill kofi" href="https://ko-fi.com/keaclip"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cup"/></svg><span class="t">Ko-fi에서 후원</span></a>
+      <a class="pill get" href="#download"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-windows"/></svg>다운로드</a>
+    </div>
   </div>
 </header>
 
-<div class="qf" aria-hidden="true"><canvas></canvas></div>
-<div class="owl-hero" aria-hidden="true">
+<main id="top">
+  <div class="act1" id="act1">
+  <section class="hero">
+    <p class="intro">Ruru는 청취 모드, 저음, 중음, 고음, 배터리 잔량을 위한 무료 앱이에요. Bose 앱은 휴대폰용만 있어요.</p>
+    <h1 class="h1"><span class="l1"><b>Bose QC Ultra</b> <i>1st Gen</i></span> <span class="l2">Headphones를 <b>Windows</b>에서 조절</span></h1>
+
+    <div class="get-it">
+      <a class="hero-get" id="hero-button" data-asset="exe" href="https://github.com/Langkurst/ruru/releases/latest">
+        <span class="tile"><svg class="ic win" aria-hidden="true" focusable="false"><use href="#i-windows"/></svg><svg class="ic dn" aria-hidden="true" focusable="false"><use href="#i-down"/></svg></span>
+        <span class="go">Windows용 다운로드</span>
+      </a>
+      <p class="facts"><span id="version">버전 0.3.9, 2026년 12월 10일 출시</span> <span class="size" id="hero-size">54.2 MB</span></p>
+      <p class="tested">아직 서명되지 않았어요. <a href="#before">Windows가 경고하거나 차단할 수 있어요.</a></p>
+      <p class="tested">Windows 11에서 QC Ultra Headphones (1st Gen)로 테스트했어요.</p>
+      <p class="tested to-pc">휴대폰으로 보고 있나요? <a href="mailto:?subject=Ruru&amp;body=https%3A%2F%2Fruru-app.pages.dev%2F">링크를 메일로 보내고</a> PC에서 여세요.</p>
+      <p class="tested others">다른 모델과 <a href="#other-systems">시스템</a>은 실험 단계예요.</p>
+      <p class="tested">Ruru는 Bose가 만든 앱이 아니며 Bose와 제휴하지 않았어요.</p>
+    </div>
+
+    <div class="win-col">
+    <div class="appwin" id="demo" role="group" aria-label="QuietComfort Ultra Headphones, 데모 모드">
+      <div class="titlebar" aria-hidden="true"><img src="/img/owl-64.png" width="16" height="16" alt=""><span>Ruru</span><svg class="wc" width="64" height="12" viewBox="0 0 64 12" aria-hidden="true" focusable="false"><path d="M2 6h8M28 2h8v8h-8zM54 2l8 8M62 2l-8 8" fill="none" stroke="currentColor" stroke-width="1"/></svg></div>
+      <div class="dev"><img src="/img/owl-64.png" width="44" height="44" alt=""><div><p class="dname">데모 QC Ultra Headphones</p><p class="dst"><span class="dot"></span>연결됨<span class="pc">배터리 72%</span></p></div></div>
+      <div class="dp">
+        <div class="modes" role="radiogroup" aria-label="청취 모드">
+          <span class="mk"></span>
+          <button type="button" class="mode" role="radio" aria-checked="true" tabindex="0"><span class="gl"></span><span class="lb"><span class="a">Quiet</span></span><span class="end"><span class="a"></span><span class="w"></span></span></button>
+          <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">Aware</span></span><span class="end"><span class="a"></span><span class="w"></span></span></button>
+          <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">Immersion</span></span><span class="end"><span class="a"></span><span class="w"></span></span></button>
+          <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">출퇴근</span></span><span class="end"><span class="a">노이즈 7</span><span class="w"></span></span></button>
+          <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">집중</span></span><span class="end"><span class="a">노이즈 10</span><span class="w"></span></span></button>
+        </div>
+        <p class="act"><span><span id="am">Quiet</span> 모드가 헤드폰에서 확인됐어요</span></p>
+      </div>
+      <div class="dp locked" id="nz">
+        <div class="lk">
+          <div class="kv"><span id="nl">노이즈 캔슬링</span><span class="val" id="nv">10</span></div>
+          <div class="sl p100" role="slider" tabindex="-1" aria-disabled="true" aria-labelledby="nl" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" aria-valuetext="10" data-min="0" data-max="10" data-o="nv"><span class="rail"><span class="trk"><span class="fu"></span></span><span class="th"></span></span></div>
+        </div>
+        <p class="d-lock"><span id="ln">Quiet</span> 모드는 헤드폰에 고정되어 있어요. 강도는 출퇴근, 집중처럼 추가한 모드에서 바꿀 수 있어요.</p>
+      </div>
+      <div class="dp">
+        <div class="eq">
+          <span id="e0">저음</span>
+          <div class="sl bip p50" role="slider" tabindex="0" aria-labelledby="e0" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0" data-min="-10" data-max="10" data-o="v0"><span class="rail"><span class="trk"><span class="fp"></span><span class="fn"></span></span><span class="th"></span></span></div>
+          <span class="val" id="v0">0</span>
+          <span id="e1">중음</span>
+          <div class="sl bip p40" role="slider" tabindex="0" aria-labelledby="e1" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="-2" aria-valuetext="−2" data-min="-10" data-max="10" data-o="v1"><span class="rail"><span class="trk"><span class="fp"></span><span class="fn"></span></span><span class="th"></span></span></div>
+          <span class="val" id="v1">−2</span>
+          <span id="e2">고음</span>
+          <div class="sl bip p20" role="slider" tabindex="0" aria-labelledby="e2" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="-6" aria-valuetext="−6" data-min="-10" data-max="10" data-o="v2"><span class="rail"><span class="trk"><span class="fp"></span><span class="fn"></span></span><span class="th"></span></span></div>
+          <span class="val" id="v2">−6</span>
+        </div>
+        <button type="button" class="reset" id="d-reset">평탄하게 되돌리기</button>
+      </div>
+    </div>
+    <p class="d-cap">가상의 헤드폰으로 보여 주는 메인 화면 데모예요.</p>
+    </div>
+  </section>
+
+  <div class="scene" id="scene" aria-hidden="true">
+    <picture><source type="image/avif" srcset="/img/bush-back-860.avif 860w, /img/bush-back-1720.avif 1720w" sizes="860px"><img src="/img/bush-back-860.webp" width="860" height="760" alt=""></picture>
 <svg class="owl" data-mode="awake" viewBox="0 0 400 400" width="300" height="300" aria-hidden="true" focusable="false">
 <defs><radialGradient id="og0" gradientUnits="userSpaceOnUse" cx="174" cy="178" r="162.5" fx="100.875" fy="178"><stop offset="0" stop-color="#bc8150"/><stop offset="0.55" stop-color="#8a5532"/><stop offset="1" stop-color="#5e361d"/></radialGradient><linearGradient id="og1" gradientUnits="userSpaceOnUse" x1="200" y1="213" x2="200" y2="377"><stop offset="0" stop-color="#f5e3c0"/><stop offset="1" stop-color="#ddbf90"/></linearGradient><linearGradient id="og2" gradientUnits="userSpaceOnUse" x1="84" y1="251" x2="84" y2="299"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#4e2c17"/></linearGradient><linearGradient id="og3" gradientUnits="userSpaceOnUse" x1="316" y1="251" x2="316" y2="299"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#4e2c17"/></linearGradient><radialGradient id="og4" gradientUnits="userSpaceOnUse" cx="154" cy="198" r="40" fx="142" fy="198"><stop offset="0" stop-color="#ffe98f"/><stop offset="0.6" stop-color="#f6c03e"/><stop offset="1" stop-color="#dc8e1e"/></radialGradient><radialGradient id="og5" gradientUnits="userSpaceOnUse" cx="246" cy="198" r="40" fx="234" fy="198"><stop offset="0" stop-color="#ffe98f"/><stop offset="0.6" stop-color="#f6c03e"/><stop offset="1" stop-color="#dc8e1e"/></radialGradient><linearGradient id="og6" gradientUnits="userSpaceOnUse" x1="200" y1="210.5" x2="200" y2="228.5"><stop offset="0" stop-color="#f4be52"/><stop offset="1" stop-color="#cc852c"/></linearGradient><linearGradient id="og7" gradientUnits="userSpaceOnUse" x1="72" y1="187" x2="72" y2="243"><stop offset="0" stop-color="#3c3c43"/><stop offset="1" stop-color="#18181b"/></linearGradient><linearGradient id="og8" gradientUnits="userSpaceOnUse" x1="328" y1="187" x2="328" y2="243"><stop offset="0" stop-color="#3c3c43"/><stop offset="1" stop-color="#18181b"/></linearGradient><clipPath id="ocl"><circle cx="154" cy="198" r="40.5"/></clipPath><clipPath id="ocr"><circle cx="246" cy="198" r="40.5"/></clipPath></defs>
 <ellipse class="o-sh" cx="200" cy="366" rx="98" ry="10" fill="#000000" fill-opacity="0.302"/>
@@ -208,382 +273,83 @@
 </g></g></g>
 </svg>
 
-</div>
-
-<main id="top">
-  <section class="hero">
-    <h1>헤드폰 소리를 위한 무료 오픈 소스 앱이에요.</h1>
-    <p class="hero-sub">청취 모드를 바꾸고, 이퀄라이저로 소리를 맞추고, 이퀄라이저 설정을 다른 사람들과 나눌 수 있어요. 계정은 필요 없어요.</p>
-    <div class="cta">
-      <a class="pill primary big" id="hero-button" href="#download">다운로드</a>
-      <a class="pill big" href="/ko/eq/">공유된 이퀄라이저 둘러보기<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    </div>
-    <p class="platforms"><span class="plat-icons" aria-hidden="true"><svg class="pi pw" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/></svg><svg class="pi pm" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><svg class="pi pl" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg><svg class="pi pa" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg></span><span class="plat-text">Windows, Mac, Linux, Android, iPhone에서 쓸 수 있어요</span></p>
-    <p class="version" id="version"><a href="https://github.com/Langkurst/ruru/releases/latest">최신 버전은 GitHub에 있어요.</a></p>
-    <p class="tested">Bose QuietComfort Ultra 헤드폰으로 테스트했어요. 다른 브랜드는 실험 단계예요.</p>
-    <p class="invite">공개적으로 만들고 있어요. <a href="eq/share/">이퀄라이저 프로필을 공유</a>하거나 GitHub에서 기능을 제안해 주세요.</p>
-  </section>
-
-  <div class="stage sr">
-    <div class="appwin" id="demo" role="group" aria-label="QuietComfort Ultra Headphones, 데모 모드">
-      <div class="titlebar" aria-hidden="true"><img src="/img/owl-64.png" width="16" height="16" alt=""><span>Ruru</span><svg class="wc" width="64" height="12" viewBox="0 0 64 12" aria-hidden="true" focusable="false"><path d="M2 6h8M28 2h8v8h-8zM54 2l8 8M62 2l-8 8" fill="none" stroke="currentColor" stroke-width="1"/></svg></div>
-      <div class="wbody">
-        <aside class="side" aria-hidden="true">
-          <div class="dev"><img src="/img/owl-64.png" width="44" height="44" alt=""><div><p class="dname">데모 QC Ultra Headphones</p><p class="dst"><span class="dot"></span>연결됨 <span class="chip">검증됨</span></p></div></div>
-          <div class="bat"><span>배터리 72%</span><span class="bar"><i></i></span></div>
-          <p class="grp">헤드폰</p>
-          <span class="nv sel"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 10V8a5 5 0 0 1 10 0v2"/><rect x="2" y="9.5" width="3" height="4.5" rx="1"/><rect x="11" y="9.5" width="3" height="4.5" rx="1"/></svg><span>사운드</span><span class="kb">Ctrl 1</span></span>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2v12M8 2v12M12 2v12"/><circle cx="4" cy="10" r="1.6"/><circle cx="8" cy="5" r="1.6"/><circle cx="12" cy="9" r="1.6"/></svg><span>이퀄라이저</span><span class="kb">Ctrl 2</span></span>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3h10v10H3z"/><path d="M6 6h4M6 9h4"/></svg><span>라이브러리</span><span class="kb">Ctrl 3</span></span>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="8" height="7" rx="1"/><rect x="10" y="6" width="4" height="7" rx="1"/></svg><span>기기</span><span class="kb">Ctrl 4</span></span>
-          <p class="grp">이 컴퓨터</p>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg><span>설정</span><span class="kb">Ctrl 5</span></span>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 2.5a3 3 0 0 0-3.6 3.9L2.5 10.3l1.8 1.8 3.9-3.9A3 3 0 0 0 12.1 4.6l-1.6 1.6-1.4-.3-.3-1.4z"/></svg><span>도구</span><span class="kb">Ctrl 6</span></span>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12.5 10A5.5 5.5 0 0 1 6 3.5a5.5 5.5 0 1 0 6.5 6.5z"/></svg><span>야간</span><span class="kb">Ctrl 7</span></span>
-          <div class="foot"><span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3"/></svg><span>업데이트 확인</span></span></div>
-        </aside>
-        <div class="page">
-          <div class="head"><p class="stitle">사운드</p><p class="lede">청취 모드를 고르고, 차단할 노이즈의 양과 소리를 조절해요.</p></div>
-          <div class="np" aria-hidden="true">
-            <span class="ib"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 2h1.5v8H2zM10 2v8L4 6z"/></svg></span>
-            <span class="ib"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></span>
-            <span class="ib"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M8.5 2H10v8H8.5zM2 2l6 4-6 4z"/></svg></span>
-            <span class="what"><span class="eqbars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>이 컴퓨터에서 재생 중</span>
-            <span class="vol"><i></i><b></b></span>
-            <span class="mono">8/31</span>
-          </div>
-          <div class="cols">
-            <div class="dp">
-              <div class="pt"><span>청취 모드</span><span class="grp">모드 <span class="n">5</span></span></div>
-              <div class="modes" role="radiogroup" aria-label="청취 모드">
-                <span class="mk"></span>
-                <button type="button" class="mode" role="radio" aria-checked="true" tabindex="0"><span class="gl"></span><span class="lb"><span class="a">Quiet</span></span><span class="end"><span class="a"></span><span class="w"></span></span></button>
-                <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">Aware</span></span><span class="end"><span class="a"></span><span class="w"></span></span></button>
-                <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">Immersion</span></span><span class="end"><span class="a"></span><span class="w"></span></span></button>
-                <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">출퇴근</span></span><span class="end"><span class="a">노이즈 7</span><span class="w"></span></span></button>
-                <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">집중</span></span><span class="end"><span class="a">노이즈 10</span><span class="w"></span></span></button>
-              </div>
-              <button type="button" class="pill sm" id="d-add">모드 추가</button>
-              <p class="act"><span><span id="am">Quiet</span> 모드가 헤드폰에서 확인됐어요</span><span class="mono">0.4초</span></p>
-            </div>
-
-            <div class="dp locked" id="nz">
-              <div class="pt"><span>노이즈</span></div>
-              <div class="lk">
-                <div class="kv"><span id="nl">노이즈 캔슬링</span><span class="val" id="nv">10</span></div>
-                <div class="sl p100" role="slider" tabindex="-1" aria-disabled="true" aria-labelledby="nl" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" aria-valuetext="10" data-min="0" data-max="10" data-o="nv">
-                  <span class="rail"><span class="trk"><span class="fu"></span></span><span class="th"></span></span>
-                </div>
-                <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
-                <div class="d-row">
-                  <span><span class="lbl" id="wl">Wind Block</span><span class="hint">야외의 바람 소리를 줄여 줘요</span></span>
-                  <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="wl" disabled><span class="knob"></span></button>
-                </div>
-                <p class="ia" id="il">Immersive Audio</p>
-                <div class="seg" role="radiogroup" aria-labelledby="il">
-                  <span class="sg"><span class="sk"></span>
-                    <button type="button" role="radio" aria-checked="true" tabindex="0" disabled>끔</button>
-                    <button type="button" role="radio" aria-checked="false" tabindex="-1" disabled>정지</button>
-                    <button type="button" role="radio" aria-checked="false" tabindex="-1" disabled>모션</button>
-                  </span>
-                </div>
-              </div>
-              <p class="d-lock"><span id="ln">Quiet</span> 모드는 헤드폰에 내장되어 있어서 바꿀 수 없어요. 이 설정을 바꾸려면 나만의 모드를 선택하거나 추가하세요.</p>
-            </div>
-          </div>
-
-          <div class="dp">
-            <div class="pt"><span>이퀄라이저</span><button type="button" class="pill sm" id="d-reset">평탄하게 되돌리기</button></div>
-            <div class="eqrow">
-              <div class="curve" aria-hidden="true">
-                <svg viewBox="0 0 400 110" preserveAspectRatio="none" focusable="false"><line x1="0" y1="55" x2="400" y2="55"/><path id="cv" d="M0 55H400"/></svg>
-                <div class="ax"><span>50</span><span>200</span><span>1k</span><span>5k</span><span>10k</span></div>
-              </div>
-              <div class="eq">
-                <span id="e0">저음</span>
-                <div class="sl bip p50" role="slider" tabindex="0" aria-labelledby="e0" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0" data-min="-10" data-max="10" data-o="v0"><span class="rail"><span class="trk"><span class="fp"></span><span class="fn"></span></span><span class="th"></span></span></div>
-                <span class="val" id="v0">0</span>
-                <span id="e1">중음</span>
-                <div class="sl bip p40" role="slider" tabindex="0" aria-labelledby="e1" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="-2" aria-valuetext="−2" data-min="-10" data-max="10" data-o="v1"><span class="rail"><span class="trk"><span class="fp"></span><span class="fn"></span></span><span class="th"></span></span></div>
-                <span class="val" id="v1">−2</span>
-                <span id="e2">고음</span>
-                <div class="sl bip p20" role="slider" tabindex="0" aria-labelledby="e2" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="-6" aria-valuetext="−6" data-min="-10" data-max="10" data-o="v2"><span class="rail"><span class="trk"><span class="fp"></span><span class="fn"></span></span><span class="th"></span></span></div>
-                <span class="val" id="v2">−6</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="phone" aria-hidden="true" inert>
-      <div class="p-sys"><span>9:41</span><span class="mono">5G 82%</span></div>
-      <div class="p-body">
-        <div class="p-hdr"><img src="/img/owl-64.png" width="44" height="44" alt=""><div><p class="p-name">데모 QC Ultra Headphones</p><p class="dst"><span><span class="dot"></span>연결됨</span><span class="chip">검증됨</span></p></div></div>
-        <div class="p-bat"><span>배터리 72%</span><span class="bar"><i></i></span></div>
-        <div class="dp pm-panel">
-          <div class="pt"><span>청취 모드</span><span class="grp">모드 <span class="n">5</span></span></div>
-          <div class="prow on"><span class="gl"></span><span class="lb">Quiet</span><span class="end"></span></div>
-          <div class="prow"><span class="gl"></span><span class="lb">Aware</span><span class="end"></span></div>
-          <div class="prow"><span class="gl"></span><span class="lb">Immersion</span><span class="end"></span></div>
-          <div class="prow"><span class="gl"></span><span class="lb">출퇴근</span><span class="end">노이즈 7</span></div>
-          <div class="prow"><span class="gl"></span><span class="lb">집중</span><span class="end">노이즈 10</span></div>
-          <p class="act"><span><span class="pam">Quiet</span> 모드가 헤드폰에서 확인됐어요</span><span class="mono">0.4초</span></p>
-        </div>
-        <div class="dp">
-          <div class="pt"><span>노이즈</span></div>
-          <div class="kv"><span>노이즈 캔슬링</span><span class="mono pv">10</span></div>
-          <div class="pslider"><i class="tr"></i><i class="fl"></i><i class="th"></i></div>
-          <div class="d-row"><span><span class="lbl">Wind Block</span><span class="hint">야외의 바람 소리를 줄여 줘요</span></span><span class="pswitch"></span></div>
-        </div>
-      </div>
-    </div>
+    <picture><source type="image/avif" srcset="/img/bush-front-860.avif 860w, /img/bush-front-1720.avif 1720w" sizes="860px"><img src="/img/bush-front-860.webp" width="860" height="760" alt=""></picture>
   </div>
-  <p class="small d-cap">가상의 헤드폰으로 작동하는, 실제 앱의 복사본이에요.</p>
 
-
-<section id="how" class="sec sr">
-    <div class="sec-head"><h2>사용 방법</h2>
-      <a class="go" href="#download">다운로드<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    </div>
-    <div class="sec-body">
-      <ol class="list steps">
-      <li>컴퓨터나 휴대폰용 Ruru를 다운로드하세요.</li>
-      <li>평소처럼 블루투스로 헤드폰을 연결하세요.</li>
-      <li>Ruru를 여세요. 헤드폰을 찾아서 설정을 보여 줘요.</li>
-    </ol>
-    </div>
-  </section>
-
-  <!-- Operating-system marks in the download rows: paths from Simple Icons 11.14.0 (CC0; slugs windows, apple, linux, android). The marks are trademarks of their owners. -->
-  <section id="download" class="sec sr">
-    <div class="sec-head"><h2>다운로드 <span class="dim">컴퓨터나 휴대폰을 고르세요. 어느 버튼이든 최신 버전을 받아요.</span></h2></div>
-    <div class="sec-body">
-      <ul class="panel">
-      <li class="row" id="dl-windows" data-os="windows">
-        <div class="row-text">
-          <p class="name"><svg class="os" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M0,0H11.377V11.372H0ZM12.623,0H24V11.372H12.623ZM0,12.623H11.377V24H0Zm12.623,0H24V24H12.623"/></svg><span>Windows 10 및 11</span><span class="you" hidden>내 시스템</span></p>
-          <p class="status">실제 Bose 헤드폰으로 테스트했어요.</p>
-        </div>
-        <div class="files">
-          <a class="file" data-asset="exe" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.exe</span><span class="size" aria-hidden="true">00.0 MB</span></a>
-          <a class="file" data-asset="msi" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.msi</span><span class="size" aria-hidden="true">00.0 MB</span></a>
-        </div>
-      </li>
-      <li class="row" id="dl-mac" data-os="mac">
-        <div class="row-text">
-          <p class="name"><svg class="os" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Apple 칩이 들어간 Mac, macOS 12 이상</span><span class="you" hidden>내 시스템</span></p>
-          <p class="status">열리고 데모 모드로 작동해요. 아직 헤드폰으로 써 본 사람은 없어요.</p>
-        </div>
-        <div class="files">
-          <a class="file" data-asset="dmg" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.dmg</span><span class="size" aria-hidden="true">00.0 MB</span></a>
-        </div>
-      </li>
-      <li class="row" id="dl-linux" data-os="linux">
-        <div class="row-text">
-          <p class="name"><svg class="os" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.504 0c-.155 0-.315.008-.48.021-4.226.333-3.105 4.807-3.17 6.298-.076 1.092-.3 1.953-1.05 3.02-.885 1.051-2.127 2.75-2.716 4.521-.278.832-.41 1.684-.287 2.489a.424.424 0 00-.11.135c-.26.268-.45.6-.663.839-.199.199-.485.267-.797.4-.313.136-.658.269-.864.68-.09.189-.136.394-.132.602 0 .199.027.4.055.536.058.399.116.728.04.97-.249.68-.28 1.145-.106 1.484.174.334.535.47.94.601.81.2 1.91.135 2.774.6.926.466 1.866.67 2.616.47.526-.116.97-.464 1.208-.946.587-.003 1.23-.269 2.26-.334.699-.058 1.574.267 2.577.2.025.134.063.198.114.333l.003.003c.391.778 1.113 1.132 1.884 1.071.771-.06 1.592-.536 2.257-1.306.631-.765 1.683-1.084 2.378-1.503.348-.199.629-.469.649-.853.023-.4-.2-.811-.714-1.376v-.097l-.003-.003c-.17-.2-.25-.535-.338-.926-.085-.401-.182-.786-.492-1.046h-.003c-.059-.054-.123-.067-.188-.135a.357.357 0 00-.19-.064c.431-1.278.264-2.55-.173-3.694-.533-1.41-1.465-2.638-2.175-3.483-.796-1.005-1.576-1.957-1.56-3.368.026-2.152.236-6.133-3.544-6.139zm.529 3.405h.013c.213 0 .396.062.584.198.19.135.33.332.438.533.105.259.158.459.166.724 0-.02.006-.04.006-.06v.105a.086.086 0 01-.004-.021l-.004-.024a1.807 1.807 0 01-.15.706.953.953 0 01-.213.335.71.71 0 00-.088-.042c-.104-.045-.198-.064-.284-.133a1.312 1.312 0 00-.22-.066c.05-.06.146-.133.183-.198.053-.128.082-.264.088-.402v-.02a1.21 1.21 0 00-.061-.4c-.045-.134-.101-.2-.183-.333-.084-.066-.167-.132-.267-.132h-.016c-.093 0-.176.03-.262.132a.8.8 0 00-.205.334 1.18 1.18 0 00-.09.4v.019c.002.089.008.179.02.267-.193-.067-.438-.135-.607-.202a1.635 1.635 0 01-.018-.2v-.02a1.772 1.772 0 01.15-.768c.082-.22.232-.406.43-.533a.985.985 0 01.594-.2zm-2.962.059h.036c.142 0 .27.048.399.135.146.129.264.288.344.465.09.199.14.4.153.667v.004c.007.134.006.2-.002.266v.08c-.03.007-.056.018-.083.024-.152.055-.274.135-.393.2.012-.09.013-.18.003-.267v-.015c-.012-.133-.04-.2-.082-.333a.613.613 0 00-.166-.267.248.248 0 00-.183-.064h-.021c-.071.006-.13.04-.186.132a.552.552 0 00-.12.27.944.944 0 00-.023.33v.015c.012.135.037.2.08.334.046.134.098.2.166.268.01.009.02.018.034.024-.07.057-.117.07-.176.136a.304.304 0 01-.131.068 2.62 2.62 0 01-.275-.402 1.772 1.772 0 01-.155-.667 1.759 1.759 0 01.08-.668 1.43 1.43 0 01.283-.535c.128-.133.26-.2.418-.2zm1.37 1.706c.332 0 .733.065 1.216.399.293.2.523.269 1.052.468h.003c.255.136.405.266.478.399v-.131a.571.571 0 01.016.47c-.123.31-.516.643-1.063.842v.002c-.268.135-.501.333-.775.465-.276.135-.588.292-1.012.267a1.139 1.139 0 01-.448-.067 3.566 3.566 0 01-.322-.198c-.195-.135-.363-.332-.612-.465v-.005h-.005c-.4-.246-.616-.512-.686-.71-.07-.268-.005-.47.193-.6.224-.135.38-.271.483-.336.104-.074.143-.102.176-.131h.002v-.003c.169-.202.436-.47.839-.601.139-.036.294-.065.466-.065zm2.8 2.142c.358 1.417 1.196 3.475 1.735 4.473.286.534.855 1.659 1.102 3.024.156-.005.33.018.513.064.646-1.671-.546-3.467-1.089-3.966-.22-.2-.232-.335-.123-.335.59.534 1.365 1.572 1.646 2.757.13.535.16 1.104.021 1.67.067.028.135.06.205.067 1.032.534 1.413.938 1.23 1.537v-.043c-.06-.003-.12 0-.18 0h-.016c.151-.467-.182-.825-1.065-1.224-.915-.4-1.646-.336-1.77.465-.008.043-.013.066-.018.135-.068.023-.139.053-.209.064-.43.268-.662.669-.793 1.187-.13.533-.17 1.156-.205 1.869v.003c-.02.334-.17.838-.319 1.35-1.5 1.072-3.58 1.538-5.348.334a2.645 2.645 0 00-.402-.533 1.45 1.45 0 00-.275-.333c.182 0 .338-.03.465-.067a.615.615 0 00.314-.334c.108-.267 0-.697-.345-1.163-.345-.467-.931-.995-1.788-1.521-.63-.4-.986-.87-1.15-1.396-.165-.534-.143-1.085-.015-1.645.245-1.07.873-2.11 1.274-2.763.107-.065.037.135-.408.974-.396.751-1.14 2.497-.122 3.854a8.123 8.123 0 01.647-2.876c.564-1.278 1.743-3.504 1.836-5.268.048.036.217.135.289.202.218.133.38.333.59.465.21.201.477.335.876.335.039.003.075.006.11.006.412 0 .73-.134.997-.268.29-.134.52-.334.74-.4h.005c.467-.135.835-.402 1.044-.7zm2.185 8.958c.037.6.343 1.245.882 1.377.588.134 1.434-.333 1.791-.765l.211-.01c.315-.007.577.01.847.268l.003.003c.208.199.305.53.391.876.085.4.154.78.409 1.066.486.527.645.906.636 1.14l.003-.007v.018l-.003-.012c-.015.262-.185.396-.498.595-.63.401-1.746.712-2.457 1.57-.618.737-1.37 1.14-2.036 1.191-.664.053-1.237-.2-1.574-.898l-.005-.003c-.21-.4-.12-1.025.056-1.69.176-.668.428-1.344.463-1.897.037-.714.076-1.335.195-1.814.12-.465.308-.797.641-.984l.045-.022zm-10.814.049h.01c.053 0 .105.005.157.014.376.055.706.333 1.023.752l.91 1.664.003.003c.243.533.754 1.064 1.189 1.637.434.598.77 1.131.729 1.57v.006c-.057.744-.48 1.148-1.125 1.294-.645.135-1.52.002-2.395-.464-.968-.536-2.118-.469-2.857-.602-.369-.066-.61-.2-.723-.4-.11-.2-.113-.602.123-1.23v-.004l.002-.003c.117-.334.03-.752-.027-1.118-.055-.401-.083-.71.043-.94.16-.334.396-.4.69-.533.294-.135.64-.202.915-.47h.002v-.002c.256-.268.445-.601.668-.838.19-.201.38-.336.663-.336zm7.159-9.074c-.435.201-.945.535-1.488.535-.542 0-.97-.267-1.28-.466-.154-.134-.28-.268-.373-.335-.164-.134-.144-.333-.074-.333.109.016.129.134.199.2.096.066.215.2.36.333.292.2.68.467 1.167.467.485 0 1.053-.267 1.398-.466.195-.135.445-.334.648-.467.156-.136.149-.267.279-.267.128.016.034.134-.147.332a8.097 8.097 0 01-.69.468zm-1.082-1.583V5.64c-.006-.02.013-.042.029-.05.074-.043.18-.027.26.004.063 0 .16.067.15.135-.006.049-.085.066-.135.066-.055 0-.092-.043-.141-.068-.052-.018-.146-.008-.163-.065zm-.551 0c-.02.058-.113.049-.166.066-.047.025-.086.068-.14.068-.05 0-.13-.02-.136-.068-.01-.066.088-.133.15-.133.08-.031.184-.047.259-.005.019.009.036.03.03.05v.02h.003z"/></svg><span>Linux</span><span class="you" hidden>내 시스템</span></p>
-          <p class="status">열리고 데모 모드로 작동해요. 아직 헤드폰으로 써 본 사람은 없어요. .deb 파일은 Ubuntu 24.04 또는 Debian 13 이상이 필요해요.</p>
-        </div>
-        <div class="files">
-          <a class="file" data-asset="deb" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.deb</span><span class="size" aria-hidden="true">00.0 MB</span></a>
-          <a class="file" data-asset="rpm" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.rpm</span><span class="size" aria-hidden="true">00.0 MB</span></a>
-        </div>
-      </li>
-      <li class="row" id="dl-android" data-os="android">
-        <div class="row-text">
-          <p class="name"><svg class="os" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg><span>Android 9 이상</span><span class="you" hidden>내 시스템</span></p>
-          <p class="status">열리고 데모 모드로 작동해요. 아직 실제 휴대폰에서 써 본 사람은 없어요.</p>
-        </div>
-        <div class="files">
-          <a class="file" data-asset="apk" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.apk</span><span class="size" aria-hidden="true">00.0 MB</span></a>
-        </div>
-      </li>
-      <li class="row" id="dl-ios" data-os="ios">
-        <div class="row-text">
-          <p class="name"><svg class="os" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>iOS 16 이상의 iPhone</span><span class="you" hidden>내 시스템</span></p>
-          <p class="status">설치하려면 사이드로딩 도구가 필요해요. 아직 실제 iPhone에서 써 본 사람이 없어서 작동하지 않을 수도 있어요.</p>
-        </div>
-        <div class="files">
-          <a class="file" data-asset="ipa" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.ipa</span><span class="size" aria-hidden="true">00.0 MB</span></a>
-        </div>
-      </li>
+  <section class="ring" id="settings">
+    <ul class="orbit" id="orbit" aria-hidden="true">
+      <li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-modes"/></svg></li><li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-noise"/></svg></li><li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-eq"/></svg></li><li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-battery"/></svg></li><li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-tone"/></svg></li><li><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-off"/></svg></li>
     </ul>
-      <p class="small after-panel">모든 버전에 가상의 헤드폰으로 쓰는 데모 모드가 있어서, 먼저 둘러볼 수 있어요.</p>
-    </div>
+    <h2 class="h2 mid rise">Windows PC에서 <b>헤드폰 설정</b></h2>
   </section>
+  </div>
 
-<section class="sec sr">
-    <div class="sec-head"><h2>처음 열 때</h2></div>
-    <div class="sec-body">
-      <p>Ruru는 아직 Microsoft나 Apple의 서명을 받지 않아서, Windows와 Mac은 처음에 경고를 보여 줄 수 있어요.</p>
-      <ul class="list">
-        <li>Windows에서는 &quot;추가 정보&quot;를 누른 다음 &quot;실행&quot;을 누르세요.</li>
-        <li>Mac에서는 &quot;시스템 설정&quot;을 열고 &quot;개인정보 보호 및 보안&quot;에서 &quot;그래도 열기&quot;를 선택하세요. macOS 12에서는 &quot;시스템 환경설정&quot;, &quot;보안 및 개인 정보 보호&quot; 순서예요.</li>
+  <ul class="cards six">
+    <li class="card sr">
+      <h3>청취 모드</h3>
+      <div class="frag" aria-hidden="true"><ul class="m-list" id="card-modes"><li class="on"><i></i><span>Quiet</span><em></em></li><li><i></i><span>Aware</span><em></em></li><li><i></i><span>Immersion</span><em></em></li><li><i></i><span>출퇴근</span><em>7</em></li><li><i></i><span>집중</span><em>10</em></li></ul></div>
+      <p>Quiet, Aware, Immersion과 Ruru에서 추가한 모드.</p>
+    </li>
+    <li class="card up sr">
+      <h3>노이즈 캔슬링 강도</h3>
+      <div class="frag" aria-hidden="true"><div class="dial" id="dial"><svg viewBox="0 0 200 200" focusable="false"><path class="d-t" pathLength="100" d="M43.4 156.6A80 80 0 1 1 156.6 156.6"/><path class="d-v" pathLength="100" d="M43.4 156.6A80 80 0 1 1 156.6 156.6"/></svg><b id="dial-n">7</b><span class="d-0">0</span><span class="d-10">10</span></div></div>
+      <p>추가한 모드에서 0부터 10까지. Quiet, Aware, Immersion은 헤드폰에 고정되어 있어요.</p>
+    </li>
+    <li class="card loud sr">
+      <h3>전체 이퀄라이저</h3>
+      <div class="frag" aria-hidden="true"><div class="bands"><i class="b1"></i><i class="b2"></i><i class="b3"></i><i class="b4"></i><i class="b5"></i><i class="b6"></i><i class="b7"></i><i class="b8"></i><i class="b9"></i><i class="b10"></i><i class="b11"></i><i class="b12"></i><i class="b13"></i><i class="b14"></i><svg viewBox="0 0 300 150" preserveAspectRatio="none" focusable="false"><path d="M0 62C30 46 44 40 64 44S104 88 130 92S176 60 204 52S262 74 300 96"/></svg></div></div>
+      <p>최대 20밴드. 별도의 무료 프로그램인 Equalizer APO로 작동해요.</p>
+    </li>
+    <li class="card sr">
+      <h3>배터리 잔량</h3>
+      <div class="frag" aria-hidden="true"><div class="tray"><span class="tip">배터리 72%</span><div class="task"><svg width="14" height="14" viewBox="0 0 14 14" focusable="false"><path d="M3 9l4-4 4 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg><b class="tb"><i></i></b><span>9:41</span></div></div></div>
+      <p>시계 옆과 앱 안에 표시돼요.</p>
+    </li>
+    <li class="card sr">
+      <h3>저음, 중음, 고음</h3>
+      <div class="frag" aria-hidden="true"><div class="tones"><div><b class="t1"><i></i></b><span>저음</span></div><div><b class="t2"><i></i></b><span>중음</span></div><div><b class="t3"><i></i></b><span>고음</span></div></div></div>
+      <p>−10부터 10까지, 헤드폰에 저장돼요.</p>
+    </li>
+    <li class="card sr">
+      <h3>자동 전원 끄기</h3>
+      <div class="frag" aria-hidden="true"><div class="wheel"><span>5</span><span>20</span><b>40<em>분</em></b><span>60</span><span>180</span></div></div>
+      <p>쓰지 않는 헤드폰이 켜져 있는 시간. 5분부터 24시간까지.</p>
+    </li>
+  </ul>
+  <p class="note">단축 버튼, 내 목소리 듣기, 멀티포인트도 앱에 있어요. 이 세 가지는 아직 실제 헤드폰에서 확인해야 해요.</p>
+
+  <section class="wall" id="headphones">
+    <div class="wall-head">
+      <h2 class="h2 rise"><b>검증된</b> 헤드폰과 실험 단계 헤드폰</h2>
+      <p>Ruru로 써 본 것은 QC Ultra Headphones (1st Gen)뿐이에요. 나머지는 실험 단계예요. 공개된 연구 자료와 가상 헤드셋으로 만들었고 실제 기기에서는 테스트하지 않았어요. 이런 헤드폰이라면 먼저 도구에서 헤드폰 보고서를 실행하세요. 헤드폰이 지원하는 기능을 읽기만 하고 아무것도 바꾸지 않아요.</p>
+    </div>
+    <div class="names">
+      <ul class="n-l">
+        <li class="lab">실험적</li>
+        <li>QC Ultra 2nd Gen</li><li>QC Ultra Earbuds</li><li>QC45</li><li>QC SE</li><li>Ultra Open</li><li>Headphones 700</li>
       </ul>
-      <p>스마트 앱 컨트롤이 Ruru를 차단했다고 나오면, 그 컴퓨터에서는 Ruru를 실행할 수 없어요. 스마트 앱 컨트롤은 서명된 앱만 허용해요.</p>
-      <p>먼저 Bose 앱을 닫으세요. 헤드폰과 통신할 수 있는 앱은 한 번에 하나뿐이에요.</p>
-    </div>
-  </section>
-
-  <section id="features" class="sec sr">
-    <div class="sec-head"><h2>기능</h2>
-      <a class="go" href="#supported">내 헤드폰도 지원되나요?<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    </div>
-    <div class="sec-body">
-      <div class="feats">
-      <div class="feat sr" data-tilt>
-        <h3>헤드폰 설정</h3>
-        <ul>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>청취 모드와 나만의 모드</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>노이즈 캔슬링 세기</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Wind Block과 Immersive Audio</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>저음, 중음, 고음</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>단축 버튼</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>내 목소리 듣기, 멀티포인트, 자동 전원 끄기, 자동 재생과 일시정지</span></li>
-        </ul>
-        <details class="more"><summary>더 많은 기능</summary>
-        <ul>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>즐겨찾는 모드, 배터리 남은 시간, “마이크 음소거됨” 표시</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>지금 재생 중인 내용과 재생, 일시정지, 건너뛰기, 음량 슬라이더, 곡 안에서 이동하는 막대</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>터치 컨트롤 스위치와 페어링된 기기 사이에서 소리를 옮기는 기기 페이지(헤드폰이 지원할 때)</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Sony, Sennheiser, Soundcore, JBL, Skullcandy 헤드폰 설정(실험적)과 AirPods, Beats의 배터리</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Logitech 헤드셋(G733 LIGHTSPEED 등)의 배터리와 사이드톤. Windows, Mac, Linux에서 USB 수신기나 케이블로 연결(실험적)</span></li>
-        </ul></details>
+      <div class="one sr">
+        <span class="tag">검증됨</span>
+        <svg class="cans" viewBox="0 0 240 240" aria-hidden="true" focusable="false"><path class="k1" d="M46 146C40 40 82 26 120 26s80 14 74 120"/><path class="k2" d="M58 128C58 56 88 42 120 42s62 14 62 86"/><rect class="k3" x="26" y="124" width="46" height="84" rx="23"/><rect class="k3" x="168" y="124" width="46" height="84" rx="23"/><rect class="k4" x="38" y="140" width="24" height="52" rx="12"/><rect class="k4" x="178" y="140" width="24" height="52" rx="12"/></svg>
+        <p class="one-n">QC Ultra Headphones <span>1st Gen</span></p>
+        <p class="one-s">Windows 11</p>
       </div>
-      <div class="feat sr" data-tilt>
-        <h3>앱</h3>
-        <ul>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows, Mac, Linux, Android, iPhone에서 작동</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>컴퓨터에서는 시계 옆에 배터리 잔량 표시</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>사이드바가 있는 데스크톱 창, Windows에서는 자체 제목 표시줄 포함</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>한 번 눌러 새 버전을 내려받고 확인한 뒤 설치 전에 물어보는 업데이트 (Windows와 Mac)</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows, Linux, Android의 완전한 이퀄라이저. 프로필을 최대 50개까지 저장하고, 다른 사람의 프로필을 검색하고 추천하고 추가할 수 있는 공유 라이브러리도 있습니다</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Android와 iPhone의 수면 소리, 타이머, 알람</span></li>
-        </ul>
-        <details class="more"><summary>더 많은 기능</summary>
-        <ul>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>잠자리에 들 때와 아침에 듣기 모드를 바꾸는 밤 일정</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>내 헤드폰 찾기와 마이크 확인</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>헤드폰에 표시되는 라벨: 검증됨, 실험적, 배터리만</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows에서 약 1초 만에 열림</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>11개 언어</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>계정 없음, 추적 없음</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>무료 오픈 소스, MIT 라이선스</span></li>
-        </ul></details>
-      </div>
+      <ul class="n-r">
+        <li class="lab">실험적</li>
+        <li>Sony</li><li>Sennheiser</li><li>Soundcore</li><li>JBL</li><li>Skullcandy</li><li>Logitech</li>
+      </ul>
     </div>
-      <p class="after-feats sr">Ruru는 헤드폰의 펌웨어를 업데이트하지 않아요. 업데이트는 제조사의 앱을 쓰세요.</p>
-    </div>
-  </section>
-
-<section id="open-source" class="sec sr">
-    <div class="sec-head"><h2>오픈 소스</h2></div>
-    <div class="sec-body">
-      <p>Ruru는 무료이고 MIT 라이선스의 오픈 소스예요. 누구나 코드를 읽고, 무엇을 하는지 확인하고, 변경을 제안할 수 있어요.</p>
-      <p>코드, 변경 내역, 버그와 제안 목록은 모두 GitHub에 있어요.</p>
-      <p class="cta"><a class="pill big" href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>코드 보기</a><a class="pill big" href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">변경 내역</a></p>
-      <div class="star">
-      <p class="star-text"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Ruru는 오픈 소스예요. 마음에 드셨다면 GitHub에서 별을 눌러 주세요. 다른 사람들이 찾는 데 도움이 돼요.</p>
-      <a class="pill sm star-btn" href="https://github.com/Langkurst/ruru"><svg class="star-i" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"/></svg><span>GitHub에서 별 누르기</span><span class="count" id="stars" hidden></span></a>
-    </div>
-    </div>
-  </section>
-
-  <section id="soon" class="sec sr">
-    <div class="sec-head"><h2>곧 만나요</h2></div>
-    <div class="sec-body">
-      <p>아래는 계획 중이며 아직 만들지 않았어요. 공유된 이퀄라이저 프로필에 댓글 달기, 닉네임에 맞춰 꾸밀 수 있는 부엉이, 가입일과 후원자 배지가 있는 프로필 페이지예요. Ruru를 쓰거나 라이브러리를 둘러보는 데는 계정이 필요 없어요. 계정은 선택이고, 커뮤니티 기능에만 써요.</p>
-    </div>
-  </section>
-
-<section id="library" class="sec sr">
-    <div class="sec-head"><h2>EQ 라이브러리</h2>
-      <a class="go" href="/ko/eq/">라이브러리<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-    </div>
-    <div class="sec-body">
-      <p>Ruru에는 이퀄라이저 프로필을 함께 쓰는 공유 라이브러리가 있어요. 검색하고, 마음에 드는 프로필을 추천하고, 내 프로필을 추가할 수 있어요.</p>
-      <div class="drum">
-        <ul class="drum-ring" role="list">
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 29.3L3.4 29L6.8 28.7L10.2 28.1L13.6 27.5L17 26.7L20.4 26.2L23.8 26.6L27.2 28.1L30.6 30.6L34 33.7L37.4 37.2L40.9 40.7L44.3 43.9L47.7 46.4L51.1 48.3L54.5 49.6L57.9 50.4L61.3 50.9L64.7 51.2L68.1 51.4L71.5 51.5L74.9 51.5L78.3 51.6L81.7 51.6L85.1 51.6L88.5 51.6L91.9 51.6L95.3 51.7L98.7 51.7L102.1 51.7L105.5 51.7L108.9 51.7L112.3 51.7L115.7 51.7L119.1 51.7L122.6 51.8L126 51.8L129.4 52L132.8 52.2L136.2 52.5L139.6 53L143 53.6L146.4 54.2L149.8 54.6L153.2 54.9L156.6 55L160 55"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">저음</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 40L3.4 40L6.8 40L10.2 40L13.6 40L17 40L20.4 40L23.8 40L27.2 40L30.6 40L34 40L37.4 40L40.9 40L44.3 40L47.7 40L51.1 40L54.5 40L57.9 40L61.3 40L64.7 40L68.1 40L71.5 40L74.9 40.1L78.3 40.1L81.7 40.1L85.1 40.2L88.5 40.2L91.9 40.3L95.3 40.5L98.7 40.6L102.1 40.9L105.5 41.4L108.9 42L112.3 42.9L115.7 43.7L119.1 43.6L122.6 42.7L126 41.5L129.4 40.4L132.8 39.3L136.2 38L139.6 37.5L143 38.2L146.4 39.1L149.8 39.6L153.2 39.8L156.6 39.9L160 40"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">중립</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 35L3.4 35L6.8 35L10.2 35L13.6 35L17 35L20.4 35L23.8 35.1L27.2 35.1L30.6 35.2L34 35.4L37.4 35.7L40.9 36.1L44.3 36.8L47.7 37.8L51.1 39.1L54.5 40.5L57.9 41.8L61.3 42.9L64.7 43.7L68.1 44.3L71.5 44.6L74.9 44.8L78.3 45L81.7 45.1L85.1 45.2L88.5 45.3L91.9 45.5L95.3 45.7L98.7 46L102.1 46.4L105.5 47L108.9 47.8L112.3 48.9L115.7 50.2L119.1 51.2L122.6 51.7L126 52L129.4 52.7L132.8 54L136.2 55.4L139.6 56.6L143 57.5L146.4 58L149.8 58.3L153.2 58.4L156.6 58.4L160 58.3"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">따뜻함</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 53.3L3.4 53.3L6.8 53.3L10.2 53.3L13.6 53.3L17 53.2L20.4 53.2L23.8 53.1L27.2 52.9L30.6 52.6L34 52.2L37.4 51.6L40.9 51L44.3 50.2L47.7 49.6L51.1 49.1L54.5 48.8L57.9 48.6L61.3 48.4L64.7 48.3L68.1 48.3L71.5 48.2L74.9 48.1L78.3 48L81.7 47.9L85.1 47.7L88.5 47.5L91.9 47.2L95.3 46.7L98.7 46L102.1 45L105.5 43.8L108.9 42.4L112.3 41.4L115.7 41.1L119.1 41.1L122.6 40.8L126 39.8L129.4 38.2L132.8 36.6L136.2 35.2L139.6 34.3L143 33.7L146.4 33.5L149.8 33.3L153.2 33.3L156.6 33.3L160 33.3"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">밝음</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 55L3.4 55L6.8 54.9L10.2 54.9L13.6 54.8L17 54.7L20.4 54.5L23.8 54.2L27.2 53.7L30.6 52.9L34 51.9L37.4 50.7L40.9 49.6L44.3 48.5L47.7 47.8L51.1 47.3L54.5 46.9L57.9 46.6L61.3 46.4L64.7 46.2L68.1 46L71.5 45.7L74.9 45.3L78.3 44.8L81.7 44L85.1 43L88.5 41.5L91.9 39.6L95.3 37.5L98.7 35.9L102.1 35.7L105.5 36.7L108.9 37.8L112.3 38L115.7 37.5L119.1 37.1L122.6 38.5L126 40.9L129.4 42.8L132.8 44.2L136.2 45L139.6 45.6L143 46L146.4 46.2L149.8 46.4L153.2 46.5L156.6 46.6L160 46.6"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">보컬</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 49L3.4 48.6L6.8 48L10.2 47.2L13.6 46.1L17 44.6L20.4 43L23.8 41.8L27.2 41.9L30.6 43.1L34 44.7L37.4 46.2L40.9 47.2L44.3 48L47.7 48.6L51.1 49L54.5 49.2L57.9 49.4L61.3 49.5L64.7 49.6L68.1 49.7L71.5 49.7L74.9 49.7L78.3 49.7L81.7 49.6L85.1 49.5L88.5 49.3L91.9 49.1L95.3 48.7L98.7 48.1L102.1 47.2L105.5 45.8L108.9 43.5L112.3 40.4L115.7 38.3L119.1 39.7L122.6 42.8L126 45.2L129.4 46.5L132.8 46.9L136.2 46.7L139.6 45.9L143 44.7L146.4 43.4L149.8 42.4L153.2 41.9L156.6 41.7L160 41.7"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">게임</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 35.1L3.4 35.2L6.8 35.3L10.2 35.5L13.6 35.9L17 36.5L20.4 37.6L23.8 39.1L27.2 41.2L30.6 43.8L34 46.6L37.4 49.1L40.9 51.1L44.3 52.6L47.7 53.5L51.1 54.1L54.5 54.4L57.9 54.6L61.3 54.7L64.7 54.7L68.1 54.7L71.5 54.7L74.9 54.6L78.3 54.4L81.7 54.2L85.1 53.9L88.5 53.5L91.9 53L95.3 52.3L98.7 51.4L102.1 50.6L105.5 50L108.9 50.1L112.3 50.8L115.7 51.6L119.1 52.3L122.6 52.8L126 52.9L129.4 52.7L132.8 52L136.2 50.8L139.6 49.3L143 47.7L146.4 46.4L149.8 45.6L153.2 45.2L156.6 45L160 45"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">영화</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 63.3L3.4 63.3L6.8 63.3L10.2 63.3L13.6 63.2L17 63.1L20.4 63L23.8 62.7L27.2 62.2L30.6 61.5L34 60.4L37.4 58.8L40.9 56.7L44.3 54.4L47.7 52.1L51.1 50.3L54.5 48.9L57.9 48L61.3 47.4L64.7 47L68.1 46.7L71.5 46.5L74.9 46.3L78.3 46.1L81.7 45.9L85.1 45.6L88.5 45.1L91.9 44.5L95.3 43.6L98.7 42.4L102.1 40.7L105.5 38.7L108.9 36.9L112.3 36.4L115.7 37.7L119.1 40L122.6 42.5L126 45L129.4 48.1L132.8 51.8L136.2 51.5L139.6 48.9L143 47.6L146.4 47.1L149.8 46.8L153.2 46.7L156.6 46.7L160 46.7"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">팟캐스트</span></li>
-        </ul>
-      </div>
-      <p class="small after-drum">이 카드는 예시 곡선이에요. 라이브러리에 있는 프로필이 아니에요.</p>
-    </div>
-  </section>
-
-<section id="night" class="sec sr">
-    <div class="sec-head"><h2>야간</h2></div>
-    <div class="sec-body">
-      <p>밤 일정은 잠자리에 들 때와 아침에 듣기 모드를 바꿔 줘요.</p>
-      <div class="night">
-        <div class="nt"><span><span class="grp">취침</span> <span class="mono" id="n-bed">22:30</span></span><span><span class="grp" id="n-wl">기상</span> <span class="mono" id="n-wake">06:30</span></span></div>
-        <div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="야간" aria-valuemin="0" aria-valuemax="40" aria-valuenow="18" aria-valuetext="취침 22:30, 기상 06:30">
-          <svg class="tk" viewBox="0 0 720 28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 28V0M10 28V17M20 28V10M30 28V17M40 28V0M50 28V17M60 28V10M70 28V17M80 28V0M90 28V17M100 28V10M110 28V17M120 28V0M130 28V17M140 28V10M150 28V17M160 28V0M170 28V17M180 28V10M190 28V17M200 28V0M210 28V17M220 28V10M230 28V17M240 28V0M250 28V17M260 28V10M270 28V17M280 28V0M290 28V17M300 28V10M310 28V17M320 28V0M330 28V17M340 28V10M350 28V17M360 28V0M370 28V17M380 28V10M390 28V17M400 28V0M410 28V17M420 28V10M430 28V17M440 28V0M450 28V17M460 28V10M470 28V17M480 28V0M490 28V17M500 28V10M510 28V17M520 28V0M530 28V17M540 28V10M550 28V17M560 28V0M570 28V17M580 28V10M590 28V17M600 28V0M610 28V17M620 28V10M630 28V17M640 28V0M650 28V17M660 28V10M670 28V17M680 28V0M690 28V17M700 28V10M710 28V17M720 28V0"/></svg>
-          <svg class="tk on" viewBox="0 0 720 28" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path d="M0 28V0M10 28V17M20 28V10M30 28V17M40 28V0M50 28V17M60 28V10M70 28V17M80 28V0M90 28V17M100 28V10M110 28V17M120 28V0M130 28V17M140 28V10M150 28V17M160 28V0M170 28V17M180 28V10M190 28V17M200 28V0M210 28V17M220 28V10M230 28V17M240 28V0M250 28V17M260 28V10M270 28V17M280 28V0M290 28V17M300 28V10M310 28V17M320 28V0M330 28V17M340 28V10M350 28V17M360 28V0M370 28V17M380 28V10M390 28V17M400 28V0M410 28V17M420 28V10M430 28V17M440 28V0M450 28V17M460 28V10M470 28V17M480 28V0M490 28V17M500 28V10M510 28V17M520 28V0M530 28V17M540 28V10M550 28V17M560 28V0M570 28V17M580 28V10M590 28V17M600 28V0M610 28V17M620 28V10M630 28V17M640 28V0M650 28V17M660 28V10M670 28V17M680 28V0M690 28V17M700 28V10M710 28V17M720 28V0"/></svg>
-          <span class="band"></span>
-        </div>
-        <div class="hrs" aria-hidden="true"><span>18</span><span>20</span><span>22</span><span>00</span><span>02</span><span>04</span><span>06</span><span>08</span><span>10</span><span>12</span></div>
-      </div>
-      <p class="small after-drum">이것은 데모예요. 띠를 끌거나 화살표 키를 눌러 움직여 보세요.</p>
-    </div>
-  </section>
-
-<section id="desktop" class="sec sr">
-    <div class="sec-head"><h2>데스크톱 앱 <span class="dim">컴퓨터에서 Ruru는 헤드폰과 배터리를 보여 주는 사이드바와, 사운드와 설정 두 페이지가 있는 창이에요. Windows에서는 창에 자체 제목 표시줄이 있어요.</span></h2></div>
-    <div class="sec-body">
-      <figure class="shot">
-      <picture>
-        <source type="image/avif" media="(prefers-color-scheme: dark)" srcset="/img/app-dark-1100.avif 1100w, /img/app-dark-2200.avif 2200w" sizes="(min-width: 1080px) 1000px, calc(100vw - 40px)">
-        <source type="image/webp" media="(prefers-color-scheme: dark)" srcset="/img/app-dark-1100.webp 1100w, /img/app-dark-2200.webp 2200w" sizes="(min-width: 1080px) 1000px, calc(100vw - 40px)">
-        <source type="image/avif" media="(prefers-color-scheme: light)" srcset="/img/app-light-1100.avif 1100w, /img/app-light-2200.avif 2200w" sizes="(min-width: 1080px) 1000px, calc(100vw - 40px)">
-        <source type="image/webp" media="(prefers-color-scheme: light)" srcset="/img/app-light-1100.webp 1100w, /img/app-light-2200.webp 2200w" sizes="(min-width: 1080px) 1000px, calc(100vw - 40px)">
-        <img src="/img/app-dark-1100.webp" width="1100" height="720" loading="lazy" decoding="async" alt="재생 중인 곡, 볼륨, 청취 모드, 노이즈 캔슬링을 보여 주는 Ruru 데스크톱 앱. 가상의 헤드폰을 썼어요.">
-      </picture>
-      <figcaption class="small">데모 모드의 사운드 페이지. 가상의 헤드폰을 썼어요.</figcaption>
-    </figure>
-    </div>
-  </section>
-
-<section id="compare" class="sec sr">
-    <div class="sec-head"><h2>Ruru와 Bose 앱</h2></div>
-    <div class="sec-body">
-      <div class="table-panel">
-      <table>
-        <thead>
-          <tr><td></td><th scope="col">Ruru</th><th scope="col">Bose 앱</th></tr>
-        </thead>
-        <tbody>
-          <tr><th scope="row">지원 기기</th><td>Windows, Mac, Linux, Android, iPhone</td><td>iPhone과 Android</td></tr>
-          <tr><th scope="row">계정</th><td>필요 없음</td><td>선택</td></tr>
-          <tr><th scope="row">인터넷</th><td>요청할 때만(업데이트, Equalizer APO, 공유 프로필)</td><td>사용</td></tr>
-          <tr><th scope="row">iPhone에서의 크기</th><td>12 MB</td><td>1.15 GB</td></tr>
-          <tr><th scope="row">펌웨어 업데이트</th><td>지원 안 함</td><td>지원</td></tr>
-          <tr><th scope="row">테스트한 헤드폰</th><td>QC Ultra Headphones (1st Gen)</td><td>모든 Bose 헤드폰</td></tr>
-          <tr><th scope="row">가격</th><td>무료, 코드도 공개</td><td>무료</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <p class="after-table">그 밖의 무료 Bose 도구는 이 중 한두 가지 시스템에서만 작동해요.</p>
-    </div>
-  </section>
-
-<section id="supported" class="sec sr">
-    <div class="sec-head"><h2>내 헤드폰도 지원되나요? <span class="dim">Ruru는 제조사마다, 시스템마다 네 가지 말 중 하나를 붙여요.</span></h2></div>
-    <div class="sec-body">
+    <details class="fold">
+      <summary>제조사와 시스템별 지원<span class="pm" aria-hidden="true"></span></summary>
+      <div class="fold-in">
       <div class="table-panel support">
       <table>
         <thead>
           <tr><th scope="col">제조사</th><th scope="col">Windows</th><th scope="col">macOS</th><th scope="col">Linux</th><th scope="col">Android</th><th scope="col">iPhone</th></tr>
         </thead>
         <tbody>
-          <tr><th scope="row">Bose</th><td class="s-tested">검증됨</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td></tr>
+          <tr><th scope="row">QC Ultra Headphones (1st Gen)</th><td class="s-tested">검증됨</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td></tr>
+          <tr><th scope="row">다른 Bose 모델</th><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td></tr>
           <tr><th scope="row">Sony</th><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-no">불가능</td></tr>
           <tr><th scope="row">Sennheiser</th><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-no">불가능</td></tr>
           <tr><th scope="row">Soundcore</th><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-exp">실험적</td><td class="s-no">불가능</td></tr>
@@ -594,38 +360,109 @@
         </tbody>
       </table>
     </div>
-    <ul class="list legend">
-      <li>검증됨: 실제 헤드폰으로 써 봄. Windows의 QC Ultra Headphones (1st Gen)만 해당합니다.</li>
-      <li>실험적: 공개된 연구 자료와 가상 헤드셋으로 만들었으며 실제 기기에서는 아직 써 보지 않았습니다. 잘 안 될 수도 있습니다.</li>
-      <li>배터리만: Ruru가 배터리를 보여 주고 아무것도 바꾸지 않습니다.</li>
-      <li>불가능: iPhone은 Sony, Sennheiser, Soundcore, Skullcandy 헤드폰의 블루투스 서비스를 열 수 없고, Apple은 Mac이나 iPhone 앱이 AirPods와 Beats의 배터리를 읽지 못하게 합니다. Logitech 헤드셋은 Ruru가 컴퓨터에서 USB로 연결하기 때문에 Android와 iPhone에서는 아직 사용할 수 없습니다.</li>
-      <li>앱의 헤드폰 보고서는 헤드폰이 지원하는 내용을 읽기만 하고 아무것도 바꾸지 않아요. 블루투스 주소와 일련번호를 빼고, 보내기 전에 보고서 전체를 보여 줘요. 사용자의 보고서가 제조사를 '실험적'에서 '검증됨'으로 올려 줘요.</li>
-    </ul>
-    </div>
-  </section>
-
-<section id="headphones" class="sec sr">
-    <div class="sec-head"><h2>헤드폰</h2></div>
-    <div class="sec-body">
-      <p>Ruru는 QC Ultra Headphones (1st Gen)으로 테스트했어요.</p>
-      <p>아래 모델도 작동할 것 같지만, 아직 Ruru로 써 본 사람은 없어요.</p>
       <ul class="list">
-        <li>QC Ultra Headphones (2nd Gen)</li>
-        <li>QC Ultra Earbuds (1st and 2nd Gen)</li>
-        <li>QC Headphones (1st and 2nd Gen)</li>
-        <li>QC SC, QC45, QC SE</li>
-        <li>QC Earbuds II와 QC Earbuds (2020)</li>
-        <li>Ultra Open Earbuds</li>
-        <li>Noise Cancelling Headphones 700</li>
+        <li>검증됨: 실제 헤드폰으로 써 봄. Windows의 QC Ultra Headphones (1st Gen)만 해당합니다.</li>
+        <li>실험적: 공개된 연구 자료와 가상 헤드셋으로 만들었으며 실제 기기에서는 아직 써 보지 않았습니다. 잘 안 될 수도 있습니다.</li>
+        <li>배터리만: Ruru가 배터리를 보여 주고 아무것도 바꾸지 않습니다.</li>
+        <li>불가능: iPhone은 Sony, Sennheiser, Soundcore, Skullcandy 헤드폰의 블루투스 서비스를 열 수 없고, Apple은 Mac이나 iPhone 앱이 AirPods와 Beats의 배터리를 읽지 못하게 합니다. Logitech 헤드셋은 Ruru가 컴퓨터에서 USB로 연결하기 때문에 Android와 iPhone에서는 아직 사용할 수 없습니다.</li>
       </ul>
       <p>이 중 하나로 Ruru를 써 보셨나요? <a href="https://github.com/Langkurst/ruru/issues/new/choose">GitHub에서 알려 주세요</a>. Ruru에서 도구를 열고 '확인하고 보내기'를 선택하면 먼저 보고서 전체가 보입니다. 그런 다음 Headphones report 양식에 붙여 넣어 주세요.</p>
+      </div>
+    </details>
+  </section>
+
+  <section class="before" id="before">
+    <div class="side-h">
+      <h2 class="h2 rise">처음 <b>열기 전에</b></h2>
+      <p>걸림돌이 될 수 있는 네 가지.</p>
+    </div>
+    <ul class="four">
+      <li class="card sr"><div class="frag" aria-hidden="true"><div class="dlg"><i></i><i></i><u>추가 정보</u><b>실행</b></div></div><h3>Windows 경고</h3><p>Ruru는 아직 서명되지 않아서 Windows가 경고를 보여 줄 수 있어요. &quot;추가 정보&quot;를 누른 다음 &quot;실행&quot;을 누르세요.</p></li>
+      <li class="card sr"><div class="frag" aria-hidden="true"><div class="tog"><span>켬</span><b></b></div></div><h3>스마트 앱 컨트롤</h3><p>켜져 있으면 서명되지 않은 Ruru를 차단할 수 있어요. Windows에서는 앱 하나만 예외로 둘 수 없어요.</p></li>
+      <li class="card sr"><div class="frag" aria-hidden="true"><div class="ph"><b></b><i></i></div></div><h3>Bose 앱</h3><p>먼저 휴대폰에서 닫으세요. 헤드폰을 조절할 수 있는 앱은 한 번에 하나뿐이에요.</p></li>
+      <li class="card sr"><div class="frag" aria-hidden="true"><div class="fw"><svg viewBox="0 0 120 60" focusable="false"><path d="M14 30h34M106 30H72"/><path class="x" d="M53 22l14 16M67 22L53 38"/></svg></div></div><h3>펌웨어</h3><p>Ruru는 펌웨어를 업데이트하지 않아요. Bose 앱이나 Bose 업데이트 프로그램을 쓰세요.</p></li>
+    </ul>
+  </section>
+
+  <section class="dl" id="download">
+    <h2 class="h2 mid rise">Ruru <b>다운로드</b></h2>
+    <div class="dl-main sr" id="dl-windows" data-os="windows">
+      <div class="dl-t"><svg class="ic os" aria-hidden="true" focusable="false"><use href="#i-windows"/></svg><div><h3>Windows 10 및 11</h3><p>평소처럼 블루투스로 헤드폰을 연결한 다음 Ruru를 여세요. 헤드폰을 찾아서 설정을 보여 줘요. 보통은 .exe를 고르면 돼요.</p></div></div>
+      <div class="files"><a class="file solid" data-asset="exe" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.exe</span><span class="size">54.2 MB</span></a><a class="file" data-asset="msi" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.msi</span><span class="size">55.8 MB</span></a></div>
+    </div>
+    <div class="dl-exp sr" id="other-systems">
+      <div class="dl-h"><h3>실험 단계 버전</h3><p>테스트용 기기에서 데모 모드로 열어 보기만 했어요. 헤드폰이나 실제 휴대폰으로 써 본 사람은 아직 없어요.</p></div>
+      <ul class="rows">
+        <li class="row" id="dl-mac" data-os="mac">
+          <svg class="ic os" aria-hidden="true" focusable="false"><use href="#i-mac"/></svg>
+          <div class="row-text"><p class="name"><span>Apple 칩이 들어간 Mac, macOS 12 이상</span><span class="you" hidden>내 시스템</span></p></div>
+          <div class="files"><a class="file" data-asset="dmg" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.dmg</span><span class="size">64.5 MB</span></a></div>
+        </li>
+        <li class="row" id="dl-linux" data-os="linux">
+          <svg class="ic os" aria-hidden="true" focusable="false"><use href="#i-linux"/></svg>
+          <div class="row-text"><p class="name"><span>Linux</span><span class="you" hidden>내 시스템</span></p><p class="status">.deb 파일은 Ubuntu 24.04 또는 Debian 13 이상이 필요해요.</p></div>
+          <div class="files"><a class="file" data-asset="deb" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.deb</span><span class="size">52.2 MB</span></a><a class="file" data-asset="rpm" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.rpm</span><span class="size">61.3 MB</span></a></div>
+        </li>
+        <li class="row" id="dl-android" data-os="android">
+          <svg class="ic os" aria-hidden="true" focusable="false"><use href="#i-android"/></svg>
+          <div class="row-text"><p class="name"><span>Android 9 이상</span><span class="you" hidden>내 시스템</span></p></div>
+          <div class="files"><a class="file" data-asset="apk" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.apk</span><span class="size">7.8 MB</span></a></div>
+        </li>
+        <li class="row" id="dl-ios" data-os="ios">
+          <svg class="ic os" aria-hidden="true" focusable="false"><use href="#i-mac"/></svg>
+          <div class="row-text"><p class="name"><span>iOS 16 이상의 iPhone</span><span class="you" hidden>내 시스템</span></p><p class="status">사이드로딩 도구가 필요해요.</p></div>
+          <div class="files"><a class="file" data-asset="ipa" href="https://github.com/Langkurst/ruru/releases/latest"><span class="ext">.ipa</span><span class="size">20.8 MB</span></a></div>
+        </li>
+      </ul>
+      <p class="small">Mac도 처음에 경고를 보여 줘요. &quot;시스템 설정&quot;을 열고 &quot;개인정보 보호 및 보안&quot;에서 &quot;그래도 열기&quot;를 선택하세요. macOS 12에서는 &quot;시스템 환경설정&quot;, &quot;보안 및 개인 정보 보호&quot; 순서예요.</p>
     </div>
   </section>
 
-<section id="privacy" class="sec sr">
-    <div class="sec-head"><h2>개인정보</h2></div>
-    <div class="sec-body">
-      <p>Ruru는 헤드폰과 통신해요. 인터넷은 버튼을 누를 때만 써요. '업데이트 확인'은 GitHub에 최신 버전을 물어보고 내려받아요. Windows에서는 'Equalizer APO 내려받고 설치'가 그 프로그램 하나만 SourceForge에서 받아 와서, 열기 전에 확인해요.</p>
+  <section class="cmp" id="compare">
+    <div class="side-h"><h2 class="h2 rise"><b>Ruru</b>와 Bose 앱</h2></div>
+    <table class="vs sr">
+      <thead><tr><td></td><th scope="col">Ruru</th><th scope="col">Bose 앱</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">지원 기기</th><td>Windows. Mac, Linux, Android, iPhone은 실험 단계</td><td>iPhone과 Android</td></tr>
+        <tr><th scope="row">계정</th><td>필요 없음</td><td>선택</td></tr>
+        <tr><th scope="row">인터넷</th><td>요청할 때만(업데이트, Equalizer APO, 공유 프로필)</td><td>사용</td></tr>
+        <tr><th scope="row">펌웨어 업데이트</th><td>지원 안 함</td><td>지원</td></tr>
+        <tr><th scope="row">가격</th><td>무료, 코드도 공개</td><td>무료</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <ul class="cards three" id="contact">
+    <li class="card sr">
+      <h3>서명된 Store 버전</h3>
+      <p class="big-p">서명된 Store 버전이 약 US$9.99에 나올 수도 있어요. 계획 중이고 아직 팔지 않아요. <a href="mailto:keaclip@proton.me?subject=Ruru%20Store%20copy">소식 받기</a></p>
+      <p>무료 다운로드는 계속 무료예요.</p>
+    </li>
+    <li class="card loud up sr">
+      <h3>질문과 문제</h3>
+      <p class="big-p">헤드폰 모델, Windows 버전, 무슨 일이 있었는지 메일로 보내 주세요. 이 주소는 다른 무료 앱 KeaClip과 함께 써요.</p>
+      <a class="pill ink" href="mailto:keaclip@proton.me?subject=Ruru"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-mail"/></svg>keaclip@proton.me</a>
+    </li>
+    <li class="card sr" id="support">
+      <h3>후원</h3>
+      <p class="big-p">Ruru는 무료예요. Ko-fi 페이지 하나를 모든 앱이 함께 써요.</p>
+      <a class="pill" href="https://ko-fi.com/keaclip"><svg class="ic" aria-hidden="true" focusable="false"><use href="#i-cup"/></svg>Ko-fi에서 후원</a>
+    </li>
+  </ul>
+
+  <section class="more" id="more">
+    <details class="fold" id="open-source">
+      <summary>오픈 소스<span class="pm" aria-hidden="true"></span></summary>
+      <div class="fold-in"><p>Ruru는 무료이고 MIT 라이선스의 오픈 소스예요. 누구나 코드를 읽고, 무엇을 하는지 확인하고, 변경을 제안할 수 있어요.</p><p>Bose 부분은 오픈 소스 Android 앱 Earshot을 바탕으로 만들었어요. 코드, 변경 내역, 버그 목록은 <a href="https://github.com/Langkurst/ruru">GitHub에</a> 있어요.</p></div>
+    </details>
+    <details class="fold" id="library">
+      <summary>EQ 라이브러리<span class="pm" aria-hidden="true"></span></summary>
+      <div class="fold-in"><p>Ruru에는 이퀄라이저 프로필을 함께 쓰는 공유 라이브러리가 있어요. 검색하고, 마음에 드는 프로필을 추천하고, 내 프로필을 추가할 수 있어요.</p><p><a href="/ko/eq/">EQ 라이브러리 열기</a></p></div>
+    </details>
+    <details class="fold" id="privacy">
+      <summary>개인정보<span class="pm" aria-hidden="true"></span></summary>
+      <div class="fold-in">
+      <p>Ruru는 헤드폰과 통신해요. 인터넷은 사용자가 요청할 때만 써요. '업데이트 확인'은 GitHub에 최신 버전을 물어보고 내려받아요. Windows에서는 'Equalizer APO 내려받고 설치'가 그 프로그램 하나만 SourceForge에서 받아 와서, 열기 전에 확인해요.</p>
       <p>계정도, 추적도, 충돌 보고서도 없어요. 공유된 이퀄라이저 프로필을 둘러보거나 추천할 때도 Ruru가 인터넷을 써요. Android와 iPhone에서는 이때만 인터넷을 써요.</p>
       <p>이 웹사이트에는 쿠키도 추적도 없어요. 어느 버전이 최신인지 GitHub에 물어봐요.</p>
       <h3>이퀄라이저 라이브러리</h3>
@@ -642,29 +479,22 @@
       <p class="inv-head">저장하지 않는 것</p>
       <p>IP 주소, 계정, 실명, 이메일 주소, 쿠키, 기기 정보. 닉네임은 입력한 경우에만 표시되며, 공유된 프로필은 공개됩니다.</p>
       <p>이 사이트는 Cloudflare가 호스팅하며, 다른 웹 호스트처럼 당신의 연결을 봅니다. 프로필을 공유할 때는 사람인지 확인하는 간단한 검사인 Cloudflare Turnstile도 실행됩니다. 무작위 ID, 닉네임, 업로드용 키는 추천한 내용을 기억하고 공유한 것을 바꿀 수 있도록 당신의 기기 브라우저에 보관됩니다.</p>
-    </div>
-  </section>
-
-<section id="support" class="sec sr">
-    <div class="sec-head"><h2>후원</h2></div>
-    <div class="sec-body">
-      <p>Ruru는 무료예요. 마음에 드셨다면 <a href="https://ko-fi.com/keaclip">Ko-fi에서 커피 한 잔을 사 주실</a> 수 있어요.</p>
-    </div>
+      </div>
+    </details>
   </section>
 </main>
 
 <footer class="footer">
   <p class="small">Ruru는 Bose, Sony, Sennheiser, Anker Soundcore, JBL, Harman, Skullcandy, Logitech, Apple(Beats 포함)이 만든 앱이 아니며 이들과 관련이 없어요. 각 이름은 해당 소유자의 상표입니다.</p>
-  <p class="small other">다른 프로젝트</p>
-  <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>은 영상 클립을 저장하고, 자르고, 공유하는 무료 Windows 앱이에요.</p>
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">소스 코드</a>
     <a href="/ko/eq/">EQ 라이브러리</a>
+    <a href="#privacy">개인정보</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">변경 내역</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">건의 및 버그</a>
-    <a href="https://ko-fi.com/keaclip">Ko-fi</a>
     <a href="/code-signing.html">Code signing policy</a>
   </nav>
+  <p class="small"><a href="https://keaclip.pages.dev">KeaClip</a>은 영상 클립을 저장하고, 자르고, 공유하는 무료 Windows 앱이에요.</p>
 </footer>
 </body>
 </html>
