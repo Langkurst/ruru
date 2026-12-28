@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Equaliser
+
+- The built-in preset "Tuned for QC Ultra" has been taken out. It was worked out from a measurement published by Rtings,
+  whose terms of use allow personal, non-commercial use only.
+- If it was playing, the sound stays as it is. The Equaliser now calls it Custom, and Save as profile keeps it under a name.
+  The other six built-in presets haven't changed.
+- The shared library has a profile for the same headphones, "Neutral sound for Bose QuietComfort Ultra", made from a
+  different measurement.
+
 ### Taskbar buttons
 
 - On Windows 10 and 11, resting the pointer on Ruru's taskbar button shows previous, play or pause, and next under its thumbnail. They use the same path as the player bar, and the middle one shows pause while a song plays. If Windows refuses them, Ruru carries on without them.

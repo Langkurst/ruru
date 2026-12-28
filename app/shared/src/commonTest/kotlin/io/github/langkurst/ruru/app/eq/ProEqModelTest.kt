@@ -7,6 +7,7 @@ import io.github.langkurst.ruru.dsp.FilterType
 import io.github.langkurst.ruru.dsp.ParametricBand
 import io.github.langkurst.ruru.dsp.ProEq
 import io.github.langkurst.ruru.dsp.ProEqMode
+import io.github.langkurst.ruru.dsp.ProEqState
 import io.github.langkurst.ruru.link.Words
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -185,10 +186,38 @@ class ProEqModelTest {
     @Test
     fun `export gives an AutoEq file that reads back to the same bands`() {
         val m = model()
-        m.applyPreset(BuiltInPresets.QC_ULTRA_ID)
+        m.applyPreset(BuiltInPresets.PODCAST_ID)
         val parsed = AutoEqParser.parse(m.exportText(), id = "x", name = "x")
         assertEquals(m.ui.value.eq.outputBands().size, parsed.bands.size)
         assertEquals(m.ui.value.eq.desktopPreampDb(), parsed.preampDb)
+    }
+
+    @Test
+    fun `settings saved while the preset taken out after 0_3_9 was playing open as Custom with the same sound`() {
+        // "qc_ultra" was a built-in preset up to 0.3.9. Its id is in the saved state and under the headphones' name.
+        val bands = listOf(
+            ParametricBand(90.0, -2.0, 0.8, FilterType.LOW_SHELF),
+            ParametricBand(4200.0, 2.4, 2.75),
+            ParametricBand(9000.0, 1.8, 0.8, FilterType.HIGH_SHELF),
+        )
+        val saved = ProEqState(enabled = true, mode = ProEqMode.PARAMETRIC, bands = bands, preampDb = -2.5, autoPreamp = false, activePresetId = "qc_ultra")
+        val old = MemorySettingsStore()
+        old.putString(ProEqModel.KEY_STATE, saved.encode())
+        old.putStringList(ProEqModel.KEY_PRESETS, listOf("""{"saved":[],"perHeadset":{"my headphones":"qc_ultra"}}"""))
+
+        val m = model(old)
+        assertNull(m.ui.value.activePreset, "the page calls it Custom")
+        assertFalse(m.ui.value.presets.all().any { it.id == "qc_ultra" }, "the preset is not offered")
+        assertEquals(bands, m.ui.value.eq.bands)
+        assertEquals(-2.5, m.ui.value.eq.preampDb)
+        assertTrue(m.ui.value.eq.enabled)
+
+        m.setHeadphone("My Headphones")
+        assertEquals(bands, m.ui.value.eq.bands, "connecting the headphones that used it plays nothing over the sound")
+
+        m.saveAs("My old sound")
+        assertEquals("My old sound", m.ui.value.activePreset?.name, "and it can be kept under a name")
+        assertEquals(bands, m.ui.value.activePreset?.bands)
     }
 
     @Test

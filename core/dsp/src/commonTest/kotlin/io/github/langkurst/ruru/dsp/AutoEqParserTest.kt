@@ -9,10 +9,10 @@ import kotlin.test.assertTrue
 class AutoEqParserTest {
     private val sample = """
         Preamp: -6.4 dB
-        Filter 1: ON PK Fc 105 Hz Gain -3.2 dB Q 0.70
-        Filter 2: ON LSC Fc 105 Hz Gain -3.0 dB Q 0.70
-        Filter 3: ON HSC Fc 10000 Hz Gain 2.7 dB Q 0.70
-        Filter 4: OFF PK Fc 2373 Hz Gain -2.8 dB Q 5.58
+        Filter 1: ON PK Fc 120 Hz Gain -3.2 dB Q 0.80
+        Filter 2: ON LSC Fc 90 Hz Gain -2.0 dB Q 0.80
+        Filter 3: ON HSC Fc 9000 Hz Gain 1.8 dB Q 0.80
+        Filter 4: OFF PK Fc 2600 Hz Gain -1.4 dB Q 4.25
     """.trimIndent()
 
     @Test
@@ -20,13 +20,13 @@ class AutoEqParserTest {
         val p = AutoEqParser.parse(sample, id = "x", name = "X")
         assertEquals(-6.4, p.preampDb, 1e-9)
         assertEquals(4, p.bands.size)
-        assertEquals(ParametricBand(105.0, -3.2, 0.70, FilterType.PEAK, true), p.bands[0])
+        assertEquals(ParametricBand(120.0, -3.2, 0.80, FilterType.PEAK, true), p.bands[0])
         assertEquals(FilterType.LOW_SHELF, p.bands[1].type)
         assertEquals(FilterType.HIGH_SHELF, p.bands[2].type)
-        assertEquals(10000.0, p.bands[2].frequencyHz, 1e-9)
-        assertEquals(2.7, p.bands[2].gainDb, 1e-9)
+        assertEquals(9000.0, p.bands[2].frequencyHz, 1e-9)
+        assertEquals(1.8, p.bands[2].gainDb, 1e-9)
         assertFalse(p.bands[3].enabled)
-        assertEquals(5.58, p.bands[3].q, 1e-9)
+        assertEquals(4.25, p.bands[3].q, 1e-9)
     }
 
     @Test
@@ -40,10 +40,10 @@ class AutoEqParserTest {
 
     @Test
     fun `export matches AutoEq layout`() {
-        val preset = EqPreset("a", "A", listOf(ParametricBand(105.0, -3.2, 0.7)), preampDb = -6.4)
+        val preset = EqPreset("a", "A", listOf(ParametricBand(120.0, -3.2, 0.8)), preampDb = -6.4)
         val lines = AutoEqParser.export(preset).trim().lines()
         assertEquals("Preamp: -6.4 dB", lines[0])
-        assertEquals("Filter 1: ON PK Fc 105 Hz Gain -3.2 dB Q 0.70", lines[1])
+        assertEquals("Filter 1: ON PK Fc 120 Hz Gain -3.2 dB Q 0.80", lines[1])
     }
 
     @Test

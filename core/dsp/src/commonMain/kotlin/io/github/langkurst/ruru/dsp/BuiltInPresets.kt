@@ -7,6 +7,13 @@ package io.github.langkurst.ruru.dsp
  * Every preset's `preampDb` is derived with [Headroom.recommendedPreampDb] so that no built-in
  * can clip on its own with the limiter off. Gains are deliberately modest: headphones already
  * have a voicing and most listeners want a nudge, not a new pair.
+ *
+ * Every curve here was set by hand. None is worked out from someone else's measurement of
+ * a headphone: a curve like that carries the measurer's terms with it, and those terms have to
+ * allow every way Ruru is given out, a paid copy included. Measured profiles belong in the
+ * shared library, where each source's terms are checked first (`library/seed/LICENCE-NOTES.md`).
+ * The id `qc_ultra` belonged to a preset taken out for that reason; a save that still names it
+ * reads as no preset and keeps its bands.
  */
 object BuiltInPresets {
     const val FLAT_ID = "flat"
@@ -15,43 +22,6 @@ object BuiltInPresets {
     const val TREBLE_ID = "treble"
     const val PODCAST_ID = "podcast"
     const val LOUDNESS_ID = "loudness"
-    const val QC_ULTRA_ID = "qc_ultra"
-
-    /**
-     * "Tuned for QC Ultra" — AutoEq correction of the Bose QuietComfort Ultra Headphones toward
-     * AutoEq's Harman-based over-ear target.
-     *
-     * Source: AutoEq by Jaakko Pasanen (MIT licence, https://github.com/jaakkopasanen/AutoEq),
-     * measurement by Rtings on the Brüel & Kjær 5128 rig:
-     * https://github.com/jaakkopasanen/AutoEq/blob/master/results/Rtings/Bruel%20%26%20Kjaer%205128%20over-ear/Bose%20QuietComfort%20Ultra%20Headphones/Bose%20QuietComfort%20Ultra%20Headphones%20ParametricEQ.txt
-     * (fetched 2026-10-16). Text below is the file verbatim.
-     *
-     * Why this measurement: AutoEq has no oratory1990 or crinacle result for this model. Of the
-     * four it does have (Rtings/5128, HypetheSonics, Kuulokenurkka "ANC on", Filk "ANC on") the
-     * Rtings one matches the product name exactly, comes from the best-characterised rig and asks
-     * for the smallest corrections (−3 dB bass shelf, ±3 dB elsewhere); the others disagree with
-     * each other by up to 10 dB in the bass, which is a sign of fit variance, not of the headphone.
-     * A conservative curve is the right default for a one-tap preset.
-     *
-     * Licence: MIT — Copyright (c) 2018-2022 Jaakko Pasanen. Permission is hereby granted, free of
-     * charge, to any person obtaining a copy of this software and associated documentation files,
-     * to deal in the Software without restriction … (full text: AutoEq repository LICENSE).
-     */
-    const val QC_ULTRA_AUTOEQ_URL =
-        "https://github.com/jaakkopasanen/AutoEq/blob/master/results/Rtings/Bruel%20%26%20Kjaer%205128%20over-ear/Bose%20QuietComfort%20Ultra%20Headphones/Bose%20QuietComfort%20Ultra%20Headphones%20ParametricEQ.txt"
-
-    private const val QC_ULTRA_AUTOEQ_TEXT = """Preamp: -2.8 dB
-Filter 1: ON LSC Fc 105 Hz Gain -3.0 dB Q 0.70
-Filter 2: ON PK Fc 5032 Hz Gain 2.8 dB Q 3.69
-Filter 3: ON PK Fc 156 Hz Gain 1.5 dB Q 1.61
-Filter 4: ON PK Fc 94 Hz Gain -2.4 dB Q 2.32
-Filter 5: ON PK Fc 2373 Hz Gain -2.8 dB Q 5.58
-Filter 6: ON HSC Fc 10000 Hz Gain 2.7 dB Q 0.70
-Filter 7: ON PK Fc 1633 Hz Gain 2.6 dB Q 3.51
-Filter 8: ON PK Fc 491 Hz Gain -1.1 dB Q 2.50
-Filter 9: ON PK Fc 2194 Hz Gain -1.0 dB Q 3.76
-Filter 10: ON PK Fc 36 Hz Gain -0.5 dB Q 2.83
-"""
 
     val flat: EqPreset = EqPreset(
         id = FLAT_ID,
@@ -140,17 +110,7 @@ Filter 10: ON PK Fc 36 Hz Gain -0.5 dB Q 2.83
         ),
     )
 
-    val tunedForQcUltra: EqPreset = AutoEqParser.parse(
-        text = QC_ULTRA_AUTOEQ_TEXT,
-        id = QC_ULTRA_ID,
-        name = "Tuned for QC Ultra",
-        description = "Correction toward the Harman over-ear target for the Bose QuietComfort Ultra " +
-            "Headphones. From AutoEq (Jaakko Pasanen, MIT licence), Rtings measurement on the " +
-            "B&K 5128 rig: $QC_ULTRA_AUTOEQ_URL",
-        isBuiltIn = true,
-    )
-
-    val all: List<EqPreset> = listOf(flat, tunedForQcUltra, bassBoost, vocalClarity, trebleSparkle, podcast, loudness)
+    val all: List<EqPreset> = listOf(flat, bassBoost, vocalClarity, trebleSparkle, podcast, loudness)
 
     fun byId(id: String?): EqPreset? = id?.let { wanted -> all.firstOrNull { it.id == wanted } }
 

@@ -3,6 +3,7 @@ package io.github.langkurst.ruru.dsp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class BuiltInPresetsTest {
@@ -28,9 +29,7 @@ class BuiltInPresetsTest {
     fun `no built-in preset can clip with its own preamp`() {
         for (p in BuiltInPresets.all) {
             val worst = Headroom.worstCaseOvershootDb(p.bands, p.preampDb, boostDb = 0.0)
-            // AutoEq's own preamp is what they recommend; everything else is exact by construction.
-            val tolerance = if (p.id == BuiltInPresets.QC_ULTRA_ID) 1.0 else 0.05
-            assertTrue(worst <= tolerance, "${p.id} overshoots by $worst dB")
+            assertTrue(worst <= 0.05, "${p.id} overshoots by $worst dB")
         }
     }
 
@@ -41,15 +40,11 @@ class BuiltInPresetsTest {
     }
 
     @Test
-    fun `QC Ultra preset carries the AutoEq curve and attribution`() {
-        val p = BuiltInPresets.tunedForQcUltra
-        assertEquals(10, p.bands.size)
-        assertEquals(-2.8, p.preampDb, 1e-9)
-        assertEquals(FilterType.LOW_SHELF, p.bands[0].type)
-        assertEquals(105.0, p.bands[0].frequencyHz, 1e-9)
-        assertEquals(-3.0, p.bands[0].gainDb, 1e-9)
-        assertTrue(p.description!!.contains("AutoEq") && p.description!!.contains("MIT"))
-        assertTrue(p.description!!.contains(BuiltInPresets.QC_ULTRA_AUTOEQ_URL))
+    fun `the built-in list is the six curves set by hand`() {
+        // Adding one? It has to be a curve set by hand. A curve worked out from someone's measurement of a
+        // headphone goes in the shared library, once its source's terms are checked (library/seed/LICENCE-NOTES.md).
+        assertEquals(listOf("flat", "bass", "vocal", "treble", "podcast", "loudness"), BuiltInPresets.all.map { it.id })
+        assertNull(BuiltInPresets.byId("qc_ultra"), "taken out after 0.3.9: its source's terms don't allow it here")
     }
 
     @Test

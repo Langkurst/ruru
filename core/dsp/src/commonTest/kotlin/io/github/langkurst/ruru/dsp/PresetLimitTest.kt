@@ -87,7 +87,7 @@ class PresetLimitTest {
     @Test
     fun `touching a built-in or an unknown id changes nothing`() {
         val s = filled(3)
-        assertEquals(s, s.touch(BuiltInPresets.QC_ULTRA_ID, 99))
+        assertEquals(s, s.touch(BuiltInPresets.BASS_ID, 99))
         assertEquals(s, s.touch("nope", 99))
     }
 
