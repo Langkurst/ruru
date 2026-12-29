@@ -124,7 +124,10 @@ for (const rel of pages) {
   for (const rel of pages) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
     const home = rel === 'index.html' ? '/' : '/' + rel.replace('index.html', '');
-    check(`${rel}: links to its own language's library, in the nav, the phone menu, the hero, the library section and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 5);
+    check(`${rel}: links to its own language's library, in the nav, the phone menu, the library section and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 4);
+    check(`${rel}: the waiting list is the main button and the downloads are on their own page`, /<div class="cta">\s*<a class="pill primary big" href="\/waitlist\/">/.test(html) && !/data-asset=/.test(html) && html.includes(`href="${home}download/"`));
+    const dl = fs.readFileSync(path.join(site, rel.replace('index.html', 'download/index.html')), 'utf8');
+    check(`${rel}: the download page has all seven files, the big button and the version line`, (dl.match(/data-asset=/g) || []).length === 7 && /id="hero-button"/.test(dl) && /id="version"/.test(dl) && /<h1/.test(dl));
     check(`${rel}: the privacy section lists what is stored and what is not`, /class="inv-head"/.test(html) && (html.match(/<li>/g) || []).length > 0 && html.split('class="inv-head"').length === 3);
   }
   const share = fs.readFileSync(path.join(site, 'eq/share/index.html'), 'utf8');

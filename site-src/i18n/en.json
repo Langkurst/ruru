@@ -16,8 +16,9 @@
   "lang.label": "Language",
 
   "intro.download": "Download",
-  "intro.h1a": "The free, open source sound app for your headphones.",
-  "intro.sub": "Switch noise modes, tune the sound with an equaliser and share your equaliser settings with other listeners. No account needed.",
+  "intro.h1a": "Run your headphones from your computer.",
+  "intro.sub": "In 2027 I plan to launch a bigger version of Ruru, tested on more makes of headphones. Join the waiting list and I'll send you all the information as soon as it's ready.",
+  "intro.join": "Join the waiting list",
   "intro.browse": "Browse shared equalisers",
   "intro.invite": "Built in the open. <a>Share an equaliser profile</a> or suggest a feature on GitHub.",
   "intro.tested": "Tested with Bose QuietComfort Ultra headphones. Other brands are experimental.",

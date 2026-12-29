@@ -17,8 +17,9 @@
   "lang.label": "Idioma",
 
   "intro.download": "Baixar",
-  "intro.h1a": "O app gratuito e de código aberto para o som dos seus fones de ouvido.",
-  "intro.sub": "Troque os modos de audição, ajuste o som com um equalizador e compartilhe suas configurações de equalizador com outros ouvintes. Não precisa de conta.",
+  "intro.h1a": "Controle seus fones de ouvido pelo computador.",
+  "intro.sub": "Em 2027 pretendo lançar uma versão maior do Ruru, testada com mais marcas de fones. Entre na lista de espera e eu envio todas as informações assim que ela estiver pronta.",
+  "intro.join": "Entrar na lista de espera",
   "intro.browse": "Ver equalizadores compartilhados",
   "intro.invite": "Feito de forma aberta. <a>Compartilhe um perfil de equalizador</a> ou sugira um recurso no GitHub.",
   "intro.tested": "Testado com os fones Bose QuietComfort Ultra. As outras marcas são experimentais.",

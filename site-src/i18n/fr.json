@@ -17,8 +17,9 @@
   "lang.label": "Langue",
 
   "intro.download": "Télécharger",
-  "intro.h1a": "L'appli gratuite et open source pour le son de votre casque.",
-  "intro.sub": "Changez de mode d'écoute, réglez le son avec un égaliseur et partagez vos réglages d'égaliseur avec d'autres auditeurs. Aucun compte nécessaire.",
+  "intro.h1a": "Contrôlez votre casque depuis votre ordinateur.",
+  "intro.sub": "En 2027, je prévois de lancer une version plus complète de Ruru, testée avec plus de marques de casques. Inscrivez-vous sur la liste d'attente et je vous enverrai toutes les informations dès qu'elle sera prête.",
+  "intro.join": "Rejoindre la liste d'attente",
   "intro.browse": "Parcourir les égaliseurs partagés",
   "intro.invite": "Développé à découvert. <a>Partagez un profil d'égaliseur</a> ou proposez une fonction sur GitHub.",
   "intro.tested": "Testé avec le casque Bose QuietComfort Ultra. Les autres marques sont expérimentales.",

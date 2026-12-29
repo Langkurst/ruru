@@ -17,8 +17,9 @@
   "lang.label": "Lingua",
 
   "intro.download": "Scarica",
-  "intro.h1a": "L'app gratuita e open source per il suono delle tue cuffie.",
-  "intro.sub": "Cambia modalità di ascolto, regola il suono con un equalizzatore e condividi le tue impostazioni con altri ascoltatori. Non serve un account.",
+  "intro.h1a": "Controlla le tue cuffie dal computer.",
+  "intro.sub": "Nel 2027 ho in programma di lanciare una versione più completa di Ruru, provata con più marche di cuffie. Iscriviti alla lista d'attesa e ti invierò tutte le informazioni appena sarà pronta.",
+  "intro.join": "Iscriviti alla lista d'attesa",
   "intro.browse": "Sfoglia gli equalizzatori condivisi",
   "intro.invite": "Sviluppata in aperto. <a>Condividi un profilo di equalizzatore</a> o suggerisci una funzione su GitHub.",
   "intro.tested": "Provata con le cuffie Bose QuietComfort Ultra. Le altre marche sono sperimentali.",

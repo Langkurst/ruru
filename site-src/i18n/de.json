@@ -17,8 +17,9 @@
   "lang.label": "Sprache",
 
   "intro.download": "Download",
-  "intro.h1a": "Die kostenlose Open-Source-App für den Klang deiner Kopfhörer.",
-  "intro.sub": "Wechsle Hörmodi, stimme den Klang mit einem Equalizer ab und teile deine Equalizer-Einstellungen mit anderen. Kein Konto nötig.",
+  "intro.h1a": "Steuere deine Kopfhörer vom Computer aus.",
+  "intro.sub": "2027 möchte ich eine größere Version von Ruru herausbringen, getestet mit mehr Kopfhörermarken. Trag dich in die Warteliste ein, und ich schicke dir alle Informationen, sobald sie fertig ist.",
+  "intro.join": "Zur Warteliste",
   "intro.browse": "Geteilte Equalizer ansehen",
   "intro.invite": "Offen entwickelt. <a>Teile ein Equalizer-Profil</a> oder schlage auf GitHub eine Funktion vor.",
   "intro.tested": "Getestet mit Bose QuietComfort Ultra Kopfhörern. Andere Marken sind experimentell.",

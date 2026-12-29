@@ -23,19 +23,32 @@
 </nav>
 <h1 aria-label="Run your headphones from your computer">
 </h1>
-<p class="lead">In 2027 I plan to launch a bigger version of Ruru, tested on more makes of headphones. Join the waiting list and I’ll send you all the information.</p>
+<p class="lead">In 2027 I plan to launch a bigger version of Ruru, tested on more makes of headphones. Join the waiting list and I’ll send you all the information as soon as it’s ready.</p>
 <div class="cta">
 <a class="btn" href="#list">Join the waiting list</a>
 </div>
+<div class="panel demo">
+<div class="in">
+<canvas id="wave" aria-hidden="true"></canvas>
+<div class="knob" id="knob" role="slider" tabindex="0" aria-label="Noise cancelling demo" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
+<span class="face" aria-hidden="true"><i></i></span>
+<output id="lvl" aria-hidden="true">0</output>
+</div>
+<p class="hint" id="hint">Turn the dial to quieten the noise</p>
+<button class="snd" id="snd" type="button" aria-pressed="false" hidden>Play the noise</button>
+</div>
+</div>
+<p class="note">A demo in your browser. It doesn’t change your own headphones.</p>
+</section>
+<section class="wrap pair" id="now">
+<h2>What Ruru does today</h2>
 <div class="panel shot">
 <img src="/img/app-dark-1100.webp" srcset="/img/app-dark-1100.webp 1100w, /img/app-dark-2200.webp 2200w" sizes="(max-width:1040px) 94vw, 982px" width="2200" height="1440" alt="Ruru on a computer, showing listening modes, noise cancelling and the equaliser">
 </div>
 <p class="note">Ruru in demo mode, with pretend headphones.</p>
-</section>
-<section class="wrap pair" id="now">
 <div class="two">
+<p class="dim say">This version is out now and free. The waiting list is for the 2027 version.</p>
 <div>
-<h2>What Ruru does today</h2>
 <ul>
 <li>Changes listening modes and noise cancelling</li>
 <li>Adjusts bass, mid and treble</li>
@@ -43,16 +56,8 @@
 <li>Tested on the first Bose QC Ultra Headphones, on Windows</li>
 </ul>
 </div>
-<div>
-<h2>Planned for 2027</h2>
-<ul>
-<li>Testing on more Bose models and other makes</li>
-<li>An optional test that owners can run and send in</li>
-<li>More equaliser settings made and shared by owners</li>
-<li>A place for owners to talk about them</li>
-</ul>
 </div>
-</div>
+<div class="cta"><a class="btn" href="#list">Join the waiting list</a></div>
 </section>
 <section class="wrap join" id="list">
 <div class="panel">
@@ -97,10 +102,12 @@
 <footer class="wrap two" id="about">
 <h2>About</h2>
 <div>
-<p>Ruru is made by Langkurst in New Zealand. The version out now is <a href="/">free and open source</a>. Everything free today stays free. The 2027 version may have a paid extra.</p>
+<p>Ruru is made by Langkurst in New Zealand. The version out now is <a href="/download/">free and open source</a>. Everything free today stays free. The 2027 version may have a paid extra.</p>
 <p class="dim">Ruru is not affiliated with or endorsed by Bose or any other headphone maker. Makes other than Bose are marked Experimental until they have been tested on real headphones.</p>
 </div>
 </footer>
+<script src="dial.js" defer>
+</script>
 <script src="waitlist.js" defer>
 </script>
 </body>

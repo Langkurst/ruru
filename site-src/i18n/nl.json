@@ -17,8 +17,9 @@
   "lang.label": "Taal",
 
   "intro.download": "Downloaden",
-  "intro.h1a": "De gratis open-source app voor het geluid van je koptelefoon.",
-  "intro.sub": "Wissel van luistermodus, stem het geluid af met een equalizer en deel je equalizerinstellingen met andere luisteraars. Geen account nodig.",
+  "intro.h1a": "Bedien je koptelefoon vanaf je computer.",
+  "intro.sub": "In 2027 wil ik een uitgebreidere versie van Ruru uitbrengen, getest met meer merken koptelefoons. Zet je op de wachtlijst en ik stuur je alle informatie zodra die klaar is.",
+  "intro.join": "Zet me op de wachtlijst",
   "intro.browse": "Gedeelde equalizers bekijken",
   "intro.invite": "Openlijk gebouwd. <a>Deel een equalizerprofiel</a> of stel op GitHub een functie voor.",
   "intro.tested": "Getest met de Bose QuietComfort Ultra koptelefoon. Andere merken zijn experimenteel.",

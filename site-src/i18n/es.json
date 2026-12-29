@@ -17,8 +17,9 @@
   "lang.label": "Idioma",
 
   "intro.download": "Descargar",
-  "intro.h1a": "La app gratuita y de código abierto para el sonido de tus auriculares.",
-  "intro.sub": "Cambia los modos de escucha, ajusta el sonido con un ecualizador y comparte tus ajustes de ecualizador con otros oyentes. No hace falta una cuenta.",
+  "intro.h1a": "Controla tus auriculares desde tu ordenador.",
+  "intro.sub": "En 2027 quiero lanzar una versión más completa de Ruru, probada con más marcas de auriculares. Apúntate a la lista de espera y te enviaré toda la información en cuanto esté lista.",
+  "intro.join": "Apuntarme a la lista de espera",
   "intro.browse": "Ver ecualizadores compartidos",
   "intro.invite": "Hecha a la vista de todos. <a>Comparte un perfil de ecualizador</a> o sugiere una función en GitHub.",
   "intro.tested": "Probada con los auriculares Bose QuietComfort Ultra. Las demás marcas son experimentales.",

@@ -17,8 +17,9 @@
   "lang.label": "Język",
 
   "intro.download": "Pobierz",
-  "intro.h1a": "Darmowa aplikacja open source do dźwięku twoich słuchawek.",
-  "intro.sub": "Przełączaj tryby odsłuchu, dostrajaj dźwięk korektorem i dziel się ustawieniami korektora z innymi słuchaczami. Konto nie jest potrzebne.",
+  "intro.h1a": "Steruj słuchawkami z komputera.",
+  "intro.sub": "W 2027 roku planuję wydać większą wersję Ruru, przetestowaną z większą liczbą marek słuchawek. Zapisz się na listę oczekujących, a wyślę ci wszystkie informacje, gdy tylko będzie gotowa.",
+  "intro.join": "Zapisz się na listę",
   "intro.browse": "Przeglądaj udostępnione korektory",
   "intro.invite": "Tworzona otwarcie. <a>Udostępnij profil korektora</a> albo zaproponuj funkcję na GitHubie.",
   "intro.tested": "Przetestowana ze słuchawkami Bose QuietComfort Ultra. Inne marki są eksperymentalne.",

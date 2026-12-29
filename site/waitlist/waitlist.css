@@ -33,3 +33,15 @@ nav b{display:flex;align-items:center;gap:8px}nav img{width:30px;height:30px}
 .join{padding-top:clamp(80px,11vw,150px)}.g{grid-template-columns:1fr 1fr}.trap{position:absolute;left:-9999px}
 @media(max-width:760px){.pair .two,.g{grid-template-columns:1fr}.lead{max-width:none}}
 @media(prefers-reduced-motion:reduce){.btn{transition:none}}
+/* The noise dial */
+.demo .in{position:relative;height:clamp(300px,42vh,400px);padding:0;overflow:hidden;background:#101010;display:grid;place-items:center}
+.demo canvas{position:absolute;inset:0;width:100%;height:100%}
+.knob{position:relative;width:196px;height:196px;border-radius:50%;display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;margin-bottom:28px}
+.knob:active{cursor:grabbing}.knob:focus-visible{outline-offset:8px}
+.face{position:absolute;inset:24px;border-radius:50%;background:linear-gradient(145deg,#343434,#161616);border:1px solid #4a4a4a;box-shadow:inset 0 1px 0 #6a6a6a,0 18px 40px #000}
+.face i{position:absolute;left:50%;top:10px;width:4px;height:20px;margin-left:-2px;border-radius:2px;background:var(--acc)}
+.knob output{position:relative;font:500 52px/1 Urbanist;font-variant-numeric:tabular-nums}
+.hint{position:absolute;bottom:20px;left:24px;margin:0;color:#c9c9c9;font-size:15px;line-height:44px}
+.snd{position:absolute;bottom:20px;right:24px;min-height:44px;padding:0 18px;border-radius:9px;border:1px solid #6d6d6d;background:#101010;color:#fff;font:500 15px Figtree;cursor:pointer}.snd:hover{background:#292929}.snd[aria-pressed=true]{background:var(--paper);color:#121212}.snd[hidden]{display:none}
+.pair .shot{width:100%}.pair .note{margin-bottom:56px}.pair .say{margin:0;padding-top:16px;font-size:18px;max-width:24em}.pair .cta{margin-top:56px}
+@media(max-width:640px){.demo .in{height:390px;padding:0}.knob{margin-bottom:96px}.hint{left:0;right:0;bottom:74px;text-align:center;line-height:1.4}.snd{left:16px;right:16px;bottom:16px}}

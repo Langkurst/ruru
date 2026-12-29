@@ -17,8 +17,9 @@
   "lang.label": "语言",
 
   "intro.download": "下载",
-  "intro.h1a": "免费开源、专为耳机音质而做的应用。",
-  "intro.sub": "切换聆听模式，用均衡器调整音效，并和其他听众分享你的均衡器设置。无需账号。",
+  "intro.h1a": "在电脑上控制你的耳机。",
+  "intro.sub": "我计划在 2027 年推出功能更多的 Ruru，并在更多品牌的耳机上测试。加入等候名单，准备好后我会把所有信息发给你。",
+  "intro.join": "加入等候名单",
   "intro.browse": "浏览共享的均衡器",
   "intro.invite": "公开开发。<a>分享一个均衡器配置</a>，或在 GitHub 上提出功能建议。",
   "intro.tested": "已在 Bose QuietComfort Ultra 耳机上测试。其他品牌仍属实验性支持。",
