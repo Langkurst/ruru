@@ -94,6 +94,16 @@ for (const rel of pages) {
   check(`${rel}: screenshot has width, height, alt and a light source`, /<img [^>]*width="1100" height="720"[^>]*loading="lazy"[^>]*alt="[^"]+"/.test(html) && /media="\(prefers-color-scheme: light\)"/.test(html));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }
+// ---- the waiting list page is what gets posted, so its link needs a preview, and its replies must be seen on a phone
+{
+  const page = fs.readFileSync(new URL('../site/waitlist/index.html', import.meta.url), 'utf8');
+  const js = fs.readFileSync(new URL('../site/waitlist/waitlist.js', import.meta.url), 'utf8');
+  const png = fs.readFileSync(new URL('../site/img/waitlist-card.png', import.meta.url));
+  check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/waitlist-card.png') && png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630);
+  check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Run your headphones/.test(page));
+  check('waiting list: a missed question and the thank-you are scrolled into view', /show\(gap\[0\]/.test(js) && /show\(f,'center'\)/.test(js));
+}
+
 // ---- the support table on the site is the README's table (which a Kotlin test holds to SupportMatrix)
 {
   const readme = fs.readFileSync(path.join(here, '..', 'README.md'), 'utf8').replace(/\r\n/g, '\n');

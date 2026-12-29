@@ -45,3 +45,4 @@ nav b{display:flex;align-items:center;gap:8px}nav img{width:30px;height:30px}
 .snd{position:absolute;bottom:20px;right:24px;min-height:44px;padding:0 18px;border-radius:9px;border:1px solid #6d6d6d;background:#101010;color:#fff;font:500 15px Figtree;cursor:pointer}.snd:hover{background:#292929}.snd[aria-pressed=true]{background:var(--paper);color:#121212}.snd[hidden]{display:none}
 .pair .shot{width:100%}.pair .note{margin-bottom:56px}.pair .say{margin:0;padding-top:16px;font-size:18px;max-width:24em}.pair .cta{margin-top:56px}
 @media(max-width:640px){.demo .in{height:390px;padding:0}.knob{margin-bottom:96px}.hint{left:0;right:0;bottom:74px;text-align:center;line-height:1.4}.snd{left:16px;right:16px;bottom:16px}}
+fieldset.miss legend::after{content:" Please choose one";color:#ff8a70}
