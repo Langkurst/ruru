@@ -29,6 +29,7 @@ class MprisMappingTest {
             "xesam:title" to "Example Song",
             "xesam:artist" to listOf("First Artist", "Second Artist"),
             "xesam:album" to "Example Album",
+            "xesam:genre" to listOf("Drum & Bass", "Jungle"),
         ),
     )
 
@@ -51,6 +52,7 @@ class MprisMappingTest {
         assertEquals("Example Song", info.title)
         assertEquals("First Artist, Second Artist", info.artist)
         assertEquals("Example Album", info.album)
+        assertEquals("Drum & Bass, Jungle", info.genre)
         assertEquals(PlayStatus.PLAYING, info.status)
         assertEquals(210_500L, info.durationMs)
         assertEquals(65_250L, info.positionMs)

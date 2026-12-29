@@ -7,4 +7,9 @@
     <string name="desktop_music_visuals_hint">Powolne linie przesuwają się po odtwarzaczu, gdy gra utwór. Dźwięk nie jest podsłuchiwany. Domyślnie wyłączone.</string>
     <string name="desktop_mini_player">Mini odtwarzacz po zminimalizowaniu</string>
     <string name="desktop_mini_player_hint">Mały odtwarzacz pojawia się w rogu ekranu, gdy Ruru jest zminimalizowane. Nigdy nie przejmuje fokusu klawiatury.</string>
+    <string name="ruru_dances">Ruru tańczy do Twojej muzyki</string>
+    <string name="ruru_dances_hint">Dobiera taniec do utworu, gdy odtwarzacz podaje gatunek. Kliknij Ruru, aby zmienić taniec. Dźwięk nie jest podsłuchiwany.</string>
+    <string name="ruru_idles">Ruru rusza się, gdy nic nie gra</string>
+    <string name="ruru_idles_hint">Oddycha, rozgląda się i czasem ucina drzemkę.</string>
+    <string name="ruru_change_dance">Zmień taniec Ruru</string>
 </resources>

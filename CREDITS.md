@@ -30,6 +30,8 @@ Ruru stands on other people's careful work. Thank you.
 | [dbus-java](https://github.com/hypfvieh/dbus-java) | Talking to BlueZ, Linux's Bluetooth service, over D-Bus (`platform/linux`). | MIT |
 | [junixsocket](https://github.com/kohlschutter/junixsocket) | The Unix socket that lets dbus-java hand Bluetooth connections to Ruru on Linux. | Apache 2.0 |
 
+The 3D owl, its dances and its outfits were made for Ruru and are not under the MIT licence. See [LICENSE-OWL.md](LICENSE-OWL.md).
+
 The full licence text is in [LICENSE](LICENSE). Earshot's own copyright notice is kept there, as
 the MIT licence asks.
 

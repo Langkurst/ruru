@@ -78,9 +78,9 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Ruru"
             packageVersion = ruruVersion
-            description = "Open-source app for your headphones"
+            description = "Ruru, the owl that runs your headphones"
             vendor = "Langkurst"
-            copyright = "Copyright (c) 2026 Langkurst and Earshot contributors. MIT licence."
+            copyright = "Copyright (c) 2026 Langkurst and Earshot contributors. Code under the MIT licence, 3D owl under LICENSE-OWL.md."
             licenseFile.set(rootProject.file("LICENSE"))
             // jdk.unsupported for JNA; java.xml and jdk.security.auth for dbus-java (Linux Bluetooth: its D-Bus introspection and the user id for D-Bus login).
             // java.net.http for Check for updates and the Equalizer APO download: without it the packaged app throws
@@ -350,3 +350,6 @@ tasks.register<JavaExec>("handoverCheck") {
     mainClass.set("io.github.langkurst.ruru.desktop.HandoverCheckKt")
     classpath = sourceSets["main"].runtimeClasspath
 }
+
+// The 3D owl's licence goes inside every installed copy.
+tasks.matching { it.name == "prepareAppResources" }.configureEach { (this as Sync).from(rootProject.file("LICENSE-OWL.md")) }

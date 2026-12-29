@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Ruru dances
+
+- The owl on the Sound page is now drawn live in 3D. While a song plays, Ruru dances to it: 32 dances, from drum and bass to classical. When your music
+  player says the genre, the dance fits it. When it doesn't, Ruru picks one of the everyday ones. Click Ruru for another dance.
+- With nothing playing, Ruru breathes, looks around and naps.
+- Settings (More on a phone) has a switch for each, both on to begin with. Ruru stands still with reduced motion on, stops while the window is hidden, and
+  uses thinner fur and fewer frames when the device can't keep up.
+- It doesn't listen to the sound and looks nothing up online.
+- The 3D owl and its dances have their own licence, LICENSE-OWL.md. The code stays under the MIT licence.
+
 ### Equaliser
 
 - The built-in preset "Tuned for QC Ultra" has been taken out. It was worked out from a measurement published by Rtings,

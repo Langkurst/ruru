@@ -7,4 +7,9 @@
     <string name="desktop_music_visuals_hint">Slow lines drift across the player while a song plays. It does not listen to the sound. Off by default.</string>
     <string name="desktop_mini_player">Mini player when minimised</string>
     <string name="desktop_mini_player_hint">A small player sits in the corner of the screen while Ruru is minimised. It never takes the keyboard focus.</string>
+    <string name="ruru_dances">Ruru dances to your music</string>
+    <string name="ruru_dances_hint">Picks a dance to suit the song when the player says its genre. Click Ruru for another. It does not listen to the sound.</string>
+    <string name="ruru_idles">Ruru moves when nothing plays</string>
+    <string name="ruru_idles_hint">Breathes, looks around and naps now and then.</string>
+    <string name="ruru_change_dance">Change Ruru's dance</string>
 </resources>

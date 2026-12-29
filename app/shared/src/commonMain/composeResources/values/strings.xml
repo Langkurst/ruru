@@ -41,12 +41,12 @@
     <string name="volume_of">%1$d of %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">Looking for your headphones</string>
+    <string name="starting_title">Ruru is looking for your headphones</string>
     <string name="starting_body_iphone">Ruru is looking for the Bose headphones this iPhone is playing through.</string>
     <string name="starting_body_phone">Ruru checks the Bluetooth devices paired with this phone.</string>
     <string name="starting_body_computer">Ruru checks the Bluetooth devices paired with this computer.</string>
     <string name="blocked_title">Ruru can't see your headphones yet</string>
-    <string name="none_found_title">No Bose headphones found</string>
+    <string name="none_found_title">Ruru can't find your headphones</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">Close the Bose app, then turn your headphones on</string>
     <string name="firstrun_sub">Ruru connects by itself once it can see them.</string>
@@ -239,7 +239,7 @@
     <string name="page_sound">Sound</string>
     <string name="page_about_title">About Ruru</string>
     <string name="footer_about">About</string>
-    <string name="about_licence">Ruru is free and open source, under the MIT licence.</string>
+    <string name="about_licence">Ruru is free, and its code is open source under the MIT licence. The 3D owl, its dances and its outfits have their own licence.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pages</string>
     <string name="page_night">Night</string>
@@ -278,7 +278,7 @@
     <string name="tray_tip_battery_charging">battery %1$d%, charging</string>
     <string name="tray_tip_connecting">Ruru: connecting to %1$s</string>
     <string name="tray_tip_failed">Ruru: could not connect</string>
-    <string name="tray_tip_none">Ruru: no headphones connected</string>
+    <string name="tray_tip_none">Ruru is asleep: no headphones connected</string>
     <string name="tray_status_none">No headphones connected</string>
     <string name="tray_status_unsupported">Not available on this system</string>
     <string name="notice_charged_title">Charged</string>

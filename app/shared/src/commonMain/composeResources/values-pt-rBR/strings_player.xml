@@ -7,4 +7,9 @@
     <string name="desktop_music_visuals_hint">Linhas lentas passam pelo player enquanto uma música toca. Ele não escuta o som. Desativado por padrão.</string>
     <string name="desktop_mini_player">Mini player ao minimizar</string>
     <string name="desktop_mini_player_hint">Um player pequeno fica no canto da tela enquanto o Ruru está minimizado. Ele nunca toma o foco do teclado.</string>
+    <string name="ruru_dances">Ruru dança com a sua música</string>
+    <string name="ruru_dances_hint">Escolhe uma dança que combina quando o player informa o gênero. Clique no Ruru para trocar. Ele não escuta o som.</string>
+    <string name="ruru_idles">Ruru se mexe quando nada toca</string>
+    <string name="ruru_idles_hint">Respira, olha em volta e às vezes tira um cochilo.</string>
+    <string name="ruru_change_dance">Trocar a dança do Ruru</string>
 </resources>

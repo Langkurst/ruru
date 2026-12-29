@@ -40,12 +40,12 @@
     <string name="volume_of">%2$d中%1$d</string>
 
     <!-- ヘッドホンがないときの画面 -->
-    <string name="starting_title">ヘッドホンを探しています</string>
+    <string name="starting_title">Ruruがヘッドホンを探しています</string>
     <string name="starting_body_iphone">Ruruは、このiPhoneで音声を再生しているBoseのヘッドホンを探しています。</string>
     <string name="starting_body_phone">Ruruは、このスマートフォンにペアリングされたBluetooth機器を確認します。</string>
     <string name="starting_body_computer">Ruruは、このパソコンにペアリングされたBluetooth機器を確認します。</string>
     <string name="blocked_title">Ruruはまだヘッドホンを見つけられません</string>
-    <string name="none_found_title">Boseのヘッドホンが見つかりません</string>
+    <string name="none_found_title">Ruruがヘッドホンを見つけられません</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">Boseアプリを閉じてから、ヘッドホンの電源を入れてください</string>
     <string name="firstrun_sub">Ruruが見つけ次第、自動で接続します。</string>
@@ -236,7 +236,7 @@
     <string name="page_sound">サウンド</string>
     <string name="page_about_title">Ruruについて</string>
     <string name="footer_about">情報</string>
-    <string name="about_licence">Ruruは無料のオープンソースで、MITライセンスです。</string>
+    <string name="about_licence">Ruruは無料で、コードはMITライセンスのオープンソースです。3Dのフクロウ、ダンス、衣装には別のライセンスがあります。</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">ページ</string>
     <string name="page_night">夜</string>
@@ -275,7 +275,7 @@
     <string name="tray_tip_battery_charging">バッテリー %1$d%、充電中</string>
     <string name="tray_tip_connecting">Ruru：%1$sに接続中</string>
     <string name="tray_tip_failed">Ruru：接続できませんでした</string>
-    <string name="tray_tip_none">Ruru：ヘッドホンが接続されていません</string>
+    <string name="tray_tip_none">Ruruは寝ています：ヘッドホンが接続されていません</string>
     <string name="tray_status_none">ヘッドホンが接続されていません</string>
     <string name="tray_status_unsupported">このシステムでは使えません</string>
     <string name="notice_charged_title">充電完了</string>

@@ -7,4 +7,9 @@
     <string name="desktop_music_visuals_hint">De lentes lignes glissent sur le lecteur pendant un morceau. Rien n'écoute le son. Désactivé par défaut.</string>
     <string name="desktop_mini_player">Mini-lecteur à la réduction</string>
     <string name="desktop_mini_player_hint">Un petit lecteur s'affiche dans un coin de l'écran quand Ruru est réduit. Il ne prend jamais le focus du clavier.</string>
+    <string name="ruru_dances">Ruru danse sur votre musique</string>
+    <string name="ruru_dances_hint">Choisit une danse adaptée quand le lecteur indique le genre. Cliquez sur Ruru pour en changer. Rien n'écoute le son.</string>
+    <string name="ruru_idles">Ruru bouge quand rien ne joue</string>
+    <string name="ruru_idles_hint">Respire, regarde autour et fait parfois une sieste.</string>
+    <string name="ruru_change_dance">Changer la danse de Ruru</string>
 </resources>

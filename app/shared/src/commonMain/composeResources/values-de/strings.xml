@@ -40,12 +40,12 @@
     <string name="volume_of">%1$d von %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">Suche nach deinen Kopfhörern</string>
+    <string name="starting_title">Ruru sucht deine Kopfhörer</string>
     <string name="starting_body_iphone">Ruru sucht nach den Bose-Kopfhörern, über die dieses iPhone gerade Audio wiedergibt.</string>
     <string name="starting_body_phone">Ruru prüft die Bluetooth-Geräte, die mit diesem Handy gekoppelt sind.</string>
     <string name="starting_body_computer">Ruru prüft die Bluetooth-Geräte, die mit diesem Computer gekoppelt sind.</string>
     <string name="blocked_title">Ruru kann deine Kopfhörer noch nicht sehen</string>
-    <string name="none_found_title">Keine Bose-Kopfhörer gefunden</string>
+    <string name="none_found_title">Ruru findet deine Kopfhörer nicht</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">Schließe die Bose-App und schalte dann deine Kopfhörer ein</string>
     <string name="firstrun_sub">Ruru verbindet sich von selbst, sobald es sie sieht.</string>
@@ -238,7 +238,7 @@
     <string name="page_sound">Klang</string>
     <string name="page_about_title">Über Ruru</string>
     <string name="footer_about">Info</string>
-    <string name="about_licence">Ruru ist kostenlos und quelloffen, unter der MIT-Lizenz.</string>
+    <string name="about_licence">Ruru ist kostenlos, der Code ist quelloffen unter der MIT-Lizenz. Die 3D-Eule, ihre Tänze und ihre Outfits haben eine eigene Lizenz.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Seiten</string>
     <string name="page_night">Nacht</string>
@@ -277,7 +277,7 @@
     <string name="tray_tip_battery_charging">Akku %1$d%, wird geladen</string>
     <string name="tray_tip_connecting">Ruru: Verbindung mit %1$s</string>
     <string name="tray_tip_failed">Ruru: Verbindung fehlgeschlagen</string>
-    <string name="tray_tip_none">Ruru: keine Kopfhörer verbunden</string>
+    <string name="tray_tip_none">Ruru schläft: keine Kopfhörer verbunden</string>
     <string name="tray_status_none">Keine Kopfhörer verbunden</string>
     <string name="tray_status_unsupported">Auf diesem System nicht verfügbar</string>
     <string name="notice_charged_title">Geladen</string>

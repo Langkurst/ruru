@@ -219,7 +219,15 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
       lit up to the level, and a bead to drag; pressing the ring, or the arrow keys, does the same. The amber ring inside it
       shows the volume, which is set in the player bar. A built-in mode's level can't be changed on some headphones: then
       the bead is a small dot and the dial is read-only.
-    - Ruru follows the headphones: eyes shut in Quiet or at levels 9 and 10, one brow up in Aware, awake otherwise.
+    - Ruru is drawn live (`ui/dance/`), as one list of triangles a frame, made off the UI thread from the same model as
+      `art/live`. While music plays they dance: by the genre when the player gives one (`danceForGenre`), else one of five
+      everyday dances picked by the song. A press changes the dance until the next song. With nothing playing they idle at
+      30 frames a second. Quiet, or levels 9 and 10, shuts the eyes with a smile for a few seconds now and then; Aware
+      lifts the brows. Two switches (Settings, More on a phone) turn the dancing and the idling off; reduced motion, a hidden
+      window and a device too slow for it stop them too. `PaceKeeper` thins the fur, then halves the frames, when they come late.
+    - After a change to `art/live/page/owl.js` or `moves.js`: run `clip.js` (parts cutting into each other), `jumps.js` (sudden
+      moves) and `export.js` (writes `ruru.bin`), and change `RuruModel.kt` to match.
+    - On a phone the same card sits at the top of the Headphones tab, 330dp high.
     - The modes card names the mode that is on, says "Can't be changed." with a "Make your own mode" link for a built-in one,
       and has Remove for the person's own, which asks in the same card. Modes are tiles; the one that is on is a lamp tile.
       The editor opens in this card. The line after a confirmed change sits under it.

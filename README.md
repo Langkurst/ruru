@@ -131,7 +131,7 @@ Ruru doesn't install firmware updates; use the Bose app for those.
 
 ## Code signing policy
 
-Releases are unsigned for now. Ruru will apply for free code signing from SignPath Foundation.
+Releases are unsigned for now. I'm still working out how to sign them.
 Read the [Code signing policy](https://ruru-app.pages.dev/code-signing.html).
 
 ## Stopping and removing Ruru
@@ -209,4 +209,5 @@ their owners. Ruru uses the names only to say which headphones it works with.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+Ruru's code is under the MIT licence: see [LICENSE](LICENSE). The 3D owl, its dances and its outfits are not. They have
+their own licence: see [LICENSE-OWL.md](LICENSE-OWL.md).

@@ -40,12 +40,12 @@
     <string name="volume_of">%1$d z %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">Szukanie twoich słuchawek</string>
+    <string name="starting_title">Ruru szuka twoich słuchawek</string>
     <string name="starting_body_iphone">Ruru szuka słuchawek Bose, przez które ten iPhone odtwarza dźwięk.</string>
     <string name="starting_body_phone">Ruru sprawdza urządzenia Bluetooth sparowane z tym telefonem.</string>
     <string name="starting_body_computer">Ruru sprawdza urządzenia Bluetooth sparowane z tym komputerem.</string>
     <string name="blocked_title">Ruru jeszcze nie widzi twoich słuchawek</string>
-    <string name="none_found_title">Nie znaleziono słuchawek Bose</string>
+    <string name="none_found_title">Ruru nie może znaleźć twoich słuchawek</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">Zamknij aplikację Bose, a potem włącz słuchawki</string>
     <string name="firstrun_sub">Ruru połączy się sam, gdy je zobaczy.</string>
@@ -242,7 +242,7 @@
     <string name="page_sound">Dźwięk</string>
     <string name="page_about_title">O Ruru</string>
     <string name="footer_about">O aplikacji</string>
-    <string name="about_licence">Ruru jest darmowe i otwartoźródłowe, na licencji MIT.</string>
+    <string name="about_licence">Ruru jest darmowe, a jego kod jest otwarty, na licencji MIT. Sowa 3D, jej tańce i stroje mają osobną licencję.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Strony</string>
     <string name="page_night">Noc</string>
@@ -281,7 +281,7 @@
     <string name="tray_tip_battery_charging">bateria %1$d%, ładowanie</string>
     <string name="tray_tip_connecting">Ruru: łączenie z %1$s</string>
     <string name="tray_tip_failed">Ruru: nie udało się połączyć</string>
-    <string name="tray_tip_none">Ruru: brak połączonych słuchawek</string>
+    <string name="tray_tip_none">Ruru śpi: brak połączonych słuchawek</string>
     <string name="tray_status_none">Brak połączonych słuchawek</string>
     <string name="tray_status_unsupported">Niedostępne w tym systemie</string>
     <string name="notice_charged_title">Naładowano</string>

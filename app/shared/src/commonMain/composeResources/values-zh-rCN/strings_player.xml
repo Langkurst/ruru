@@ -7,4 +7,9 @@
     <string name="desktop_music_visuals_hint">播放歌曲时,播放器上会缓缓流动几条线。它不会监听声音。默认关闭。</string>
     <string name="desktop_mini_player">最小化时显示迷你播放器</string>
     <string name="desktop_mini_player_hint">Ruru最小化时,屏幕角落会显示一个小播放器。它不会抢走键盘焦点。</string>
+    <string name="ruru_dances">Ruru 随音乐跳舞</string>
+    <string name="ruru_dances_hint">播放器提供曲风时，会选择适合歌曲的舞蹈。点击 Ruru 可换一支。它不会监听声音。</string>
+    <string name="ruru_idles">没有播放时 Ruru 也会动</string>
+    <string name="ruru_idles_hint">会呼吸、四处张望，偶尔打个盹。</string>
+    <string name="ruru_change_dance">更换 Ruru 的舞蹈</string>
 </resources>

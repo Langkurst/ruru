@@ -1,6 +1,5 @@
 package io.github.langkurst.ruru.ui
 
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -24,10 +23,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,6 +51,9 @@ import androidx.compose.ui.unit.dp
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.core.NoiseSettings
+import io.github.langkurst.ruru.core.PlaybackState
+import io.github.langkurst.ruru.media.NowPlayingHub
+import io.github.langkurst.ruru.ui.dance.LiveRuru
 import io.github.langkurst.ruru.ui.res.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -101,8 +101,6 @@ internal class DialRoom(size: Size) {
     val ring = width * OUTER
     val volume = width * INNER
     val volumeStroke = width * INNER_STROKE
-    val owl = height * OWL_SIZE
-    val owlTop = top + height * OWL_Y - owl / 2f
 
     fun at(fraction: Float, radius: Float): Offset {
         val a = (DIAL_START + DIAL_SWEEP * fraction) * PI.toFloat() / 180f
@@ -116,19 +114,16 @@ internal class DialRoom(size: Size) {
         const val OUTER = 0.2357f
         const val INNER = 0.2040f
         const val INNER_STROKE = 0.0126f
-        const val OWL_SIZE = 0.7582f
-        const val OWL_Y = 0.3936f
     }
 }
 
 /**
  * The pictures of the scene, read when they are first needed and shared by the whole app: they are large once unpacked (6 MB a room), so opening the page
- * again must not unpack them again. Only the few rooms nearest the dial's place are kept, and the three looks of the owl.
+ * again must not unpack them again. Only the few rooms nearest the dial's place are kept.
  */
 private object DialPictures {
     private const val KEPT = 4
     val rooms = mutableStateMapOf<Int, ImageBitmap>()
-    val owls = mutableStateMapOf<String, ImageBitmap>()
 
     suspend fun room(level: Int) {
         if (level in rooms) return
@@ -138,19 +133,13 @@ private object DialPictures {
         }
     }
 
-    suspend fun owl(name: String): ImageBitmap? = owls[name] ?: read(name)?.also { owls[name] = it }
-
     private suspend fun read(name: String): ImageBitmap? = withContext(Dispatchers.Default) {
         runCatching { Res.readBytes("files/night/$name.webp").decodeToImageBitmap() }.getOrNull()
     }
 }
 
-/** The look on Ruru's face: eyes shut and calm in a quiet mode or at the top of the dial, one brow up and looking round when aware. */
-internal fun dialOwl(mood: OwlMood, level: Int?): String = when {
-    mood == OwlMood.Quiet || (mood == OwlMood.Awake && level != null && level >= 9) -> "owl-calm"
-    mood == OwlMood.Aware -> "owl-aware"
-    else -> "owl-awake"
-}
+/** Ruru shuts their eyes and smiles in a quiet mode or at the top of the dial. */
+internal fun dialCalm(mood: OwlMood, level: Int?): Boolean = mood == OwlMood.Quiet || (mood == OwlMood.Awake && level != null && level >= 9)
 
 /**
  * The card at the top of the Sound page: the noise cancelling is the ring of ten lights, turned by dragging it, with the arrow keys, or by a press on the
@@ -181,7 +170,10 @@ internal fun DialCard(state: AppState, noise: NoiseSettings?, controller: Headse
             DialPictures.room((at + 1).coerceAtMost(10))
         }
     }
-    val owl = rememberOwl(dialOwl(owlMoodFor(state), if (off) null else shown))
+    val mood = owlMoodFor(state)
+    val source = if (controller.demo) NowPlayingHub.demoSource ?: remember { demoNowPlaying() } else NowPlayingHub.source
+    LaunchedEffect(source) { source?.start() }
+    val song = source?.info?.collectAsState()?.value
     CompositionLocalProvider(LocalColors provides DarkColors) {
         val c = Ruru.colors
         val label = stringResource(Res.string.noise_cancelling_level)
@@ -196,9 +188,17 @@ internal fun DialCard(state: AppState, noise: NoiseSettings?, controller: Headse
                 val f = drag.scrub.fraction.floatValue
                 drawRoom(room, DialPictures.rooms, f * lit.value * 10f)
                 drawVolume(room, volumeAt.value, c)
-                owl.draw(this, room)
                 if (noise != null) drawBead(room, f, editable, drag.scrub.grabbed.value, focused, c)
             }
+            LiveRuru(
+                playing = song?.playing ?: (h.playback?.state == PlaybackState.PLAYING),
+                song = song?.trackKey.orEmpty(),
+                genre = song?.genre.orEmpty(),
+                asleep = mood == OwlMood.Sleeping,
+                calm = dialCalm(mood, if (off) null else shown),
+                aware = mood == OwlMood.Aware,
+                Modifier.fillMaxSize().clipToBounds(),
+            )
             Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 if (noise != null) DialFigure(stringResource(Res.string.panel_noise), shown.toString(), c.eye, Alignment.Start) else Spacer(Modifier.size(1.dp))
                 if (hasVolume(h)) DialFigure(stringResource(Res.string.volume_label), volume.toString(), c.amber, Alignment.End, stringResource(Res.string.volume_of, volume, max))
@@ -274,41 +274,6 @@ private fun DrawScope.drawBead(room: DialRoom, fraction: Float, enabled: Boolean
     drawCircle(Color.Black.copy(alpha = 0.35f), r + 6.dp.toPx(), at + Offset(0f, 2.dp.toPx()))
     drawCircle(c.eye, r + 4.dp.toPx(), at)
     drawCircle(Brush.radialGradient(0f to Color.White, 0.6f to Color(0xFFE9E4E2), 1f to Color(0xFFB9B0AD), center = at - Offset(r * 0.25f, r * 0.4f), radius = r * 1.3f), r, at)
-}
-
-/** Ruru's picture, faded from one look to the next. */
-private class OwlPicture {
-    var now by mutableStateOf<ImageBitmap?>(null)
-    var before by mutableStateOf<ImageBitmap?>(null)
-    val fade = Animatable(1f)
-
-    fun draw(scope: DrawScope, room: DialRoom) = with(scope) {
-        val left = room.centre.x - room.owl / 2f
-        // The contact shadow on the knob.
-        if (now != null) {
-            val foot = Offset(room.centre.x, room.centre.y + room.ring * 0.475f)
-            val wide = room.ring * 0.52f
-            drawOval(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.8f), Color.Transparent), foot, wide), Offset(foot.x - wide, foot.y - wide * 0.13f), Size(2 * wide, wide * 0.26f))
-        }
-        if (fade.value < 1f) before?.let { picture(it, left, room.owlTop, room.owl, room.owl, 1f) }
-        now?.let { picture(it, left, room.owlTop, room.owl, room.owl, fade.value) }
-    }
-}
-
-@Composable
-private fun rememberOwl(name: String): OwlPicture {
-    val owl = remember { OwlPicture().apply { now = DialPictures.owls[name] } }
-    val reduce = LocalReduceMotion.current
-    LaunchedEffect(name) {
-        val next = DialPictures.owl(name) ?: return@LaunchedEffect
-        if (next === owl.now) return@LaunchedEffect
-        owl.before = owl.now
-        owl.fade.snapTo(if (owl.before == null) 1f else 0f)
-        owl.now = next
-        owl.fade.animateTo(1f, Motion.out(if (reduce) Motion.REDUCED_FADE_MS else Motion.BASE_MS))
-        owl.before = null
-    }
-    return owl
 }
 
 // ---------------------------------------------------------------- the hand on the dial

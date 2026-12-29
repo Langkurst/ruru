@@ -40,12 +40,12 @@
     <string name="volume_of">%2$d 중 %1$d</string>
 
     <!-- 헤드폰이 없을 때 보이는 화면 -->
-    <string name="starting_title">헤드폰을 찾고 있어요</string>
+    <string name="starting_title">Ruru가 헤드폰을 찾고 있어요</string>
     <string name="starting_body_iphone">Ruru가 이 iPhone으로 소리를 재생 중인 Bose 헤드폰을 찾고 있어요.</string>
     <string name="starting_body_phone">Ruru가 이 휴대폰에 페어링된 블루투스 기기를 확인해요.</string>
     <string name="starting_body_computer">Ruru가 이 컴퓨터에 페어링된 블루투스 기기를 확인해요.</string>
     <string name="blocked_title">Ruru가 아직 헤드폰을 찾지 못했어요</string>
-    <string name="none_found_title">Bose 헤드폰을 찾지 못했어요</string>
+    <string name="none_found_title">Ruru가 헤드폰을 찾지 못했어요</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">Bose 앱을 닫고 헤드폰을 켜 주세요</string>
     <string name="firstrun_sub">Ruru가 헤드폰을 찾으면 알아서 연결합니다.</string>
@@ -236,7 +236,7 @@
     <string name="page_sound">사운드</string>
     <string name="page_about_title">Ruru 정보</string>
     <string name="footer_about">정보</string>
-    <string name="about_licence">Ruru는 무료 오픈 소스이고, MIT 라이선스예요.</string>
+    <string name="about_licence">Ruru는 무료이고, 코드는 MIT 라이선스의 오픈 소스예요. 3D 부엉이와 춤, 의상에는 별도의 라이선스가 있어요.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">페이지</string>
     <string name="page_night">야간</string>
@@ -275,7 +275,7 @@
     <string name="tray_tip_battery_charging">배터리 %1$d%, 충전 중</string>
     <string name="tray_tip_connecting">Ruru: %1$s에 연결 중</string>
     <string name="tray_tip_failed">Ruru: 연결하지 못했어요</string>
-    <string name="tray_tip_none">Ruru: 연결된 헤드폰 없음</string>
+    <string name="tray_tip_none">Ruru가 자고 있어요: 연결된 헤드폰 없음</string>
     <string name="tray_status_none">연결된 헤드폰 없음</string>
     <string name="tray_status_unsupported">이 시스템에서는 쓸 수 없어요</string>
     <string name="notice_charged_title">충전 완료</string>
