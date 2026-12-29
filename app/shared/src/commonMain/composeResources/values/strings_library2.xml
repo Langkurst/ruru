@@ -48,7 +48,7 @@
     <string name="library_reason_spam">Spam</string>
     <string name="library_notice_link">Link copied</string>
     <string name="library_notice_code">Code copied</string>
-    <string name="library_notice_reported">Thanks. We'll take a look.</string>
+    <string name="library_notice_reported">Thanks. I'll take a look.</string>
     <string name="library_notice_report_failed">That report didn't go through. Try again.</string>
     <string name="library_notice_hidden">Hidden for you</string>
     <string name="library_undo">Undo</string>

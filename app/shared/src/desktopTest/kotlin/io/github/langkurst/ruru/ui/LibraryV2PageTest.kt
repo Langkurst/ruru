@@ -293,7 +293,7 @@ class LibraryV2PageTest {
         r.click("Report")
         r.until("reasons") { r.has("Rude or offensive name") && r.has("Sounds wrong") && r.has("Spam") }
         r.click("Spam")
-        r.until("reported") { r.api.reportsSent.size == 1 && r.has("Thanks. We'll take a look.") }
+        r.until("reported") { r.api.reportsSent.size == 1 && r.has("Thanks. I'll take a look.") }
         assertEquals("b1", r.api.reportsSent.single().first)
         assertEquals(LibraryReason.SPAM, r.api.reportsSent.single().third)
         // The same row cannot be reported twice: the menu says it was.

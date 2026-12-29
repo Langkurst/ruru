@@ -368,7 +368,7 @@ private class WindowHost(
         // A different kind of title bar needs a different window, so the window is keyed on it.
         key(kind) {
             val chrome = remember { WindowChromeState(kind, requestClose) }
-            // The remembered window, or the first one: 1100 x 720 or 92% of the screen's work area, centred.
+            // The remembered window, or the first one: 1240 x 800 or 92% of the screen's work area, centred.
             val start = resume[0] ?: WindowMemory.defaultBounds(WindowMemory.primaryWorkArea())
             val state = rememberWindowState(
                 width = start.width.dp,

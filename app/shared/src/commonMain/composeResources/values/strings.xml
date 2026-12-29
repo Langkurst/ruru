@@ -66,11 +66,11 @@
     <string name="connecting_body">This takes a few seconds.</string>
     <string name="failed_title">Could not connect to %1$s</string>
     <string name="unsupported_title">Not available on this system yet</string>
-    <string name="unsupported_body">Ruru can't open the headphones' control channel here. Demo mode shows how the app works.</string>
+    <string name="unsupported_body">Ruru can't reach the headphones' controls on this system. You can still try the app in demo mode.</string>
 
     <!-- Why a connection did not work (shown under the title above, or in the message bar) -->
-    <string name="problem_open_phone">Could not open the control channel to %1$s. Check that it is connected to this phone, then try again.</string>
-    <string name="problem_open_computer">Could not open the control channel to %1$s. Check that it is connected to this computer, then try again.</string>
+    <string name="problem_open_phone">Ruru couldn't reach the controls on %1$s. Check that it's connected to this phone, then try again.</string>
+    <string name="problem_open_computer">Ruru couldn't reach the controls on %1$s. Check that it's connected to this computer, then try again.</string>
     <string name="problem_busy_phone">%1$s did not answer. If the Bose app is open on this phone, close it. Only one app can control the headphones at a time.</string>
     <string name="problem_busy_computer">%1$s did not answer. Close any other app on this computer that controls the headphones, then try again. Only one app can control them at a time.</string>
     <string name="problem_stopped_answering">%1$s stopped answering. Ruru will keep trying.</string>
@@ -96,11 +96,11 @@
     <string name="message_mode_empty">That mode is empty. Add a mode first, then choose it.</string>
     <string name="message_custom_only">Only your own modes can be removed.</string>
     <string name="message_built_in_mode">%1$s is built into the headphones and can't be changed. Add a mode of your own instead.</string>
-    <string name="message_firmware_unsupported">The headphones' firmware doesn't support changing this</string>
-    <string name="message_modes_unavailable">This firmware doesn't expose listening modes to other apps</string>
-    <string name="message_modes_read_only">These headphones' modes can be switched here but not edited</string>
+    <string name="message_firmware_unsupported">These headphones don't let you change this</string>
+    <string name="message_modes_unavailable">These headphones don't show their listening modes to other apps</string>
+    <string name="message_modes_read_only">You can switch modes on these headphones here, but you can't edit them</string>
     <string name="message_noise_read_only">These headphones' firmware doesn't let other apps change the noise cancelling level</string>
-    <string name="message_noise_per_mode">On these headphones noise settings belong to a mode: switch to a custom mode to change them</string>
+    <string name="message_noise_per_mode">Each mode has its own noise settings on these headphones. Switch to one of your own modes to change them</string>
     <string name="message_no_favorites">These headphones don't have favourite modes</string>
     <string name="message_unsupported">Ruru can't control these headphones</string>
     <!-- Any other message from the headphones' own software is shown as it came (in English): keep %1$s alone. -->
@@ -148,7 +148,7 @@
     <string name="shortcut_event_triple_press">Triple press</string>
     <string name="shortcut_event_long_press">Long press</string>
     <string name="shortcut_event_very_long_press">Very long press</string>
-    <string name="shortcut_action_not_configured">Not configured</string>
+    <string name="shortcut_action_not_configured">Not set</string>
     <string name="shortcut_action_voice_assistant">Voice assistant</string>
     <string name="shortcut_action_anc_cycle">Cycle noise control</string>
     <string name="shortcut_action_battery_level">Battery level</string>
@@ -203,7 +203,7 @@
     <string name="about_model">Model</string>
     <string name="about_firmware">Firmware</string>
     <string name="about_protocol">Control protocol</string>
-    <string name="about_untested">Ruru has not been tested on this model yet. If something looks wrong, a connection report helps.</string>
+    <string name="about_untested">I haven't tested Ruru on this model yet. If something looks wrong, a connection report helps me fix it.</string>
     <string name="about_note_older_app">These headphones use Bose's older app (Bose Connect). Ruru shows their battery only.</string>
     <string name="about_note_earbuds_app">These earbuds use the separate Bose QC Earbuds app. Ruru can't control them.</string>
     <string name="about_note_basic_no_modes">Basic support: battery, equaliser, settings and the noise cancelling level. These headphones have no listening modes.</string>

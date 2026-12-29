@@ -121,9 +121,14 @@ internal class DialRoom(size: Size) {
     }
 }
 
-/** The pictures of the scene, read when they are first needed. Only the few nearest the dial's place are kept. */
-private class DialPictures {
+/**
+ * The pictures of the scene, read when they are first needed and shared by the whole app: they are large once unpacked (6 MB a room), so opening the page
+ * again must not unpack them again. Only the few rooms nearest the dial's place are kept, and the three looks of the owl.
+ */
+private object DialPictures {
+    private const val KEPT = 4
     val rooms = mutableStateMapOf<Int, ImageBitmap>()
+    val owls = mutableStateMapOf<String, ImageBitmap>()
 
     suspend fun room(level: Int) {
         if (level in rooms) return
@@ -133,12 +138,10 @@ private class DialPictures {
         }
     }
 
-    companion object {
-        const val KEPT = 4
+    suspend fun owl(name: String): ImageBitmap? = owls[name] ?: read(name)?.also { owls[name] = it }
 
-        suspend fun read(name: String): ImageBitmap? = withContext(Dispatchers.Default) {
-            runCatching { Res.readBytes("files/night/$name.webp").decodeToImageBitmap() }.getOrNull()
-        }
+    private suspend fun read(name: String): ImageBitmap? = withContext(Dispatchers.Default) {
+        runCatching { Res.readBytes("files/night/$name.webp").decodeToImageBitmap() }.getOrNull()
     }
 }
 
@@ -172,11 +175,10 @@ internal fun DialCard(state: AppState, noise: NoiseSettings?, controller: Headse
     val max = h.volumeMax ?: 1
     val volume = (h.volume ?: 0).coerceIn(0, max)
     val volumeAt = animateFloatAsState(if (hasVolume(h)) volume.toFloat() / max else 0f, moveSpec())
-    val pictures = remember { DialPictures() }
-    LaunchedEffect(pictures) {
+    LaunchedEffect(Unit) {
         snapshotFlow { floor(drag.scrub.fraction.floatValue * lit.value * 10f).toInt().coerceIn(0, 10) }.distinctUntilChanged().collect { at ->
-            pictures.room(at)
-            pictures.room((at + 1).coerceAtMost(10))
+            DialPictures.room(at)
+            DialPictures.room((at + 1).coerceAtMost(10))
         }
     }
     val owl = rememberOwl(dialOwl(owlMoodFor(state), if (off) null else shown))
@@ -192,7 +194,7 @@ internal fun DialCard(state: AppState, noise: NoiseSettings?, controller: Headse
             ) {
                 val room = DialRoom(size)
                 val f = drag.scrub.fraction.floatValue
-                drawRoom(room, pictures.rooms, f * lit.value * 10f)
+                drawRoom(room, DialPictures.rooms, f * lit.value * 10f)
                 drawVolume(room, volumeAt.value, c)
                 owl.draw(this, room)
                 if (noise != null) drawBead(room, f, editable, drag.scrub.grabbed.value, focused, c)
@@ -295,10 +297,11 @@ private class OwlPicture {
 
 @Composable
 private fun rememberOwl(name: String): OwlPicture {
-    val owl = remember { OwlPicture() }
+    val owl = remember { OwlPicture().apply { now = DialPictures.owls[name] } }
     val reduce = LocalReduceMotion.current
     LaunchedEffect(name) {
-        val next = DialPictures.read(name) ?: return@LaunchedEffect
+        val next = DialPictures.owl(name) ?: return@LaunchedEffect
+        if (next === owl.now) return@LaunchedEffect
         owl.before = owl.now
         owl.fade.snapTo(if (owl.before == null) 1f else 0f)
         owl.now = next

@@ -149,7 +149,7 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
                 Modifier.fillMaxWidth().clip(Shapes.Row).background(c.bough).border(1.dp, c.line, Shapes.Row)
                     .heightIn(max = 360.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
-                Txt(text, Ruru.type.mono, c.ink2)
+                Txt(text, Ruru.type.report, c.ink2)
             }
             Spacer(Modifier.height(8.dp))
             ButtonRow {
@@ -201,7 +201,7 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
                         .heightIn(max = 320.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    phase.lines.forEach { Txt(it, Ruru.type.mono, c.ink2) }
+                    phase.lines.forEach { Txt(it, Ruru.type.report, c.ink2) }
                 }
             }
         }

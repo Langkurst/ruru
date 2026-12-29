@@ -56,7 +56,7 @@ class WindowMemory(private val prefs: Preferences? = PrefsRoot.node("window")) {
         private const val FIRST_WINDOW_SHARE = 0.92
 
         /**
-         * Where the very first window opens: 1100 x 720, or 92% of the work area when that is smaller (a 1024 x 768
+         * Where the very first window opens: 1240 x 800, or 92% of the work area when that is smaller (a 1024 x 768
          * screen got a window 1100 wide, cut off at the right), centred in the work area.
          */
         fun defaultBounds(work: Rectangle): Rectangle {
@@ -95,8 +95,8 @@ class WindowMemory(private val prefs: Preferences? = PrefsRoot.node("window")) {
                 .maxByOrNull { val i = it.intersection(bounds); if (i.isEmpty) 0L else i.width.toLong() * i.height }
         }.getOrNull()
 
-        const val DEFAULT_WIDTH = 1100
-        const val DEFAULT_HEIGHT = 720
+        const val DEFAULT_WIDTH = 1240
+        const val DEFAULT_HEIGHT = 800
         const val MIN_WIDTH = 360
         const val MIN_HEIGHT = 480
 
