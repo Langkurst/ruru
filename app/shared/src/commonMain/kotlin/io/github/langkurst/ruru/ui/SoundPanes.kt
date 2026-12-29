@@ -352,7 +352,7 @@ internal fun rememberFocusBack(asking: Boolean): androidx.compose.ui.focus.Focus
 
 /** "Quiet confirmed by the headphones" and how long it took, pinned to the bottom of the detail pane over a hairline. */
 @Composable
-private fun ConfirmedLine(confirmed: ConfirmedMode) {
+internal fun ConfirmedLine(confirmed: ConfirmedMode) {
     val c = Ruru.colors
     val text = stringResource(Res.string.mode_confirmed, confirmed.name)
     val figure = stringResource(Res.string.seconds_short, secondsText(confirmed.millis, stringResource(Res.string.transfer_decimal)))

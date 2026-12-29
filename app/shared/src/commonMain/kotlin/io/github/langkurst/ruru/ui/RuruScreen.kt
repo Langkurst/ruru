@@ -838,12 +838,6 @@ private fun EqBands(eq: HeadphoneEq, range: IntRange, controller: HeadsetControl
     }
 }
 
-private fun signed(v: Int) = when {
-    v > 0 -> "+$v"
-    v < 0 -> "−${-v}"
-    else -> "0"
-}
-
 /** Whether the headphones have any of the settings the Settings panel shows. */
 internal fun hasHeadphoneSettings(h: HeadphoneState) = h.sidetone != null || h.multipointEnabled != null || h.autoOffMinutes != null ||
     h.autoPlayPause != null || h.autoAnswer != null || h.voicePrompts != null || h.touchControlsEnabled != null

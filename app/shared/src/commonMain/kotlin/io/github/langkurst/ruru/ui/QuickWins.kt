@@ -123,14 +123,12 @@ internal fun MicChip(modifier: Modifier = Modifier) {
 
 // ---------------------------------------------------------------- favourite star
 
-/** The star at the end of a mode row: filled when the mode is a favourite. In ink, not the accent. */
+/** The star at the end of a mode row: filled when the mode is a favourite. [lit] is its colour then, [quiet] the colour of the empty one. */
 @Composable
-internal fun FavouriteStar(mode: String, favourite: Boolean, onChange: (Boolean) -> Unit) {
-    val c = Ruru.colors
+internal fun FavouriteStar(mode: String, favourite: Boolean, lit: Color = Ruru.colors.ink, quiet: Color = Ruru.colors.ink, onChange: (Boolean) -> Unit) {
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
-    val base = c.ink
-    val tone by animateColorAsState(if (favourite || hovered) base else base.copy(alpha = 0.5f), hoverSpec())
+    val tone by animateColorAsState(if (favourite) lit else if (hovered) quiet else quiet.copy(alpha = 0.5f), hoverSpec())
     val label = stringResource(if (favourite) Res.string.modes_favourite_remove else Res.string.modes_favourite_add, mode)
     // Saving pops the star once (0.85 to 1 on the pop curve, 200 ms at most) and fills it; un-saving only fades the fill out. Both are read while drawing.
     val reduce = LocalReduceMotion.current
