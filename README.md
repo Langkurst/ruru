@@ -162,7 +162,7 @@ and leaves out the names of your other devices. See [PRIVACY.md](PRIVACY.md).
 
 ## Support
 
-Ruru is free. If it helps you, you can [shout me a coffee on Ko-fi](https://ko-fi.com/keaclip).
+Everything in Ruru today is free and will stay free. New extras may cost money later. If it helps you, you can [shout me a coffee on Ko-fi](https://ko-fi.com/keaclip).
 It helps me keep making it better. The app has the same link at the bottom of its window.
 
 ## Build it

@@ -208,6 +208,10 @@ section { scroll-margin-top: 16px; }
 .hero-sub { margin: 24px auto 0; max-width: 36rem; font-size: 18px; line-height: 28px; letter-spacing: .2px; color: var(--ink-2); text-wrap: pretty; }
 .tested, .invite { margin: 10px auto 0; max-width: 34rem; font-size: 13px; line-height: 20px; color: var(--ink-3); }
 .invite { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
+@media (max-width: 479px) { .header .join { display: none; } }  /* the same button is the first thing under the headline */
+.dl-lead { margin: 0 0 28px; }
+.dl-lead .cta { margin-top: 0; }
+.dl-lead .platforms, .dl-lead .tested, .dl-lead .invite { margin-left: 0; margin-right: 0; }
 .cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 30px; }
 .hero .cta, .hero .platforms, .hero .star { justify-content: center; }
 .version { min-height: 20px; margin: 14px 0 0; font-family: var(--sans); font-size: 13px; line-height: 20px; color: var(--ink-3); }
@@ -451,8 +455,8 @@ section { scroll-margin-top: 16px; }
 /* Sections: a bough panel, the heading at the lower left in two tones, the content at the right */
 .sec { display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: 20px 48px; align-items: start; margin-top: 0; padding: 56px 0; border-top: 1px solid var(--line-soft); content-visibility: auto; contain-intrinsic-size: auto 420px; }
 .sec-head { display: flex; flex-direction: column; justify-content: flex-start; gap: 14px; position: sticky; top: 88px; align-self: start; }
-.sec h2 { font: 600 22px/28px var(--display); letter-spacing: -.01em; }
-.sec h2 .dim { display: block; margin-top: 8px; font: 400 15px/22px var(--sans); letter-spacing: .2px; }
+.sec h2, .sec .as-h2 { font: 600 22px/28px var(--display); letter-spacing: -.01em; }
+.sec h2 .dim, .sec .as-h2 .dim { display: block; margin-top: 8px; font: 400 15px/22px var(--sans); letter-spacing: .2px; }
 .sec .go { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; min-height: 32px; color: var(--ink); text-decoration: underline; text-decoration-color: var(--eye); text-decoration-thickness: 2px; text-underline-offset: 4px; transition: opacity 160ms var(--ease); }
 .sec .go:hover { opacity: .8; }
 .sec-body { min-width: 0; }

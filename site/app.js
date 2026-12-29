@@ -187,7 +187,7 @@
     if (hero && choice && S["hero." + heroSystem]) {
       hero.textContent = S["hero." + heroSystem];
       if (choice.asset && urls[choice.asset]) hero.href = urls[choice.asset];
-      else hero.setAttribute("href", "#download");
+      else hero.setAttribute("href", "#files");
     }
   }
 
@@ -203,7 +203,16 @@
     });
   }
 
+  // The downloads have their own page. The app's "Check for updates" and older links still open the home page.
+  function goToDownloads() {
+    var l = window.location;
+    if (document.getElementById("download") || !(readHaveVersion() || l.hash === "#download")) return false;
+    l.replace("download/" + l.search);
+    return true;
+  }
+
   function init() {
+    if (goToDownloads()) return;
     initLanguageMenu();
     var system = detectSystem();
     markSystem(system);

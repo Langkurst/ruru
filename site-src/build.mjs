@@ -37,6 +37,7 @@ const PAGES = [
   { src: 'template.html', dir: '' },
   { src: 'pages/eq.html', dir: 'eq/' },
   { src: 'pages/share.html', dir: 'eq/share/' },
+  { src: 'pages/download.html', dir: 'download/' },
 ];
 const ORDER = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pt-BR', 'ja', 'zh-CN', 'ko', 'pl'];
 

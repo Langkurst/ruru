@@ -119,7 +119,7 @@ functions/api/[[path]].js      the only Function: calls route() in library/src/a
 library/src/api.mjs            all handlers, rate limit, admin check
 library/src/eqcore.mjs         the validator, the safety rule, the curve maths, code writing
 library/src/text.mjs, wordlist.mjs, crypto.mjs   free-text checks, the word-filter data, the owner tag and hashes
-library/migrations/0001_init.sql, 0002_community_v2.sql
+library/migrations/0001_init.sql, 0002_community_v2.sql, 0003_waitlist.sql
 library/seed/import.mjs        AutoEq seed importer (format below)
 library/tests/*.test.mjs       122 tests: node --test "library/tests/*.test.mjs"  (needs Node 24: it uses node:sqlite as a fake D1)
 library/dev.vars.example       copy to .dev.vars for local runs (test Turnstile keys, dev-only secrets)
@@ -285,3 +285,10 @@ languages use Etiqueta, Étiquette, tag or a loan word that is not their word fo
 `community.test.mjs` (the owner-tag vector, auto-publish, HOLD, validation, rate limits, old-app compatibility, week and trending ordering and paging, query cost, vote_days pruning, tag, owner and ids filters, the cache, versions, mine/*, unvote, reports, restore, admin, privacy),
 `migration.test.mjs` (0002 on existing data), `wordfilter.test.mjs` (clean words must pass, evasions must be caught), `round1.test.mjs` (races, plans, trend, HOLD), `wordfilter2.test.mjs` (the reviewer's lists), `cards.test.mjs` (card lines, admin, German, owl). 148 library tests. The privacy test also searches every table for a raw owner key.
 Not covered: the real Cloudflare runtime, the real Turnstile, `caches.default` on `pages.dev`, and the Kotlin app side of the contract (another builder's job).
+
+## Waiting list
+
+`site/waitlist/` (English only, hand-written, not made by `site-src`) posts to `POST /api/waitlist {email, headphones, now, want, held, bud, more?}`.
+Each email is kept once in the `waitlist` table with the answers. Five tries a day for one address, 500 sign-ups a day for the site.
+No answer of the API shows who is on the list. Read or delete rows with `npx wrangler@4 d1 execute ruru-library --remote --command "..."`.
+Apply `0003_waitlist.sql` before the page is deployed.
