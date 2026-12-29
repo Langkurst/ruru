@@ -393,6 +393,10 @@ jobs:
           xcodebuild -project Ruru.xcodeproj -scheme Ruru -configuration Release -sdk iphoneos \
             -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
           app=build/Build/Products/Release-iphoneos/Ruru.app
+          # The list of internal names is a quarter of the file and the app never reads it. Apple's own archives leave it out too.
+          before=$(stat -f %z "$app/Ruru")
+          xcrun strip -S -x "$app/Ruru"
+          echo "Program file: $before bytes with its names, $(stat -f %z "$app/Ruru") without"
           find "$app" -name 'figtree_regular.ttf' | grep -q . || { echo "The fonts are missing from the app"; exit 1; }
           test -f "$app/Assets.car" || { echo "The app icon is missing"; exit 1; }
           # The alarm sound is IMA4 in CAF, written by our own encoder: Apple's decoder must read it, and it must ship.
@@ -404,7 +408,7 @@ jobs:
           cp -R "$app" Payload/
           zip -qr "out/Ruru-$version.ipa" Payload
       - name: Size budget (the IPA can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 21100000 iosApp/out/*.ipa # Night watch: about 0.4 MB of 3D dial pictures on top; 0.3.8: 20.61 MB with Mona Sans and the redesign; 0.3.7: 20.25 MB with library v2; 0.3.5: 19.79 MB with the shared library; 0.3.1: 18.8 MB (other brands, sleep recordings 2.7 MB, IMA4 alarm 0.2 MB); 0.2 was 13.3 MB
+        run: bash .github/size-budget.sh 20000000 iosApp/out/*.ipa # The internal names are left out, which saves more than the live owl adds (21.3 MB with them); 0.3.9: 20.8 MB; 0.3.8: 20.61 MB with Mona Sans and the redesign; 0.3.7: 20.25 MB with library v2; 0.3.5: 19.79 MB with the shared library; 0.3.1: 18.8 MB (other brands, sleep recordings 2.7 MB, IMA4 alarm 0.2 MB); 0.2 was 13.3 MB
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: ios, path: iosApp/out/*.ipa }
 
@@ -429,6 +433,9 @@ jobs:
           xcodebuild -project Ruru.xcodeproj -scheme Ruru -configuration Debug -sdk iphonesimulator \
             -derivedDataPath build-sim ARCHS=arm64 ONLY_ACTIVE_ARCH=YES CODE_SIGNING_ALLOWED=NO build
           udid=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; d=json.load(sys.stdin)["devices"]; print(next(x["udid"] for k,v in sorted(d.items(), reverse=True) if "iOS" in k for x in v if x["name"].startswith("iPhone")))')
+          # Without its internal names, like the released app, so this run would show it if that broke anything.
+          find build-sim/Build/Products/Debug-iphonesimulator/Ruru.app -maxdepth 1 -type f -perm +111 -exec xcrun strip -S -x {} \;
+          codesign --force --deep --sign - build-sim/Build/Products/Debug-iphonesimulator/Ruru.app
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           xcrun simctl install "$udid" build-sim/Build/Products/Debug-iphonesimulator/Ruru.app
