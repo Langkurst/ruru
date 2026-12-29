@@ -110,8 +110,11 @@ export function waitingStep(m) {
   const now = stateOf(m);
   return CLAIMS.includes(now) && now !== m.shown && !(now === 'reads' && m.shown === 'works') ? now : '';
 }
-/** What the public list says: the counts, held at "testing" until the owner has agreed. Falling back needs nobody. */
-export const publicState = (m) => (waitingStep(m) ? 'testing' : stateOf(m));
+/** What the public list says: the counts, held at "testing" (or at "reads" once that is agreed) until the owner has agreed. Falling back needs nobody. */
+export function publicState(m) {
+  const step = waitingStep(m);
+  return !step ? stateOf(m) : step === 'works' && m.shown === 'reads' ? 'reads' : 'testing';
+}
 
 /** The parts of a model that enough people's results agree on. */
 export function agreedParts(parts, testers) {

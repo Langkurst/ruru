@@ -108,7 +108,7 @@ function modelRow(m) {
   const li = h('li', { class: 'eq-card' });
   const blocked = m.status === 'blocked';
   const says = blocked ? 'Blocked. Not on the public list, and new results are not kept' : m.status === 'new' ? 'Not on the public list yet'
-    : m.waiting ? `The counts now say "${STEP[m.waiting]}". The public list shows only the number until you agree` : m.shown && m.state !== 'testing' ? `The public list says "${STEP[m.state]}"` : 'The public list shows only the number';
+    : m.waiting ? `The counts now say "${STEP[m.waiting]}". The public list ${m.shown === 'reads' && m.waiting === 'works' ? 'stays at "Connects"' : 'shows only the number'} until you agree` : m.shown && m.state !== 'testing' ? `The public list says "${STEP[m.state]}"` : 'The public list shows only the number';
   li.append(
     h('h3', {}, nameOf(m)), h('p', { class: 'small eq-made' }, says), line(countsOf(m)),
     h('div', { class: 'eq-actions' }, [

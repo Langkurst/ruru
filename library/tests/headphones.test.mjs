@@ -112,7 +112,8 @@ test('"works" needs five people who heard it change, and the owner to agree to e
   assert.equal((await s.list())[0].state, 'reads');
   assert.deepEqual((await s.list())[0].parts, ['battery', 'modes', 'equaliser']);
   for (let i = 0; i < 5; i++) await s.person({ tries: heard() });
-  assert.equal((await s.list())[0].state, 'testing', 'the next step waits as well');
+  assert.equal((await s.list())[0].state, 'reads', 'the next step waits, and the agreed one stays');
+  assert.equal((await s.look()).models[0].waiting, 'works');
   await s.decide({ key: XM5, action: 'show', state: 'works' });
   assert.equal((await s.list())[0].state, 'works');
   assert.equal((await s.look()).models[0].waiting, '');
