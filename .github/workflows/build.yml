@@ -97,7 +97,7 @@ jobs:
           Get-ChildItem app/desktop/build/compose/binaries/main-release/setup
       - name: Size budget (the installers can shrink, not quietly grow)
         shell: bash
-        run: bash .github/size-budget.sh 110800000 app/desktop/build/compose/binaries/main-release/msi/*.msi app/desktop/build/compose/binaries/main-release/setup/*.exe # taskbar buttons: 110.64 MB; player bar, tray menu, mini player: 110.34 MB; 0.3.8: 109.9 MB with Mona Sans and the redesign; 0.3.4: 108.3 MB with the Now Playing helper (245 KB in each installer) and the new features
+        run: bash .github/size-budget.sh 111600000 app/desktop/build/compose/binaries/main-release/msi/*.msi app/desktop/build/compose/binaries/main-release/setup/*.exe # Night watch: about 0.4 MB of 3D dial pictures in each installer; taskbar buttons: 110.64 MB; player bar, tray menu, mini player: 110.34 MB; 0.3.8: 109.9 MB with Mona Sans and the redesign; 0.3.4: 108.3 MB with the Now Playing helper (245 KB in each installer) and the new features
       - name: Check the app starts (demo mode)
         shell: pwsh
         run: |
@@ -175,7 +175,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y rpm xvfb
       - run: ./gradlew :app:desktop:packageReleaseDeb :app:desktop:packageReleaseRpm :app:desktop:createReleaseDistributable --console=plain
       - name: Size budget (the installers can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 114000000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm # 0.3.5: 113.4 MB with the shared library and drag and drop
+        run: bash .github/size-budget.sh 115000000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm # Night watch: 114.76 MB with the 3D dial pictures (0.5 MB in each package); 0.3.5: 113.4 MB with the shared library and drag and drop
       - name: Library budget (at most 68 libraries ship; 58 on 11 November 2026, 0.3 B4 adds 5 jars for dbus-java and junixsocket)
         run: |
           n=$(find app/desktop/build/compose/binaries/main-release/app/Ruru/lib/app -maxdepth 1 -name '*.jar' | wc -l)
@@ -252,7 +252,7 @@ jobs:
             cp app/android/build/outputs/apk/release/*.apk "out/ruru-$version-unsigned.apk"
           fi
       - name: Size budget (the APK can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 7900000 out/*.apk # player bar: 7.86 MB (the bar and its strings in 11 languages); 0.3.8 owl: 7.82 MB with the animated owl and the new icons; 0.3.7: 7.62 MB with library v2 (sorts, tags, versions, own uploads, Try); 0.3.5: 7.41 MB with the shared library, Now Playing and scrubbing
+        run: bash .github/size-budget.sh 8300000 out/*.apk # Night watch: 8.26 MB with the 3D dial pictures; player bar: 7.86 MB (the bar and its strings in 11 languages); 0.3.8 owl: 7.82 MB with the animated owl and the new icons; 0.3.7: 7.62 MB with library v2 (sorts, tags, versions, own uploads, Try); 0.3.5: 7.41 MB with the shared library, Now Playing and scrubbing
       - name: Let the emulator use hardware acceleration
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
@@ -388,7 +388,7 @@ jobs:
           xcodebuild -project Ruru.xcodeproj -scheme Ruru -configuration Release -sdk iphoneos \
             -derivedDataPath build ARCHS=arm64 CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
           app=build/Build/Products/Release-iphoneos/Ruru.app
-          find "$app" -name 'monasans_regular.ttf' | grep -q . || { echo "The fonts are missing from the app"; exit 1; }
+          find "$app" -name 'figtree_regular.ttf' | grep -q . || { echo "The fonts are missing from the app"; exit 1; }
           test -f "$app/Assets.car" || { echo "The app icon is missing"; exit 1; }
           # The alarm sound is IMA4 in CAF, written by our own encoder: Apple's decoder must read it, and it must ship.
           test -f "$app/ruru-alarm.caf" || { echo "The alarm sound is missing from the app"; exit 1; }
@@ -399,7 +399,7 @@ jobs:
           cp -R "$app" Payload/
           zip -qr "out/Ruru-$version.ipa" Payload
       - name: Size budget (the IPA can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 20900000 iosApp/out/*.ipa # 0.3.8: 20.61 MB with Mona Sans and the redesign; 0.3.7: 20.25 MB with library v2; 0.3.5: 19.79 MB with the shared library; 0.3.1: 18.8 MB (other brands, sleep recordings 2.7 MB, IMA4 alarm 0.2 MB); 0.2 was 13.3 MB
+        run: bash .github/size-budget.sh 21100000 iosApp/out/*.ipa # Night watch: about 0.4 MB of 3D dial pictures on top; 0.3.8: 20.61 MB with Mona Sans and the redesign; 0.3.7: 20.25 MB with library v2; 0.3.5: 19.79 MB with the shared library; 0.3.1: 18.8 MB (other brands, sleep recordings 2.7 MB, IMA4 alarm 0.2 MB); 0.2 was 13.3 MB
       - uses: actions/upload-artifact@v7
         with: { name: ios, path: iosApp/out/*.ipa }
 
