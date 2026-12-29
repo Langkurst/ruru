@@ -24,8 +24,8 @@ import java.security.MessageDigest
  * is only asked for a client then, and the constructor does nothing but remember its arguments.
  *
  * The steps: ask GitHub for the newest release, and if it is newer than [currentVersion], download the
- * file that suits how this copy was installed ([kind]), check its SHA-256 against the release's
- * SHA256SUMS.txt, and wait in [UpdateState.Ready] until the person chooses to install. The file is checked
+ * file that suits how this copy was installed ([kind]), check that the release's SHA256SUMS.txt was signed with one
+ * of Ruru's own keys ([UpdateKeys]) and that the file matches it, and wait in [UpdateState.Ready] until the person chooses to install. The file is checked
  * once more at that moment, so a file changed while it waited is never run.
  */
 class DesktopUpdates(
@@ -41,6 +41,7 @@ class DesktopUpdates(
     private val workDir: Path,
     private val io: CoroutineDispatcher = Dispatchers.IO,
     private val log: (String) -> Unit = {},
+    private val trustedKeys: List<String> = UpdateKeys.TRUSTED,
 ) : Updates {
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     override val state: StateFlow<UpdateState> = _state.asStateFlow()
@@ -123,10 +124,17 @@ class DesktopUpdates(
             }
             val asset = release.asset(name) ?: throw Failure(Words("update_failed_not_ready"))
             val sums = release.asset(SUMS) ?: throw Failure(Words("update_failed_checksum"))
+            val signature = release.asset(SIGNATURE) ?: throw Failure(Words("update_failed_signature"))
 
             _state.value = UpdateState.Downloading(release.version, 0f)
             step = Words("update_failed_download")
-            val expected = Checksums.find(client.getText(sums.url), name) ?: throw Failure(Words("update_failed_checksum"))
+            // Nothing in the list is believed, and no installer is fetched, until the signature on it checks out.
+            val list = client.getText(sums.url)
+            if (!UpdateSignature.isValid(list.toByteArray(), client.getText(signature.url), trustedKeys)) {
+                log("$SUMS is not signed with one of Ruru's keys")
+                throw Failure(Words("update_failed_signature"))
+            }
+            val expected = Checksums.find(list, name) ?: throw Failure(Words("update_failed_checksum"))
 
             Files.createDirectories(workDir)
             val target = workDir.resolve(name)
@@ -153,7 +161,7 @@ class DesktopUpdates(
                 }
                 Files.move(part, target, StandardCopyOption.REPLACE_EXISTING)
             }
-            log("Checksum matches the release's SHA256SUMS.txt")
+            log("Checksum matches the release's signed $SUMS")
             pending = Pending(release.version, target, expected)
             _state.value = UpdateState.Ready(release.version)
         } catch (e: Failure) {
@@ -201,6 +209,7 @@ class DesktopUpdates(
     companion object {
         const val LATEST_URL = "https://api.github.com/repos/Langkurst/ruru/releases/latest"
         const val SUMS = "SHA256SUMS.txt"
+        const val SIGNATURE = "SHA256SUMS.txt.sig"
 
         /**
          * The updater for this copy of Ruru. `-Druru.fakeVersion=0.1.0` pretends to be an older

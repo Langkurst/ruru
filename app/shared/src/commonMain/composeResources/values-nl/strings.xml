@@ -226,6 +226,7 @@
     <string name="update_failed_check">Controleren op updates is niet gelukt. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="update_failed_download">De update kon niet worden gedownload. Controleer je internetverbinding en probeer het opnieuw.</string>
     <string name="update_failed_checksum">De download kwam niet overeen met zijn controlesom, dus Ruru heeft hem weggegooid. Probeer het over een poosje opnieuw.</string>
+    <string name="update_failed_signature">Ruru kon niet bevestigen dat deze update echt is en heeft hem daarom niet gedownload. Probeer het later opnieuw.</string>
     <string name="update_failed_not_ready">Er is een nieuwere versie, maar de download is nog niet klaar. Probeer het later opnieuw.</string>
     <string name="update_failed_install">Het installatieprogramma kon niet worden gestart. Download de nieuwe versie in plaats daarvan van de website.</string>
     <string name="footer_report_hint">Het rapport helpt bij het oplossen van problemen. Bluetooth-adressen laat het weg.</string>

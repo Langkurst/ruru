@@ -224,6 +224,7 @@
     <string name="update_failed_check">无法检查更新。请检查你的网络连接，然后重试。</string>
     <string name="update_failed_download">无法下载更新。请检查你的网络连接，然后重试。</string>
     <string name="update_failed_checksum">下载的文件与校验和不符，因此 Ruru 已将其丢弃。请稍后再试。</string>
+    <string name="update_failed_signature">Ruru 无法确认此更新是否真实可信，因此没有下载。请稍后再试。</string>
     <string name="update_failed_not_ready">已有更新版本，但下载尚未准备好。请稍后再试。</string>
     <string name="update_failed_install">无法启动安装程序。请改为从网站下载新版本。</string>
     <string name="footer_report_hint">报告有助于排查问题，其中不含蓝牙地址。</string>

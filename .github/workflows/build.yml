@@ -38,6 +38,12 @@ jobs:
             echo "::error::iosApp/project.yml says MARKETING_VERSION $ios_version but gradle.properties says ruru.version=$version. Change both."
             exit 1
           fi
+          # A Ruru with no update keys refuses every update, so people on it would be stuck there.
+          keys=$(grep -cE '^ *"ssh-ed25519 [A-Za-z0-9+/=]+' app/shared/src/desktopMain/kotlin/io/github/langkurst/ruru/app/update/UpdateSignature.kt || true)
+          if [ "$keys" -lt 2 ]; then
+            echo "::error::UpdateSignature.kt has $keys update keys and needs two (the main one and the spare). See packaging/signing."
+            exit 1
+          fi
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
@@ -59,6 +65,14 @@ jobs:
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      # The tool that signs a release on the maker's PC, tried with throwaway keys in both PowerShells Windows can have.
+      - name: Release signing tool
+        shell: powershell
+        run: |
+          powershell -NoProfile -ExecutionPolicy Bypass -File packaging\signing\ruru-signing.ps1 selftest
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pwsh -NoProfile -File packaging\signing\ruru-signing.ps1 selftest
+          exit $LASTEXITCODE
       # The Bluetooth LE helper (C++/WinRT, about 280 KB), built into the app's Windows resources so the
       # MSI and the setup program carry it. The build runs its self-test (no Bluetooth needed).
       - name: Bluetooth LE helper
@@ -510,3 +524,4 @@ jobs:
           mv SHA256SUMS.new SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$tag" -R "$GITHUB_REPOSITORY" "$name" SHA256SUMS.txt --clobber
+          echo "::notice::The draft is complete. Sign and publish it on the PC with 'packaging/signing/Sign a release.cmd'. Published unsigned, Ruru refuses the update."

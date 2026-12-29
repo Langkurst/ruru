@@ -226,6 +226,7 @@
     <string name="update_failed_check">Die Suche nach Updates hat nicht geklappt. Prüfe deine Internetverbindung und versuche es erneut.</string>
     <string name="update_failed_download">Das Update konnte nicht heruntergeladen werden. Prüfe deine Internetverbindung und versuche es erneut.</string>
     <string name="update_failed_checksum">Der Download passte nicht zu seiner Prüfsumme, deshalb hat Ruru ihn verworfen. Versuche es in einer Weile erneut.</string>
+    <string name="update_failed_signature">Ruru konnte nicht bestätigen, dass dieses Update echt ist, und hat es deshalb nicht heruntergeladen. Versuche es später erneut.</string>
     <string name="update_failed_not_ready">Es gibt eine neuere Version, aber ihr Download ist noch nicht bereit. Versuche es später erneut.</string>
     <string name="update_failed_install">Der Installer konnte nicht gestartet werden. Lade die neue Version stattdessen von der Website herunter.</string>
     <string name="footer_report_hint">Der Bericht hilft, Probleme zu beheben. Bluetooth-Adressen sind darin nicht enthalten.</string>

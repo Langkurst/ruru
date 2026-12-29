@@ -224,6 +224,7 @@
     <string name="update_failed_check">업데이트를 확인하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</string>
     <string name="update_failed_download">업데이트를 다운로드하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.</string>
     <string name="update_failed_checksum">다운로드한 파일이 체크섬과 맞지 않아서 Ruru가 버렸어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="update_failed_signature">이 업데이트가 진짜인지 확인하지 못해서 Ruru가 다운로드하지 않았어요. 나중에 다시 시도해 주세요.</string>
     <string name="update_failed_not_ready">새 버전이 나왔지만 아직 다운로드할 준비가 안 됐어요. 나중에 다시 시도해 주세요.</string>
     <string name="update_failed_install">설치 프로그램을 시작하지 못했어요. 대신 웹사이트에서 새 버전을 내려받아 주세요.</string>
     <string name="footer_report_hint">보고서는 문제를 고치는 데 도움이 돼요. 블루투스 주소는 들어 있지 않아요.</string>

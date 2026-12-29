@@ -228,6 +228,7 @@
     <string name="update_failed_check">Impossible de rechercher les mises à jour. Vérifiez votre connexion internet et réessayez.</string>
     <string name="update_failed_download">Impossible de télécharger la mise à jour. Vérifiez votre connexion internet et réessayez.</string>
     <string name="update_failed_checksum">Le téléchargement ne correspondait pas à sa somme de contrôle, donc Ruru l'a supprimé. Réessayez dans un moment.</string>
+    <string name="update_failed_signature">Ruru n'a pas pu confirmer que cette mise à jour est authentique et ne l'a donc pas téléchargée. Réessayez plus tard.</string>
     <string name="update_failed_not_ready">Une version plus récente est sortie, mais son téléchargement n'est pas encore prêt. Réessayez plus tard.</string>
     <string name="update_failed_install">Impossible de lancer l'installeur. Téléchargez plutôt la nouvelle version depuis le site web.</string>
     <string name="footer_report_hint">Le rapport aide à corriger les problèmes. Il ne contient pas d'adresses Bluetooth.</string>

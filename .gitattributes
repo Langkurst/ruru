@@ -11,3 +11,4 @@ gradlew text eol=lf
 *.icns binary
 *.wav binary
 *.caf binary
+*.cmd text eol=crlf

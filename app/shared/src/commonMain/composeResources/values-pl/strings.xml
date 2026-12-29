@@ -230,6 +230,7 @@
     <string name="update_failed_check">Nie udało się sprawdzić aktualizacji. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="update_failed_download">Nie udało się pobrać aktualizacji. Sprawdź połączenie z internetem i spróbuj ponownie.</string>
     <string name="update_failed_checksum">Pobrany plik nie zgadzał się z sumą kontrolną, więc aplikacja Ruru go usunęła. Spróbuj ponownie za chwilę.</string>
+    <string name="update_failed_signature">Aplikacja Ruru nie mogła potwierdzić, że ta aktualizacja jest autentyczna, więc jej nie pobrała. Spróbuj ponownie później.</string>
     <string name="update_failed_not_ready">Jest nowsza wersja, ale jej pobranie nie jest jeszcze gotowe. Spróbuj ponownie później.</string>
     <string name="update_failed_install">Nie udało się uruchomić instalatora. Pobierz nową wersję ze strony internetowej.</string>
     <string name="footer_report_hint">Raport pomaga naprawiać problemy. Nie zawiera adresów Bluetooth.</string>

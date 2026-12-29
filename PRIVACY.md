@@ -11,7 +11,7 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
 - Check for updates asks GitHub (`api.github.com`, then the release file from `github.com`) for the
   newest Ruru version, and downloads the installer if there is one. It sends a plain request with
   the user agent `Ruru/<version>`, no account and no identifier. GitHub sees your IP address, as
-  any website does. Ruru checks the download against the release's published SHA-256 checksum
+  any website does. Ruru checks the release's signature, and the download against its SHA-256 checksum,
   before it offers to install it, and installs only when you choose Install and restart.
 - Download and install Equalizer APO fetches one pinned file, the 64-bit installer of Equalizer APO
   1.4.2, from `sourceforge.net` and the SourceForge mirror it redirects to. Every address is https. It

@@ -27,6 +27,9 @@ Bose protocol code; see CREDITS.md.
 - Windows setup (Inno Setup 6, `winget install JRSoftware.InnoSetup`): `gradlew :app:desktop:createReleaseDistributable`, then
   `iscc /DAppVersion=<v> packaging/windows/ruru.iss` from a short path (ISCC fails past 260 characters; `subst R: <repo>`).
   Never run the setup on a PC with the MSI install without `/DRYRUNMSI`: it removes the MSI copy
+- Publishing a release: wait until `release-ios` has added the IPA, then run `packaging/signing/Sign a release.cmd` on the
+  maker's PC. It checks the draft, signs `SHA256SUMS.txt` and offers to publish. Never publish an unsigned release: Ruru
+  refuses the update, and a locked release can't be signed later. Claude never makes, sees or asks for the private keys
 - Android: `gradlew :app:android:assembleRelease` (signed only when `keystore.properties` exists)
 - iOS Kotlin compiles on Windows: `gradlew :app:shared:compileKotlinIosArm64`
 - Website (`site/`, plain HTML, live at https://ruru-app.pages.dev): `npx wrangler pages deploy site
