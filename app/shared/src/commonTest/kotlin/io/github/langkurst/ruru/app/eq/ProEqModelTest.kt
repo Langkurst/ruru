@@ -403,7 +403,7 @@ class ProEqModelTest {
         // Equalizer APO appears (Ruru's re-check finds it): ready, and the install that Ruru started has ended.
         be.setStatus(EqBackendStatus.Ready)
         waitUntil { m.ui.value.eq.enabled && be.applied.lastOrNull()?.enabled == true }
-        assertEquals(EqBackendStatus.On, m.ui.value.status)
+        waitUntil { m.ui.value.status == EqBackendStatus.On } // reaches the screen just after the sound is applied
         assertTrue(be.performed.isEmpty(), "no Allow button was pressed")
     }
 
