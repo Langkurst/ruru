@@ -15,6 +15,14 @@
 
 - On Windows 10 and 11, resting the pointer on Ruru's taskbar button shows previous, play or pause, and next under its thumbnail. They use the same path as the player bar, and the middle one shows pause while a song plays. If Windows refuses them, Ruru carries on without them.
 
+### Battery level out loud
+
+- Settings has a new switch, Say the battery level out loud (Windows, macOS and Linux, off by default). On, a voice says how much
+  battery is left and which devices your headphones are connected to each time they connect. The menu by the clock gets Say battery
+  level, for when you want to hear it again.
+- It's your computer's own voice, so it works with any headphones Ruru can read the battery of, while Ruru is running. Nothing goes
+  online. On Linux it needs Speech Dispatcher (`spd-say`), and the switch isn't there without it.
+
 ### Mini player
 
 - While the window is minimised, a small player (cover, song, previous, play or pause, next) sits in the bottom right corner of the screen. It never takes the keyboard focus. Settings has a switch, Mini player when minimised (Windows, macOS and Linux, on by default).
