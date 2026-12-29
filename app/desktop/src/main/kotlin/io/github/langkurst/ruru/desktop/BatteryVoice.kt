@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.util.Locale
 
 /**
@@ -48,7 +49,7 @@ internal class BatteryVoice(private val model: AppModel, private val scope: Coro
     }
 
     /** The switch in Settings, or null on a computer without a voice (some Linux systems). */
-    fun switchOrNull(): PlatformSwitch? = if (!available) null else PlatformSwitch(
+    fun switchOrNull(): PlatformSwitch? = if (!ComputerVoice.available) null else PlatformSwitch(
         label = Res.string.desktop_spoken_battery,
         hint = Res.string.desktop_spoken_battery_hint,
         isOn = { on.value },
@@ -64,31 +65,38 @@ internal class BatteryVoice(private val model: AppModel, private val scope: Coro
         if (!speaking.tryLock()) return
         try {
             val text = reading.words.resolve()
-            withContext(Dispatchers.IO) { speak(text, reading.headphones) }
+            withContext(Dispatchers.IO) { ComputerVoice.speak(text, reading.headphones) }
         } finally {
             speaking.unlock()
         }
     }
+}
 
-    private fun speak(text: String, headphones: String) {
-        when {
-            os.startsWith("Windows") ->
-                WinVoice.speak(text, endpoint = ApoRouting.target(RegistryOutputs.outputs(), headphones)?.id, language = if (translated) null else WinVoice.ENGLISH)
-            os.startsWith("Mac") -> ChildProcess.run(listOf("/usr/bin/say", text), timeoutMs = LONGEST_MS)
-            else -> ChildProcess.run(listOf("spd-say", "--wait", "--language", if (translated) Locale.getDefault().language else "en", text), timeoutMs = LONGEST_MS)
+/** The voice this computer already has. */
+internal object ComputerVoice {
+    /** Whether the words were [said], and whether they went straight to the headphones' own output (false: the default output). */
+    class Result(val said: Boolean, val toHeadphones: Boolean)
+
+    /** Says [text] and returns when it is done. Blocks. */
+    fun speak(text: String, headphones: String): Result = when {
+        os.startsWith("Windows") -> {
+            val output = ApoRouting.target(RegistryOutputs.outputs(), headphones)?.id
+            Result(WinVoice.speak(text, endpoint = output, language = if (translated) null else WinVoice.ENGLISH), output != null)
         }
+        os.startsWith("Mac") -> Result(ran("/usr/bin/say", text), false)
+        else -> Result(ran("spd-say", "--wait", "--language", if (translated) Locale.getDefault().language else "en", text), false)
     }
+
+    private fun ran(vararg command: String) = ChildProcess.run(command.toList(), timeoutMs = LONGEST_MS)?.exitCode == 0
 
     /** False when the app has no words in this computer's language, so the sentence is in English. */
     private val translated get() = Locale.getDefault().language in LANGUAGES
 
-    private val available: Boolean by lazy {
+    val available: Boolean by lazy {
         os.startsWith("Windows") || os.startsWith("Mac") ||
-            System.getenv("PATH").orEmpty().split(java.io.File.pathSeparator).any { it.isNotBlank() && java.io.File(it, "spd-say").canExecute() }
+            System.getenv("PATH").orEmpty().split(File.pathSeparator).any { it.isNotBlank() && File(it, "spd-say").canExecute() }
     }
 
-    private companion object {
-        const val LONGEST_MS = 20_000L
-        val LANGUAGES = setOf("en", "de", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "zh")
-    }
+    private const val LONGEST_MS = 20_000L
+    private val LANGUAGES = setOf("en", "de", "es", "fr", "it", "ja", "ko", "nl", "pl", "pt", "zh")
 }
