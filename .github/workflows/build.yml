@@ -24,7 +24,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: A release tag must match the version in gradle.properties and the iPhone project
         if: startsWith(github.ref, 'refs/tags/')
         run: |
@@ -38,13 +38,13 @@ jobs:
             echo "::error::iosApp/project.yml says MARKETING_VERSION $ios_version but gradle.properties says ruru.version=$version. Change both."
             exit 1
           fi
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Tests (protocol, EQ, session, app controller)
         run: ./gradlew :core:protocol:jvmTest :core:dsp:jvmTest :core:session:jvmTest :core:vendors:jvmTest :core:sleep:jvmTest :platform:windows:test :platform:linux:test :platform:macos:test :app:shared:desktopTest --console=plain
       # Node 24 has the built-in SQLite the library's API tests use as a stand-in for D1.
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: "24" }
       - name: Website checks (the built site matches its source, and its support table is the README's, and the EQ library's tests pass)
         run: |
@@ -55,10 +55,10 @@ jobs:
     needs: test
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       # The Bluetooth LE helper (C++/WinRT, about 280 KB), built into the app's Windows resources so the
       # MSI and the setup program carry it. The build runs its self-test (no Bluetooth needed).
       - name: Bluetooth LE helper
@@ -114,7 +114,7 @@ jobs:
       - name: Check the setup installs, updates in place, starts and uninstalls
         shell: pwsh
         run: ./packaging/windows/check-setup.ps1 -Setup (Resolve-Path app/desktop/build/compose/binaries/main-release/setup/*.exe).Path
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         id: unsigned
         with:
           name: windows
@@ -142,7 +142,7 @@ jobs:
       - name: Sign the installers with SignPath
         id: sign
         if: steps.signing.outputs.enabled == 'true'
-        uses: signpath/github-action-submit-signing-request@v3
+        uses: signpath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
         with:
           api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
           organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
@@ -155,7 +155,7 @@ jobs:
             version: "${{ steps.signing.outputs.version }}"
       - name: Replace the unsigned installers with the signed ones
         if: steps.signing.outputs.enabled == 'true'
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: windows
           overwrite: true
@@ -168,10 +168,10 @@ jobs:
     # The .deb's dependencies come from the build machine; 24.04 keeps it installable there.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: sudo apt-get update && sudo apt-get install -y rpm xvfb
       - run: ./gradlew :app:desktop:packageReleaseDeb :app:desktop:packageReleaseRpm :app:desktop:createReleaseDistributable --console=plain
       - name: Size budget (the installers can shrink, not quietly grow)
@@ -197,7 +197,7 @@ jobs:
           # Staying alive isn't enough: the tray keeps the process up even if the window fails.
           if grep -q -e "Exception in thread" -e "Error was captured in composition" ruru-start.log; then echo "Ruru failed at launch:"; cat ruru-start.log; kill "$pid" "$xvfb" || true; exit 1; fi
           kill "$pid" "$xvfb" || true
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: linux
           path: |
@@ -211,10 +211,10 @@ jobs:
     needs: test
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pipewire
       - run: pipewire --version
       - name: Generated filter chain loads in a real PipeWire
@@ -226,10 +226,10 @@ jobs:
     needs: test
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Release signing key (from repository secrets, when set)
         env:
           KEYSTORE_BASE64: ${{ secrets.RURU_KEYSTORE_BASE64 }}
@@ -253,6 +253,11 @@ jobs:
           fi
       - name: Size budget (the APK can shrink, not quietly grow)
         run: bash .github/size-budget.sh 7900000 out/*.apk # player bar: 7.86 MB (the bar and its strings in 11 languages); 0.3.8 owl: 7.82 MB with the animated owl and the new icons; 0.3.7: 7.62 MB with library v2 (sorts, tags, versions, own uploads, Try); 0.3.5: 7.41 MB with the shared library, Now Playing and scrubbing
+      - name: Remove the signing key (the emulator check below doesn't need it, and runs other people's code)
+        id: key
+        run: |
+          if [ -f keystore.properties ]; then echo "signed=true" >> "$GITHUB_OUTPUT"; fi
+          rm -f release.jks keystore.properties
       - name: Let the emulator use hardware acceleration
         if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
         run: |
@@ -260,8 +265,8 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: Open it on an Android emulator in demo mode
-        if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && hashFiles('keystore.properties') != ''
-        uses: reactivecircus/android-emulator-runner@v2
+        if: (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) && steps.key.outputs.signed == 'true'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 35
           arch: x86_64
@@ -282,9 +287,9 @@ jobs:
             sleep 60
             if adb shell dumpsys activity services io.github.langkurst.ruru | grep -q SleepService; then echo "the sleep service is still running after the demo night"; exit 1; fi
             adb shell pidof io.github.langkurst.ruru
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: android, path: out/*.apk }
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: android-emulator-screenshot, path: out/*.png, if-no-files-found: ignore }
 
@@ -293,10 +298,10 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.apple
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Bluetooth helper (universal binary)
         run: |
           mkdir -p app/desktop/resources/macos
@@ -359,9 +364,9 @@ jobs:
           mkdir -p out && mv app/desktop/build/compose/binaries/main-release/dmg/*.dmg "out/Ruru-$v-macos-arm64.dmg"
       - name: Size budget (the DMG can shrink, not quietly grow)
         run: bash .github/size-budget.sh 66000000 out/*.dmg # 0.3.0 was 65.6 MB with the Linux D-Bus jars; 0.3.1 leaves them out of macOS builds. Tighten to the real size after the first CI run
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: macos, path: out/*.dmg }
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: mac-screenshot, path: "shots/*", if-no-files-found: ignore }
 
@@ -371,12 +376,12 @@ jobs:
     if: github.event_name != 'workflow_dispatch' || inputs.apple
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Kotlin/Native compiler and libraries (kept between runs)
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -400,19 +405,19 @@ jobs:
           zip -qr "out/Ruru-$version.ipa" Payload
       - name: Size budget (the IPA can shrink, not quietly grow)
         run: bash .github/size-budget.sh 20900000 iosApp/out/*.ipa # 0.3.8: 20.61 MB with Mona Sans and the redesign; 0.3.7: 20.25 MB with library v2; 0.3.5: 19.79 MB with the shared library; 0.3.1: 18.8 MB (other brands, sleep recordings 2.7 MB, IMA4 alarm 0.2 MB); 0.2 was 13.3 MB
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: ios, path: iosApp/out/*.ipa }
 
   ios-simulator:
     if: github.event_name != 'workflow_dispatch' || inputs.apple
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-java@v6
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - name: Kotlin/Native compiler and libraries (kept between runs)
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml') }}
@@ -440,7 +445,7 @@ jobs:
             find ~/Library/Logs/DiagnosticReports -name 'Ruru*' -newer shots/stdout.txt -exec head -c 6000 {} \; 2>/dev/null || true
             exit 1
           fi
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: ios-simulator-screenshot, path: "iosApp/shots/*", if-no-files-found: ignore }
 
@@ -455,7 +460,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { path: dist, merge-multiple: true }
       - name: Collect the files and their checksums
         run: |
@@ -469,7 +474,7 @@ jobs:
             fi
           done
           cd release && sha256sum * > SHA256SUMS.txt && ls -la
-      - uses: softprops/action-gh-release@v3
+      - uses: softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5 # v3.1.1
         if: startsWith(github.ref, 'refs/tags/')
         with:
           draft: true
@@ -485,7 +490,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/download-artifact@v8
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { name: ios, path: ios }
       - name: Add the IPA and its checksum to the release
         run: |
