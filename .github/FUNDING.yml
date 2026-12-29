@@ -1,2 +1,2 @@
-# The Sponsor button on Ruru's GitHub page: the same Ko-fi page as Langkurst's other apps.
-ko_fi: keaclip
+# The Sponsor button on Ruru's GitHub page. Empty means no button. To bring it back: ko_fi: keaclip
+ko_fi:

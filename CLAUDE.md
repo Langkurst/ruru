@@ -35,7 +35,7 @@ Bose protocol code; see CREDITS.md.
 
 ## Rules
 
-- Public identity is Langkurst. No personal names, email addresses, Windows user names,
+- Commits and public text are signed Langkurst. No personal names, email addresses, Windows user names,
   Bluetooth addresses or serial numbers in code, docs, commits, screenshots or releases.
   Commit as `Langkurst <145878628+Langkurst@users.noreply.github.com>`.
 - Never commit `_private/`, `PLAN.md`, `keystore.properties` or any `.jks`.

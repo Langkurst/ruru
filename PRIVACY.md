@@ -40,3 +40,12 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
 - The connection report is text you copy yourself. It holds the headphone model, firmware and
   recent connection log lines, with Bluetooth addresses masked and the names of your other
   devices left out. It goes nowhere unless you paste it somewhere.
+
+## The waiting list on the website
+
+The waiting list is a form on [the website](https://ruru-app.pages.dev/waitlist/), and the app has no part in it.
+
+- If you join, the website keeps your email address, your headphones, your answers and the time you joined, in a
+  Cloudflare database, until you ask for them to be deleted.
+- The email address is used only to send you information about Ruru. Reply to any of those emails to be taken off the list.
+- A scrambled code made from your IP address is also kept for a short time, to stop repeated tries.
