@@ -59,8 +59,49 @@ function row(p) {
   return li;
 }
 
+// ---- "Test my headphones" results that need a look. Matching ones never come here.
+const WHY = { new: 'A model that is not on the list yet', not_back: 'A setting was not put back', differs: 'Does not match what others got' };
+const HEARD = { yes: 'heard it', no: 'heard nothing', skipped: 'skipped', refused: 'headphones refused' };
+
+function testRow(r) {
+  const li = h('li', { class: 'eq-card' });
+  const act = (label, action, cls, ask) => {
+    const b = h('button', { type: 'button', class: 'decide ' + cls }, label);
+    b.addEventListener('click', async () => {
+      if (ask && !window.confirm(ask)) return;
+      li.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+      const res = await call('/api/admin/tests/decide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: r.id, action }) });
+      if (res.status === 401) return signedOut('That token is not right.');
+      if (!res.ok) { li.querySelectorAll('button').forEach((x) => { x.disabled = false; }); msg.textContent = (res.body && res.body.message) || 'That did not work.'; return; }
+      load(); // one answer can settle several rows of the same model
+    });
+    return b;
+  };
+  const line = (text) => h('p', { class: 'small' }, text);
+  li.append(
+    h('h3', {}, `${r.maker} ${r.model}`), h('p', { class: 'small eq-made' }, WHY[r.flag] || r.flag),
+    line(`${r.system}, Ruru ${r.app}${r.firmware ? ', firmware ' + r.firmware : ''}`),
+    line(`${r.answered} of ${r.reads} reads answered. Works: ${r.works.join(', ') || 'nothing'}`),
+    ...r.tries.map((t) => line(`Changed ${t.what}: ${HEARD[t.heard] || t.heard}, ${t.back ? 'put back' : 'NOT put back'}`)),
+    line(`This model: ${r.testers} testers, ${r.worked} of ${r.tried} heard a change`),
+    h('div', { class: 'eq-actions' }, [
+      act(r.flag === 'new' ? 'Add to the list' : 'Keep it', 'ok', 'yes'), act('Remove this result', 'remove', 'no'),
+      act('Block this model', 'block', 'no', `Remove every result for ${r.maker} ${r.model} and take no more?`),
+    ]));
+  return li;
+}
+
 async function load() {
   msg.textContent = 'Loading';
+  if (status === 'tests') {
+    const r = await call('/api/admin/tests').catch(() => ({ status: 0, ok: false, body: null }));
+    if (r.status === 401) return signedOut(getToken() ? 'That token is not right.' : '');
+    if (!r.ok) { list.replaceChildren(); msg.textContent = (r.body && r.body.message) || 'The list could not be loaded.'; return; }
+    login.hidden = true; panel.hidden = false;
+    list.replaceChildren(...r.body.tests.map(testRow));
+    msg.textContent = r.body.tests.length ? `${r.body.tests.length} to look at` : 'Nothing to look at. Matching results are counted by themselves.';
+    return;
+  }
   const r = await call('/api/admin/list?status=' + status).catch(() => ({ status: 0, ok: false, body: null }));
   if (r.status === 401) return signedOut(getToken() ? 'That token is not right.' : '');
   if (r.status === 429) return signedOut('Too many wrong tries. Please wait an hour.');

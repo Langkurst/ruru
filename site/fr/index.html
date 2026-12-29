@@ -95,7 +95,13 @@
  "share.errBusy": "Trop de profils sont en attente. Veuillez réessayer dans quelques jours.",
  "share.held": "Merci, il apparaîtra une fois examiné.",
  "share.errGeneric": "Cela n'a pas fonctionné. Veuillez réessayer plus tard.",
- "share.sending": "Envoi en cours"
+ "share.sending": "Envoi en cours",
+ "ht.count": "{n} testeurs sur {needed}",
+ "ht.reads": "Se connecte",
+ "ht.works": "Fonctionne",
+ "ht.mixed": "Résultats partagés",
+ "ht.tried": "Réglages changés : {n} sur {needed}",
+ "ht.error": "Les derniers chiffres n'ont pas pu être chargés. La liste des modèles reste juste."
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
@@ -109,6 +115,7 @@
   <nav class="nav">
     <a href="#features">Fonctions</a>
     <a href="/fr/eq/">Bibliothèque</a>
+    <a class="optional" href="/fr/headphones/">Casques</a>
     <a class="optional" href="#compare">Comparer</a>
     <a class="optional" href="#privacy">Confidentialité</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">Suggestions et bogues</a>
@@ -134,7 +141,8 @@
     <details class="menu"><summary aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 5h12M3 9h12M3 13h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
       <nav class="menu-list" aria-label="Menu">
         <a href="#features">Fonctions</a>
-            <a href="/fr/eq/">Bibliothèque</a>
+        <a href="/fr/eq/">Bibliothèque</a>
+        <a href="/fr/headphones/">Casques</a>
         <a href="#compare">Comparer</a>
         <a href="#privacy">Confidentialité</a>
         <a href="https://github.com/Langkurst/ruru/issues/new/choose">Suggestions et bogues</a>
@@ -338,7 +346,7 @@
       <li>Expérimental : conçu d’après des recherches publiées et un casque virtuel, pas encore essayé sur du vrai matériel. Quelque chose peut ne pas aller.</li>
       <li>Batterie seule : Ruru affiche la batterie et ne change rien.</li>
       <li>Impossible : un iPhone ne peut pas ouvrir le service Bluetooth des casques Sony, Sennheiser, Soundcore et Skullcandy, et Apple ne laisse pas une app Mac ou iPhone lire la batterie des AirPods ou Beats. Les casques Logitech ne sont pas encore possibles sur Android et iPhone, car Ruru y accède en USB depuis un ordinateur.</li>
-      <li>Dans l'app, le rapport du casque lit ce que votre casque prend en charge et ne change rien. Il retire l'adresse Bluetooth et le numéro de série, et vous montre tout le rapport avant que vous choisissiez de l'envoyer. Les rapports des propriétaires font passer les marques d'Expérimental à Testé.</li>
+      <li>Si le vôtre est marqué Expérimental, vous pouvez aider à changer cela. Ouvrez Outils dans Ruru et appuyez sur Tester mon casque. Le test lit ce que votre casque prend en charge et ne change rien. Il laisse de côté l'adresse Bluetooth et le numéro de série, et vous voyez tout avant de choisir de l'envoyer. Quand assez de propriétaires obtiennent le même résultat, leur casque monte dans la liste.</li>
     </ul>
     </div>
   </section>
@@ -357,7 +365,7 @@
         <li>Ultra Open Earbuds</li>
         <li>Noise Cancelling Headphones 700</li>
       </ul>
-      <p>Vous avez essayé Ruru avec l'un d'eux ? <a href="https://github.com/Langkurst/ruru/issues/new/choose">Dites-le-moi sur GitHub</a>. Ouvrez Outils dans Ruru et choisissez Relire et envoyer : vous voyez d'abord le rapport complet, puis vous le collez dans le formulaire Headphones report.</p>
+      <p>Si vous avez l'un d'eux, ouvrez Outils dans Ruru et appuyez sur Tester mon casque. <a href="headphones/">Voyez quels casques cherchent encore des testeurs</a>.</p>
     </div>
   </section>
 
@@ -399,6 +407,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Un programme de nuit qui change votre mode d’écoute au coucher et le matin</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Retrouver mon casque et un test du micro</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Tester mon casque, et une liste publique des modèles déjà testés</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Une étiquette sur votre casque : Testé, Expérimental ou Batterie seule</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>S'ouvre en une seconde environ sous Windows</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>11 langues</span></li>
@@ -431,7 +440,7 @@
   <section id="soon" class="sec sr">
     <div class="sec-head"><h2>Prévu</h2></div>
     <div class="sec-body">
-      <p>Pour 2027, je prévois que votre casque change tout seul pour les appels, le travail et la musique. Avant cela, j'ajoute un moyen de tester votre propre casque avec Ruru, pour que cette page puisse dire lesquels fonctionnent, et une chouette qui danse sur votre musique.</p>
+      <p>Pour 2027, je prévois que votre casque change tout seul pour les appels, le travail et la musique. Avant cela, j'ajoute une chouette qui danse sur votre musique.</p>
     </div>
   </section>
 
@@ -514,10 +523,10 @@
     <div class="sec-head"><h2>Confidentialité</h2></div>
     <div class="sec-body">
       <p>Ruru parle à votre casque. Il n'utilise internet que lorsque vous appuyez sur un bouton. « Rechercher des mises à jour » demande à GitHub la version la plus récente et la télécharge. Sous Windows, « Télécharger et installer Equalizer APO » récupère ce seul programme sur SourceForge et le vérifie avant de l'ouvrir.</p>
-      <p>Quand vous cherchez une mise à jour, Ruru compare le téléchargement au code publié à côté de cette version sur GitHub. S'ils ne correspondent pas, il supprime le fichier. Pas de compte, pas de suivi et pas de rapports de plantage. Ruru se connecte aussi quand vous parcourez les profils d'égaliseur partagés ou votez pour eux. Sur Android et iPhone, c'est le seul cas.</p>
+      <p>Quand vous cherchez une mise à jour, Ruru compare le téléchargement au code publié à côté de cette version sur GitHub. S'ils ne correspondent pas, il supprime le fichier. Pas de compte, pas de suivi et pas de rapports de plantage. Ruru se connecte aussi quand vous parcourez les profils d'égaliseur partagés ou votez pour eux, et quand vous appuyez sur Envoyer après un test de casque. Sur Android et iPhone, ce sont les seuls cas.</p>
       <p>Ce site n'a ni cookies ni suivi. Il demande à GitHub quelle est la version la plus récente.</p>
       <h3>La bibliothèque d'égaliseur</h3>
-      <p>La bibliothèque et la <a href="/waitlist/">liste d'attente</a> sont les seules parties de ce site qui conservent des données. Voici tout ce que garde la bibliothèque.</p>
+      <p>La bibliothèque, les tests de casques et la <a href="/waitlist/">liste d'attente</a> sont les seules parties de ce site qui conservent des données. Voici tout ce que garde la bibliothèque.</p>
       <p class="inv-head">Ce qui est conservé</p>
       <ul class="list">
         <li>Chaque profil partagé : son titre, la marque, le modèle et la génération du casque, une note, la courbe de l'égaliseur, jusqu'à trois étiquettes, un pseudo si vous en avez saisi un, et la date du partage. Si vous ajoutez une version plus récente, la courbe et la date de chaque version sont conservées.</li>
@@ -530,6 +539,8 @@
       <p class="inv-head">Ce qui n'est pas conservé</p>
       <p>Votre adresse IP, un compte, votre vrai nom, votre adresse e-mail, des cookies ou des détails sur votre appareil. Un pseudo n'est affiché que si vous en saisissez un, et les profils partagés sont publics.</p>
       <p>Cloudflare héberge ce site et voit votre connexion comme n'importe quel hébergeur. Partager un profil lance aussi Cloudflare Turnstile, une vérification rapide que vous êtes une personne. Votre navigateur garde sur votre appareil l'identifiant aléatoire, votre pseudo et la clé de vos envois, pour se souvenir de vos votes et vous laisser modifier ce que vous avez partagé.</p>
+      <h3>Tests de casques</h3>
+      <p>Si vous appuyez sur Envoyer après un test, ce site garde la marque et le modèle, la version du micrologiciel, votre système et votre version de Ruru, les réglages qui ont répondu, vos réponses au second test et le jour. Il garde aussi un code brouillé, fabriqué à partir d'un identifiant aléatoire inventé par l'appli, pour que chaque personne compte une seule fois. Il ne garde pas votre nom, le nom donné à votre casque, l'adresse Bluetooth, le numéro de série ni votre adresse IP. Retirer, dans l'appli, supprime votre résultat. Les résultats sont supprimés au bout d'environ 18 mois.</p>
     </div>
   </section>
 
@@ -549,6 +560,7 @@
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">Code source</a>
     <a href="/fr/eq/">Bibliothèque d'égaliseur</a>
+    <a href="/fr/headphones/">Casques</a>
     <a href="/fr/download/">Télécharger</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Historique des versions</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Suggestions et bogues</a>

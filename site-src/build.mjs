@@ -19,11 +19,13 @@
 //
 // Template slots: {{key}}, {{key|name=value|a=https://...}} and the page-wide {{@base}} (where the site's files are:
 // "" on the English home page, "/" elsewhere), {{@home}} (this language's home: "/" or "/de/"), {{@htmlLang}},
-// {{@head}}, {{@strings}}, {{@langmenu}}. Parameter values are trusted HTML written in the template.
+// {{@head}}, {{@strings}}, {{@langmenu}}, {{@navEq}} and {{@navHp}} (mark the page in the menu), {{@models}} (the headphones list). Parameter values are trusted HTML written in the template.
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { MODELS } from '../library/src/models.mjs';
+import { modelKey, NEED } from '../library/src/headphones.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
@@ -38,6 +40,7 @@ const PAGES = [
   { src: 'pages/eq.html', dir: 'eq/' },
   { src: 'pages/share.html', dir: 'eq/share/' },
   { src: 'pages/download.html', dir: 'download/' },
+  { src: 'pages/headphones.html', dir: 'headphones/' },
 ];
 const ORDER = ['en', 'de', 'fr', 'es', 'it', 'nl', 'pt-BR', 'ja', 'zh-CN', 'ko', 'pl'];
 
@@ -92,6 +95,24 @@ function renderText(S, key, params) {
   return out;
 }
 
+/**
+ * The headphones list, written into the page so it can be read (and searched for) without scripts. site/headphones/headphones.js
+ * fills in the counts. Each light stands for one person of the NEED it takes.
+ */
+const MINE = modelKey('Bose', 'QuietComfort Ultra Headphones');
+function modelRows(text) {
+  const lights = `<span class="ht-lights" aria-hidden="true">${'<i></i>'.repeat(NEED)}</span>`;
+  // "(1st Gen)" is added where a later one has the same name, so the two can't be mixed up.
+  const shown = (list, m) => (list.some((o) => o !== m && o.startsWith(m + ' (2nd Gen')) ? `${m} (1st Gen)` : m);
+  return Object.entries(MODELS).map(([maker, list]) => {
+    const rows = [...list].sort((a, b) => Number(modelKey(maker, b) === MINE) - Number(modelKey(maker, a) === MINE)).map((m) => {
+      const key = modelKey(maker, m), mine = key === MINE;
+      return `      <li class="ht-row${mine ? ' mine' : ''}" data-key="${key}"><span class="ht-name">${esc(shown(list, m))}</span>${lights}<span class="ht-state">${text(mine ? 'ht.mine' : 'ht.none')}</span></li>`;
+    });
+    return `    <section class="ht-maker" data-maker="${maker}">\n      <h2>${maker}</h2>\n      <ul class="ht-list">\n${rows.join('\n')}\n      </ul>\n    </section>`;
+  }).join('\n');
+}
+
 function renderPage(code, page, template, used) {
   const S = data[code];
   const root = code === 'en';
@@ -123,7 +144,11 @@ function renderPage(code, page, template, used) {
   ].join('\n');
   used.add('lang.label');
 
+  const mark = (dir) => (page.dir.startsWith(dir) ? ' aria-current="page"' : '');
   const special = {
+    navEq: mark('eq/'),
+    navHp: mark('headphones/'),
+    models: page.dir === 'headphones/' ? modelRows((k) => { used.add(k); return renderText(S, k, {}); }) : '',
     base,
     home: langRoot(code),
     htmlLang: esc(S._htmlLang || code),

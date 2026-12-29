@@ -111,3 +111,15 @@ word filter, the link filter, Turnstile, the per-address and per-owner limits, a
 
 Migration risk: `0002_community_v2.sql` rebuilds the `profiles` table. It sets the votes aside first (dropping `profiles` would otherwise delete them through the cascade) and restores them; tested on a fake D1 and a local Miniflare D1.
 Take `wrangler d1 export` before applying it to the live database.
+
+## 9. Test results (`POST /api/test`, `/api/test/remove`, `GET /api/tests`)
+
+| | Threat | Control today | Left |
+|---|---|---|---|
+| T | Made-up results push a model to "Works" | One new person a day per address prefix and model; 5 matching people needed; 20 results a day per address; the owner can block a model | Someone with five connections can still fake a model. The list then says something untrue, but nothing in anyone's app changes, because the app never reads results |
+| T | Made-up "it didn't work" results drag a good model down | Same limits; a result against the majority is flagged to the owner, who can remove it | As above |
+| T | Text smuggled onto the public page through a model name | Fixed characters, 60 at most; word and link filters; a model that isn't already known stays off the page until the owner adds it; the page writes text only, never HTML | none found |
+| I | A result gives away who sent it | The app sends no name, address, serial number or raw reply; the server keeps an HMAC of an id used only here, a day and no time; names with an apostrophe, a run of 12 hex digits or 7 digits are refused | A rare model with one tester shows that somebody owns it, and on which system |
+| I | Finding out whether a person sent a result | Remove always answers the same; it needs the random id | none found |
+| D | Filling the database | Limits above, a daily cap for the site, 200 new models waiting, body limit 24 KB, one row per person and model | A flood from many addresses can use up the day's 1,000 and block others until midnight UTC |
+| E | A result reaching the app as a command | There is no path from the server to the app: it reads only `ok`, `counted`, `testers`, `needed` and `waiting` from the answer | none |

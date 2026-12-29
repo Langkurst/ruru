@@ -12,9 +12,14 @@
 //   POST /api/mine/edit                  {id, ownerKey, title?, note?, name?, tags?}
 //   POST /api/mine/version               {id, ownerKey, code}
 //   POST /api/mine/delete                {id, ownerKey}
+//   GET  /api/tests                      the public headphones list: per model, how many people tested it and what their results agree on
+//   POST /api/test                       a "Test my headphones" result (library/src/headphones.mjs has the exact fields)
+//   POST /api/test/remove                {install, maker, model}: takes that person's result back
 //   POST /api/waitlist                   {email, headphones, now, want, held, bud, more?}
 //   GET  /api/admin/list?status=         owner only (X-Admin-Token): pending, approved, hidden or rejected, with report counts
 //   POST /api/admin/decide               owner only: {id, action: approve | reject | restore | delete}
+//   GET  /api/admin/tests                owner only: test results that need a look
+//   POST /api/admin/tests/decide         owner only: {id, action: ok | remove | block}
 //
 // env: DB (D1), LIBRARY_SECRET (16+ characters), TURNSTILE_SECRET, TURNSTILE_SITEKEY, ADMIN_TOKEN (32+ characters),
 //      LIBRARY_HOLD ("1" puts hand approval of new uploads back; without it uploads that pass the checks go live at once).
@@ -22,6 +27,7 @@
 
 import { validateForLibrary, toCode, curveJson } from './eqcore.mjs';
 import { clean, hasProfanity, hasLink, LIMITS } from './text.mjs';
+import { readResult, readWho, stateOf, agreedParts, NEED } from './headphones.mjs';
 import { derive, hmacHex, sha256Hex, safeEqual, randomId, ownerTag, OWNER_KEY_RE } from './crypto.mjs';
 
 export const RATE = Object.freeze({
@@ -35,6 +41,8 @@ export const RATE = Object.freeze({
   mineEditOwner: { limit: 30, seconds: 86400 },
   mineDeleteOwner: { limit: 20, seconds: 86400 },
   waitlist: { limit: 5, seconds: 86400 },
+  test: { limit: 20, seconds: 86400 },
+  testRemove: { limit: 20, seconds: 86400 },
   adminFail: { limit: 10, seconds: 3600 },
 });
 export const MAX_PENDING = 200;
@@ -760,6 +768,143 @@ async function adminDecide(request, env, deps) {
   return json({ id, status });
 }
 
+// ---------------------------------------------------------------- "Test my headphones"
+
+export const TEST_DAY = 1000;    // new results the whole site takes in a day, so a flood can't fill the database
+export const TEST_KEEP = 550;    // days a result is kept, about 18 months
+export const MAX_NEW_MODELS = 200; // models waiting for the owner
+const BAD_RESULT = 'That test result is not complete, so it was not saved.';
+
+const testerOf = async (env, install) => hmacHex(await derive(env.LIBRARY_SECRET, 'test'), install);
+
+/** Counts one model again from its rows. Always the whole count and never "plus one", so two at once can't drift. */
+const recount = (db, key, day) => db.prepare(`UPDATE headphone_models SET
+  testers  = (SELECT COUNT(*) FROM headphone_tests WHERE model_key = ?1),
+  answered = (SELECT COUNT(*) FROM headphone_tests WHERE model_key = ?1 AND look_ok = 1),
+  tried    = (SELECT COUNT(*) FROM headphone_tests WHERE model_key = ?1 AND guided <> ''),
+  worked   = (SELECT COUNT(*) FROM headphone_tests WHERE model_key = ?1 AND guided = 'yes'),
+  parts    = COALESCE((SELECT json_group_object(p, n) FROM (SELECT j.value AS p, COUNT(*) AS n FROM headphone_tests t, json_each(t.works) j WHERE t.model_key = ?1 GROUP BY j.value)), '{}'),
+  systems  = COALESCE((SELECT json_group_object(s, n) FROM (SELECT system AS s, COUNT(*) AS n FROM headphone_tests WHERE model_key = ?1 GROUP BY system)), '{}'),
+  updated_day = ?2 WHERE key = ?1`).bind(key, day);
+const dropEmptyNew = (db, key) => db.prepare("DELETE FROM headphone_models WHERE key = ?1 AND status = 'new' AND testers = 0").bind(key);
+
+async function submitTest(request, env, deps) {
+  sameOrigin(request);
+  needSecret(env);
+  const r = readResult(await readJson(request));
+  if (!r) throw new Refusal(400, 'bad_result', BAD_RESULT);
+  const now = Math.floor(deps.now() / 1000);
+  const { ip, day } = await rateLimit(env, request, 'test', now);
+  const db = env.DB;
+  const tester = await testerOf(env, r.install);
+  const mark = await rateKey(env, `${day}|test-once|${r.key}|${ip}`);
+  const [mine, sameAddress, model] = await Promise.all([
+    db.prepare('SELECT id FROM headphone_tests WHERE model_key = ?1 AND tester = ?2').bind(r.key, tester).first(),
+    db.prepare('SELECT 1 AS ok FROM rate_hits WHERE key = ?1').bind(mark).first(),
+    db.prepare('SELECT status, testers, tried, worked FROM headphone_models WHERE key = ?1').bind(r.key).first(),
+  ]);
+  // The answer never says that a model is blocked. A second person on the same connection is told their result was not counted today.
+  if (model && model.status === 'blocked') return json({ ok: true, counted: false });
+  if (!mine && sameAddress) return json({ ok: true, counted: false });
+  if (!mine) {
+    const { n } = await db.prepare('SELECT COUNT(*) AS n FROM headphone_tests WHERE day = ?1').bind(day).first();
+    if (n >= TEST_DAY) throw new Refusal(503, 'busy', 'Too many results today. Please try again tomorrow.');
+    if (!model && !r.known) {
+      const waiting = await db.prepare("SELECT COUNT(*) AS n FROM headphone_models WHERE status = 'new'").first();
+      if (waiting.n >= MAX_NEW_MODELS) throw new Refusal(503, 'busy', 'Too many new models are waiting. Please try again later.');
+    }
+  }
+  // The odd ones the owner should look at. They count like any other result until the owner removes them.
+  const differs = model && model.tried >= 3 && r.guided && (r.guided === 'yes' ? model.worked < model.tried * 0.5 : model.worked > model.tried * 0.5);
+  const flag = r.notBack ? 'not_back' : !r.known && (!model || model.status === 'new') ? 'new' : differs ? 'differs' : '';
+  const values = [r.key, tester, r.system, r.app, r.firmware, r.reads, r.answered, JSON.stringify(r.works), JSON.stringify(r.missing), JSON.stringify(r.tries), r.lookOk ? 1 : 0, r.guided, flag, day];
+  // Results past their date go when a new one arrives, a few models at a time, and those models are counted again.
+  const old = (await db.prepare('SELECT DISTINCT model_key FROM headphone_tests WHERE day < ?1 LIMIT 5').bind(day - TEST_KEEP).all()).results.map((x) => x.model_key);
+  const statements = [
+    db.prepare('INSERT OR IGNORE INTO headphone_models (key, maker, model, status) VALUES (?1, ?2, ?3, ?4)').bind(r.key, r.maker, r.model, r.known ? 'live' : 'new'),
+  ];
+  if (mine) {
+    statements.push(db.prepare('UPDATE headphone_tests SET system = ?3, app = ?4, firmware = ?5, reads = ?6, answered = ?7, works = ?8, missing = ?9, tries = ?10, look_ok = ?11, guided = ?12, flag = ?13, day = ?14 WHERE model_key = ?1 AND tester = ?2').bind(...values));
+  } else {
+    // As in vote(): the address claims its place for the day first, and the row goes in only if that worked.
+    statements.push(
+      db.prepare('INSERT OR IGNORE INTO rate_hits (key, expires_at, count) VALUES (?1, ?2, 1)').bind(mark, (day + 2) * 86400),
+      db.prepare(`INSERT OR IGNORE INTO headphone_tests (model_key, tester, system, app, firmware, reads, answered, works, missing, tries, look_ok, guided, flag, day, id)
+        SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15 WHERE changes() > 0`).bind(...values, randomId()),
+    );
+  }
+  const place = statements.length - 1;
+  if (old.length) statements.push(db.prepare(`DELETE FROM headphone_tests WHERE day < ?1 AND model_key IN (${old.map((_, i) => `?${i + 2}`).join(',')})`).bind(day - TEST_KEEP, ...old));
+  for (const key of new Set([r.key, ...old])) statements.push(recount(db, key, day), dropEmptyNew(db, key));
+  statements.push(db.prepare('SELECT status, testers FROM headphone_models WHERE key = ?1').bind(r.key));
+  const done = await db.batch(statements);
+  const after = done[done.length - 1].results[0];
+  const counted = (done[place].meta?.changes ?? 0) > 0;
+  return json({ ok: true, counted, ...(after && after.status === 'live' ? { testers: after.testers, needed: NEED } : { waiting: true }) });
+}
+
+async function removeTest(request, env, deps) {
+  sameOrigin(request);
+  needSecret(env);
+  const who = readWho((await readJson(request)) || {});
+  if (!who) throw new Refusal(400, 'bad_result', 'That is not a test result I can look for.');
+  const now = Math.floor(deps.now() / 1000);
+  const { ip, day } = await rateLimit(env, request, 'testRemove', now);
+  const mark = await rateKey(env, `${day}|test-once|${who.key}|${ip}`);
+  // The answer is the same whether there was one or not. The address's place for today is freed only if a result of today really went.
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM rate_hits WHERE key = ?1 AND EXISTS (SELECT 1 FROM headphone_tests WHERE model_key = ?2 AND tester = ?3 AND day = ?4)').bind(mark, who.key, await testerOf(env, who.install), day),
+    env.DB.prepare('DELETE FROM headphone_tests WHERE model_key = ?1 AND tester = ?2').bind(who.key, await testerOf(env, who.install)),
+    recount(env.DB, who.key, day),
+    dropEmptyNew(env.DB, who.key),
+  ]);
+  return json({ ok: true });
+}
+
+const jsonOr = (text, other) => { try { return JSON.parse(text); } catch { return other; } };
+
+async function listTests(request, env) {
+  if (!env.DB) throw new Refusal(503, 'not_set_up', 'The library is not set up yet.');
+  const { results } = await env.DB.prepare("SELECT key, maker, model, testers, answered, tried, worked, parts, systems FROM headphone_models WHERE status = 'live' AND testers > 0 ORDER BY testers DESC, key LIMIT 500").all();
+  const models = results.map((m) => ({
+    key: m.key, maker: m.maker, model: m.model, state: stateOf(m), testers: m.testers, tried: m.tried, worked: m.worked,
+    parts: agreedParts(jsonOr(m.parts, {}), m.testers), systems: jsonOr(m.systems, {}),
+  }));
+  return etagged(request, JSON.stringify({ needed: NEED, models }), 300);
+}
+
+async function adminTests(request, env, deps) {
+  await adminAuth(request, env, deps);
+  const { results } = await env.DB.prepare(
+    `SELECT t.id, t.flag, t.system, t.app, t.firmware, t.reads, t.answered, t.works, t.missing, t.tries, t.day, m.maker, m.model, m.status, m.testers, m.tried, m.worked
+     FROM headphone_tests t JOIN headphone_models m ON m.key = t.model_key WHERE t.flag <> '' ORDER BY t.day DESC, t.id LIMIT 100`,
+  ).all();
+  return json({ tests: results.map((r) => ({ ...r, works: jsonOr(r.works, []), missing: jsonOr(r.missing, []), tries: jsonOr(r.tries, []) })) });
+}
+
+/** ok: the result is fine (and a new model joins the public list). remove: this one result goes. block: the model and all its results go, and no more are kept. */
+async function decideTest(request, env, deps) {
+  sameOrigin(request);
+  const now = await adminAuth(request, env, deps);
+  const body = await readJson(request);
+  const id = typeof body.id === 'string' ? body.id : '';
+  if (!ID_RE.test(id)) throw new Refusal(400, 'bad_id', 'That result id is not valid.');
+  if (!['ok', 'remove', 'block'].includes(body.action)) throw new Refusal(400, 'bad_action', 'Choose ok, remove or block.');
+  const t = await env.DB.prepare('SELECT model_key, flag FROM headphone_tests WHERE id = ?1').bind(id).first();
+  if (!t) throw new Refusal(404, 'not_found', 'There is no such result.');
+  const db = env.DB, key = t.model_key, day = Math.floor(now / 86400);
+  await db.batch(body.action === 'ok' ? [
+    db.prepare("UPDATE headphone_models SET status = 'live' WHERE key = ?1 AND status = 'new'").bind(key),
+    db.prepare("UPDATE headphone_tests SET flag = '' WHERE id = ?1 OR (model_key = ?2 AND flag = 'new')").bind(id, key),
+  ] : body.action === 'remove' ? [
+    db.prepare('DELETE FROM headphone_tests WHERE id = ?1').bind(id), recount(db, key, day), dropEmptyNew(db, key),
+  ] : [
+    db.prepare('DELETE FROM headphone_tests WHERE model_key = ?1').bind(key), recount(db, key, day),
+    db.prepare("UPDATE headphone_models SET status = 'blocked' WHERE key = ?1").bind(key),
+  ]);
+  return json({ id, action: body.action });
+}
+
 // ---------------------------------------------------------------- waiting list
 
 const EMAIL_RE = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/;
@@ -806,6 +951,11 @@ export async function route(request, env, deps = {}) {
     if (path === '/api/mine/edit' && m === 'POST') return await mineEdit(request, env, deps);
     if (path === '/api/mine/version' && m === 'POST') return await mineVersion(request, env, deps);
     if (path === '/api/mine/delete' && m === 'POST') return await mineDelete(request, env, deps);
+    if (path === '/api/tests' && (m === 'GET' || m === 'HEAD')) return await front(request, deps, () => listTests(request, env));
+    if (path === '/api/test' && m === 'POST') return await submitTest(request, env, deps);
+    if (path === '/api/test/remove' && m === 'POST') return await removeTest(request, env, deps);
+    if (path === '/api/admin/tests' && m === 'GET') return await adminTests(request, env, deps);
+    if (path === '/api/admin/tests/decide' && m === 'POST') return await decideTest(request, env, deps);
     if (path === '/api/waitlist' && m === 'POST') return await joinWaitlist(request, env, deps);
     if (path === '/api/admin/list' && m === 'GET') return await adminList(request, env, deps);
     if (path === '/api/admin/decide' && m === 'POST') return await adminDecide(request, env, deps);

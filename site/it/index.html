@@ -95,7 +95,13 @@
  "share.errBusy": "Ci sono troppi profili in attesa. Riprova tra qualche giorno.",
  "share.held": "Grazie, comparirà una volta controllato.",
  "share.errGeneric": "Non ha funzionato. Riprova più tardi.",
- "share.sending": "Invio in corso"
+ "share.sending": "Invio in corso",
+ "ht.count": "{n} persone su {needed}",
+ "ht.reads": "Si collega",
+ "ht.works": "Funziona",
+ "ht.mixed": "Risultati diversi",
+ "ht.tried": "Impostazioni cambiate: {n} su {needed}",
+ "ht.error": "Non è stato possibile caricare gli ultimi numeri. La lista dei modelli resta giusta."
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
@@ -109,6 +115,7 @@
   <nav class="nav">
     <a href="#features">Funzioni</a>
     <a href="/it/eq/">Libreria</a>
+    <a class="optional" href="/it/headphones/">Cuffie</a>
     <a class="optional" href="#compare">Confronta</a>
     <a class="optional" href="#privacy">Privacy</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">Suggerimenti e bug</a>
@@ -134,7 +141,8 @@
     <details class="menu"><summary aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 5h12M3 9h12M3 13h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
       <nav class="menu-list" aria-label="Menu">
         <a href="#features">Funzioni</a>
-            <a href="/it/eq/">Libreria</a>
+        <a href="/it/eq/">Libreria</a>
+        <a href="/it/headphones/">Cuffie</a>
         <a href="#compare">Confronta</a>
         <a href="#privacy">Privacy</a>
         <a href="https://github.com/Langkurst/ruru/issues/new/choose">Suggerimenti e bug</a>
@@ -338,7 +346,7 @@
       <li>Sperimentale: creato da ricerche pubblicate e da una cuffia virtuale, non ancora provato su hardware vero. Qualcosa potrebbe non andare.</li>
       <li>Solo batteria: Ruru mostra la batteria e non cambia nulla.</li>
       <li>Non possibile: un iPhone non può aprire il servizio Bluetooth delle cuffie Sony, Sennheiser, Soundcore e Skullcandy, e Apple non lascia che un’app per Mac o iPhone legga la batteria di AirPods o Beats. Le cuffie Logitech non sono ancora possibili su Android e iPhone, perché Ruru le raggiunge via USB da un computer.</li>
-      <li>Nell'app, il rapporto sulle cuffie legge ciò che le tue cuffie supportano e non cambia nulla. Toglie l'indirizzo Bluetooth e il numero di serie e ti mostra tutto il rapporto prima che tu scelga di inviarlo. I rapporti di chi le possiede portano i marchi da Sperimentale a Testato.</li>
+      <li>Se le tue dicono Sperimentale, puoi aiutare a cambiarlo. Apri Strumenti in Ruru e premi Prova le mie cuffie. Legge ciò che le tue cuffie supportano e non cambia nulla. Lascia fuori l'indirizzo Bluetooth e il numero di serie, e vedi tutto prima di scegliere se inviarlo. Quando abbastanza persone ottengono lo stesso risultato, le loro cuffie salgono nella lista.</li>
     </ul>
     </div>
   </section>
@@ -357,7 +365,7 @@
         <li>Ultra Open Earbuds</li>
         <li>Noise Cancelling Headphones 700</li>
       </ul>
-      <p>Hai provato Ruru con una di queste? <a href="https://github.com/Langkurst/ruru/issues/new/choose">Dimmelo su GitHub</a>. Apri Strumenti in Ruru e scegli Rivedi e invia: vedi prima il rapporto completo, poi lo incolli nel modulo Headphones report.</p>
+      <p>Se ne hai una, apri Strumenti in Ruru e premi Prova le mie cuffie. <a href="headphones/">Guarda quali cuffie hanno ancora bisogno di prove</a>.</p>
     </div>
   </section>
 
@@ -399,6 +407,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Un programma notturno che cambia la modalità di ascolto la sera e al mattino</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Trova le mie cuffie e una prova del microfono</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Prova le mie cuffie, e un elenco pubblico dei modelli già provati</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Un’etichetta sulle tue cuffie: Testato, Sperimentale o Solo batteria</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Si apre in circa un secondo su Windows</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>11 lingue</span></li>
@@ -431,7 +440,7 @@
   <section id="soon" class="sec sr">
     <div class="sec-head"><h2>In programma</h2></div>
     <div class="sec-body">
-      <p>Per il 2027 ho in programma che le tue cuffie cambino da sole per chiamate, lavoro e musica. Prima aggiungo un modo per provare le tue cuffie con Ruru, così questa pagina può dire quali funzionano, e un gufo che balla sulla tua musica.</p>
+      <p>Per il 2027 ho in programma che le tue cuffie cambino da sole per chiamate, lavoro e musica. Prima aggiungo un gufo che balla sulla tua musica.</p>
     </div>
   </section>
 
@@ -514,10 +523,10 @@
     <div class="sec-head"><h2>Privacy</h2></div>
     <div class="sec-body">
       <p>Ruru parla con le tue cuffie. Usa internet solo quando premi un pulsante. Cerca aggiornamenti chiede a GitHub qual è la versione più recente e la scarica. Su Windows, Scarica e installa Equalizer APO prende quell'unico programma da SourceForge e lo controlla prima di aprirlo.</p>
-      <p>Quando cerchi un aggiornamento, Ruru confronta il download con il codice pubblicato accanto a quella versione su GitHub. Se non corrispondono, elimina il file. Nessun account, nessun tracciamento e nessun rapporto sugli arresti anomali. Ruru va online anche quando sfogli i profili dell'equalizzatore condivisi o li voti. Su Android e iPhone è l'unico caso.</p>
+      <p>Quando cerchi un aggiornamento, Ruru confronta il download con il codice pubblicato accanto a quella versione su GitHub. Se non corrispondono, elimina il file. Nessun account, nessun tracciamento e nessun rapporto sugli arresti anomali. Ruru va online anche quando sfogli i profili dell'equalizzatore condivisi o li voti, e quando premi Invia dopo una prova delle cuffie. Su Android e iPhone sono gli unici casi.</p>
       <p>Questo sito non ha cookie né tracciamento. Chiede a GitHub qual è la versione più recente.</p>
       <h3>La libreria dell'equalizzatore</h3>
-      <p>La libreria e la <a href="/waitlist/">lista d'attesa</a> sono le uniche parti di questo sito che conservano qualcosa. Ecco tutto ciò che tiene la libreria.</p>
+      <p>La libreria, le prove delle cuffie e la <a href="/waitlist/">lista d'attesa</a> sono le uniche parti di questo sito che conservano qualcosa. Ecco tutto ciò che tiene la libreria.</p>
       <p class="inv-head">Che cosa viene conservato</p>
       <ul class="list">
         <li>Ogni profilo condiviso: titolo, marca, modello e generazione delle cuffie, una nota, la curva dell'equalizzatore, fino a tre tag, un nickname se ne hai scritto uno e la data di condivisione. Se aggiungi una versione più recente, la curva e la data di ogni versione vengono conservate.</li>
@@ -530,6 +539,8 @@
       <p class="inv-head">Che cosa non viene conservato</p>
       <p>Il tuo indirizzo IP, un account, il tuo nome vero, il tuo indirizzo e-mail, i cookie o dettagli sul tuo dispositivo. Un nickname viene mostrato solo se ne scrivi uno, e i profili condivisi sono pubblici.</p>
       <p>Cloudflare ospita questo sito e vede la tua connessione come qualsiasi host web. Condividere un profilo avvia anche Cloudflare Turnstile, un rapido controllo che tu sia una persona. Il tuo browser tiene sul tuo dispositivo l'id casuale, il tuo nickname e la chiave dei tuoi caricamenti, per ricordare i tuoi voti e lasciarti modificare ciò che hai condiviso.</p>
+      <h3>Prove delle cuffie</h3>
+      <p>Se premi Invia dopo una prova, questo sito conserva marca e modello, la versione del firmware, il tuo sistema e la tua versione di Ruru, quali impostazioni hanno risposto, le tue risposte nella seconda prova e il giorno. Conserva anche un codice mescolato ricavato da un id casuale inventato dall'app, così ogni persona conta una volta sola. Non conserva il tuo nome, il nome dato alle cuffie, l'indirizzo Bluetooth, il numero di serie né il tuo indirizzo IP. Ritira, nell'app, elimina il tuo risultato. I risultati vengono eliminati dopo circa 18 mesi.</p>
     </div>
   </section>
 
@@ -549,6 +560,7 @@
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">Codice sorgente</a>
     <a href="/it/eq/">Libreria EQ</a>
+    <a href="/it/headphones/">Cuffie</a>
     <a href="/it/download/">Scarica</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Cronologia delle versioni</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Suggerimenti e bug</a>

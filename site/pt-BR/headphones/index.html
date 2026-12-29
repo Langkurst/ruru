@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<title>Fones testados com o Ruru</title>
+<meta name="description" content="Veja quais fones Bose, Sony, Sennheiser, Soundcore, JBL e outros já foram testados com o Ruru por quem os tem, e como testar os seus.">
+<meta property="og:title" content="Fones testados com o Ruru">
+<meta property="og:description" content="Veja quais fones Bose, Sony, Sennheiser, Soundcore, JBL e outros já foram testados com o Ruru por quem os tem, e como testar os seus.">
+<link rel="canonical" href="https://ruru-app.pages.dev/pt-BR/headphones/">
+<link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/headphones/">
+<link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/headphones/">
+<link rel="alternate" hreflang="fr" href="https://ruru-app.pages.dev/fr/headphones/">
+<link rel="alternate" hreflang="es" href="https://ruru-app.pages.dev/es/headphones/">
+<link rel="alternate" hreflang="it" href="https://ruru-app.pages.dev/it/headphones/">
+<link rel="alternate" hreflang="nl" href="https://ruru-app.pages.dev/nl/headphones/">
+<link rel="alternate" hreflang="pt-BR" href="https://ruru-app.pages.dev/pt-BR/headphones/">
+<link rel="alternate" hreflang="ja" href="https://ruru-app.pages.dev/ja/headphones/">
+<link rel="alternate" hreflang="zh-CN" href="https://ruru-app.pages.dev/zh-CN/headphones/">
+<link rel="alternate" hreflang="ko" href="https://ruru-app.pages.dev/ko/headphones/">
+<link rel="alternate" hreflang="pl" href="https://ruru-app.pages.dev/pl/headphones/">
+<link rel="alternate" hreflang="x-default" href="https://ruru-app.pages.dev/headphones/">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080808">
+<meta property="og:image" content="https://ruru-app.pages.dev/img/night-card.jpg">
+<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/img/owl-180.png">
+<link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/night.css">
+<link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/eq/eq.css">
+<script id="strings" type="application/json">{
+ "locale": "pt-BR",
+ "hero.windows": "Baixar para Windows",
+ "hero.mac": "Baixar para Mac",
+ "hero.android": "Baixar para Android",
+ "hero.ios": "Baixar para iPhone",
+ "hero.linux": "Baixar para Linux",
+ "version": "Versão {version}, lançada em {date}",
+ "versionNoDate": "Versão {version}",
+ "update.newer": "Você tem a versão {have}. A mais recente é a {newest}.",
+ "update.same": "Você tem a versão mais recente.",
+ "size": "{n} MB",
+ "noiseN": "Ruído {n}",
+ "windBlock": "Wind Block",
+ "immersive": "Imersivo",
+ "join": ", ",
+ "switching": "Trocando",
+ "eq.upvote": "Votar",
+ "eq.upvoted": "Votado",
+ "eq.open": "Abrir no Ruru",
+ "eq.copy": "Copiar código",
+ "eq.copied": "Copiado",
+ "eq.download": "Baixar arquivo",
+ "eq.sourceAutoeq": "Do AutoEq",
+ "eq.sourceCommunity": "Compartilhado pela comunidade",
+ "eq.credit": "Crédito: {credit}",
+ "eq.votes": "Votos: {n}",
+ "eq.empty": "Nenhum perfil corresponde por enquanto.",
+ "eq.error": "Não foi possível acessar a biblioteca. Tente de novo mais tarde.",
+ "eq.curve": "Prévia da curva",
+ "eq.voteError": "Não foi possível contar o seu voto. Tente de novo mais tarde.",
+ "eq.rateLimited": "Tentativas demais hoje. Tente de novo amanhã.",
+ "eq.by": "Compartilhado por {name}",
+ "eq.version": "Versão {n}",
+ "eq.shareLink": "Copiar link",
+ "eq.linkCopied": "Link copiado",
+ "eq.notFound": "Esse perfil não está mais na biblioteca.",
+ "eq.showAll": "Mostrar todos os perfis",
+ "eq.takeBack": "Tirar seu voto",
+ "tag.bass": "Graves",
+ "tag.neutral": "Neutro",
+ "tag.warm": "Quente",
+ "tag.bright": "Brilhante",
+ "tag.vocals": "Vozes",
+ "tag.gaming": "Jogos",
+ "tag.films": "Filmes",
+ "tag.podcasts": "Podcasts",
+ "share.peak": "Ponto mais alto depois do pré-amplificador: {peak} dB",
+ "share.errCode": "Esse não é um código de perfil do Ruru válido.",
+ "share.errPeak": "Essa curva passa de 0 dB depois do pré-amplificador. Diminua o pré-amplificador no Ruru e tente de novo.",
+ "share.errDevice": "Aqui só dá para compartilhar perfis do EQ Pro, não os graves, médios e agudos do próprio fone.",
+ "share.errEmpty": "Esse perfil não tem nenhuma banda ligada.",
+ "share.errFields": "Preencha o título, a marca do fone e o modelo.",
+ "share.errTurnstile": "Termine primeiro a verificação.",
+ "share.errTurnstileFailed": "A verificação não passou. Tente de novo.",
+ "share.errRate": "Tentativas demais hoje. Tente de novo amanhã.",
+ "share.errWords": "Mantenha o tom amigável. Parte dessas palavras não é permitida.",
+ "share.errLinks": "Tire os links e endereços da web.",
+ "share.errDup": "Essa curva já está na biblioteca.",
+ "share.errBusy": "Há perfis demais esperando. Tente de novo em alguns dias.",
+ "share.held": "Obrigado, ele vai aparecer depois de ser analisado.",
+ "share.errGeneric": "Não deu certo. Tente de novo mais tarde.",
+ "share.sending": "Enviando",
+ "ht.count": "{n} de {needed} pessoas",
+ "ht.reads": "Conecta",
+ "ht.works": "Funciona",
+ "ht.mixed": "Resultados diferentes",
+ "ht.tried": "Ajustes mudados: {n} de {needed}",
+ "ht.error": "Não foi possível carregar os números mais recentes. A lista de modelos continua certa."
+}</script>
+
+<link rel="stylesheet" href="/headphones/headphones.css">
+<script type="module" src="/headphones/headphones.js"></script>
+</head>
+<body>
+<header class="header">
+  <a class="brand" href="/pt-BR/"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
+  <nav class="nav">
+    <a href="/pt-BR/eq/">Biblioteca</a>
+    <a href="/pt-BR/headphones/" aria-current="page">Fones</a>
+    <a class="optional" href="/pt-BR/#privacy">Privacidade</a>
+    <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
+  </nav>
+  <div class="tools">
+    <div class="lang">
+      <svg class="globe" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="8" cy="8" r="6.5"/><ellipse cx="8" cy="8" rx="2.8" ry="6.5"/><path d="M1.5 8h13"/></g></svg>
+      <select id="lang" aria-label="Idioma">
+        <option value="/headphones/" lang="en">English</option>
+        <option value="/de/headphones/" lang="de">Deutsch</option>
+        <option value="/fr/headphones/" lang="fr">Français</option>
+        <option value="/es/headphones/" lang="es">Español</option>
+        <option value="/it/headphones/" lang="it">Italiano</option>
+        <option value="/nl/headphones/" lang="nl">Nederlands</option>
+        <option value="/pt-BR/headphones/" lang="pt-BR" selected>Português (Brasil)</option>
+        <option value="/ja/headphones/" lang="ja">日本語</option>
+        <option value="/zh-CN/headphones/" lang="zh-CN">简体中文</option>
+        <option value="/ko/headphones/" lang="ko">한국어</option>
+        <option value="/pl/headphones/" lang="pl">Polski</option>
+      </select>
+    </div>
+    <!-- <a class="pill optional" href="/pt-BR/#support">Apoio</a> -->
+    <a class="pill primary join" href="/waitlist/">Entrar na lista de espera</a>
+  </div>
+</header>
+
+
+<main id="top">
+  <section class="ht-top">
+    <div class="ht-say">
+      <h1>Alguém já testou os seus?</h1>
+      <p>O Ruru tem código para todos os modelos desta lista, mas eu só tenho um deles. Os outros precisam de quem os tem. Quando cinco pessoas testam o mesmo modelo e os resultados batem, isso aparece aqui.</p>
+      <div class="field ht-find"><label for="ht-q">Encontre os seus fones</label><input id="ht-q" type="search" autocomplete="off" spellcheck="false" maxlength="60" placeholder="WH-1000XM5"></div>
+    </div>
+    <div class="ht-how">
+      <h2>Como testar os seus</h2>
+      <ol>
+        <li>Abra Ferramentas no Ruru e toque em Testar meus fones. Ele só lê o que os seus fones sabem fazer. Não muda nada.</li>
+        <li>Veja o que ele encontrou. Tudo o que seria enviado está na tela.</li>
+        <li>Toque em Enviar se estiver tudo certo para você. Nada é enviado antes disso, e você pode retirar depois.</li>
+      </ol>
+      <a class="go-btn" href="/pt-BR/download/">Baixar</a>
+    </div>
+  </section>
+
+  <p class="ht-note" id="ht-note" role="status"></p>
+  <p class="ht-note" id="ht-missing" hidden>Esse modelo não está na lista. Você pode testar mesmo assim, e eu o adiciono depois de conferir o nome.</p>
+  <div class="ht-makers" id="ht-makers">
+    <section class="ht-maker" data-maker="Bose">
+      <h2>Bose</h2>
+      <ul class="ht-list">
+      <li class="ht-row mine" data-key="bose:quietcomfortultraheadphones"><span class="ht-name">QuietComfort Ultra Headphones (1st Gen)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Este eu testei no Windows</span></li>
+      <li class="ht-row" data-key="bose:quietcomfortultraheadphones2ndgen"><span class="ht-name">QuietComfort Ultra Headphones (2nd Gen)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:quietcomfortheadphones2ndgen"><span class="ht-name">QuietComfort Headphones (2nd Gen)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:quietcomfortheadphonesqcsc"><span class="ht-name">QuietComfort Headphones / QC SC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:quietcomfort45qcse"><span class="ht-name">QuietComfort 45 / QC SE</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:noisecancellingheadphones700"><span class="ht-name">Noise Cancelling Headphones 700</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:quietcomfortultraearbuds2ndgen"><span class="ht-name">QuietComfort Ultra Earbuds (2nd Gen)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:quietcomfortultraearbuds"><span class="ht-name">QuietComfort Ultra Earbuds (1st Gen)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:quietcomfortearbudsii"><span class="ht-name">QuietComfort Earbuds II</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:quietcomfortearbuds"><span class="ht-name">QuietComfort Earbuds</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:ultraopenearbuds"><span class="ht-name">Ultra Open Earbuds (1st Gen)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:ultraopenearbuds2ndgen"><span class="ht-name">Ultra Open Earbuds (2nd Gen)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:quietcomfort35"><span class="ht-name">QuietComfort 35</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:quietcomfort35ii"><span class="ht-name">QuietComfort 35 II</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="bose:quietcomfortearbuds2024"><span class="ht-name">QuietComfort Earbuds (2024)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      </ul>
+    </section>
+    <section class="ht-maker" data-maker="Sony">
+      <h2>Sony</h2>
+      <ul class="ht-list">
+      <li class="ht-row" data-key="sony:wh1000xm6"><span class="ht-name">WH-1000XM6</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:wh1000xm5"><span class="ht-name">WH-1000XM5</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:wh1000xm4"><span class="ht-name">WH-1000XM4</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:wh1000xm3"><span class="ht-name">WH-1000XM3</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:whult900n"><span class="ht-name">WH-ULT900N</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:whch720n"><span class="ht-name">WH-CH720N</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:wf1000xm5"><span class="ht-name">WF-1000XM5</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:wf1000xm4"><span class="ht-name">WF-1000XM4</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:wf1000xm3"><span class="ht-name">WF-1000XM3</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:wfc710n"><span class="ht-name">WF-C710N</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:wfc700n"><span class="ht-name">WF-C700N</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:wfc510"><span class="ht-name">WF-C510</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:wfc500"><span class="ht-name">WF-C500</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:linkbuds"><span class="ht-name">LinkBuds</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:linkbudss"><span class="ht-name">LinkBuds S</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sony:linkbudsfit"><span class="ht-name">LinkBuds Fit</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      </ul>
+    </section>
+    <section class="ht-maker" data-maker="Sennheiser">
+      <h2>Sennheiser</h2>
+      <ul class="ht-list">
+      <li class="ht-row" data-key="sennheiser:momentum4"><span class="ht-name">MOMENTUM 4</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sennheiser:momentum5"><span class="ht-name">MOMENTUM 5</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sennheiser:accentumplus"><span class="ht-name">ACCENTUM Plus</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sennheiser:accentum"><span class="ht-name">ACCENTUM</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sennheiser:momentumtruewireless3"><span class="ht-name">MOMENTUM True Wireless 3</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sennheiser:momentumtruewireless4"><span class="ht-name">MOMENTUM True Wireless 4</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sennheiser:accentumtruewireless"><span class="ht-name">ACCENTUM True Wireless</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="sennheiser:momentumsport"><span class="ht-name">MOMENTUM Sport</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      </ul>
+    </section>
+    <section class="ht-maker" data-maker="Soundcore">
+      <h2>Soundcore</h2>
+      <ul class="ht-list">
+      <li class="ht-row" data-key="soundcore:sleepa30"><span class="ht-name">Sleep A30</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:sleepa20"><span class="ht-name">Sleep A20</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:spaceone"><span class="ht-name">Space One</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:spaceonepro"><span class="ht-name">Space One Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:spaceq45"><span class="ht-name">Space Q45</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:space2"><span class="ht-name">Space 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:liberty4nc"><span class="ht-name">Liberty 4 NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:liberty5"><span class="ht-name">Liberty 5</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:p40i"><span class="ht-name">P40i</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:r50inc"><span class="ht-name">R50i NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:a30i"><span class="ht-name">A30i</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:p31i"><span class="ht-name">P31i</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:r60inc"><span class="ht-name">R60i NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:spacea40"><span class="ht-name">Space A40</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:liberty3pro"><span class="ht-name">Liberty 3 Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:liberty4"><span class="ht-name">Liberty 4</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:liberty4pro"><span class="ht-name">Liberty 4 Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:sportx20"><span class="ht-name">Sport X20</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:lifenote3"><span class="ht-name">Life Note 3</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:lifenote3s"><span class="ht-name">Life Note 3S</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:lifep3"><span class="ht-name">Life P3</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:lifep2mini"><span class="ht-name">Life P2 Mini</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:a20i"><span class="ht-name">A20i</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:p20ir50i"><span class="ht-name">P20i / R50i</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:c30i"><span class="ht-name">C30i</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:aeroclip"><span class="ht-name">AeroClip</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:v20i"><span class="ht-name">V20i</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:aerofit2"><span class="ht-name">AeroFit 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:c50i"><span class="ht-name">C50i</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:liberty5pro"><span class="ht-name">Liberty 5 Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:liberty5promax"><span class="ht-name">Liberty 5 Pro Max</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:libertybuds2"><span class="ht-name">Liberty Buds 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:p42i"><span class="ht-name">P42i</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:aerofit2pro"><span class="ht-name">AeroFit 2 Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="soundcore:v40i"><span class="ht-name">V40i</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      </ul>
+    </section>
+    <section class="ht-maker" data-maker="JBL">
+      <h2>JBL</h2>
+      <ul class="ht-list">
+      <li class="ht-row" data-key="jbl:live460nc"><span class="ht-name">Live 460NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:live660nc"><span class="ht-name">Live 660NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:liveproplustws"><span class="ht-name">Live Pro+ TWS</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tourproplustws"><span class="ht-name">Tour Pro+ TWS</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tourone"><span class="ht-name">Tour One</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:uaprojectrock"><span class="ht-name">UA Project Rock</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:reflectflowpro"><span class="ht-name">Reflect Flow Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tune130nctws"><span class="ht-name">Tune 130NC TWS</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tune230nctws"><span class="ht-name">Tune 230NC TWS</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tune235nctws"><span class="ht-name">Tune 235NC TWS</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:livepro2tws"><span class="ht-name">Live Pro 2 TWS</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tuneflex"><span class="ht-name">Tune Flex</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:touronem2"><span class="ht-name">Tour One M2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:liveflex"><span class="ht-name">Live Flex</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tourpro2"><span class="ht-name">Tour Pro 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tunebeam"><span class="ht-name">Tune Beam</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tunebuds"><span class="ht-name">Tune Buds</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tune245nc"><span class="ht-name">Tune 245NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:live670nc"><span class="ht-name">Live 670NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:live675nc"><span class="ht-name">Live 675NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:live770nc"><span class="ht-name">Live 770NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:live775nc"><span class="ht-name">Live 775NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:livebeam3"><span class="ht-name">Live Beam 3</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:liveflex3"><span class="ht-name">Live Flex 3</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:wavebuds2"><span class="ht-name">Wave Buds 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:waveflex2"><span class="ht-name">Wave Flex 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:vibebuds2"><span class="ht-name">Vibe Buds 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:vibeflex2"><span class="ht-name">Vibe Flex 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tunebuds2"><span class="ht-name">Tune Buds 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tuneflex2"><span class="ht-name">Tune Flex 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tunebeam2"><span class="ht-name">Tune Beam 2</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:tune255nc"><span class="ht-name">Tune 255NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="jbl:junior470nc"><span class="ht-name">Junior 470NC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      </ul>
+    </section>
+    <section class="ht-maker" data-maker="Skullcandy">
+      <h2>Skullcandy</h2>
+      <ul class="ht-list">
+      <li class="ht-row" data-key="skullcandy:crusher1080anc"><span class="ht-name">Crusher 1080 ANC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="skullcandy:method360anc"><span class="ht-name">Method 360 ANC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="skullcandy:method540anc"><span class="ht-name">Method 540 ANC</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      </ul>
+    </section>
+    <section class="ht-maker" data-maker="Logitech">
+      <h2>Logitech</h2>
+      <ul class="ht-list">
+      <li class="ht-row" data-key="logitech:g733lightspeed"><span class="ht-name">G733 LIGHTSPEED</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="logitech:g933"><span class="ht-name">G933</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="logitech:g935"><span class="ht-name">G935</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="logitech:g633"><span class="ht-name">G633</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="logitech:g635"><span class="ht-name">G635</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="logitech:g533"><span class="ht-name">G533</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="logitech:g535lightspeed"><span class="ht-name">G535 LIGHTSPEED</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="logitech:g735"><span class="ht-name">G735</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="logitech:proxwireless"><span class="ht-name">PRO X Wireless</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="logitech:prox2lightspeed"><span class="ht-name">PRO X 2 LIGHTSPEED</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="logitech:prox"><span class="ht-name">PRO X</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      </ul>
+    </section>
+    <section class="ht-maker" data-maker="Apple">
+      <h2>Apple</h2>
+      <ul class="ht-list">
+      <li class="ht-row" data-key="apple:airpods"><span class="ht-name">AirPods</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="apple:airpods2ndgeneration"><span class="ht-name">AirPods (2nd generation)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="apple:airpods3rdgeneration"><span class="ht-name">AirPods (3rd generation)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="apple:airpodspro"><span class="ht-name">AirPods Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="apple:airpodspro2ndgeneration"><span class="ht-name">AirPods Pro (2nd generation)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="apple:airpodspro2ndgenerationusbc"><span class="ht-name">AirPods Pro (2nd generation, USB-C)</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="apple:airpodsmax"><span class="ht-name">AirPods Max</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      </ul>
+    </section>
+    <section class="ht-maker" data-maker="Beats">
+      <h2>Beats</h2>
+      <ul class="ht-list">
+      <li class="ht-row" data-key="beats:powerbeats3"><span class="ht-name">Powerbeats3</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:powerbeatspro"><span class="ht-name">Powerbeats Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:powerbeats4"><span class="ht-name">Powerbeats4</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:beatsx"><span class="ht-name">BeatsX</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:solo3"><span class="ht-name">Beats Solo3</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:studio3"><span class="ht-name">Beats Studio3</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:solopro"><span class="ht-name">Beats Solo Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:flex"><span class="ht-name">Beats Flex</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:studiobuds"><span class="ht-name">Beats Studio Buds</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:fitpro"><span class="ht-name">Beats Fit Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:studiobudsplus"><span class="ht-name">Beats Studio Buds+</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      <li class="ht-row" data-key="beats:studiopro"><span class="ht-name">Beats Studio Pro</span><span class="ht-lights" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><span class="ht-state">Ninguém ainda</span></li>
+      </ul>
+    </section>
+  </div>
+  <ul class="ht-key">
+    <li>Conecta: os fones de cinco pessoas responderam ao Ruru e mostraram os ajustes.</li>
+    <li>Funciona: cinco pessoas também mudaram ajustes com o Ruru e ouviram a diferença.</li>
+    <li>Resultados diferentes: nem todos tiveram a mesma resposta, então estou verificando.</li>
+  </ul>
+
+  <div class="ht-more">
+    <section>
+      <h2>Existe um segundo teste, se você quiser</h2>
+      <p>Ele muda o modo de escuta, os graves e o volume, um de cada vez. Depois de cada um, pergunta se você ouviu diferença e põe o seu ajuste de volta. O volume só diminui. Ele não mexe em nomes, aparelhos pareados, controles de toque, modos salvos nem firmware. O Ruru nunca mudou um ajuste na maioria destes modelos, então este é o teste com que tenho mais cuidado, e você pode pular.</p>
+    </section>
+    <section>
+      <h2>Testes de fones</h2>
+      <p>Se você tocar em Enviar depois de um teste, este site guarda a marca e o modelo, a versão do firmware, o seu sistema e a sua versão do Ruru, quais ajustes responderam, as suas respostas no segundo teste e o dia. Também guarda um código embaralhado feito a partir de um id aleatório que o app inventou, para que cada pessoa conte uma vez só. Ele não guarda o seu nome, o nome dado aos fones, o endereço Bluetooth, o número de série nem o seu endereço IP. Retirar, no app, apaga o seu resultado. Os resultados são apagados depois de cerca de 18 meses.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <p class="small">Ruru não é feito pela Bose, Sony, Sennheiser, Anker Soundcore, JBL ou Harman, Skullcandy, Logitech nem Apple (incluindo a Beats), e não é afiliado a elas. Os nomes delas são marcas dos respectivos donos.</p>
+  <nav class="footer-links">
+    <a href="https://github.com/Langkurst/ruru">Código-fonte</a>
+    <a href="/pt-BR/headphones/">Fones</a>
+    <a href="/pt-BR/#privacy">Privacidade</a>
+    <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestões e bugs</a>
+    <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
+  </nav>
+</footer>
+
+</body>
+</html>

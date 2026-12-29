@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="{{@htmlLang}}">
+<head>
+<title>{{ht.meta.title}}</title>
+<meta name="description" content="{{ht.meta.description}}">
+<meta property="og:title" content="{{ht.meta.title}}">
+<meta property="og:description" content="{{ht.meta.description}}">
+{{@head}}
+{{>head}}
+<link rel="stylesheet" href="{{@base}}headphones/headphones.css">
+<script type="module" src="{{@base}}headphones/headphones.js"></script>
+</head>
+<body>
+{{>header}}
+
+<main id="top">
+  <section class="ht-top">
+    <div class="ht-say">
+      <h1>{{ht.title}}</h1>
+      <p>{{ht.intro}}</p>
+      <div class="field ht-find"><label for="ht-q">{{ht.search}}</label><input id="ht-q" type="search" autocomplete="off" spellcheck="false" maxlength="60" placeholder="WH-1000XM5"></div>
+    </div>
+    <div class="ht-how">
+      <h2>{{ht.howTitle}}</h2>
+      <ol>
+        <li>{{ht.step1}}</li>
+        <li>{{ht.step2}}</li>
+        <li>{{ht.step3}}</li>
+      </ol>
+      <a class="go-btn" href="{{@home}}download/">{{intro.download}}</a>
+    </div>
+  </section>
+
+  <p class="ht-note" id="ht-note" role="status"></p>
+  <p class="ht-note" id="ht-missing" hidden>{{ht.missing}}</p>
+  <div class="ht-makers" id="ht-makers">
+{{@models}}
+  </div>
+  <ul class="ht-key">
+    <li>{{ht.l.reads}}</li>
+    <li>{{ht.l.works}}</li>
+    <li>{{ht.l.mixed}}</li>
+  </ul>
+
+  <div class="ht-more">
+    <section>
+      <h2>{{ht.secondTitle}}</h2>
+      <p>{{ht.second}}</p>
+    </section>
+    <section>
+      <h2>{{priv.test.title}}</h2>
+      <p>{{priv.test.p}}</p>
+    </section>
+  </div>
+</main>
+
+{{>footer}}
+</body>
+</html>

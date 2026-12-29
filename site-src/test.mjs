@@ -9,6 +9,7 @@ import zlib from 'node:zlib';
 import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { MODELS } from '../library/src/models.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const site = path.join(here, '..', 'site');
@@ -90,7 +91,7 @@ const pages = ['index.html', ...BUILT.map((c) => `${c}/index.html`)];
 for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
-  check(`${rel}: 2 feature panels with 23 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 23, `ticks ${ticks}`);
+  check(`${rel}: 2 feature panels with 24 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 24, `ticks ${ticks}`);
   check(`${rel}: the owl and the story picture have a size, and the owl has words for people who can't see it`, /<img src="\/?img\/night\/l7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && /night\/asleep\.webp" width="1000" height="860" loading="lazy"/.test(html));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }
@@ -144,12 +145,18 @@ for (const rel of pages) {
     check(`${rel}: the download page has all seven files, the big button and the version line`, (dl.match(/data-asset=/g) || []).length === 7 && /id="hero-button"/.test(dl) && /id="version"/.test(dl) && /<h1/.test(dl));
     check(`${rel}: the privacy section lists what is stored and what is not`, /class="inv-head"/.test(html) && (html.match(/<li>/g) || []).length > 0 && html.split('class="inv-head"').length === 3);
   }
+  for (const rel of ['headphones/index.html', ...BUILT.map((c) => `${c}/headphones/index.html`)]) {
+    const html = fs.readFileSync(path.join(site, rel), 'utf8');
+    check(`${rel}: nothing the CSP would block, and every model is in the page without scripts`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html)
+      && (html.match(/class="ht-row/g) || []).length === Object.values(MODELS).flat().length && (html.match(/class="ht-row mine" data-key="bose:quietcomfortultraheadphones"/g) || []).length === 1);
+    check(`${rel}: the home page of its language links to it`, fs.readFileSync(path.join(site, rel.replace('headphones/', '')), 'utf8').split('href="headphones/"').length >= 2);
+  }
   const share = fs.readFileSync(path.join(site, 'eq/share/index.html'), 'utf8');
   check('the share page has a title, maker, model, generation, note and a Turnstile place, and nothing is sent without JavaScript', ['s-title', 's-maker', 's-model', 's-generation', 's-note', 's-turnstile'].every((id) => share.includes(`id="${id}"`)) && !/<form[^>]*\saction=/.test(share));
   const admin = fs.readFileSync(path.join(site, 'admin/index.html'), 'utf8');
   check('the admin page is not indexed and has no inline script', /noindex/.test(admin) && !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(admin.replace(/<script id="strings"[\s\S]*?<\/script>/, '')));
   // the page scripts only import files that exist
-  for (const f of ['eq/eq.js', 'eq/share.js', 'eq/lib.js', 'admin/admin.js']) {
+  for (const f of ['eq/eq.js', 'eq/share.js', 'eq/lib.js', 'admin/admin.js', 'headphones/headphones.js']) {
     const src = fs.readFileSync(path.join(site, f), 'utf8');
     const missing = [...src.matchAll(/from '([^']+)'/g)].map((m) => m[1]).filter((p) => !fs.existsSync(path.join(site, p.startsWith('/') ? p.slice(1) : path.join(path.dirname(f), p))));
     check(`${f}: imports only files that exist`, missing.length === 0, missing.join(', '));

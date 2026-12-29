@@ -34,6 +34,7 @@
   <nav class="nav">
     <a href="#features">{{nav.features}}</a>
     <a href="{{@home}}eq/">{{nav.library}}</a>
+    <a class="optional" href="{{@home}}headphones/">{{nav.headphones}}</a>
     <a class="optional" href="#compare">{{nav.compare}}</a>
     <a class="optional" href="#privacy">{{nav.privacy}}</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">{{nav.feedback}}</a>
@@ -44,7 +45,8 @@
     <details class="menu"><summary aria-label="{{nav.menu}}"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 5h12M3 9h12M3 13h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
       <nav class="menu-list" aria-label="{{nav.menu}}">
         <a href="#features">{{nav.features}}</a>
-            <a href="{{@home}}eq/">{{nav.library}}</a>
+        <a href="{{@home}}eq/">{{nav.library}}</a>
+        <a href="{{@home}}headphones/">{{nav.headphones}}</a>
         <a href="#compare">{{nav.compare}}</a>
         <a href="#privacy">{{nav.privacy}}</a>
         <a href="https://github.com/Langkurst/ruru/issues/new/choose">{{nav.feedback}}</a>
@@ -267,7 +269,7 @@
         <li>{{hp.item6}}</li>
         <li>{{hp.item7}}</li>
       </ul>
-      <p>{{hp.report|a=https://github.com/Langkurst/ruru/issues/new/choose}}</p>
+      <p>{{hp.report|a=headphones/}}</p>
     </div>
   </section>
 
@@ -309,6 +311,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>{{feat.b11}}</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>{{feat.b12}}</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>{{feat.b14}}</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>{{feat.b13}}</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>{{feat.b5}}</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>{{feat.b6}}</span></li>
@@ -440,6 +443,8 @@
       <p class="inv-head">{{priv.lib.notTitle}}</p>
       <p>{{priv.lib.not}}</p>
       <p>{{priv.lib.third}}</p>
+      <h3>{{priv.test.title}}</h3>
+      <p>{{priv.test.p}}</p>
     </div>
   </section>
 
@@ -459,6 +464,7 @@
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">{{footer.source}}</a>
     <a href="{{@home}}eq/">{{footer.library}}</a>
+    <a href="{{@home}}headphones/">{{nav.headphones}}</a>
     <a href="{{@home}}download/">{{nav.download}}</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">{{footer.changelog}}</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">{{footer.report}}</a>
