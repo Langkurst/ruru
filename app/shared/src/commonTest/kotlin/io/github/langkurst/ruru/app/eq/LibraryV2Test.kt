@@ -285,7 +285,8 @@ class LibraryV2Test {
         gate.complete(5)
         until("confirmed") { "a" in m.ui.value.confirmed }
         m.toggleVote("a")
-        until("unvoted") { "a" !in m.ui.value.voted && inner.unvotesSent.size == 1 }
+        // The row says "not voted" at once, before the answer is in. A tap in between does nothing, so wait for the answer too.
+        until("unvoted") { "a" !in m.ui.value.voted && "a" !in m.ui.value.removing && inner.unvotesSent.size == 1 }
         m.toggleVote("a")
         until("voted again") { "a" in m.ui.value.confirmed }
         assertEquals(2, inner.votesSent.size, "voting again after taking it back works")
