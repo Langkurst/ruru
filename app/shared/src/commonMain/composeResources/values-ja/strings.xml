@@ -236,7 +236,6 @@
     <string name="page_sound">サウンド</string>
     <string name="page_about_title">Ruruについて</string>
     <string name="footer_about">情報</string>
-    <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruruは無料のオープンソースで、MITライセンスです。</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">ページ</string>

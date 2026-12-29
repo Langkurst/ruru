@@ -162,7 +162,7 @@ internal fun StatusStrip(
 }
 
 /**
- * The label and the value under it: "STATUS" over "Connected". A "LAST SEEN" label with the time the headphones were last connected is not here because
+ * The label and the value under it: "Status" over "Connected". A "Last seen" label with the time the headphones were last connected is not here because
  * Ruru does not record that time; when it does, it goes beside this one in the same shape.
  */
 @Composable
@@ -176,7 +176,7 @@ internal fun StatusStamp(state: AppState, modifier: Modifier = Modifier, trailin
     }
     val value = statusLine(state, stringResource(Res.string.header_connected))
     Column(modifier.semantics(mergeDescendants = true) { }) {
-        Txt(stringResource(Res.string.status_label).uppercase(), Ruru.type.group, c.ink3, Modifier.semantics { heading() }, maxLines = 1)
+        Txt(stringResource(Res.string.status_label), Ruru.type.group, c.ink3, Modifier.semantics { heading() }, maxLines = 1)
         androidx.compose.foundation.layout.FlowRow(
             Modifier.padding(top = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

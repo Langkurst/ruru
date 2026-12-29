@@ -35,8 +35,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 /**
- * The wide Sound page's two panes: the list pane's two groups, the detail header for a built-in mode and for one of the person's own, the
- * list pane's editor opened from the detail header, and the activity line after a confirmed change. Nothing is sent: the controller is
+ * The wide Sound page's cards: the modes card for a built-in mode and for one of the person's own, its editor and its question, the line after a
+ * confirmed change, the dial and the equaliser. Nothing is sent: the controller is
  * never started. (The drawing needs the native Skia library; without it the scene tests are skipped.)
  */
 class SoundPanesTest {
@@ -125,10 +125,10 @@ class SoundPanesTest {
     }
 
     @Test
-    fun `the list pane has Built in and Your modes, and a built-in mode's header says it cannot be changed`() = withPage { scene, onUi, _ ->
+    fun `the modes say which are built in, and a built-in mode's card says it cannot be changed`() = withPage { scene, onUi, _ ->
         val shown = onUi { texts(scene) }
-        assertTrue(shown.any { it.startsWith("BUILT IN") }, "the built-in group: $shown")
-        assertTrue(shown.any { it.startsWith("YOUR MODES") }, "the person's own group: $shown")
+        assertTrue(shown.any { it.contains("Quiet") && it.contains("Built in") }, "a built-in mode says so: $shown")
+        assertTrue(shown.none { it.contains("Commute") && it.contains("Built in") }, "an own mode does not: $shown")
         assertTrue(shown.any { it == "Can't be changed." }, "a built-in mode cannot be changed: $shown")
         assertTrue(shown.any { it.startsWith("Make your own mode") }, "the link to make one, since a slot is free: $shown")
         assertTrue(shown.none { it == "Remove" }, "no Remove for a built-in mode: $shown")
@@ -136,7 +136,7 @@ class SoundPanesTest {
     }
 
     @Test
-    fun `the make-your-own link opens the new-mode editor in the list pane`() = withPage { scene, onUi, _ ->
+    fun `the make-your-own link opens the new-mode editor`() = withPage { scene, onUi, _ ->
         onUi { press(scene, "Make your own mode") }
         onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
         val shown = onUi { texts(scene) }
@@ -144,7 +144,7 @@ class SoundPanesTest {
     }
 
     @Test
-    fun `an own mode shows Remove in the header, and its confirm sits in the list pane`() = withPage { scene, onUi, report ->
+    fun `an own mode shows Remove, and it asks first`() = withPage { scene, onUi, report ->
         report(2)
         onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
         val shown = onUi { texts(scene) }
@@ -157,7 +157,7 @@ class SoundPanesTest {
     }
 
     @Test
-    fun `a chosen mode shows Switching, then the activity line is pinned under the detail pane`() = withPage { scene, onUi, report ->
+    fun `a chosen mode shows Switching, then the line under the modes says it is confirmed`() = withPage { scene, onUi, report ->
         var t = 300_000_000L
         fun frames(n: Int = 3) = onUi { repeat(n) { scene.render(t); t += 50_000_000L } }
         assertTrue(onUi { texts(scene) }.none { "confirmed by the headphones" in it })
@@ -180,15 +180,17 @@ class SoundPanesTest {
     }
 
     @Test
-    fun `the remove confirm sits under the detail header, not in the list pane`() = withPage { scene, onUi, report ->
+    fun `the remove question opens in the modes card, right under the button that asked`() = withPage { scene, onUi, report ->
         report(2)
         onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        val button = onUi { boundsOf(scene) { it == "Remove" } }!!
         onUi { press(scene, "Remove") }
         onUi { for (i in 9..12) scene.render(i * 50_000_000L) }
         val ask = onUi { boundsOf(scene) { it.startsWith("Remove Commute?") } }
         assertNotNull(ask, "the confirm is shown")
-        assertTrue(ask.left >= 300f, "the confirm is in the detail pane, not the 300dp list pane: $ask")
-        assertTrue(ask.top < 100f, "the confirm is right under the 42dp header: $ask")
+        val tile = onUi { boundsOf(scene) { it.contains("Quiet") && it.contains("Built in") } }!!
+        assertTrue(ask.top >= button.bottom && ask.top - button.bottom < 60f, "the question is right under the button: $ask under $button")
+        assertTrue(ask.bottom <= tile.top, "and above the modes: $ask, $tile")
     }
 
     @Test
@@ -206,12 +208,12 @@ class SoundPanesTest {
     }
 
     @Test
-    fun `the new-mode editor is scrolled into view when the list is taller than the pane`() = withPage(height = 330) { scene, onUi, _ ->
+    fun `the new-mode editor is scrolled into view when the page is taller than the window`() = withPage(height = 330) { scene, onUi, _ ->
         onUi { press(scene, "Make your own mode") }
         onUi { for (i in 5..20) scene.render(i * 50_000_000L) }
         val field = onUi { boundsOf(scene) { it.startsWith("Name for the new mode") } }
         assertNotNull(field, "the editor is open")
-        assertTrue(field.bottom <= 330f && field.top >= 42f, "the editor is inside the pane: $field")
+        assertTrue(field.bottom <= 330f && field.top >= 0f, "the editor is in view: $field")
     }
 
     private val locked = HeadphoneCapabilities(liveNoiseControl = false)
@@ -244,11 +246,43 @@ class SoundPanesTest {
         assertTrue(star.height >= 32f && star.width >= 32f, "the star keeps 32dp: $star")
     }
 
+    /** The dial: what a screen reader hears, and where its cards sit. */
+    private fun dial(scene: ImageComposeScene): SemanticsNode {
+        var found: SemanticsNode? = null
+        fun walk(n: SemanticsNode) {
+            if (n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString("") == "Noise cancelling level") found = n
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.rootSemanticsNode) }
+        return assertNotNull(found, "no dial")
+    }
+
     @Test
-    fun `the content of a detail section stops at 720dp in a very wide window`() = withPage(width = 2000) { scene, onUi, _ ->
-        // The list pane is 300dp and a section pads 20dp, so nothing of a section may reach past 300 + 20 + 720.
-        val right = onUi { var r = 0f; fun walk(n: SemanticsNode) { if (n.boundsInRoot.left >= 300f && n.boundsInRoot.top >= 43f && n.boundsInRoot.width < 1500f) r = maxOf(r, n.boundsInRoot.right); n.children.forEach(::walk) }; scene.semanticsOwners.forEach { walk(it.rootSemanticsNode) }; r }
-        assertTrue(right <= 1041f, "the widest section content ends at $right")
+    fun `the dial is read as a level from 0 to 10 and can be set in one of the person's own modes`() = withPage(headset = defaultHeadset.copy(currentModeIndex = 2, noise = NoiseSettings(cancellingLevel = 7), capabilities = locked)) { scene, onUi, report ->
+        val range = onUi { dial(scene).config[SemanticsProperties.ProgressBarRangeInfo] }
+        assertEquals(7f, range.current)
+        assertEquals(0f..10f, range.range)
+        assertNotNull(onUi { dial(scene).config.getOrNull(SemanticsActions.SetProgress) }, "an own mode's dial can be turned")
+        report(0)
+        onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        assertEquals(null, onUi { dial(scene).config.getOrNull(SemanticsActions.SetProgress) }, "a built-in mode's dial cannot, when the headphones have no live control")
+    }
+
+    @Test
+    fun `the cards stand three, two and one to a row as the window narrows`() {
+        val all = defaultHeadset.copy(eq = io.github.langkurst.ruru.core.HeadphoneEq())
+        fun places(width: Int): List<Rect> {
+            var out = emptyList<Rect>()
+            withPage(all, width = width, height = 1800) { scene, onUi, _ -> out = onUi { listOf(dial(scene).boundsInRoot, boundsOf(scene) { it == "Listening mode" }!!, boundsOf(scene) { it == "Equaliser" }!!) } }
+            return out
+        }
+        val wide = places(1240)
+        if (wide.isEmpty()) return
+        assertTrue(wide[0].right < wide[1].left && wide[1].right < wide[2].left && wide[2].top < 100f, "three beside each other: $wide")
+        val middle = places(960)
+        assertTrue(middle[0].right < middle[1].left && middle[2].top > middle[0].bottom, "two, with the equaliser under them: $middle")
+        val narrow = places(700)
+        assertTrue(narrow[1].top > narrow[0].bottom && narrow[2].top > narrow[1].bottom, "one under the other: $narrow")
     }
 
     @Test
@@ -285,7 +319,7 @@ class SoundPanesTest {
     }
 
     @Test
-    fun `the Reset question takes the place of the link, takes the focus, and Cancel gives it back`() = withPage(tilted) { scene, onUi, _ ->
+    fun `the Reset question takes the place of the link in the equaliser's card, takes the focus, and Cancel gives it back`() = withPage(tilted) { scene, onUi, _ ->
         val link = onUi { boundsOf(scene) { it == "Reset to flat" } }!!
         val label = onUi { boundsOf(scene) { it.equals("Equaliser", ignoreCase = true) } }!!
         onUi { press(scene, "Reset to flat") }
@@ -295,7 +329,7 @@ class SoundPanesTest {
             scene.render(17 * 50_000_000L).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes?.let { dir.resolve("motion-reset-question.png").writeBytes(it) }
         }
         val question = onUi { boundsOf(scene) { it == "Reset the equaliser to flat?" } }!!
-        assertTrue(question.left > label.right, "the question is in the title row, where the link was, not a block above the sliders: $question next to $label")
+        assertTrue(question.left < link.right && question.top > label.top, "the question is where the link was: $question, $link, under $label")
         assertTrue(question.top <= link.bottom, "it starts at the height of the link: $question and $link")
         assertEquals("Cancel", onUi { focusedText(scene) }, "the focus moves to the question, on the safe answer")
         onUi { press(scene, "Cancel") }

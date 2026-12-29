@@ -240,7 +240,6 @@
     <string name="page_sound">Audio</string>
     <string name="page_about_title">Informazioni su Ruru</string>
     <string name="footer_about">Info</string>
-    <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruru è gratuito e open source, con licenza MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pagine</string>

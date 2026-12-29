@@ -20,6 +20,7 @@ import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -148,11 +149,15 @@ internal fun deskNavOrder(pages: List<DeskPage>): List<DeskPage> = deskNavGroups
 /** From this window width the app draws the sidebar layout; below it, the single column. */
 internal val DeskMinWidth = 880.dp
 
-private val SidebarWidth = 232.dp
+/** The bar along the top of a computer page. */
+internal val TopBarHeight = 60.dp
+
+/** From this width every page in the top bar has its name; under it only the open page has, and the others are icons with their names for a screen reader. */
+private val NavNamesMinWidth = 1080.dp
 
 /**
- * The computer layout (docs/DESIGN.md, "Desktop layout"): a sidebar with the headphones and the
- * pages, a hairline, and the chosen page on the flat area beside it. It reuses the same panels as the
+ * The computer layout (docs/DESIGN.md, "Desktop layout"): a bar along the top with the headphones, the pages and
+ * the battery, as on the website, and the chosen page under it. It reuses the same panels as the
  * single column; only the way they are arranged is different.
  */
 @Composable
@@ -191,13 +196,13 @@ internal fun DeskLayout(
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Column(Modifier.fillMaxSize()) {
-    Row(
+    Column(
         Modifier
             .weight(1f)
             .fillMaxWidth()
             .focusRequester(focus)
             .focusable()
-            // Ctrl+1 to 7 (Command on a Mac) open the pages in the sidebar, top to bottom.
+            // Ctrl+1 to 7 (Command on a Mac) open the pages in the top bar, left to right.
             .onPreviewKeyEvent { e ->
                 // Escape on the Library page goes back to the page it was opened from.
                 if (e.type == KeyEventType.KeyDown && e.key == Key.Escape && shown == DeskPage.Library) {
@@ -212,8 +217,8 @@ internal fun DeskLayout(
                 true
             },
     ) {
-        Sidebar(model, state, navPages, shown, updates, appVersion, onCopyReport)
-        Box(Modifier.weight(1f).fillMaxHeight()) {
+        TopBar(model, state, navPages, shown, onCopyReport)
+        Box(Modifier.weight(1f).fillMaxWidth()) {
             val reduce = LocalReduceMotion.current
             val rise = with(LocalDensity.current) { 8.dp.roundToPx() }
             AnimatedContent(
@@ -247,6 +252,7 @@ internal fun DeskLayout(
                     DeskPage.Status -> StatusPage(state, controller, model)
                 }
             }
+            UpdateCorner(updates, Modifier.align(Alignment.BottomEnd))
         }
     }
     // The player along the bottom of every page, so the music can be stopped from anywhere.
@@ -254,130 +260,91 @@ internal fun DeskLayout(
     }
 }
 
-// ---------------------------------------------------------------- sidebar
+// ---------------------------------------------------------------- top bar
 
-@OptIn(ExperimentalLayoutApi::class)
+/** The headphones at the left, the pages in the middle, the battery and the way to About at the right. */
 @Composable
-private fun Sidebar(
-    model: AppModel,
-    state: AppState,
-    navPages: List<DeskPage>,
-    shown: DeskPage,
-    updates: Updates,
-    appVersion: String,
-    onCopyReport: () -> Unit,
-) {
+private fun TopBar(model: AppModel, state: AppState, navPages: List<DeskPage>, shown: DeskPage, onCopyReport: () -> Unit) {
     val c = Ruru.colors
-    val t = Ruru.type
     val h = state.headset
+    val connected = state.phase == Phase.Connected
     val tier = supportTier(state)
     var supportOpen by remember { mutableStateOf(false) }
-    val connected = state.phase == Phase.Connected
     val browser = LocalUriHandler.current
-    val update by updates.state.collectAsState()
-    val (headphonePages, computerPages) = deskNavGroups(navPages)
-    val mac = LocalSystemKind.current == SystemKind.Mac
-    Column(
-        Modifier
-            .width(SidebarWidth)
-            .fillMaxHeight()
-            .drawBehind { drawRect(c.line, Offset(size.width - 1.dp.toPx(), 0f), Size(1.dp.toPx(), size.height)) }
-            .padding(start = 10.dp, end = 11.dp, top = 6.dp, bottom = 12.dp),
-    ) {
-        Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = 6.dp, top = 8.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-            DeviceOwl(34.dp, state)
-            Spacer(Modifier.width(10.dp))
-            Column(Modifier.weight(1f)) {
-                // As short as it reads well ("Bose QC Ultra"), on two lines at most; the full name is the accessible name and is in Settings.
-                val name = headphoneName(state)
-                Txt(headphoneShortName(state), t.device.copy(fontSize = 14.sp, lineHeight = 19.sp), c.ink, Modifier.semantics { contentDescription = name }, maxLines = 2)
-                val line = statusLine(state, stringResource(Res.string.header_connected))
-                val dot = when (state.phase) {
-                    Phase.Connected -> c.calm
-                    is Phase.Failed -> c.alarm
-                    else -> c.ink4
-                }
-                // The status in small sans, then the chips; they wrap under it when the sidebar is too narrow for all of them.
-                FlowRow(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Row(Modifier.heightIn(min = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
-                        Spacer(Modifier.width(6.dp))
-                        Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, t.small, c.ink3, maxLines = 2)
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val names = maxWidth >= NavNamesMinWidth
+        Column {
+            Row(Modifier.fillMaxWidth().height(TopBarHeight).padding(start = DeskMargin, end = DeskMargin), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                    DeviceOwl(34.dp, state)
+                    Spacer(Modifier.width(10.dp))
+                    Column(Modifier.weight(1f, fill = false)) {
+                        // As short as it reads well ("Bose QC Ultra"); the full name is the accessible name and is in Settings.
+                        val name = headphoneName(state)
+                        Txt(headphoneShortName(state), Ruru.type.tile, c.ink, Modifier.semantics { contentDescription = name }, maxLines = 1)
+                        val line = statusLine(state, stringResource(Res.string.header_connected))
+                        val dot = when (state.phase) {
+                            Phase.Connected -> c.calm
+                            is Phase.Failed -> c.alarm
+                            else -> c.ink4
+                        }
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Box(Modifier.size(6.dp).clip(CircleShape).background(dot))
+                            Spacer(Modifier.width(6.dp))
+                            Txt(if (state.demo) stringResource(Res.string.header_with_demo, line) else line, Ruru.type.small, c.ink3, maxLines = 1)
+                        }
                     }
-                    if (connected && showMicChip(h)) PillChip(stringResource(Res.string.mic_muted_chip))
-                    if (tier != null) SupportChip(tier, supportOpen, { supportOpen = !supportOpen })
+                    if (connected && showMicChip(h)) PillChip(stringResource(Res.string.mic_muted_chip), Modifier.padding(start = 10.dp))
+                    if (tier != null) SupportChip(tier, supportOpen, { supportOpen = !supportOpen }, Modifier.padding(start = 10.dp))
                 }
-            }
-        }
-        if (tier != null && supportOpen) {
-            SupportNote(tier, onCopyReport, Modifier.padding(start = 6.dp, end = 6.dp, bottom = 14.dp))
-        }
-        if (connected) h.batteryPercent?.let { SidebarBattery(it, h.isCharging == true, minutesLeft(h)) }
-        val pagesLabel = stringResource(Res.string.nav_pages)
-        Column(Modifier.selectableGroup().semantics { contentDescription = pagesLabel }) {
-            var number = 0
-            fun hint(): String? = (number++).let { i -> if (i < pageKeys.size) (if (mac) "\u2318${i + 1}" else "Ctrl ${i + 1}") else null }
-            if (headphonePages.isNotEmpty()) {
-                GroupLabel(stringResource(Res.string.panel_headphones), modifier = Modifier.padding(start = 10.dp, top = 4.dp, bottom = 6.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    headphonePages.forEach { page ->
-                        NavRow(pageTitle(page), pageIcon(page), selected = shown == page, hint = hint()) { model.page.value = page }
+                val pagesLabel = stringResource(Res.string.nav_pages)
+                Row(
+                    Modifier.padding(horizontal = 12.dp).clip(Shapes.Row).background(c.bough).padding(4.dp).selectableGroup().semantics { contentDescription = pagesLabel },
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                ) {
+                    deskNavOrder(navPages).forEach { page ->
+                        NavTab(pageTitle(page), pageIcon(page), selected = shown == page, named = names || shown == page) { model.page.value = page }
                     }
                 }
-            }
-            if (computerPages.isNotEmpty()) {
-                GroupLabel(stringResource(Res.string.panel_computer), modifier = Modifier.padding(start = 10.dp, top = if (headphonePages.isEmpty()) 4.dp else 16.dp, bottom = 6.dp))
-                Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    computerPages.forEach { page ->
-                        NavRow(pageTitle(page), pageIcon(page), selected = shown == page, hint = hint()) { model.page.value = page }
-                    }
+                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    if (connected) h.batteryPercent?.let { TopBattery(it, h.isCharging == true, minutesLeft(h)) }
+                    Spacer(Modifier.width(12.dp))
+                    RoundIconButton(NavIcon.Bug, stringResource(Res.string.footer_feedback)) { runCatching { browser.openUri(FEEDBACK_URL) } }
+                    Spacer(Modifier.width(6.dp))
+                    RoundIconButton(NavIcon.More, stringResource(Res.string.footer_about)) { model.page.value = DeskPage.About }
                 }
             }
-        }
-        Spacer(Modifier.weight(1f))
-        when {
-            update == UpdateState.Idle -> Unit
-            update is UpdateState.Ready -> ReadyCard(update as UpdateState.Ready, updates)
-            else -> UpdateCard(update, updates, fill = c.bough)
-        }
-        Spacer(Modifier.height(8.dp))
-        // One line: the version at the left, "Check for updates" at the right (while nothing is being checked or downloaded). Under it the small links.
-        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt(stringResource(Res.string.side_version, appVersion), t.monoSmall, c.ink4, maxLines = 1)
-            Spacer(Modifier.width(8.dp))
-            Spacer(Modifier.weight(1f))
-            if (update == UpdateState.Idle) LinkText(stringResource(Res.string.footer_check_updates)) { updates.check() }
-        }
-        Spacer(Modifier.height(4.dp))
-        FlowRow(Modifier.fillMaxWidth().padding(horizontal = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            LinkText(stringResource(Res.string.footer_about)) { model.page.value = DeskPage.About }
-            LinkText(stringResource(Res.string.footer_support)) { runCatching { browser.openUri(SUPPORT_URL) } }
-            LinkText(stringResource(Res.string.footer_feedback)) { runCatching { browser.openUri(FEEDBACK_URL) } }
+            if (tier != null && supportOpen) SupportNote(tier, onCopyReport, Modifier.padding(start = DeskMargin, end = DeskMargin, bottom = 4.dp).widthIn(max = 460.dp))
         }
     }
 }
 
-/**
- * "Battery" in ink-3 at the left, the figure in mono at the right (the alarm colour at 15% or less), a 3dp bar under them and, when the
- * headphones say, "about 14 h left". The words come from the one battery string with its figure taken out, so every language keeps its own.
- */
+/** The battery's figure (the alarm colour at 15% or less) over a small bar, with the time left under it when the headphones say it. */
 @Composable
-private fun SidebarBattery(percent: Int, charging: Boolean, minutesLeft: Int?) {
+private fun TopBattery(percent: Int, charging: Boolean, minutesLeft: Int?) {
     val c = Ruru.colors
     val low = percent <= 15 && !charging
     val full = stringResource(if (charging) Res.string.battery_percent_charging else Res.string.battery_percent, percent)
-    val label = batteryLabel(full, percent)
-    val ink = if (low) c.alarm else c.ink2
-    Column(Modifier.fillMaxWidth().padding(start = 6.dp, end = 6.dp, bottom = 16.dp)) {
-        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { contentDescription = full }, verticalAlignment = Alignment.CenterVertically) {
-            Txt(label, Ruru.type.small, if (low) c.alarm else c.ink3, Modifier.weight(1f).padding(end = 8.dp), maxLines = 1)
+    val ink = if (low) c.alarm else c.ink
+    Column(Modifier.semantics(mergeDescendants = true) { contentDescription = full }, horizontalAlignment = Alignment.End) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.width(30.dp).height(12.dp).border(1.dp, c.ink4, RoundedCornerShape(4.dp)).padding(2.dp)) {
+                Box(Modifier.fillMaxWidth(percent.coerceIn(4, 100) / 100f).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(if (charging) c.calm else ink))
+            }
+            Spacer(Modifier.width(7.dp))
             Txt("$percent%", Ruru.type.mono, ink, maxLines = 1)
         }
-        Spacer(Modifier.height(6.dp))
-        Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(c.lineSoft)) {
-            Box(Modifier.fillMaxWidth(percent.coerceIn(0, 100) / 100f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(if (low) c.alarm else c.ink2))
-        }
-        if (minutesLeft != null) Txt(hoursLeftText(minutesLeft), Ruru.type.small, c.ink3, Modifier.padding(top = 4.dp), maxLines = 1)
+        if (minutesLeft != null) Txt(hoursLeftText(minutesLeft), Ruru.type.small, c.ink3, maxLines = 1)
+    }
+}
+
+/** A new version, or how the check for one went: a card in the page's lower corner while there is something to say. */
+@Composable
+private fun UpdateCorner(updates: Updates, modifier: Modifier) {
+    val update by updates.state.collectAsState()
+    if (update == UpdateState.Idle) return
+    Box(modifier.padding(DeskMargin).width(300.dp)) {
+        if (update is UpdateState.Ready) ReadyCard(update as UpdateState.Ready, updates) else UpdateCard(update, updates, fill = Ruru.colors.bough)
     }
 }
 
@@ -451,49 +418,30 @@ internal fun LinkText(text: String, icon: NavIcon? = null, onHold: (() -> Unit)?
     }
 }
 
-// ---------------------------------------------------------------- navigation rows and icons
+// ---------------------------------------------------------------- the pages in the bar
 
-/**
- * One 32dp sidebar row: a 16dp line icon, a label and, for a page, its keyboard hint ("Ctrl 1", "\u23181" on a Mac) in mono ink-4 at the end.
- * [quiet] rows are actions rather than pages. The hint is not read out: the shortcut is the same for everyone and the label says the rest.
- */
+/** One page in the top bar. The open one is lit; With no room for its name it is an icon. */
 @Composable
-private fun NavRow(label: String, icon: NavIcon, selected: Boolean, quiet: Boolean = false, hint: String? = null, onClick: () -> Unit) {
+private fun NavTab(label: String, icon: NavIcon, selected: Boolean, named: Boolean, onClick: () -> Unit) {
     val c = Ruru.colors
-    val shape = Shapes.Row
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
-    val focused by interaction.collectIsFocusedAsState()
-    val fill = animateColorAsState(
-        when {
-            selected -> c.bark
-            hovered -> c.hover
-            else -> Color.Transparent
-        },
-        hoverSpec(),
-    )
-    val ink by animateColorAsState(if (selected) c.ink else if (quiet && !hovered) c.ink3 else c.ink2, hoverSpec())
+    val fill = animateColorAsState(if (selected) c.lamp else if (hovered) c.bark else Color.Transparent, hoverSpec())
+    val ink by animateColorAsState(if (selected) c.onLamp else if (hovered) c.ink else c.ink2, hoverSpec())
     Row(
         Modifier
-            .fillMaxWidth()
-            .height(32.dp)
+            .height(34.dp)
             .pressSpring(interaction, pressed = ROW_PRESS_SCALE)
-            .focusRing(interaction, shape)
-            .clip(shape)
+            .focusRing(interaction, Shapes.Button)
+            .clip(Shapes.Button)
             .fillBehind(fill)
-            .selectable(selected, role = if (quiet) Role.Button else Role.Tab, interactionSource = interaction, indication = null, onClick = onClick)
+            .selectable(selected, role = Role.Tab, interactionSource = interaction, indication = null, onClick = onClick)
             .hoverable(interaction)
-            .padding(horizontal = 10.dp),
+            .then(if (named) Modifier else Modifier.semantics { contentDescription = label })
+            .padding(horizontal = if (named) 13.dp else 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        NavIconView(icon, ink.copy(alpha = ink.alpha * 0.8f), 16.dp)
-        Spacer(Modifier.width(10.dp))
-        Txt(label, if (selected) Ruru.type.bodyMedium else Ruru.type.body, ink, Modifier.weight(1f), maxLines = 1)
-        // The shortcut shows only while the row is hovered or has the keyboard focus; the keys work all the time.
-        if (hint != null && (hovered || focused)) {
-            Spacer(Modifier.width(8.dp))
-            Txt(hint, Ruru.type.monoSmall, c.ink4, Modifier.clearAndSetSemantics { }, maxLines = 1)
-        }
+        if (named) Txt(label, Ruru.type.section, ink, maxLines = 1) else NavIconView(icon, ink, 16.dp)
     }
 }
 

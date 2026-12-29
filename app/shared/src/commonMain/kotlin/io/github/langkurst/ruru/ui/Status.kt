@@ -185,12 +185,12 @@ fun Modifier.shimmer(active: Boolean): Modifier = if (!active) this else compose
 
 private const val SHIMMER_MS = 1600
 
-/** A small uppercase label above a group of rows, with an optional count in mono: "CONNECTED 2". */
+/** A small label above a group of rows, with an optional count: "Connected 2". */
 @Composable
 fun GroupLabel(text: String, count: Int? = null, modifier: Modifier = Modifier) {
     val c = Ruru.colors
     Row(modifier.semantics(mergeDescendants = true) { heading() }) {
-        Txt(text.uppercase(), Ruru.type.group, c.ink3, Modifier.alignByBaseline())
+        Txt(text, Ruru.type.group, c.ink3, Modifier.alignByBaseline())
         if (count != null) {
             Spacer(Modifier.width(6.dp))
             Txt(count.toString(), Ruru.type.monoSmall, c.ink3, Modifier.alignByBaseline())

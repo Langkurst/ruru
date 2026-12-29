@@ -98,9 +98,9 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 
 /*
- * The cards of the wide Sound page (docs/DESIGN.md, "The Sound page"): the equaliser you drag on an ember plot, the three arcs of what the
- * headphones are doing now, the listening modes as tiles, and the eleven noise steps. They draw only what the headphones report and call the
- * same controller functions as the single column's panels.
+ * The cards of the wide Sound page (docs/DESIGN.md, "The Sound page"): the listening modes as tiles, the equaliser you drag on an ember plot, and what
+ * goes with the noise level. Ruru on the dial is in NightDial.kt. They draw only what the headphones report and call the same controller functions as
+ * the single column's panels.
  */
 
 /** The gap between the cards of a computer page. */
@@ -121,8 +121,8 @@ internal fun Modifier.deskCard(c: RuruColors): Modifier = this
 internal fun DrawScope.drawHatch(colour: Color, pitch: Dp = 7.dp, width: Dp = 1.6.dp) {
     val step = pitch.toPx() * 1.41f
     val h = size.height
-    var x = -h
-    while (x < size.width + h) {
+    var x = -h * 1.5f
+    while (x < size.width) {
         drawLine(colour, Offset(x, 0f), Offset(x + h * 1.5f, h), width.toPx())
         x += step
     }
@@ -213,7 +213,7 @@ internal fun rememberLevelDrag(
 }
 
 /** What a screen reader and the keyboard get from a dragged level: its name, its figure, and the arrow keys (as a [LevelSlider]). */
-private fun Modifier.levelSemantics(label: String, shown: Int, words: String, range: IntRange, enabled: Boolean, interaction: MutableInteractionSource, commit: (Int) -> Unit): Modifier = this
+internal fun Modifier.levelSemantics(label: String, shown: Int, words: String, range: IntRange, enabled: Boolean, interaction: MutableInteractionSource, commit: (Int) -> Unit): Modifier = this
     .semantics {
         contentDescription = label
         stateDescription = words
@@ -367,105 +367,9 @@ internal fun signed(v: Int) = when {
     else -> "0"
 }
 
-// ---------------------------------------------------------------- right now
-
-private class Arc(val label: String, val figure: String, val fraction: Float, val colour: Color, val striped: Boolean = false)
-
-/**
- * What the headphones are doing now: the battery in big figures, and three arcs for the noise cancelling, the volume and the battery, each with its line
- * of words. An arc is drawn only for what the headphones report.
- */
-@Composable
-internal fun NowCard(h: HeadphoneState, title: String, modifier: Modifier = Modifier) {
-    val c = Ruru.colors
-    val percent = h.batteryPercent
-    val low = percent != null && percent <= 15 && h.isCharging != true
-    val arcs = ArrayList<Arc>()
-    h.noise?.takeIf { h.capabilities.noiseCancelling }?.let {
-        arcs += Arc(stringResource(Res.string.panel_noise), stringResource(Res.string.volume_of, it.cancellingLevel, 10), it.cancellingLevel / 10f, c.eye)
-    }
-    if (hasVolume(h)) {
-        val max = h.volumeMax ?: 1
-        val v = (h.volume ?: 0).coerceIn(0, max)
-        arcs += Arc(stringResource(Res.string.volume_label), stringResource(Res.string.volume_of, v, max), v.toFloat() / max, c.amber)
-    }
-    val words = percent?.let { stringResource(if (h.isCharging == true) Res.string.battery_percent_charging else Res.string.battery_percent, it) }
-    if (percent != null) arcs += Arc(batteryLabel(words.orEmpty(), percent), "$percent%", percent / 100f, if (low) c.alarm else c.ink, striped = true)
-    val sweeps = arcs.map { arc -> key(arc.label) { animateFloatAsState(arc.fraction.coerceIn(0f, 1f), moveSpec()) } }
-    val rest = c.bark
-    val rule = c.ink4
-    val gap = CardPad
-    Layout(
-        modifier = modifier.deskCard(c).drawBehind {
-            if (arcs.isEmpty()) return@drawBehind
-            val g = ArcRoom(size.width, size.height, gap.toPx(), 150.dp.toPx(), 76.dp.toPx())
-            arcs.forEachIndexed { i, arc ->
-                val r = g.radius(i)
-                val box = Size(2 * r, 2 * r)
-                val from = Offset(g.cx - r, g.cy - r)
-                val round = Stroke(g.stroke, cap = StrokeCap.Round)
-                drawArc(rest, 180f, 270f, false, from, box, style = round)
-                val sweep = 270f * sweeps[i].value
-                if (sweep > 0.5f) {
-                    if (arc.striped) {
-                        val stripe = 2.8.dp.toPx()
-                        drawArc(c.bough, 180f, sweep, false, from, box, style = Stroke(g.stroke + 1f))
-                        drawArc(arc.colour, 180f, sweep, false, from, box, style = Stroke(g.stroke, pathEffect = PathEffect.dashPathEffect(floatArrayOf(stripe, stripe))))
-                    } else {
-                        drawArc(arc.colour, 180f, sweep, false, from, box, style = round)
-                    }
-                }
-                val y = g.cy + r
-                drawCircle(c.bough, 3.dp.toPx(), Offset(g.cx, y))
-                drawCircle(c.ink, 3.dp.toPx(), Offset(g.cx, y), style = Stroke(1.5.dp.toPx()))
-            }
-        },
-        content = {
-            Column {
-                CardLabel(title)
-                if (percent != null) {
-                    Txt("$percent%", Ruru.type.big, if (low) c.alarm else c.ink, Modifier.padding(top = 4.dp).clearAndSetSemantics { }, maxLines = 1)
-                    minutesLeft(h)?.let { Txt(hoursLeftText(it), Ruru.type.small, c.ink3, maxLines = 1) }
-                }
-            }
-            arcs.forEach { arc ->
-                Row(Modifier.semantics(mergeDescendants = true) { }, verticalAlignment = Alignment.CenterVertically) {
-                    Txt(arc.label, Ruru.type.section, c.ink, Modifier.weight(1f, fill = false), maxLines = 1)
-                    Spacer(Modifier.width(5.dp))
-                    Txt(arc.figure, Ruru.type.mono, c.ink3, maxLines = 1)
-                    // The line that leads from the words to the end of their arc.
-                    Box(Modifier.weight(1f).height(1.dp).padding(start = 10.dp).background(rule))
-                }
-            }
-        },
-    ) { items, limits ->
-        val w = limits.maxWidth
-        val pad = gap.roundToPx()
-        val head = items[0].measure(limits.copy(minWidth = 0, minHeight = 0, maxWidth = w - 2 * pad))
-        val needed = pad + head.height + (if (arcs.isEmpty()) 0 else 150.dp.roundToPx()) + pad
-        val hh = max(needed, limits.minHeight).let { if (limits.hasBoundedHeight) min(it, limits.maxHeight) else it }
-        val g = ArcRoom(w.toFloat(), hh.toFloat(), gap.toPx(), 150.dp.toPx(), 76.dp.toPx())
-        val lines = items.drop(1).map { it.measure(androidx.compose.ui.unit.Constraints.fixedWidth((g.cx - 8.dp.toPx() - pad).roundToInt().coerceAtLeast(0))) }
-        layout(w, hh) {
-            head.place(pad, pad)
-            lines.forEachIndexed { i, line -> line.place(pad, (g.cy + g.radius(i) - line.height / 2f).roundToInt()) }
-        }
-    }
-}
-
-/** Where the arcs sit in a card of [w] by [h] pixels: at the right, [pad] from the edges, clear of the figures ([left] wide, [top] high) at the top left. */
-private class ArcRoom(w: Float, h: Float, pad: Float, left: Float, top: Float) {
-    private val outer = min((w - left - pad) / 2f, (h - top - pad) / 2f).coerceAtLeast(30f)
-    val stroke = outer * 0.17f
-    private val r = outer - stroke / 2f
-    val cx = w - pad - outer
-    val cy = h - pad - outer
-    fun radius(i: Int) = r * (1f - 0.29f * i)
-}
-
 // ---------------------------------------------------------------- listening modes
 
-/** The listening modes as tiles, three to a row; the one the headphones are in is lit. The line under the name says what can be done with it. */
+/** The listening modes as tiles, two or three to a row; the one the headphones are in is lit. The line under the name says what can be done with it. */
 @Composable
 internal fun ModesCard(
     modes: List<ListeningMode>,
@@ -483,6 +387,9 @@ internal fun ModesCard(
     onRemoveNow: () -> Unit,
     editor: Modifier,
     modifier: Modifier = Modifier,
+    /** Whether the card has a height to fill; the tiles then share it. */
+    fill: Boolean = false,
+    columns: Int = 3,
     confirm: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     val c = Ruru.colors
@@ -509,10 +416,10 @@ internal fun ModesCard(
         Spacer(Modifier.height(12.dp))
         val add = canAdd && !adding
         val cells = modes.size + if (add) 1 else 0
-        Column(Modifier.fillMaxWidth().weight(1f, fill = false).selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (start in 0 until cells step 3) {
-                Row(Modifier.fillMaxWidth().weight(1f).heightIn(min = 64.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    for (i in start until start + 3) {
+        Column(Modifier.fillMaxWidth().then(if (fill) Modifier.weight(1f, fill = false) else Modifier).selectableGroup(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (start in 0 until cells step columns) {
+                Row(Modifier.fillMaxWidth().then(if (fill) Modifier.weight(1f, fill = false).heightIn(min = 68.dp, max = 104.dp) else Modifier.height(72.dp)), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    for (i in start until start + columns) {
                         val cell = Modifier.weight(1f).fillMaxHeight()
                         when {
                             i < modes.size -> key(modes[i].index) { ModeTile(modes[i], current?.index, change, controller, stars, cell) }
@@ -589,106 +496,52 @@ private fun AddTile(onClick: () -> Unit, modifier: Modifier) {
 
 // ---------------------------------------------------------------- noise
 
-/** The eleven noise steps, 0 to 10, as keys on a desk: press one or drag along them. Under them Wind Block and Immersive Audio, each with its one line. */
+/** Whether [NoiseCard] has anything to show. */
+internal fun hasNoiseExtras(h: HeadphoneState, headerSaysIt: Boolean): Boolean =
+    h.capabilities.let { it.ancToggle || it.windBlock || it.spatialAudio || (!noiseEditable(h) && !headerSaysIt) }
+
+/** Whether the noise settings can be changed now: always with live control, otherwise only in one of the person's own modes. */
+internal fun noiseEditable(h: HeadphoneState): Boolean =
+    h.capabilities.liveNoiseControl || h.modes.firstOrNull { it.index == h.currentModeIndex }.let { it != null && !it.isPreset && it.isEditable }
+
+/** What goes with the noise level on the dial: noise cancelling on or off, Wind Block and Immersive Audio, each with its one line. */
 @Composable
 internal fun NoiseCard(h: HeadphoneState, noise: NoiseSettings, controller: HeadsetController, headerSaysIt: Boolean, modifier: Modifier = Modifier) {
     val c = Ruru.colors
     val caps = h.capabilities
-    val active = h.modes.firstOrNull { it.index == h.currentModeIndex }
-    val editable = caps.liveNoiseControl || (active != null && !active.isPreset && active.isEditable)
-    val writing by controller.writes.collectAsState()
+    val editable = noiseEditable(h)
     val wind = stringResource(Res.string.noise_wind_block)
     val immersive = stringResource(Res.string.noise_immersive)
-    Column(modifier.fillMaxWidth().deskCard(c).padding(CardPad)) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 20.dp), verticalAlignment = Alignment.CenterVertically) {
-            CardLabel(stringResource(Res.string.noise_cancelling), Modifier.weight(1f))
-            if (caps.ancToggle) stringResource(Res.string.noise_cancelling_on).let { on ->
-                Txt(on, Ruru.type.body, c.ink2, Modifier.padding(end = 10.dp), maxLines = 1)
-                Toggle(noise.ancEnabled, { controller.setNoise(noise.copy(ancEnabled = it)) }, on, editable)
-            }
+    Column(modifier.deskCard(c).padding(CardPad), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        CardLabel(stringResource(Res.string.panel_noise))
+        if (caps.ancToggle) stringResource(Res.string.noise_cancelling_on).let { on ->
+            Setting(on, null) { Toggle(noise.ancEnabled, { controller.setNoise(noise.copy(ancEnabled = it)) }, on, editable) }
         }
-        Spacer(Modifier.height(12.dp))
-        NoiseSteps(noise.cancellingLevel, writing > 0, editable && (noise.ancEnabled || !caps.ancToggle)) { controller.setNoise(noise.copy(cancellingLevel = it), live = true) }
-        if (caps.windBlock || caps.spatialAudio) {
-            Row(Modifier.fillMaxWidth().padding(top = 14.dp), horizontalArrangement = Arrangement.spacedBy(28.dp), verticalAlignment = Alignment.CenterVertically) {
-                if (caps.windBlock) Setting(wind, stringResource(Res.string.noise_wind_explain), Modifier.weight(0.8f)) {
-                    Toggle(noise.windBlock, { controller.setNoise(noise.copy(windBlock = it)) }, wind, editable)
-                }
-                if (caps.spatialAudio) Setting(immersive, stringResource(Res.string.noise_immersive_explain), Modifier.weight(1.2f)) {
-                    androidx.compose.runtime.CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section) {
-                        Segmented(SpatialAudio.entries.map { it to stringResource(it.resource()) }, noise.spatialAudio, { controller.setNoise(noise.copy(spatialAudio = it)) }, immersive, editable)
-                    }
-                }
-            }
+        if (caps.windBlock) Setting(wind, stringResource(Res.string.noise_wind_explain)) {
+            Toggle(noise.windBlock, { controller.setNoise(noise.copy(windBlock = it)) }, wind, editable)
+        }
+        if (caps.spatialAudio) Column {
+            Txt(immersive, Ruru.type.bodyMedium, c.ink, maxLines = 1)
+            Txt(stringResource(Res.string.noise_immersive_explain), Ruru.type.small, c.ink3, maxLines = 2)
+            Spacer(Modifier.height(10.dp))
+            Segmented(SpatialAudio.entries.map { it to stringResource(it.resource()) }, noise.spatialAudio, { controller.setNoise(noise.copy(spatialAudio = it)) }, immersive, editable)
         }
         if (!editable && !headerSaysIt) {
-            val named = active?.name?.ifBlank { null }
-            Txt(
-                if (named != null) stringResource(Res.string.noise_built_in_named, named) else stringResource(Res.string.noise_built_in_unnamed),
-                Ruru.type.small, c.ink3, Modifier.padding(top = 12.dp),
-            )
+            val named = h.modes.firstOrNull { it.index == h.currentModeIndex }?.name?.ifBlank { null }
+            Txt(if (named != null) stringResource(Res.string.noise_built_in_named, named) else stringResource(Res.string.noise_built_in_unnamed), Ruru.type.small, c.ink3)
         }
     }
 }
 
 @Composable
-private fun Setting(name: String, explain: String, modifier: Modifier, control: @Composable () -> Unit) {
+private fun Setting(name: String, explain: String?, control: @Composable () -> Unit) {
     val c = Ruru.colors
-    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f).padding(end = 14.dp)) {
             Txt(name, Ruru.type.bodyMedium, c.ink, maxLines = 1)
-            Txt(explain, Ruru.type.small, c.ink3, maxLines = 2)
+            if (explain != null) Txt(explain, Ruru.type.small, c.ink3, maxLines = 2)
         }
         control()
-    }
-}
-
-private const val STEPS = 11
-
-@Composable
-private fun NoiseSteps(value: Int, writing: Boolean, enabled: Boolean, commit: (Int) -> Unit) {
-    val c = Ruru.colors
-    val scope = rememberCoroutineScope()
-    val drag = rememberLevelDrag(value, writing, enabled, stepAt = { (it * STEPS).toInt().coerceIn(0, STEPS - 1) }, fractionOf = { (it + 0.5f) / STEPS }, onCommit = commit)
-    val shown = drag.shown(value).coerceIn(0, STEPS - 1)
-    val interaction = remember { MutableInteractionSource() }
-    val focused by interaction.collectIsFocusedAsState()
-    val label = stringResource(Res.string.noise_cancelling_level)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .height(56.dp)
-            .levelSemantics(label, shown, shown.toString(), 0..STEPS - 1, enabled, interaction) { commit(it) }
-            .scrubInput(drag.scrub, scope, enabled, vertical = false, inset = 0f, label = label),
-        horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-        for (i in 0 until STEPS) {
-            val on = i == shown
-            val target = when {
-                on -> if (enabled) c.eye else c.eye.copy(alpha = 0.55f)
-                !enabled -> c.hover
-                i < shown -> c.lit
-                else -> c.bark
-            }
-            val fill = animateColorAsState(target, hoverSpec())
-            Box(
-                Modifier.weight(1f).fillMaxHeight().drawBehind {
-                    val r = CornerRadius(12.dp.toPx())
-                    if (on) {
-                        // The chosen step stands in its own ring; with the keyboard on it the ring is ink.
-                        val w = 2.dp.toPx()
-                        val room = 4.dp.toPx()
-                        drawRoundRect(if (focused) c.ink else fill.value, Offset(w / 2, w / 2), Size(size.width - w, size.height - w), r, Stroke(w))
-                        drawRoundRect(fill.value, Offset(room, room), Size(size.width - 2 * room, size.height - 2 * room), CornerRadius(9.dp.toPx()))
-                    } else {
-                        drawRoundRect(fill.value, Offset.Zero, size, r)
-                    }
-                },
-                contentAlignment = Alignment.Center,
-            ) {
-                Txt("$i", Ruru.type.tile.copy(fontSize = androidx.compose.ui.unit.TextUnit(17f, androidx.compose.ui.unit.TextUnitType.Sp)), if (on) c.onEye else if (!enabled) c.ink3 else if (i < shown) c.ink else c.ink3, Modifier.clearAndSetSemantics { }, maxLines = 1)
-            }
-        }
     }
 }
 

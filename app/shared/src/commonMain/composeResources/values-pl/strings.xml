@@ -242,7 +242,6 @@
     <string name="page_sound">Dźwięk</string>
     <string name="page_about_title">O Ruru</string>
     <string name="footer_about">O aplikacji</string>
-    <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruru jest darmowe i otwartoźródłowe, na licencji MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Strony</string>

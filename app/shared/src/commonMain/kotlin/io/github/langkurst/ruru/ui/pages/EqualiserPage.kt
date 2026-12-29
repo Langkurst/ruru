@@ -145,7 +145,6 @@ import kotlin.math.roundToInt
  */
 internal val LocalProEq = staticCompositionLocalOf<ProEqModel?> { null }
 
-private val PageMaxWidth = 880.dp
 private val FieldShape = Shapes.Row
 
 /**
@@ -501,7 +500,7 @@ private fun PresetButton(text: String, open: Boolean, label: String, modifier: M
     val hovered by interaction.collectIsHoveredAsState()
     // In a flat pane section the menu button is a 28dp outlined box with 6dp corners, like the pills beside it.
     val flat = LocalPanelStyle.current == PanelStyle.Section
-    val shape = if (flat) Shapes.Row else Shapes.Pill
+    val shape = if (flat || LocalDesk.current) Shapes.Row else Shapes.Pill
     Row(
         modifier
             .heightIn(min = if (flat) 28.dp else 36.dp)

@@ -75,12 +75,15 @@ internal fun PlayerBar(h: HeadphoneState, controller: HeadsetController, modifie
     val press: (MediaAction) -> Unit = { pressCardButton(it, source, controller) }
     val label = stringResource(Res.string.player_label)
     CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section) {
+        val desk = LocalDesk.current
         BoxWithConstraints(
+            // On a computer it is a card under the page's cards; on a phone a strip with a hairline over it.
             modifier
+                .then(if (desk) Modifier.padding(start = DeskMargin, end = DeskMargin, bottom = 16.dp) else Modifier)
                 .fillMaxWidth()
                 .testTag("player-bar")
                 .semantics { contentDescription = label }
-                .drawBehind { drawRect(c.line, Offset.Zero, Size(size.width, 1.dp.toPx())) },
+                .then(if (desk) Modifier.deskCard(c) else Modifier.drawBehind { drawRect(c.line, Offset.Zero, Size(size.width, 1.dp.toPx())) }),
         ) {
             MusicWaves(playing)
             val showVolume = hasVolume(h) && maxWidth >= VolumeMinWidth

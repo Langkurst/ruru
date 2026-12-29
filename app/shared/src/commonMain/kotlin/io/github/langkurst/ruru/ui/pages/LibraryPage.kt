@@ -8,6 +8,9 @@ import io.github.langkurst.ruru.ui.Segmented
 import io.github.langkurst.ruru.ui.PaneHeader
 import io.github.langkurst.ruru.ui.PanelStyle
 import io.github.langkurst.ruru.ui.Panel
+import io.github.langkurst.ruru.ui.CardGap
+import io.github.langkurst.ruru.ui.DeskMargin
+import io.github.langkurst.ruru.ui.deskCard
 import io.github.langkurst.ruru.ui.sectionSide
 import io.github.langkurst.ruru.ui.LocalPanelStyle
 import io.github.langkurst.ruru.ui.LocalPaneWidth
@@ -238,14 +241,17 @@ private fun DeskLibrary(
     cards: @Composable () -> Unit,
 ) {
     val c = Ruru.colors
-    BoxWithConstraints(Modifier.fillMaxSize().background(c.night)) {
+    Box(Modifier.fillMaxSize().background(c.night), contentAlignment = Alignment.TopCenter) {
+      BoxWithConstraints(Modifier.widthIn(max = PageMaxWidth).fillMaxSize().padding(start = DeskMargin, end = DeskMargin, top = 18.dp, bottom = CardGap)) {
         CompositionLocalProvider(LocalPaneWidth provides maxWidth, LocalPanelStyle provides PanelStyle.Section) {
             Column(Modifier.fillMaxSize()) {
-                PaneHeader(stringResource(Res.string.page_library), startPad = 20.dp) {
-                    Box(Modifier.widthIn(max = 280.dp).weight(1f, fill = false)) { SearchField(ui.search, model::setSearch, compact = true) }
+                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 4.dp, end = 4.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Txt(stringResource(Res.string.page_library), Ruru.type.big, c.ink, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
+                    Box(Modifier.width(280.dp)) { SearchField(ui.search, model::setSearch, compact = true) }
                     Spacer(Modifier.width(12.dp))
                     RuruOwl(26.dp, hop = hops)
                 }
+                Column(Modifier.weight(1f).fillMaxWidth().deskCard(c)) {
                 state.message?.let {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) }
                 }
@@ -256,8 +262,10 @@ private fun DeskLibrary(
                 }
                 // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
                 Box(Modifier.fillMaxWidth().heightIn(min = 40.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
+                }
             }
         }
+      }
     }
 }
 
