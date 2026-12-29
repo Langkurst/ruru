@@ -7,5 +7,5 @@ Blender 5.3 as a Python module (`pip install bpy`) and Pillow. Run from this fol
 - `night.py` (with `owl3d.py`) draws the room and the dial. The app uses the empty room at each noise level:
   `python night.py <0..10> rooms/r<level>.png 1920 40 0 --stage --novol --crop`. `--stage` leaves the owl out, `--novol` leaves the volume ring
   dark because the app draws it, `--crop` keeps the middle 80%.
-- `app_pictures.py` turns the rooms and the three stills into the app's WebP files.
+- `app_pictures.py` turns the rooms into the app's WebP files.
 - `atlas.py` packs a dance into one sheet for a web page. The dances are not in the app yet.
