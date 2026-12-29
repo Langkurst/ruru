@@ -124,7 +124,7 @@ Ruru doesn't install firmware updates; use the Bose app for those.
 
 ## Code signing policy
 
-Releases are unsigned for now. Ruru will apply for free code signing from SignPath Foundation.
+Releases are unsigned for now. I'm still working out how to sign them.
 Read the [Code signing policy](https://ruru-app.pages.dev/code-signing.html).
 
 ## Stopping and removing Ruru
