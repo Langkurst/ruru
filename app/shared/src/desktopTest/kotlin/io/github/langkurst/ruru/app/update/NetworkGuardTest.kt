@@ -190,10 +190,13 @@ class NetworkGuardTest {
         val senders = sources().filter { Regex("""\bsender\.(send|remove)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("HeadphoneTest.kt"), senders)
         val pressers = sources().filter { Regex("""\btest(\.|::)(send|takeBack|look|tryChanges)\b""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
-        assertEquals(listOf("SnapshotHeadphoneTest.kt", "TestPanel.kt"), pressers, "only the panel's buttons start a test or send one, and the picture tool")
-        // The picture tool presses them too, but over a made-up sender: it has no way online.
-        val picture = sources().single { it.name == "SnapshotHeadphoneTest.kt" }.readText()
-        assertTrue(!Regex("""TransportTestSender|LibraryTransport|createHeadphoneTest""").containsMatchIn(picture), "the picture tool never sends")
+        // Two developer tools press them too, the picture tool and the check on real headphones, but over senders of their own: neither has a way online.
+        val tools = listOf("HeadphoneTestCheck.kt", "SnapshotHeadphoneTest.kt")
+        assertEquals((tools + "TestPanel.kt").sorted(), pressers, "only the panel's buttons start a test or send one, and the two tools")
+        for (tool in tools) {
+            val text = sources().single { it.name == tool }.readText()
+            assertTrue(!Regex("""TransportTestSender|LibraryTransport|createHeadphoneTest""").containsMatchIn(text), "$tool never sends")
+        }
         val model = sources().single { it.name == "HeadphoneTest.kt" }.readText()
         // Following the connection (which starts by itself) never sends anything to the list.
         assertTrue("sender." !in model.substringAfter("fun watch()").substringBefore("fun look()"))
