@@ -314,7 +314,7 @@
   "ht.meta.title": "Casques testés avec Ruru",
   "ht.meta.description": "Voyez quels casques Bose, Sony, Sennheiser, Soundcore, JBL et autres ont été testés avec Ruru par leurs propriétaires, et comment tester le vôtre.",
   "ht.title": "Quelqu'un a-t-il testé le vôtre ?",
-  "ht.intro": "Ruru a du code pour chaque modèle de cette liste, mais je n'en possède qu'un. Pour les autres, il faut leurs propriétaires. Quand cinq personnes testent le même modèle et que leurs résultats concordent, c'est écrit ici.",
+  "ht.intro": "Ruru a du code pour chaque modèle de cette liste, mais je n'en possède qu'un. Pour les autres, il faut leurs propriétaires. Quand cinq personnes testent le même modèle et que leurs résultats concordent, je les vérifie, puis c'est écrit ici.",
   "ht.howTitle": "Comment tester votre casque",
   "ht.step1": "Ouvrez Outils dans Ruru et appuyez sur Tester mon casque. Le test lit seulement ce que votre casque sait faire. Il ne change rien.",
   "ht.step2": "Regardez ce qu'il a trouvé. Tout ce qui serait envoyé est à l'écran.",
@@ -329,11 +329,12 @@
   "ht.none": "Personne pour l'instant",
   "ht.mine": "Je l'ai testé sous Windows",
   "js.ht.count": "{n} testeurs sur {needed}",
+  "js.ht.check": "{n} testeurs. Je vérifie leurs résultats",
   "js.ht.reads": "Se connecte",
   "js.ht.works": "Fonctionne",
   "js.ht.mixed": "Résultats partagés",
   "js.ht.tried": "Réglages changés : {n} sur {needed}",
   "js.ht.error": "Les derniers chiffres n'ont pas pu être chargés. La liste des modèles reste juste.",
   "priv.test.title": "Tests de casques",
-  "priv.test.p": "Si vous appuyez sur Envoyer après un test, ce site garde la marque et le modèle, la version du micrologiciel, votre système et votre version de Ruru, les réglages qui ont répondu, vos réponses au second test et le jour. Il garde aussi un code brouillé, fabriqué à partir d'un identifiant aléatoire inventé par l'appli, pour que chaque personne compte une seule fois. Il ne garde pas votre nom, le nom donné à votre casque, l'adresse Bluetooth, le numéro de série ni votre adresse IP. Retirer, dans l'appli, supprime votre résultat. Les résultats sont supprimés au bout d'environ 18 mois."
+  "priv.test.p": "Si vous appuyez sur Envoyer après un test, ce site garde la marque et le modèle, la version du micrologiciel, votre système et votre version de Ruru, le nombre de questions auxquelles votre casque a répondu, les réglages qu'il a et ceux qu'il n'a pas, vos réponses au second test et le jour. Il garde aussi un code brouillé, fabriqué à partir d'un identifiant aléatoire inventé par l'appli, pour que chaque personne compte une seule fois, et un autre fabriqué à partir de votre adresse IP, pendant environ deux jours, pour bloquer les essais répétés. Il ne garde pas votre nom, le nom donné à votre casque, l'adresse Bluetooth, le numéro de série ni l'adresse IP elle-même. Retirer, dans l'appli, supprime votre résultat. Au bout d'environ 18 mois, un résultat est supprimé quand le suivant arrive."
 }

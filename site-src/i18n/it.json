@@ -314,7 +314,7 @@
   "ht.meta.title": "Cuffie provate con Ruru",
   "ht.meta.description": "Guarda quali cuffie Bose, Sony, Sennheiser, Soundcore, JBL e altre sono state provate con Ruru da chi le possiede, e come provare le tue.",
   "ht.title": "Qualcuno ha già provato le tue?",
-  "ht.intro": "Ruru ha il codice per ogni modello di questa lista, ma io ne possiedo solo uno. Per gli altri serve chi li ha. Quando cinque persone provano lo stesso modello e i risultati coincidono, qui c'è scritto.",
+  "ht.intro": "Ruru ha il codice per ogni modello di questa lista, ma io ne possiedo solo uno. Per gli altri serve chi li ha. Quando cinque persone provano lo stesso modello e i risultati coincidono, li controllo e poi lo scrivo qui.",
   "ht.howTitle": "Come provare le tue",
   "ht.step1": "Apri Strumenti in Ruru e premi Prova le mie cuffie. Legge soltanto quello che le tue cuffie sanno fare. Non cambia nulla.",
   "ht.step2": "Guarda che cosa ha trovato. Tutto quello che verrebbe inviato è sullo schermo.",
@@ -329,11 +329,12 @@
   "ht.none": "Ancora nessuno",
   "ht.mine": "Queste le ho provate io su Windows",
   "js.ht.count": "{n} persone su {needed}",
+  "js.ht.check": "{n} persone. Sto controllando i risultati",
   "js.ht.reads": "Si collega",
   "js.ht.works": "Funziona",
   "js.ht.mixed": "Risultati diversi",
   "js.ht.tried": "Impostazioni cambiate: {n} su {needed}",
   "js.ht.error": "Non è stato possibile caricare gli ultimi numeri. La lista dei modelli resta giusta.",
   "priv.test.title": "Prove delle cuffie",
-  "priv.test.p": "Se premi Invia dopo una prova, questo sito conserva marca e modello, la versione del firmware, il tuo sistema e la tua versione di Ruru, quali impostazioni hanno risposto, le tue risposte nella seconda prova e il giorno. Conserva anche un codice mescolato ricavato da un id casuale inventato dall'app, così ogni persona conta una volta sola. Non conserva il tuo nome, il nome dato alle cuffie, l'indirizzo Bluetooth, il numero di serie né il tuo indirizzo IP. Ritira, nell'app, elimina il tuo risultato. I risultati vengono eliminati dopo circa 18 mesi."
+  "priv.test.p": "Se premi Invia dopo una prova, questo sito conserva marca e modello, la versione del firmware, il tuo sistema e la tua versione di Ruru, a quante domande hanno risposto le tue cuffie, quali impostazioni hanno e quali no, le tue risposte nella seconda prova e il giorno. Conserva anche un codice mescolato ricavato da un id casuale inventato dall'app, così ogni persona conta una volta sola, e uno ricavato dal tuo indirizzo IP, per circa due giorni, per fermare i tentativi ripetuti. Non conserva il tuo nome, il nome dato alle cuffie, l'indirizzo Bluetooth, il numero di serie né l'indirizzo IP stesso. Ritira, nell'app, elimina il tuo risultato. Dopo circa 18 mesi un risultato viene eliminato quando arriva il successivo."
 }

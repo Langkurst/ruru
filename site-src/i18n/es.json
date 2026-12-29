@@ -314,7 +314,7 @@
   "ht.meta.title": "Auriculares probados con Ruru",
   "ht.meta.description": "Mira qué auriculares de Bose, Sony, Sennheiser, Soundcore, JBL y otras marcas han probado sus dueños con Ruru, y cómo probar los tuyos.",
   "ht.title": "¿Alguien ha probado los tuyos?",
-  "ht.intro": "Ruru tiene código para todos los modelos de esta lista, pero yo solo tengo uno. Para los demás hacen falta sus dueños. Cuando cinco personas prueban el mismo modelo y sus resultados coinciden, aquí se indica.",
+  "ht.intro": "Ruru tiene código para todos los modelos de esta lista, pero yo solo tengo uno. Para los demás hacen falta sus dueños. Cuando cinco personas prueban el mismo modelo y sus resultados coinciden, los reviso y entonces se indica aquí.",
   "ht.howTitle": "Cómo probar los tuyos",
   "ht.step1": "Abre Herramientas en Ruru y pulsa Probar mis auriculares. Solo lee lo que pueden hacer tus auriculares. No cambia nada.",
   "ht.step2": "Mira lo que ha encontrado. Todo lo que se enviaría está en la pantalla.",
@@ -329,11 +329,12 @@
   "ht.none": "Nadie todavía",
   "ht.mine": "Este lo he probado yo en Windows",
   "js.ht.count": "{n} de {needed} personas",
+  "js.ht.check": "{n} personas. Estoy revisando sus resultados",
   "js.ht.reads": "Se conecta",
   "js.ht.works": "Funciona",
   "js.ht.mixed": "Resultados distintos",
   "js.ht.tried": "Ajustes cambiados: {n} de {needed}",
   "js.ht.error": "No se han podido cargar los últimos números. La lista de modelos sigue siendo correcta.",
   "priv.test.title": "Pruebas de auriculares",
-  "priv.test.p": "Si pulsas Enviar después de una prueba, este sitio guarda la marca y el modelo, la versión del firmware, tu sistema y tu versión de Ruru, qué ajustes respondieron, tus respuestas en la segunda prueba y el día. También guarda un código codificado a partir de un identificador aleatorio que inventó la app, para que cada persona cuente una sola vez. No guarda tu nombre, el nombre de tus auriculares, la dirección Bluetooth, el número de serie ni tu dirección IP. Retirar, en la app, borra tu resultado. Los resultados se borran al cabo de unos 18 meses."
+  "priv.test.p": "Si pulsas Enviar después de una prueba, este sitio guarda la marca y el modelo, la versión del firmware, tu sistema y tu versión de Ruru, cuántas preguntas respondieron tus auriculares, qué ajustes tienen y cuáles no, tus respuestas en la segunda prueba y el día. También guarda un código codificado a partir de un identificador aleatorio que inventó la app, para que cada persona cuente una sola vez, y otro creado a partir de tu dirección IP, durante unos dos días, para frenar los intentos repetidos. No guarda tu nombre, el nombre de tus auriculares, la dirección Bluetooth, el número de serie ni la dirección IP en sí. Retirar, en la app, borra tu resultado. Al cabo de unos 18 meses, un resultado se borra cuando llega el siguiente."
 }

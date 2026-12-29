@@ -313,7 +313,7 @@
   "ht.meta.title": "Headphones tested with Ruru",
   "ht.meta.description": "See which Bose, Sony, Sennheiser, Soundcore, JBL and other headphones owners have tested with Ruru, and how to test yours.",
   "ht.title": "Has anyone tested yours?",
-  "ht.intro": "Ruru has code for every model on this list, but I only own one pair. The rest need their owners. When five people test the same model and their results match, it says so here.",
+  "ht.intro": "Ruru has code for every model on this list, but I only own one pair. The rest need their owners. When five people test the same model and their results match, I look them over and then it says so here.",
   "ht.howTitle": "How to test your pair",
   "ht.step1": "Open Tools in Ruru and press Test my headphones. It only reads what your headphones can do. It changes nothing.",
   "ht.step2": "Look at what it found. Everything it would send is on the screen.",
@@ -328,11 +328,12 @@
   "ht.none": "No testers yet",
   "ht.mine": "I tested this one on Windows",
   "js.ht.count": "{n} of {needed} testers",
+  "js.ht.check": "{n} testers. I'm checking their results",
   "js.ht.reads": "Connects",
   "js.ht.works": "Works",
   "js.ht.mixed": "Mixed results",
   "js.ht.tried": "Settings changed: {n} of {needed}",
   "js.ht.error": "The latest counts couldn't be loaded. The list of models is still right.",
   "priv.test.title": "Headphone tests",
-  "priv.test.p": "If you press Send after a test, this site keeps the maker and model, the firmware version, which system and Ruru version you use, which settings answered, your answers in the second test and the day. It also keeps a scrambled code made from a random id the app made up, so one person counts once. It doesn't keep your name, your headphones' own name, the Bluetooth address, the serial number or your IP address. Take it back in the app removes your result. Results are deleted after about 18 months."
+  "priv.test.p": "If you press Send after a test, this site keeps the maker and model, the firmware version, which system and Ruru version you use, how many questions your headphones answered, which settings they have and don't have, your answers in the second test and the day. It also keeps a scrambled code made from a random id the app made up, so one person counts once, and one made from your IP address, for about two days, to stop repeated tries. It doesn't keep your name, your headphones' own name, the Bluetooth address, the serial number or the IP address itself. Take it back in the app removes your result. After about 18 months a result is deleted when the next one comes in."
 }

@@ -46,6 +46,12 @@ export function readWho(b) {
   return { install: b.install, key, maker, model: known ? known.model : model, known: !!known };
 }
 
+/** A firmware version, or '' when it holds something that could be a Bluetooth address or a serial number. The "+g1a2b3c4" build code at the end is fine. */
+export function safeFirmware(text) {
+  const s = text.replace(/\+g[0-9a-f]{7,10}$/i, '');
+  return /[0-9a-f]{12}|\d{7}|([0-9a-f]{2}[-._]){5}[0-9a-f]{2}/i.test(s) ? '' : text;
+}
+
 /**
  * Checks a whole result. Every field has a fixed shape, there is no free text beside the model name, and a field nobody
  * expects refuses the lot. Returns null when anything is off.
@@ -70,7 +76,7 @@ export function readResult(b) {
   if (!lookOk && b.tries.some((t) => t.heard === 'yes')) return null;
   const guided = b.tries.some((t) => t.heard === 'no' || t.heard === 'refused' || !t.back) ? 'no' : b.tries.some((t) => t.heard === 'yes') ? 'yes' : '';
   return {
-    ...who, system: b.system, app: b.app, firmware: b.firmware, reads: b.reads, answered: b.answered,
+    ...who, system: b.system, app: b.app, firmware: safeFirmware(b.firmware), reads: b.reads, answered: b.answered,
     works: b.works, missing: b.missing, tries: b.tries.map(({ what, heard, back }) => ({ what, heard, back })),
     lookOk, guided, notBack: b.tries.some((t) => !t.back),
   };
@@ -94,6 +100,18 @@ export function stateOf({ testers = 0, answered = 0, tried = 0, worked = 0 }) {
   if (tried >= NEED && worked < tried * AGREE) return 'mixed';
   return 'reads';
 }
+
+const CLAIMS = ['reads', 'works', 'mixed'];
+/**
+ * The step the owner still has to agree to before the list may say it, or ''. Five matching results can come from one person who
+ * makes up ids, so the counts alone never put "Connects", "Works" or "Mixed" on the public page.
+ */
+export function waitingStep(m) {
+  const now = stateOf(m);
+  return CLAIMS.includes(now) && now !== m.shown && !(now === 'reads' && m.shown === 'works') ? now : '';
+}
+/** What the public list says: the counts, held at "testing" until the owner has agreed. Falling back needs nobody. */
+export const publicState = (m) => (waitingStep(m) ? 'testing' : stateOf(m));
 
 /** The parts of a model that enough people's results agree on. */
 export function agreedParts(parts, testers) {

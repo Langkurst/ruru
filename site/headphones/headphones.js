@@ -40,7 +40,7 @@ function fill(m, needed) {
   row.dataset.state = m.state;
   [...row.querySelectorAll('.ht-lights i')].forEach((light, i) => light.classList.toggle('on', i < m.testers));
   const people = t('js.ht.count', { n: Math.min(m.testers, needed), needed });
-  const words = { reads: t('js.ht.reads'), works: t('js.ht.works'), mixed: t('js.ht.mixed') }[m.state] || people;
+  const words = { reads: t('js.ht.reads'), works: t('js.ht.works'), mixed: t('js.ht.mixed') }[m.state] || (m.testers >= needed ? t('js.ht.check', { n: m.testers }) : people);
   const state = row.querySelector('.ht-state');
   const more = m.state === 'reads' && m.tried > 0 ? t('js.ht.tried', { n: Math.min(m.worked, needed), needed }) : '';
   const own = row.classList.contains('mine') ? state.textContent : '';

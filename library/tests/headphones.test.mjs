@@ -25,7 +25,10 @@ function setup() {
   const person = (over) => { n++; return call('POST', '/api/test', { body: result({ install: install(n), ...over }), ip: `198.51.100.${n}` }); };
   const list = async () => (await call('GET', '/api/tests')).body.models;
   const admin = (method, path, body) => call(method, path, { body, headers: { 'x-admin-token': ADMIN } });
-  return { DB, call, person, list, admin, advance: (ms) => { clock += ms; } };
+  const decide = (body) => admin('POST', '/api/admin/tests/decide', body);
+  const look = async () => (await admin('GET', '/api/admin/tests')).body;
+  const rowsOf = async (key) => (await admin('GET', '/api/admin/tests?model=' + encodeURIComponent(key))).body.tests;
+  return { DB, call, person, list, admin, decide, look, rowsOf, advance: (ms) => { clock += ms; } };
 }
 const install = (i) => 'tester-' + String(i).padStart(14, '0');
 const heard = (h = 'yes', back = true) => [{ what: 'mode', heard: h, back }, { what: 'bass', heard: 'skipped', back: true }];
@@ -94,18 +97,74 @@ test('many people at the same moment are all counted, and one connection sending
   assert.equal((await t.list())[0].testers, 1);
 });
 
-test('"works" needs five people who heard it change; five who only looked is "reads"', async () => {
+const XM5 = 'sony:wh1000xm5';
+test('"works" needs five people who heard it change, and the owner to agree to each step', async () => {
   const s = setup();
   for (let i = 0; i < 4; i++) await s.person();
-  assert.equal((await s.list())[0].state, 'testing');
-  assert.deepEqual((await s.list())[0].parts, [], 'nothing is agreed before five people');
+  assert.equal((await s.look()).models[0].waiting, '', 'nothing to agree to yet');
+  assert.equal((await s.decide({ key: XM5, action: 'show', state: 'reads' })).status, 409);
   await s.person();
+  assert.equal((await s.list())[0].state, 'testing');
+  assert.deepEqual((await s.list())[0].parts, [], 'and the parts wait too');
+  assert.equal((await s.look()).models[0].waiting, 'reads');
+  assert.equal((await s.decide({ key: XM5, action: 'show', state: 'works' })).status, 409, 'only the step the counts give');
+  assert.equal((await s.decide({ key: XM5, action: 'show', state: 'reads' })).status, 200);
   assert.equal((await s.list())[0].state, 'reads');
   assert.deepEqual((await s.list())[0].parts, ['battery', 'modes', 'equaliser']);
-  for (let i = 0; i < 4; i++) await s.person({ tries: heard() });
-  assert.equal((await s.list())[0].state, 'reads');
-  await s.person({ tries: heard() });
+  for (let i = 0; i < 5; i++) await s.person({ tries: heard() });
+  assert.equal((await s.list())[0].state, 'testing', 'the next step waits as well');
+  await s.decide({ key: XM5, action: 'show', state: 'works' });
   assert.equal((await s.list())[0].state, 'works');
+  assert.equal((await s.look()).models[0].waiting, '');
+});
+
+test('one connection with made-up ids never makes the list say anything, and the owner can see and clear the results', async () => {
+  const s = setup();
+  for (let i = 1; i <= 6; i++) { await s.call('POST', '/api/test', { body: result({ install: install(i), tries: heard() }) }); s.advance(DAY); }
+  assert.equal((await s.list())[0].state, 'testing');
+  assert.equal((await s.look()).models[0].waiting, 'works');
+  const rows = await s.rowsOf(XM5);
+  assert.equal(rows.length, 6);
+  assert.ok(rows.every((r) => !('tester' in r)), 'the scrambled code stays in the database');
+  await s.decide({ key: XM5, action: 'show', state: 'works' });
+  for (const r of rows.slice(0, 2)) await s.decide({ id: r.id, action: 'remove' });
+  assert.equal((await s.list())[0].testers, 4);
+  await s.person({ tries: heard() });
+  assert.equal((await s.list())[0].state, 'testing', 'after a clear-out the owner is asked again');
+});
+
+test('the list falls back by itself, and a step down from "works" to "connects" needs nobody', async () => {
+  const s = setup();
+  for (let i = 0; i < 5; i++) await s.person({ tries: heard() });
+  await s.decide({ key: XM5, action: 'show', state: 'works' });
+  await s.person({ install: install(3) }); // the third person sends again, without the second test this time
+  assert.equal((await s.list())[0].state, 'reads');
+  await s.call('POST', '/api/test/remove', { body: { install: install(1), maker: 'Sony', model: 'WH-1000XM5' } });
+  assert.equal((await s.list())[0].state, 'testing');
+});
+
+test('one person has a different code for each model, and systems stay out until five testers', async () => {
+  const s = setup();
+  await s.call('POST', '/api/test', { body: result() });
+  await s.call('POST', '/api/test', { body: result({ model: 'WF-1000XM5' }) });
+  assert.equal(s.DB.raw.prepare('SELECT COUNT(DISTINCT tester) AS n FROM headphone_tests').get().n, 2);
+  assert.deepEqual((await s.list()).map((m) => m.systems), [{}, {}]);
+  for (let i = 0; i < 5; i++) await s.person({ install: install(50 + i) });
+  assert.deepEqual((await s.list())[0].systems, { windows: 6 });
+});
+
+test('one address can bring three new model names a day, and models on the list are not affected', async () => {
+  const s = setup();
+  const sent = [];
+  for (let i = 1; i <= 4; i++) sent.push((await s.call('POST', '/api/test', { body: result({ model: `ZZ-${i}Q` }) })).status);
+  assert.deepEqual(sent, [200, 200, 200, 429]);
+  assert.equal((await s.call('POST', '/api/test', { body: result() })).status, 200);
+});
+
+test('a firmware text that could be an address or a serial number is dropped, real versions are kept', () => {
+  const fw = (firmware) => readResult(result({ firmware })).firmware;
+  for (const v of ['04aabbccddee', '0123456789012345', '04-aa-bb-cc-dd-ee', '1.0-1234567']) assert.equal(fw(v), '', v);
+  for (const v of ['1.6.7+g6ebabd2', '10.12.12+ga927c9a', '1.0.4+g1234567', '2.3.1', '01.91', '8.2.20-11538']) assert.equal(fw(v), v);
 });
 
 test('results that do not match say so', () => {
@@ -142,18 +201,42 @@ test('odd results reach the owner: something not put back, and someone who disag
   assert.equal((await s.list())[0].testers, 5);
 });
 
-test('blocking a model removes it and keeps it out, without saying so', async () => {
+test('blocking a model hides it and takes no more, without saying so, and can be undone', async () => {
+  const s = setup();
+  for (let i = 0; i < 5; i++) await s.person({ tries: heard() });
+  await s.decide({ key: XM5, action: 'show', state: 'works' });
+  assert.equal((await s.decide({ key: XM5, action: 'block' })).status, 200);
+  assert.deepEqual(await s.list(), []);
+  assert.deepEqual((await s.person({ tries: heard() })).body, { ok: true, counted: false });
+  assert.equal((await s.rowsOf(XM5)).length, 5, 'the honest results are still there');
+  await s.decide({ key: XM5, action: 'unblock' });
+  assert.equal((await s.list())[0].testers, 5);
+  assert.equal((await s.list())[0].state, 'testing', 'and the owner agrees to the step again');
+});
+
+test('a blocked name nobody knows goes back to waiting, not onto the list', async () => {
   const s = setup();
   await s.person({ model: 'WH-Nonsense 1' });
-  const [t] = (await s.admin('GET', '/api/admin/tests')).body.tests;
-  await s.admin('POST', '/api/admin/tests/decide', { id: t.id, action: 'block' });
-  assert.deepEqual((await s.person({ model: 'WH-Nonsense 1' })).body, { ok: true, counted: false });
-  assert.equal(s.DB.raw.prepare('SELECT COUNT(*) AS n FROM headphone_tests').get().n, 0);
+  const key = 'sony:whnonsense1';
+  await s.decide({ key, action: 'block' });
+  assert.deepEqual((await s.look()).tests, [], 'a blocked model asks for nothing');
+  assert.equal((await s.look()).models[0].status, 'blocked');
+  await s.decide({ key, action: 'unblock' });
+  assert.deepEqual(await s.list(), []);
+  assert.equal((await s.look()).tests[0].flag, 'new');
+});
+
+test('decisions that make no sense are refused', async () => {
+  const s = setup();
+  for (const [body, status] of [[{ key: 'no:such', action: 'block' }, 404], [{ key: 5, action: 'block' }, 400], [{ key: "x' OR 1", action: 'block' }, 400], [{ key: XM5, action: 'ok' }, 400], [{ id: 'aaaaaaaaaaaa', action: 'block' }, 400], [{}, 400]]) assert.equal((await s.decide(body)).status, status, JSON.stringify(body));
+  assert.equal((await s.admin('GET', '/api/admin/tests?model=' + encodeURIComponent('<b>'))).status, 400);
 });
 
 test('the owner routes need the token', async () => {
   const s = setup();
   assert.equal((await s.call('GET', '/api/admin/tests')).status, 401);
+  assert.equal((await s.call('GET', '/api/admin/tests?model=sony:wh1000xm5')).status, 401);
+  assert.equal((await s.call('POST', '/api/admin/tests/decide', { body: { key: XM5, action: 'show', state: 'works' } })).status, 401);
   assert.equal((await s.call('POST', '/api/admin/tests/decide', { body: { id: 'aaaaaaaaaaaa', action: 'ok' } })).status, 401);
 });
 

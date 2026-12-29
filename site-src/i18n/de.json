@@ -314,7 +314,7 @@
   "ht.meta.title": "Mit Ruru getestete Kopfhörer",
   "ht.meta.description": "Sieh nach, welche Kopfhörer von Bose, Sony, Sennheiser, Soundcore, JBL und anderen schon mit Ruru getestet wurden und wie du deine testest.",
   "ht.title": "Hat schon jemand deine getestet?",
-  "ht.intro": "Ruru hat Code für jedes Modell auf dieser Liste, aber mir gehört nur ein Paar. Für die anderen braucht es ihre Besitzer. Wenn fünf Leute dasselbe Modell testen und ihre Ergebnisse übereinstimmen, steht es hier.",
+  "ht.intro": "Ruru hat Code für jedes Modell auf dieser Liste, aber mir gehört nur ein Paar. Für die anderen braucht es ihre Besitzer. Wenn fünf Leute dasselbe Modell testen und ihre Ergebnisse übereinstimmen, sehe ich sie durch, und dann steht es hier.",
   "ht.howTitle": "So testest du deine Kopfhörer",
   "ht.step1": "Öffne in Ruru „Werkzeuge“ und drücke „Meine Kopfhörer testen“. Der Test liest nur, was deine Kopfhörer können. Er ändert nichts.",
   "ht.step2": "Sieh dir an, was er gefunden hat. Alles, was gesendet würde, steht auf dem Bildschirm.",
@@ -329,11 +329,12 @@
   "ht.none": "Noch niemand",
   "ht.mine": "Das habe ich unter Windows getestet",
   "js.ht.count": "{n} von {needed} Testern",
+  "js.ht.check": "{n} Tester. Ich prüfe ihre Ergebnisse",
   "js.ht.reads": "Verbindet sich",
   "js.ht.works": "Funktioniert",
   "js.ht.mixed": "Gemischte Ergebnisse",
   "js.ht.tried": "Einstellungen geändert: {n} von {needed}",
   "js.ht.error": "Die neuesten Zahlen konnten nicht geladen werden. Die Liste der Modelle stimmt trotzdem.",
   "priv.test.title": "Kopfhörertests",
-  "priv.test.p": "Wenn du nach einem Test auf „Senden“ drückst, speichert diese Website Hersteller und Modell, die Firmware-Version, dein System und deine Ruru-Version, welche Einstellungen geantwortet haben, deine Antworten im zweiten Test und den Tag. Dazu kommt ein verschlüsselter Code aus einer Zufalls-ID, die sich die App ausgedacht hat, damit jeder nur einmal zählt. Nicht gespeichert werden dein Name, der eigene Name deiner Kopfhörer, die Bluetooth-Adresse, die Seriennummer und deine IP-Adresse. Mit „Zurücknehmen“ in der App löschst du dein Ergebnis. Nach etwa 18 Monaten werden Ergebnisse gelöscht."
+  "priv.test.p": "Wenn du nach einem Test auf „Senden“ drückst, speichert diese Website Hersteller und Modell, die Firmware-Version, dein System und deine Ruru-Version, wie viele Fragen deine Kopfhörer beantwortet haben, welche Einstellungen sie haben und welche nicht, deine Antworten im zweiten Test und den Tag. Dazu kommt ein verschlüsselter Code aus einer Zufalls-ID, die sich die App ausgedacht hat, damit jeder nur einmal zählt, und für etwa zwei Tage einer aus deiner IP-Adresse, um wiederholte Versuche zu stoppen. Nicht gespeichert werden dein Name, der eigene Name deiner Kopfhörer, die Bluetooth-Adresse, die Seriennummer und die IP-Adresse selbst. Mit „Zurücknehmen“ in der App löschst du dein Ergebnis. Nach etwa 18 Monaten wird ein Ergebnis gelöscht, sobald das nächste eintrifft."
 }

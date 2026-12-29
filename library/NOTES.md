@@ -299,12 +299,15 @@ The app's Tools page has a "Test my headphones" button. When someone presses Sen
 `library/src/headphones.mjs` has the exact fields and the rules. There is no free text beside the model name, and a field nobody expects refuses the whole result.
 A result only moves counts on the public list. It never changes the app, and no code or setting comes from it.
 
-- **One person, one count.** `tester` is an HMAC of a random id the app keeps only for this (not the upvote id). A newer result from the same person replaces the older one. One connection adds one new person a day to a model.
+- **One person, one count.** `tester` is an HMAC of the model and a random id the app keeps only for this (not the upvote id), so two models tested by one person don't share a code. A newer result from the same person replaces the older one. One connection adds one new person a day to a model.
 - **What the list says.** Nothing stronger than "n of 5 testers" until 5 people's results match (`NEED`), with at most 1 in 5 disagreeing (`AGREE`). "Connects" means the headphones answered. "Works" also needs 5 people who changed settings in the second test and heard it.
-- **What the owner sees.** Only the odd ones, on `/admin` under Headphone tests: a model that isn't in `library/src/models.mjs`, a setting that wasn't put back, or a result that goes against what most people got. A new model stays off the public list until the owner adds it. "Block" removes a model and keeps it out.
+- **The owner agrees to each step.** Reaching five isn't enough on its own, because one person can make up five ids over five days. The model goes to the top of `/admin`, Headphone tests, with a Show button, and the public page says "I'm checking their results" until it's pressed. If the counts fall back later, the list falls back by itself.
+- **What the owner sees.** Models with a step waiting, then the odd results: a model that isn't in `library/src/models.mjs`, a setting that wasn't put back, or a result that goes against what most people got. A new model stays off the public list until the owner adds it. "See all results" opens every result for a model, and each can be removed. "Block" hides a model and takes no more results. The ones it has are kept, so it can be undone.
 - **What is kept.** `headphone_tests` holds a day number and no time, address or id. Results past 550 days go when the next result arrives, five models at a time.
 - **Taking it back.** `POST /api/test/remove {install, maker, model}`. The answer is the same whether there was a result or not.
-- **Limits.** 20 results and 20 removals a day for one address, 1,000 new results a day for the site, 200 new models waiting.
+- **Firmware.** A version that could be a Bluetooth address or a serial number is stored empty.
+- **Systems.** `/api/tests` leaves out which systems people used until a model has five testers.
+- **Limits.** 3 new model names, 20 results and 20 removals a day for one address, 1,000 new results a day for the site, 200 new models waiting.
 
 The page is `site-src/pages/headphones.html`. The models are written into it at build time, so it works without scripts; `site/headphones/headphones.js` adds the counts from `GET /api/tests` (cached for 5 minutes).
 After changing the models in the app: `node library/seed/extract-models.mjs`, `node library/seed/build-models.mjs`, `node site-src/build.mjs`.

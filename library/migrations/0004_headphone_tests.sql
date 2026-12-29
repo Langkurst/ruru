@@ -1,10 +1,12 @@
 -- Results of "Test my headphones". One row per person and model; a newer result from the same person replaces the older one.
--- tester is HMAC(random id the app made up once), so the id itself is never kept. day is a day number, never a time.
+-- tester is HMAC(model | random id the app made up once): the id itself is never kept, and one person's rows for two models don't share a code.
+-- day is a day number, never a time.
 CREATE TABLE IF NOT EXISTS headphone_models (
   key        TEXT PRIMARY KEY,                       -- "sony:wh1000xm5"
   maker      TEXT NOT NULL,
   model      TEXT NOT NULL,
   status     TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('live', 'new', 'blocked')),
+  shown      TEXT NOT NULL DEFAULT '' CHECK (shown IN ('', 'reads', 'works', 'mixed')), -- what the owner has agreed the public list may say
   testers    INTEGER NOT NULL DEFAULT 0,             -- everything from here down is counted again from headphone_tests on each change
   answered   INTEGER NOT NULL DEFAULT 0,
   tried      INTEGER NOT NULL DEFAULT 0,
@@ -34,5 +36,4 @@ CREATE TABLE IF NOT EXISTS headphone_tests (
   UNIQUE (model_key, tester)
 );
 CREATE INDEX IF NOT EXISTS headphone_tests_day ON headphone_tests (day);
-CREATE INDEX IF NOT EXISTS headphone_tests_tester ON headphone_tests (tester);
 CREATE INDEX IF NOT EXISTS headphone_tests_flag ON headphone_tests (flag, day) WHERE flag <> '';

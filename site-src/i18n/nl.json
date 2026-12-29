@@ -314,7 +314,7 @@
   "ht.meta.title": "Koptelefoons getest met Ruru",
   "ht.meta.description": "Bekijk welke koptelefoons van Bose, Sony, Sennheiser, Soundcore, JBL en andere merken al door eigenaars met Ruru zijn getest, en hoe je de jouwe test.",
   "ht.title": "Heeft iemand de jouwe al getest?",
-  "ht.intro": "Ruru heeft code voor elk model op deze lijst, maar ik heb er zelf maar één. Voor de rest zijn de eigenaars nodig. Als vijf mensen hetzelfde model testen en hun resultaten overeenkomen, staat dat hier.",
+  "ht.intro": "Ruru heeft code voor elk model op deze lijst, maar ik heb er zelf maar één. Voor de rest zijn de eigenaars nodig. Als vijf mensen hetzelfde model testen en hun resultaten overeenkomen, kijk ik ze na en dan staat het hier.",
   "ht.howTitle": "Zo test je de jouwe",
   "ht.step1": "Open Hulpmiddelen in Ruru en druk op Mijn koptelefoon testen. De test leest alleen wat je koptelefoon kan. Er verandert niets.",
   "ht.step2": "Bekijk wat er gevonden is. Alles wat verstuurd zou worden staat op het scherm.",
@@ -329,11 +329,12 @@
   "ht.none": "Nog niemand",
   "ht.mine": "Deze heb ik zelf getest op Windows",
   "js.ht.count": "{n} van {needed} testers",
+  "js.ht.check": "{n} testers. Ik kijk hun resultaten na",
   "js.ht.reads": "Maakt verbinding",
   "js.ht.works": "Werkt",
   "js.ht.mixed": "Wisselende resultaten",
   "js.ht.tried": "Instellingen veranderd: {n} van {needed}",
   "js.ht.error": "De laatste aantallen konden niet worden geladen. De lijst met modellen klopt nog wel.",
   "priv.test.title": "Koptelefoontests",
-  "priv.test.p": "Als je na een test op Versturen drukt, bewaart deze site het merk en model, de firmwareversie, je systeem en je Ruru-versie, welke instellingen antwoord gaven, je antwoorden in de tweede test en de dag. Ook wordt een versleutelde code bewaard, gemaakt van een willekeurig id dat de app heeft bedacht, zodat iedereen één keer telt. Je naam, de eigen naam van je koptelefoon, het Bluetooth-adres, het serienummer en je IP-adres worden niet bewaard. Met Terugnemen in de app verwijder je je resultaat. Resultaten worden na ongeveer 18 maanden verwijderd."
+  "priv.test.p": "Als je na een test op Versturen drukt, bewaart deze site het merk en model, de firmwareversie, je systeem en je Ruru-versie, hoeveel vragen je koptelefoon beantwoordde, welke instellingen hij wel en niet heeft, je antwoorden in de tweede test en de dag. Ook wordt een versleutelde code bewaard, gemaakt van een willekeurig id dat de app heeft bedacht, zodat iedereen één keer telt, en ongeveer twee dagen lang een code van je IP-adres, om herhaalde pogingen te stoppen. Je naam, de eigen naam van je koptelefoon, het Bluetooth-adres, het serienummer en het IP-adres zelf worden niet bewaard. Met Terugnemen in de app verwijder je je resultaat. Na ongeveer 18 maanden wordt een resultaat verwijderd zodra het volgende binnenkomt."
 }

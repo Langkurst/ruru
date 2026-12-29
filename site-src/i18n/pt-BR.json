@@ -314,7 +314,7 @@
   "ht.meta.title": "Fones testados com o Ruru",
   "ht.meta.description": "Veja quais fones Bose, Sony, Sennheiser, Soundcore, JBL e outros já foram testados com o Ruru por quem os tem, e como testar os seus.",
   "ht.title": "Alguém já testou os seus?",
-  "ht.intro": "O Ruru tem código para todos os modelos desta lista, mas eu só tenho um deles. Os outros precisam de quem os tem. Quando cinco pessoas testam o mesmo modelo e os resultados batem, isso aparece aqui.",
+  "ht.intro": "O Ruru tem código para todos os modelos desta lista, mas eu só tenho um deles. Os outros precisam de quem os tem. Quando cinco pessoas testam o mesmo modelo e os resultados batem, eu confiro e então isso aparece aqui.",
   "ht.howTitle": "Como testar os seus",
   "ht.step1": "Abra Ferramentas no Ruru e toque em Testar meus fones. Ele só lê o que os seus fones sabem fazer. Não muda nada.",
   "ht.step2": "Veja o que ele encontrou. Tudo o que seria enviado está na tela.",
@@ -329,11 +329,12 @@
   "ht.none": "Ninguém ainda",
   "ht.mine": "Este eu testei no Windows",
   "js.ht.count": "{n} de {needed} pessoas",
+  "js.ht.check": "{n} pessoas. Estou conferindo os resultados",
   "js.ht.reads": "Conecta",
   "js.ht.works": "Funciona",
   "js.ht.mixed": "Resultados diferentes",
   "js.ht.tried": "Ajustes mudados: {n} de {needed}",
   "js.ht.error": "Não foi possível carregar os números mais recentes. A lista de modelos continua certa.",
   "priv.test.title": "Testes de fones",
-  "priv.test.p": "Se você tocar em Enviar depois de um teste, este site guarda a marca e o modelo, a versão do firmware, o seu sistema e a sua versão do Ruru, quais ajustes responderam, as suas respostas no segundo teste e o dia. Também guarda um código embaralhado feito a partir de um id aleatório que o app inventou, para que cada pessoa conte uma vez só. Ele não guarda o seu nome, o nome dado aos fones, o endereço Bluetooth, o número de série nem o seu endereço IP. Retirar, no app, apaga o seu resultado. Os resultados são apagados depois de cerca de 18 meses."
+  "priv.test.p": "Se você tocar em Enviar depois de um teste, este site guarda a marca e o modelo, a versão do firmware, o seu sistema e a sua versão do Ruru, quantas perguntas os seus fones responderam, quais ajustes eles têm e quais não têm, as suas respostas no segundo teste e o dia. Também guarda um código embaralhado feito a partir de um id aleatório que o app inventou, para que cada pessoa conte uma vez só, e outro feito a partir do seu endereço IP, por cerca de dois dias, para barrar tentativas repetidas. Ele não guarda o seu nome, o nome dado aos fones, o endereço Bluetooth, o número de série nem o endereço IP em si. Retirar, no app, apaga o seu resultado. Depois de cerca de 18 meses, um resultado é apagado quando chega o próximo."
 }
