@@ -79,9 +79,9 @@
 </div>
 <div class="g">
 <div>
-<label>Email<input id="e" type="email" autocomplete="email" maxlength="200" aria-describedby="eh" required>
+<label>Email<input id="e" type="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" autocomplete="email" maxlength="200" aria-describedby="eh" required>
 </label>
-<p class="dim hint-e" id="eh">I’ll only use this for news about Ruru, and I won’t share it.</p>
+<p class="dim hint-e" id="eh">I’ll only use this for news about Ruru, and I won’t share it. Your browser locks it before sending.</p>
 </div>
 <label>Your headphones (make and model)<input id="hp" maxlength="100" required>
 </label>
@@ -92,7 +92,7 @@
 </fieldset>
 <fieldset>
 <legend>Which of these do you want most?</legend>
-<div class="o" data-n="want">Headphones that change by themselves for calls, work and music|Change noise cancelling without my phone|Better sound for my exact headphones|An owl on my screen that dances to my music|A place to talk and swap settings with other owners|Something else</div>
+<div class="o" data-n="want">Headphones that change by themselves for calls, work and music|Change noise cancelling without my phone|Better sound for my exact headphones|An owl on my screen that dances to my music|A place to talk and swap settings with other owners|It keeps my details private|Something else</div>
 <p class="dim">Some of these are planned and not built yet.</p>
 </fieldset>
 <fieldset>
@@ -108,11 +108,18 @@
 </label>
 <label class="trap" aria-hidden="true">Website<input id="web" tabindex="-1" autocomplete="off">
 </label>
-<p class="dim">Your email, headphones and answers are kept until you ask me to delete them. Reply to any email about Ruru and I’ll take you off the list.</p>
 <button class="go-btn">Join the waiting list</button>
 <p class="msg" role="status">
 </p>
 </form>
+</section>
+
+<section class="wrap keep" id="your-details">
+<h2 class="nh">Your email and answers</h2>
+<div>
+<p>This website stores them locked, and it has no way to open them. I have the only keys. When I email you, though, an email service has to see your address to deliver it.</p>
+<p>Next to each sign-up I keep the day you joined and a scrambled code made from your email address, so nobody ends up on the list twice. Your IP address gets a code too, and it caps how many times one connection can try in a day. That one stays until the first sign-up of the next day. I delete sign-ups after about 18 months. If you want to go sooner, email [RURU CONTACT ADDRESS].</p>
+</div>
 </section>
 </main>
 <footer class="wrap" id="about">

@@ -48,9 +48,9 @@ button.go-btn{justify-self:start;min-height:56px;padding:0 32px;font-size:18px}
 .done div{align-self:center;display:grid;gap:20px;justify-items:start;padding:clamp(28px,5vw,72px)}.done p{font-size:19px;line-height:29px;color:var(--smoke)}
 .done a:not(.pal),footer a{text-decoration:underline;text-decoration-color:var(--ember);text-decoration-thickness:2px;text-underline-offset:4px}
 .pal{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:var(--ash-2);color:#fff;font-weight:600;font-size:16px;text-decoration:none;transition:background-color .18s}.pal:hover{background:#3a3738}
-footer.wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 72px;padding-bottom:96px}
+footer.wrap,.keep{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 72px}footer.wrap{padding-bottom:96px}.keep p{margin-bottom:18px;color:var(--smoke)}
 footer p{margin-bottom:18px;color:var(--smoke)}footer p:first-child{font-size:clamp(20px,1.8vw,25px);line-height:1.45;color:#fff}footer .sign{font:400 18px/24px var(--head);-webkit-text-stroke:.3px currentColor;color:#fff}footer .dim{font-size:15px;line-height:23px;color:var(--smoke-2)}
-@media(max-width:899px){.pair,footer.wrap,.form.done{grid-template-columns:minmax(0,1fr)}.done img{min-height:0;aspect-ratio:1.25}}
+@media(max-width:899px){.pair,footer.wrap,.keep,.form.done{grid-template-columns:minmax(0,1fr)}.done img{min-height:0;aspect-ratio:1.25}}
 @media(max-width:719px){nav{width:calc(100% - 32px);justify-content:space-between;gap:8px;padding-left:12px}nav .opt{display:none}.hero{padding:36px 16px 0}.lead{font-size:17px;line-height:26px}.cta .go-btn,button.go-btn{width:100%}.hero .scene{width:100vw;margin-top:-14px}.wrap{padding-inline:16px}.g{grid-template-columns:minmax(0,1fr)}.form{padding:32px 18px;border-radius:22px;gap:32px}.shot div{padding:26px 0 0 22px;border-radius:22px}.o label{flex:1 1 100%}}
 @media(prefers-reduced-motion:no-preference){html.js .sr{opacity:0;transform:translateX(60px)}html.js .sr.in{opacity:1;transform:none;transition:opacity .6s var(--house),transform .95s var(--house)}html.js .sr.now{transition:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.o label,.o label::before{transition:none}}

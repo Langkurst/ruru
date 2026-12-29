@@ -119,7 +119,7 @@ functions/api/[[path]].js      the only Function: calls route() in library/src/a
 library/src/api.mjs            all handlers, rate limit, admin check
 library/src/eqcore.mjs         the validator, the safety rule, the curve maths, code writing
 library/src/text.mjs, wordlist.mjs, crypto.mjs   free-text checks, the word-filter data, the owner tag and hashes
-library/migrations/0001_init.sql, 0002_community_v2.sql, 0003_waitlist.sql
+library/migrations/0001_init.sql, 0002_community_v2.sql, 0003_waitlist.sql, 0005_sealed_list.sql
 library/seed/import.mjs        AutoEq seed importer (format below)
 library/tests/*.test.mjs       122 tests: node --test "library/tests/*.test.mjs"  (needs Node 24: it uses node:sqlite as a fake D1)
 library/dev.vars.example       copy to .dev.vars for local runs (test Turnstile keys, dev-only secrets)
@@ -288,7 +288,10 @@ Not covered: the real Cloudflare runtime, the real Turnstile, `caches.default` o
 
 ## Waiting list
 
-`site/waitlist/` (English only, hand-written, not made by `site-src`) posts to `POST /api/waitlist {email, headphones, now, want, held, bud, more?}`.
-Each email is kept once in the `waitlist` table with the answers. Five tries a day for one address, 500 sign-ups a day for the site.
+`site/waitlist/` (English only, hand-written, not made by `site-src`) posts to `POST /api/waitlist {box, tag}`.
+The page locks each sign-up in the visitor's browser with two public keys (`site/waitlist/keys.js`) before sending it. The format is age (age-encryption.org) through its own library, bundled as `site/waitlist/seal.js`.
+The API (`src/sealed-list.mjs`) only ever sees the locked box, and saves it in `sealed_list`. The private keys are not on the site, in this repository or in Cloudflare.
+Five tries a day for one connection, 500 sign-ups a day for the site. Rows are deleted 550 days after joining, when the next sign-up arrives. `LIBRARY_SECRET` must be 32 characters or more, or the list answers 423.
 No answer of the API shows who is on the list. Read or delete rows with `npx wrangler@4 d1 execute ruru-library --remote --command "..."`.
-Apply `0003_waitlist.sql` before the page is deployed.
+Apply `0005_sealed_list.sql` before the page is deployed, and run `node site-src/ready.mjs`, which stops a publish while the page still has a placeholder in it.
+The older `waitlist` table (0003) is no longer written to.

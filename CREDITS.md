@@ -22,6 +22,7 @@ Ruru stands on other people's careful work. Thank you.
 | [Figtree](https://github.com/erikdkennedy/figtree) | The website's text (`site/fonts/OFL.txt`). | SIL OFL 1.1 |
 | [Monaspace Neon](https://github.com/githubnext/monaspace) | Figures and status lines, cut down and renamed "Ruru Mono" as the licence asks for its reserved name (`third_party/monaspace/OFL.txt`). | SIL OFL 1.1 |
 | [Urbanist](https://github.com/coreyhu/Urbanist) and [Figtree](https://github.com/erikdkennedy/figtree) | The waiting list page (`third_party/urbanist/OFL.txt`, `third_party/figtree/OFL.txt`). | SIL OFL 1.1 |
+| [age-encryption](https://github.com/FiloSottile/typage) and the noble libraries it uses | Locks a waiting list sign-up in the visitor's browser before it is sent (`site/waitlist/seal.js`, `third_party/age-encryption/LICENSE.txt`). | BSD 3-Clause, and MIT for noble |
 | [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform), [Kotlin](https://kotlinlang.org), [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines), [kotlinx-io](https://github.com/Kotlin/kotlinx-io) | The app framework and language. | Apache 2.0 |
 | [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime) | Time zones and daylight saving in the night schedule and alarms. | Apache 2.0 |
 | [JNA](https://github.com/java-native-access/jna) | Bluetooth sockets on Windows and Linux. | Apache 2.0 / LGPL 2.1 (Apache chosen) |
