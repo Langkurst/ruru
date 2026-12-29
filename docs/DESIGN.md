@@ -429,7 +429,7 @@ website's tokens, type and dial are in `site/night.css`; its sections are in `si
 - **Motion:** house curve `cubic-bezier(.116, .418, .13, .98)`, 850 ms on arrival. The lights come on, the dial turns up to 7, and the
   owl blinks now and then. Menu links glide to their section. Reduced motion lands on the finished page at once, and without
   JavaScript the still owl shows.
-- **The headline names the result** ("Change your noise cancelling from your computer."), and joining the waiting list is the one main
+- **The headline leads with the owl** ("Meet the owl that runs your headphones.", picked by the maker), the line under it names the result, and joining the waiting list is the one main
   button. Downloads have their own page.
 - **The waiting list page** shares the dial. Its Discord invite stays hidden until the server is open (`CHAT` in
   `site/waitlist/waitlist.js`, and the comment in both footers).

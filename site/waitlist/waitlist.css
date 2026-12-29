@@ -55,3 +55,4 @@ footer p{margin-bottom:18px;color:var(--smoke)}footer p:first-child{font-size:cl
 @media(prefers-reduced-motion:no-preference){html.js .sr{opacity:0;transform:translateX(60px)}html.js .sr.in{opacity:1;transform:none;transition:opacity .6s var(--house),transform .95s var(--house)}html.js .sr.now{transition:none}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.o label,.o label::before{transition:none}}
 .done h2:focus{outline:0}
+fieldset .dim{margin-top:12px;font-size:15px;line-height:22px}

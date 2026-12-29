@@ -4,7 +4,7 @@
 const CHAT='';
 if(CHAT){const c=document.querySelector('.chat');c.querySelector('a').href=CHAT;c.hidden=false}
 const $=s=>document.querySelector(s),E='cubic-bezier(.116,.418,.13,.98)',CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-$('h1').innerHTML='Change your noise cancelling from your computer'.split(' ').map(w=>`<span aria-hidden="true">${[...w].map(c=>`<i>${c}</i>`).join('')}</span>`).join(' ');
+$('h1').innerHTML='Meet the owl that runs your headphones'.split(' ').map(w=>`<span aria-hidden="true">${[...w].map(c=>`<i>${c}</i>`).join('')}</span>`).join(' ');
 document.querySelectorAll('.o').forEach(o=>o.innerHTML=o.textContent.split('|').map((t,i)=>`<label><input type="radio" name="${o.dataset.n}" id="${o.dataset.n}${i}" value="${t}">${t}</label>`).join(''));
 const say=t=>$('.msg').textContent=t,show=(e,b)=>e.scrollIntoView({block:b,behavior:CALM?'auto':'smooth'});
 $('form').onsubmit=async e=>{e.preventDefault();const f=e.target,bad=[...f.querySelectorAll('[required]')].filter(i=>{const b=!i.value.trim()||!i.checkValidity();i.setAttribute('aria-invalid',b);return b});
