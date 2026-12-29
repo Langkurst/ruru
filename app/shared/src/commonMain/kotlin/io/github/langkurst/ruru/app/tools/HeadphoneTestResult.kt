@@ -72,10 +72,16 @@ object TestWire {
 
     private val modelLike = Regex("^[A-Za-z0-9][A-Za-z0-9 .,+()/&-]{1,59}$")
     private val firmwareLike = Regex("^\\d[0-9A-Za-z.+_-]{0,23}$")
+    private val buildCode = Regex("\\+g[0-9a-f]{7,10}$", RegexOption.IGNORE_CASE)
+    private val addressOrSerial = Regex("[0-9a-f]{12}|\\d{7}|([0-9a-f]{2}[-._]){5}[0-9a-f]{2}", RegexOption.IGNORE_CASE)
     private val versionLike = Regex("^\\d{1,3}\\.\\d{1,3}(\\.\\d{1,3})?")
     private val spaces = Regex("\\s+")
     private val answeredLine = Regex(": \\d+ bytes")
     private val silent = listOf("no answer", "not listed", "not reported", "off or out of range")
+
+    /** The version as the headphones gave it, or nothing when it could be a Bluetooth address or a serial number. The server checks the same way. */
+    fun firmwareOf(text: String?): String =
+        text?.trim()?.takeIf { firmwareLike.matches(it) && !addressOrSerial.containsMatchIn(it.replace(buildCode, "")) }.orEmpty()
 
     /** What a look at the headphones in [state] found, given the [lines] of the read-only scan (none when there is nothing to scan). */
     fun resultOf(state: AppState, lines: List<String>, appVersion: String, masking: () -> ReportMasking = { ReportMasking.forState(state) }): TestResult {
@@ -86,7 +92,7 @@ object TestWire {
         return TestResult(
             maker = makerOf(summary),
             model = modelOf(summary, masking),
-            firmware = state.headset.info?.firmwareVersion?.trim()?.takeIf { firmwareLike.matches(it) }.orEmpty(),
+            firmware = firmwareOf(state.headset.info?.firmwareVersion),
             system = when (state.platformName) {
                 "Windows" -> "windows"
                 "macOS" -> "macos"

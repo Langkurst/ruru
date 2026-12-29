@@ -36,8 +36,9 @@ back under a result of Test my headphones.
   goes with it, so one person counts once. It is not the same number as the one for Upvote. Your name, the name
   you gave your headphones, Bluetooth addresses, serial numbers and the answers themselves are not sent.
 - The website keeps a result for about 18 months, with the day it arrived and a scrambled code made from that
-  random number. A scrambled code made from your IP address is kept for two days, to stop repeated tries. The
-  public list shows only counts for each model. Take it back deletes your result.
+  random number and the model. After that it is deleted when the next result comes in. A scrambled code made from
+  your IP address is kept for about two days, to stop repeated tries. The public list shows only counts for each
+  model, and which systems people used once five people have tested it. Take it back deletes your result.
 - The second test is optional. It changes your listening mode, bass and volume where your headphones allow it,
   one at a time, and puts each one back. The volume only goes down. If Ruru closes in the middle, a note on this
   device remembers the one setting it changed, so Ruru can put it back when the headphones next connect.

@@ -102,8 +102,8 @@ QC Earbuds II, QC Earbuds (2020), Ultra Open Earbuds and Noise Cancelling Headph
 
 If you have any of these, or headphones from another maker in the table, a test helps a lot: open Tools in
 Ruru (More on a phone) and press **Test my headphones**. It only looks, it changes nothing, and you see
-everything it found before you decide to send it. When five people's results for a model match, the
-[headphones list](https://ruru-app.pages.dev/headphones/) says so.
+everything it found before you decide to send it. When five people's results for a model match and I've looked
+them over, the [headphones list](https://ruru-app.pages.dev/headphones/) says so.
 
 ## Install
 

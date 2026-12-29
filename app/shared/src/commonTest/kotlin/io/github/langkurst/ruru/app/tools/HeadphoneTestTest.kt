@@ -116,6 +116,12 @@ class HeadphoneTestTest {
     private fun HeadphoneTest.asked(part: TestPart) = await("asked about $part") { val p = it.phase; p is TestPhase.Trying && p.moment == TestPhase.Moment.ASKING && p.step.part == part }
 
     @Test
+    fun `a firmware text that could be an address or a serial number is left out`() {
+        for (v in listOf("04aabbccddee", "0123456789012345", "04-aa-bb-cc-dd-ee", "1.0-1234567", "my words", null)) assertEquals("", TestWire.firmwareOf(v), "$v")
+        for (v in listOf("1.6.7+g6ebabd2", "10.12.12+ga927c9a", "1.0.4+g1234567", "2.3.1", "01.91", "8.2.20-11538")) assertEquals(v, TestWire.firmwareOf(v))
+    }
+
+    @Test
     fun `the first test sends the headphones nothing and counts what they answered`() {
         val h = FakeHeadset()
         val result = test(h).looked()
