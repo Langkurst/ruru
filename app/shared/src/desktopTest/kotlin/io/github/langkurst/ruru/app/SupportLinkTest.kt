@@ -5,19 +5,21 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The Support link lives in three places; this keeps them on the same page. */
+/** The tip link can be hidden in the README, the website or the Sponsor button. Wherever it does show, it's the app's page. */
 class SupportLinkTest {
     private val root: File = generateSequence(File(System.getProperty("user.dir")).absoluteFile) { it.parentFile }
         .first { File(it, "settings.gradle.kts").isFile }
 
     @Test
-    fun `the app, the README, the website and GitHub's Sponsor button point at the same Ko-fi page`() {
+    fun `every Ko-fi link in the README, the website and the Sponsor button is the page the app opens`() {
         assertTrue(SUPPORT_URL.startsWith("https://ko-fi.com/"), SUPPORT_URL)
         val page = SUPPORT_URL.removePrefix("https://ko-fi.com/")
-        assertTrue(SUPPORT_URL in File(root, "README.md").readText(), "README.md does not link $SUPPORT_URL")
-        assertTrue(SUPPORT_URL in File(root, "site/index.html").readText(), "site/index.html does not link $SUPPORT_URL")
+        for (path in listOf("README.md", "site/index.html")) {
+            val links = Regex("https://ko-fi\\.com/[A-Za-z0-9_-]+").findAll(File(root, path).readText()).map { it.value }.toSet()
+            assertEquals(emptySet(), links - SUPPORT_URL, "$path links another Ko-fi page")
+        }
         val funding = File(root, ".github/FUNDING.yml").readLines().map { it.trim() }.firstOrNull { it.startsWith("ko_fi:") }
-        assertEquals("ko_fi: $page", funding)
+        assertTrue(funding == null || funding == "ko_fi:" || funding == "ko_fi: $page", "FUNDING.yml has $funding")
     }
 
     @Test
