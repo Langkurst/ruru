@@ -276,6 +276,14 @@ tasks.register<JavaExec>("hardwareCheck") {
     args(layout.buildDirectory.file("hardware-check-pending.txt").get().asFile.path)
 }
 
+// Runs both parts of Test my headphones on real headphones, reads each change back, and checks that everything ends as it began. Sends nothing online.
+tasks.register<JavaExec>("headphoneTestCheck") {
+    group = "ruru"
+    description = "Run Test my headphones on connected headphones and check that every setting is put back"
+    mainClass.set("io.github.langkurst.ruru.desktop.HeadphoneTestCheckKt")
+    classpath = sourceSets["main"].runtimeClasspath
+}
+
 // Class data sharing needs two archives, both made here once the app folder exists (Windows builds only).
 // jpackage's runtime has none (jlink strips java.exe and writes none), so:
 //   1. start Ruru in "dump" mode: the JVM writes a base archive for exactly this runtime and exits. Ruru.cfg
