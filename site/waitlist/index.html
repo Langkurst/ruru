@@ -73,8 +73,11 @@
 <h2>Waiting list</h2>
 <p class="dim">Your answers decide which headphones and features come first.</p>
 <div class="g">
-<label>Email<input id="e" type="email" autocomplete="email" maxlength="200" required>
+<div>
+<label>Email<input id="e" type="email" autocomplete="email" maxlength="200" aria-describedby="eh" required>
 </label>
+<p class="dim hint-e" id="eh">I’ll only use this for news about Ruru, and I won’t share it.</p>
+</div>
 <label>Your headphones (make and model)<input id="hp" maxlength="100" required>
 </label>
 </div>
@@ -99,7 +102,7 @@
 </label>
 <label class="trap" aria-hidden="true">Website<input id="web" tabindex="-1" autocomplete="off">
 </label>
-<p class="dim">Your email, headphones and answers are kept until you ask me to delete them. I’ll only use your email to send you information about Ruru. Reply to any of those emails and I’ll take you off the list.</p>
+<p class="dim">Your email, headphones and answers are kept until you ask me to delete them. Reply to any email about Ruru and I’ll take you off the list.</p>
 <button class="btn">Join the waiting list</button>
 <p class="msg" role="status">
 </p>

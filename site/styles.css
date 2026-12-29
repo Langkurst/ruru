@@ -110,16 +110,17 @@ body:lang(ko) { --sans: "Mona Sans", "Apple SD Gothic Neo", "Malgun Gothic", "No
 /* Long words (German, Dutch, Polish) may break at a hyphen; English stays as it is. */
 html:not(:lang(en)) main { hyphens: auto; }
 
-/* Buttons: every button is a pill. Primary is ink on night, secondary is bark with a hairline. */
+/* Buttons: 8px corners, the shape measured on outcrowd.io (8.6px corners, 43px high, 22px sides). Primary is ink on night,
+   secondary is bark with a hairline. Buttons inside the app picture stay as they are in the app (.appwin). */
 .pill, .button, .file {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-  height: 32px; padding: 0 14px; border-radius: 999px;
+  height: 32px; padding: 0 14px; border-radius: 8px;
   border: 1px solid var(--line); background: var(--bark); color: var(--ink);
   font: 500 13px/1 var(--sans); letter-spacing: .01em; text-decoration: none; white-space: nowrap; cursor: pointer;
   transition: background-color 160ms var(--ease), transform 160ms var(--ease);
 }
 .pill.primary, .button { background: var(--ink); color: var(--night); border-color: transparent; }
-.pill.big, .button { height: 44px; padding: 0 22px; font-size: 16px; font-weight: 400; }
+.pill.big, .button { height: 48px; padding: 0 24px; font-size: 16px; font-weight: 500; }
 .pill.sm { height: 26px; padding: 0 10px; font-size: 12px; }
 .pill:hover, .file:hover { background: color-mix(in srgb, var(--bark) 80%, var(--ink)); }
 .pill.primary:hover, .button:hover { background: color-mix(in srgb, var(--ink) 86%, var(--night)); }
@@ -259,7 +260,7 @@ section { scroll-margin-top: 16px; }
 .appwin button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .appwin button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 6px; }
 .appwin { --pg: 32px; }
-.appwin .pill { border: 1px solid var(--line); background: transparent; transition: background-color var(--base) var(--ease), transform var(--fast) var(--ease); }
+.appwin .pill { border-radius: 999px; border: 1px solid var(--line); background: transparent; transition: background-color var(--base) var(--ease), transform var(--fast) var(--ease); }
 .appwin .pill:hover { background: var(--hover); }
 /* Presses: controls scale to .96 in 120 ms, list rows barely move. A second press starts from where the first one is. */
 .appwin .pill:active, .appwin .sg button:active:not(:disabled), .appwin .sw:active:not(:disabled), .appwin .ib:active { transform: scale(.96); }
@@ -809,9 +810,6 @@ main > section:not(.works) > p { max-width: 42rem; }
   .eqbars i:nth-child(1) { animation-duration: 780ms; } .eqbars i:nth-child(2) { animation-duration: 1020ms; animation-delay: -300ms; }
   .eqbars i:nth-child(3) { animation-duration: 640ms; animation-delay: -150ms; } .eqbars i:nth-child(4) { animation-duration: 940ms; animation-delay: -500ms; }
   .eqbars i:nth-child(5) { animation-duration: 720ms; animation-delay: -250ms; }
-  /* A soft light crosses the main button on hover. */
-  .pill.primary::before { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, .45) 50%, transparent 70%); transform: translateX(-120%); pointer-events: none; }
-  .pill.primary:hover::before { transform: translateX(120%); transition: transform 650ms var(--ease); }
 }
 @keyframes hero-in { from { opacity: 0; transform: translateY(12px); } }
 @keyframes pi-pop { from { opacity: 0; transform: scale(.5); } }
@@ -836,7 +834,7 @@ main > section:not(.works) > p { max-width: 42rem; }
 .menu { display: none; position: relative; }
 @media (max-width: 899px) {
   .menu { display: block; }
-  .menu summary { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 999px; cursor: pointer; list-style: none; color: var(--ink); }
+  .menu summary { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 8px; cursor: pointer; list-style: none; color: var(--ink); }
   .menu summary::-webkit-details-marker { display: none; }
   .menu[open] summary { background: var(--bark); }
   .menu-list { position: absolute; right: 0; top: 48px; z-index: 5; display: flex; flex-direction: column; min-width: 230px; padding: 6px; background: var(--bough); border: 1px solid var(--line); border-radius: 12px; }
@@ -849,3 +847,12 @@ main > section:not(.works) > p { max-width: 42rem; }
 #open-source .star-text { font-size: 14px; max-width: 26rem; }
 #night { padding: 72px 32px; margin: 32px 0; background: var(--bough); border: 1px solid var(--line-soft); border-radius: 6px; }
 @media (max-width: 859px) { #night { padding: 36px 16px; } }
+
+/* The main button fills with the owl's yellow from the middle on hover, 600ms on the curve measured on outcrowd.io's Contact button. */
+.pill.primary, .button { isolation: isolate; overflow: hidden; border: 0; }
+.pill.primary::before, .button::before { content: ""; position: absolute; z-index: -1; left: 50%; top: 50%; width: 120%; aspect-ratio: 1; border-radius: 50%; background: var(--eye); transform: translate(-50%, -50%) scale(0); transition: transform 600ms cubic-bezier(.455, .03, .515, .955); pointer-events: none; }
+.button { position: relative; }
+@media (hover: hover) {
+  .pill.primary:hover, .button:hover { background: var(--ink); color: #14100a; transition: color 300ms ease 100ms, transform 160ms var(--ease); }
+  .pill.primary:hover::before, .button:hover::before { transform: translate(-50%, -50%) scale(1); }
+}

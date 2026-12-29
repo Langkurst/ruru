@@ -53,7 +53,8 @@ The accent appears in at most two places on a screen (on the wide Sound page: th
 - Radius: **8** for panels, **6** for rows and inputs, **10** for app windows (and the phone frame on the
   website), **4** for the website's section panels and frames, a full pill for every button, chip, segmented
   control and switch. The exception is the wide Sound page's flat panes, where the small buttons, the segmented
-  control and the card's buttons are 6dp squares and the chips 5dp, as in a code editor's side panes.
+  control and the card's buttons are 6dp squares and the chips 5dp, as in a code editor's side panes. The website's own
+  buttons have 8px corners, and the main one fills with eye from the middle on hover.
 - Borders: 1px at the line alpha. No shadows anywhere. No glass, no blur. The only gradient is the moving
   highlight of the shimmer (see Motion).
 - Buttons: primary is an ink pill with night text (the one action a card expects); secondary is a bark pill

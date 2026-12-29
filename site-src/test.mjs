@@ -101,6 +101,7 @@ for (const rel of pages) {
   const png = fs.readFileSync(new URL('../site/img/waitlist-card.png', import.meta.url));
   check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/waitlist-card.png') && png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630);
   check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Run your headphones/.test(page));
+  check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Ruru, and I won’t share it\./.test(page));
   check('waiting list: a missed question and the thank-you are scrolled into view', /show\(gap\[0\]/.test(js) && /show\(f,'center'\)/.test(js));
 }
 
@@ -585,6 +586,7 @@ const hides = css.match(/[^{}]*\.sr[^{}]*\{[^}]*opacity:\s*0[^}]*\}/g) || [];
 check('the reveal hides things only under html.js and no-preference motion', hides.length > 0 && hides.every((r) => /html\.js /.test(r)) && /@media \(prefers-reduced-motion: no-preference\) \{[^@]*html\.js \.sr \{ opacity: 0/.test(css));
 
 const rmBlock = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
+check('buttons: 8px corners, not pills, and the app picture keeps the app\'s own', /\.pill, \.button, \.file \{[^}]*border-radius: 8px/.test(css) && /\.appwin \.pill \{ border-radius: 999px/.test(css));
 check('reduced motion: animations end on their last frame instead of being removed, and loops stop', !/animation:\s*none/.test(rmBlock) && /animation-duration: \.01ms !important/.test(rmBlock) && /animation-iteration-count: 1 !important/.test(rmBlock));
 check('reduced motion: fades stay (under 120 ms) and presses do not scale', /transition-duration: 100ms !important/.test(rmBlock) && /:active[^{]*\{ transform: none !important/.test(rmBlock));
 // A start state with opacity 0 must sit under html.js (only set when motion is allowed) or be a hover, pseudo-element or control state that shows its finished look.
