@@ -155,6 +155,7 @@
   "cmp.price.ruru": "Za darmo, kod jest otwarty",
   "cmp.price.bose": "Za darmo",
   "cmp.after": "Inne darmowe narzędzia Bose działają każde na jednym lub dwóch z tych systemów.",
+  "cmp.free": "Wszystko, co Ruru oferuje dzisiaj, jest darmowe i takie pozostanie. Nowe dodatki mogą być później płatne.",
   "sup.title": "Czy moje słuchawki są obsługiwane?",
   "sup.intro": "Ruru oznacza każdego producenta w każdym systemie jednym z czterech słów.",
   "sup.maker": "Producent",
@@ -186,7 +187,7 @@
   "priv.p3": "Ta strona nie używa plików cookie ani śledzenia. Pyta GitHub, która wersja jest najnowsza.",
 
   "support.title": "Wsparcie",
-  "support.p1": "Wszystko, co Ruru oferuje dzisiaj, jest darmowe i takie pozostanie. Nowe dodatki mogą być później płatne. Jeśli Ruru ci się podoba, możesz <a>postawić mi kawę na Ko-fi</a>.",
+  "support.p1": "Jeśli Ruru ci się podoba, możesz <a>postawić mi kawę na Ko-fi</a>.",
   "os.title": "Open source",
   "os.p1": "Ruru jest darmowe i open source na licencji MIT. Każdy może przeczytać kod, sprawdzić, co robi, i zaproponować zmiany.",
   "os.p2": "Kod, lista zmian oraz lista błędów i propozycji są na GitHubie.",

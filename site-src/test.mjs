@@ -103,6 +103,7 @@ for (const rel of pages) {
   const table = html.split('<div class="table-panel support">')[1].split('</table>')[0];
   const fromSite = [...table.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map((c) => c[1].trim()));
   check('the site support table is the README support table', JSON.stringify(fromSite) === JSON.stringify(fromReadme) && fromSite.length > 1, JSON.stringify({ fromSite, fromReadme }));
+  check('the home page says what is free now stays free, outside any comment', html.replace(/<!--[\s\S]*?-->/g, '').includes('Everything in Ruru today is free and will stay free.'));
 }
 // ---- the EQ library pages
 {

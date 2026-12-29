@@ -154,6 +154,7 @@
   "cmp.price.ruru": "Free, and the code is open",
   "cmp.price.bose": "Free",
   "cmp.after": "Other free Bose tools each run on one or two of these systems.",
+  "cmp.free": "Everything in Ruru today is free and will stay free. New extras may cost money later.",
   "sup.title": "Is my headphone supported?",
   "sup.intro": "Ruru marks each maker on each system with one of four words.",
   "sup.maker": "Maker",
@@ -185,7 +186,7 @@
   "priv.p3": "This website has no cookies and no tracking. It asks GitHub which version is the newest.",
 
   "support.title": "Support",
-  "support.p1": "Everything in Ruru today is free and will stay free. New extras may cost money later. If you like Ruru, you can <a>buy me a coffee on Ko-fi</a>.",
+  "support.p1": "If you like Ruru, you can <a>buy me a coffee on Ko-fi</a>.",
   "os.title": "Open source",
   "os.p1": "Ruru is free and open source under the MIT licence. Anyone can read the code, check what it does and suggest changes.",
   "os.p2": "The code, the changelog and the list of bugs and suggestions are all on GitHub.",

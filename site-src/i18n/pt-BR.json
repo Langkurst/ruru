@@ -155,6 +155,7 @@
   "cmp.price.ruru": "Gratuito e de código aberto",
   "cmp.price.bose": "Gratuito",
   "cmp.after": "As outras ferramentas gratuitas para Bose funcionam cada uma em um ou dois desses sistemas.",
+  "cmp.free": "Tudo o que o Ruru oferece hoje é gratuito e vai continuar assim. Novos extras poderão ser pagos no futuro.",
   "sup.title": "Meu fone é compatível?",
   "sup.intro": "O Ruru marca cada fabricante em cada sistema com uma de quatro palavras.",
   "sup.maker": "Fabricante",
@@ -186,7 +187,7 @@
   "priv.p3": "Este site não tem cookies nem rastreamento. Ele só pergunta ao GitHub qual é a versão mais recente.",
 
   "support.title": "Apoio",
-  "support.p1": "Tudo o que o Ruru oferece hoje é gratuito e vai continuar assim. Novos extras poderão ser pagos no futuro. Se você gostar do Ruru, pode <a>me pagar um café no Ko-fi</a>.",
+  "support.p1": "Se você gostar do Ruru, pode <a>me pagar um café no Ko-fi</a>.",
   "os.title": "Código aberto",
   "os.p1": "O Ruru é gratuito e de código aberto, com licença MIT. Qualquer pessoa pode ler o código, conferir o que ele faz e sugerir mudanças.",
   "os.p2": "O código, o registro de mudanças e a lista de erros e sugestões estão todos no GitHub.",
