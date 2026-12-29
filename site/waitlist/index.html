@@ -3,75 +3,80 @@
 <head>
 <meta charset="utf-8">
 <title>Ruru waiting list</title>
-<meta name="description" content="Ruru runs your headphones from your computer. Join the waiting list for the 2027 version.">
+<meta name="description" content="A bigger version of Ruru is planned for 2027. Tell me which headphones you have, and I’ll email you when it’s ready.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080808">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ruru-app.pages.dev/waitlist/">
-<meta property="og:title" content="Run your headphones from your computer">
-<meta property="og:description" content="A bigger version of Ruru is planned for 2027. Join the waiting list and I’ll send you all the information as soon as it’s ready.">
-<meta property="og:image" content="https://ruru-app.pages.dev/img/waitlist-card.png">
+<meta property="og:title" content="Change your noise cancelling from your computer">
+<meta property="og:description" content="A bigger version of Ruru is planned for 2027. Tell me which headphones you have, and I’ll email you when it’s ready.">
+<meta property="og:image" content="https://ruru-app.pages.dev/img/night-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Run your headphones from your computer, above a noise dial">
+<meta property="og:image:alt" content="Change your noise cancelling from your computer, above a noise dial">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://ruru-app.pages.dev/waitlist/">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/night.css">
 <link rel="stylesheet" href="waitlist.css">
+<script src="/reveal.js"></script>
 </head>
 <body>
+<nav aria-label="Main">
+<a class="brand" href="/"><img src="/img/owl-64.png" alt="" width="32" height="32">Ruru</a>
+<a class="opt" href="#now">What it does</a>
+<a class="opt" href="#about">Why I made Ruru</a>
+<a class="go-btn" href="#list">Join the waiting list</a>
+</nav>
 <main>
 <section class="hero">
-<div class="beam">
-</div>
-<nav aria-label="Main">
-<b>
-<img src="/img/owl-180.png" alt="" width="30" height="30">Ruru</b>
-<a href="#now">What it does</a>
-<a href="#about">About</a>
-<a class="btn" href="#list">Join the waiting list</a>
-</nav>
-<h1 aria-label="Run your headphones from your computer">Run your headphones from your computer</h1>
-<p class="lead">In 2027 I plan to launch a bigger version of Ruru, tested on more makes of headphones. Join the waiting list and I’ll send you all the information as soon as it’s ready.</p>
+<h1 class="nh" aria-label="Change your noise cancelling from your computer">Change your noise cancelling from your computer</h1>
+<p class="lead">I’m planning a bigger version of Ruru for 2027, tested on more makes of headphones. Tell me which ones you have, and I’ll email you when it’s ready.</p>
 <div class="cta">
-<a class="btn" href="#list">Join the waiting list</a>
+<a class="go-btn" href="#list">Join the waiting list</a>
 </div>
-<div class="panel demo">
-<div class="in">
-<canvas id="wave" aria-hidden="true"></canvas>
-<div class="knob" id="knob" role="slider" tabindex="0" aria-label="Noise cancelling demo" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0">
-<span class="face" aria-hidden="true"><i></i></span>
-<output id="lvl" aria-hidden="true">0</output>
+<div class="scene" role="group" aria-label="Noise cancelling demo">
+<div class="scene-art">
+<picture>
+<source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
+<source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
+<source type="image/avif" srcset="/img/night/l7.avif">
+<img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="An owl wearing headphones on a volume knob, inside a ring of orange lights">
+</picture>
+<canvas width="1920" height="1013" aria-hidden="true"></canvas>
 </div>
-<p class="hint" id="hint">Turn the dial to quieten the noise</p>
-<button class="snd" id="snd" type="button" aria-pressed="false" hidden>Play the noise</button>
+<div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Noise cancelling" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span></div>
+<div class="desk"><p>Noise cancelling</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Play the noise|Stop the noise"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Play the noise</span></button></div>
 </div>
-</div>
-<p class="note">A demo in your browser. It doesn’t change your own headphones.</p>
+<p class="note">The dial is a demo. Your own headphones stay as they are.</p>
 </section>
+
 <section class="wrap pair" id="now">
-<h2>What Ruru does today</h2>
-<div class="panel shot">
-<img src="/img/app-dark-1100.webp" srcset="/img/app-dark-1100.webp 1100w, /img/app-dark-2200.webp 2200w" sizes="(max-width:1040px) 94vw, 982px" width="2200" height="1440" alt="Ruru on a computer, showing listening modes, noise cancelling and the equaliser">
-</div>
-<p class="note">Ruru in demo mode, with pretend headphones.</p>
-<div class="two">
-<p class="dim say">This version is out now and free. The waiting list is for the 2027 version.</p>
-<div>
+<div class="say">
+<h2 class="nh">What you can use now</h2>
+<p>This version is out now and it’s free. The waiting list is for the 2027 one.</p>
 <ul>
-<li>Changes listening modes and noise cancelling</li>
-<li>Adjusts bass, mid and treble</li>
-<li>Shows the battery level</li>
-<li>Tested on the first Bose QC Ultra Headphones, on Windows</li>
+<li>Switch listening modes and set the noise cancelling level</li>
+<li>Change the bass, mid and treble</li>
+<li>See how much battery is left</li>
+<li>Tested on one pair so far, the first Bose QC Ultra Headphones, on Windows</li>
 </ul>
 </div>
-</div>
-<div class="cta"><a class="btn" href="#list">Join the waiting list</a></div>
+<figure class="shot sr">
+<div><img src="/img/app-dark-1100.webp" srcset="/img/app-dark-1100.webp 1100w, /img/app-dark-2200.webp 2200w" sizes="(max-width:900px) 150vw, 1100px" width="2200" height="1440" loading="lazy" decoding="async" alt="Ruru on a computer, showing listening modes, noise cancelling and the equaliser"></div>
+<figcaption class="note">Ruru in demo mode, with pretend headphones.</figcaption>
+</figure>
 </section>
+
 <section class="wrap join" id="list">
-<div class="panel">
-<form class="in" novalidate>
-<h2>Waiting list</h2>
-<p class="dim">Your answers decide which headphones and features come first.</p>
+<form class="form" novalidate>
+<div class="top">
+<h2 class="nh">Waiting list</h2>
+<p class="dim">The headphones and features people ask for most are the ones I’ll work on first.</p>
+</div>
 <div class="g">
 <div>
 <label>Email<input id="e" type="email" autocomplete="email" maxlength="200" aria-describedby="eh" required>
@@ -82,42 +87,44 @@
 </label>
 </div>
 <fieldset>
-<legend>Which best describes how you listen now?</legend>
+<legend>Which best describes how you use your headphones now?</legend>
 <div class="o" data-n="now">On a computer most days|Mostly on a phone|Both about the same|I’m choosing new headphones</div>
 </fieldset>
 <fieldset>
-<legend>Which result do you want most?</legend>
+<legend>Which of these do you want most?</legend>
 <div class="o" data-n="want">Change noise cancelling without my phone|Better sound for my exact headphones|One app for all my headphones|Settings shared by other owners|Something else</div>
 </fieldset>
 <fieldset>
-<legend>What has held you back?</legend>
+<legend>What has stopped you so far?</legend>
 <div class="o" data-n="held">There is no computer app for mine|The maker’s app is missing things|An app I tried did not work|I have not tried anything yet</div>
 </fieldset>
 <fieldset>
-<legend>What would you pay once for an app that did this?</legend>
+<legend>What would you pay for an app that did this? You’d pay once, not every month.</legend>
 <div class="o" data-n="bud">Only if it is free|Up to US$10|US$10 to 20|Over US$20|Not sure</div>
 </fieldset>
-<label>Is there anything else you want me to know?<textarea id="q5" rows="2" maxlength="1000">
+<label>Anything else you want me to know?<textarea id="q5" rows="2" maxlength="1000">
 </textarea>
 </label>
 <label class="trap" aria-hidden="true">Website<input id="web" tabindex="-1" autocomplete="off">
 </label>
 <p class="dim">Your email, headphones and answers are kept until you ask me to delete them. Reply to any email about Ruru and I’ll take you off the list.</p>
-<button class="btn">Join the waiting list</button>
+<button class="go-btn">Join the waiting list</button>
 <p class="msg" role="status">
 </p>
 </form>
-</div>
 </section>
 </main>
-<footer class="wrap two" id="about">
-<h2>About</h2>
+<footer class="wrap" id="about">
+<h2 class="nh">Why I made Ruru</h2>
 <div>
-<p>Ruru is made by Langkurst in New Zealand. The version out now is <a href="/download/">free and open source</a>. Everything free today stays free. The 2027 version may have a paid extra.</p>
+<p>Someone else made an app like this, then stopped updating it. I thought I could do it better, so I started Ruru. I can’t test every pair of headphones myself, so I’d like the people who use it to help me build it.</p>
+<p>The version out now is <a href="/download/">free and open source</a>. Everything free today stays free. The 2027 version may have a paid extra.</p>
+<p class="sign">Langkurst, New Zealand</p>
 <p class="dim">Ruru is not affiliated with or endorsed by Bose or any other headphone maker. Makes other than Bose are marked Experimental until they have been tested on real headphones.</p>
+<p class="chat" hidden><a>Join the Ruru Discord</a></p>
 </div>
 </footer>
-<script src="dial.js" defer>
+<script src="/night.js" defer>
 </script>
 <script src="waitlist.js" defer>
 </script>

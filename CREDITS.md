@@ -18,9 +18,9 @@ Ruru stands on other people's careful work. Thank you.
 | [AutoEq](https://github.com/jaakkopasanen/AutoEq) | The four "Neutral sound for …" profiles the shared library starts with, which AutoEq worked out from [Kuulokenurkka](https://kuulokenurkka.com/en/headphone-measurements/)'s measurements (`library/seed`, with its licence notes), and the `ParametricEQ.txt` layout the Equaliser reads and writes. | MIT |
 | [Equalizer APO](https://sourceforge.net/projects/equalizerapo/) (Jonas Thedering and contributors) | Filters the sound on Windows for the Equaliser page. It is not bundled with Ruru: it is downloaded from SourceForge only when you press Download and install Equalizer APO, and it stays a separate program with its own licence. | GPL 2.0 or later (see its own page) |
 | [Mona Sans](https://github.com/github/mona-sans) | The typeface (`third_party/mona-sans/OFL.txt`). | SIL OFL 1.1 |
-| [Hubot Sans](https://github.com/github/hubot-sans) | The website's headlines (`third_party/hubot-sans/OFL.txt`). | SIL OFL 1.1 |
+| [TeX Gyre Adventor](https://www.gust.org.pl/projects/e-foundry/tex-gyre) | The website's headlines, cut down and renamed Ruru Gothic (`site/fonts/GUST-FONT-LICENSE.txt`). | GUST Font License |
+| [Figtree](https://github.com/erikdkennedy/figtree) | The website's text (`site/fonts/OFL.txt`). | SIL OFL 1.1 |
 | [Monaspace Neon](https://github.com/githubnext/monaspace) | Figures and status lines, cut down and renamed "Ruru Mono" as the licence asks for its reserved name (`third_party/monaspace/OFL.txt`). | SIL OFL 1.1 |
-| [EB Garamond](https://github.com/octaviopardo/EBGaramond12) | The website's app pictures only, cut down (`third_party/eb-garamond/OFL.txt`). | SIL OFL 1.1 |
 | [Urbanist](https://github.com/coreyhu/Urbanist) and [Figtree](https://github.com/erikdkennedy/figtree) | The waiting list page (`third_party/urbanist/OFL.txt`, `third_party/figtree/OFL.txt`). | SIL OFL 1.1 |
 | [Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform), [Kotlin](https://kotlinlang.org), [kotlinx.coroutines](https://github.com/Kotlin/kotlinx.coroutines), [kotlinx-io](https://github.com/Kotlin/kotlinx-io) | The app framework and language. | Apache 2.0 |
 | [kotlinx-datetime](https://github.com/Kotlin/kotlinx-datetime) | Time zones and daylight saving in the night schedule and alarms. | Apache 2.0 |

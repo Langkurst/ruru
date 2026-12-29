@@ -20,15 +20,15 @@
 <link rel="alternate" hreflang="x-default" href="https://ruru-app.pages.dev/download/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#13120D" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
-<meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080808">
+<meta property="og:image" content="https://ruru-app.pages.dev/img/night-card.jpg">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
-<link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/night.css">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/eq/eq.css">
 <script id="strings" type="application/json">{
@@ -131,6 +131,7 @@
 <main id="top">
   <!-- Operating-system marks in the download rows: paths from Simple Icons 11.14.0 (CC0; slugs windows, apple, linux, android). The marks are trademarks of their owners. -->
   <section id="download" class="sec">
+    <picture class="dl-owl"><source srcset="/img/night/l4-m.avif" type="image/avif"><img src="/img/night/l4-m.webp" width="880" height="1010" alt=""></picture>
     <div class="sec-head"><h1 class="as-h2">ダウンロード <span class="dim">お使いのパソコンまたはスマートフォンを選んでください。どのボタンも、最新バージョンを取得します。</span></h1></div>
     <div class="sec-body">
       <div class="dl-lead">
@@ -197,11 +198,11 @@
   </section>
 
 <section id="how" class="sec">
-    <div class="sec-head"><h2>使い方</h2>
+    <div class="sec-head"><h2>準備</h2>
     </div>
     <div class="sec-body">
       <ol class="list steps">
-      <li>パソコンまたはスマートフォン用のRuruをダウンロードします。</li>
+      <li>Boseアプリなど、ヘッドホン専用のアプリを閉じます。ヘッドホンと通信できるアプリは、同時に1つだけです。</li>
       <li>いつもどおり、ヘッドホンをBluetoothで接続します。</li>
       <li>Ruruを開きます。ヘッドホンが見つかり、設定が表示されます。</li>
     </ol>
@@ -217,7 +218,6 @@
         <li>Macでは、「システム設定」を開き、「プライバシーとセキュリティ」で「このまま開く」を選びます。macOS 12では、「システム環境設定」、「セキュリティとプライバシー」の順に開きます。</li>
       </ul>
       <p>スマート アプリ コントロールがRuruをブロックしたと表示された場合、そのパソコンではRuruを実行できません。スマート アプリ コントロールは、署名されたアプリしか許可しません。</p>
-      <p>先にBoseアプリを閉じてください。ヘッドホンと通信できるアプリは、同時に1つだけです。</p>
     </div>
   </section>
 </main>
@@ -228,6 +228,7 @@
     <a href="https://github.com/Langkurst/ruru">ソースコード</a>
     <a href="/ja/#privacy">プライバシー</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">要望と不具合</a>
+    <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
   </nav>
 </footer>
 

@@ -90,17 +90,19 @@ const pages = ['index.html', ...BUILT.map((c) => `${c}/index.html`)];
 for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
-  check(`${rel}: 2 feature panels with 24 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 24, `ticks ${ticks}`);
-  check(`${rel}: screenshot has width, height, alt and a light source`, /<img [^>]*width="1100" height="720"[^>]*loading="lazy"[^>]*alt="[^"]+"/.test(html) && /media="\(prefers-color-scheme: light\)"/.test(html));
+  check(`${rel}: 2 feature panels with 23 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 23, `ticks ${ticks}`);
+  check(`${rel}: the owl and the story picture have a size, and the owl has words for people who can't see it`, /<img src="\/?img\/night\/l7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && /night\/asleep\.webp" width="1000" height="860" loading="lazy"/.test(html));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }
 // ---- the waiting list page is what gets posted, so its link needs a preview, and its replies must be seen on a phone
 {
   const page = fs.readFileSync(new URL('../site/waitlist/index.html', import.meta.url), 'utf8');
   const js = fs.readFileSync(new URL('../site/waitlist/waitlist.js', import.meta.url), 'utf8');
-  const png = fs.readFileSync(new URL('../site/img/waitlist-card.png', import.meta.url));
-  check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/waitlist-card.png') && png.readUInt32BE(16) === 1200 && png.readUInt32BE(20) === 630);
-  check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Run your headphones/.test(page));
+  // a JPEG's size sits in its "start of frame" part (FFC0 or FFC2)
+  const jpg = fs.readFileSync(new URL('../site/img/night-card.jpg', import.meta.url));
+  let at = 2; while (jpg[at + 1] !== 0xc0 && jpg[at + 1] !== 0xc2) at += 2 + jpg.readUInt16BE(at + 2);
+  check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/night-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
+  check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Change your noise cancelling from your computer</.test(page));
   check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Ruru, and I won’t share it\./.test(page));
   check('waiting list: a missed question and the thank-you are scrolled into view', /show\(gap\[0\]/.test(js) && /show\(f,'center'\)/.test(js));
 }
@@ -137,7 +139,7 @@ for (const rel of pages) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
     const home = rel === 'index.html' ? '/' : '/' + rel.replace('index.html', '');
     check(`${rel}: links to its own language's library, in the nav, the phone menu, the library section and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 4);
-    check(`${rel}: the waiting list is the main button and the downloads are on their own page`, /<div class="cta">\s*<a class="pill primary big" href="\/waitlist\/">/.test(html) && !/data-asset=/.test(html) && html.includes(`href="${home}download/"`));
+    check(`${rel}: the waiting list is the main button and the downloads are on their own page`, /<div class="cta">\s*<a class="go-btn" href="\/waitlist\/">/.test(html) && !/data-asset=/.test(html) && html.includes(`href="${home}download/"`));
     const dl = fs.readFileSync(path.join(site, rel.replace('index.html', 'download/index.html')), 'utf8');
     check(`${rel}: the download page has all seven files, the big button and the version line`, (dl.match(/data-asset=/g) || []).length === 7 && /id="hero-button"/.test(dl) && /id="version"/.test(dl) && /<h1/.test(dl));
     check(`${rel}: the privacy section lists what is stored and what is not`, /class="inv-head"/.test(html) && (html.match(/<li>/g) || []).length > 0 && html.split('class="inv-head"').length === 3);
@@ -163,278 +165,76 @@ for (const rel of pages) {
   check('library tests pass (node --test library/tests)', ok, detail);
 }
 
-// ---- the hero's particle field (site/hero.js): the pure parts, the size budget and the fallbacks
+// ---- the owl's noise dial (site/night.js, site/night.css, site/img/night): the sums, a pretend page, the pictures and the budget
 {
   const require = createRequire(import.meta.url);
-  const hero = require(path.join(site, 'hero.js'));
-  // the snap spring (the pointer) settles on its target, fast, without wandering off, and a long frame cannot blow it up
-  const s = { x: 0, v: 0 };
-  let peak = 0;
-  for (let i = 0; i < 60; i++) { hero.spring(s, 100, hero.SNAP, 1 / 60); peak = Math.max(peak, s.x); }
-  check('hero: the snap spring reaches its target within a second without a big overshoot', Math.abs(s.x - 100) < 0.5 && peak < 103, `x=${s.x} peak=${peak}`);
-  const big = { x: 0, v: 0 };
-  hero.spring(big, 100, hero.SETTLE, 0.25);
-  check('hero: a long frame leaves the settle spring finite and near its target', Number.isFinite(big.x) && big.x > 0 && big.x < 130, String(big.x));
-  // calm eases in about 800 ms (never a jump), from either side
-  let c = 0;
-  for (let t = 0; t < 0.8; t += 1 / 60) c = hero.approach(c, 1, 1 / 60);
-  check('hero: calm is at least 95% of the way after 800 ms and not there in one frame', c > 0.95 && hero.approach(0, 1, 1 / 60) < 0.25, String(c));
-  // settled: every particle sits on one of the rings; loose: they are spread between them
-  const onRing = (r) => { const q = r * 9 - 0.5; return Math.abs(q - Math.round(q)) < 1e-9; };
-  const seeds = Array.from({ length: 400 }, (_, i) => i / 399);
-  check('hero: at full calm every particle sits on a ring', seeds.every((r0) => onRing(hero.ringRadius(r0, 1))));
-  check('hero: with no calm the particles are not on rings', seeds.filter((r0) => !onRing(hero.ringRadius(r0, 0))).length > 300);
-  check('hero: the radius moves smoothly with calm (no jump between 0.49 and 0.51)', seeds.every((r0) => Math.abs(hero.ringRadius(r0, 0.51) - hero.ringRadius(r0, 0.49)) < 0.02));
-  // the demo's modes and noise level
-  check('hero: Quiet at noise 10 is fully calm, Aware at noise 3 mostly loose, Immersion turns', hero.aim({ kind: 'quiet', noise: 10 }).calm === 1 && hero.aim({ kind: 'aware', noise: 3 }).calm === 0.3 && hero.aim({ kind: 'immersion', noise: 6 }).swirl === 1 && hero.aim({ kind: 'custom', noise: 7 }).swirl === 0 && hero.aim(undefined).calm === 1);
-  const wide = hero.coreAt(1440, 520), phone = hero.coreAt(390, 380);
-  check('hero: the core sits behind the owl: right of the text on a wide screen, above the headline on a phone', wide.x === 1050 && wide.y < 340 && phone.x === 195 && phone.y < 380);
-  // size budget and the fallbacks, from the source
-  const src = fs.readFileSync(path.join(site, 'hero.js'), 'utf8');
-  const gz = zlib.gzipSync(src).length;
-  check('hero: hero.js is at most 8 KB gzipped', gz <= 8192, gz + ' bytes');
-  check('hero: reduced motion, Save-Data and ?static give the still picture, and there is a 2D picture without WebGL', /prefers-reduced-motion: reduce/.test(src) && /saveData/.test(src) && /[?&]static/.test(src) && /paint2d/.test(src));
-  check('hero: starts after load and when idle', /requestIdleCallback/.test(src) && /"load"/.test(src));
-  const frameSrc = src.slice(src.indexOf('function frame'), src.indexOf('function go'));
-  check('hero: the frame loop reads no layout', !/getBoundingClientRect|offsetWidth|offsetHeight|clientWidth|getComputedStyle/.test(frameSrc));
-  // Run the browser half against a pretend page and a pretend WebGL: it must start after load, draw, follow the demo, and stop.
-  function runHero({ gl = true, reduced = false, saveData = false, fail = false, w = 1440, h = 520, dpr = 2, coarse = false } = {}) {
-    const log = { draws: 0, points: 0, canvases: 0, still2d: 0, u: {} };
-    const listeners = {}, docL = {};
-    const classes = new Set();
-    const fakeGl = new Proxy({ POINTS: 0, TRIANGLE_STRIP: 5, COMPILE_STATUS: 1, LINK_STATUS: 2, getShaderParameter: () => !fail, getProgramParameter: () => !fail,
-      drawArrays: (mode, a, n) => { log.draws++; if (mode === 0) log.points = n; }, getUniformLocation: (p, n) => n, uniform1f: (loc, v) => { log.u[loc] = v; } }, { get: (t, k) => (k in t ? t[k] : (k === k.toUpperCase() ? 0 : () => ({}))) });
-    const canvas = () => { log.canvases++; return { width: 0, height: 0, parentNode: { replaceChild() {} }, addEventListener() {}, getContext: (t) => (t === 'webgl' ? (gl ? fakeGl : null) : { setTransform() {}, clearRect() { log.still2d++; }, fillRect() {}, createRadialGradient: () => ({ addColorStop() {} }) }) }; };
-    const cv = canvas();
-    const box = { querySelector: () => cv, getBoundingClientRect: () => ({ width: w, height: h }), classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c) } };
-    let rafs = new Map(), rid = 0, now = 0, ioCb = null;
-    const rmq = { matches: reduced, ls: [], addEventListener(n, f) { this.ls.push(f); } };
-    const conn = { saveData, ls: [], addEventListener(n, f) { this.ls.push(f); } };
-    const window = {
-      location: { search: '' }, devicePixelRatio: dpr, ruruDemo: undefined,
-      matchMedia: (q) => (/reduce/.test(q) ? rmq : { matches: /coarse/.test(q) ? coarse : false, addEventListener() {} }),
-      getComputedStyle: () => ({ getPropertyValue: (v) => ({ '--ink': '#EDECE6', '--eye': '#E8C547', '--night': '#13120D' })[v] || '' }),
-      requestIdleCallback: (f) => f(), requestAnimationFrame: (f) => { rafs.set(++rid, f); return rid; }, cancelAnimationFrame: (i) => { rafs.delete(i); },
-      addEventListener: (n, f) => { listeners[n] = f; },
-      ResizeObserver: function () { this.observe = () => {}; }, IntersectionObserver: function (f) { ioCb = f; this.observe = () => f([{ isIntersecting: true }]); },
-    };
-    const document = { readyState: 'complete', hidden: false, querySelector: () => box, createElement: canvas, addEventListener: (n, f) => { docL[n] = f; }, documentElement: { addEventListener() {} } };
-    vm.runInNewContext(fs.readFileSync(path.join(site, 'hero.js'), 'utf8'), { window, document, navigator: { connection: conn }, Math, Float32Array, parseInt });
-    const step = (n, ms = 16.7) => { for (let i = 0; i < n; i++) { const e = [...rafs.entries()][0]; if (!e) return; rafs.delete(e[0]); now += ms; e[1](now); } };
-    return {
-      log, classes, listeners, step, cv, pending: () => rafs.size,
-      setHiddenQuiet: (v) => { document.hidden = v; },
-      setHidden: (v) => { document.hidden = v; if (docL.visibilitychange) docL.visibilitychange(); },
-      io: (v) => ioCb([{ isIntersecting: v }]),
-      setSaveData: (v) => { conn.saveData = v; conn.ls.forEach((f) => f()); },
-      setReduced: (v) => { rmq.matches = v; rmq.ls.forEach((f) => f()); },
-    };
+  const nt = require(path.join(site, 'night.js'));
+  const src = fs.readFileSync(path.join(site, 'night.js'), 'utf8');
+  const ncss = fs.readFileSync(path.join(site, 'night.css'), 'utf8');
+  check('dial: level 0 is lower left, 5 is the top and 10 is lower right', nt.beadAngle(0) === 225 && nt.beadAngle(5) === 90 && nt.beadAngle(10) === -45);
+  check('dial: a level between two pictures blends them, and the ends stay in range', nt.blend(7.25).a === 7 && nt.blend(7.25).b === 8 && nt.blend(7.25).t === 0.25 && nt.blend(10).b === 10 && nt.blend(0).a === 0);
+  check('dial: dragging past the left-hand side takes the short way round', nt.turn(170, -170) === 20 && nt.turn(-170, 170) === -20);
+  check('dial: the noise falls all the way from 0 to 10 and is close to silent at 10', [...Array(10).keys()].every((v) => nt.sound(v + 1).gain < nt.sound(v).gain) && nt.sound(10).gain < 0.005);
+  check('cards: the equaliser line passes through its three points', / 34 50C/.test(nt.curve([34, 102, 170], [50, 60, 70], 204)) && / 102 60C/.test(nt.curve([34, 102, 170], [50, 60, 70], 204)));
+
+  // a pretend page: keys, limits, and reduced motion landing at once
+  const el = (attrs = {}) => { const e = { attrs, h: {}, style: {}, kids: {}, text: '', offsetWidth: 450, tabIndex: 0, classList: { s: new Set(), add(c) { this.s.add(c); }, remove(c) { this.s.delete(c); }, toggle(c, on) { on ? this.s.add(c) : this.s.delete(c); } },
+    getAttribute: (k) => e.attrs[k], setAttribute: (k, v) => { e.attrs[k] = String(v); }, addEventListener: (n, f) => { e.h[n] = f; }, querySelector: (q) => (e.kids[q] = e.kids[q] || el()), focus() {}, getContext: () => ({ drawImage() {} }),
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 450, height: 450 }), setPointerCapture() {}, get textContent() { return e.text; }, set textContent(v) { e.text = String(v); } }; return e; };
+  function dial(reduced) {
+    const parts = { '.scene': el(), '.scene-art': el(), '.ring': el(), '.bead': el(), '.desk output': el(), '.snd': el({ 'data-words': 'Play|Stop' }) };
+    let rafs = [], now = 0;
+    const document = { querySelector: (q) => parts[q] || null, querySelectorAll: () => [], addEventListener() {}, hidden: false };
+    const window = { matchMedia: (q) => ({ matches: /reduce/.test(q) ? reduced : false }), location: { search: '' }, performance: { now: () => now }, setTimeout() {}, addEventListener() {}, requestAnimationFrame: (f) => rafs.push(f), AudioContext: function () {} };
+    vm.runInNewContext(src, { window, document, Math, Image: function () {}, Promise });
+    return { parts, key: (k) => parts['.bead'].h.keydown({ key: k, preventDefault() {} }), pending: () => rafs.length, level: () => parts['.bead'].attrs['aria-valuenow'] };
   }
-  const live = runHero();
-  live.step(40);
-  check('hero: with WebGL it draws every frame (particles, then the core) and fades in', live.log.draws >= 80 && live.log.points > 2000 && live.classes.has('on') && live.pending() === 1, JSON.stringify([live.log.draws, live.log.points, [...live.classes]]));
-  live.listeners['ruru-demo']({ detail: { kind: 'aware', noise: 3 } });
-  live.step(5);
-  check('hero: it keeps running after the demo changes', live.pending() === 1);
-  const rm = runHero({ reduced: true });
-  check('hero: reduced motion draws one still frame and starts no loop', rm.log.draws === 2 && rm.pending() === 0 && rm.classes.has('on'), JSON.stringify([rm.log.draws, rm.pending()]));
-  const sd = runHero({ saveData: true });
-  check('hero: Save-Data draws one still frame and starts no loop', sd.log.draws === 2 && sd.pending() === 0);
-  const nogl = runHero({ gl: false });
-  check('hero: without WebGL it paints a 2D still and starts no loop', nogl.log.still2d >= 1 && nogl.pending() === 0 && nogl.classes.has('on'));
-  const bad = runHero({ fail: true });
-  check('hero: if the shaders fail it falls back to the 2D still instead of throwing', bad.log.still2d >= 1 && bad.pending() === 0);
+  const dl = dial(true);
+  dl.key('ArrowRight'); const eight = dl.level(); dl.key('End'); dl.key('ArrowUp'); const top = dl.level(); dl.key('Home'); dl.key('ArrowLeft'); const low = dl.level(); dl.key('PageUp');
+  check('dial: arrows move one step, Home and End go to the ends, Page Up three, and it never leaves 0 to 10', eight === '8' && top === '10' && low === '0' && dl.level() === '3', [eight, top, low, dl.level()].join(' '));
+  check('dial: with reduced motion it lands at once, with no frame loop', dl.pending() === 0 && dl.parts['.desk output'].text === '3');
+  dl.parts['.ring'].h.pointerdown({ button: 0, target: dl.parts['.ring'], pointerType: 'mouse', clientX: 225, clientY: 25, pointerId: 1, preventDefault() {} });
+  check('dial: pressing the top of the ring sets the middle level', dl.level() === '5', dl.level());
 
-  // pixel ratio: 2 at most on a desktop, 1.5 on a narrow screen or a touch screen
-  check('hero: the pixel ratio is capped at 2 on a desktop, 1.5 on a phone and on a touch screen', runHero({ dpr: 3 }).cv.width === 2880 && runHero({ dpr: 1 }).cv.width === 1440 && runHero({ dpr: 3, w: 390, h: 380 }).cv.width === 585 && runHero({ dpr: 3, coarse: true }).cv.width === 2160);
-  // a long gap (a throttled tab) is cut to 50 ms of animation: the shader's clock moves by at most that
-  const gap = runHero();
-  gap.step(40);
-  const t0 = gap.log.u.u_T;
-  gap.step(1, 5000);
-  const moved = gap.log.u.u_T - t0;
-  check('hero: a 5 s gap between frames moves the animation clock by at most 50 ms', moved > 0 && moved <= 0.0501, String(moved));
-  // a hidden tab draws nothing and holds no frame; coming back starts it again
-  const hid = runHero();
-  hid.step(5);
-  const d0 = hid.log.draws;
-  hid.setHidden(true);
-  const heldWhileHidden = hid.pending();
-  hid.step(5);
-  check('hero: a hidden tab draws nothing and has no frame waiting', hid.log.draws === d0 && heldWhileHidden === 0, JSON.stringify([hid.log.draws - d0, heldWhileHidden]));
-  // a frame that was already queued when the tab hid, before the event arrived, draws nothing and queues no more
-  const hid2 = runHero();
-  hid2.step(5);
-  const e0 = hid2.log.draws;
-  hid2.setHiddenQuiet(true);
-  hid2.step(1);
-  check('hero: a frame that fires in a hidden tab draws nothing and asks for no more', hid2.log.draws === e0 && hid2.pending() === 0, JSON.stringify([hid2.log.draws - e0, hid2.pending()]));
-  hid.setHidden(false);
-  hid.step(3);
-  check('hero: coming back to the tab starts drawing again', hid.log.draws > d0 && hid.pending() === 1);
-  // off screen: no frame waiting; back on screen: it starts again
-  const off = runHero();
-  off.step(5);
-  off.io(false);
-  const heldOff = off.pending();
-  off.io(true);
-  check('hero: off screen it holds no frame, and it starts again when the strip returns', heldOff === 0 && off.pending() === 1);
-  // frames that run slow for a second cut the particle count once, and only once
-  const slow = runHero();
-  slow.step(60);
-  const full = slow.log.points;
-  slow.step(120, 50);
-  const cut1 = slow.log.points;
-  slow.step(200, 50);
-  check('hero: a second of slow frames cuts the count once (to about 55%) and not again', cut1 < full * 0.6 && cut1 > full * 0.5 && slow.log.points === cut1, JSON.stringify([full, cut1, slow.log.points]));
-  // settings that change while the page is open
-  const sdc = runHero();
-  sdc.step(3);
-  sdc.setSaveData(true);
-  const stoppedBySd = sdc.pending() === 0;
-  sdc.setSaveData(false);
-  check('hero: Save-Data turned on while open stops the loop, and off starts it again', stoppedBySd && sdc.pending() === 1);
-  const rmc = runHero();
-  rmc.step(3);
-  rmc.setReduced(true);
-  const stoppedByRm = rmc.pending() === 0;
-  rmc.setReduced(false);
-  check('hero: reduced motion turned on while open stops the loop, and off starts it again', stoppedByRm && rmc.pending() === 1);
-
-  const idx = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
-  check('hero: the home page has the field, loads hero.js deferred, and the CSP lets it run', /<div class="qf" aria-hidden="true">/.test(idx) && /<script src="hero.js" defer>/.test(idx) && /script-src 'self'/.test(fs.readFileSync(path.join(site, '_headers'), 'utf8')));
+  // the pictures: every level in both sizes and both formats, and the closed eyes for every level but 10
+  const pics = fs.readdirSync(path.join(site, 'img', 'night'));
+  const need = []; for (const e of ['avif', 'webp']) for (const m of ['', '-m']) for (let n = 0; n <= 10; n++) { need.push(`l${n}${m}.${e}`); if (n < 10) need.push(`b${n}${m}.${e}`); }
+  check('dial: all the pictures are there', need.every((f) => pics.includes(f)), need.filter((f) => !pics.includes(f)).join(', '));
+  const weight = (re) => pics.filter((f) => re.test(f)).reduce((a, f) => a + fs.statSync(path.join(site, 'img', 'night', f)).size, 0);
+  check('dial: a browser downloads at most 450 KB of pictures for it (AVIF, one size)', weight(/^[lb]\d+\.avif$/) <= 450e3 && weight(/^[lb]\d+-m\.avif$/) <= 450e3, weight(/^[lb]\d+\.avif$/) + ' ' + weight(/^[lb]\d+-m\.avif$/));
+  const gz = zlib.gzipSync(src).length + zlib.gzipSync(ncss).length;
+  check('dial: night.js and night.css are at most 10 KB gzipped together', gz <= 10240, gz + ' bytes');
+  check('dial: the bead never scrolls the page while it is dragged, and the ring leaves scrolling alone', /\.bead \{[^}]*touch-action: none/.test(ncss) && !/\.ring \{[^}]*touch-action/.test(ncss));
+  check('dial: with no script the still owl shows and the controls do not', /@media \(scripting: none\) \{ \.ring, \.desk \{ display: none; \}/.test(ncss) && /html\.js \.scene:not\(\.on\):not\(\.late\) \.scene-art img \{ opacity: 0; animation: owl-late 600ms 3s forwards; \}/.test(ncss));
+  for (const rel of ['index.html', 'waitlist/index.html']) {
+    const html = fs.readFileSync(path.join(site, rel), 'utf8');
+    check(`dial: ${rel} has it, with night.css, night.js deferred, and the still picture asked for first`, /class="scene"/.test(html) && /night\.css"/.test(html) && /night\.js" defer/.test(html) && /night\/l7\.webp" width="1920" height="1013" fetchpriority="high"/.test(html));
+  }
 }
 
-// ---- the hero owl (site/owl.js, the "owl:start" block in site/styles.css, the inline SVG from art/owl/owl.py)
+// ---- the Discord invite stays hidden until its server is open, and the menu glides instead of jumping
 {
-  const require = createRequire(import.meta.url);
-  const owl = require(path.join(site, 'owl.js'));
-  const src = fs.readFileSync(path.join(site, 'owl.js'), 'utf8');
-  const css = fs.readFileSync(path.join(site, 'styles.css'), 'utf8');
-  const owlCss = css.slice(css.indexOf('/* owl:start'), css.indexOf('/* owl:end */') + 13);
-  const idx = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
-  const svg = (idx.match(/<svg class="owl"[\s\S]*?<\/svg>/) || [''])[0];
-  check('owl: the css block and the inline svg are on the home page', owlCss.length > 500 && svg.length > 2000);
-
-  // the demo's mode picks the owl's mood
-  check('owl: Quiet, Aware and Immersion give their own mood; every other mode (Commute, Focus, your own) is awake',
-    owl.modeFor({ kind: 'quiet' }) === 'quiet' && owl.modeFor({ kind: 'aware' }) === 'aware' && owl.modeFor({ kind: 'immersion' }) === 'immersion'
-    && owl.modeFor({ kind: 'custom' }) === 'awake' && owl.modeFor(undefined) === 'awake' && owl.modeFor({ kind: 'constructor' }) === 'awake');
-  check('owl: Quiet does not blink (its eyes are shut), the others do, 3.8 to 5.2 s apart',
-    owl.blinks('quiet') === false && owl.blinks('aware') && owl.blinks('immersion') && owl.blinks('awake') && owl.blinkGap(0) === 3800 && owl.blinkGap(1) === 5200);
-
-  // the css has a pose for every mood, and the poses do not depend on motion
-  const moodRules = (m) => (owlCss.match(new RegExp(`\\.owl\\[data-mode="${m}"\\]`, 'g')) || []).length;
-  check('owl: the css has poses for quiet, aware and immersion (eyes shut, looking, lids half down)', moodRules('quiet') >= 3 && moodRules('aware') >= 4 && moodRules('immersion') >= 2);
-  check('owl: Quiet shuts the eyes (the closed line shows, the open eye hides) and Aware and Immersion set their lids',
-    /\.owl\[data-mode="quiet"\] \.o-cl[^{]*\{ opacity: 1/.test(owlCss) && /\.owl\[data-mode="quiet"\] \.o-op \{ opacity: 0/.test(owlCss)
-    && /\.owl\[data-mode="aware"\] \.o-ld-r \{ transform: none/.test(owlCss) && /\.owl\[data-mode="immersion"\] \.o-ld \{ transform: translateY\(-11px\)/.test(owlCss));
-  check('owl: the markup starts as the awake pose, so without the script it is a still awake owl', /<svg class="owl" data-mode="awake"/.test(svg));
-
-  // reduced motion and no script: every loop sits under html.js and "no-preference", the poses outside it
-  const moving = owlCss.match(/animation:[^;}]*/g) || [];
-  const gated = (owlCss.match(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/) || [''])[0];
-  const loops = gated.match(/animation:[^;}]*/g) || [];
-  check('owl: every loop is declared inside the no-preference block (reduced motion gets the still pose)', moving.length >= 6 && loops.length === moving.length, `${moving.length} loops, ${loops.length} gated`);
-  check('owl: every loop is under html.js (no script, no loop)', gated.split('\n').filter((l) => /animation:/.test(l)).every((l) => /^\s*html\.js /.test(l)));
-  check('owl: nothing in the owl css removes its still pose for reduced motion', !/prefers-reduced-motion: reduce\)[^}]*\.owl/.test(owlCss) && !/animation:\s*none/.test(owlCss));
-  check('owl: the loops are the spec: bob 600 ms, sway 1200, breathe 3200, look 6640 (4 holds of 1400 and 4 moves of 260), blink 110 and 140',
-    /o-bob 600ms/.test(gated) && /o-sway 1200ms/.test(gated) && /o-breathe 3200ms/.test(gated) && /o-look 6640ms/.test(gated) && /o-pulse 600ms/.test(gated)
-    && /\.owl\.bk \.o-op \{[^}]*scaleY\(\.06\)[^}]*transform 110ms/.test(owlCss) && /\.o-op \{ transition: transform 140ms/.test(owlCss) && 4 * (1400 + 260) === 6640);
-  check('owl: Quiet breathes by 2 percent, Immersion bobs by 8 units (about 3 percent) and sways 3 degrees',
-    /@keyframes o-breathe \{[\s\S]*?scaleY\(calc\(1 \+ var\(--o-br\) \* \.02\)\)/.test(owlCss) && /@keyframes o-bob \{[\s\S]*?translateY\(calc\(var\(--o-bob\) \* -8px\)\)/.test(owlCss)
-    && /rotate\(calc\(var\(--o-sw\) \* -3deg\)\)/.test(owlCss) && /rotate\(calc\(var\(--o-sw\) \* 3deg\)\)/.test(owlCss));
-  check('owl: a loop pauses while the owl is off screen or the tab is hidden (is-off)', /\.owl\.is-off \* \{ animation-play-state: paused !important/.test(owlCss));
-
-  // no layout shift, hidden from screen readers, nothing the page's content security policy would block
-  check('owl: it is decorative (aria-hidden) and its box is reserved: width and height in the markup and in the css, out of the page flow',
-    /^<svg class="owl"[^>]* aria-hidden="true"/.test(svg) && /<svg class="owl"[^>]* width="300" height="300"/.test(svg) && /\.owl \{[^}]*position: absolute[^}]*width: var\(--ow\); height: var\(--ow\)/.test(owlCss) && /\.owl-hero \{[^}]*pointer-events: none/.test(owlCss) && /<div class="owl-hero" aria-hidden="true">/.test(idx));
-  check('owl: no style attribute, style element or script handler in the markup (style-src and script-src are \'self\')', !/\sstyle=|<style|\son[a-z]+=/.test(svg));
-  check('owl: the page loads owl.js deferred, after the demo it listens to', idx.indexOf('<script src="demo.js" defer>') > 0 && idx.indexOf('<script src="owl.js" defer>') > idx.indexOf('<script src="demo.js" defer>'));
-
-  // the size: everything the owl adds (the markup, the css, the script), each gzipped on its own, is at most 8 KB
-  const gz = (t) => zlib.gzipSync(t, { level: 9 }).length;
-  const added = gz(svg) + gz(owlCss) + gz(src);
-  console.log('     owl adds ' + added + ' bytes gzipped (' + gz(svg) + ' markup + ' + gz(owlCss) + ' css + ' + gz(src) + ' script)');
-  check('owl: the markup, css and script add at most 8 KB gzipped', added <= 8192, `${added} bytes (${gz(svg)} + ${gz(owlCss)} + ${gz(src)})`);
-
-  // the browser half, against a pretend page and clock
-  function runOwl({ reduced = false, demo, intersect = true } = {}) {
-    const timers = new Map();
-    let tid = 0;
-    const attrs = { 'data-mode': 'awake' };
-    const classes = new Set();
-    const el = { getAttribute: (n) => attrs[n] ?? null, setAttribute: (n, v) => { attrs[n] = v; }, classList: { add: (c) => classes.add(c), remove: (c) => classes.delete(c), toggle: (c, on) => { if (on) classes.add(c); else classes.delete(c); } } };
-    const listeners = {}, docL = {};
-    let io = null;
-    const rmq = { matches: reduced, ls: [], addEventListener(n, f) { this.ls.push(f); } };
-    const window = {
-      ruruDemo: demo, matchMedia: () => rmq,
-      setTimeout: (f, ms) => { timers.set(++tid, { f, ms }); return tid; }, clearTimeout: (i) => { timers.delete(i); },
-      addEventListener: (n, f) => { listeners[n] = f; },
-      IntersectionObserver: function (f) { io = f; this.observe = () => f([{ isIntersecting: intersect }]); },
-    };
-    const document = { hidden: false, querySelector: () => el, addEventListener: (n, f) => { docL[n] = f; } };
-    vm.runInNewContext(src, { window, document, Math });
-    const fire = () => { const e = [...timers.entries()][0]; if (!e) return false; timers.delete(e[0]); e[1].f(); return true; };
-    return {
-      attrs, classes, timers, fire, delays: () => [...timers.values()].map((t) => t.ms),
-      demo: (kind) => listeners['ruru-demo']({ detail: { kind, noise: 5 } }),
-      hide: (v) => { document.hidden = v; docL.visibilitychange(); },
-      screen: (v) => io([{ isIntersecting: v }]),
-      reduce: (v) => { rmq.matches = v; rmq.ls.forEach((f) => f()); },
-    };
-  }
-  const a = runOwl();
-  check('owl: it starts awake and plans a blink', a.attrs['data-mode'] === 'awake' && a.timers.size === 1);
-  a.demo('quiet');
-  check('owl: the demo\'s first mode (Quiet) is not followed, so the owl stays awake and blinking', a.attrs['data-mode'] === 'awake' && a.timers.size === 1);
-  a.demo('aware');
-  check('owl: the demo picks Aware, and the owl now plans a blink 3.8 to 5.2 s ahead', a.attrs['data-mode'] === 'aware' && a.timers.size === 1 && a.delays()[0] >= 3800 && a.delays()[0] <= 5200, JSON.stringify(a.delays()));
-  a.fire();
-  check('owl: a blink closes the eyes (bk) for 170 ms, then opens them and plans the next', a.classes.has('bk') && a.delays()[0] === 170);
-  a.fire();
-  check('owl: after the blink the eyes are open and another blink is planned', !a.classes.has('bk') && a.timers.size === 1 && a.delays()[0] >= 3800);
-  a.demo('immersion');
-  check('owl: Immersion is a mood of its own and keeps blinking', a.attrs['data-mode'] === 'immersion' && a.timers.size === 1);
-  a.demo('custom');
-  check('owl: a mode of your own (Commute, Focus) is awake', a.attrs['data-mode'] === 'awake' && a.timers.size === 1);
-  a.demo('quiet');
-  check('owl: back to Quiet the eyes shut: no blink waits and none is half done', a.attrs['data-mode'] === 'quiet' && a.timers.size === 0 && !a.classes.has('bk'));
-  const early = runOwl({ demo: { kind: 'immersion' } });
-  early.demo('immersion');
-  check('owl: if the demo spoke before the script ran, its starting mode is not followed either', early.attrs['data-mode'] === 'awake' && early.timers.size === 1);
-  early.demo('quiet');
-  early.demo('immersion');
-  check('owl: after the first change, choosing the starting mode again is followed', early.attrs['data-mode'] === 'immersion');
-  const rm = runOwl({ reduced: true, demo: { kind: 'aware' } });
-  rm.demo('quiet'); rm.demo('aware');
-  check('owl: with reduced motion it takes the mode\'s pose but never blinks', rm.attrs['data-mode'] === 'aware' && rm.timers.size === 0);
-  const gone = runOwl({ demo: { kind: 'aware' } });
-  gone.screen(false);
-  check('owl: off screen it pauses the loops (is-off) and plans no blink; back on screen it carries on', gone.classes.has('is-off') && gone.timers.size === 0 && (gone.screen(true), !gone.classes.has('is-off') && gone.timers.size === 1));
-  const tab = runOwl({ demo: { kind: 'aware' } });
-  tab.hide(true);
-  const stopped = tab.classes.has('is-off') && tab.timers.size === 0;
-  tab.hide(false);
-  check('owl: a hidden tab pauses it and stops the blink timer; coming back starts both again', stopped && !tab.classes.has('is-off') && tab.timers.size === 1);
-  const live = runOwl({ demo: { kind: 'aware' } });
-  live.reduce(true);
-  const stopRm = live.timers.size === 0;
-  live.reduce(false);
-  check('owl: reduced motion turned on while open stops the blinks, and off starts them again', stopRm && live.timers.size === 1);
-
+  const wj = fs.readFileSync(path.join(site, 'waitlist', 'waitlist.js'), 'utf8');
+  const wh = fs.readFileSync(path.join(site, 'waitlist', 'index.html'), 'utf8');
+  const chat = (/const CHAT='([^']*)'/.exec(wj) || [])[1];
+  const footers = ['index.html', 'download/index.html', 'de/index.html'].map((f) => fs.readFileSync(path.join(site, f), 'utf8').replace(/<!--[\s\S]*?-->/g, ''));
+  check('discord: no invite shows before there is one, and the pages agree with the waiting list', /<p class="chat" hidden>/.test(wh) && (chat === '' ? footers.every((h) => !/discord/i.test(h)) : /^https:\/\/discord\.gg\/\w+$/.test(chat) && footers.every((h) => h.includes(chat))), chat);
+  const wc = fs.readFileSync(path.join(site, 'waitlist', 'waitlist.css'), 'utf8');
+  check('menu links glide to their section, and jump at once with reduced motion', /prefers-reduced-motion: no-preference\) \{ html \{ scroll-behavior: smooth/.test(fs.readFileSync(path.join(site, 'styles.css'), 'utf8')) && /scroll-behavior:smooth/.test(wc) && /prefers-reduced-motion:reduce\)\{html\{scroll-behavior:auto\}/.test(wc));
+}
+// ---- the owl's vector pictures: the app icon and the small marks
+{
   // the vector files are what the generator gives (needs Python; skipped where there is none)
   try {
     execFileSync('python', [path.join(here, '..', 'art', 'owl', 'owl.py'), '--check'], { stdio: 'pipe' });
-    check('owl: art/*.svg, the website owl and the Android vectors are what art/owl/owl.py gives', true);
+    check('owl: art/*.svg, the web icons and the Android vectors are what art/owl/owl.py gives', true);
   } catch (e) {
     const msg = String(e.stdout || '') + String(e.stderr || e.message || e);
     if (e.code === 'ENOENT') console.log('skip owl: python is not installed, so owl.py --check did not run');
-    else check('owl: art/*.svg, the website owl and the Android vectors are what art/owl/owl.py gives', false, msg.slice(0, 300));
+    else check('owl: art/*.svg, the web icons and the Android vectors are what art/owl/owl.py gives', false, msg.slice(0, 300));
   }
 }
-// ---- panel.js: the night ruler, the drum fallback and the card tilt (a pretend page; pure parts checked directly)
+// ---- panel.js: the night ruler and the card tilt (a pretend page; pure parts checked directly)
 {
   const require = createRequire(import.meta.url);
   const pj = require(path.join(site, 'panel.js'));
@@ -453,27 +253,25 @@ for (const rel of pages) {
     Object.defineProperty(e, 'textContent', { get: () => e.text, set: (v) => { e.text = v; } });
     return e;
   }
-  function page({ reduced = false, supportsView = false, tiltOk = true, search = '' } = {}) {
+  function page({ reduced = false, tiltOk = true, search = '' } = {}) {
     const ids = { ruler: el({ 'aria-valuenow': '18' }), 'n-bed': el(), 'n-wake': el(), 'n-wl': el() };
     ids['n-wl'].text = 'Wake';
     const bedWord = el(); bedWord.text = 'Bedtime';
     ids.ruler.parentNode = { querySelector: () => bedWord };
-    const drum = el(); const cards = [el(), el()];
-    let rafs = [], io = null, now = 0;
+    const cards = [el(), el()];
+    let rafs = [], now = 0;
     const listeners = {};
-    const supportsCalls = [];
     const rmq = { matches: reduced, ls: [], addEventListener(n, f) { this.ls.push(f); } };
-    const document = { querySelector: (q) => (q === '.drum' ? drum : null), getElementById: (i) => ids[i], querySelectorAll: () => cards };
+    const document = { querySelector: () => null, getElementById: (i) => ids[i], querySelectorAll: () => cards };
     const window = {
       location: { search }, innerHeight: 800, performance: { now: () => now },
       matchMedia: (q) => (/reduce/.test(q) ? rmq : { matches: /hover/.test(q) ? tiltOk : false }),
-      CSS: { supports: (q) => { supportsCalls.push(q); return supportsView; } }, requestAnimationFrame: (f) => rafs.push(f),
-      IntersectionObserver: function (f) { io = f; this.observe = () => {}; },
+      requestAnimationFrame: (f) => rafs.push(f),
       addEventListener: (n, f) => { listeners[n] = f; }, removeEventListener() {},
     };
     vm.runInNewContext(code, { window, document, Math, parseFloat });
     const frames = (n) => { for (let i = 0; i < n; i++) { const f = rafs.shift(); if (!f) break; now += 16.7; f(now); } };
-    return { ids, drum, cards, frames, io: (v) => io([{ isIntersecting: v }]), listeners, pending: () => rafs.length, supportsCalls, setReduced: (v) => { rmq.matches = v; rmq.ls.forEach((f) => f()); } };
+    return { ids, cards, frames, listeners, pending: () => rafs.length, setReduced: (v) => { rmq.matches = v; rmq.ls.forEach((f) => f()); } };
   }
   // the ruler: keys move the band by 15 minutes, an hour, or to the ends, and never past them
   const p = page({ reduced: true });
@@ -505,14 +303,6 @@ for (const rel of pages) {
   const mid = +m.ids.ruler.vars['--a'];
   m.frames(200);
   check('night: with motion the band glides (it is not on the target after two frames) and rests on it', mid > 25 && mid < 40 / 72 * 100 && Math.abs(+m.ids.ruler.vars['--a'] - 40 / 72 * 100) < 0.01 && m.pending() === 0, String(mid));
-  // the drum
-  const dm = page({ supportsView: true });
-  check('drum: where the browser has scroll-driven CSS the script leaves it alone', dm.io === undefined || Object.keys(dm.drum.vars).length === 0);
-  const df = page();
-  df.io(true);
-  const turn = parseFloat(df.drum.vars['--turn']);
-  check('drum: without it the script turns the drum from where it is on the screen (-115 to 115 degrees)', Math.abs(turn) <= 115 && df.drum.vars['--turn'].endsWith('deg'), df.drum.vars['--turn']);
-  check('drum: reduced motion and ?static leave it still', Object.keys(page({ reduced: true }).drum.vars).length === 0 && Object.keys(page({ search: '?static' }).drum.vars).length === 0);
   // the tilt
   const t = page();
   const c0 = t.cards[0];
@@ -525,7 +315,7 @@ for (const rel of pages) {
   check('tilt: when the pointer leaves, the card settles flat and the page styles take over', c0.style.transform === '' && c0.style.transition === '' && t.pending() === 0, c0.style.transform);
   const tt = page(); tt.cards[0].handlers.pointermove({ pointerType: 'touch', clientX: 400, clientY: 120 });
   check('tilt: touch never tilts, and neither do reduced motion or a screen without hover', tt.pending() === 0 && (() => { const r = page({ reduced: true }); r.cards[0].handlers.pointermove({ pointerType: 'mouse', clientX: 800, clientY: 100 }); return r.pending() === 0 && r.cards[0].style.transform === ''; })() && page({ tiltOk: false }).cards[0].handlers.pointermove === undefined);
-  // reduced motion switched on while the page is open: the tilt flattens, the band lands, the drum goes still
+  // reduced motion switched on while the page is open: the tilt flattens, the band lands
   const live = page();
   live.cards[0].handlers.pointermove({ pointerType: 'mouse', clientX: 800, clientY: 100 });
   live.frames(3);
@@ -541,13 +331,6 @@ for (const rel of pages) {
   lb.setReduced(true);
   lb.frames(2);
   check('reduced motion while open: a band that was gliding lands on its step at once', Math.abs(+lb.ids.ruler.vars['--a'] - 40 / 72 * 100) < 0.01 && lb.pending() === 0, lb.ids.ruler.vars['--a']);
-  const ld = page(); ld.io(true);
-  const hadTurn = ld.drum.vars['--turn'] !== undefined;
-  ld.setReduced(true);
-  check('reduced motion while open: the JS drum drops its turn and shows the finished position', hadTurn && ld.drum.vars['--turn'] === undefined);
-  const lo = page({ reduced: true }); lo.io(true);
-  lo.setReduced(false);
-  check('reduced motion turned off while open: the drum starts turning again', lo.drum.vars['--turn'] !== undefined);
   // the pointer is captured while dragging, and a pointer that has gone does not break the ruler
   const pc = page({ reduced: true });
   pc.ids.ruler.handlers.pointerdown({ button: 0, clientX: 100 + 20 / 72 * 720, pointerId: 7 });
@@ -555,8 +338,6 @@ for (const rel of pages) {
   const pg = page({ reduced: true }); pg.ids.ruler.noCapture = true;
   let threw = false; try { pg.ids.ruler.handlers.pointerdown({ button: 0, clientX: 100 + 20 / 72 * 720, pointerId: 7 }); } catch (e) { threw = true; }
   check('night: a pointer that has gone does not throw', !threw);
-  // the drum asks the browser for scroll-driven animation by its real name
-  check('drum: it asks CSS.supports for animation-timeline: view()', page().supportsCalls.some((q) => q === 'animation-timeline: view()'), JSON.stringify(page().supportsCalls));
 }
 
 // ---- panel.js: the headline rises word by word (run against a tiny pretend page)
@@ -590,7 +371,7 @@ check('buttons: 8px corners, not pills, and the app picture keeps the app\'s own
 check('reduced motion: animations end on their last frame instead of being removed, and loops stop', !/animation:\s*none/.test(rmBlock) && /animation-duration: \.01ms !important/.test(rmBlock) && /animation-iteration-count: 1 !important/.test(rmBlock));
 check('reduced motion: fades stay (under 120 ms) and presses do not scale', /transition-duration: 100ms !important/.test(rmBlock) && /:active[^{]*\{ transform: none !important/.test(rmBlock));
 // A start state with opacity 0 must sit under html.js (only set when motion is allowed) or be a hover, pseudo-element or control state that shows its finished look.
-const unguarded = (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*opacity:\s*0[;\s}][^{}]*\}/g) || []).filter((r) => !/html\.js|:hover|::before|::after|\.lk|d-lock|\.sw|\.knob|\.mode|\.size|locked|\.qf canvas|@keyframes|^[ ]*from |\.owl/.test(r));
+const unguarded = (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+\{[^{}]*opacity:\s*0[;\s}][^{}]*\}/g) || []).filter((r) => !/html\.js|:hover|::before|::after|\.lk|d-lock|\.sw|\.knob|\.mode|\.size|locked|@keyframes|^[ ]*from /.test(r));
 check('reduced motion: nothing starts hidden unless html.js (motion allowed) is on the page', unguarded.length === 0, unguarded.join(' | ').slice(0, 300));
 
 // ---- the fix round: values the CSS must keep (each one fails if the number or rule is changed)
@@ -599,7 +380,6 @@ check('headline: each word waits 45 ms more than the one before', /\.hero h1\.sp
 check('headline: a word rises 4 px out of a 4 px blur', /@keyframes hl-rise \{ from \{ opacity: 0; transform: translateY\(4px\); filter: blur\(4px\); \} \}/.test(css));
 check('headline: if the words never get split, the headline shows itself after 1.5 s', /html\.js \.hero h1:not\(\.sp\) \{ opacity: 0; animation: hl-show 1ms 1\.5s forwards; \}/.test(css) && /@keyframes hl-show \{ to \{ opacity: 1; \} \}/.test(css));
 check('the night ruler leaves vertical scrolling to the page (touch-action: pan-y)', /\.ruler \{[^}]*touch-action: pan-y/.test(css));
-check('the drum turns on scroll only where the browser supports animation-timeline: view(), and only with motion allowed', /@media \(prefers-reduced-motion: no-preference\) \{\s*@supports \(animation-timeline: view\(\)\) \{\s*\.drum \{[^}]*animation-timeline: view\(\)/.test(css));
 const rootBlock = css.slice(css.indexOf(':root'), css.indexOf('}', css.indexOf(':root')));
 const rootNames = (rootBlock.match(/^\s*--[\w-]+(?=:)/gm) || []).map((s) => s.trim());
 check('the :root block declares no custom property twice', rootNames.length > 20 && new Set(rootNames).size === rootNames.length, rootNames.filter((n, i) => rootNames.indexOf(n) !== i).join(','));
@@ -610,10 +390,6 @@ const sizes = css.match(/contain-intrinsic-size:\s*[^;}]+/g) || [];
 check('every content-visibility rule has a remembered size: contain-intrinsic-size starts with auto', cvSecs > 0 && sizes.length >= cvSecs && sizes.every((s) => /contain-intrinsic-size:\s*auto \d+px$/.test(s.trim())), sizes.filter((s) => !/auto \d+px$/.test(s.trim())).join(' | '));
 const secIds = [...(fs.readFileSync(path.join(here, 'template.html'), 'utf8').matchAll(/<section[^>]*class="[^"]*\bsec\b[^"]*"[^>]*id="([\w-]+)"|<section[^>]*id="([\w-]+)"[^>]*class="[^"]*\bsec\b/g))].map((m) => m[1] || m[2]);
 check('each section has its own height estimate, for a wide and a phone screen', secIds.length >= 8 && secIds.every((id) => (css.match(new RegExp('#' + id + ' \\{ contain-intrinsic-size: auto \\d+px; \\}', 'g')) || []).length >= 2), secIds.filter((id) => (css.match(new RegExp('#' + id + ' \\{ contain-intrinsic-size', 'g')) || []).length < 2).join(','));
-// the section clips what sticks out of it (paint containment, at its padding edge), so the widest drum card must stay inside half the section
-const drumVars = (maxW) => { const m = new RegExp('@media \\(max-width: ' + maxW + 'px\\) \\{ \\.drum \\{ ([^}]*)\\}').exec(css); const g = (n) => { const x = m && new RegExp('--' + n + ': (\\d+)px').exec(m[1]); return x ? +x[1] : null; }; return { cw: g('cw'), r: g('r') }; };
-const fits = (v, vw) => v.cw && v.r && Math.hypot(v.r, v.cw / 2) <= (vw - 2 * 20) / 2;
-check('drum: its widest card stays inside the section at 390 px (up to 519) and at 360 px (up to 419)', fits(drumVars(519), 390) && fits(drumVars(519), 420) && fits(drumVars(419), 360) && fits(drumVars(419), 320), JSON.stringify([drumVars(519), drumVars(419)]));
 
 const revealCode = fs.readFileSync(path.join(site, 'reveal.js'), 'utf8');
 function reveal({ reduced = false, observer = true, search = '' }) {

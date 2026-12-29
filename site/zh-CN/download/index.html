@@ -20,15 +20,15 @@
 <link rel="alternate" hreflang="x-default" href="https://ruru-app.pages.dev/download/">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<meta name="theme-color" content="#13120D" media="(prefers-color-scheme: dark)">
-<meta name="theme-color" content="#F7F6F1" media="(prefers-color-scheme: light)">
-<meta property="og:image" content="https://ruru-app.pages.dev/img/ruru-dark.png">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#080808">
+<meta property="og:image" content="https://ruru-app.pages.dev/img/night-card.jpg">
 <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
-<link rel="preload" href="/fonts/MonaSans-Regular.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/MonaSans-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/night.css">
 <link rel="stylesheet" href="/styles.css">
 <link rel="stylesheet" href="/eq/eq.css">
 <script id="strings" type="application/json">{
@@ -131,6 +131,7 @@
 <main id="top">
   <!-- Operating-system marks in the download rows: paths from Simple Icons 11.14.0 (CC0; slugs windows, apple, linux, android). The marks are trademarks of their owners. -->
   <section id="download" class="sec">
+    <picture class="dl-owl"><source srcset="/img/night/l4-m.avif" type="image/avif"><img src="/img/night/l4-m.webp" width="880" height="1010" alt=""></picture>
     <div class="sec-head"><h1 class="as-h2">下载 <span class="dim">选择你的电脑或手机。每个按钮都会下载最新版本。</span></h1></div>
     <div class="sec-body">
       <div class="dl-lead">
@@ -197,11 +198,11 @@
   </section>
 
 <section id="how" class="sec">
-    <div class="sec-head"><h2>使用方法</h2>
+    <div class="sec-head"><h2>开始设置</h2>
     </div>
     <div class="sec-body">
       <ol class="list steps">
-      <li>为你的电脑或手机下载 Ruru。</li>
+      <li>关闭耳机自带的应用，例如 Bose 应用。同一时间只有一个应用能与耳机通信。</li>
       <li>像平常一样，通过蓝牙连接你的耳机。</li>
       <li>打开 Ruru。它会找到你的耳机，并显示耳机的设置。</li>
     </ol>
@@ -217,7 +218,6 @@
         <li>在 Mac 上，打开“系统设置”，进入“隐私与安全性”，然后点按“仍要打开”。在 macOS 12 上则是“系统偏好设置”，再进入“安全性与隐私”。</li>
       </ul>
       <p>如果 Windows 提示 Smart App Control 拦截了 Ruru，那么 Ruru 无法在那台电脑上运行。Smart App Control 只允许运行已签名的应用。</p>
-      <p>请先关闭 Bose 应用。同一时间只有一个应用能与耳机通信。</p>
     </div>
   </section>
 </main>
@@ -228,6 +228,7 @@
     <a href="https://github.com/Langkurst/ruru">源代码</a>
     <a href="/zh-CN/#privacy">隐私</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">建议与问题反馈</a>
+    <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
   </nav>
 </footer>
 
