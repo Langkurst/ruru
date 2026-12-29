@@ -232,6 +232,28 @@ internal fun blinkPulse(sinceMs: Long): Float = when {
     else -> 0f
 }
 
+/** How long until the next blink starts, 0 during one. */
+internal fun untilBlinkMs(t: Long): Long {
+    val within = t % blinkCycleMs
+    val blinking = BLINK_CLOSE_MS + BLINK_OPEN_MS
+    // The last blink of a cycle is seen at the start of the next one.
+    if (t >= blinkCycleMs && within < blinking) return 0L
+    var start = 0L
+    for (i in 0 until BLINKS_IN_CYCLE) {
+        start += blinkGapMs(i)
+        if (within in start until start + blinking) return 0L
+        if (start > within) return start - within
+    }
+    return 0L
+}
+
+/** How long the owl in [mood] draws exactly the same picture from [t] on: until its next blink or glance, or 0 for a mood that never holds still. */
+internal fun moodStillForMs(mood: OwlMood, t: Long): Long = when (mood) {
+    OwlMood.Awake -> untilBlinkMs(t)
+    OwlMood.Aware -> minOf(untilBlinkMs(t), max(0L, AWARE_HOLD_MS - t % (AWARE_HOLD_MS + AWARE_MOVE_MS)))
+    else -> 0L
+}
+
 // ---------------------------------------------------------------- reactions
 
 private fun react(base: OwlPose, reaction: OwlReaction, rt: Long): OwlPose = when (reaction) {

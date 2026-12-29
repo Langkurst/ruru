@@ -47,8 +47,7 @@ compose.desktop {
             // Java2D's Direct3D pipeline costs ~80 MB just to draw the tray icon; the window draws with
             // Compose's own renderer, so the old pipeline is switched off.
             "-Dsun.java2d.d3d=false", "-Dsun.java2d.noddraw=true",
-            // The software renderer for the window is chosen in Main.kt, on every system but macOS:
-            // macOS has no SOFTWARE_FAST, and the window failed to open there when it was set here.
+            // What draws the window is settled in Main.kt, not here.
             "-Dfile.encoding=UTF-8",
         )
         // Class data sharing: the build writes ruru.jsa next to the jars (see the task at the bottom), a list

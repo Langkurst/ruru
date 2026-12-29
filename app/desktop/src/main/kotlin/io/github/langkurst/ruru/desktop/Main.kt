@@ -127,10 +127,11 @@ fun main(args: Array<String>) {
     // The build's warm-up run only has to draw one frame. It must not read or write any setting, or the
     // window size and "still running" notice it leaves behind would be the owner's first start.
     if ("--warm-up" in args) PrefsRoot.disabled = true
-    // A small settings window draws fine in software: measured on Windows, 125 MB with the window
-    // open against 198 MB on DirectX and 374 MB on OpenGL, and less CPU. Not on macOS: it has no
-    // SOFTWARE_FAST, and the window failed to open there when this was set for every system.
-    if (!os.startsWith("Mac") && System.getProperty("skiko.renderApi") == null) {
+    // The graphics card draws the window (Skiko picks Direct3D, OpenGL or Metal, and falls back to software by itself where
+    // none works). Software was the choice while the window hardly moved; with the dial it is the lag: measured on Windows at
+    // 2560x1440, 240 Hz, 40 frames a second in software against 240 on Direct3D, for about 130 MB more memory. The build's
+    // warm-up run stays in software, as build machines have no graphics card. SKIKO_RENDER_API still overrides this.
+    if ("--warm-up" in args && !os.startsWith("Mac") && System.getProperty("skiko.renderApi") == null) {
         System.setProperty("skiko.renderApi", "SOFTWARE_FAST")
     }
     // A crash on any thread goes into the connection report's log (and stderr, as before), so a bug report shows it.

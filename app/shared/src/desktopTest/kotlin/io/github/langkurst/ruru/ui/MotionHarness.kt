@@ -6,6 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -150,7 +151,10 @@ internal class MotionHarness private constructor(private val scene: ImageCompose
             RecomposeProbe.enabled = false
             val scene = ImageComposeScene(width = width, height = height, density = Density(1f), coroutineContext = Dispatchers.Unconfined) {
                 RuruTheme(dark = dark, reduceMotion = reduceMotion) {
-                    Box(Modifier.size(width.dp, height.dp).background(Ruru.colors.night)) { content() }
+                    Box(Modifier.size(width.dp, height.dp).background(Ruru.colors.night)) {
+                        // The test moves the clock, so nothing may wait in real time.
+                        CompositionLocalProvider(LocalClockRests provides false) { content() }
+                    }
                 }
             }
             MotionHarness(scene, width, height, dark)
