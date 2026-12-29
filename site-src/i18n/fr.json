@@ -220,7 +220,7 @@
   "nav.library": "Bibliothèque",
   "footer.library": "Bibliothèque d'égaliseur",
   "priv.lib.title": "La bibliothèque d'égaliseur",
-  "priv.lib.intro": "La bibliothèque est la seule partie de ce site qui conserve des données. Voici tout ce qu'elle garde.",
+  "priv.lib.intro": "La bibliothèque et la <a>liste d'attente</a> sont les seules parties de ce site qui conservent des données. Voici tout ce que garde la bibliothèque.",
   "priv.lib.storedTitle": "Ce qui est conservé",
   "priv.lib.stored1": "Chaque profil partagé : son titre, la marque, le modèle et la génération du casque, une note, la courbe de l'égaliseur, jusqu'à trois étiquettes, un pseudo si vous en avez saisi un, et la date du partage. Si vous ajoutez une version plus récente, la courbe et la date de chaque version sont conservées.",
   "priv.lib.stored2": "Le nombre de votes pour chaque profil.",

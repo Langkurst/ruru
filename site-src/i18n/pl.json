@@ -220,7 +220,7 @@
   "nav.library": "Biblioteka",
   "footer.library": "Biblioteka EQ",
   "priv.lib.title": "Biblioteka equalizera",
-  "priv.lib.intro": "Biblioteka to jedyna część tej strony, która cokolwiek przechowuje. Oto wszystko, co zachowuje.",
+  "priv.lib.intro": "Biblioteka i <a>lista oczekujących</a> to jedyne części tej strony, które cokolwiek przechowują. Oto wszystko, co zachowuje biblioteka.",
   "priv.lib.storedTitle": "Co jest przechowywane",
   "priv.lib.stored1": "Każdy udostępniony profil: tytuł, producent, model i generacja słuchawek, notatka, krzywa equalizera, do trzech tagów, pseudonim, jeśli został wpisany, i data udostępnienia. Jeśli dodasz nowszą wersję, krzywa i data każdej wersji są zachowane.",
   "priv.lib.stored2": "Liczba głosów za każdym profilem.",

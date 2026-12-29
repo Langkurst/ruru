@@ -220,7 +220,7 @@
   "nav.library": "Biblioteca",
   "footer.library": "Biblioteca de EQ",
   "priv.lib.title": "A biblioteca de equalizador",
-  "priv.lib.intro": "A biblioteca é a única parte deste site que guarda alguma coisa. Aqui está tudo o que ela mantém.",
+  "priv.lib.intro": "A biblioteca e a <a>lista de espera</a> são as únicas partes deste site que guardam alguma coisa. Aqui está tudo o que a biblioteca mantém.",
   "priv.lib.storedTitle": "O que é guardado",
   "priv.lib.stored1": "Cada perfil compartilhado: título, marca, modelo e geração do fone, uma nota, a curva do equalizador, até três tags, um apelido se você digitou um e a data em que foi compartilhado. Se você adicionar uma versão mais nova, a curva e a data de cada versão são guardadas.",
   "priv.lib.stored2": "A contagem de votos de cada perfil.",

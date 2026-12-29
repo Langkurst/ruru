@@ -220,7 +220,7 @@
   "nav.library": "Libreria",
   "footer.library": "Libreria EQ",
   "priv.lib.title": "La libreria dell'equalizzatore",
-  "priv.lib.intro": "La libreria è l'unica parte di questo sito che conserva qualcosa. Ecco tutto ciò che tiene.",
+  "priv.lib.intro": "La libreria e la <a>lista d'attesa</a> sono le uniche parti di questo sito che conservano qualcosa. Ecco tutto ciò che tiene la libreria.",
   "priv.lib.storedTitle": "Che cosa viene conservato",
   "priv.lib.stored1": "Ogni profilo condiviso: titolo, marca, modello e generazione delle cuffie, una nota, la curva dell'equalizzatore, fino a tre tag, un nickname se ne hai scritto uno e la data di condivisione. Se aggiungi una versione più recente, la curva e la data di ogni versione vengono conservate.",
   "priv.lib.stored2": "Il numero di voti per ogni profilo.",

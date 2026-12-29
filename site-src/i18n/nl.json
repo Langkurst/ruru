@@ -220,7 +220,7 @@
   "nav.library": "Bibliotheek",
   "footer.library": "EQ-bibliotheek",
   "priv.lib.title": "De equalizerbibliotheek",
-  "priv.lib.intro": "De bibliotheek is het enige deel van deze site dat iets opslaat. Dit is alles wat ze bewaart.",
+  "priv.lib.intro": "De bibliotheek en de <a>wachtlijst</a> zijn de enige delen van deze site die iets opslaan. Dit is alles wat de bibliotheek bewaart.",
   "priv.lib.storedTitle": "Wat wordt opgeslagen",
   "priv.lib.stored1": "Elk gedeeld profiel: de titel, het merk, het model en de generatie van de koptelefoon, een notitie, de equalizercurve, maximaal drie tags, een bijnaam als je er een hebt getypt, en de datum van delen. Als je een nieuwere versie toevoegt, blijven de curve en datum van elke versie bewaard.",
   "priv.lib.stored2": "Het aantal upvotes per profiel.",

@@ -220,7 +220,7 @@
   "nav.library": "Biblioteca",
   "footer.library": "Biblioteca de EQ",
   "priv.lib.title": "La biblioteca de ecualizador",
-  "priv.lib.intro": "La biblioteca es la única parte de este sitio que guarda algo. Esto es todo lo que conserva.",
+  "priv.lib.intro": "La biblioteca y la <a>lista de espera</a> son las únicas partes de este sitio que guardan algo. Esto es todo lo que conserva la biblioteca.",
   "priv.lib.storedTitle": "Qué se guarda",
   "priv.lib.stored1": "Cada perfil compartido: su título, la marca, el modelo y la generación de los auriculares, una nota, la curva del ecualizador, hasta tres etiquetas, un apodo si escribiste uno y la fecha en que se compartió. Si añades una versión más reciente, se guardan la curva y la fecha de cada versión.",
   "priv.lib.stored2": "El número de votos de cada perfil.",
