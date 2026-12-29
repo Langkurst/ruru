@@ -16,30 +16,34 @@ object WinVoice {
     /** English (United States), for [speak]. */
     const val ENGLISH = 0x409
 
+    /** Whether Windows [said] the words, and whether it took the output it was given ([atEndpoint]); if not, they went to its default output. */
+    class Result(val said: Boolean, val atEndpoint: Boolean)
+
     /**
-     * Says [text] and returns when it has been said; false if Windows could not. Blocks, so call it on a thread of its own.
+     * Says [text] and returns when it has been said. Blocks, so call it on a thread of its own.
      * [endpoint] is the output's id under MMDevices\Audio\Render ("{guid}"); null, or one the voice can't use, means Windows' default
      * output. [language] asks for an installed voice of that language; null keeps the person's own voice.
      */
-    fun speak(text: String, endpoint: String? = null, language: Int? = null): Boolean = runCatching {
+    fun speak(text: String, endpoint: String? = null, language: Int? = null): Result = runCatching {
         val ready = ole32.CoInitializeEx(null, COINIT_MULTITHREADED)
         try {
-            val voice = create(CLSID_VOICE, IID_VOICE) ?: return false
+            val voice = create(CLSID_VOICE, IID_VOICE) ?: return FAILED
             try {
-                if (endpoint != null) sendTo(voice, endpoint)
-                voice.call(SPEAK, WString(xml(text, language)), SPF_IS_XML, Pointer.NULL) >= 0
+                val taken = endpoint != null && sendTo(voice, endpoint)
+                Result(said = voice.call(SPEAK, WString(xml(text, language)), SPF_IS_XML, Pointer.NULL) >= 0, atEndpoint = taken)
             } finally {
                 voice.call(RELEASE)
             }
         } finally {
             if (ready >= 0) ole32.CoUninitialize()
         }
-    }.getOrDefault(false)
+    }.getOrDefault(FAILED)
 
-    private fun sendTo(voice: Pointer, endpoint: String) {
-        val token = create(CLSID_TOKEN, IID_TOKEN) ?: return
-        try {
-            if (token.call(SET_ID, Pointer.NULL, WString(outputToken(endpoint)), 0) >= 0) voice.call(SET_OUTPUT, token, 1)
+    /** Points [voice] at [endpoint]; false when Windows doesn't know it or refuses it. */
+    private fun sendTo(voice: Pointer, endpoint: String): Boolean {
+        val token = create(CLSID_TOKEN, IID_TOKEN) ?: return false
+        return try {
+            token.call(SET_ID, Pointer.NULL, WString(outputToken(endpoint)), 0) >= 0 && voice.call(SET_OUTPUT, token, 1) >= 0
         } finally {
             token.call(RELEASE)
         }
@@ -71,6 +75,7 @@ object WinVoice {
 
     private val ole32: Ole32 by lazy { Native.load("ole32", Ole32::class.java) }
 
+    private val FAILED = Result(said = false, atEndpoint = false)
     private const val COINIT_MULTITHREADED = 0x0
     private const val CLSCTX_ALL = 0x17
     private const val CLSID_VOICE = "96749377-3391-11D2-9EE3-00C04F797396"

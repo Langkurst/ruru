@@ -81,7 +81,8 @@ internal object ComputerVoice {
     fun speak(text: String, headphones: String): Result = when {
         os.startsWith("Windows") -> {
             val output = ApoRouting.target(RegistryOutputs.outputs(), headphones)?.id
-            Result(WinVoice.speak(text, endpoint = output, language = if (translated) null else WinVoice.ENGLISH), output != null)
+            val result = WinVoice.speak(text, endpoint = output, language = if (translated) null else WinVoice.ENGLISH)
+            Result(result.said, result.atEndpoint)
         }
         os.startsWith("Mac") -> Result(ran("/usr/bin/say", text), false)
         else -> Result(ran("spd-say", "--wait", "--language", if (translated) Locale.getDefault().language else "en", text), false)
