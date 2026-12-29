@@ -28,21 +28,27 @@ function Find-Keygen {
     Stop-Here 'ssh-keygen is missing. In Windows, open Settings > System > Optional features and add OpenSSH Client.'
 }
 
-# Runs ssh-keygen with its own window for questions. $inputFile, when given, is fed to it byte for byte.
+# Runs ssh-keygen in this window, so it can ask its own questions. $inputFile, when given, is fed to it byte for byte.
+# On Windows cmd does the feeding: Windows PowerShell's own pipe can put a byte order mark in front, which breaks a signature.
 function Invoke-Keygen([string]$arguments, [string]$inputFile, [switch]$Quiet) {
     $start = New-Object System.Diagnostics.ProcessStartInfo
     $start.FileName = $script:Keygen
     $start.Arguments = $arguments
     $start.UseShellExecute = $false
-    if ($inputFile) { $start.RedirectStandardInput = $true }
+    $viaCmd = $inputFile -and $env:OS -eq 'Windows_NT'
+    if ($viaCmd) {
+        $start.FileName = $env:ComSpec
+        $start.Arguments = "/d /s /c `"`"$($script:Keygen)`" $arguments < `"$inputFile`"`""
+    } elseif ($inputFile) { $start.RedirectStandardInput = $true }
     if ($Quiet) { $start.RedirectStandardOutput = $true; $start.RedirectStandardError = $true }
     $process = [System.Diagnostics.Process]::Start($start)
-    if ($inputFile) {
+    if ($inputFile -and -not $viaCmd) {
         $bytes = [System.IO.File]::ReadAllBytes($inputFile)
         $pipe = $process.StandardInput.BaseStream
         # ssh-keygen can stop reading early when it already knows the answer is no.
         try { $pipe.Write($bytes, 0, $bytes.Length); $pipe.Close() } catch [System.IO.IOException] { }
     }
+    if ($Quiet) { $script:Said = ($process.StandardOutput.ReadToEnd() + $process.StandardError.ReadToEnd()).Trim() }
     $process.WaitForExit()
     return $process.ExitCode
 }
@@ -173,7 +179,7 @@ function Sign-Release {
         if ((Read-Host "Type $version to sign it") -ne $version) { Stop-Here 'Nothing was signed.' }
 
         Sign-List $list $key
-        if (-not (Test-Signature $list $trusted)) { Stop-Here "That key isn't one $Tag trusts, so Ruru would refuse the update. Nothing was uploaded." }
+        if (-not (Test-Signature $list $trusted)) { Stop-Here "That key isn't one $Tag trusts, so Ruru would refuse the update. Nothing was uploaded. ssh-keygen said: $($script:Said)" }
         Invoke-Gh release upload $Tag "$list.sig" -R $Repo --clobber | Out-Null
 
         # What people will download must be exactly what was signed.
@@ -194,7 +200,7 @@ function Sign-Release {
 }
 
 function Test-Everything {
-    function Must([bool]$ok, [string]$what) { if (-not $ok) { Stop-Here "Self-test failed: $what" }; Write-Host "  ok  $what" }
+    function Must([bool]$ok, [string]$what) { if (-not $ok) { Stop-Here "Self-test failed: $what. ssh-keygen last said: $($script:Said)" }; Write-Host "  ok  $what" }
     function Must-Stop([scriptblock]$run, [string]$what) {
         $stopped = $false
         try { & $run | Out-Null } catch { $stopped = "$_" -like 'STOPPED:*' }
