@@ -16,16 +16,32 @@ permissions:
   contents: read
 
 concurrency:
-  # A push cancels the previous push build, but never a hand-started (macOS and iPhone) build.
-  group: build-${{ github.ref }}-${{ github.event_name }}
+  # A push to a pull request cancels its previous build. A build of main always finishes, so a wording change
+  # can't cancel the build of the app change before it. A hand-started build is never cancelled by a push.
+  group: build-${{ github.ref == 'refs/heads/main' && github.sha || github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
+  # Changes to only the website, the wording or the pictures skip the app builds. The tests always run.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.look.outputs.apps }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0 }
+      - id: look
+        env:
+          # A pull request is checked out merged into its base, so its first parent is the base. A tag or a
+          # hand-started build gives no starting point, which always builds the apps.
+          FROM: ${{ github.event_name == 'pull_request' && 'HEAD^1' || (github.ref == 'refs/heads/main' && github.event.before) || '' }}
+        run: bash .github/needs-app-build.sh "$FROM" HEAD | tee -a "$GITHUB_OUTPUT"
+
   test:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: A release tag must match the version in gradle.properties and the iPhone project
+      - name: A release tag must match the version in gradle.properties and the iPhone project, and have its notes
         if: startsWith(github.ref, 'refs/tags/')
         run: |
           version=$(grep '^ruru.version=' gradle.properties | cut -d= -f2)
@@ -38,6 +54,7 @@ jobs:
             echo "::error::iosApp/project.yml says MARKETING_VERSION $ios_version but gradle.properties says ruru.version=$version. Change both."
             exit 1
           fi
+          node .github/release-notes.mjs "$version" > /dev/null || { echo "::error::CHANGELOG.md has no notes for $version"; exit 1; }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
@@ -52,7 +69,8 @@ jobs:
           node site-src/build.mjs --check
 
   windows:
-    needs: test
+    needs: [changes, test]
+    if: needs.changes.outputs.apps == 'true'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -164,7 +182,8 @@ jobs:
             signed/setup/*.exe
 
   linux:
-    needs: test
+    needs: [changes, test]
+    if: needs.changes.outputs.apps == 'true'
     # The .deb's dependencies come from the build machine; 24.04 keeps it installable there.
     runs-on: ubuntu-24.04
     steps:
@@ -208,7 +227,8 @@ jobs:
   # seconds in an empty runtime folder (no sound card, no root) and fails on any logged error. Not part of the
   # release gate: it says whether the file parses, nothing else.
   pipewire-config:
-    needs: test
+    needs: [changes, test]
+    if: needs.changes.outputs.apps == 'true'
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -223,7 +243,8 @@ jobs:
         run: ./gradlew :app:shared:desktopTest --tests '*PipeWireConfigCheck*' --console=plain -i
 
   android:
-    needs: test
+    needs: [changes, test]
+    if: needs.changes.outputs.apps == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -297,8 +318,8 @@ jobs:
         with: { name: android-emulator-screenshot, path: out/*.png, if-no-files-found: ignore }
 
   macos:
-    needs: test
-    if: github.event_name != 'workflow_dispatch' || inputs.apple
+    needs: [changes, test]
+    if: needs.changes.outputs.apps == 'true' && (github.event_name != 'workflow_dispatch' || inputs.apple)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -376,7 +397,8 @@ jobs:
   # The iPhone jobs are the slowest, so they start at once instead of after the test job, and the
   # IPA and the virtual iPhone run side by side. The release still waits for the tests and both.
   ios:
-    if: github.event_name != 'workflow_dispatch' || inputs.apple
+    needs: changes
+    if: needs.changes.outputs.apps == 'true' && (github.event_name != 'workflow_dispatch' || inputs.apple)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -412,7 +434,8 @@ jobs:
         with: { name: ios, path: iosApp/out/*.ipa }
 
   ios-simulator:
-    if: github.event_name != 'workflow_dispatch' || inputs.apple
+    needs: changes
+    if: needs.changes.outputs.apps == 'true' && (github.event_name != 'workflow_dispatch' || inputs.apple)
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -463,6 +486,15 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Write the notes from CHANGELOG.md
+        run: |
+          version=$(grep '^ruru.version=' gradle.properties | cut -d= -f2)
+          if ! node .github/release-notes.mjs "$version" > "$RUNNER_TEMP/notes.md"; then
+            # A release needs its notes. A rehearsal can run before they are written.
+            if [[ "$GITHUB_REF" == refs/tags/* ]]; then exit 1; fi
+            echo "::warning::No notes for $version in CHANGELOG.md yet"
+          fi
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with: { path: dist, merge-multiple: true }
       - name: Collect the files and their checksums
@@ -481,6 +513,7 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/')
         with:
           draft: true
+          body_path: ${{ runner.temp }}/notes.md
           files: release/*
   release-ios:
     # The second stage: once the IPA is built and the virtual iPhone check has passed, add the IPA to the
