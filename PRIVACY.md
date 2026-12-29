@@ -3,7 +3,8 @@
 Ruru talks to your headphones, over Bluetooth or USB, on your own device. It uses the internet only
 when you press one of these buttons: Check for updates in the Windows, macOS or Linux app, on 64-bit
 Windows, Download and install Equalizer APO on the Equaliser page, and, in every app including Android and
-iPhone, Browse profiles and Upvote (and Share, which opens the website in your browser).
+iPhone, Browse profiles and Upvote (and Share, which opens the website in your browser), and Send and Take it
+back under a result of Test my headphones.
 
 - No account, no sign-in.
 - No analytics, crash reporting or advertising. No update checks in the background: Ruru never
@@ -27,11 +28,24 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
   profile after a `#` in the address, which your browser does not send until you press Submit there. The
   page's bot check (Cloudflare Turnstile) also loads only when you press Submit. Adding
   a profile (from a file, a code, a link or a drop) never connects to anything.
-- On Android and iPhone the only things that connect are Browse profiles and Upvote. Check for updates
+- Test my headphones reads what your headphones report and shows you the result. Nothing leaves your device
+  unless you press Send under it. Send gives the Ruru website (`ruru-app.pages.dev/api/test`): the maker and
+  model, the firmware version, your system (for example Windows) and Ruru version, how many questions your
+  headphones answered, which settings they have and don't have, and what you said in the second test if you ran
+  it. All of that is on the screen before you press Send. A random number made on this device at your first Send
+  goes with it, so one person counts once. It is not the same number as the one for Upvote. Your name, the name
+  you gave your headphones, Bluetooth addresses, serial numbers and the answers themselves are not sent.
+- The website keeps a result for about 18 months, with the day it arrived and a scrambled code made from that
+  random number. A scrambled code made from your IP address is kept for two days, to stop repeated tries. The
+  public list shows only counts for each model. Take it back deletes your result.
+- The second test is optional. It changes your listening mode, bass and volume where your headphones allow it,
+  one at a time, and puts each one back. The volume only goes down. If Ruru closes in the middle, a note on this
+  device remembers the one setting it changed, so Ruru can put it back when the headphones next connect.
+- On Android and iPhone the only things that connect are Browse profiles, Upvote, and Send and Take it back. Check for updates
   still just opens the Ruru website in your browser. The Android app asks for the internet permission and
   nothing else network related (no network or Wi-Fi state), and only one file of code makes the connection.
-  It asks for `ruru-app.pages.dev/api/library` and sends upvotes to `ruru-app.pages.dev/api/vote`, over https
-  only, with short time limits. The iPhone app does the same through the system's own network library.
+  It asks for `ruru-app.pages.dev/api/library`, sends upvotes to `ruru-app.pages.dev/api/vote` and test results to
+  `ruru-app.pages.dev/api/test`, over https only, with short time limits. The iPhone app does the same through the system's own network library.
 - Bluetooth permission is used to see your paired headphones and talk to them. Ruru does not
   scan for other devices and does not ask for location.
 - Settings live on the headphones themselves. Ruru stores nothing about you.

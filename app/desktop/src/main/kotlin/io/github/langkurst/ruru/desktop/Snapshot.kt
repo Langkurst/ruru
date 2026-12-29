@@ -20,6 +20,7 @@ import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
 import io.github.langkurst.ruru.app.PairingRequests
 import androidx.compose.runtime.CompositionLocalProvider
+import io.github.langkurst.ruru.ui.pages.LocalHeadphoneTest
 import io.github.langkurst.ruru.ui.pages.LocalLabAutoStart
 import kotlinx.coroutines.launch
 import io.github.langkurst.ruru.app.DeskPage
@@ -95,7 +96,7 @@ import kotlin.system.exitProcess
 
 /**
  * Renders the real app off-screen to a PNG, for checking the design and for README screenshots.
- * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--library-view=<steps>] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
+ * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--test=start|found|asking|sent] [--library=fake|all|offline] [--library-view=<steps>] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
  * headphones like the app does and waits for them.
  */
 fun main(args: Array<String>) {
@@ -317,6 +318,8 @@ fun main(args: Array<String>) {
             source = "a file",
         )
     }
+    // --test=found|asking|sent draws Test my headphones at that point (open it with --page=tools, or --tab=more on a phone).
+    val stillTest = args.firstOrNull { it.startsWith("--test=") }?.substringAfter('=')?.let { runBlocking { stillHeadphoneTest(it, model.controller.value, RURU_VERSION, (system ?: SystemKind.Windows).platformName, scope) } }
     val scene = ImageComposeScene(width = (widthDp * scale).toInt(), height = (heightDp * scale).toInt(), density = Density(scale)) {
         // --tray draws the tray menu's window (as it opens on Windows) on a plain desktop colour, instead of the app.
         if ("--visuals" in args) io.github.langkurst.ruru.ui.MusicVisuals.enabled = true
@@ -329,7 +332,7 @@ fun main(args: Array<String>) {
             ) { io.github.langkurst.ruru.ui.TrayPopup(model, onOpen = {}, onQuit = {}, onClose = {}) }
         } else RuruTheme(dark = dark) {
             RuruWindowFrame(chrome) {
-                CompositionLocalProvider(LocalLabAutoStart provides ("--lab" in args)) {
+                CompositionLocalProvider(LocalLabAutoStart provides ("--lab" in args), LocalHeadphoneTest provides stillTest) {
                     RuruScreen(model, RURU_VERSION, extras = extras, updates = update?.let(::StillUpdates), pages = pages, proEq = proEq, night = night, sleep = sleep, backup = backup, library = library, profiles = prompter, drops = drops)
                 }
             }

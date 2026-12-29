@@ -238,6 +238,8 @@ tasks.register<JavaExec>("snapshot") {
             providers.gradleProperty("eqImport").orNull?.let { "--eq-import=$it" },
             providers.gradleProperty("night").orNull?.let { "--night=$it" },
             if (providers.gradleProperty("lab").isPresent) "--lab" else null,
+            // -Ptest=found|asking|sent draws Test my headphones at that point, with a made-up answer from the list (nothing goes online).
+            providers.gradleProperty("test").orNull?.let { "--test=$it" },
             providers.gradleProperty("pairing").orNull?.let { if (it.isBlank() || it == "true") "--pairing" else "--pairing=$it" },
             providers.gradleProperty("sleep").orNull?.let { "--sleep=$it" },
             // -Plibrary=fake gives the Library page (-Ppage=library, or -Ptab=library on a phone) a made-up library (-Plibrary=offline its one plain sentence), -Pdrop=profile|other

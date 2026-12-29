@@ -1,6 +1,9 @@
 package io.github.langkurst.ruru.app.eq
 
+import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.settings.createSettingsStore
+import io.github.langkurst.ruru.app.tools.HeadphoneTest
+import io.github.langkurst.ruru.app.tools.TransportTestSender
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -8,7 +11,7 @@ import kotlinx.coroutines.withContext
 /**
  * The one way the profile library reaches the internet, the same on every system. Each system writes it once, in one file
  * (computers through the updater's own HTTP file, Android and iPhone through the system's own secure web library), and nothing else on
- * that system opens a connection. It only ever gets the six requests [TransportLibraryApi] makes, after a button press.
+ * that system opens a connection. It only ever gets the requests [TransportLibraryApi], [TransportLibraryOwnerApi] and [TransportTestSender] make, after a button press.
  * Both calls block, so they are made off the main thread. They throw [LibraryException] on any failure, including a status
  * other than 200, a redirect, an address that is not https, or an answer bigger than the cap given.
  */
@@ -76,3 +79,7 @@ fun createLibraryModel(scope: CoroutineScope): LibraryModel = LibraryModel(Trans
 /** The Manage sheet's model for this install's own uploads, on the same transport. It sends nothing until a button in the sheet is pressed. */
 fun createLibraryManageModel(identity: OwnerIdentity, currentCode: () -> String, scope: CoroutineScope, onChanged: () -> Unit): LibraryManageModel =
     LibraryManageModel(TransportLibraryOwnerApi(systemLibraryTransport()) { identity.key() }, identity, currentCode, scope, onChanged)
+
+/** "Test my headphones" on the same transport. It reads nothing, changes nothing and sends nothing until its own buttons are pressed. */
+fun createHeadphoneTest(controller: HeadsetController, appVersion: String): HeadphoneTest =
+    HeadphoneTest(controller, createSettingsStore(), TransportTestSender(systemLibraryTransport()), appVersion)

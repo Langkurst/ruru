@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Test my headphones
+
+- A new button on the Tools page (More on a phone) looks at what your headphones can do and shows you the result. It changes nothing.
+- If you like, press Send to add the result to the public list on the website. The list shows how many people have tested each model and
+  whether their results match. Nothing is sent before you press Send, and Take it back removes your result.
+- There's a second test for anyone who wants to help more. Ruru changes the listening mode, bass and volume, one at a time, asks if you
+  heard it, and puts each one back before the next. The volume only goes down. Bass and volume are tested on Bose only for now.
+- If the second test is cut short, Ruru puts the setting back the next time the headphones connect.
+- This takes the place of Review and send, which asked you to paste a report into GitHub. Copy report and Report a bug are still there.
+
 ### Ruru dances
 
 - The owl on the Sound page is now drawn live in 3D. While a song plays, Ruru dances to it: 32 dances, from drum and bass to classical. When your music

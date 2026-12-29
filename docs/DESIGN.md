@@ -275,7 +275,7 @@ its own page file and adds its page to `PageAvailability.ShippedPages`.
 | Night | the night schedule | every system |
 | Devices | paired devices and "Switch to this" | when the headphones report paired devices |
 | Settings | the headphones' settings and shortcut button, then the settings for this computer | when there are any |
-| Tools | Find my headphones (while connected), mic check, Lab | where a tool works |
+| Tools | Test my headphones and Find my headphones (while connected), mic check, Lab | where a tool works |
 | Sleep | timer, sounds and alarms | phones (a bottom bar tab) |
 | More | settings, about the headphones, updates, report, support | bottom bar only |
 
@@ -287,14 +287,18 @@ its own page file and adds its page to `PageAvailability.ShippedPages`.
   is no remove, forget or clear anywhere in Ruru, and the page says so and points to the system's Bluetooth
   settings. The multipoint switch stays in Settings with the touch controls switch (shown only when the
   headphones report it).
+- Test my headphones is the first panel on Tools, with the page's one filled button. The result sits on a recessed card, one line per
+  field, and holds every field Send sends. Send is right under it, and the second test comes after that: what it changes, what it leaves alone and what could go wrong,
+  then a quiet button. While it runs the card holds one question with three buttons of the same weight (Yes, No, Skip), so none is
+  pushed, and Stop under them. Send appears only when no change is under way. Demo headphones show a line instead of Send. The support
+  note behind the chip links here.
 - Tools holds one panel per tool, each with a sentence, a note and one button. Find plays a rising tone that
   starts quiet, gets louder over 6 s and stops by itself after 30 s; it is listed only while connected and
   stops when the page is left. Mic check records 5 s, plays it back and keeps nothing; Windows (and often
   other systems) switch the headphones to call quality while it records, and the panel says so. On a phone
   both panels sit in More. The iPhone has neither yet, so it shows neither. The Lab panel, titled Headphones report (any headphones Ruru has a
   session for; not AirPods or Beats) runs the session's read-only scan, GET only through the write guards, and lists what it
-  read in a scrolling box (addresses masked); Copy report puts the list on the clipboard. Review and send shows the whole
-  report in a second scrolling box with a note; only Send copies it and opens the Headphones report form (Back closes the box).
+  read in a scrolling box (addresses masked); Copy report puts the list on the clipboard.
 - About has a "What works where" table beside the version panel: every maker against every system, from `SupportMatrix` (the
   same data the README and the site are generated from). A phone shows only its own system.
 - A pairing question (Skullcandy Crusher) covers the window: a title, one sentence, the six-digit code in 20sp with wide
