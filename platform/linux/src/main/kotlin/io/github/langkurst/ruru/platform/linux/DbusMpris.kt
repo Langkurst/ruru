@@ -41,7 +41,7 @@ internal class DbusMpris : MprisBus {
         try {
             DBusConnectionBuilder.forSessionBus().build()
         } catch (e: DBusException) {
-            throw IOException("Wubwob could not reach the session D-Bus: ${e.message}", e)
+            throw IOException("Ruru could not reach the session D-Bus: ${e.message}", e)
         }
     }
 

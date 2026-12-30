@@ -186,7 +186,7 @@ internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController,
 internal fun demoNowPlaying(): NowPlayingSource = FakeNowPlaying(
     NowPlayingInfo(
         title = "Evening Walk",
-        artist = "Wubwob Demo",
+        artist = "Ruru Demo",
         album = "Quiet Hours",
         status = PlayStatus.PLAYING,
         positionMs = 74_000,

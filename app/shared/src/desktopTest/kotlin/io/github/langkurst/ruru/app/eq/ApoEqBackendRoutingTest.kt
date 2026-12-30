@@ -128,7 +128,7 @@ class ApoEqBackendRoutingTest {
         b.apply(on)
         val action = (b.status.value as EqBackendStatus.NeedsSetup).action
         assertEquals(EqSetupKind.OPEN_SELECTOR, action.kind)
-        assertTrue(action.running, "Wubwob's line is in place; only the output is missing")
+        assertTrue(action.running, "Ruru's line is in place; only the output is missing")
         assertTrue(b.status.value.switchable)
         assertTrue(ApoConfigFile.hasInclude(config.readBytes()))
     }

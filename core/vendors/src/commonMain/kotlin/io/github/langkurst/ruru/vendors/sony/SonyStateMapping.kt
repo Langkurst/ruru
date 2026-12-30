@@ -88,7 +88,7 @@ object SonyStateMapping {
     const val SUPPORT_NOTE =
         "Experimental: built from published research and a virtual headset, not yet tried on real hardware."
     const val READ_ONLY_NOTE =
-        "Experimental, read-only: these Sony headphones report a protocol version Wubwob doesn't know, so it only reads their settings."
+        "Experimental, read-only: these Sony headphones report a protocol version Ruru doesn't know, so it only reads their settings."
 
     // VendorControl ids.
     const val AMBIENT_LEVEL = "sony_ambient_level"

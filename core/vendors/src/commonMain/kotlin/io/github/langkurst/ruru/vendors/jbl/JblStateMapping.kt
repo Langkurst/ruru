@@ -49,10 +49,10 @@ object JblStateMapping {
     const val SUPPORT_NOTE =
         "Experimental: built from published research and a virtual headset, not yet tried on real hardware."
     const val SILENT_NOTE =
-        "Experimental: these headphones didn't report their listening modes or settings, so Wubwob shows only what they did report."
+        "Experimental: these headphones didn't report their listening modes or settings, so Ruru shows only what they did report."
 
     /** The words of the controls' hints, for [JblStrings] to match against the strings file. */
-    const val ANC_LEVEL_HINT = "1 to 7; Wubwob hasn't confirmed which end cancels more"
+    const val ANC_LEVEL_HINT = "1 to 7; Ruru hasn't confirmed which end cancels more"
     const val EQ_PRESET_HINT = "A custom EQ set elsewhere is kept until you pick a preset"
     const val VOICE_PROMPTS_HINT = "Spoken status messages from the headphones"
 

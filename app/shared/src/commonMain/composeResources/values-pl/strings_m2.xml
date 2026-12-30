@@ -21,8 +21,8 @@
     <string name="compat_why_no_cancelling">Te słuchawki nie tłumią hałasu.</string>
     <string name="compat_why_no_wind">Wind Block nie jest tu osobnym ustawieniem.</string>
     <string name="compat_why_no_immersive">Te słuchawki nie mają Immersive Audio.</string>
-    <string name="compat_why_battery_only">Wubwob może odczytać tylko baterię tych słuchawek.</string>
-    <string name="compat_why_no_link">Wubwob nie sięga jeszcze do sterowania tego producenta.</string>
+    <string name="compat_why_battery_only">Ruru może odczytać tylko baterię tych słuchawek.</string>
+    <string name="compat_why_no_link">Ruru nie sięga jeszcze do sterowania tego producenta.</string>
     <string name="compat_why_turned_off">Niedostępne przy obecnych ustawieniach.</string>
     <string name="tools_lab_report_bug">Zgłoś błąd</string>
     <string name="tools_lab_bug_copied">Pełny raport jest w schowku. Wklej go na stronie, która otworzyła się w przeglądarce.</string>

@@ -26,7 +26,7 @@ class StartAtSignInTest {
         assertTrue("<key>RunAtLoad</key>\n    <true/>" in plist)
         assertTrue("<string>/Applications/Ruru.app/Contents/MacOS/Ruru</string>\n        <string>--hidden</string>" in plist)
         assertTrue("<string>io.github.langkurst.ruru</string>" in plist)
-        assertFalse("KeepAlive" in plist, "it starts once; closing Wubwob must not bring it back")
+        assertFalse("KeepAlive" in plist, "it starts once; closing Ruru must not bring it back")
     }
 
     @Test

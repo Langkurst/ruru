@@ -6,7 +6,7 @@
     <string name="desktop_music_visuals">Effetti visivi con la musica</string>
     <string name="desktop_music_visuals_hint">Linee lente scorrono sul lettore mentre suona un brano. Non ascolta l'audio. Disattivato per impostazione predefinita.</string>
     <string name="desktop_mini_player">Mini player da minimizzato</string>
-    <string name="desktop_mini_player_hint">Un piccolo player compare nell'angolo dello schermo mentre Wubwob è ridotto a icona. Non prende mai il focus della tastiera.</string>
+    <string name="desktop_mini_player_hint">Un piccolo player compare nell'angolo dello schermo mentre Ruru è ridotto a icona. Non prende mai il focus della tastiera.</string>
     <string name="goose">Oca</string>
     <string name="goose_auto">Auto</string>
     <string name="goose_auto_hint">Ascolta e ogni tanto balla.</string>

@@ -11,7 +11,7 @@
     <string name="devices_switch">Switch to this</string>
     <string name="devices_switch_to">Switch the sound to %1$s</string>
     <string name="devices_switch_hint">Switching works while the other device is playing something.</string>
-    <string name="devices_manage_note">Wubwob only moves the sound between devices. It never removes or forgets one. To pair or remove a device, use your system's Bluetooth settings.</string>
+    <string name="devices_manage_note">Ruru only moves the sound between devices. It never removes or forgets one. To pair or remove a device, use your system's Bluetooth settings.</string>
     <string name="message_switch_needs_playback">The headphones can't switch yet. Start playing audio on the other device, then try again.</string>
     <string name="message_nothing_playing">Nothing is playing to control. Start something on your computer or phone, then try again.</string>
     <string name="setting_touch_controls">Touch controls</string>
@@ -34,8 +34,8 @@
     <string name="tools_mic_finished">Done. Start it again to hear another.</string>
     <string name="tools_mic_permission">Waiting for your answer about the microphone.</string>
     <string name="tool_audio_failed">The sound stopped unexpectedly.</string>
-    <string name="tool_no_output">Wubwob can't play sound on this system right now.</string>
-    <string name="tool_no_input">Wubwob can't use the microphone. Check that no other app is using it and that Wubwob is allowed to in your privacy settings.</string>
+    <string name="tool_no_output">Ruru can't play sound on this system right now.</string>
+    <string name="tool_no_input">Ruru can't use the microphone. Check that no other app is using it and that Ruru is allowed to in your privacy settings.</string>
     <string name="tool_mic_stopped">The microphone stopped.</string>
     <string name="tool_mic_denied">The mic check needs permission to use the microphone. You can allow it in your phone's settings.</string>
     <string name="tool_find_no_headphones">Android isn't sending sound to the headphones right now, so the tone would come from the phone. Play something on the headphones first, then try again.</string>

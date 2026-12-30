@@ -389,7 +389,7 @@ private class WindowHost(
             Window(
                 visible = ready,
                 onCloseRequest = requestClose,
-                title = "Wubwob",
+                title = "Ruru",
                 icon = OwlPainter(),
                 state = state,
                 undecorated = kind == ChromeKind.Windows,

@@ -337,7 +337,7 @@ class BragiSession(
     private fun activeMode(s: HeadphoneState): HearingMode = BragiStateMapping.modeFor(s.currentModeIndex ?: BragiStateMapping.MODE_OFF) ?: HearingMode.OFF
 
     companion object {
-        const val UNSUPPORTED = "Wubwob's Skullcandy support doesn't have that setting"
+        const val UNSUPPORTED = "Ruru's Skullcandy support doesn't have that setting"
         const val MESSAGE_CHANNEL_BUSY = "Close the Skullcandy app, then try again"
 
         /** The probe's waits: a normal one, then a longer one (some headsets are slow to wake). */

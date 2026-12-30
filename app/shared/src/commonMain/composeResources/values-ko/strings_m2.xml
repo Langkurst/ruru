@@ -21,8 +21,8 @@
     <string name="compat_why_no_cancelling">이 헤드폰은 소음을 차단하지 않아요.</string>
     <string name="compat_why_no_wind">여기서 Wind Block은 별도 설정이 아니에요.</string>
     <string name="compat_why_no_immersive">이 헤드폰에는 Immersive Audio가 없어요.</string>
-    <string name="compat_why_battery_only">Wubwob은 이 헤드폰의 배터리만 읽을 수 있어요.</string>
-    <string name="compat_why_no_link">Wubwob은 이 제조사의 컨트롤에 아직 닿지 못해요.</string>
+    <string name="compat_why_battery_only">Ruru는 이 헤드폰의 배터리만 읽을 수 있어요.</string>
+    <string name="compat_why_no_link">Ruru는 이 제조사의 컨트롤에 아직 닿지 못해요.</string>
     <string name="compat_why_turned_off">현재 설정에서는 사용할 수 없어요.</string>
     <string name="tools_lab_report_bug">버그 신고</string>
     <string name="tools_lab_bug_copied">전체 보고서가 클립보드에 있어요. 브라우저에서 열린 페이지에 붙여 넣으세요.</string>

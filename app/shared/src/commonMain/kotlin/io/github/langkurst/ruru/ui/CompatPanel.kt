@@ -55,14 +55,14 @@ internal val LocalHeadphoneNames = staticCompositionLocalOf { HeadphoneNames.sha
 
 /**
  * What to call the headphones on screen: the naming rule ([io.github.langkurst.ruru.app.HeadphoneNaming]) with the
- * person's own name first, or "Wubwob" while no headphones are known yet. Redraws when a name is set.
+ * person's own name first, or "Ruru" while no headphones are known yet. Redraws when a name is set.
  */
 @Composable
 internal fun headphoneName(state: AppState): String {
     val names = LocalHeadphoneNames.current
     names.changes.collectAsState().value
     val known = state.headset.info != null || state.headset.connection.deviceName != null || state.phase is Phase.Connecting
-    return if (known) names.displayName(state) else "Wubwob"
+    return if (known) names.displayName(state) else "Ruru"
 }
 
 /**

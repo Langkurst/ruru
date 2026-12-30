@@ -36,7 +36,7 @@ class VirtualAirPods(
 
     override suspend fun open(candidate: HeadsetCandidate, route: LinkRoute): ByteTransport {
         opens++
-        error("AirPods are never opened: Wubwob only listens to their adverts")
+        error("AirPods are never opened: Ruru only listens to their adverts")
     }
 
     override suspend fun adverts(): List<HeadsetAdvert> = listOf(

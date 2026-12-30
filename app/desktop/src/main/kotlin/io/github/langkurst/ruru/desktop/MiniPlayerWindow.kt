@@ -39,7 +39,7 @@ internal fun MiniPlayerWindow(model: AppModel, mainWindow: Rectangle?) {
     Window(
         onCloseRequest = {},
         state = state,
-        title = "Wubwob",
+        title = "Ruru",
         undecorated = true,
         resizable = false,
         alwaysOnTop = true,

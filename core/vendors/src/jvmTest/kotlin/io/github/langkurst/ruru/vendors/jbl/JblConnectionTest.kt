@@ -367,7 +367,7 @@ class JblConnectionTest {
             assertTrue("doesn't send that command to JBL headphones" in e.message.orEmpty(), e.message)
             assertFailsWith<HeadphoneCommandException>("$f as a request") { r.conn.request(f) { true } }
         }
-        assertEquals("Wubwob doesn't send that command to JBL headphones (AA 95)", assertFailsWith<HeadphoneCommandException> { r.conn.send(JblFrame(0x95)) }.message)
+        assertEquals("Ruru doesn't send that command to JBL headphones (AA 95)", assertFailsWith<HeadphoneCommandException> { r.conn.send(JblFrame(0x95)) }.message)
         assertTrue(r.unit.received.isEmpty(), "nothing was written: ${r.unit.received}")
         assertTrue(r.conn.isOpen, "a refusal is not a dead link, even past three of them")
 

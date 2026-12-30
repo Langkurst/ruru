@@ -11,7 +11,7 @@
     <string name="sleep_end_stays">音が止まっても、ヘッドホンは接続されたままです。</string>
     <string name="sleep_end_disconnects">音が止まると、ヘッドホンの接続を切ります。</string>
     <string name="sleep_end_switches_off">音が止まると、ヘッドホンの電源を切ります。</string>
-    <string name="sleep_end_cant">このスマホではWubwobからヘッドホンの接続を切れないため、接続されたままです。</string>
+    <string name="sleep_end_cant">このスマホではRuruからヘッドホンの接続を切れないため、接続されたままです。</string>
     <string name="sleep_alarm_moves_phone">イヤホンの電源が切れているため、アラームはスマホで鳴ります。</string>
     <string name="sleep_and">%1$sと%2$s</string>
     <string name="sleep_start">睡眠を始める</string>
@@ -30,7 +30,7 @@
     <string name="sleep_chip_hours">%1$d時間</string>
     <string name="sleep_sounds_title">サウンド</string>
     <string name="sleep_sounds_hint">3つまで選べます。それぞれ音量を決められます。</string>
-    <string name="sleep_sounds_none">サウンドが選ばれていません。Wubwobはタイマーだけ動かします。</string>
+    <string name="sleep_sounds_none">サウンドが選ばれていません。Ruruはタイマーだけ動かします。</string>
     <string name="sleep_sound_white">ホワイトノイズ</string>
     <string name="sleep_sound_pink">ピンクノイズ</string>
     <string name="sleep_sound_brown">ブラウンノイズ</string>
@@ -74,9 +74,9 @@
     <string name="sleep_alarm_snooze">スヌーズ</string>
     <string name="sleep_snooze_off">オフ</string>
     <string name="sleep_snooze_minutes">%1$d分</string>
-    <string name="sleep_alarms_blocked">Wubwobが決まった時刻にアラームを鳴らすには、Androidの許可が必要です。許可するまでアラームはオフのままです。</string>
+    <string name="sleep_alarms_blocked">Ruruが決まった時刻にアラームを鳴らすには、Androidの許可が必要です。許可するまでアラームはオフのままです。</string>
     <string name="sleep_alarms_allow">アラームを許可</string>
-    <string name="sleep_alarm_screen_blocked">AndroidがWubwobのアラーム画面の表示を止めています。アラームは鳴りますが、ロック中は停止とスヌーズが出ないことがあります。</string>
+    <string name="sleep_alarm_screen_blocked">AndroidがRuruのアラーム画面の表示を止めています。アラームは鳴りますが、ロック中は停止とスヌーズが出ないことがあります。</string>
     <string name="sleep_alarm_screen_allow">アラーム画面を許可</string>
     <string name="sleep_end_title">タイマーが終わったとき</string>
     <string name="sleep_end_action">ヘッドホン</string>
@@ -102,11 +102,11 @@
     <string name="sleep_note_powered_off">ヘッドホンの電源を切りました。</string>
     <string name="sleep_note_disconnected">ヘッドホンの接続を切りました。</string>
     <string name="sleep_note_restored">ヘッドホンの設定を元に戻しました。</string>
-    <string name="sleep_note_failed">うまくいかなかった手順があり、Wubwobはそれを飛ばしました。</string>
-    <string name="sleep_note_cant_change">Wubwobは今、このヘッドホンの設定を変えられません。</string>
+    <string name="sleep_note_failed">うまくいかなかった手順があり、Ruruはそれを飛ばしました。</string>
+    <string name="sleep_note_cant_change">Ruruは今、このヘッドホンの設定を変えられません。</string>
     <string name="sleep_note_unsupported">このヘッドホンは、アプリからはそれができません。</string>
-    <string name="sleep_note_no_disconnect">このスマホではWubwobからヘッドホンの接続を切れません。</string>
+    <string name="sleep_note_no_disconnect">このスマホではRuruからヘッドホンの接続を切れません。</string>
     <string name="sleep_note_power_off_refused">ヘッドホンの電源が切れなかったため、接続されたままです。</string>
     <string name="about_sound_credits">睡眠用サウンドの雨、海、小川、焚き火、鳥のさえずりは、radio aporee ::: mapsのパブリックドメインのフィールド録音です。録音者はDuane Null、melissapons、Piotrek Zyla、Hoerma、kaoss012です。</string>
-    <string name="night_runs_android">Wubwobは就寝時刻と朝に自分で起動してモードを切り替えます。アプリを閉じていても動きます。そのときヘッドホンが接続されている必要があります。就寝時刻のあとに接続した場合は、そのときに夜のモードにします。</string>
+    <string name="night_runs_android">Ruruは就寝時刻と朝に自分で起動してモードを切り替えます。アプリを閉じていても動きます。そのときヘッドホンが接続されている必要があります。就寝時刻のあとに接続した場合は、そのときに夜のモードにします。</string>
 </resources>

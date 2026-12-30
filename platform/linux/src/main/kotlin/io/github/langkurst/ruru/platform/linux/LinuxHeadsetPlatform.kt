@@ -85,7 +85,7 @@ class LinuxHeadsetPlatform internal constructor(
         val node = LinuxHidraw.collections(hidrawRoot).filter { it.first == path }
         if (node.isEmpty()) throw IOException("${candidate.name} is no longer plugged in")
         if (node.any { it.second.ids != route.ids }) throw IOException("${candidate.name} is not the USB headset this link was made for")
-        if (node.none { hid.offers(it.second) }) throw IOException("${candidate.name} is not a USB headset Wubwob drives")
+        if (node.none { hid.offers(it.second) }) throw IOException("${candidate.name} is not a USB headset Ruru drives")
         return HidReportTransport(hidrawOpen(path))
     }
 

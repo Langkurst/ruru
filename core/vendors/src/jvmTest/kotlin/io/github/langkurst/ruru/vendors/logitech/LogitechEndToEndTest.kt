@@ -280,7 +280,7 @@ class LogitechEndToEndTest {
         assertTrue(lines.first().startsWith("Model: Logitech G733 LIGHTSPEED (USB product 0AB5)"))
         assertTrue(lines.any { it.contains("00C2 Firmware update") && it.contains("never sent") })
         assertTrue(lines.any { it.contains("1E00 Hidden features") && it.contains("hidden") })
-        assertTrue(lines.any { it.contains("8300 Sidetone") && it.contains("read by Wubwob") })
+        assertTrue(lines.any { it.contains("8300 Sidetone") && it.contains("read by Ruru") })
         assertTrue(lines.any { it.startsWith("Battery: 84%") })
         assertTrue(lines.any { it == "Sidetone: 40" })
         assertTrue(lines.none { Regex("([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}").containsMatchIn(it) })

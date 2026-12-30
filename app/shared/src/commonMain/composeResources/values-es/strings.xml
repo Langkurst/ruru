@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Wubwob, Spanish. Keys are grouped by screen. %1$s / %1$d are filled in by the app: keep them. -->
+    <!-- Ruru, Spanish. Keys are grouped by screen. %1$s / %1$d are filled in by the app: keep them. -->
 
     <!-- Words used in several places -->
     <string name="action_ok">Aceptar</string>
@@ -40,58 +40,58 @@
     <string name="volume_of">%1$d de %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">Wubwob está buscando tus auriculares</string>
-    <string name="starting_body_iphone">Wubwob busca los auriculares Bose por los que este iPhone reproduce el sonido.</string>
-    <string name="starting_body_phone">Wubwob revisa los dispositivos Bluetooth emparejados con este teléfono.</string>
-    <string name="starting_body_computer">Wubwob revisa los dispositivos Bluetooth emparejados con esta computadora.</string>
-    <string name="blocked_title">Wubwob aún no puede ver tus auriculares</string>
-    <string name="none_found_title">Wubwob no encuentra tus auriculares</string>
+    <string name="starting_title">Ruru está buscando tus auriculares</string>
+    <string name="starting_body_iphone">Ruru busca los auriculares Bose por los que este iPhone reproduce el sonido.</string>
+    <string name="starting_body_phone">Ruru revisa los dispositivos Bluetooth emparejados con este teléfono.</string>
+    <string name="starting_body_computer">Ruru revisa los dispositivos Bluetooth emparejados con esta computadora.</string>
+    <string name="blocked_title">Ruru aún no puede ver tus auriculares</string>
+    <string name="none_found_title">Ruru no encuentra tus auriculares</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">Cierra la app de Bose y luego enciende tus auriculares</string>
-    <string name="firstrun_sub">Wubwob se conecta solo en cuanto los ve.</string>
+    <string name="firstrun_sub">Ruru se conecta solo en cuanto los ve.</string>
     <string name="firstrun_group">Qué comprobar</string>
     <string name="firstrun_app_title">La app de Bose está cerrada</string>
     <string name="firstrun_app_hint">Solo una app puede controlar los auriculares a la vez.</string>
     <string name="firstrun_paired_title">Emparejados en los ajustes de Bluetooth</string>
-    <string name="firstrun_paired_hint_computer">Empárejalos en los ajustes de Bluetooth de este ordenador. Wubwob busca Bose en el nombre.</string>
-    <string name="firstrun_paired_hint_phone">Empárejalos en los ajustes de Bluetooth de este teléfono. Wubwob busca Bose en el nombre.</string>
+    <string name="firstrun_paired_hint_computer">Empárejalos en los ajustes de Bluetooth de este ordenador. Ruru busca Bose en el nombre.</string>
+    <string name="firstrun_paired_hint_phone">Empárejalos en los ajustes de Bluetooth de este teléfono. Ruru busca Bose en el nombre.</string>
     <string name="firstrun_paired_found">Encontrados: %1$s</string>
     <string name="firstrun_awake_title">Los auriculares están encendidos y activos</string>
     <string name="firstrun_awake_hint_computer">Enciéndelos o póntelos si se han dormido.</string>
     <string name="firstrun_awake_hint_phone">Enciéndelos o póntelos si se han dormido.</string>
-    <string name="none_found_body_iphone">Wubwob se conecta a los auriculares Bose por los que este iPhone reproduce el sonido. Conéctalos en Configuración &gt; Bluetooth. Si el iPhone pide enlazarlos con Wubwob, elige Enlazar. Después de que la app de Bose los haya usado, pueden tardar unos minutos en aparecer. Si les cambiaste el nombre en la configuración del iPhone, vuelve a ponerles el original. Wubwob se conecta solo.</string>
+    <string name="none_found_body_iphone">Ruru se conecta a los auriculares Bose por los que este iPhone reproduce el sonido. Conéctalos en Configuración &gt; Bluetooth. Si el iPhone pide enlazarlos con Ruru, elige Enlazar. Después de que la app de Bose los haya usado, pueden tardar unos minutos en aparecer. Si les cambiaste el nombre en la configuración del iPhone, vuelve a ponerles el original. Ruru se conecta solo.</string>
     <string name="connecting_title">Conectando con %1$s</string>
-    <string name="connecting_body_iphone">Si el iPhone pide enlazarlos con Wubwob, elige Enlazar.</string>
+    <string name="connecting_body_iphone">Si el iPhone pide enlazarlos con Ruru, elige Enlazar.</string>
     <string name="connecting_body">Esto tarda unos segundos.</string>
     <string name="failed_title">No se pudo conectar con %1$s</string>
     <string name="unsupported_title">Aún no está disponible en este sistema</string>
-    <string name="unsupported_body">Wubwob no puede abrir aquí el canal de control de los auriculares. El modo demo muestra cómo funciona la app.</string>
+    <string name="unsupported_body">Ruru no puede abrir aquí el canal de control de los auriculares. El modo demo muestra cómo funciona la app.</string>
 
     <!-- Why a connection did not work (shown under the title above, or in the message bar) -->
     <string name="problem_open_phone">No se pudo abrir el canal de control con %1$s. Comprueba que los auriculares estén conectados a este teléfono y vuelve a intentarlo.</string>
     <string name="problem_open_computer">No se pudo abrir el canal de control con %1$s. Comprueba que los auriculares estén conectados a esta computadora y vuelve a intentarlo.</string>
-    <string name="problem_busy_phone">Wubwob no recibió respuesta de %1$s. Si la app de Bose está abierta en este teléfono, ciérrala. Solo una app puede controlar los auriculares a la vez.</string>
-    <string name="problem_busy_computer">Wubwob no recibió respuesta de %1$s. Cierra cualquier otra app de esta computadora que controle los auriculares y vuelve a intentarlo. Solo una app puede controlarlos a la vez.</string>
-    <string name="problem_stopped_answering">Ya no hay respuesta de %1$s. Wubwob seguirá intentándolo.</string>
-    <string name="problem_android_permission">Wubwob necesita el permiso de Dispositivos cercanos de Android para ver tus auriculares emparejados. Permítelo en la configuración de Android para Wubwob y vuelve aquí.</string>
-    <string name="problem_ios_allow_bluetooth">Permite el Bluetooth cuando el iPhone te lo pida. Wubwob solo lo usa para comunicarse con tus auriculares.</string>
-    <string name="problem_ios_bluetooth_denied">Wubwob necesita Bluetooth para encontrar tus auriculares. En Configuración, abre Wubwob y activa Bluetooth.</string>
-    <string name="problem_ios_bluetooth_restricted">El Bluetooth está restringido en este iPhone, por ejemplo por Tiempo en pantalla, así que Wubwob no puede usarlo.</string>
+    <string name="problem_busy_phone">Ruru no recibió respuesta de %1$s. Si la app de Bose está abierta en este teléfono, ciérrala. Solo una app puede controlar los auriculares a la vez.</string>
+    <string name="problem_busy_computer">Ruru no recibió respuesta de %1$s. Cierra cualquier otra app de esta computadora que controle los auriculares y vuelve a intentarlo. Solo una app puede controlarlos a la vez.</string>
+    <string name="problem_stopped_answering">Ya no hay respuesta de %1$s. Ruru seguirá intentándolo.</string>
+    <string name="problem_android_permission">Ruru necesita el permiso de Dispositivos cercanos de Android para ver tus auriculares emparejados. Permítelo en la configuración de Android para Ruru y vuelve aquí.</string>
+    <string name="problem_ios_allow_bluetooth">Permite el Bluetooth cuando el iPhone te lo pida. Ruru solo lo usa para comunicarse con tus auriculares.</string>
+    <string name="problem_ios_bluetooth_denied">Ruru necesita Bluetooth para encontrar tus auriculares. En Configuración, abre Ruru y activa Bluetooth.</string>
+    <string name="problem_ios_bluetooth_restricted">El Bluetooth está restringido en este iPhone, por ejemplo por Tiempo en pantalla, así que Ruru no puede usarlo.</string>
     <string name="problem_ios_bluetooth_off">El Bluetooth está desactivado. Actívalo en el Centro de control o en Configuración.</string>
-    <string name="problem_ios_name_clash">Hay otros auriculares Bose cerca con el mismo nombre que los tuyos, así que Wubwob no puede distinguirlos. Aléjate de los otros y Wubwob se conecta solo.</string>
-    <string name="problem_ios_other_set">Wubwob encontró cerca otros auriculares con el nombre %1$s, distintos de los que este iPhone usa para reproducir, y no los tocó.</string>
-    <string name="problem_ios_not_paired">No se pudo enlazar %1$s con Wubwob. Elige Reintentar y luego Enlazar cuando el iPhone te lo pida. Si no te lo pide, elige Olvidar este dispositivo para %1$s en Configuración &gt; Bluetooth y vuelve a conectar los auriculares.</string>
-    <string name="problem_ios_not_responding">Wubwob no recibió respuesta de %1$s por Bluetooth. Mantén los auriculares cerca de este iPhone. Wubwob seguirá intentándolo.</string>
-    <string name="problem_ios_no_bose_controls">Los controles de Bose por Bluetooth no están disponibles en %1$s, así que Wubwob no puede controlar ese dispositivo.</string>
-    <string name="problem_ios_classic_only">El iPhone no permite que las apps usen este tipo de conexión Bluetooth, así que Wubwob no puede controlar estos auriculares en un iPhone.</string>'
-    <string name="problem_ios_no_controls">%1$s no ofrece controles por Bluetooth LE que Wubwob conozca, así que Wubwob no puede controlar ese dispositivo.</string>'
-    <string name="problem_ios_no_answer">Wubwob no recibió respuesta de %1$s por Bluetooth. Wubwob seguirá intentándolo.</string>
-    <string name="problem_ios_disconnected">Se perdió la conexión con %1$s. Wubwob seguirá intentándolo.</string>
+    <string name="problem_ios_name_clash">Hay otros auriculares Bose cerca con el mismo nombre que los tuyos, así que Ruru no puede distinguirlos. Aléjate de los otros y Ruru se conecta solo.</string>
+    <string name="problem_ios_other_set">Ruru encontró cerca otros auriculares con el nombre %1$s, distintos de los que este iPhone usa para reproducir, y no los tocó.</string>
+    <string name="problem_ios_not_paired">No se pudo enlazar %1$s con Ruru. Elige Reintentar y luego Enlazar cuando el iPhone te lo pida. Si no te lo pide, elige Olvidar este dispositivo para %1$s en Configuración &gt; Bluetooth y vuelve a conectar los auriculares.</string>
+    <string name="problem_ios_not_responding">Ruru no recibió respuesta de %1$s por Bluetooth. Mantén los auriculares cerca de este iPhone. Ruru seguirá intentándolo.</string>
+    <string name="problem_ios_no_bose_controls">Los controles de Bose por Bluetooth no están disponibles en %1$s, así que Ruru no puede controlar ese dispositivo.</string>
+    <string name="problem_ios_classic_only">El iPhone no permite que las apps usen este tipo de conexión Bluetooth, así que Ruru no puede controlar estos auriculares en un iPhone.</string>'
+    <string name="problem_ios_no_controls">%1$s no ofrece controles por Bluetooth LE que Ruru conozca, así que Ruru no puede controlar ese dispositivo.</string>'
+    <string name="problem_ios_no_answer">Ruru no recibió respuesta de %1$s por Bluetooth. Ruru seguirá intentándolo.</string>
+    <string name="problem_ios_disconnected">Se perdió la conexión con %1$s. Ruru seguirá intentándolo.</string>
 
     <!-- The message bar, after a change that did not work -->
     <string name="message_not_accepted">Los auriculares no aceptaron ese cambio. Si sigue pasando, usa Copiar informe de conexión, más abajo, y abre un issue en GitHub.</string>
     <string name="message_no_answer">Los auriculares no respondieron. Inténtalo de nuevo.</string>
-    <string name="message_disconnected">Los auriculares se desconectaron. Wubwob se vuelve a conectar solo.</string>
+    <string name="message_disconnected">Los auriculares se desconectaron. Ruru se vuelve a conectar solo.</string>
     <string name="message_mode_empty">Ese modo está vacío. Agrega primero un modo y luego elígelo.</string>
     <string name="message_custom_only">Solo se pueden quitar tus propios modos.</string>
     <string name="message_built_in_mode">%1$s viene integrado en los auriculares y no se puede cambiar. Agrega un modo propio en su lugar.</string>
@@ -101,7 +101,7 @@
     <string name="message_noise_read_only">El firmware de estos auriculares no permite que otras apps cambien el nivel de cancelación de ruido</string>
     <string name="message_noise_per_mode">En estos auriculares los ajustes de ruido pertenecen a un modo: cambia a un modo propio para modificarlos</string>
     <string name="message_no_favorites">Estos auriculares no tienen modos favoritos</string>
-    <string name="message_unsupported">Wubwob no puede controlar estos auriculares</string>
+    <string name="message_unsupported">Ruru no puede controlar estos auriculares</string>
     <!-- Any other message from the headphones' own software is shown as it came (in English): keep %1$s alone. -->
     <string name="message_verbatim">%1$s</string>
 
@@ -204,44 +204,44 @@
     <string name="about_model">Modelo</string>
     <string name="about_firmware">Firmware</string>
     <string name="about_protocol">Protocolo de control</string>
-    <string name="about_untested">Wubwob aún no se ha probado con este modelo. Si algo parece fallar, un informe de conexión ayuda.</string>
-    <string name="about_note_older_app">Estos auriculares usan la app anterior de Bose (Bose Connect). Wubwob solo muestra su batería.</string>
-    <string name="about_note_earbuds_app">Estos auriculares internos usan la app independiente Bose QC Earbuds. Wubwob no puede controlarlos.</string>
+    <string name="about_untested">Ruru aún no se ha probado con este modelo. Si algo parece fallar, un informe de conexión ayuda.</string>
+    <string name="about_note_older_app">Estos auriculares usan la app anterior de Bose (Bose Connect). Ruru solo muestra su batería.</string>
+    <string name="about_note_earbuds_app">Estos auriculares internos usan la app independiente Bose QC Earbuds. Ruru no puede controlarlos.</string>
     <string name="about_note_basic_no_modes">Compatibilidad básica: batería, ecualizador, ajustes y nivel de cancelación de ruido. Estos auriculares no tienen modos de escucha.</string>
     <string name="about_note_basic_earbuds">Compatibilidad básica: batería, ecualizador, ajustes, nivel de cancelación de ruido y cambio de modos. Guardar tus propios modos no se ha probado en estos auriculares internos.</string>
 
     <!-- Bottom of the window -->
     <string name="footer_demo_mode">Modo demo</string>
-    <string name="footer_demo_mode_hint">Un %1$s simulado, para probar Wubwob sin auriculares</string>
-    <string name="footer_version">Wubwob %1$s. Sin afiliación con Bose, Sony, Sennheiser, Anker (Soundcore), Harman (JBL), Skullcandy ni Apple.</string>
+    <string name="footer_demo_mode_hint">Un %1$s simulado, para probar Ruru sin auriculares</string>
+    <string name="footer_version">Ruru %1$s. Sin afiliación con Bose, Sony, Sennheiser, Anker (Soundcore), Harman (JBL), Skullcandy ni Apple.</string>
     <string name="footer_check_updates">Buscar actualizaciones</string>
     <string name="update_checking">Buscando actualizaciones</string>
-    <string name="update_downloading">Descargando Wubwob %1$s (%2$d%)</string>
-    <string name="update_ready_title">Wubwob %1$s está listo</string>
+    <string name="update_downloading">Descargando Ruru %1$s (%2$d%)</string>
+    <string name="update_ready_title">Ruru %1$s está listo</string>
     <string name="update_ready_detail">Descargado y comprobado</string>
-    <string name="update_ready_note">Wubwob se cierra unos segundos mientras se instala y luego se abre de nuevo.</string>
+    <string name="update_ready_note">Ruru se cierra unos segundos mientras se instala y luego se abre de nuevo.</string>
     <string name="update_install">Instalar y reiniciar</string>
     <string name="update_later">Más tarde</string>
-    <string name="update_installing">Instalando Wubwob %1$s</string>
-    <string name="update_up_to_date">Wubwob está al día</string>
+    <string name="update_installing">Instalando Ruru %1$s</string>
+    <string name="update_up_to_date">Ruru está al día</string>
     <string name="update_opened_website">La página de descarga está abierta en tu navegador.</string>
     <string name="update_failed_check">No se pudo comprobar si hay actualizaciones. Revisa tu conexión a internet e inténtalo de nuevo.</string>
     <string name="update_failed_download">No se pudo descargar la actualización. Revisa tu conexión a internet e inténtalo de nuevo.</string>
-    <string name="update_failed_checksum">La descarga no coincidía con su suma de comprobación, así que Wubwob la descartó. Inténtalo de nuevo en un rato.</string>
+    <string name="update_failed_checksum">La descarga no coincidía con su suma de comprobación, así que Ruru la descartó. Inténtalo de nuevo en un rato.</string>
     <string name="update_failed_not_ready">Hay una versión más reciente, pero su descarga aún no está lista. Inténtalo más tarde.</string>
     <string name="update_failed_install">No se pudo iniciar el instalador. Descarga la nueva versión desde el sitio web.</string>
     <string name="footer_report_hint">El informe ayuda a corregir problemas. No incluye direcciones Bluetooth.</string>
     <string name="footer_report_copy">Copiar informe de conexión</string>
     <string name="footer_report_copied">Copiado</string>
-    <string name="footer_support_hint">Wubwob es gratis. Si te resulta útil, puedes invitarle un café al desarrollador en Ko-fi.</string>
-    <string name="footer_support">Apoyar a Wubwob</string>
+    <string name="footer_support_hint">Ruru es gratis. Si te resulta útil, puedes invitarle un café al desarrollador en Ko-fi.</string>
+    <string name="footer_support">Apoyar a Ruru</string>
     <string name="footer_feedback">Sugerencias y errores</string>
     <string name="footer_feedback_hint">¿Encontraste un error o tienes una idea? Se abre GitHub en el navegador.</string>
     <string name="page_sound">Sonido</string>
-    <string name="page_about_title">Acerca de Wubwob</string>
+    <string name="page_about_title">Acerca de Ruru</string>
     <string name="footer_about">Acerca de</string>
-    <string name="about_licence">Wubwob es gratis y su código es abierto, con licencia MIT. El ganso 3D, sus bailes y sus trajes tienen su propia licencia.</string>
-    <string name="panel_app">Wubwob</string>
+    <string name="about_licence">Ruru es gratis y su código es abierto, con licencia MIT. El ganso 3D, sus bailes y sus trajes tienen su propia licencia.</string>
+    <string name="panel_app">Ruru</string>
     <string name="nav_pages">Páginas</string>
     <string name="page_night">Noche</string>
     <string name="page_devices">Dispositivos</string>
@@ -259,27 +259,27 @@
     <string name="backup_save">Guardar copia</string>
     <string name="backup_restore">Restaurar copia</string>
     <string name="backup_saved">Copia guardada.</string>
-    <string name="backup_empty">Este archivo no tiene ajustes que Wubwob conserve. No se cambió nada.</string>
+    <string name="backup_empty">Este archivo no tiene ajustes que Ruru conserve. No se cambió nada.</string>
     <string name="backup_restored">Copia restaurada. Ajustes recuperados: %1$d.</string>
     <string name="backup_invalid">No se puede restaurar este archivo. No se cambió nada.</string>
     <string name="backup_preview">Ajustes en esta copia: %1$d. Al restaurar se reemplazan los actuales.</string>
-    <string name="backup_ignored">Esta versión de Wubwob no usa: %1$s</string>
+    <string name="backup_ignored">Esta versión de Ruru no usa: %1$s</string>
     <string name="backup_apply">Restaurar</string>
 
     <!-- Desktop only: the switch, the tray icon and the notifications -->
     <string name="desktop_start_with_windows">Iniciar con Windows</string>
     <string name="desktop_start_with_windows_hint">Se abre en la bandeja al iniciar sesión</string>
     <string name="desktop_keep_in_tray">Seguir en la bandeja</string>
-    <string name="desktop_keep_in_tray_hint">Al cerrar la ventana, Wubwob sigue en la bandeja y tus auriculares permanecen conectados. Desactívalo para salir de Wubwob al cerrar la ventana.</string>
-    <string name="desktop_tray_notice">Wubwob sigue en la bandeja. Puedes cambiarlo en Ajustes.</string>
-    <string name="tray_open">Abrir Wubwob</string>
+    <string name="desktop_keep_in_tray_hint">Al cerrar la ventana, Ruru sigue en la bandeja y tus auriculares permanecen conectados. Desactívalo para salir de Ruru al cerrar la ventana.</string>
+    <string name="desktop_tray_notice">Ruru sigue en la bandeja. Puedes cambiarlo en Ajustes.</string>
+    <string name="tray_open">Abrir Ruru</string>
     <string name="tray_quit">Salir</string>
     <string name="tray_default_name">Auriculares</string>
     <string name="tray_tip_battery">batería %1$d%</string>
     <string name="tray_tip_battery_charging">batería %1$d%, cargando</string>
-    <string name="tray_tip_connecting">Wubwob: conectando con %1$s</string>
-    <string name="tray_tip_failed">Wubwob: no se pudo conectar</string>
-    <string name="tray_tip_none">Wubwob está durmiendo: sin auriculares conectados</string>
+    <string name="tray_tip_connecting">Ruru: conectando con %1$s</string>
+    <string name="tray_tip_failed">Ruru: no se pudo conectar</string>
+    <string name="tray_tip_none">Ruru está durmiendo: sin auriculares conectados</string>
     <string name="tray_status_none">Sin auriculares conectados</string>
     <string name="tray_status_unsupported">No disponible en este sistema</string>
     <string name="notice_charged_title">Carga completa</string>

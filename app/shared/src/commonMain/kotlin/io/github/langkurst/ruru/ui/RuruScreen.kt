@@ -309,7 +309,7 @@ internal fun deviceName(state: AppState): String {
     return h.info?.customName?.takeIf { it.isNotBlank() }
         ?: h.connection.deviceName
         ?: (state.phase as? Phase.Connecting)?.name
-        ?: "Wubwob"
+        ?: "Ruru"
 }
 
 /** The one line under the name. [connected] is what to say when the headphones are connected. */

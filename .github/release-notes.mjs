@@ -16,7 +16,7 @@ if (!changes) {
   process.exit(1);
 }
 
-process.stdout.write(`Wubwob is a free, open-source app for your headphones: Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy and Logitech, from your computer or your phone. There's no account, and it only goes online when you ask it to.
+process.stdout.write(`Ruru is a free, open-source app for your headphones: Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy and Logitech, from your computer or your phone. There's no account, and it only goes online when you ask it to.
 
 **What's new in ${version}**
 
@@ -30,5 +30,5 @@ ${changes}
 | Android 9 or newer | \`ruru-${version}.apk\` |
 | iPhone with iOS 16 or newer | \`Ruru-${version}.ipa\` (unsigned, for your sideloading tool) |
 
-On Windows and Mac, Check for updates installs this version for you. Tested with QC Ultra Headphones (1st Gen) on Windows; every other maker is Experimental. Ideas and bugs: https://github.com/Langkurst/ruru/issues/new/choose. Each file's SHA-256 is in \`SHA256SUMS.txt\`. Wubwob isn't made by or affiliated with Bose, Sony, Sennheiser, Anker, Harman, Skullcandy, Logitech or Apple.
+On Windows and Mac, Check for updates installs this version for you. Tested with QC Ultra Headphones (1st Gen) on Windows; every other maker is Experimental. Ideas and bugs: https://github.com/Langkurst/ruru/issues/new/choose. Each file's SHA-256 is in \`SHA256SUMS.txt\`. Ruru isn't made by or affiliated with Bose, Sony, Sennheiser, Anker, Harman, Skullcandy, Logitech or Apple.
 `);

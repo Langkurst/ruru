@@ -26,7 +26,7 @@ object ConnectionReport {
         val caps = h.capabilities
         val summary = SupportSummary.of(state)
         val text = buildString {
-            appendLine("Wubwob $appVersion on ${state.platformName}${if (state.demo) " (demo mode)" else ""}")
+            appendLine("Ruru $appVersion on ${state.platformName}${if (state.demo) " (demo mode)" else ""}")
             appendLine("System: ${state.platformName} ($platformVersion)")
             appendLine("State: ${state.phase::class.simpleName}")
             appendLine("Maker: ${summary.maker ?: "unknown"}")

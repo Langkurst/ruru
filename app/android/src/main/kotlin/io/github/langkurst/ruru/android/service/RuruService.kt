@@ -24,7 +24,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Keeps Ruru running while a feature needs it ([ServiceNeeds]: the equaliser, later the night schedule).
- * A foreground service of type connectedDevice with one quiet notification, "Wubwob is connected to <headphones>",
+ * A foreground service of type connectedDevice with one quiet notification, "Ruru is connected to <headphones>",
  * with Open and Stop. The connection itself lives in [RuruApplication] (its [io.github.langkurst.ruru.app.AppModel]),
  * so it survives the screen; this service is what stops Android from ending the process while the screen is off.
  *

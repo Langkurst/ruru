@@ -11,7 +11,7 @@
     <string name="devices_switch">Hierheen schakelen</string>
     <string name="devices_switch_to">Geluid naar %1$s schakelen</string>
     <string name="devices_switch_hint">Schakelen werkt zolang het andere apparaat iets afspeelt.</string>
-    <string name="devices_manage_note">Wubwob verplaatst alleen het geluid tussen apparaten. Het verwijdert of vergeet er nooit een. Gebruik de Bluetooth-instellingen van je systeem om te koppelen of te verwijderen.</string>
+    <string name="devices_manage_note">Ruru verplaatst alleen het geluid tussen apparaten. Het verwijdert of vergeet er nooit een. Gebruik de Bluetooth-instellingen van je systeem om te koppelen of te verwijderen.</string>
     <string name="message_switch_needs_playback">De koptelefoon kan nog niet schakelen. Speel iets af op het andere apparaat en probeer het opnieuw.</string>
     <string name="message_nothing_playing">Er wordt niets afgespeeld om te bedienen. Start iets op je computer of telefoon en probeer het opnieuw.</string>
     <string name="setting_touch_controls">Aanraakbediening</string>
@@ -34,8 +34,8 @@
     <string name="tools_mic_finished">Klaar. Start opnieuw om het nog eens te horen.</string>
     <string name="tools_mic_permission">Wachten op je antwoord over de microfoon.</string>
     <string name="tool_audio_failed">Het geluid stopte onverwacht.</string>
-    <string name="tool_no_output">Wubwob kan op dit systeem nu geen geluid afspelen.</string>
-    <string name="tool_no_input">Wubwob kan de microfoon niet gebruiken. Controleer of geen andere app hem gebruikt en of Wubwob dat mag volgens je privacy-instellingen.</string>
+    <string name="tool_no_output">Ruru kan op dit systeem nu geen geluid afspelen.</string>
+    <string name="tool_no_input">Ruru kan de microfoon niet gebruiken. Controleer of geen andere app hem gebruikt en of Ruru dat mag volgens je privacy-instellingen.</string>
     <string name="tool_mic_stopped">De microfoon is gestopt.</string>
     <string name="tool_mic_denied">De test heeft toestemming nodig om de microfoon te gebruiken. Je kunt die geven in de instellingen van je telefoon.</string>
     <string name="tool_find_no_headphones">Android stuurt nu geen geluid naar de koptelefoon, dus de toon zou uit de telefoon komen. Speel eerst iets af op de koptelefoon en probeer het opnieuw.</string>

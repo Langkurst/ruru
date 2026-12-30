@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fones Skullcandy, português do Brasil: os títulos das configurações que o Wubwob mostra para eles (chave = vendor_ mais o id do controle), as opções e as notas. -->
+    <!-- Fones Skullcandy, português do Brasil: os títulos das configurações que o Ruru mostra para eles (chave = vendor_ mais o id do controle), as opções e as notas. -->
     <string name="vendor_skullcandy_crusher">Graves Crusher</string>
     <string name="vendor_skullcandy_crusher_hint">Sinta os graves pelas almofadas</string>
     <string name="vendor_skullcandy_crusher_intensity">Intensidade Crusher</string>

@@ -8,11 +8,11 @@ package io.github.langkurst.ruru.dsp
 private fun String.lf() = replace("\r\n", "\n")
 
 internal object EqGolden {
-    val apoFlat = """# Written by Wubwob. Changes are overwritten.
+    val apoFlat = """# Written by Ruru. Changes are overwritten.
 Preamp: 0.0 dB
 """.lf()
 
-    val pwFlat = """# Written by Wubwob. Changes are overwritten.
+    val pwFlat = """# Written by Ruru. Changes are overwritten.
 context.spa-libs = {
     audio.convert.* = audioconvert/libspa-audioconvert
     support.*       = support/libspa-support
@@ -50,7 +50,7 @@ context.modules = [
 ]
 """.lf()
 
-    val apoTen = """# Written by Wubwob. Changes are overwritten.
+    val apoTen = """# Written by Ruru. Changes are overwritten.
 Preamp: -3.4 dB
 Filter 1: ON LSC Fc 70 Hz Gain 3.0 dB Q 0.80
 Filter 2: ON PK Fc 40 Hz Gain 0.5 dB Q 1.40
@@ -64,7 +64,7 @@ Filter 9: ON PK Fc 7000 Hz Gain -0.7 dB Q 5.00
 Filter 10: ON HSC Fc 11000 Hz Gain -2.5 dB Q 0.90
 """.lf()
 
-    val pwTen = """# Written by Wubwob. Changes are overwritten.
+    val pwTen = """# Written by Ruru. Changes are overwritten.
 context.spa-libs = {
     audio.convert.* = audioconvert/libspa-audioconvert
     support.*       = support/libspa-support
@@ -124,7 +124,7 @@ context.modules = [
 ]
 """.lf()
 
-    val apoCustom = """# Written by Wubwob. Changes are overwritten.
+    val apoCustom = """# Written by Ruru. Changes are overwritten.
 Preamp: -4.5 dB
 Filter 1: ON LSC Fc 80 Hz Gain 4.5 dB Q 0.71
 Filter 2: ON PK Fc 250 Hz Gain -2.0 dB Q 1.00
@@ -132,7 +132,7 @@ Filter 3: ON PK Fc 3000 Hz Gain 3.0 dB Q 2.50
 Filter 4: ON HSC Fc 9000 Hz Gain 2.0 dB Q 0.71
 """.lf()
 
-    val pwCustom = """# Written by Wubwob. Changes are overwritten.
+    val pwCustom = """# Written by Ruru. Changes are overwritten.
 context.spa-libs = {
     audio.convert.* = audioconvert/libspa-audioconvert
     support.*       = support/libspa-support

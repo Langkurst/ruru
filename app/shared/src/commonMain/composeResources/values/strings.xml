@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Wubwob, English (the default). Keys are grouped by screen. %1$s / %1$d are filled in by the app: keep them. -->
+    <!-- Ruru, English (the default). Keys are grouped by screen. %1$s / %1$d are filled in by the app: keep them. -->
 
     <!-- Words used in several places -->
     <string name="action_ok">OK</string>
@@ -41,58 +41,58 @@
     <string name="volume_of">%1$d of %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">Wubwob is looking for your headphones</string>
-    <string name="starting_body_iphone">Wubwob is looking for the Bose headphones this iPhone is playing through.</string>
-    <string name="starting_body_phone">Wubwob checks the Bluetooth devices paired with this phone.</string>
-    <string name="starting_body_computer">Wubwob checks the Bluetooth devices paired with this computer.</string>
-    <string name="blocked_title">Wubwob can't see your headphones yet</string>
-    <string name="none_found_title">Wubwob can't find your headphones</string>
+    <string name="starting_title">Ruru is looking for your headphones</string>
+    <string name="starting_body_iphone">Ruru is looking for the Bose headphones this iPhone is playing through.</string>
+    <string name="starting_body_phone">Ruru checks the Bluetooth devices paired with this phone.</string>
+    <string name="starting_body_computer">Ruru checks the Bluetooth devices paired with this computer.</string>
+    <string name="blocked_title">Ruru can't see your headphones yet</string>
+    <string name="none_found_title">Ruru can't find your headphones</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">Close the Bose app, then turn your headphones on</string>
-    <string name="firstrun_sub">Wubwob connects by itself once it can see them.</string>
+    <string name="firstrun_sub">Ruru connects by itself once it can see them.</string>
     <string name="firstrun_group">Things to check</string>
     <string name="firstrun_app_title">The Bose app is closed</string>
     <string name="firstrun_app_hint">Only one app can control the headphones at a time.</string>
     <string name="firstrun_paired_title">Paired in Bluetooth settings</string>
-    <string name="firstrun_paired_hint_computer">Pair them in this computer's Bluetooth settings. Wubwob looks for Bose in the name.</string>
-    <string name="firstrun_paired_hint_phone">Pair them in this phone's Bluetooth settings. Wubwob looks for Bose in the name.</string>
+    <string name="firstrun_paired_hint_computer">Pair them in this computer's Bluetooth settings. Ruru looks for Bose in the name.</string>
+    <string name="firstrun_paired_hint_phone">Pair them in this phone's Bluetooth settings. Ruru looks for Bose in the name.</string>
     <string name="firstrun_paired_found">Found: %1$s</string>
     <string name="firstrun_awake_title">Headphones are on and awake</string>
     <string name="firstrun_awake_hint_computer">Turn them on, or put them on if they've gone to sleep.</string>
     <string name="firstrun_awake_hint_phone">Turn them on, or put them on if they've gone to sleep.</string>
-    <string name="none_found_body_iphone">Wubwob connects to the Bose headphones this iPhone is playing through. Connect them in Settings &gt; Bluetooth. If iPhone asks to pair them with Wubwob, choose Pair. After the Bose app has used them, they can take a few minutes to show up. If you renamed them in iPhone Settings, change the name back. Wubwob connects by itself.</string>
+    <string name="none_found_body_iphone">Ruru connects to the Bose headphones this iPhone is playing through. Connect them in Settings &gt; Bluetooth. If iPhone asks to pair them with Ruru, choose Pair. After the Bose app has used them, they can take a few minutes to show up. If you renamed them in iPhone Settings, change the name back. Ruru connects by itself.</string>
     <string name="connecting_title">Connecting to %1$s</string>
-    <string name="connecting_body_iphone">If iPhone asks to pair them with Wubwob, choose Pair.</string>
+    <string name="connecting_body_iphone">If iPhone asks to pair them with Ruru, choose Pair.</string>
     <string name="connecting_body">This takes a few seconds.</string>
     <string name="failed_title">Could not connect to %1$s</string>
     <string name="unsupported_title">Not available on this system yet</string>
-    <string name="unsupported_body">Wubwob can't reach the headphones' controls on this system. You can still try the app in demo mode.</string>
+    <string name="unsupported_body">Ruru can't reach the headphones' controls on this system. You can still try the app in demo mode.</string>
 
     <!-- Why a connection did not work (shown under the title above, or in the message bar) -->
-    <string name="problem_open_phone">Wubwob couldn't reach the controls on %1$s. Check that it's connected to this phone, then try again.</string>
-    <string name="problem_open_computer">Wubwob couldn't reach the controls on %1$s. Check that it's connected to this computer, then try again.</string>
+    <string name="problem_open_phone">Ruru couldn't reach the controls on %1$s. Check that it's connected to this phone, then try again.</string>
+    <string name="problem_open_computer">Ruru couldn't reach the controls on %1$s. Check that it's connected to this computer, then try again.</string>
     <string name="problem_busy_phone">%1$s did not answer. If the Bose app is open on this phone, close it. Only one app can control the headphones at a time.</string>
     <string name="problem_busy_computer">%1$s did not answer. Close any other app on this computer that controls the headphones, then try again. Only one app can control them at a time.</string>
-    <string name="problem_stopped_answering">%1$s stopped answering. Wubwob will keep trying.</string>
-    <string name="problem_android_permission">Wubwob needs Android's Nearby devices permission to see your paired headphones. Allow it in Android's settings for Wubwob, then come back.</string>
-    <string name="problem_ios_allow_bluetooth">Allow Bluetooth when iPhone asks. Wubwob uses it only to talk to your headphones.</string>
-    <string name="problem_ios_bluetooth_denied">Wubwob needs Bluetooth to find your headphones. In Settings, open Wubwob and turn on Bluetooth.</string>
-    <string name="problem_ios_bluetooth_restricted">Bluetooth is restricted on this iPhone, for example by Screen Time, so Wubwob can't use it.</string>
+    <string name="problem_stopped_answering">%1$s stopped answering. Ruru will keep trying.</string>
+    <string name="problem_android_permission">Ruru needs Android's Nearby devices permission to see your paired headphones. Allow it in Android's settings for Ruru, then come back.</string>
+    <string name="problem_ios_allow_bluetooth">Allow Bluetooth when iPhone asks. Ruru uses it only to talk to your headphones.</string>
+    <string name="problem_ios_bluetooth_denied">Ruru needs Bluetooth to find your headphones. In Settings, open Ruru and turn on Bluetooth.</string>
+    <string name="problem_ios_bluetooth_restricted">Bluetooth is restricted on this iPhone, for example by Screen Time, so Ruru can't use it.</string>
     <string name="problem_ios_bluetooth_off">Bluetooth is off. Turn it on in Control Centre or Settings.</string>
-    <string name="problem_ios_name_clash">Another set of Bose headphones nearby has the same name as yours, so Wubwob can't tell them apart. Move away from the other set and Wubwob connects by itself.</string>
-    <string name="problem_ios_other_set">Wubwob found another set of %1$s nearby, not the one this iPhone is playing through, and left it alone.</string>
-    <string name="problem_ios_not_paired">%1$s didn't pair with Wubwob. Press Try again and choose Pair when iPhone asks. If iPhone doesn't ask, choose Forget This Device for %1$s in Settings &gt; Bluetooth, then connect them again.</string>
-    <string name="problem_ios_not_responding">%1$s didn't respond over Bluetooth. Keep them near this iPhone. Wubwob will keep trying.</string>
-    <string name="problem_ios_no_bose_controls">%1$s doesn't offer Bose's controls over Bluetooth, so Wubwob can't control it.</string>
-    <string name="problem_ios_classic_only">iPhone doesn't let apps use this kind of Bluetooth connection, so Wubwob can't control these headphones on an iPhone.</string>'
-    <string name="problem_ios_no_controls">%1$s doesn't offer controls over Bluetooth LE that Wubwob knows, so Wubwob can't control it.</string>'
-    <string name="problem_ios_no_answer">%1$s didn't answer Wubwob over Bluetooth. Wubwob will keep trying.</string>
-    <string name="problem_ios_disconnected">%1$s disconnected. Wubwob will keep trying.</string>
+    <string name="problem_ios_name_clash">Another set of Bose headphones nearby has the same name as yours, so Ruru can't tell them apart. Move away from the other set and Ruru connects by itself.</string>
+    <string name="problem_ios_other_set">Ruru found another set of %1$s nearby, not the one this iPhone is playing through, and left it alone.</string>
+    <string name="problem_ios_not_paired">%1$s didn't pair with Ruru. Press Try again and choose Pair when iPhone asks. If iPhone doesn't ask, choose Forget This Device for %1$s in Settings &gt; Bluetooth, then connect them again.</string>
+    <string name="problem_ios_not_responding">%1$s didn't respond over Bluetooth. Keep them near this iPhone. Ruru will keep trying.</string>
+    <string name="problem_ios_no_bose_controls">%1$s doesn't offer Bose's controls over Bluetooth, so Ruru can't control it.</string>
+    <string name="problem_ios_classic_only">iPhone doesn't let apps use this kind of Bluetooth connection, so Ruru can't control these headphones on an iPhone.</string>'
+    <string name="problem_ios_no_controls">%1$s doesn't offer controls over Bluetooth LE that Ruru knows, so Ruru can't control it.</string>'
+    <string name="problem_ios_no_answer">%1$s didn't answer Ruru over Bluetooth. Ruru will keep trying.</string>
+    <string name="problem_ios_disconnected">%1$s disconnected. Ruru will keep trying.</string>
 
     <!-- The message bar, after a change that did not work -->
     <string name="message_not_accepted">The headphones did not accept that change. If it keeps happening, press Copy connection report below and open an issue on GitHub.</string>
     <string name="message_no_answer">The headphones did not answer. Try again.</string>
-    <string name="message_disconnected">The headphones disconnected. Wubwob reconnects by itself.</string>
+    <string name="message_disconnected">The headphones disconnected. Ruru reconnects by itself.</string>
     <string name="message_mode_empty">That mode is empty. Add a mode first, then choose it.</string>
     <string name="message_custom_only">Only your own modes can be removed.</string>
     <string name="message_built_in_mode">%1$s is built into the headphones and can't be changed. Add a mode of your own instead.</string>
@@ -102,7 +102,7 @@
     <string name="message_noise_read_only">These headphones' firmware doesn't let other apps change the noise cancelling level</string>
     <string name="message_noise_per_mode">Each mode has its own noise settings on these headphones. Switch to one of your own modes to change them</string>
     <string name="message_no_favorites">These headphones don't have favourite modes</string>
-    <string name="message_unsupported">Wubwob can't control these headphones</string>
+    <string name="message_unsupported">Ruru can't control these headphones</string>
     <!-- Any other message from the headphones' own software is shown as it came (in English): keep %1$s alone. -->
     <string name="message_verbatim">%1$s</string>
 
@@ -203,44 +203,44 @@
     <string name="about_model">Model</string>
     <string name="about_firmware">Firmware</string>
     <string name="about_protocol">Control protocol</string>
-    <string name="about_untested">I haven't tested Wubwob on this model yet. If something looks wrong, a connection report helps me fix it.</string>
-    <string name="about_note_older_app">These headphones use Bose's older app (Bose Connect). Wubwob shows their battery only.</string>
-    <string name="about_note_earbuds_app">These earbuds use the separate Bose QC Earbuds app. Wubwob can't control them.</string>
+    <string name="about_untested">I haven't tested Ruru on this model yet. If something looks wrong, a connection report helps me fix it.</string>
+    <string name="about_note_older_app">These headphones use Bose's older app (Bose Connect). Ruru shows their battery only.</string>
+    <string name="about_note_earbuds_app">These earbuds use the separate Bose QC Earbuds app. Ruru can't control them.</string>
     <string name="about_note_basic_no_modes">Basic support: battery, equaliser, settings and the noise cancelling level. These headphones have no listening modes.</string>
     <string name="about_note_basic_earbuds">Basic support: battery, equaliser, settings, the noise cancelling level and switching modes. Saving your own modes is untested on these earbuds.</string>
 
     <!-- Bottom of the window -->
     <string name="footer_demo_mode">Demo mode</string>
-    <string name="footer_demo_mode_hint">A simulated %1$s, for trying Wubwob without headphones</string>
-    <string name="footer_version">Wubwob %1$s. Not affiliated with Bose, Sony, Sennheiser, Anker (Soundcore), Harman (JBL), Skullcandy or Apple.</string>
+    <string name="footer_demo_mode_hint">A simulated %1$s, for trying Ruru without headphones</string>
+    <string name="footer_version">Ruru %1$s. Not affiliated with Bose, Sony, Sennheiser, Anker (Soundcore), Harman (JBL), Skullcandy or Apple.</string>
     <string name="footer_check_updates">Check for updates</string>
     <string name="update_checking">Checking for updates</string>
-    <string name="update_downloading">Downloading Wubwob %1$s (%2$d%)</string>
-    <string name="update_ready_title">Wubwob %1$s is ready</string>
+    <string name="update_downloading">Downloading Ruru %1$s (%2$d%)</string>
+    <string name="update_ready_title">Ruru %1$s is ready</string>
     <string name="update_ready_detail">Downloaded and checked</string>
-    <string name="update_ready_note">Wubwob closes for a few seconds while it installs, then opens again.</string>
+    <string name="update_ready_note">Ruru closes for a few seconds while it installs, then opens again.</string>
     <string name="update_install">Install and restart</string>
     <string name="update_later">Later</string>
-    <string name="update_installing">Installing Wubwob %1$s</string>
-    <string name="update_up_to_date">Wubwob is up to date</string>
+    <string name="update_installing">Installing Ruru %1$s</string>
+    <string name="update_up_to_date">Ruru is up to date</string>
     <string name="update_opened_website">The download page is open in your browser.</string>
     <string name="update_failed_check">Couldn't check for updates. Check your internet connection and try again.</string>
     <string name="update_failed_download">Couldn't download the update. Check your internet connection and try again.</string>
-    <string name="update_failed_checksum">The download didn't match its checksum, so Wubwob threw it away. Try again in a little while.</string>
+    <string name="update_failed_checksum">The download didn't match its checksum, so Ruru threw it away. Try again in a little while.</string>
     <string name="update_failed_not_ready">A newer version is out, but its download isn't ready yet. Try again later.</string>
     <string name="update_failed_install">Couldn't start the installer. Download the new version from the website instead.</string>
     <string name="footer_report_hint">The report helps fix problems. It leaves out Bluetooth addresses.</string>
     <string name="footer_report_copy">Copy connection report</string>
     <string name="footer_report_copied">Copied</string>
-    <string name="footer_support_hint">Wubwob is free. If it helps you, you can shout the developer a coffee on Ko-fi.</string>
-    <string name="footer_support">Support Wubwob</string>
+    <string name="footer_support_hint">Ruru is free. If it helps you, you can shout the developer a coffee on Ko-fi.</string>
+    <string name="footer_support">Support Ruru</string>
     <string name="footer_feedback">Suggestions and bugs</string>
     <string name="footer_feedback_hint">Found a bug or have an idea? This opens GitHub in your browser.</string>
     <string name="page_sound">Sound</string>
-    <string name="page_about_title">About Wubwob</string>
+    <string name="page_about_title">About Ruru</string>
     <string name="footer_about">About</string>
-    <string name="about_licence">Wubwob is free, and its code is open source under the MIT licence. The 3D goose, its dances and its outfits have their own licence.</string>
-    <string name="panel_app">Wubwob</string>
+    <string name="about_licence">Ruru is free, and its code is open source under the MIT licence. The 3D goose, its dances and its outfits have their own licence.</string>
+    <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pages</string>
     <string name="page_night">Night</string>
     <string name="page_devices">Devices</string>
@@ -258,27 +258,27 @@
     <string name="backup_save">Save a backup</string>
     <string name="backup_restore">Restore a backup</string>
     <string name="backup_saved">Backup saved.</string>
-    <string name="backup_empty">This file has none of the settings Wubwob keeps. Nothing was changed.</string>
+    <string name="backup_empty">This file has none of the settings Ruru keeps. Nothing was changed.</string>
     <string name="backup_restored">Backup restored. Settings put back: %1$d.</string>
     <string name="backup_invalid">This file cannot be restored. Nothing was changed.</string>
     <string name="backup_preview">Settings in this backup: %1$d. Restoring replaces the ones you have now.</string>
-    <string name="backup_ignored">Not used by this version of Wubwob: %1$s</string>
+    <string name="backup_ignored">Not used by this version of Ruru: %1$s</string>
     <string name="backup_apply">Restore</string>
 
     <!-- Desktop only: the switch, the tray icon and the notifications -->
     <string name="desktop_start_with_windows">Start with Windows</string>
     <string name="desktop_start_with_windows_hint">Opens in the tray when you sign in</string>
     <string name="desktop_keep_in_tray">Keep running in the tray</string>
-    <string name="desktop_keep_in_tray_hint">Closing the window leaves Wubwob in the tray so your headphones stay connected. Turn this off to quit Wubwob when you close the window.</string>
-    <string name="desktop_tray_notice">Wubwob is still running in the tray. You can change this in Settings.</string>
-    <string name="tray_open">Open Wubwob</string>
+    <string name="desktop_keep_in_tray_hint">Closing the window leaves Ruru in the tray so your headphones stay connected. Turn this off to quit Ruru when you close the window.</string>
+    <string name="desktop_tray_notice">Ruru is still running in the tray. You can change this in Settings.</string>
+    <string name="tray_open">Open Ruru</string>
     <string name="tray_quit">Quit</string>
     <string name="tray_default_name">Headphones</string>
     <string name="tray_tip_battery">battery %1$d%</string>
     <string name="tray_tip_battery_charging">battery %1$d%, charging</string>
-    <string name="tray_tip_connecting">Wubwob: connecting to %1$s</string>
-    <string name="tray_tip_failed">Wubwob: could not connect</string>
-    <string name="tray_tip_none">Wubwob is asleep: no headphones connected</string>
+    <string name="tray_tip_connecting">Ruru: connecting to %1$s</string>
+    <string name="tray_tip_failed">Ruru: could not connect</string>
+    <string name="tray_tip_none">Ruru is asleep: no headphones connected</string>
     <string name="tray_status_none">No headphones connected</string>
     <string name="tray_status_unsupported">Not available on this system</string>
     <string name="notice_charged_title">Charged</string>

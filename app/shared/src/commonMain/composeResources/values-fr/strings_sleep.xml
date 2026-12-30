@@ -11,7 +11,7 @@
     <string name="sleep_end_stays">Votre casque reste connecté quand les sons s'arrêtent.</string>
     <string name="sleep_end_disconnects">Votre casque se déconnecte quand les sons s'arrêtent.</string>
     <string name="sleep_end_switches_off">Votre casque s'éteint quand les sons s'arrêtent.</string>
-    <string name="sleep_end_cant">Ce téléphone ne peut pas déconnecter votre casque depuis Wubwob, il reste donc connecté.</string>
+    <string name="sleep_end_cant">Ce téléphone ne peut pas déconnecter votre casque depuis Ruru, il reste donc connecté.</string>
     <string name="sleep_alarm_moves_phone">Le réveil sonnera sur le téléphone, car les écouteurs seront éteints.</string>
     <string name="sleep_and">%1$s et %2$s</string>
     <string name="sleep_start">Commencer à dormir</string>
@@ -30,7 +30,7 @@
     <string name="sleep_chip_hours">%1$d h</string>
     <string name="sleep_sounds_title">Sons</string>
     <string name="sleep_sounds_hint">Choisissez-en trois au plus. Chacun a son propre niveau.</string>
-    <string name="sleep_sounds_none">Aucun son choisi. Wubwob ne fera tourner que la minuterie.</string>
+    <string name="sleep_sounds_none">Aucun son choisi. Ruru ne fera tourner que la minuterie.</string>
     <string name="sleep_sound_white">Bruit blanc</string>
     <string name="sleep_sound_pink">Bruit rose</string>
     <string name="sleep_sound_brown">Bruit brun</string>
@@ -74,9 +74,9 @@
     <string name="sleep_alarm_snooze">Répétition</string>
     <string name="sleep_snooze_off">Désactivée</string>
     <string name="sleep_snooze_minutes">%1$d min</string>
-    <string name="sleep_alarms_blocked">Android doit d'abord donner son accord pour que Wubwob fasse sonner un réveil à la minute près. D'ici là, vos réveils restent désactivés.</string>
+    <string name="sleep_alarms_blocked">Android doit d'abord donner son accord pour que Ruru fasse sonner un réveil à la minute près. D'ici là, vos réveils restent désactivés.</string>
     <string name="sleep_alarms_allow">Autoriser les réveils</string>
-    <string name="sleep_alarm_screen_blocked">Android ne laisse pas Wubwob ouvrir son écran de réveil. Le réveil sonne quand même, mais Arrêter et Répétition peuvent manquer sur un téléphone verrouillé.</string>
+    <string name="sleep_alarm_screen_blocked">Android ne laisse pas Ruru ouvrir son écran de réveil. Le réveil sonne quand même, mais Arrêter et Répétition peuvent manquer sur un téléphone verrouillé.</string>
     <string name="sleep_alarm_screen_allow">Autoriser l'écran de réveil</string>
     <string name="sleep_end_title">Quand la minuterie se termine</string>
     <string name="sleep_end_action">Casque</string>
@@ -102,11 +102,11 @@
     <string name="sleep_note_powered_off">Votre casque a été éteint.</string>
     <string name="sleep_note_disconnected">Votre casque a été déconnecté.</string>
     <string name="sleep_note_restored">Les réglages de votre casque ont été remis.</string>
-    <string name="sleep_note_failed">Une étape n'a pas fonctionné, Wubwob l'a donc ignorée.</string>
-    <string name="sleep_note_cant_change">Wubwob ne peut pas modifier les réglages de ce casque pour l'instant.</string>
+    <string name="sleep_note_failed">Une étape n'a pas fonctionné, Ruru l'a donc ignorée.</string>
+    <string name="sleep_note_cant_change">Ruru ne peut pas modifier les réglages de ce casque pour l'instant.</string>
     <string name="sleep_note_unsupported">Ce casque ne peut pas faire cela depuis une app.</string>
-    <string name="sleep_note_no_disconnect">Ce téléphone ne peut pas déconnecter votre casque depuis Wubwob.</string>
+    <string name="sleep_note_no_disconnect">Ce téléphone ne peut pas déconnecter votre casque depuis Ruru.</string>
     <string name="sleep_note_power_off_refused">Le casque ne s'est pas éteint, il est donc resté connecté.</string>
     <string name="about_sound_credits">Les sons de sommeil pluie, océan, ruisseau, feu et chant d'oiseaux sont des enregistrements de terrain du domaine public, tirés de radio aporee ::: maps, par Duane Null, melissapons, Piotrek Zyla, Hoerma et kaoss012.</string>
-    <string name="night_runs_android">Wubwob se réveille tout seul à l'heure du coucher et le matin pour changer de mode, même fermé. Votre casque doit alors être connecté. S'il se connecte après l'heure du coucher, le mode de nuit est appliqué à ce moment-là.</string>
+    <string name="night_runs_android">Ruru se réveille tout seul à l'heure du coucher et le matin pour changer de mode, même fermé. Votre casque doit alors être connecté. S'il se connecte après l'heure du coucher, le mode de nuit est appliqué à ce moment-là.</string>
 </resources>

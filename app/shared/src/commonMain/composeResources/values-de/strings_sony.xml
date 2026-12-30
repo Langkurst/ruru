@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sony-Kopfhörer, Deutsch: Titel der Einstellungen, die Wubwob dafür zeigt (Schlüssel = vendor_ plus Steuerungs-ID), die Auswahlmöglichkeiten und die Hinweise. -->
+    <!-- Sony-Kopfhörer, Deutsch: Titel der Einstellungen, die Ruru dafür zeigt (Schlüssel = vendor_ plus Steuerungs-ID), die Auswahlmöglichkeiten und die Hinweise. -->
     <string name="vendor_sony_ambient_level">Umgebungsgeräusch-Pegel</string>
     <string name="vendor_sony_ambient_level_hint">Wie viel von Ihrer Umgebung Sie im Umgebungsmodus hören</string>
     <string name="vendor_sony_focus_on_voice">Fokus auf Stimmen</string>
@@ -28,6 +28,6 @@
 
     <!-- Hinweise und Probleme -->
     <string name="sony_note_experimental">Experimentell: nach veröffentlichter Forschung und einem virtuellen Headset gebaut, noch nicht an echter Hardware getestet.</string>
-    <string name="sony_note_read_only">Experimentell, nur lesend: Diese Sony-Kopfhörer melden eine Protokollversion, die Wubwob nicht kennt, deshalb liest es nur ihre Einstellungen.</string>
-    <string name="sony_v1_only">Diese Sony-Kopfhörer nutzen Sonys älteres Protokoll (MDR v1), das Wubwob nicht ansteuert.</string>
+    <string name="sony_note_read_only">Experimentell, nur lesend: Diese Sony-Kopfhörer melden eine Protokollversion, die Ruru nicht kennt, deshalb liest es nur ihre Einstellungen.</string>
+    <string name="sony_v1_only">Diese Sony-Kopfhörer nutzen Sonys älteres Protokoll (MDR v1), das Ruru nicht ansteuert.</string>
 </resources>

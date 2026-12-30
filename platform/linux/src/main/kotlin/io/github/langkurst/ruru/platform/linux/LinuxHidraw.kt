@@ -51,7 +51,7 @@ internal object LinuxHidraw {
         if (fd < 0) {
             val errno = Native.getLastError()
             if (errno == EACCES) throw ExplainedConnectException(Words("logitech_message_hidraw_permission"), retry = false)
-            throw IOException("Linux didn't let Wubwob open the headset's control channel (errno $errno)")
+            throw IOException("Linux didn't let Ruru open the headset's control channel (errno $errno)")
         }
         return HidrawDevice(fd)
     }

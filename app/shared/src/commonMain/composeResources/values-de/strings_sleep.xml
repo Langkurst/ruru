@@ -11,7 +11,7 @@
     <string name="sleep_end_stays">Deine Kopfhörer bleiben verbunden, wenn die Klänge enden.</string>
     <string name="sleep_end_disconnects">Deine Kopfhörer werden getrennt, wenn die Klänge enden.</string>
     <string name="sleep_end_switches_off">Deine Kopfhörer schalten sich aus, wenn die Klänge enden.</string>
-    <string name="sleep_end_cant">Dieses Handy kann deine Kopfhörer nicht über Wubwob trennen, sie bleiben also verbunden.</string>
+    <string name="sleep_end_cant">Dieses Handy kann deine Kopfhörer nicht über Ruru trennen, sie bleiben also verbunden.</string>
     <string name="sleep_alarm_moves_phone">Der Wecker klingelt auf dem Handy, weil die Ohrhörer dann aus sind.</string>
     <string name="sleep_and">%1$s und %2$s</string>
     <string name="sleep_start">Schlaf starten</string>
@@ -30,7 +30,7 @@
     <string name="sleep_chip_hours">%1$d Std</string>
     <string name="sleep_sounds_title">Klänge</string>
     <string name="sleep_sounds_hint">Wähle bis zu drei. Jeder hat seine eigene Lautstärke.</string>
-    <string name="sleep_sounds_none">Kein Klang gewählt. Wubwob lässt nur den Timer laufen.</string>
+    <string name="sleep_sounds_none">Kein Klang gewählt. Ruru lässt nur den Timer laufen.</string>
     <string name="sleep_sound_white">Weißes Rauschen</string>
     <string name="sleep_sound_pink">Rosa Rauschen</string>
     <string name="sleep_sound_brown">Braunes Rauschen</string>
@@ -74,9 +74,9 @@
     <string name="sleep_alarm_snooze">Schlummern</string>
     <string name="sleep_snooze_off">Aus</string>
     <string name="sleep_snooze_minutes">%1$d Min</string>
-    <string name="sleep_alarms_blocked">Android braucht dein OK, damit Wubwob einen Wecker auf die Minute genau klingeln lassen kann. Bis dahin bleiben deine Wecker aus.</string>
+    <string name="sleep_alarms_blocked">Android braucht dein OK, damit Ruru einen Wecker auf die Minute genau klingeln lassen kann. Bis dahin bleiben deine Wecker aus.</string>
     <string name="sleep_alarms_allow">Wecker erlauben</string>
-    <string name="sleep_alarm_screen_blocked">Android lässt Wubwob den Weckerbildschirm nicht öffnen. Der Wecker klingelt trotzdem, aber Stopp und Schlummern fehlen auf einem gesperrten Handy womöglich.</string>
+    <string name="sleep_alarm_screen_blocked">Android lässt Ruru den Weckerbildschirm nicht öffnen. Der Wecker klingelt trotzdem, aber Stopp und Schlummern fehlen auf einem gesperrten Handy womöglich.</string>
     <string name="sleep_alarm_screen_allow">Weckerbildschirm erlauben</string>
     <string name="sleep_end_title">Wenn der Timer endet</string>
     <string name="sleep_end_action">Kopfhörer</string>
@@ -102,11 +102,11 @@
     <string name="sleep_note_powered_off">Deine Kopfhörer wurden ausgeschaltet.</string>
     <string name="sleep_note_disconnected">Deine Kopfhörer wurden getrennt.</string>
     <string name="sleep_note_restored">Die Einstellungen deiner Kopfhörer wurden zurückgesetzt.</string>
-    <string name="sleep_note_failed">Ein Schritt hat nicht geklappt, daher hat Wubwob ihn übersprungen.</string>
-    <string name="sleep_note_cant_change">Wubwob kann die Einstellungen dieser Kopfhörer gerade nicht ändern.</string>
+    <string name="sleep_note_failed">Ein Schritt hat nicht geklappt, daher hat Ruru ihn übersprungen.</string>
+    <string name="sleep_note_cant_change">Ruru kann die Einstellungen dieser Kopfhörer gerade nicht ändern.</string>
     <string name="sleep_note_unsupported">Das können diese Kopfhörer nicht per App.</string>
-    <string name="sleep_note_no_disconnect">Dieses Handy kann deine Kopfhörer nicht über Wubwob trennen.</string>
+    <string name="sleep_note_no_disconnect">Dieses Handy kann deine Kopfhörer nicht über Ruru trennen.</string>
     <string name="sleep_note_power_off_refused">Die Kopfhörer haben sich nicht ausgeschaltet, sie blieben also verbunden.</string>
     <string name="about_sound_credits">Die Schlafklänge Regen, Meer, Bach, Feuer und Vogelgesang sind gemeinfreie Feldaufnahmen von radio aporee ::: maps, von Duane Null, melissapons, Piotrek Zyla, Hoerma und kaoss012.</string>
-    <string name="night_runs_android">Wubwob weckt sich zur Schlafenszeit und am Morgen selbst auf, um den Modus zu wechseln, auch wenn es geschlossen ist. Deine Kopfhörer müssen dann verbunden sein. Verbinden sie sich nach der Schlafenszeit, wird der Nachtmodus dann gesetzt.</string>
+    <string name="night_runs_android">Ruru weckt sich zur Schlafenszeit und am Morgen selbst auf, um den Modus zu wechseln, auch wenn es geschlossen ist. Deine Kopfhörer müssen dann verbunden sein. Verbinden sie sich nach der Schlafenszeit, wird der Nachtmodus dann gesetzt.</string>
 </resources>

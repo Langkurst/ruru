@@ -119,7 +119,7 @@ class SennheiserConnection(
             queue.request(frame, timeoutMs)
         } catch (e: GaiaRefusedException) {
             SennheiserLog.w("${e.message}")
-            throw HeadphoneCommandException("Wubwob doesn't send that command to Sennheiser headphones (${GaiaCommand.name(vendor, command)})", e)
+            throw HeadphoneCommandException("Ruru doesn't send that command to Sennheiser headphones (${GaiaCommand.name(vendor, command)})", e)
         } catch (e: GaiaTimeoutException) {
             if (++silentRequests >= SILENT_REQUESTS_BEFORE_DEAD) {
                 SennheiserLog.w("$silentRequests requests without a frame back; closing the link")

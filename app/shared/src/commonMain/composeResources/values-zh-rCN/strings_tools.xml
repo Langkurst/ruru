@@ -11,7 +11,7 @@
     <string name="devices_switch">切换到此设备</string>
     <string name="devices_switch_to">把声音切换到 %1$s</string>
     <string name="devices_switch_hint">另一台设备正在播放内容时，才能切换。</string>
-    <string name="devices_manage_note">Wubwob 只在设备之间转移声音，从不移除或忘记设备。要配对或移除设备，请使用系统的蓝牙设置。</string>
+    <string name="devices_manage_note">Ruru 只在设备之间转移声音，从不移除或忘记设备。要配对或移除设备，请使用系统的蓝牙设置。</string>
     <string name="message_switch_needs_playback">耳机暂时无法切换。请先在另一台设备上播放音频，再试一次。</string>
     <string name="message_nothing_playing">当前没有可控制的播放内容。请先在电脑或手机上播放音频，再试一次。</string>
     <string name="setting_touch_controls">触控</string>
@@ -34,8 +34,8 @@
     <string name="tools_mic_finished">完成。再次开始可以重新听一遍。</string>
     <string name="tools_mic_permission">正在等待你对麦克风权限的回答。</string>
     <string name="tool_audio_failed">声音意外停止了。</string>
-    <string name="tool_no_output">Wubwob 现在无法在此系统上播放声音。</string>
-    <string name="tool_no_input">Wubwob 无法使用麦克风。请检查是否有其他应用正在使用，以及隐私设置是否允许 Wubwob 使用。</string>
+    <string name="tool_no_output">Ruru 现在无法在此系统上播放声音。</string>
+    <string name="tool_no_input">Ruru 无法使用麦克风。请检查是否有其他应用正在使用，以及隐私设置是否允许 Ruru 使用。</string>
     <string name="tool_mic_stopped">麦克风已停止。</string>
     <string name="tool_mic_denied">麦克风检查需要使用麦克风的权限。你可以在手机设置中允许。</string>
     <string name="tool_find_no_headphones">Android 目前没有把声音发送到耳机，声音会从手机发出。请先在耳机上播放内容，再试一次。</string>

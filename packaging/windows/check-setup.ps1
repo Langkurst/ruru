@@ -14,7 +14,7 @@ $ErrorActionPreference = 'Stop'
 $silent = @('/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART') + $ExtraArgs
 $app = Join-Path $env:LOCALAPPDATA 'Programs\Ruru'
 $exe = Join-Path $app 'Ruru.exe'
-$shortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Wubwob.lnk'
+$shortcut = Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\Ruru.lnk'
 $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\{7C1F3E52-9B0D-4E7A-8A63-5D2E1B94C0AF}_is1'
 
 function Fail($message) { Write-Host "::error::$message"; exit 1 }

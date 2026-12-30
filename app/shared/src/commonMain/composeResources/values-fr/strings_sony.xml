@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Casques Sony, français : titres des réglages que Wubwob affiche pour eux (clé = vendor_ plus l'identifiant du contrôle), les choix et les notes. -->
+    <!-- Casques Sony, français : titres des réglages que Ruru affiche pour eux (clé = vendor_ plus l'identifiant du contrôle), les choix et les notes. -->
     <string name="vendor_sony_ambient_level">Niveau du son ambiant</string>
     <string name="vendor_sony_ambient_level_hint">La part de votre environnement que vous entendez en mode Son ambiant</string>
     <string name="vendor_sony_focus_on_voice">Priorité aux voix</string>
@@ -28,6 +28,6 @@
 
     <!-- Notes et problèmes -->
     <string name="sony_note_experimental">Expérimental : conçu d'après des recherches publiées et un casque virtuel, pas encore essayé sur un vrai appareil.</string>
-    <string name="sony_note_read_only">Expérimental, lecture seule : ces casques Sony annoncent une version de protocole que Wubwob ne connaît pas, il ne fait donc que lire leurs réglages.</string>
-    <string name="sony_v1_only">Ces casques Sony utilisent l'ancien protocole de Sony (MDR v1), que Wubwob ne pilote pas.</string>
+    <string name="sony_note_read_only">Expérimental, lecture seule : ces casques Sony annoncent une version de protocole que Ruru ne connaît pas, il ne fait donc que lire leurs réglages.</string>
+    <string name="sony_v1_only">Ces casques Sony utilisent l'ancien protocole de Sony (MDR v1), que Ruru ne pilote pas.</string>
 </resources>

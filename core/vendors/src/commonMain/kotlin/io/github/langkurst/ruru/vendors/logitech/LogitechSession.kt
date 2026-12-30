@@ -271,7 +271,7 @@ class LogitechSession(
     }
 
     companion object {
-        const val UNSUPPORTED = "Wubwob's Logitech support doesn't have that setting"
+        const val UNSUPPORTED = "Ruru's Logitech support doesn't have that setting"
         const val LAB_TITLE = "Logitech HID++ 2.0"
         const val PING_TIMEOUT_MS = 800L
         private const val MAX_NAME = 64
@@ -281,7 +281,7 @@ class LogitechSession(
 /** What Ruru read from a Logitech headset, one line each: the probe and the Lab print it. Never an address or a serial number. */
 object LogitechReport {
     fun lines(s: LogitechStatus, model: LogitechModel?, productId: Int?): List<String> = buildList {
-        add("Model: ${model?.fullName ?: "not in Wubwob's table (read only)"}${productId?.let { " (USB product ${hex4(it)})" } ?: ""}")
+        add("Model: ${model?.fullName ?: "not in Ruru's table (read only)"}${productId?.let { " (USB product ${hex4(it)})" } ?: ""}")
         add("HID++ ${s.protocol ?: "?"} on device ${s.device?.let(::hex) ?: "?"}")
         s.deviceType?.let { add("Device type: $it${if (it == C.TYPE_HEADSET) " (headset)" else ""}") }
         s.name?.let { add("Name: $it") }
@@ -292,7 +292,7 @@ object LogitechReport {
                 if (f.engineering) add("engineering")
                 if (f.obsolete) add("obsolete")
                 if (f.id in HidppFeatures.NEVER) add("never sent")
-                if (f.id in HidppFeatures.USED && !f.untouchable) add("read by Wubwob")
+                if (f.id in HidppFeatures.USED && !f.untouchable) add("read by Ruru")
             }
             add("  [${hex(f.index)}] ${hex4(f.id)} ${HidppFeatures.name(f.id) ?: "unknown"} v${f.version}${if (flags.isEmpty()) "" else " (${flags.joinToString()})"}")
         }

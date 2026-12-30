@@ -53,7 +53,7 @@ class ApoConfigFileTest {
 
     @Test
     fun `other Include lines and lookalikes are left alone`() {
-        val text = "Include: other.txt\r\n# Include: ruru.txt is how Wubwob is added\r\nInclude: ruru.txt.bak\r\n"
+        val text = "Include: other.txt\r\n# Include: ruru.txt is how Ruru is added\r\nInclude: ruru.txt.bak\r\n"
         assertFalse(ApoConfigFile.hasInclude(bytes(text)))
         assertContentEquals(bytes(text), ApoConfigFile.withoutInclude(bytes(text)))
     }

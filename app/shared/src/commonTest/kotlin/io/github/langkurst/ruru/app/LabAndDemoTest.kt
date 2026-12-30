@@ -160,7 +160,7 @@ class LabAndDemoTest {
     @Test
     fun `the report names the app, system and model and masks addresses`() {
         val text = LabReport.build("0.3.0", "Windows", "QC Ultra Headphones (1st Gen)", listOf("a: 1 bytes 00", "peer AA-BB-CC-00-00-02"))
-        assertTrue(text.startsWith("Wubwob 0.3.0 on Windows, Lab (read only)"))
+        assertTrue(text.startsWith("Ruru 0.3.0 on Windows, Lab (read only)"))
         assertTrue("Model: QC Ultra Headphones (1st Gen)" in text)
         assertTrue("Reads: 2" in text)
         assertFalse(address.containsMatchIn(text))

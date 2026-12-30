@@ -131,7 +131,7 @@ class JblConnection(
         if (!isOpen) throw HeadphoneCommandException(NOT_CONNECTED)
         if (!JblWriteGuard.isAllowed(frame)) {
             JblLog.w("refused -> ${frame.forLog()}")
-            throw HeadphoneCommandException("Wubwob doesn't send that command to JBL headphones (${JblCommands.name(frame.command)})")
+            throw HeadphoneCommandException("Ruru doesn't send that command to JBL headphones (${JblCommands.name(frame.command)})")
         }
         writeLock.withLock {
             lastWriteAt?.let { last -> (last + paceMs - clock()).takeIf { it > 0 }?.let { delay(it) } }

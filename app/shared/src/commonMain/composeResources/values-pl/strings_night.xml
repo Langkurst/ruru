@@ -3,7 +3,7 @@
     <!-- The Night page: the night schedule, and the start-at-sign-in switch for Mac and Linux. -->
     <string name="night_panel_title">Plan nocny</string>
     <string name="night_on">Używaj planu nocnego</string>
-    <string name="night_on_hint">Wubwob zmienia tryb słuchania przed snem i ponownie rano.</string>
+    <string name="night_on_hint">Ruru zmienia tryb słuchania przed snem i ponownie rano.</string>
     <string name="night_bedtime">Pora snu</string>
     <string name="night_wake">Pora pobudki</string>
     <string name="night_days">Noce</string>
@@ -30,8 +30,8 @@
     <string name="night_minute_up">Więcej minut</string>
     <string name="night_minute_down">Mniej minut</string>
     <string name="night_when_title">Kiedy działa</string>
-    <string name="night_runs_only">Plan nocny działa tylko wtedy, gdy Wubwob jest uruchomiony. Zostaw Wubwob w zasobniku albo uruchamiaj go po zalogowaniu i trzymaj słuchawki połączone. Jeśli połączą się po porze snu, tryb nocny zostanie wtedy ustawiony.</string>
-    <string name="night_runs_phone">Na razie plan nocny wykonuje tylko Wubwob na komputerze.</string>
+    <string name="night_runs_only">Plan nocny działa tylko wtedy, gdy Ruru jest uruchomiony. Zostaw Ruru w zasobniku albo uruchamiaj go po zalogowaniu i trzymaj słuchawki połączone. Jeśli połączą się po porze snu, tryb nocny zostanie wtedy ustawiony.</string>
+    <string name="night_runs_phone">Na razie plan nocny wykonuje tylko Ruru na komputerze.</string>
     <string name="night_next_off">Plan nocny jest wyłączony.</string>
     <string name="night_next_same">Pora snu i pora pobudki są takie same, więc nic się nie zmieni.</string>
     <string name="night_next_no_days">Wybierz co najmniej jedną noc, aby używać planu.</string>

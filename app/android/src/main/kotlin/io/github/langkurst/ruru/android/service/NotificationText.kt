@@ -6,10 +6,10 @@ import io.github.langkurst.ruru.app.Phase
 
 /** What the notification says. Pure, so the choice is tested; the words themselves are Android resources. */
 sealed interface NotificationLine {
-    /** "Wubwob is connected to <name>". */
+    /** "Ruru is connected to <name>". */
     data class Connected(val name: String) : NotificationLine
 
-    /** "Wubwob is waiting for your headphones". */
+    /** "Ruru is waiting for your headphones". */
     data object Waiting : NotificationLine
 
     companion object {

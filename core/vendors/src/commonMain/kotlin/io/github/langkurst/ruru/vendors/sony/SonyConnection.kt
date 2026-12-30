@@ -148,7 +148,7 @@ class SonyConnection(
      */
     suspend fun send(message: SonyMessage, resends: Int = maxResends) {
         if (!SonyWriteGuard.isAllowed(message)) {
-            throw HeadphoneCommandException("Wubwob doesn't send that command to Sony headphones ($message)")
+            throw HeadphoneCommandException("Ruru doesn't send that command to Sony headphones ($message)")
         }
         frameLock.withLock {
             if (!isOpen) throw HeadphoneCommandException(NOT_CONNECTED)

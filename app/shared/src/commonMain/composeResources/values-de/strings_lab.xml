@@ -5,9 +5,9 @@
     <string name="support_chip_experimental">Experimentell</string>
     <string name="support_chip_battery">Nur Akku</string>
     <string name="support_level_not_possible">Nicht möglich</string>
-    <string name="support_explain_tested">Wubwob wurde mit diesen Kopfhörern auf diesem System ausprobiert, und jede Änderung wurde über eine neue Verbindung geprüft.</string>
-    <string name="support_explain_experimental">Wubwob wurde für diese Kopfhörer aus veröffentlichter Forschung und einem simulierten Headset gebaut. Mit dem echten Gerät wurde es noch nicht ausprobiert, daher kann etwas nicht stimmen.</string>
-    <string name="support_explain_battery">Wubwob zeigt den Akku dieses Headsets an. Sonst kann es nichts daran ändern.</string>
+    <string name="support_explain_tested">Ruru wurde mit diesen Kopfhörern auf diesem System ausprobiert, und jede Änderung wurde über eine neue Verbindung geprüft.</string>
+    <string name="support_explain_experimental">Ruru wurde für diese Kopfhörer aus veröffentlichter Forschung und einem simulierten Headset gebaut. Mit dem echten Gerät wurde es noch nicht ausprobiert, daher kann etwas nicht stimmen.</string>
+    <string name="support_explain_battery">Ruru zeigt den Akku dieses Headsets an. Sonst kann es nichts daran ändern.</string>
     <string name="support_send_report">Bericht senden</string>
     <string name="support_report_copied">Bericht kopiert</string>
     <string name="support_report_paste">Füge ihn in die Seite ein, die sich im Browser geöffnet hat.</string>
@@ -16,7 +16,7 @@
     <string name="support_legend_experimental">Experimentell: aus veröffentlichter Forschung und einem virtuellen Headset gebaut, noch nicht an echter Hardware getestet.</string>
     <string name="support_why_service">Nicht möglich: Ein iPhone kann den Bluetooth-Dienst dieser Kopfhörer nicht öffnen.</string>
     <string name="support_why_adverts">Nicht möglich: Apple lässt eine Mac- oder iPhone-App AirPods und Beats nicht auslesen.</string>
-    <string name="support_why_usb_android">Noch nicht möglich: Wubwob erreicht unter Android noch keine USB-Headsets.</string>
+    <string name="support_why_usb_android">Noch nicht möglich: Ruru erreicht unter Android noch keine USB-Headsets.</string>
     <string name="support_why_usb_iphone">Nicht möglich: Eine iPhone-App kann die Steuerung eines USB-Headsets nicht erreichen.</string>
     <string name="tools_lab_title">Kopfhörer-Bericht</string>
     <string name="tools_lab_text">Liest, was deine Kopfhörer melden, Eintrag für Eintrag, und listet es auf. Es wird nur gelesen: Nichts an den Kopfhörern ändert sich.</string>
@@ -32,8 +32,8 @@
     <string name="tools_lab_unavailable">Das Labor kann diese Kopfhörer noch nicht scannen.</string>
     <string name="tools_lab_failed">Der Scan wurde abgebrochen. Prüfe, ob die Kopfhörer noch verbunden sind, und versuche es erneut.</string>
     <string name="pairing_title">Mit deinen Kopfhörern koppeln?</string>
-    <string name="pairing_question_code">Deine Kopfhörer möchten sich mit Wubwob koppeln. Prüfe, ob der Code unten mit dem angesagten übereinstimmt, und wähle dann Koppeln.</string>
-    <string name="pairing_question_plain">Deine Kopfhörer möchten sich mit Wubwob koppeln. Wähle Koppeln nur, wenn du das gestartet hast.</string>
+    <string name="pairing_question_code">Deine Kopfhörer möchten sich mit Ruru koppeln. Prüfe, ob der Code unten mit dem angesagten übereinstimmt, und wähle dann Koppeln.</string>
+    <string name="pairing_question_plain">Deine Kopfhörer möchten sich mit Ruru koppeln. Wähle Koppeln nur, wenn du das gestartet hast.</string>
     <string name="pairing_pair">Koppeln</string>
     <string name="pairing_not_now">Nicht jetzt</string>
     <string name="tools_lab_review">Prüfen und senden</string>

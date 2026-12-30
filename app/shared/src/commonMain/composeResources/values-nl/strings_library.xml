@@ -6,7 +6,7 @@
     <string name="library_all_headphones">Alle koptelefoons</string>
     <string name="library_showing_for">Profielen voor %1$s</string>
     <string name="library_loading">Profielen laden</string>
-    <string name="library_offline">Wubwob kan de bibliotheek nu niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
+    <string name="library_offline">Ruru kan de bibliotheek nu niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
     <string name="library_empty_for">Er zijn nog geen profielen voor deze koptelefoon. Zet Alle koptelefoons aan om de rest te zien.</string>
     <string name="library_empty_search">Geen profielen gevonden voor deze zoekopdracht.</string>
     <string name="library_show_more">Meer tonen</string>
@@ -24,7 +24,7 @@
     <string name="prompt_note_bands">Alleen de eerste 20 banden zijn bewaard.</string>
     <string name="prompt_note_preamp">De voorversterker staat op %1$s dB zodat het geluid nooit boven 0 dB komt.</string>
     <string name="prompt_connect_first">Verbind eerst je koptelefoon en open dit dan opnieuw.</string>
-    <string name="prompt_cannot_title">Wubwob kan dit niet toevoegen</string>
+    <string name="prompt_cannot_title">Ruru kan dit niet toevoegen</string>
     <string name="drop_ready">Laat los om dit profiel toe te voegen</string>
-    <string name="drop_other">Wubwob kan .ruru-eq- en AutoEq-bestanden toevoegen</string>
+    <string name="drop_other">Ruru kan .ruru-eq- en AutoEq-bestanden toevoegen</string>
 </resources>

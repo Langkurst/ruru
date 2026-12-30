@@ -72,7 +72,7 @@ internal class DbusBluez : Bluez {
         try {
             DBusConnectionBuilder.forSystemBus().build()
         } catch (e: DBusException) {
-            throw IOException("Wubwob could not reach the system D-Bus: ${e.message}", e)
+            throw IOException("Ruru could not reach the system D-Bus: ${e.message}", e)
         }
     }
 

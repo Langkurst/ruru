@@ -27,7 +27,7 @@ expect fun systemLibraryTransport(): LibraryTransport
 class TransportLibraryApi(private val transport: LibraryTransport) : LibraryApi {
     override suspend fun list(query: LibraryQuery): LibraryPage {
         val text = ask { transport.get(LibraryClient.listUrl(query), LIST_MAX_BYTES) }
-        return LibraryClient.parsePage(text) ?: throw LibraryException("The library sent something Wubwob could not read")
+        return LibraryClient.parsePage(text) ?: throw LibraryException("The library sent something Ruru could not read")
     }
 
     override suspend fun makers(): String = ask { transport.get(LibraryClient.MAKERS_URL, LIST_MAX_BYTES) }
@@ -49,7 +49,7 @@ class TransportLibraryApi(private val transport: LibraryTransport) : LibraryApi 
 
     override suspend fun versions(id: String): List<LibraryVersion> {
         val text = ask { transport.get(LibraryClient.versionsUrl(id), LIST_MAX_BYTES) }
-        return LibraryClient.parseVersions(text) ?: throw LibraryException("The library sent something Wubwob could not read")
+        return LibraryClient.parseVersions(text) ?: throw LibraryException("The library sent something Ruru could not read")
     }
 
     private suspend fun ask(call: () -> String): String = withContext(Dispatchers.Default) {

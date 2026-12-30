@@ -48,7 +48,7 @@ internal class TrayMenu(
     private val popupHost: TrayPopupHost? = null,
 ) {
     private val popup = PopupMenu()
-    private val icon = TrayIcon(owlImage(64), "Wubwob", if (popupHost == null) popup else null).apply {
+    private val icon = TrayIcon(owlImage(64), "Ruru", if (popupHost == null) popup else null).apply {
         isImageAutoSize = true
         addActionListener { onOpen() } // double-click on Windows, click elsewhere
     }
@@ -104,7 +104,7 @@ internal class TrayMenu(
 
     /** The one-time notice after the window first closes to the tray. */
     fun notifyStillRunning() {
-        scope.launch { notify("Wubwob", Words("desktop_tray_notice").resolve(), TrayIcon.MessageType.INFO) }
+        scope.launch { notify("Ruru", Words("desktop_tray_notice").resolve(), TrayIcon.MessageType.INFO) }
     }
 
     private fun notify(title: String, text: String, type: TrayIcon.MessageType) =
@@ -186,8 +186,8 @@ internal class TrayMenu(
                     is Phase.NoHeadset -> TrayView(
                         Words("tray_tip_none").resolve(), Words("tray_status_none").resolve(), emptyList(), open, quit,
                     )
-                    Phase.Starting -> TrayView("Wubwob", Words("header_looking").resolve(), emptyList(), open, quit)
-                    Phase.Unsupported -> TrayView("Wubwob", Words("tray_status_unsupported").resolve(), emptyList(), open, quit)
+                    Phase.Starting -> TrayView("Ruru", Words("header_looking").resolve(), emptyList(), open, quit)
+                    Phase.Unsupported -> TrayView("Ruru", Words("tray_status_unsupported").resolve(), emptyList(), open, quit)
                 }
             }
         }

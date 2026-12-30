@@ -6,7 +6,7 @@
     <string name="desktop_music_visuals">Efekty wizualne do muzyki</string>
     <string name="desktop_music_visuals_hint">Powolne linie przesuwają się po odtwarzaczu, gdy gra utwór. Dźwięk nie jest podsłuchiwany. Domyślnie wyłączone.</string>
     <string name="desktop_mini_player">Mini odtwarzacz po zminimalizowaniu</string>
-    <string name="desktop_mini_player_hint">Mały odtwarzacz pojawia się w rogu ekranu, gdy Wubwob jest zminimalizowane. Nigdy nie przejmuje fokusu klawiatury.</string>
+    <string name="desktop_mini_player_hint">Mały odtwarzacz pojawia się w rogu ekranu, gdy Ruru jest zminimalizowane. Nigdy nie przejmuje fokusu klawiatury.</string>
     <string name="goose">Gęś</string>
     <string name="goose_auto">Auto</string>
     <string name="goose_auto_hint">Słucha i od czasu do czasu tańczy.</string>

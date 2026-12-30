@@ -317,7 +317,7 @@ class DesktopUpdatesTest {
         val text = Files.readString(script)
         assertTrue("start \"\" /wait msiexec /i \"${r.work.resolve("Ruru-0.2.1.msi")}\" /qn /norestart" in text, text)
         assertTrue("start \"\" \"C:\\Users\\someone\\AppData\\Local\\Ruru\\Ruru.exe\"" in text, text)
-        assertTrue(text.indexOf("msiexec") < text.indexOf("Ruru.exe"), "Wubwob opens after the install, not before")
+        assertTrue(text.indexOf("msiexec") < text.indexOf("Ruru.exe"), "Ruru opens after the install, not before")
         assertEquals(1, r.quits)
     }
 

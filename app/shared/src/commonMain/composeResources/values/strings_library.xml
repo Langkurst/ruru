@@ -6,7 +6,7 @@
     <string name="library_all_headphones">All headphones</string>
     <string name="library_showing_for">Showing profiles for %1$s</string>
     <string name="library_loading">Loading profiles</string>
-    <string name="library_offline">Wubwob can't reach the library right now. Check your connection, then try again.</string>
+    <string name="library_offline">Ruru can't reach the library right now. Check your connection, then try again.</string>
     <string name="library_empty_for">There are no profiles for these headphones yet. Turn on All headphones to see the rest.</string>
     <string name="library_empty_search">No profiles match that search.</string>
     <string name="library_show_more">Show more</string>
@@ -24,7 +24,7 @@
     <string name="prompt_note_bands">Only the first 20 bands were kept.</string>
     <string name="prompt_note_preamp">The preamp is set to %1$s dB so the sound never goes above 0 dB.</string>
     <string name="prompt_connect_first">Connect your headphones first, then open this again.</string>
-    <string name="prompt_cannot_title">Wubwob can't add this</string>
+    <string name="prompt_cannot_title">Ruru can't add this</string>
     <string name="drop_ready">Drop to add this profile</string>
-    <string name="drop_other">Wubwob can add .ruru-eq and AutoEq files</string>
+    <string name="drop_other">Ruru can add .ruru-eq and AutoEq files</string>
 </resources>

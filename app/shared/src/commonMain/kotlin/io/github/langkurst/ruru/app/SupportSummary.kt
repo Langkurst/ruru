@@ -143,7 +143,7 @@ private fun Why.english(): String = when (this) {
     Why.NO_CANCELLING -> "no noise cancelling"
     Why.NO_WIND_BLOCK -> "no separate wind block"
     Why.NO_IMMERSIVE -> "no immersive audio"
-    Why.BATTERY_ONLY -> "Wubwob only reads the battery"
+    Why.BATTERY_ONLY -> "Ruru only reads the battery"
     Why.NO_LINK -> "no control link for this maker"
     Why.TURNED_OFF -> "not available right now"
 }

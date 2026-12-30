@@ -3,7 +3,7 @@
     <!-- The Night page: the night schedule, and the start-at-sign-in switch for Mac and Linux. -->
     <string name="night_panel_title">夜のスケジュール</string>
     <string name="night_on">夜のスケジュールを使う</string>
-    <string name="night_on_hint">就寝時と朝に、Wubwobがリスニングモードを切り替えます。</string>
+    <string name="night_on_hint">就寝時と朝に、Ruruがリスニングモードを切り替えます。</string>
     <string name="night_bedtime">就寝時刻</string>
     <string name="night_wake">起床時刻</string>
     <string name="night_days">夜</string>
@@ -30,8 +30,8 @@
     <string name="night_minute_up">分を進める</string>
     <string name="night_minute_down">分を戻す</string>
     <string name="night_when_title">動作するとき</string>
-    <string name="night_runs_only">夜のスケジュールは、Wubwobが起動している間だけ動きます。Wubwobをトレイに置いたままにするか、サインイン時に起動し、ヘッドホンを接続しておいてください。就寝時刻のあとに接続した場合は、その時点で夜のモードにします。</string>
-    <string name="night_runs_phone">今のところ、夜のスケジュールを実行するのはパソコン上のWubwobだけです。</string>
+    <string name="night_runs_only">夜のスケジュールは、Ruruが起動している間だけ動きます。Ruruをトレイに置いたままにするか、サインイン時に起動し、ヘッドホンを接続しておいてください。就寝時刻のあとに接続した場合は、その時点で夜のモードにします。</string>
+    <string name="night_runs_phone">今のところ、夜のスケジュールを実行するのはパソコン上のRuruだけです。</string>
     <string name="night_next_off">夜のスケジュールはオフです。</string>
     <string name="night_next_same">就寝時刻と起床時刻が同じなので、何も変わりません。</string>
     <string name="night_next_no_days">スケジュールを使うには、夜を1つ以上選んでください。</string>

@@ -66,7 +66,7 @@ object LabReport {
     fun clean(line: String): String = line.replace(ADDRESS, "xx:xx:xx:xx:xx:xx")
 
     fun build(appVersion: String, system: String, model: String?, lines: List<String>): String = buildString {
-        appendLine("Wubwob $appVersion on $system, Lab (read only)")
+        appendLine("Ruru $appVersion on $system, Lab (read only)")
         appendLine("Model: ${model ?: "unknown"}")
         appendLine("Reads: ${lines.size}")
         appendLine()
