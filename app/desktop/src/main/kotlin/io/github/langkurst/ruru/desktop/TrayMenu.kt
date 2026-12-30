@@ -12,6 +12,7 @@ import io.github.langkurst.ruru.ui.resolve
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
@@ -42,6 +43,7 @@ internal class TrayMenu(
     private val scope: CoroutineScope,
     private val onOpen: () -> Unit,
     private val onQuit: () -> Unit,
+    private val voice: BatteryVoice,
     /** Opens the menu in the app's own look. Left out, the tray uses the system's menu. */
     private val popupHost: TrayPopupHost? = null,
 ) {
@@ -66,7 +68,7 @@ internal class TrayMenu(
         SystemTray.getSystemTray().add(icon)
         scope.launch {
             model.controller
-                .flatMapLatest { c -> c.state.map { TrayView.of(it) } }
+                .flatMapLatest { c -> c.state.combine(voice.enabled) { state, speaks -> TrayView.of(state, speaks) } }
                 .distinctUntilChanged()
                 .collectLatest { view -> SwingUtilities.invokeLater { render(view) } }
         }
@@ -132,6 +134,10 @@ internal class TrayMenu(
                 })
             }
         }
+        view.sayLabel?.let { label ->
+            popup.addSeparator()
+            popup.add(MenuItem(label).apply { addActionListener { voice.sayNow() } })
+        }
         popup.addSeparator()
         popup.add(MenuItem(view.openLabel).apply { addActionListener { onOpen() } })
         popup.add(MenuItem(view.quitLabel).apply { addActionListener { onQuit() } })
@@ -144,9 +150,11 @@ internal class TrayMenu(
         val modes: List<Triple<Int, String, Boolean>>,
         val openLabel: String,
         val quitLabel: String,
+        /** "Say battery level", while the headphones are connected and its switch is on. */
+        val sayLabel: String? = null,
     ) {
         companion object {
-            suspend fun of(state: AppState): TrayView {
+            suspend fun of(state: AppState, speaks: Boolean): TrayView {
                 val h = state.headset
                 val open = Words("tray_open").resolve()
                 val quit = Words("tray_quit").resolve()
@@ -166,6 +174,7 @@ internal class TrayMenu(
                             modes = quickModes(h).map { Triple(it.index, it.name, it.index == h.currentModeIndex) },
                             openLabel = open,
                             quitLabel = quit,
+                            sayLabel = if (speaks && battery != null) Words("tray_say_battery").resolve() else null,
                         )
                     }
                     is Phase.Connecting -> TrayView(

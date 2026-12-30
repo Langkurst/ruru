@@ -45,10 +45,10 @@ val TrayPopupWidth = 340.dp
  * The menu that opens from the tray icon, drawn in the app's own look instead of the system's menu (which Windows does not let an app
  * restyle): the headphones' name and battery, the player (the same slim player as on a phone: cover, song, previous, play or pause, next),
  * the quick listening modes, then Open Ruru and Quit. The caller puts it in a small window by the tray icon and closes it when [onClose]
- * says so (after any choice that is not a listening mode).
+ * says so (after any choice that is not a listening mode). "Say battery level" is there when [onSayBattery] is given and a level is known.
  */
 @Composable
-fun TrayPopup(model: AppModel, onOpen: () -> Unit, onQuit: () -> Unit, onClose: () -> Unit) {
+fun TrayPopup(model: AppModel, onOpen: () -> Unit, onQuit: () -> Unit, onClose: () -> Unit, onSayBattery: (() -> Unit)? = null) {
     val controller by model.controller.collectAsState()
     val state by controller.state.collectAsState()
     val c = Ruru.colors
@@ -84,6 +84,9 @@ fun TrayPopup(model: AppModel, onOpen: () -> Unit, onQuit: () -> Unit, onClose: 
                 }
             }
             Hairline()
+            if (connected && h.batteryPercent != null && onSayBattery != null) {
+                TrayRow(stringResource(Res.string.tray_say_battery), false, onClick = { onSayBattery(); onClose() })
+            }
             TrayRow(stringResource(Res.string.tray_open), false, onClick = { onOpen(); onClose() })
             TrayRow(stringResource(Res.string.tray_quit), false, onClick = { onClose(); onQuit() })
             Spacer(Modifier.height(4.dp))
