@@ -66,6 +66,9 @@ internal class OwlClock(mood: OwlMood) {
     /** How long, in milliseconds, the picture stays exactly as it is now; 0 while anything moves. */
     fun stillForMs(): Long = if (quick()) 0L else moodStillForMs(mood, time)
 
+    /** How long the next drawing can wait: while the picture stays as it is, or for a step of Quiet's breath, which moves this small picture by less than a pixel. */
+    fun restMs(): Long = if (!quick() && mood == OwlMood.Quiet) BREATH_STEP_MS else stillForMs()
+
     /** The owl as it is now. Reduced motion draws the mood at rest. */
     fun pose(reduced: Boolean): OwlPose {
         val t = time
@@ -79,6 +82,9 @@ internal class OwlClock(mood: OwlMood) {
 
 /** A breath or a slow sway needs no more than about 60 frames a second, however fast the screen. */
 private const val SLOW_MOVE_REST_MS = 10L
+
+/** Quiet breathes in steps this long. Every drawing redraws the whole window, so 60 a second for it cost as much as the dancing goose. */
+internal const val BREATH_STEP_MS = 120L
 
 /** Whether an animation's clock may rest in real time while nothing moves. Off in tests that move the clock themselves. */
 internal val LocalClockRests = staticCompositionLocalOf { true }
@@ -125,9 +131,9 @@ fun RuruOwl(
             withFrameMillis { clock.time = it - origin }
             if (!rests) continue
             val swaying = groove || sway.isRunning || sway.value != 0f
-            val still = if (swaying) 0L else clock.stillForMs()
+            val still = if (swaying) 0L else clock.restMs()
             if (still > 0L) {
-                // Nothing to draw until then, so no frame is asked for and the window can rest.
+                // Nothing worth drawing until then, so no frame is asked for and the window can rest.
                 while (clock.woken.tryReceive().isSuccess) Unit
                 val asked = withTimeoutOrNull(still) { clock.woken.receive() }
                 if (asked == null) clock.time += still

@@ -401,13 +401,14 @@ private class WindowHost(
                     window.background = java.awt.Color(page.red, page.green, page.blue)
                     if (kind == ChromeKind.Mac) macTitleBar(window)
                     // Last position and size when not maximised, kept for the next start.
-                    var normal = window.bounds
+                    // Before it is on screen the window still says it is at the corner of the main one, so go by where it is about to open.
+                    var normal = if (window.isShowing) window.bounds else java.awt.Rectangle(start.x, start.y, start.width, start.height)
                     lastPlace = normal
                     // The size the window opened at; a different size afterwards means the person resized it.
                     var openedSize: Dimension? = null
                     var userResized = false
                     val track = object : ComponentAdapter() {
-                        private fun note() {
+                        fun note() {
                             screenHz = refreshRate(window)
                             // Some set-ups shrink a minimised window to a small strip and say so before they say it is minimised.
                             if (window.width < WindowMemory.MIN_WIDTH || window.height < WindowMemory.MIN_HEIGHT) return
@@ -448,6 +449,7 @@ private class WindowHost(
                             StartTiming.mark("window shown")
                             drawOwnTitleBar()
                             openedSize = window.size
+                            track.note()
                             bringToFront()
                         }
                     }

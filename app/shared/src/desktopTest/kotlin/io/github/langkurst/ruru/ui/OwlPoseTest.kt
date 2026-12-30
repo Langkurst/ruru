@@ -212,4 +212,19 @@ class OwlPoseTest {
         assertEquals(OwlMood.Awake, owlMoodFor(Phase.Connected, modes, 4), "a custom mode called Quiet is not Quiet")
         assertEquals(OwlMood.Awake, owlMoodFor(Phase.Connected, modes, null))
     }
+
+    @Test
+    fun quietRestsBetweenStepsOfItsBreath() {
+        val clock = OwlClock(OwlMood.Quiet)
+        clock.time = 5_000
+        assertEquals(BREATH_STEP_MS, clock.restMs())
+        // At the size by the headphones' name (34 dp, drawn at up to twice that) no step may show: well under a pixel.
+        for (t in 0L..12_000L step 40) {
+            val a = owlPose(OwlMood.Quiet, t).squashY
+            val b = owlPose(OwlMood.Quiet, t + BREATH_STEP_MS).squashY
+            assertTrue(kotlin.math.abs(a - b) * 68f < .15f, "step at $t")
+        }
+        clock.start(OwlReaction.Hop)
+        assertEquals(0L, clock.restMs())
+    }
 }
