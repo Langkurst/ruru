@@ -72,7 +72,7 @@ class LibraryV2PageTest {
 
     private class Rig(val scene: ImageComposeScene, val api: FakeLibraryApi, val library: LibraryModel) {
         var t = 1_000_000_000L
-        fun frames(n: Int) = repeat(n) { scene.render(t); t += 50_000_000L }
+        fun frames(n: Int) = repeat(n) { scene.render(t).close(); t += 50_000_000L }
 
         /** Every node of every window (the page and any open menu), words merged the way a screen reader gets them. */
         fun nodes(): List<SemanticsNode> {

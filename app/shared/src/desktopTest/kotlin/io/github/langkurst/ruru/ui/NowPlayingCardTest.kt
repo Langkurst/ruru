@@ -269,7 +269,7 @@ class NowPlayingCardTest {
             while ((System.nanoTime() - started) / 1e9 < seconds) {
                 Thread.sleep(40)
                 t += 40_000_000L
-                scene.render(t)
+                scene.render(t).close()
             }
             t += 16_000_000L
             return listOf(first, shot())

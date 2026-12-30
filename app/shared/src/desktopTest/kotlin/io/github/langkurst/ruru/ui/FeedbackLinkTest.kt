@@ -62,7 +62,7 @@ class FeedbackLinkTest {
                 return
             }
             try {
-                for (i in 0..10) scene.render(i * 50_000_000L)
+                for (i in 0..10) scene.render(i * 50_000_000L).close()
                 block(model, scene)
             } finally {
                 scene.close()
@@ -93,7 +93,7 @@ class FeedbackLinkTest {
     fun `the More tab shows the Suggestions and bugs link`() = withScene(400) { model, scene ->
         scene.sendPointerEvent(PointerEventType.Press, Offset(300f, 700f))
         scene.sendPointerEvent(PointerEventType.Release, Offset(300f, 700f))
-        for (i in 11..30) scene.render(i * 50_000_000L)
+        for (i in 11..30) scene.render(i * 50_000_000L).close()
         assertEquals(PhoneTab.More, model.tab.value, "the More tab did not open")
         assertTrue(label in texts(scene), "no \"$label\" on the More tab: ${texts(scene)}")
     }
