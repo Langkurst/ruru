@@ -46,6 +46,8 @@ h3 { font-size: 16px; line-height: 1.4; font-weight: 600; margin: 24px 0 8px; }
 .share-form .button:disabled { opacity: .6; cursor: default; }
 #share-paste { max-width: 40rem; margin-top: 24px; }
 #share-paste textarea { font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace; font-size: 13px; }
+/* An iPhone zooms the page in when a box with smaller words is tapped. */
+@media (pointer: coarse) { #share-paste textarea { font-size: 16px; } }
 .share-curve { max-width: 40rem; margin-top: 24px; }
 .share-curve .eq-curve { max-height: 140px; }
 .problem { max-width: 40rem; margin-top: 16px; padding: 10px 14px; border: 1px solid var(--eye); border-radius: 6px; color: var(--ink); background: color-mix(in srgb, var(--eye) 14%, transparent); }
@@ -69,3 +71,5 @@ h3 { font-size: 16px; line-height: 1.4; font-weight: 600; margin: 24px 0 8px; }
 .tag-pick { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; font-size: 14px; cursor: pointer; white-space: nowrap; }
 .tag-pick:has(input:checked) { border-color: var(--calm); color: var(--calm); }
 .tag-pick input[type=checkbox] { flex: none; width: 16px; height: 16px; min-height: 0; margin: 0; padding: 0; accent-color: var(--calm); }
+.eq-source a { color: inherit; text-decoration: underline; text-decoration-color: var(--ink-3); text-decoration-thickness: 1px; text-underline-offset: 3px; background: none; border: 0; }
+.eq-source a:hover { color: var(--ink); }

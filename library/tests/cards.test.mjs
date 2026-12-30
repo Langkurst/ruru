@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { sourceLine, adminLines } from '../src/cardtext.mjs';
+import { sourceLine, sourceParts, adminLines } from '../src/cardtext.mjs';
 
 const en = JSON.parse(fs.readFileSync(new URL('../../site-src/i18n/en.json', import.meta.url), 'utf8'));
 const t = (key, vars) => (en[key.replace(/^js\./, 'js.')] ?? key).replace(/\{(\w+)\}/g, (m, n) => (vars && n in vars ? vars[n] : m));
@@ -14,6 +14,16 @@ test('the card shows one line about who shared it, never both "the community" an
   const auto = sourceLine({ source: 'autoeq', name: '', credit: 'Someone', versions: 1 }, t);
   assert.ok(auto.startsWith(t('js.eq.sourceAutoeq')) && !/community/i.test(auto));
   for (const line of [sourceLine({ source: 'community', name: 'Kiri', credit: '' }, t), sourceLine({ source: 'community', name: '' }, t)]) assert.ok(!/community.*Kiri|Kiri.*community/.test(line) && !/null|undefined/.test(line));
+});
+
+test('a credit shows names as links, never the web addresses', () => {
+  const p = { source: 'autoeq', name: '', versions: 1, credit: 'AutoEq by Jaakko Pasanen (https://github.com/x/tree/1/over-ear/Bose%20QC%20(ANC%20on)), measurement by Kuulokenurkka (https://kuulokenurkka.squig.link/)' };
+  assert.equal(sourceLine(p, t), t('js.eq.sourceAutoeq') + ' · ' + t('js.eq.credit', { credit: 'AutoEq by Jaakko Pasanen, measurement by Kuulokenurkka' }));
+  assert.deepEqual(sourceParts(p, t).filter((x) => x.href), [
+    { text: 'AutoEq by Jaakko Pasanen', href: 'https://github.com/x/tree/1/over-ear/Bose%20QC%20(ANC%20on)' },
+    { text: 'measurement by Kuulokenurkka', href: 'https://kuulokenurkka.squig.link/' },
+  ]);
+  assert.equal(sourceParts({ ...p, credit: 'Sam (javascript:alert(1))' }, t).filter((x) => x.href).length, 0);
 });
 
 test('the owner page draws no "null" for a profile with no name, tags or note', () => {

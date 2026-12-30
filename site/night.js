@@ -88,11 +88,12 @@
     if (by) touched = true;
     if (still() || !ready) { now = want; show(); } else { if (!frame) last = win.performance.now(); go(); }
   }
-  var from = null, moved = 0;
+  var from = null, moved = 0, by = "";
   function where(e) { var r = ring.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = r.top + r.height / 2 - e.clientY; return { a: Math.atan2(y, x) * 180 / Math.PI, r: Math.hypot(x, y) / (r.width / 2.25) }; }
   function levelAt(a) { var v = turn(a, START); if (v < 0) v += 360; return v > SWEEP ? (v > SWEEP + 45 ? 0 : MAX) : v / SWEEP * MAX; }
   function near(p) { return p.r > 0.78 && p.r < 1.12; }
   function down(e) {
+    by = e.pointerType; // Safari calls a finger's click a mouse (WebKit bug 282988), so the click below asks what pressed.
     if (e.button) return;
     var p = where(e), onBead = e.target === bead;
     if (!onBead && !near(p)) return;
@@ -111,7 +112,7 @@
   function up() { if (from === null) return; from = null; ring.classList.remove("drag"); set(Math.round(want), true); }
   ring.addEventListener("pointerdown", down); ring.addEventListener("pointermove", move);
   ring.addEventListener("pointerup", up); ring.addEventListener("pointercancel", up);
-  ring.addEventListener("click", function (e) { if (e.pointerType === "touch" && e.target !== bead) { var p = where(e); if (near(p)) set(Math.round(levelAt(p.a)), true); } });
+  ring.addEventListener("click", function (e) { if (by === "touch" && e.target !== bead) { var p = where(e); if (near(p)) set(Math.round(levelAt(p.a)), true); } });
   bead.addEventListener("keydown", function (e) {
     var v = Math.round(want), to = { ArrowUp: v + 1, ArrowRight: v + 1, ArrowDown: v - 1, ArrowLeft: v - 1, PageUp: v + 3, PageDown: v - 3, Home: 0, End: MAX }[e.key];
     if (to === undefined) return;

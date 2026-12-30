@@ -113,7 +113,7 @@ for (const rel of pages) {
   const block = readme.split('<!-- support-table:start -->')[1].split('<!-- support-table:end -->')[0];
   const fromReadme = block.split('\n').filter((l) => l.startsWith('|') && !l.startsWith('|---')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
   const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
-  const table = html.split('<div class="table-panel support">')[1].split('</table>')[0];
+  const table = html.split('<div class="table-panel support"')[1].split('</table>')[0];
   const fromSite = [...table.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map((c) => c[1].trim()));
   check('the site support table is the README support table', JSON.stringify(fromSite) === JSON.stringify(fromReadme) && fromSite.length > 1, JSON.stringify({ fromSite, fromReadme }));
   check('the home page says what is free now stays free, outside any comment', html.replace(/<!--[\s\S]*?-->/g, '').includes('Everything in Wubwob today is free and will stay free.'));

@@ -124,7 +124,7 @@ html:not(:lang(en)) main { hyphens: auto; }
 }
 /* Narrow screens: the menu is just the globe (the list still shows the language names). */
 @media (max-width: 759px) {
-  .lang select { width: 36px; padding: 0; color: transparent; }
+  .lang select { width: 36px; padding: 0; color: transparent; font-size: 16px; }
   .lang::after { display: none; }
 }
 
@@ -270,7 +270,7 @@ section { scroll-margin-top: calc(28px - clamp(72px, 9vw, 136px)); }
 .appwin button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .appwin button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 6px; }
 .appwin { --pg: 32px; }
-.appwin .pill { border-radius: 999px; border: 1px solid var(--line); background: transparent; transition: background-color var(--base) var(--ease), transform var(--fast) var(--ease); }
+.appwin .pill { padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; transition: background-color var(--base) var(--ease), transform var(--fast) var(--ease); }
 .appwin .pill:hover { background: var(--hover); }
 /* Presses: controls scale to .96 in 120 ms, list rows barely move. A second press starts from where the first one is. */
 .appwin .pill:active, .appwin .sg button:active:not(:disabled), .appwin .sw:active:not(:disabled), .appwin .ib:active { transform: scale(.96); }
@@ -293,13 +293,14 @@ section { scroll-margin-top: calc(28px - clamp(72px, 9vw, 136px)); }
 .bat { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 10px; padding: 2px 6px 14px; font: 12px/16px var(--mono); letter-spacing: 0; color: var(--ink-3); }
 .bar { position: relative; display: block; flex: 1 0 100%; height: 3px; border-radius: 2px; overflow: hidden; background: var(--ink-4); }
 .bar i { position: absolute; inset: 0; background: var(--ink); transform-origin: left; transform: scaleX(.72); }
-.grp { font: 500 11px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-4); display: flex; gap: 6px; align-items: baseline; }
+.grp { font: 500 11px/16px var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); display: flex; gap: 6px; align-items: baseline; }
 .grp .n { font: 11px var(--mono); letter-spacing: 0; }
 .side .grp { padding: 10px 10px 6px; }
 .nv { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; align-items: center; height: 32px; padding: 0 10px; border-radius: 6px; color: var(--ink-2); }
 .nv.sel { background: var(--bark); color: var(--ink); }
 .nv svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 1.5; }
-.nv .kb { font: 11px var(--mono); letter-spacing: 0; color: var(--ink-4); }
+.nv .kb { font: 11px var(--mono); letter-spacing: 0; color: var(--ink-3); }
+.nv.sel .kb { color: var(--ink-2); }
 .foot { margin-top: auto; }
 
 .page { min-width: 0; padding: 0 var(--pg) 22px; overflow: hidden; background: var(--bough); border-top: 1px solid var(--line); border-left: 1px solid var(--line); border-top-left-radius: 10px; }
@@ -360,14 +361,15 @@ section { scroll-margin-top: calc(28px - clamp(72px, 9vw, 136px)); }
 
 /* Noise */
 .lk { transition: opacity var(--base) var(--ease); }
-.locked .lk { opacity: .5; pointer-events: none; }
+/* Locked still has to be readable: the controls fade, and the small words get a stronger grey to make up for it. */
+.locked .lk { --ink-3: var(--ink-2); opacity: .8; pointer-events: none; }
 .d-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 4px 0; }
 .d-row > span:first-child { min-width: 0; }
 .lbl, .hint { display: block; }
 .lbl { color: var(--ink-2); }
 .hint { font-size: 12px; line-height: 16px; color: var(--ink-3); }
 .ia { margin: 6px 0 8px !important; color: var(--ink-2); }
-.ticks { display: flex; justify-content: space-between; margin-top: -2px; font: 11px/14px var(--mono); letter-spacing: 0; color: var(--ink-4); }
+.ticks { display: flex; justify-content: space-between; margin-top: -2px; font: 11px/14px var(--mono); letter-spacing: 0; color: var(--ink-3); }
 .d-lock { margin-top: 12px !important; min-height: 32px; font-size: 12px; line-height: 16px; color: var(--ink-3); opacity: 0; transition: opacity var(--base) var(--ease); }
 .locked .d-lock { opacity: 1; }
 
@@ -399,7 +401,7 @@ section { scroll-margin-top: calc(28px - clamp(72px, 9vw, 136px)); }
 .fn { left: 0; right: 50%; transform-origin: right; transform: scaleX(max(0, calc((.5 - var(--f, .5)) * 2))); }
 .th { position: absolute; left: -7px; top: 5px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); transform: translateX(calc(var(--f, 0) * 100cqw)); }
 .th, .trk > * { transition: transform var(--t, var(--base)) var(--ease); }
-.sl:focus-visible .th { outline: 1.5px solid var(--ink-2); outline-offset: 2px; }
+.sl:focus-visible .th { outline: 2px solid var(--ink); outline-offset: 2px; }
 .locked .th { background: var(--ink-2); }
 .p100 { --f: 1; } .p50 { --f: .5; } .p40 { --f: .4; } .p20 { --f: .2; }
 
@@ -408,7 +410,7 @@ section { scroll-margin-top: calc(28px - clamp(72px, 9vw, 136px)); }
 .curve svg { display: block; width: 100%; height: 104px; }
 .curve line { stroke: var(--line); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .curve path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.ax { display: flex; justify-content: space-between; font: 11px/16px var(--mono); letter-spacing: 0; color: var(--ink-4); }
+.ax { display: flex; justify-content: space-between; font: 11px/16px var(--mono); letter-spacing: 0; color: var(--ink-3); }
 .eq { display: grid; grid-template-columns: 56px minmax(0, 1fr) 56px; gap: 4px 14px; align-items: center; }
 .eq > span:not(.val) { color: var(--ink-2); }
 .eq .val::after { content: " dB"; }

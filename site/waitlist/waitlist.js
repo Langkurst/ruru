@@ -11,7 +11,7 @@ let lock;const locker=()=>lock??=Promise.all([import('/waitlist/seal.js'),import
 $('form').addEventListener('focusin',()=>locker().catch(()=>{}),{once:true});
 const say=t=>$('.msg').textContent=t,show=(e,b)=>e.scrollIntoView({block:b,behavior:CALM?'auto':'smooth'});
 $('form').onsubmit=async e=>{e.preventDefault();const f=e.target,bad=[...f.querySelectorAll('[required]')].filter(i=>{const b=!i.value.trim()||!i.checkValidity();i.setAttribute('aria-invalid',b);return b});
-if(bad.length){$('.g').before($('.msg'));say('I need your email, and the make and model of your headphones.');bad[0].focus();return}
+if(bad.length){$('.g').before($('.msg'));const m=$('#e'),h=!bad.includes($('#hp'));say(bad.length>1&&!m.value.trim()?'I need your email, and the make and model of your headphones.':[bad.includes(m)&&(m.value.trim()?'That email address doesn’t look right.':'I need your email.'),h||'I need the make and model of your headphones.'].filter(x=>x&&x!==true).join(' '));bad[0].focus();return}
 const pick=n=>f.querySelector(`[name=${n}]:checked`)?.value,a={now:pick('now'),want:pick('want'),held:pick('held'),bud:pick('bud')};
 const gap=[...f.querySelectorAll('fieldset')].filter(q=>{const b=!q.querySelector(':checked');q.classList.toggle('miss',b);return b});
 f.append($('.msg'));if(gap.length){say('Choose one answer for each question. The ones you missed are marked.');gap[0].querySelector('input').focus({preventScroll:true});show(gap[0],'center');return}
@@ -19,7 +19,7 @@ f.querySelector('button').disabled=true;
 // Locked here, before it is sent. The site gets a box it can't open, and a scrambled code that spots the same address joining twice.
 try{const [{seal},{PUBLIC_KEYS}]=await locker(),locked=await seal(PUBLIC_KEYS,'ruru',{email:$('#e').value,headphones:$('#hp').value.trim(),...a,more:$('#q5').value.trim()});
 const r=await fetch('/api/waitlist',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...locked,web:$('#web').value})});if(!r.ok)throw 0;f.classList.add('done');f.innerHTML=`<picture><source type="image/avif" srcset="/img/night/asleep.avif"><img src="/img/night/asleep.webp" width="1000" height="860" alt=""></picture><div><h2 class="nh">You’re on the list</h2><p role="status">I’ll email you when there’s news about Wubwob.</p>${CHAT?`<a class="pal" href="${CHAT}">Join the Wubwob Discord</a>`:''}</div>`;const h=f.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});show(f,'center')}
-catch{say('That didn’t save. Please try again in a few minutes.');f.querySelector('button').disabled=false}};
+catch{say('That didn’t save. Please try again in a few minutes.');const b=f.querySelector('button');b.disabled=false;b.focus({preventScroll:true})}};
 document.querySelectorAll('[required]').forEach(i=>i.oninput=()=>i.removeAttribute('aria-invalid'));
 document.querySelectorAll('fieldset').forEach(q=>q.onchange=()=>q.classList.remove('miss'));
 if(!CALM)document.fonts.ready.then(()=>{const an=(e,k,o)=>e.animate(k,{easing:E,fill:'backwards',...o}),up=y=>[{opacity:0,transform:`translateY(${y}px)`},{opacity:1,transform:'none'}];

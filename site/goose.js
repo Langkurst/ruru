@@ -27,8 +27,8 @@
     pop: [116, function (q, b) {
       var s = sides(b), up = between(5.8, 6.2, 7.6, 8, b % 8), n = floor(b) % 2;
       q[X] = 0.4 * s; q[DIP] = 0.1 * hit(b) - 0.05 * up; q[TWIST] = 0.28 * s;
-      q[n ? R_LIFT : L_LIFT] = 0.2 * hop(b, 0.55); q[n ? R_X : L_X] = (n ? -0.12 : 0.12) * hop(b, 1);
-      wing(q, 1, mix(-0.25 + 0.58 * s, 1.1 + 0.12 * wave(b), up), mix(-0.45, 0.1, up)); wing(q, 0, mix(-0.25 - 0.58 * s, 1.1 - 0.12 * wave(b), up), mix(-0.45, 0.1, up));
+      q[n ? R_LIFT : L_LIFT] = 0.2 * hop(b, 0.55); q[n ? R_X : L_X] = (n ? -0.12 : 0.12) * hop(b, 0.55);
+      wing(q, 1, mix(-0.05 + 0.4 * s, 1.1 + 0.12 * wave(b), up), mix(-0.45, 0.1, up)); wing(q, 0, mix(-0.05 - 0.4 * s, 1.1 - 0.12 * wave(b), up), mix(-0.45, 0.1, up));
     }],
     house: [124, function (q, b) {
       var r = between(7.6, 8.2, 15.5, 16, b), s = sides(b), step = mix(wave(b / 2), wave(b), r), f = wave(b * 2);
@@ -40,20 +40,20 @@
     disco: [118, function (q, b) {
       var left = b % 8 >= 4, side = left ? -1 : 1, high = between(0, 0.38, 1, 1.38, b % 2), come = between(0, 0.35, 3.65, 4, b % 4);
       q[X] = side * mix(0.26, -0.4, high) * come; q[DIP] = mix(0.13, 0, high) + 0.05 * hit(b); q[TWIST] = side * mix(-0.45, 0.3, high) * come;
-      wing(q, left, mix(-1.05, 0.92, high) * come + DOWN * (1 - come), mix(-0.95, 0.05, high) * come + LIMP * (1 - come), mix(0.55, 0, high) * come);
+      wing(q, left, mix(DOWN, mix(-0.15, 0.92, high), come), mix(LIMP, mix(-1.55, 0.05, high), come));
       wing(q, !left, mix(DOWN, -0.15, come), mix(LIMP, -1.55, come));
       q[left ? L_LIFT : R_LIFT] = 0.14 * hop(b, 0.4) * come; q[left ? L_X : R_X] = side * 0.16 * high * come;
     }],
     hiphop: [92, function (q, b) {
-      var s = sides(b / 2, 0.55), flip = b >= 8, pat = hit(b), change = between(0, 0.5, 7.5, 8, b % 8);
+      var s = sides(b / 2, 0.55), flip = b >= 8, pat = hit(b), change = between(0, 0.5, 7.5, 8, b % 8), up = 0.72 - 0.34 * pat, l = -0.36 - 0.1 * s, r = -0.36 + 0.1 * s;
       q[X] = 0.38 * s; q[DIP] = 0.12 + 0.15 * pat + 0.05 * hit(2 * b); q[TWIST] = 0.4 * s; q[Y] = -0.1 * pat;
-      wing(q, flip, mix(DOWN + 0.2 * s, 0.72 - 0.34 * pat, change), mix(LIMP, 0.42, change), 0.25 * change); wing(q, !flip, DOWN + 0.2 * s, LIMP);
+      wing(q, flip, mix(flip ? l : r, up, change), mix(LIMP, 0.42, change), 0.25 * change); wing(q, !flip, flip ? r : l, LIMP);
       q[floor(b / 2) % 2 ? R_LIFT : L_LIFT] = 0.13 * hop(b / 2, 0.3); q[L_X] = -0.1; q[R_X] = 0.1;
     }],
     dnb: [174, function (q, b) {
-      var h = wave(b / 2), k = wave(b / 2 - 0.08), w = b % 8 >= 6 ? between(6, 6.4, 7.6, 8, b % 8) : 0;
+      var h = wave(b / 2), w = b % 8 >= 6 ? between(6, 6.4, 7.6, 8, b % 8) : 0;
       q[L_LIFT] = 0.26 * pow(max(0, h), 0.8); q[R_LIFT] = 0.26 * pow(max(0, -h), 0.8);
-      q[L_X] = -0.2 * max(0, k); q[R_X] = 0.2 * max(0, -k); q[L_Y] = -0.18 * max(0, h); q[R_Y] = -0.18 * max(0, -h);
+      q[L_X] = -0.2 * max(0, h); q[R_X] = 0.2 * max(0, -h); q[L_Y] = -0.18 * max(0, h); q[R_Y] = -0.18 * max(0, -h);
       q[X] = 0.2 * wave(b / 2 + 0.25) + 0.16 * wave(b / 8); q[DIP] = 0.06 + 0.09 * hit(b); q[TWIST] = 0.24 * wave(b / 2 + 0.1);
       wing(q, 1, mix(-0.2 + 0.22 * h, 0.55 + 0.5 * wave(b), w), mix(-1.25, 0.1, w)); wing(q, 0, mix(-0.2 - 0.22 * h, 0.55 - 0.5 * wave(b), w), mix(-1.25, 0.1, w));
     }],

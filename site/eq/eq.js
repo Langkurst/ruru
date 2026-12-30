@@ -1,6 +1,6 @@
 // The library page: filters, search, sort tabs, tag filter, the cards, and one profile on its own (#p=<id>).
 import { parse, toFileText } from './eqcore.js';
-import { sourceLine } from './cardtext.js';
+import { sourceParts } from './cardtext.js';
 import { t, h, gooseIcon, api, installId, votedIds, rememberVote, forgetVote, TAGS, SOUND_TAGS, MUSIC_TAGS, tagName, shareUrl, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
@@ -100,7 +100,7 @@ function card(p) {
     h('p', { class: 'small eq-made' }, made),
     curveSvg(p.code, 160, 48),
     p.tags && p.tags.length ? h('p', { class: 'eq-tags' }, p.tags.map((x) => h('span', { class: 'tag' }, tagName(x)))) : null,
-    h('p', { class: 'small eq-source' }, sourceLine(p, t)),
+    h('p', { class: 'small eq-source' }, sourceParts(p, t).map((x) => (x.href ? h('a', { href: x.href, rel: 'noopener' }, x.text) : x.text))),
     note,
     h('div', { class: 'eq-actions' }, up, open, copy, file, link));
 }
