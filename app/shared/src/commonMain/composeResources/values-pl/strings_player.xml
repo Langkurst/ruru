@@ -7,9 +7,15 @@
     <string name="desktop_music_visuals_hint">Powolne linie przesuwają się po odtwarzaczu, gdy gra utwór. Dźwięk nie jest podsłuchiwany. Domyślnie wyłączone.</string>
     <string name="desktop_mini_player">Mini odtwarzacz po zminimalizowaniu</string>
     <string name="desktop_mini_player_hint">Mały odtwarzacz pojawia się w rogu ekranu, gdy Ruru jest zminimalizowane. Nigdy nie przejmuje fokusu klawiatury.</string>
-    <string name="ruru_dances">Ruru tańczy do Twojej muzyki</string>
-    <string name="ruru_dances_hint">Dobiera taniec do utworu, gdy odtwarzacz podaje gatunek. Kliknij Ruru, aby zmienić taniec. Dźwięk nie jest podsłuchiwany.</string>
-    <string name="ruru_idles">Ruru rusza się, gdy nic nie gra</string>
-    <string name="ruru_idles_hint">Oddycha, rozgląda się i czasem ucina drzemkę.</string>
-    <string name="ruru_change_dance">Zmień taniec Ruru</string>
+    <string name="goose">Gęś</string>
+    <string name="goose_auto">Auto</string>
+    <string name="goose_auto_hint">Słucha i od czasu do czasu tańczy.</string>
+    <string name="goose_full">Pełny taniec</string>
+    <string name="goose_full_hint">Tańczy zawsze, gdy gra muzyka.</string>
+    <string name="goose_chill">Spokój</string>
+    <string name="goose_chill_hint">Stoi sobie. Bez tańca.</string>
+    <string name="goose_off">Wył.</string>
+    <string name="goose_off_hint">Bez gęsi.</string>
+    <string name="goose_about">Gdy odtwarzacz podaje gatunek, taniec do niego pasuje. Kliknij gęś, aby go zmienić. Dźwięk nie jest podsłuchiwany.</string>
+    <string name="goose_press">Niech gęś zatańczy</string>
 </resources>

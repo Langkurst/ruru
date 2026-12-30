@@ -7,9 +7,15 @@
     <string name="desktop_music_visuals_hint">Langsame Linien ziehen über den Player, solange ein Titel läuft. Der Ton wird nicht abgehört. Standardmäßig aus.</string>
     <string name="desktop_mini_player">Mini-Player beim Minimieren</string>
     <string name="desktop_mini_player_hint">Ein kleiner Player erscheint in der Bildschirmecke, solange Ruru minimiert ist. Er nimmt nie den Tastaturfokus.</string>
-    <string name="ruru_dances">Ruru tanzt zu deiner Musik</string>
-    <string name="ruru_dances_hint">Wählt einen passenden Tanz, wenn der Player das Genre nennt. Klick auf Ruru für einen anderen. Der Ton wird nicht abgehört.</string>
-    <string name="ruru_idles">Ruru bewegt sich, wenn nichts läuft</string>
-    <string name="ruru_idles_hint">Atmet, schaut sich um und macht ab und zu ein Nickerchen.</string>
-    <string name="ruru_change_dance">Rurus Tanz wechseln</string>
+    <string name="goose">Gans</string>
+    <string name="goose_auto">Auto</string>
+    <string name="goose_auto_hint">Hört zu und tanzt ab und zu.</string>
+    <string name="goose_full">Voller Tanz</string>
+    <string name="goose_full_hint">Tanzt, sobald Musik läuft.</string>
+    <string name="goose_chill">Ruhig</string>
+    <string name="goose_chill_hint">Steht herum. Kein Tanzen.</string>
+    <string name="goose_off">Aus</string>
+    <string name="goose_off_hint">Keine Gans.</string>
+    <string name="goose_about">Nennt der Player das Genre, passt der Tanz dazu. Klick auf die Gans für einen anderen. Der Ton wird nicht abgehört.</string>
+    <string name="goose_press">Die Gans tanzen lassen</string>
 </resources>

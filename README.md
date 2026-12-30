@@ -209,5 +209,5 @@ their owners. Ruru uses the names only to say which headphones it works with.
 
 ## Licence
 
-Ruru's code is under the MIT licence: see [LICENSE](LICENSE). The 3D owl, its dances and its outfits are not. They have
-their own licence: see [LICENSE-OWL.md](LICENSE-OWL.md).
+Ruru's code is under the MIT licence: see [LICENSE](LICENSE). The 3D goose, its dances and its outfits are not. They have
+their own licence: see [LICENSE-GOOSE.md](LICENSE-GOOSE.md).

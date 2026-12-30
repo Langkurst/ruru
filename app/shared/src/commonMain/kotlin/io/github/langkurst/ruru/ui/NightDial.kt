@@ -53,7 +53,8 @@ import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.core.NoiseSettings
 import io.github.langkurst.ruru.core.PlaybackState
 import io.github.langkurst.ruru.media.NowPlayingHub
-import io.github.langkurst.ruru.ui.dance.LiveRuru
+import io.github.langkurst.ruru.ui.dance.GooseButton
+import io.github.langkurst.ruru.ui.dance.LiveGoose
 import io.github.langkurst.ruru.ui.res.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -190,7 +191,7 @@ internal fun DialCard(state: AppState, noise: NoiseSettings?, controller: Headse
                 drawVolume(room, volumeAt.value, c)
                 if (noise != null) drawBead(room, f, editable, drag.scrub.grabbed.value, focused, c)
             }
-            LiveRuru(
+            LiveGoose(
                 playing = song?.playing ?: (h.playback?.state == PlaybackState.PLAYING),
                 song = song?.trackKey.orEmpty(),
                 genre = song?.genre.orEmpty(),
@@ -203,6 +204,7 @@ internal fun DialCard(state: AppState, noise: NoiseSettings?, controller: Headse
                 if (noise != null) DialFigure(stringResource(Res.string.panel_noise), shown.toString(), c.eye, Alignment.Start) else Spacer(Modifier.size(1.dp))
                 if (hasVolume(h)) DialFigure(stringResource(Res.string.volume_label), volume.toString(), c.amber, Alignment.End, stringResource(Res.string.volume_of, volume, max))
             }
+            GooseButton(Modifier.align(Alignment.BottomEnd).padding(10.dp))
         }
     }
 }

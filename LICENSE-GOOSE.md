@@ -1,20 +1,19 @@
-# Licence for Ruru's 3D owl, dances and outfits
+# Licence for the goose, its dances and its outfits
 
 Copyright (c) 2026 Langkurst. All rights reserved, except for what is allowed below.
 
 Ruru's code is under the MIT licence in LICENSE. This file covers the artwork instead:
 
-- the live 3D owl: its model, shape, textures and colours
+- the 3D goose: its model, shape, light and colours
 - its dances and other movements
 - its outfits
 - pictures and video made from them
 
 The files are:
 
-- `art/live/`: the model, the dances and the scripts that draw them
-- `app/shared/src/commonMain/kotlin/io/github/langkurst/ruru/ui/dance/RuruModel.kt`: the model in the app
-- `app/shared/src/commonMain/composeResources/files/night/ruru.bin`: the dances and the light on the feathers
-- `app/shared/src/commonMain/composeResources/files/night/ruru.webp`: the textures
+- `art/goose/`: the model, its first dance and the scripts that draw them
+- `app/shared/src/commonMain/kotlin/io/github/langkurst/ruru/ui/dance/GooseModel.kt` and `GooseDances.kt`: the model and the dances in the app
+- `app/shared/src/commonMain/composeResources/files/night/goose.bin` and `goose.webp`: its shape and its light
 
 The MIT licence does not cover these files.
 

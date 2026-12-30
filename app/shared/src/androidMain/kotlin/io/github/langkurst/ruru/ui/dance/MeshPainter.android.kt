@@ -10,10 +10,10 @@ import androidx.compose.ui.graphics.nativeCanvas
 import kotlin.math.ceil
 import kotlin.math.floor
 
-internal actual fun furPainter(pixels: IntArray, width: Int, height: Int): FurPainter {
+internal actual fun meshPainter(pixels: IntArray, width: Int, height: Int): MeshPainter {
     val picture = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
     val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
-    return object : FurPainter {
+    return object : MeshPainter {
         private var page: Bitmap? = null
 
         override fun paint(canvas: Canvas, mesh: Mesh) {
@@ -49,5 +49,3 @@ internal actual fun furPainter(pixels: IntArray, width: Int, height: Int): FurPa
         }
     }
 }
-
-internal actual val firstPace: Pace = Pace.Lighter

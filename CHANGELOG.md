@@ -2,15 +2,17 @@
 
 ## Unreleased
 
-### Ruru dances
+### The goose
 
-- The owl on the Sound page is now drawn live in 3D. While a song plays, Ruru dances to it: 32 dances, from drum and bass to classical. When your music
-  player says the genre, the dance fits it. When it doesn't, Ruru picks one of the everyday ones. Click Ruru for another dance.
-- With nothing playing, Ruru breathes, looks around and naps.
-- Settings (More on a phone) has a switch for each, both on to begin with. Ruru stands still with reduced motion on, stops while the window is hidden, and
-  uses thinner fur and fewer frames when the device can't keep up.
+- A white goose with headphones now stands on the Sound page, drawn live in 3D. While a song plays it listens, and now and then it dances. Its face has
+  nothing to do with it.
+- Eight dances: drum and bass, hardstyle, house, hip hop, metal, disco, lo-fi and pop. When your music player says the genre, the dance fits it. For any
+  other music the goose just listens. Press it to make it dance, and again for the next dance.
+- The button in the corner of the dial sets how much it does: Auto, Full dance, Chill or Off. Off takes it off the dial. The same choice is in Settings (More
+  on a phone).
+- It stands still with reduced motion on, stops while the window is hidden or minimised, and uses fewer frames when the device can't keep up.
 - It doesn't listen to the sound and looks nothing up online.
-- The 3D owl and its dances have their own licence, LICENSE-OWL.md. The code stays under the MIT licence.
+- The goose replaces the owl in the app. It has its own licence, LICENSE-GOOSE.md. The code stays under the MIT licence.
 
 ### Equaliser
 

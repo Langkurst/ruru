@@ -7,9 +7,15 @@
     <string name="desktop_music_visuals_hint">Unas líneas lentas cruzan el reproductor mientras suena una canción. No escucha el sonido. Desactivado por defecto.</string>
     <string name="desktop_mini_player">Minirreproductor al minimizar</string>
     <string name="desktop_mini_player_hint">Un reproductor pequeño aparece en la esquina de la pantalla mientras Ruru está minimizado. Nunca toma el foco del teclado.</string>
-    <string name="ruru_dances">Ruru baila con tu música</string>
-    <string name="ruru_dances_hint">Elige un baile a juego cuando el reproductor indica el género. Haz clic en Ruru para cambiarlo. No escucha el sonido.</string>
-    <string name="ruru_idles">Ruru se mueve cuando no suena nada</string>
-    <string name="ruru_idles_hint">Respira, mira a su alrededor y a veces echa una siesta.</string>
-    <string name="ruru_change_dance">Cambiar el baile de Ruru</string>
+    <string name="goose">Ganso</string>
+    <string name="goose_auto">Auto</string>
+    <string name="goose_auto_hint">Escucha y baila de vez en cuando.</string>
+    <string name="goose_full">Baile completo</string>
+    <string name="goose_full_hint">Baila siempre que suena música.</string>
+    <string name="goose_chill">Tranquilo</string>
+    <string name="goose_chill_hint">Se queda por ahí. Sin bailar.</string>
+    <string name="goose_off">No</string>
+    <string name="goose_off_hint">Sin ganso.</string>
+    <string name="goose_about">Si el reproductor indica el género, el baile va a juego. Pulsa el ganso para cambiarlo. No escucha el sonido.</string>
+    <string name="goose_press">Hacer bailar al ganso</string>
 </resources>
