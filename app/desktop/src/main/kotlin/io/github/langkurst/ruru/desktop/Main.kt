@@ -370,7 +370,7 @@ private class WindowHost(
         key(kind) {
             val chrome = remember { WindowChromeState(kind, requestClose) }
             // The remembered window, or the first one: 1240 x 800 or 92% of the screen's work area, centred.
-            val start = resume[0] ?: WindowMemory.defaultBounds(WindowMemory.primaryWorkArea())
+            val start = resume[0] ?: TEST_PLACE ?: WindowMemory.defaultBounds(WindowMemory.primaryWorkArea())
             val state = rememberWindowState(
                 width = start.width.dp,
                 height = start.height.dp,
@@ -382,6 +382,7 @@ private class WindowHost(
                 icon = OwlPainter(),
                 state = state,
                 undecorated = kind == ChromeKind.Windows,
+                focusable = TEST_PLACE == null,
             ) {
                 window.minimumSize = Dimension(WindowMemory.MIN_WIDTH, WindowMemory.MIN_HEIGHT)
                 DisposableEffect(Unit) {
@@ -490,7 +491,8 @@ private class WindowHost(
                     // its class archive. Nothing else asks for this.
                     if (exitAfterFirstFrame) onQuit()
                 }
-                RuruTheme(dark = dark, reduceMotion = reduceMotion) {
+                // Minimised, nobody sees the window, so nothing in it may move: a scrolling song title alone would keep the whole window drawing.
+                RuruTheme(dark = dark, reduceMotion = reduceMotion || state.isMinimized) {
                     RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) }
                 }
             }
@@ -508,6 +510,7 @@ private class WindowHost(
     }
 
     private fun bringToFront() = SwingUtilities.invokeLater {
+        if (TEST_PLACE != null) return@invokeLater
         val shown = frame ?: return@invokeLater
         if (shown.extendedState and Frame.ICONIFIED != 0) shown.extendedState = shown.extendedState and Frame.ICONIFIED.inv()
         // Windows only lets a program lift its own window over another program's by making it
@@ -525,6 +528,13 @@ private class WindowHost(
         const val RAISE_HOLD_MS = 400
     }
 }
+
+/**
+ * For measuring a build on a computer someone is using: RURU_TEST_WINDOW=x,y,width,height opens the window there, and it never takes the
+ * keyboard or comes to the front.
+ */
+private val TEST_PLACE = System.getenv("RURU_TEST_WINDOW")?.split(',')?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.size == 4 }
+    ?.let { (x, y, width, height) -> java.awt.Rectangle(x, y, width, height) }
 
 private val WINDOW_GEOMETRY = WinWindowChrome.Geometry(
     titleBarDp = TitleBarHeight.value.toInt(),
