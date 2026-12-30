@@ -106,7 +106,7 @@ for (const rel of pages) {
   check('share a profile: a blocked check says so and can be asked for again', /s\.onerror = \(\) => \{[^}]*scriptAsked = false;[^}]*say\(/.test(share));
   check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/night-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
   check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Change your noise cancelling from your computer while a goose dances</.test(page));
-  check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Wubwob, and I won’t share it\./.test(page));
+  check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Ruru, and I won’t share it\./.test(page));
   check('waiting list: a missed question and the thank-you are scrolled into view', /show\(gap\[0\]/.test(js) && /show\(f,'center'\)/.test(js));
 }
 
@@ -119,7 +119,7 @@ for (const rel of pages) {
   const table = html.split('<div class="table-panel support"')[1].split('</table>')[0];
   const fromSite = [...table.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map((c) => c[1].trim()));
   check('the site support table is the README support table', JSON.stringify(fromSite) === JSON.stringify(fromReadme) && fromSite.length > 1, JSON.stringify({ fromSite, fromReadme }));
-  check('the home page says what is free now stays free, outside any comment', html.replace(/<!--[\s\S]*?-->/g, '').includes('Everything in Wubwob today is free and will stay free.'));
+  check('the home page says what is free now stays free, outside any comment', html.replace(/<!--[\s\S]*?-->/g, '').includes('Everything in Ruru today is free and will stay free.'));
 }
 // ---- the EQ library pages
 {
@@ -377,10 +377,10 @@ for (const rel of pages) {
     const spans = []; (function walk(n) { n.childNodes.forEach((c) => { if (c.className === 'hl-w') spans.push(c); else if (c.childNodes && c.nodeType === 1) walk(c); }); })(h1);
     return { h1, spans };
   }
-  const a = run(['Wubwob runs your headphones.', 'Noise modes, sound and battery.']);
-  check('panel: every word of the headline gets a span, in order, and the headline is marked ready', a.spans.map((s) => s.childNodes[0].nodeValue).join(' ') === 'Wubwob runs your headphones. Noise modes, sound and battery.' && a.h1.classList.s.has('sp'));
+  const a = run(['Ruru runs your headphones.', 'Noise modes, sound and battery.']);
+  check('panel: every word of the headline gets a span, in order, and the headline is marked ready', a.spans.map((s) => s.childNodes[0].nodeValue).join(' ') === 'Ruru runs your headphones. Noise modes, sound and battery.' && a.h1.classList.s.has('sp'));
   check('panel: the words are numbered 0, 1, 2 and so on, and the ones after the tenth wait no longer', a.spans[0].style.v['--w'] === 0 && a.spans[3].style.v['--w'] === 3 && a.spans[a.spans.length - 1].style.v['--w'] === 8 && run(['a b c d e f g h i j k l m n', 'o']).spans.pop().style.v['--w'] === 10);
-  const ja = run(['Wubwobはヘッドホンを操作します。', 'ノイズモード、音質、バッテリー。']);
+  const ja = run(['Ruruはヘッドホンを操作します。', 'ノイズモード、音質、バッテリー。']);
   check('panel: a language without spaces keeps each sentence as one piece', ja.spans.length === 2);
   check('panel: reduced motion and ?static leave the headline alone', run(['One two', 'three'], { reduced: true }).spans.length === 0 && run(['One two', 'three'], { search: '?static' }).spans.length === 0);
 }

@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wubwob，一款免费开源的耳机应用</title>
-<meta name="description" content="Wubwob 可以更改 Bose、Sony、Sennheiser、Soundcore、JBL、Skullcandy 和 Logitech 耳机的设置，电脑和手机上都能用。">
+<title>Ruru，一款免费开源的耳机应用</title>
+<meta name="description" content="Ruru 可以更改 Bose、Sony、Sennheiser、Soundcore、JBL、Skullcandy 和 Logitech 耳机的设置，电脑和手机上都能用。">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080808">
-<meta property="og:title" content="Wubwob">
-<meta property="og:description" content="Wubwob 可以更改 Bose、Sony、Sennheiser、Soundcore、JBL、Skullcandy 和 Logitech 耳机的设置，电脑和手机上都能用。">
+<meta property="og:title" content="Ruru">
+<meta property="og:description" content="Ruru 可以更改 Bose、Sony、Sennheiser、Soundcore、JBL、Skullcandy 和 Logitech 耳机的设置，电脑和手机上都能用。">
 <link rel="canonical" href="https://ruru-app.pages.dev/zh-CN/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/">
@@ -52,7 +52,7 @@
  "switching": "切换中",
  "eq.upvote": "点赞",
  "eq.upvoted": "已点赞",
- "eq.open": "在 Wubwob 中打开",
+ "eq.open": "在 Ruru 中打开",
  "eq.copy": "复制代码",
  "eq.copied": "已复制",
  "eq.download": "下载文件",
@@ -84,8 +84,8 @@
  "tag.films": "电影",
  "tag.podcasts": "播客",
  "share.peak": "前置放大后的最高点：{peak} dB",
- "share.errCode": "这不是有效的 Wubwob 配置文件代码。",
- "share.errPeak": "这条曲线在前置放大后高于 0 dB。请在 Wubwob 中调低前置放大，然后再试。",
+ "share.errCode": "这不是有效的 Ruru 配置文件代码。",
+ "share.errPeak": "这条曲线在前置放大后高于 0 dB。请在 Ruru 中调低前置放大，然后再试。",
  "share.errDevice": "这里只能共享专业均衡器的配置文件，不能共享耳机自带的低音、中音和高音设置。",
  "share.errEmpty": "这个配置文件没有开启任何频段。",
  "share.errFields": "请填写标题、耳机品牌和型号。",
@@ -108,7 +108,7 @@
 </head>
 <body>
 <header class="header">
-  <a class="brand" href="#top"><img src="/img/owl-64.png" width="28" height="28" alt="">Wubwob</a>
+  <a class="brand" href="#top"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
     <a href="#features">功能</a>
     <a href="/zh-CN/eq/">资源库</a>
@@ -153,7 +153,7 @@
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
     <h1>在电脑上调节降噪，旁边有一只大鹅在跳舞。</h1>
-    <p class="hero-sub">有了 Wubwob，不用拿起手机就能调节降噪和声音，还能分享你喜欢的声音设置。旋钮上的大鹅会跳八种舞，从迪斯科到金属，表情始终不变。我计划在 2027 年让你的耳机在通话开始时自动切换。</p>
+    <p class="hero-sub">有了 Ruru，不用拿起手机就能调节降噪和声音，还能分享你喜欢的声音设置。在旋钮上跳舞的大鹅名叫 Gorbert。我计划在 2027 年让你的耳机在通话开始时自动切换。</p>
     <div class="cta">
       <a class="go-btn" href="/waitlist/">加入等候名单</a>
     </div>
@@ -164,7 +164,7 @@
           <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
           <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
           <source type="image/avif" srcset="/img/night/l7.avif">
-          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="一只戴着耳机的白色大鹅站在旋钮上，周围是一圈橙色的灯">
+          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="一只戴着耳机的黑白大鹅在旋钮上跳舞，周围是一圈橙色的灯">
         </picture>
         <canvas width="1920" height="1013" aria-hidden="true"></canvas>
       </div>
@@ -202,10 +202,10 @@
   </section>
 
   <section id="desktop" class="sec sr">
-    <div class="sec-head"><h2>在你的电脑上 <span class="dim">Wubwob 就待在时钟旁边，显示耳机电量。通话时想听清人声，或者结束后想恢复安静，打开它就行。</span></h2></div>
+    <div class="sec-head"><h2>在你的电脑上 <span class="dim">Ruru 就待在时钟旁边，显示耳机电量。通话时想听清人声，或者结束后想恢复安静，打开它就行。</span></h2></div>
   <div class="stage sr">
     <div class="appwin" id="demo" role="group" aria-label="QuietComfort Ultra Headphones，演示模式">
-      <div class="titlebar" aria-hidden="true"><img src="/img/owl-64.png" width="16" height="16" alt=""><span>Wubwob</span><svg class="wc" width="64" height="12" viewBox="0 0 64 12" aria-hidden="true" focusable="false"><path d="M2 6h8M28 2h8v8h-8zM54 2l8 8M62 2l-8 8" fill="none" stroke="currentColor" stroke-width="1"/></svg></div>
+      <div class="titlebar" aria-hidden="true"><img src="/img/owl-64.png" width="16" height="16" alt=""><span>Ruru</span><svg class="wc" width="64" height="12" viewBox="0 0 64 12" aria-hidden="true" focusable="false"><path d="M2 6h8M28 2h8v8h-8zM54 2l8 8M62 2l-8 8" fill="none" stroke="currentColor" stroke-width="1"/></svg></div>
       <div class="wbody">
         <aside class="side" aria-hidden="true">
           <div class="dev"><img src="/img/owl-64.png" width="44" height="44" alt=""><div><p class="dname">Demo QC Ultra Headphones</p><p class="dst"><span class="dot"></span>已连接 <span class="chip">已测试</span></p></div></div>
@@ -321,7 +321,7 @@
   </section>
 
 <section id="supported" class="sec sr">
-    <div class="sec-head"><h2>我的耳机受支持吗？ <span class="dim">Wubwob 为每个厂商在每个系统上标出以下四个词中的一个。</span></h2></div>
+    <div class="sec-head"><h2>我的耳机受支持吗？ <span class="dim">Ruru 为每个厂商在每个系统上标出以下四个词中的一个。</span></h2></div>
     <div class="sec-body">
       <div class="table-panel support" role="region" tabindex="0" aria-label="我的耳机受支持吗？">
       <table>
@@ -343,8 +343,8 @@
     <ul class="list legend">
       <li>已测试:在真机上试过。仅限 Windows 上的 QC Ultra Headphones (1st Gen)。</li>
       <li>实验性:根据公开研究资料和虚拟耳机开发,尚未在真机上试过。可能会有问题。</li>
-      <li>仅电量:Wubwob 显示电量,不更改任何设置。</li>
-      <li>无法支持:iPhone 无法打开 Sony、Sennheiser、Soundcore 和 Skullcandy 耳机使用的蓝牙服务,Apple 也不允许 Mac 或 iPhone 应用读取 AirPods 或 Beats 的电量。Logitech 耳机暂时无法在 Android 和 iPhone 上使用，因为 Wubwob 通过电脑的 USB 连接它们。</li>
+      <li>仅电量:Ruru 显示电量,不更改任何设置。</li>
+      <li>无法支持:iPhone 无法打开 Sony、Sennheiser、Soundcore 和 Skullcandy 耳机使用的蓝牙服务,Apple 也不允许 Mac 或 iPhone 应用读取 AirPods 或 Beats 的电量。Logitech 耳机暂时无法在 Android 和 iPhone 上使用，因为 Ruru 通过电脑的 USB 连接它们。</li>
       <li>在应用里，耳机报告只读取你的耳机支持什么，不改变任何设置。它会去掉蓝牙地址和序列号，并在你决定发送之前把整份报告给你看。用户的报告会让品牌从“实验性”升为“已测试”。</li>
     </ul>
     </div>
@@ -353,8 +353,8 @@
 <section id="headphones" class="sec sr">
     <div class="sec-head"><h2>耳机</h2></div>
     <div class="sec-body">
-      <p>Wubwob 已在 QC Ultra Headphones (1st Gen) 上测试过。</p>
-      <p>下面这些应该也能用，但还没有人用 Wubwob 试过。</p>
+      <p>Ruru 已在 QC Ultra Headphones (1st Gen) 上测试过。</p>
+      <p>下面这些应该也能用，但还没有人用 Ruru 试过。</p>
       <ul class="list">
         <li>QC Ultra Headphones (2nd Gen)</li>
         <li>QC Ultra Earbuds (1st and 2nd Gen)</li>
@@ -364,12 +364,12 @@
         <li>Ultra Open Earbuds</li>
         <li>Noise Cancelling Headphones 700</li>
       </ul>
-      <p>用 Wubwob 试过其中某一款？<a href="https://github.com/Langkurst/ruru/issues/new/choose">请在 GitHub 上告诉我</a>。在 Wubwob 中打开“工具”并选择“检查并发送”：你会先看到完整报告，然后把它粘贴到 Headphones report 表单中。</p>
+      <p>用 Ruru 试过其中某一款？<a href="https://github.com/Langkurst/ruru/issues/new/choose">请在 GitHub 上告诉我</a>。在 Ruru 中打开“工具”并选择“检查并发送”：你会先看到完整报告，然后把它粘贴到 Headphones report 表单中。</p>
     </div>
   </section>
 
   <section id="features" class="sec sr">
-    <div class="sec-head"><h2>Wubwob 现在能做什么</h2>
+    <div class="sec-head"><h2>Ruru 现在能做什么</h2>
       <a class="go" href="#supported">我的耳机受支持吗？<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="sec-body">
@@ -413,14 +413,14 @@
         </ul></details>
       </div>
     </div>
-      <p class="after-feats sr">Wubwob 不会更新耳机的固件。固件更新请用厂商自己的应用。</p>
+      <p class="after-feats sr">Ruru 不会更新耳机的固件。固件更新请用厂商自己的应用。</p>
     </div>
   </section>
 
 <section id="night" class="sec sr">
     <div class="sec-head"><h2>夜间</h2></div>
     <div class="sec-body">
-      <p>这部分已经能自动运行。设置好就寝和起床时间，Wubwob 会在这两个时间切换聆听模式。Wubwob 需要处于打开状态，耳机也要已连接。</p>
+      <p>这部分已经能自动运行。设置好就寝和起床时间，Ruru 会在这两个时间切换聆听模式。Ruru 需要处于打开状态，耳机也要已连接。</p>
       <div class="night">
         <div class="nt"><span><span class="grp">就寝</span> <span class="mono" id="n-bed">22:30</span></span><span><span class="grp" id="n-wl">起床</span> <span class="mono" id="n-wake">06:30</span></span></div>
         <div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="夜间" aria-valuemin="0" aria-valuemax="40" aria-valuenow="18" aria-valuetext="就寝 22:30, 起床 06:30">
@@ -437,7 +437,7 @@
   <section id="soon" class="sec sr">
     <div class="sec-head"><h2>计划中</h2></div>
     <div class="sec-body">
-      <p>我计划在 2027 年让耳机根据通话、工作和音乐自动切换。在那之前，我会加入用 Wubwob 测试你自己耳机的方法，这样本页就能说明哪些耳机可用。我还在给大鹅准备服装，并筹备一个可以聊天、交换声音设置的 Discord。</p>
+      <p>我计划在 2027 年让耳机根据通话、工作和音乐自动切换。在那之前，我会加入用 Ruru 测试你自己耳机的方法，这样本页就能说明哪些耳机可用。我还在给大鹅准备服装，并筹备一个可以聊天、交换声音设置的 Discord。Ruru 是暂定名，到时应用可能会改用别的名字。</p>
     </div>
   </section>
 
@@ -446,7 +446,7 @@
       <a class="go" href="/zh-CN/eq/">资源库<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="sec-body">
-      <p>Wubwob 有一个共享的均衡器配置库。你可以搜索配置，给喜欢的配置点赞，也可以添加自己的配置。</p>
+      <p>Ruru 有一个共享的均衡器配置库。你可以搜索配置，给喜欢的配置点赞，也可以添加自己的配置。</p>
       <div class="drum">
         <ul class="drum-ring" role="list">
         <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 29.3L3.4 29L6.8 28.7L10.2 28.1L13.6 27.5L17 26.7L20.4 26.2L23.8 26.6L27.2 28.1L30.6 30.6L34 33.7L37.4 37.2L40.9 40.7L44.3 43.9L47.7 46.4L51.1 48.3L54.5 49.6L57.9 50.4L61.3 50.9L64.7 51.2L68.1 51.4L71.5 51.5L74.9 51.5L78.3 51.6L81.7 51.6L85.1 51.6L88.5 51.6L91.9 51.6L95.3 51.7L98.7 51.7L102.1 51.7L105.5 51.7L108.9 51.7L112.3 51.7L115.7 51.7L119.1 51.7L122.6 51.8L126 51.8L129.4 52L132.8 52.2L136.2 52.5L139.6 53L143 53.6L146.4 54.2L149.8 54.6L153.2 54.9L156.6 55L160 55"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">低音</span></li>
@@ -470,22 +470,22 @@
         <img src="/img/night/asleep.webp" width="1000" height="860" loading="lazy" decoding="async" alt="">
       </picture>
       <div class="why-text">
-        <h2>我为什么做 Wubwob</h2>
-        <p>有人做过一个这样的应用，后来不再更新了。我觉得自己能做得更好，于是开始做 Wubwob。</p>
-        <p>我没办法亲自测试每一款耳机，所以希望使用 Wubwob 的人能帮我一起做。你在应用里运行报告并发给我，我就能知道它在你的耳机上哪些功能可用。</p>
-        <p>Wubwob 用到了其他人的开源成果，他们都列在 GitHub 上。</p>
+        <h2>我为什么做 Ruru</h2>
+        <p>有人做过一个这样的应用，后来不再更新了。我觉得自己能做得更好，于是开始做 Ruru。</p>
+        <p>我没办法亲自测试每一款耳机，所以希望使用 Ruru 的人能帮我一起做。你在应用里运行报告并发给我，我就能知道它在你的耳机上哪些功能可用。</p>
+        <p>Ruru 用到了其他人的开源成果，他们都列在 GitHub 上。</p>
         <p class="sign">Langkurst，新西兰</p>
       </div>
     </div>
   </section>
 
 <section id="compare" class="sec sr">
-    <div class="sec-head"><h2>Wubwob 与 Bose 应用</h2></div>
+    <div class="sec-head"><h2>Ruru 与 Bose 应用</h2></div>
     <div class="sec-body">
       <div class="table-panel">
       <table>
         <thead>
-          <tr><td></td><th scope="col">Wubwob</th><th scope="col">Bose 应用</th></tr>
+          <tr><td></td><th scope="col">Ruru</th><th scope="col">Bose 应用</th></tr>
         </thead>
         <tbody>
           <tr><th scope="row">支持的系统</th><td>Windows、Mac、Linux、Android 和 iPhone</td><td>iPhone 和 Android</td></tr>
@@ -499,18 +499,18 @@
       </table>
     </div>
     <p class="after-table">其他免费的 Bose 工具，各自只能在其中一两个系统上运行。</p>
-    <p>Wubwob 目前的所有功能都免费，以后也会一直免费。将来新增的附加功能可能收费。</p>
+    <p>Ruru 目前的所有功能都免费，以后也会一直免费。将来新增的附加功能可能收费。</p>
     </div>
   </section>
 
 <section id="open-source" class="sec sr">
     <div class="sec-head"><h2>开源</h2></div>
     <div class="sec-body">
-      <p>Wubwob 免费，并以 MIT 许可证开源。任何人都可以阅读代码、查看它做了什么，并提出修改建议。</p>
+      <p>Ruru 免费，并以 MIT 许可证开源。任何人都可以阅读代码、查看它做了什么，并提出修改建议。</p>
       <p>代码、更新日志以及问题和建议列表都在 GitHub 上。</p>
       <p class="cta"><a class="pill big" href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>查看代码</a><a class="pill big" href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">更新日志</a></p>
       <div class="star">
-      <p class="star-text"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Wubwob 是开源的。如果你喜欢它，请在 GitHub 上给它点个星标，这能帮助更多人找到它。</p>
+      <p class="star-text"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Ruru 是开源的。如果你喜欢它，请在 GitHub 上给它点个星标，这能帮助更多人找到它。</p>
       <a class="pill sm star-btn" href="https://github.com/Langkurst/ruru"><svg class="star-i" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"/></svg><span>在 GitHub 上点星标</span><span class="count" id="stars" hidden></span></a>
     </div>
     </div>
@@ -519,9 +519,9 @@
 <section id="privacy" class="sec sr">
     <div class="sec-head"><h2>隐私</h2></div>
     <div class="sec-body">
-      <p>Wubwob 与你的耳机通信。只有当你按下按钮时才会联网。“检查更新”会向 GitHub 查询最新版本并下载。在 Windows 上，“下载并安装 Equalizer APO”只会从 SourceForge 获取这一个程序，并在打开前先检查它。</p>
-      <p>检查更新时，Wubwob 会把下载的文件与 GitHub 上该版本旁公布的代码进行比对。如果不一致，就会删除该文件。没有账号，没有跟踪，也没有崩溃报告。浏览共享的均衡器配置或为其点赞时，Wubwob 也会联网。在 Android 和 iPhone 上，只有这时才会联网。</p>
-      <p>本网站没有 Cookie，也没有跟踪。它只会向 GitHub 查询 Wubwob 有多少颗星。</p>
+      <p>Ruru 与你的耳机通信。只有当你按下按钮时才会联网。“检查更新”会向 GitHub 查询最新版本并下载。在 Windows 上，“下载并安装 Equalizer APO”只会从 SourceForge 获取这一个程序，并在打开前先检查它。</p>
+      <p>检查更新时，Ruru 会把下载的文件与 GitHub 上该版本旁公布的代码进行比对。如果不一致，就会删除该文件。没有账号，没有跟踪，也没有崩溃报告。浏览共享的均衡器配置或为其点赞时，Ruru 也会联网。在 Android 和 iPhone 上，只有这时才会联网。</p>
+      <p>本网站没有 Cookie，也没有跟踪。它只会向 GitHub 查询 Ruru 有多少颗星。</p>
       <h3>均衡器资源库</h3>
       <p>本站只有资源库和<a href="/waitlist/">候补名单</a>会保存内容。以下就是资源库保存的全部。</p>
       <p class="inv-head">保存的内容</p>
@@ -543,13 +543,13 @@
 <section id="support" class="sec sr">
     <div class="sec-head"><h2>支持</h2></div>
     <div class="sec-body">
-      <p>如果你喜欢 Wubwob，可以<a href="https://ko-fi.com/keaclip">在 Ko-fi 上请我喝杯咖啡</a>。</p>
+      <p>如果你喜欢 Ruru，可以<a href="https://ko-fi.com/keaclip">在 Ko-fi 上请我喝杯咖啡</a>。</p>
     </div>
   </section> -->
 </main>
 
 <footer class="footer">
-  <p class="small">Wubwob 不是 Bose、Sony、Sennheiser、Anker Soundcore、JBL 或 Harman、Skullcandy、Logitech、Apple（包括 Beats）制作的，也与它们没有关联。这些名称是各自所有者的商标。</p>
+  <p class="small">Ruru 不是 Bose、Sony、Sennheiser、Anker Soundcore、JBL 或 Harman、Skullcandy、Logitech、Apple（包括 Beats）制作的，也与它们没有关联。这些名称是各自所有者的商标。</p>
   <p class="small other">其他项目</p>
   <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>，一款免费的 Windows 应用，用来保存、剪辑和分享视频片段。</p>
   <nav class="footer-links">

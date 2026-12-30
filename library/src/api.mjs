@@ -474,7 +474,7 @@ async function verifyTurnstile(env, deps, token, request) {
   if (typeof token !== 'string' || !token || token.length > 2048) throw new Refusal(400, 'turnstile_missing', 'Please complete the check.');
   let out;
   try {
-    // The visitor's address is not sent: it is optional for Cloudflare and Wubwob does not need it.
+    // The visitor's address is not sent: it is optional for Cloudflare and Ruru does not need it.
     const res = await deps.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
       method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token }).toString(),
@@ -548,7 +548,7 @@ const CODE_ERRORS = {
 function checkCode(code) {
   if (typeof code !== 'string') throw new Refusal(400, 'missing_code', 'The profile code is missing.');
   const v = validateForLibrary(code);
-  if (!v.ok) throw new Refusal(400, 'bad_code', CODE_ERRORS[v.error] || 'That is not a valid Wubwob profile code.');
+  if (!v.ok) throw new Refusal(400, 'bad_code', CODE_ERRORS[v.error] || 'That is not a valid Ruru profile code.');
   return v;
 }
 
