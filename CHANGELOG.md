@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Safer updates
+
+- Ruru checks the downloaded file once more right before it installs it.
+
 ### Equaliser
 
 - The built-in preset "Tuned for QC Ultra" has been taken out. It was worked out from a measurement published by Rtings,
