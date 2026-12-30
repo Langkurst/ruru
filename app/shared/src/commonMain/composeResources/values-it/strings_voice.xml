@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_spoken_battery">Annuncia la batteria a voce</string>
+    <string name="desktop_spoken_battery_hint">Quando le cuffie si collegano, una voce dice quanta batteria resta e a quali dispositivi sono collegate. Disattivato per impostazione predefinita.</string>
+    <string name="tray_say_battery">Annuncia la batteria</string>
+    <string name="spoken_battery">Batteria al %1$d per cento.</string>
+    <string name="spoken_battery_device">Batteria al %1$d per cento. Dispositivo connesso: %2$s.</string>
+    <string name="spoken_battery_devices">Batteria al %1$d per cento. Dispositivi connessi: %2$s e %3$s.</string>
+</resources>

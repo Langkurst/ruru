@@ -9,7 +9,7 @@ Sennheiser, Soundcore, JBL, Skullcandy and Logitech are Experimental, which mean
 real hardware yet. AirPods and Beats show their battery only. The [table below](#is-my-headphone-supported) has
 the details.
 
-**[Download Wubwob](https://ruru-app.pages.dev/download/)** · **[Website](https://ruru-app.pages.dev)** · **[Waiting list for the 2027 version](https://ruru-app.pages.dev/waitlist/)**
+**[Website](https://ruru-app.pages.dev)** · **[Waiting list for the 2027 version](https://ruru-app.pages.dev/waitlist/)**
 
 There is no account and no analytics. Wubwob goes online only when you press a button that needs it, such as
 Check for updates. [Privacy](#privacy) lists each one.
@@ -106,25 +106,9 @@ before anything is copied, and Wubwob opens the **Headphones report** form for y
 
 ## Install
 
-Download the file for your system from the [download page](https://ruru-app.pages.dev/download/) or from [Releases](../../releases):
-
-| System | File |
-|---|---|
-| Windows | `Ruru-<version>-setup.exe` (the installer; no admin password needed) or `Ruru-<version>.msi` |
-| macOS (Apple silicon) | `Ruru-<version>-macos-arm64.dmg` (not notarised) |
-| Linux | `ruru_<version>_amd64.deb` (Ubuntu 24.04, Debian 13 or newer) or `ruru-<version>-1.x86_64.rpm` |
-| Android | `ruru-<version>.apk` |
-| iPhone | `Ruru-<version>.ipa` (unsigned, for your sideloading tool) |
-
-The desktop apps aren't code-signed, so Windows SmartScreen and macOS Gatekeeper warn the first
-time you open them. On Windows choose **More info**, then **Run anyway**. On macOS open
-**System Settings > Privacy & Security** (on macOS 12, **System Preferences > Security & Privacy**)
-and choose **Open Anyway**. Each file's SHA-256 is
-listed in `SHA256SUMS.txt` on the release.
-
-If Windows says **Smart App Control** blocked Wubwob, it can't run on that PC: Smart App Control
-only lets signed apps through and has no way to allow one app. Until Wubwob is signed, the
-SmartScreen warning also comes back once for each new version.
+Ruru isn't available to download right now. I'm rebuilding the app, so the old versions are down. If you already
+have Ruru, it keeps working, but Check for updates won't find anything until the new version is out. You can still
+build it yourself from the code, as described further down.
 
 Close the Bose app on the same device first: only one app can control the headphones at a time.
 Wubwob doesn't install firmware updates; use the Bose app for those.

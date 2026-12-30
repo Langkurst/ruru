@@ -273,6 +273,14 @@ tasks.register<JavaExec>("hardwareCheck") {
     args(layout.buildDirectory.file("hardware-check-pending.txt").get().asFile.path)
 }
 
+// Says the battery level of connected headphones once, and prints how it went. Changes no setting.
+tasks.register<JavaExec>("voiceCheck") {
+    group = "ruru"
+    description = "Say the connected headphones' battery level out loud once"
+    mainClass.set("io.github.langkurst.ruru.desktop.VoiceCheckKt")
+    classpath = sourceSets["main"].runtimeClasspath
+}
+
 // Class data sharing needs two archives, both made here once the app folder exists (Windows builds only).
 // jpackage's runtime has none (jlink strips java.exe and writes none), so:
 //   1. start Ruru in "dump" mode: the JVM writes a base archive for exactly this runtime and exits. Ruru.cfg

@@ -360,14 +360,30 @@ thing the app shows off. The website plays the same thing by itself in its live 
 
 ## Website
 
-The site keeps the app's colours, Mona Sans for text and the eye yellow. Three things are the site's own:
+The website has its own look, **Night watch** (December 2026). The app still has the look described above until its turn comes. The
+website's tokens, type and dial are in `site/night.css`; its sections are in `site/styles.css`. Dark only.
 
-- **Hubot Sans** (GitHub, SIL OFL 1.1, variable weight) for the home page headline and section titles, weight 600, tracking -0.025em on the headline and -0.01em on titles. Nothing else uses it.
-- **The headline names the product, not a mood**: "The free, open source sound app for your headphones." Under it come one sentence on what you can do, a Download button, a "Browse shared equalisers" button, a line saying which headphones are tested, and a quiet invitation to share a profile or suggest a feature. No "first", "best" or "join us" claims.
-- **The hero is centred, led by the owl.** A floating bordered bar sits at the top. The owl is the art, with the particle field centred on it, and the two-line headline sits under it. Structure follows Raycast's home page; values are our own.
-- **Calm but alive.** The particle field turns at about a twentieth of its first speed. The owl follows the pointer and hops when clicked, the demo's equaliser bars move while music plays, and the hero parts arrive one after another over about a second. A download press draws a thin bar along the foot of the button for 1.5 s. Reduced motion shows none of it.
+- **Reference:** outcrowd.io, measured: near-black page, one orange, Avant Garde style headlines, a centred headline under a beam of
+  light, small panels of the product floating beside it. Values and structure only, never their words, pictures or logos.
+- **Type:** Ruru Gothic for headlines (TeX Gyre Adventor, cut down and renamed, GUST licence in `site/fonts/`), Figtree for the rest
+  (SIL OFL 1.1). A 0.4 to 0.8 px stroke in the text colour stands in for the medium weight the family doesn't have.
+- **Colour:** page #080808, cards #121112, controls #2a2829, card edge #353233, text white, #bdbabb and #969293. Ember #fd4a22 is for
+  the one main button, the dial and ticks. Amber #ffc51f is the owl's eyes and the light. On ember, text is #1d0701.
+- **The dial is the page.** The owl sits inside a real 3D noise dial, drawn in Blender (`art/night/`). There is one picture for each
+  level from 0 to 10 and one of the closed eyes, blended on a canvas by `site/night.js`. Drag the bead, press the ring or use the
+  arrow keys. "Play the noise" plays made-up engine noise that the dial quietens. It never touches anyone's headphones, and the page
+  says it is a demo.
+- **Shape:** buttons 8 px corners, 48 px high, 24 px at the sides, and a second colour fills from the middle on hover (600 ms). Cards
+  27 px corners (22 on a phone). A hatched ember panel marks the one loud thing in a group.
+- **Motion:** house curve `cubic-bezier(.116, .418, .13, .98)`, 850 ms on arrival. The lights come on, the dial turns up to 7, and the
+  owl blinks now and then. Menu links glide to their section. Reduced motion lands on the finished page at once, and without
+  JavaScript the still owl shows.
+- **The headline leads with the owl** ("Meet the owl that runs your headphones.", picked by the maker), the line under it names the result, and joining the waiting list is the one main
+  button. Downloads have their own page.
+- **The waiting list page** shares the dial. Its Discord invite stays hidden until the server is open (`CHAT` in
+  `site/waitlist/waitlist.js`, and the comment in both footers).
 
-Download marks are colour: Windows blue, Android green, Linux yellow. Apple's mark follows the text.
+Download marks are colour: Windows blue, Android green, Linux yellow. Apple's mark is grey, like the text.
 
 ## Words
 

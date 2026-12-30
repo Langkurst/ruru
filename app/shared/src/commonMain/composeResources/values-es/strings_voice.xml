@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_spoken_battery">Decir en voz alta la batería</string>
+    <string name="desktop_spoken_battery_hint">Al conectar los auriculares, una voz dice cuánta batería queda y a qué dispositivos están conectados. Desactivado por defecto.</string>
+    <string name="tray_say_battery">Decir la batería</string>
+    <string name="spoken_battery">Batería al %1$d por ciento.</string>
+    <string name="spoken_battery_device">Batería al %1$d por ciento. Conectado a %2$s.</string>
+    <string name="spoken_battery_devices">Batería al %1$d por ciento. Conectado a %2$s y a %3$s.</string>
+</resources>
