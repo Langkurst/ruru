@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_spoken_battery">Dizer a bateria em voz alta</string>
+    <string name="desktop_spoken_battery_hint">Quando os fones se conectam, uma voz diz quanta bateria resta e a quais dispositivos eles estão conectados. Desativado por padrão.</string>
+    <string name="tray_say_battery">Dizer o nível da bateria</string>
+    <string name="spoken_battery">Bateria em %1$d por cento.</string>
+    <string name="spoken_battery_device">Bateria em %1$d por cento. Dispositivo conectado: %2$s.</string>
+    <string name="spoken_battery_devices">Bateria em %1$d por cento. Dispositivos conectados: %2$s e %3$s.</string>
+</resources>

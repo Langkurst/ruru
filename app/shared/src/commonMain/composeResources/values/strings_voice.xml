@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Say the battery level out loud". The spoken_ lines are read by the computer's voice, so numbers and "percent" are written as they are said. -->
+    <string name="desktop_spoken_battery">Say the battery level out loud</string>
+    <string name="desktop_spoken_battery_hint">When your headphones connect, a voice says how much battery is left and which devices they're connected to. Off by default.</string>
+    <string name="tray_say_battery">Say battery level</string>
+    <string name="spoken_battery">Battery %1$d percent.</string>
+    <string name="spoken_battery_device">Battery %1$d percent. Connected to %2$s.</string>
+    <string name="spoken_battery_devices">Battery %1$d percent. Connected to %2$s and %3$s.</string>
+</resources>

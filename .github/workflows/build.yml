@@ -115,7 +115,7 @@ jobs:
           Get-ChildItem app/desktop/build/compose/binaries/main-release/setup
       - name: Size budget (the installers can shrink, not quietly grow)
         shell: bash
-        run: bash .github/size-budget.sh 110800000 app/desktop/build/compose/binaries/main-release/msi/*.msi app/desktop/build/compose/binaries/main-release/setup/*.exe # taskbar buttons: 110.64 MB; player bar, tray menu, mini player: 110.34 MB; 0.3.8: 109.9 MB with Mona Sans and the redesign; 0.3.4: 108.3 MB with the Now Playing helper (245 KB in each installer) and the new features
+        run: bash .github/size-budget.sh 111000000 app/desktop/build/compose/binaries/main-release/msi/*.msi app/desktop/build/compose/binaries/main-release/setup/*.exe # spoken battery level: 110.94 MB (78 KB more in the MSI; the setup program varies by about 440 KB between builds of the same code); taskbar buttons: 110.64 MB; player bar, tray menu, mini player: 110.34 MB; 0.3.8: 109.9 MB with Mona Sans and the redesign; 0.3.4: 108.3 MB with the Now Playing helper (245 KB in each installer) and the new features
       - name: Check the app starts (demo mode)
         shell: pwsh
         run: |
@@ -194,7 +194,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y rpm xvfb
       - run: ./gradlew :app:desktop:packageReleaseDeb :app:desktop:packageReleaseRpm :app:desktop:createReleaseDistributable --console=plain
       - name: Size budget (the installers can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 114000000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm # 0.3.5: 113.4 MB with the shared library and drag and drop
+        run: bash .github/size-budget.sh 114200000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm # spoken battery level: 114.00 MB (main measured 113.84 MB); 0.3.5: 113.4 MB with the shared library and drag and drop
       - name: Library budget (at most 68 libraries ship; 58 on 11 November 2026, 0.3 B4 adds 5 jars for dbus-java and junixsocket)
         run: |
           n=$(find app/desktop/build/compose/binaries/main-release/app/Ruru/lib/app -maxdepth 1 -name '*.jar' | wc -l)

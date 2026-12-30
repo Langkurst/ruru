@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_spoken_battery">Akkustand laut ansagen</string>
+    <string name="desktop_spoken_battery_hint">Beim Verbinden sagt eine Stimme, wie voll der Akku ist und mit welchen Geräten der Kopfhörer verbunden ist. Standardmäßig aus.</string>
+    <string name="tray_say_battery">Akkustand ansagen</string>
+    <string name="spoken_battery">Akku %1$d Prozent.</string>
+    <string name="spoken_battery_device">Akku %1$d Prozent. Verbunden mit %2$s.</string>
+    <string name="spoken_battery_devices">Akku %1$d Prozent. Verbunden mit %2$s und %3$s.</string>
+</resources>
