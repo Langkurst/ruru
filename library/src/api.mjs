@@ -784,6 +784,8 @@ export async function route(request, env, deps = {}) {
     if (path === '/api/mine/version' && m === 'POST') return await mineVersion(request, env, deps);
     if (path === '/api/mine/delete' && m === 'POST') return await mineDelete(request, env, deps);
     if (path === '/api/waitlist' && m === 'POST') return await joinSealed(request, env, { list: 'ruru', secret: env.LIBRARY_SECRET, now: deps.now() });
+    // Which of the three packages someone would go for, asked straight after they join. Locked and kept the same way as the sign-up.
+    if (path === '/api/packages' && m === 'POST') return await joinSealed(request, env, { list: 'ruru-packages', secret: env.LIBRARY_SECRET, now: deps.now() });
     if (path === '/api/admin/list' && m === 'GET') return await adminList(request, env, deps);
     if (path === '/api/admin/decide' && m === 'POST') return await adminDecide(request, env, deps);
     if (path.startsWith('/api/')) return fail(m === 'GET' || m === 'POST' ? 404 : 405, 'not_found', 'There is nothing here.');

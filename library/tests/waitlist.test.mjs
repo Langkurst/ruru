@@ -19,7 +19,7 @@ const T = Date.UTC(2026, 11, 29);
 function setup(over = {}) {
   const DB = fakeD1();
   const env = { DB, LIBRARY_SECRET: 'waitlist-secret-0123456789-0123456789', ...over };
-  const post = (body, { ip = '203.0.113.7', headers = {}, now = T } = {}) => route(new Request('https://ruru.test/api/waitlist', {
+  const post = (body, { ip = '203.0.113.7', headers = {}, now = T, path = '/api/waitlist' } = {}) => route(new Request('https://ruru.test' + path, {
     method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://ruru.test', 'cf-connecting-ip': ip, ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) }), env, { now: () => now });
   return { DB, post, rows: () => DB.raw.prepare('SELECT * FROM sealed_list').all() };
 }
@@ -59,6 +59,17 @@ test('joining twice keeps the first row and answers the same', async () => {
   assert.equal(await (await s.post(await seal(pub, 'ruru', { ...good, email: 'SOMEONE@example.com', bud: 'other' }))).text(), first);
   assert.equal(s.rows().length, 1);
   assert.equal((await open(main, s.rows()[0].box)).bud, 'Not sure');
+});
+
+test('a package pick is saved locked on its own list, and never replaces the sign-up', async () => {
+  const s = setup(), pick = { email: good.email, pick: 'Silver', price: 'US$49', set: 3, why: 'three computers' };
+  assert.equal((await s.post(await seal(pub, 'ruru', good))).status, 200);
+  for (const p of [pick, { ...pick, pick: 'Gold' }]) assert.equal((await s.post(await seal(pub, 'ruru-packages', p), { path: '/api/packages' })).status, 200);
+  const rows = s.rows();
+  assert.deepEqual(rows.map((r) => r.list).sort(), ['ruru', 'ruru-packages']);
+  const saved = await open(main, rows.find((r) => r.list === 'ruru-packages').box);
+  assert.deepEqual([saved.pick, saved.price, saved.set, saved.why], ['Silver', 'US$49', 3, 'three computers']);
+  assert.ok(!JSON.stringify(rows).includes('Silver'));
 });
 
 test('unlocked details, junk and other sites are refused and nothing is saved', async () => {

@@ -64,7 +64,7 @@
       <a class="go-btn" href="/waitlist/">{{intro.join}}</a>
     </div>
 
-    <div class="scene" role="group" aria-label="{{demo.noiseCancelling}}">
+    <div class="scene" data-film="disco-1" role="group" aria-label="{{demo.noiseCancelling}}">
       <div class="scene-art">
         <picture>
           <source type="image/avif" media="(max-width: 719px)" srcset="{{@base}}img/night/l7-m.avif">
@@ -345,6 +345,7 @@
     <div class="sec-body">
       <dl class="road">
         <div class="built"><dt>{{soon.t1}}</dt><dd><b>{{soon.h1}}</b> {{soon.b1}}</dd></div>
+        <div class="built"><dt>{{soon.t5}}</dt><dd><b>{{soon.h5}}</b> {{soon.b5}}</dd></div>
         <div><dt>{{soon.t2}}</dt><dd><b>{{soon.h2}}</b> {{soon.b2}}</dd></div>
         <div><dt>{{soon.t3}}</dt><dd><b>{{soon.h3}}</b> {{soon.b3}}</dd></div>
         <div><dt>{{soon.t4}}</dt><dd><b>{{soon.h4}}</b> {{soon.b4}}</dd></div>
@@ -469,6 +470,7 @@
     <a href="{{@home}}eq/">{{footer.library}}</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">{{footer.changelog}}</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">{{footer.report}}</a>
+    <a href="mailto:[RURU CONTACT ADDRESS]">{{footer.email}}</a>
     <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
     <!-- <a href="https://ko-fi.com/keaclip">Ko-fi</a> -->
     <a href="{{@base}}code-signing.html">Code signing policy</a>

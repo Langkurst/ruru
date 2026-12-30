@@ -157,7 +157,7 @@
       <a class="go-btn" href="/waitlist/">Zapisz się na listę</a>
     </div>
 
-    <div class="scene" role="group" aria-label="Redukcja szumów">
+    <div class="scene" data-film="disco-1" role="group" aria-label="Redukcja szumów">
       <div class="scene-art">
         <picture>
           <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
@@ -434,13 +434,14 @@
   </section>
 
   <section id="soon" class="sec sr">
-    <div class="sec-head"><h2>Dokąd zmierza Ruru<span class="dim">Pierwszy wiersz jest gotowy. Reszta to mój plan i nic z tego jeszcze nie istnieje.</span></h2></div>
+    <div class="sec-head"><h2>Dokąd zmierza Ruru<span class="dim">Pierwsze dwa wiersze są gotowe. Reszta to mój plan i nic z tego jeszcze nie istnieje.</span></h2></div>
     <div class="sec-body">
       <dl class="road">
-        <div class="built"><dt>Gotowe</dt><dd><b>Sterowanie słuchawkami i biblioteka</b> Redukcję szumów, tryby i equalizer zmienia się na komputerze. W bibliotece można udostępniać swoje ustawienia equalizera, szukać według marki i modelu, używać ustawień na własnych słuchawkach i na nie głosować.</dd></div>
+        <div class="built"><dt>Gotowe</dt><dd><b>Sterowanie słuchawkami i biblioteka</b> Redukcję szumów, tryby i equalizer zmienia się na komputerze. Ruru pokazuje odtwarzany utwór, z odtwarzaniem, pauzą i pomijaniem, w systemach Windows, Linux i Android. W bibliotece można udostępniać swoje ustawienia equalizera, szukać według marki i modelu, używać ustawień na własnych słuchawkach i na nie głosować.</dd></div>
+        <div class="built"><dt>W następnej wersji</dt><dd><b>Poziom baterii na głos</b> Ruru mówi, ile baterii zostało, gdy słuchawki się połączą. To jest gotowe i czeka na następną wersję. Jest wyłączone, dopóki się tego nie włączy, i jest przeznaczone dla systemów Windows, Mac i Linux.</dd></div>
         <div><dt>Następnie</dt><dd><b>Test własnych słuchawek</b> Test uruchamia się w aplikacji, a ta strona może potem podać, które słuchawki działają, zamiast nazywać je eksperymentalnymi.</dd></div>
-        <div><dt>Na 2027 rok</dt><dd><b>Słuchawki, które przełączają się same</b> Przełączają się, gdy zaczyna się rozmowa, i wracają, gdy się kończy. Można ustawić własne reguły do pracy, muzyki i gier.</dd></div>
-        <div><dt>Jeśli lista oczekujących o to poprosi</dt><dd><b>Konta, profile i miejsce do rozmów</b> Strona profilu pokazywałaby udostępnione ustawienia, żeby inni mogli obserwować ich autora. Byłby też Discord do rozmów i wymiany ustawień oraz stroje dla Gorberta.</dd></div>
+        <div><dt>Na 2027 rok</dt><dd><b>Słuchawki, które przełączają się same</b> Przełączają się, gdy zaczyna się rozmowa, i wracają, gdy się kończy. Można ustawić własne reguły do pracy, muzyki i gier, a ustawienie dźwięku może się zmieniać z gatunkiem muzyki, jeśli odtwarzacz go podaje.</dd></div>
+        <div><dt>Jeśli lista oczekujących o to poprosi</dt><dd><b>Konta, profile i miejsce do rozmów</b> Strona profilu pokazywałaby nazwę, gęś i udostępnione ustawienia, żeby inni mogli znaleźć więcej ustawień tej samej osoby. Komentarze byłyby pod każdym ustawieniem. Rozmowy odbywałyby się na Discordzie, a dla Gorberta byłyby stroje.</dd></div>
       </dl>
       <p class="small">Ruru to nazwa robocza, więc do tego czasu aplikacja może się nazywać inaczej.</p>
     </div>
@@ -562,6 +563,7 @@
     <a href="/pl/eq/">Biblioteka EQ</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Lista zmian</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestie i błędy</a>
+    <a href="mailto:[RURU CONTACT ADDRESS]">Napisz do Ruru</a>
     <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
     <!-- <a href="https://ko-fi.com/keaclip">Ko-fi</a> -->
     <a href="/code-signing.html">Code signing policy</a>

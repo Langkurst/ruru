@@ -1,0 +1,30 @@
+/* The three packages on the "You're on the list" screen. Goes after waitlist.css. Colours, fonts and .go-btn come from /night.css. */
+.form.packs{grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0;padding:0;overflow:hidden;scroll-margin-top:96px}
+.packs .on{display:flex;flex-direction:column;padding:clamp(28px,4.4vw,64px) 0 0}
+.packs .on h2,.packs .on p{padding:0 clamp(28px,3.4vw,52px)}
+.packs .on p{margin-top:18px;font-size:18px;line-height:28px;color:var(--smoke)}
+.packs .on a{text-decoration:underline;text-decoration-color:var(--ember);text-decoration-thickness:2px;text-underline-offset:4px}
+.packs canvas{display:block;width:100%;height:auto;margin-top:auto;--m:linear-gradient(transparent,#000 9%),linear-gradient(270deg,transparent,#000 12%);-webkit-mask-image:var(--m);-webkit-mask-composite:source-in;mask-image:var(--m);mask-composite:intersect}
+.packs h2:focus,.packs h3:focus{outline:0}
+.packs .ask{align-self:center;padding:clamp(28px,4.4vw,64px) clamp(20px,4vw,56px) clamp(28px,4.4vw,64px) clamp(20px,2.4vw,36px)}
+.packs legend{font-size:clamp(26px,2.5vw,36px);line-height:1.15;font-weight:400}
+.packs fieldset p{margin:12px 0 22px;font-size:17px;line-height:26px;color:var(--smoke)}
+.packs fieldset label{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:1fr auto;gap:8px 16px;align-items:baseline;padding:18px 22px 20px;border-radius:14px;background:var(--ash-2);box-shadow:inset 0 0 0 1px #747071;cursor:pointer;transition:color .3s ease .08s,box-shadow .3s,background-color .3s}
+.packs fieldset label+label{margin-top:10px}
+.packs fieldset label:hover{background:#3a3738}
+.packs fieldset input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.packs fieldset label::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:112%;aspect-ratio:1;border-radius:50%;background:var(--ember);transform:translate(-50%,-50%) scale(0);transition:transform .5s var(--fill)}
+.packs fieldset label:has(:checked){color:var(--on-ember);box-shadow:none}
+.packs fieldset label:has(:checked)::before{transform:translate(-50%,-50%) scale(1)}
+.packs fieldset label:has(:focus-visible){outline:2px solid #fff;outline-offset:3px}
+.packs b,.packs strong{font:400 27px/32px var(--head);-webkit-text-stroke:.4px currentColor}
+.packs small{font:500 15px/1 var(--text);-webkit-text-stroke:0}
+.packs fieldset span{grid-column:1/-1;font-weight:500;font-size:16px;line-height:24px;color:var(--smoke);transition:color .3s ease .08s}
+.packs :checked~span{color:var(--on-ember)}
+.packs .none{padding-block:13px}.packs .none b{font:600 16px/22px var(--text);-webkit-text-stroke:0}
+.packs .why{display:block;margin-top:26px}
+.packs .msg{margin-top:16px}
+.packs .ask .go-btn{margin-top:20px}
+.packs h3{margin:0;font-size:clamp(32px,3.7vw,54px);line-height:1.08}.packs h3+p{margin:18px 0 24px;font-size:19px;line-height:29px;color:var(--smoke)}
+@media(max-width:899px){.form.packs{grid-template-columns:minmax(0,1fr)}.packs .on{padding-top:32px}.packs .on h2,.packs .on p{padding-inline:20px}.packs canvas{width:min(100%,460px);margin:0 auto -26%;--m:linear-gradient(transparent,#000 9%,#000 62%,transparent 80%),linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}.packs .ask{position:relative;padding:0 14px 28px}.packs fieldset{padding-top:4px}.packs legend,.packs fieldset p,.packs .why{padding-inline:6px}.packs fieldset label{padding-inline:18px}.packs b,.packs strong{font-size:24px}.packs.sent .ask{padding:40px 20px}}
+@media(prefers-reduced-motion:reduce){.packs fieldset label,.packs fieldset label::before,.packs fieldset span{transition:none}}
