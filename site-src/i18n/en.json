@@ -139,7 +139,7 @@
   "sup.l2": "Experimental: built from published research and tried on a simulated headset, not on the real headphones yet. Something may be off.",
   "sup.l3": "Battery only: Wubwob shows the battery and changes nothing.",
   "sup.l4": "Not possible: an iPhone app can't reach Sony, Sennheiser, Soundcore or Skullcandy headphones, and Apple doesn't let a Mac or iPhone app read the battery of AirPods or Beats. Logitech headsets only work with a computer for now.",
-  "sup.soon": "If yours says Experimental, you can help change that. Open Tools in Wubwob and run the Headphones report. It changes nothing on your headphones and leaves out the Bluetooth address and serial number. You see the whole report before you choose to send it.",
+  "sup.soon": "If you already have the app and yours says Experimental, you can help change that. Open Tools and run the Headphones report. It changes nothing on your headphones and leaves out the Bluetooth address and serial number. You see the whole report before you choose to send it.",
 
   "hp.title": "Headphones",
   "hp.tested": "I've tested Wubwob with the QC Ultra Headphones (1st Gen).",

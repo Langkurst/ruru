@@ -101,6 +101,9 @@ for (const rel of pages) {
   // a JPEG's size sits in its "start of frame" part (FFC0 or FFC2)
   const jpg = fs.readFileSync(new URL('../site/img/night-card.jpg', import.meta.url));
   let at = 2; while (jpg[at + 1] !== 0xc0 && jpg[at + 1] !== 0xc2) at += 2 + jpg.readUInt16BE(at + 2);
+  check('waiting list: someone past the daily limit is told to come back tomorrow, not in a few minutes', /throw r\.status/.test(js) && /e===429\?'[^']*tomorrow/.test(js));
+  const share = fs.readFileSync(new URL('../site/eq/share.js', import.meta.url), 'utf8');
+  check('share a profile: a blocked check says so and can be asked for again', /s\.onerror = \(\) => \{[^}]*scriptAsked = false;[^}]*say\(/.test(share));
   check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/night-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
   check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Change your noise cancelling from your computer while a goose dances</.test(page));
   check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Wubwob, and I won’t share it\./.test(page));
@@ -423,6 +426,11 @@ check('reveal.js leaves everything visible with reduced motion', reveal({ reduce
 check('reveal.js leaves everything visible without IntersectionObserver', reveal({ observer: false }) === false);
 check('reveal.js leaves everything visible with ?static', reveal({ search: '?static' }) === false);
 
+// ---- without 404.html the host answers a wrong address with the home page and broken styles, because the home page's links are relative
+{
+  const nf = fs.existsSync(path.join(site, '404.html')) ? fs.readFileSync(path.join(site, '404.html'), 'utf8') : '';
+  check('a wrong address gets its own page, not indexed, with every link from the root', /noindex/.test(nf) && /<h1/.test(nf) && [...nf.matchAll(/(?:href|src)="([^"]+)"/g)].every((m) => m[1].startsWith('/')));
+}
 // Copy rules that need no judgement: no em or en dashes, no exclamation marks, in any language file.
 for (const f of fs.readdirSync(path.join(here, 'i18n')).filter((n) => n.endsWith('.json'))) {
   const data = JSON.parse(fs.readFileSync(path.join(here, 'i18n', f), 'utf8'));
