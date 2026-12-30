@@ -34,9 +34,9 @@ test('German calls the tag filter "Schlagwort", not "Tag" (which reads as "day")
   for (const [c, re] of Object.entries(dayWords)) assert.ok(!re.test(JSON.parse(fs.readFileSync(new URL(`../../site-src/i18n/${c}.json`, import.meta.url), 'utf8'))['eq.tag']), c);
 });
 
-test('the vote button holds a small inline owl (not the triangle) and keeps its accessible label', () => {
+test('the vote button holds a small inline goose (not the triangle) and keeps its accessible label', () => {
   const eq = fs.readFileSync(new URL('../../site/eq/eq.js', import.meta.url), 'utf8');
   const lib = fs.readFileSync(new URL('../../site/eq/lib.js', import.meta.url), 'utf8');
-  assert.ok(!eq.includes('▲') && eq.includes('owlIcon(') && eq.includes("setAttribute('aria-label'"));
+  assert.ok(!eq.includes('▲') && eq.includes('gooseIcon(') && eq.includes("setAttribute('aria-label'"));
   assert.ok(/createElementNS/.test(lib) && /currentColor/.test(lib) && /aria-hidden/.test(lib));
 });
