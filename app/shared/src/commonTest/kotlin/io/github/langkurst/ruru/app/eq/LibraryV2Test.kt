@@ -285,7 +285,7 @@ class LibraryV2Test {
         gate.complete(5)
         until("confirmed") { "a" in m.ui.value.confirmed }
         m.toggleVote("a")
-        // The row says "not voted" at once, before the answer is in. A tap in between does nothing, so wait for the answer too.
+        // The row shows "not voted" before the library has answered, and a tap is ignored until it has: wait for the answer.
         until("unvoted") { "a" !in m.ui.value.voted && "a" !in m.ui.value.removing && inner.unvotesSent.size == 1 }
         m.toggleVote("a")
         until("voted again") { "a" in m.ui.value.confirmed }
