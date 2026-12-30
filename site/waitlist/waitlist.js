@@ -2,8 +2,8 @@
 (() => {
 // The Discord invite. Empty until the server is open: then the link shows after joining and in the footer.
 const CHAT='';
-// The bronze, silver and gold question after joining (packages.js). It shows prices, so it stays false until there is a yes to showing them.
-const PACKS=false;
+// The bronze, silver and gold question after joining (packages.js). Set this to false to switch it off.
+const PACKS=true;
 if(PACKS){document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'/waitlist/packages.css'}));document.querySelectorAll('.pk').forEach(e=>e.hidden=false)}
 if(CHAT){const c=document.querySelector('.chat');c.querySelector('a').href=CHAT;c.hidden=false}
 const $=s=>document.querySelector(s),E='cubic-bezier(.116,.418,.13,.98)',CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;

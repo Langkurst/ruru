@@ -1,6 +1,6 @@
 // The three packages, shown on the "You're on the list" screen straight after someone joins. It asks which one they'd go for.
 // Nothing is on sale here: no payment, no card details. The dial behind Gorbert lights further round for each package.
-// It only shows when PACKS is true in waitlist.js, and that waits for a yes on showing these prices.
+// It only shows when PACKS is true in waitlist.js.
 //   showPackages(form, { base: '/img/night/', send: async pick => {...} })   send throws if saving failed
 export const SET = 3; // raise this whenever a price or a package's contents change, so old answers are never mixed with new ones
 export const PACKAGES = [
