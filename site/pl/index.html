@@ -95,7 +95,14 @@
  "share.errBusy": "Zbyt wiele profili czeka na zatwierdzenie. Spróbuj ponownie za kilka dni.",
  "share.held": "Dziękujemy, pojawi się po sprawdzeniu.",
  "share.errGeneric": "To się nie udało. Spróbuj ponownie później.",
- "share.sending": "Wysyłanie"
+ "share.sending": "Wysyłanie",
+ "ht.count": "{n} z {needed} osób",
+ "ht.check": "Liczba osób: {n}. Sprawdzam ich wyniki",
+ "ht.reads": "Łączą się",
+ "ht.works": "Działają",
+ "ht.mixed": "Różne wyniki",
+ "ht.tried": "Zmiana ustawień: {n} z {needed}",
+ "ht.error": "Nie udało się wczytać najnowszych liczb. Lista modeli jest nadal poprawna."
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
@@ -109,6 +116,7 @@
   <nav class="nav">
     <a href="#features">Funkcje</a>
     <a href="/pl/eq/">Biblioteka</a>
+    <a class="optional" href="/pl/headphones/">Słuchawki</a>
     <a class="optional" href="#compare">Porównanie</a>
     <a class="optional" href="#privacy">Prywatność</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestie i błędy</a>
@@ -134,7 +142,8 @@
     <details class="menu"><summary aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 5h12M3 9h12M3 13h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
       <nav class="menu-list" aria-label="Menu">
         <a href="#features">Funkcje</a>
-            <a href="/pl/eq/">Biblioteka</a>
+        <a href="/pl/eq/">Biblioteka</a>
+        <a href="/pl/headphones/">Słuchawki</a>
         <a href="#compare">Porównanie</a>
         <a href="#privacy">Prywatność</a>
         <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestie i błędy</a>
@@ -337,7 +346,7 @@
       <li>Eksperymentalne: zbudowane z opublikowanych badań i wirtualnego zestawu, jeszcze niewypróbowane na prawdziwym sprzęcie. Coś może nie działać.</li>
       <li>Tylko bateria: Ruru pokazuje baterię i niczego nie zmienia.</li>
       <li>Niemożliwe: iPhone nie otworzy usługi Bluetooth słuchawek Sony, Sennheiser, Soundcore i Skullcandy, a Apple nie pozwala aplikacji na Maca ani iPhone’a odczytać baterii AirPods ani Beats. Zestawy Logitech nie są jeszcze możliwe na Androidzie i iPhonie, bo Ruru łączy się z nimi przez USB z komputera.</li>
-      <li>W aplikacji raport o słuchawkach odczytuje, co obsługują Twoje słuchawki, i niczego nie zmienia. Usuwa adres Bluetooth i numer seryjny oraz pokazuje cały raport, zanim zdecydujesz, czy go wysłać. Raporty od właścicieli przesuwają marki z Eksperymentalne do Przetestowane.</li>
+      <li>Jeśli przy Twoich widać Eksperymentalne, możesz pomóc to zmienić. Otwórz w Ruru Narzędzia i naciśnij Przetestuj moje słuchawki. Test odczytuje, co obsługują Twoje słuchawki, i niczego nie zmienia. Pomija adres Bluetooth i numer seryjny, a Ty widzisz wszystko, zanim zdecydujesz, czy to wysłać. Gdy dość właścicieli uzyska ten sam wynik, ich słuchawki przesuną się w górę listy.</li>
     </ul>
     </div>
   </section>
@@ -356,7 +365,7 @@
         <li>Ultra Open Earbuds</li>
         <li>Noise Cancelling Headphones 700</li>
       </ul>
-      <p>Wypróbowano Ruru z którymiś z nich? <a href="https://github.com/Langkurst/ruru/issues/new/choose">Napisz do mnie na GitHub</a>. Otwórz w Ruru Narzędzia i wybierz Sprawdź i wyślij: najpierw zobaczysz cały raport, a potem wklejisz go do formularza Headphones report.</p>
+      <p>Jeśli masz któreś z nich, otwórz w Ruru Narzędzia i naciśnij Przetestuj moje słuchawki. <a href="headphones/">Zobacz, które słuchawki wciąż potrzebują testów</a>.</p>
     </div>
   </section>
 
@@ -397,6 +406,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Plan nocny, który zmienia tryb słuchania wieczorem i rano</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Znajdowanie słuchawek i test mikrofonu</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Przetestuj moje słuchawki oraz publiczna lista modeli, które ludzie już przetestowali</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Etykieta na twoich słuchawkach: Przetestowane, Eksperymentalne lub Tylko bateria</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>W Windows otwiera się w około sekundę</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>11 języków</span></li>
@@ -429,7 +439,7 @@
   <section id="soon" class="sec sr">
     <div class="sec-head"><h2>W planach</h2></div>
     <div class="sec-body">
-      <p>Na 2027 rok planuję, żeby słuchawki same się przełączały do rozmów, pracy i muzyki. Wcześniej dodaję sposób na sprawdzenie własnych słuchawek z Ruru, żeby ta strona mogła podać, które działają, oraz sowę, która tańczy do twojej muzyki.</p>
+      <p>Na 2027 rok planuję, żeby słuchawki same się przełączały do rozmów, pracy i muzyki. Wcześniej dodaję sowę, która tańczy do twojej muzyki.</p>
     </div>
   </section>
 
@@ -512,10 +522,10 @@
     <div class="sec-head"><h2>Prywatność</h2></div>
     <div class="sec-body">
       <p>Ruru komunikuje się z twoimi słuchawkami. Z internetu korzysta tylko po naciśnięciu przycisku. Sprawdź aktualizacje pyta GitHub o najnowszą wersję i ją pobiera. W Windows Pobierz i zainstaluj Equalizer APO pobiera z SourceForge tylko ten jeden program i sprawdza go przed otwarciem.</p>
-      <p>Gdy sprawdzasz aktualizacje, Ruru porównuje pobrany plik z kodem opublikowanym przy tym wydaniu na GitHubie. Jeśli się nie zgadzają, usuwa plik. Nie ma konta, śledzenia ani raportów o awariach. Ruru łączy się z internetem także wtedy, gdy przeglądasz udostępnione profile equalizera lub na nie głosujesz. Na Androidzie i iPhonie to jedyny taki przypadek.</p>
+      <p>Gdy sprawdzasz aktualizacje, Ruru porównuje pobrany plik z kodem opublikowanym przy tym wydaniu na GitHubie. Jeśli się nie zgadzają, usuwa plik. Nie ma konta, śledzenia ani raportów o awariach. Ruru łączy się z internetem także wtedy, gdy przeglądasz udostępnione profile equalizera lub na nie głosujesz, oraz gdy po teście słuchawek naciśniesz Wyślij. Na Androidzie i iPhonie to jedyne takie przypadki.</p>
       <p>Ta strona nie używa plików cookie ani śledzenia. Pyta GitHub, ile gwiazdek ma Ruru.</p>
       <h3>Biblioteka equalizera</h3>
-      <p>Biblioteka i <a href="/waitlist/">lista oczekujących</a> to jedyne części tej strony, które cokolwiek przechowują. Oto wszystko, co zachowuje biblioteka.</p>
+      <p>Biblioteka, testy słuchawek i <a href="/waitlist/">lista oczekujących</a> to jedyne części tej strony, które cokolwiek przechowują. Oto wszystko, co zachowuje biblioteka.</p>
       <p class="inv-head">Co jest przechowywane</p>
       <ul class="list">
         <li>Każdy udostępniony profil: tytuł, producent, model i generacja słuchawek, notatka, krzywa equalizera, do trzech tagów, pseudonim, jeśli został wpisany, i data udostępnienia. Jeśli dodasz nowszą wersję, krzywa i data każdej wersji są zachowane.</li>
@@ -528,6 +538,8 @@
       <p class="inv-head">Czego się nie przechowuje</p>
       <p>Twojego adresu IP, konta, prawdziwego imienia i nazwiska, adresu e-mail, plików cookie ani danych o Twoim urządzeniu. Pseudonim jest widoczny tylko wtedy, gdy go wpiszesz, a udostępnione profile są publiczne.</p>
       <p>Tę stronę hostuje Cloudflare i widzi Twoje połączenie tak jak każdy host. Przy udostępnianiu profilu działa też Cloudflare Turnstile, szybka kontrola, że jesteś człowiekiem. Przeglądarka trzyma na Twoim urządzeniu losowy identyfikator, Twój pseudonim i klucz do Twoich wysłanych profili, aby pamiętać, na co głosowano, i pozwolić Ci zmieniać udostępnione profile.</p>
+      <h3>Testy słuchawek</h3>
+      <p>Jeśli po teście naciśniesz Wyślij, ta strona zachowa markę i model, wersję oprogramowania słuchawek, Twój system i wersję Ruru, na ile pytań odpowiedziały słuchawki, które ustawienia mają, a których nie, Twoje odpowiedzi z drugiego testu oraz dzień. Zachowa też zakodowany kod utworzony z losowego identyfikatora wymyślonego przez aplikację, żeby każda osoba liczyła się raz, a przez około dwa dni także kod utworzony z Twojego adresu IP, żeby zatrzymać powtarzane próby. Nie zachowuje Twojego imienia, nazwy nadanej słuchawkom, adresu Bluetooth, numeru seryjnego ani samego adresu IP. Przycisk Wycofaj w aplikacji usuwa Twój wynik. Po około 18 miesiącach wynik jest usuwany, gdy przychodzi następny.</p>
     </div>
   </section>
 
@@ -547,6 +559,7 @@
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">Kod źródłowy</a>
     <a href="/pl/eq/">Biblioteka EQ</a>
+    <a href="/pl/headphones/">Słuchawki</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Lista zmian</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestie i błędy</a>
     <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->

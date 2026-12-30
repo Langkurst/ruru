@@ -95,7 +95,14 @@
  "share.errBusy": "Há perfis demais esperando. Tente de novo em alguns dias.",
  "share.held": "Obrigado, ele vai aparecer depois de ser analisado.",
  "share.errGeneric": "Não deu certo. Tente de novo mais tarde.",
- "share.sending": "Enviando"
+ "share.sending": "Enviando",
+ "ht.count": "{n} de {needed} pessoas",
+ "ht.check": "{n} pessoas. Estou conferindo os resultados",
+ "ht.reads": "Conecta",
+ "ht.works": "Funciona",
+ "ht.mixed": "Resultados diferentes",
+ "ht.tried": "Ajustes mudados: {n} de {needed}",
+ "ht.error": "Não foi possível carregar os números mais recentes. A lista de modelos continua certa."
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
@@ -109,6 +116,7 @@
   <nav class="nav">
     <a href="#features">Recursos</a>
     <a href="/pt-BR/eq/">Biblioteca</a>
+    <a class="optional" href="/pt-BR/headphones/">Fones</a>
     <a class="optional" href="#compare">Comparar</a>
     <a class="optional" href="#privacy">Privacidade</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestões e bugs</a>
@@ -134,7 +142,8 @@
     <details class="menu"><summary aria-label="Menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 5h12M3 9h12M3 13h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
       <nav class="menu-list" aria-label="Menu">
         <a href="#features">Recursos</a>
-            <a href="/pt-BR/eq/">Biblioteca</a>
+        <a href="/pt-BR/eq/">Biblioteca</a>
+        <a href="/pt-BR/headphones/">Fones</a>
         <a href="#compare">Comparar</a>
         <a href="#privacy">Privacidade</a>
         <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestões e bugs</a>
@@ -337,7 +346,7 @@
       <li>Experimental: feito a partir de pesquisa publicada e de um fone virtual, ainda não testado em hardware real. Algo pode estar errado.</li>
       <li>Só bateria: o Ruru mostra a bateria e não muda nada.</li>
       <li>Não é possível: um iPhone não consegue abrir o serviço Bluetooth dos fones da Sony, Sennheiser, Soundcore e Skullcandy, e a Apple não deixa um app de Mac ou iPhone ler a bateria de AirPods ou Beats. Fones Logitech ainda não são possíveis no Android e no iPhone, porque Ruru os acessa por USB a partir de um computador.</li>
-      <li>No app, o relatório dos fones lê o que os seus fones suportam e não muda nada. Ele tira o endereço Bluetooth e o número de série e mostra o relatório inteiro antes de você escolher enviar. Relatórios de quem tem os fones levam as marcas de Experimental para Testado.</li>
+      <li>Se os seus dizem Experimental, você pode ajudar a mudar isso. Abra Ferramentas no Ruru e toque em Testar meus fones. Ele lê o que os seus fones suportam e não muda nada. O endereço Bluetooth e o número de série ficam de fora, e você vê tudo antes de escolher enviar. Quando donos suficientes têm o mesmo resultado, os fones deles sobem na lista.</li>
     </ul>
     </div>
   </section>
@@ -356,7 +365,7 @@
         <li>Ultra Open Earbuds</li>
         <li>Noise Cancelling Headphones 700</li>
       </ul>
-      <p>Testou o Ruru com algum destes? <a href="https://github.com/Langkurst/ruru/issues/new/choose">Conte para mim no GitHub</a>. Abra Ferramentas no Ruru e escolha Revisar e enviar: você vê o relatório inteiro primeiro e depois o cola no formulário Headphones report.</p>
+      <p>Se você tem um destes, abra Ferramentas no Ruru e toque em Testar meus fones. <a href="headphones/">Veja quais fones ainda precisam de testes</a>.</p>
     </div>
   </section>
 
@@ -397,6 +406,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Uma programação noturna que muda seu modo de escuta na hora de dormir e de manhã</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Encontrar meu fone e um teste do microfone</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Testar meus fones, e uma lista pública dos modelos que as pessoas já testaram</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Uma etiqueta nos seus fones: Testado, Experimental ou Só bateria</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Abre em cerca de um segundo no Windows</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>11 idiomas</span></li>
@@ -429,7 +439,7 @@
   <section id="soon" class="sec sr">
     <div class="sec-head"><h2>Planejado</h2></div>
     <div class="sec-body">
-      <p>Para 2027, planejo que seus fones mudem sozinhos para chamadas, trabalho e música. Antes disso, vou adicionar um jeito de testar seus próprios fones com o Ruru, para esta página poder dizer quais funcionam, e uma coruja que dança com a sua música.</p>
+      <p>Para 2027, planejo que seus fones mudem sozinhos para chamadas, trabalho e música. Antes disso, vou adicionar uma coruja que dança com a sua música.</p>
     </div>
   </section>
 
@@ -512,10 +522,10 @@
     <div class="sec-head"><h2>Privacidade</h2></div>
     <div class="sec-body">
       <p>Ruru se comunica com os seus fones de ouvido. Ele só usa a internet quando você aperta um botão. Verificar atualizações pergunta ao GitHub qual é a versão mais recente e a baixa. No Windows, Baixar e instalar o Equalizer APO busca só esse programa no SourceForge e o confere antes de abri-lo.</p>
-      <p>Quando você procura uma atualização, o Ruru compara o download com o código publicado junto dessa versão no GitHub. Se não forem iguais, ele apaga o arquivo. Não há conta, rastreamento nem relatórios de falhas. O Ruru também fica on-line quando você procura perfis de equalizador compartilhados ou vota neles. No Android e no iPhone, esse é o único caso.</p>
+      <p>Quando você procura uma atualização, o Ruru compara o download com o código publicado junto dessa versão no GitHub. Se não forem iguais, ele apaga o arquivo. Não há conta, rastreamento nem relatórios de falhas. O Ruru também fica on-line quando você procura perfis de equalizador compartilhados ou vota neles, e quando toca em Enviar depois de um teste dos fones. No Android e no iPhone, esses são os únicos casos.</p>
       <p>Este site não tem cookies nem rastreamento. Ele só pergunta ao GitHub quantas estrelas o Ruru tem.</p>
       <h3>A biblioteca de equalizador</h3>
-      <p>A biblioteca e a <a href="/waitlist/">lista de espera</a> são as únicas partes deste site que guardam alguma coisa. Aqui está tudo o que a biblioteca mantém.</p>
+      <p>A biblioteca, os testes de fones e a <a href="/waitlist/">lista de espera</a> são as únicas partes deste site que guardam alguma coisa. Aqui está tudo o que a biblioteca mantém.</p>
       <p class="inv-head">O que é guardado</p>
       <ul class="list">
         <li>Cada perfil compartilhado: título, marca, modelo e geração do fone, uma nota, a curva do equalizador, até três tags, um apelido se você digitou um e a data em que foi compartilhado. Se você adicionar uma versão mais nova, a curva e a data de cada versão são guardadas.</li>
@@ -528,6 +538,8 @@
       <p class="inv-head">O que não é guardado</p>
       <p>Seu endereço IP, uma conta, seu nome verdadeiro, seu e-mail, cookies ou detalhes do seu dispositivo. Um apelido só aparece se você digitar um, e os perfis compartilhados são públicos.</p>
       <p>A Cloudflare hospeda este site e vê a sua conexão como qualquer hospedagem na web. Compartilhar um perfil também executa o Cloudflare Turnstile, uma verificação rápida de que você é uma pessoa. O seu navegador guarda no seu próprio dispositivo o id aleatório, o seu apelido e a chave dos seus envios, para lembrar em que você votou e deixar você alterar o que compartilhou.</p>
+      <h3>Testes de fones</h3>
+      <p>Se você tocar em Enviar depois de um teste, este site guarda a marca e o modelo, a versão do firmware, o seu sistema e a sua versão do Ruru, quantas perguntas os seus fones responderam, quais ajustes eles têm e quais não têm, as suas respostas no segundo teste e o dia. Também guarda um código embaralhado feito a partir de um id aleatório que o app inventou, para que cada pessoa conte uma vez só, e outro feito a partir do seu endereço IP, por cerca de dois dias, para barrar tentativas repetidas. Ele não guarda o seu nome, o nome dado aos fones, o endereço Bluetooth, o número de série nem o endereço IP em si. Retirar, no app, apaga o seu resultado. Depois de cerca de 18 meses, um resultado é apagado quando chega o próximo.</p>
     </div>
   </section>
 
@@ -547,6 +559,7 @@
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">Código-fonte</a>
     <a href="/pt-BR/eq/">Biblioteca de EQ</a>
+    <a href="/pt-BR/headphones/">Fones</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Histórico de alterações</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestões e bugs</a>
     <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->

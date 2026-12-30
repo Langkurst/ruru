@@ -1,0 +1,13 @@
+// Written by library/seed/build-models.mjs. Do not edit here.
+// Model names as the app reports them, by maker.
+export const MODELS = Object.freeze({
+  Bose: ["QuietComfort Ultra Headphones (2nd Gen)", "QuietComfort Headphones (2nd Gen)", "QuietComfort Ultra Headphones", "QuietComfort Headphones / QC SC", "QuietComfort 45 / QC SE", "Noise Cancelling Headphones 700", "QuietComfort Ultra Earbuds (2nd Gen)", "QuietComfort Ultra Earbuds", "QuietComfort Earbuds II", "QuietComfort Earbuds", "Ultra Open Earbuds", "Ultra Open Earbuds (2nd Gen)", "QuietComfort 35", "QuietComfort 35 II", "QuietComfort Earbuds (2024)"],
+  Sony: ["WH-1000XM6", "WH-1000XM5", "WH-1000XM4", "WH-1000XM3", "WH-ULT900N", "WH-CH720N", "WF-1000XM5", "WF-1000XM4", "WF-1000XM3", "WF-C710N", "WF-C700N", "WF-C510", "WF-C500", "LinkBuds", "LinkBuds S", "LinkBuds Fit"],
+  Sennheiser: ["MOMENTUM 4", "MOMENTUM 5", "ACCENTUM Plus", "ACCENTUM", "MOMENTUM True Wireless 3", "MOMENTUM True Wireless 4", "ACCENTUM True Wireless", "MOMENTUM Sport"],
+  Soundcore: ["Sleep A30", "Sleep A20", "Space One", "Space One Pro", "Space Q45", "Space 2", "Liberty 4 NC", "Liberty 5", "P40i", "R50i NC", "A30i", "P31i", "R60i NC", "Space A40", "Liberty 3 Pro", "Liberty 4", "Liberty 4 Pro", "Sport X20", "Life Note 3", "Life Note 3S", "Life P3", "Life P2 Mini", "A20i", "P20i / R50i", "C30i", "AeroClip", "V20i", "AeroFit 2", "C50i", "Liberty 5 Pro", "Liberty 5 Pro Max", "Liberty Buds 2", "P42i", "AeroFit 2 Pro", "V40i"],
+  JBL: ["Live 460NC", "Live 660NC", "Live Pro+ TWS", "Tour Pro+ TWS", "Tour One", "UA Project Rock", "Reflect Flow Pro", "Tune 130NC TWS", "Tune 230NC TWS", "Tune 235NC TWS", "Live Pro 2 TWS", "Tune Flex", "Tour One M2", "Live Flex", "Tour Pro 2", "Tune Beam", "Tune Buds", "Tune 245NC", "Live 670NC", "Live 675NC", "Live 770NC", "Live 775NC", "Live Beam 3", "Live Flex 3", "Wave Buds 2", "Wave Flex 2", "Vibe Buds 2", "Vibe Flex 2", "Tune Buds 2", "Tune Flex 2", "Tune Beam 2", "Tune 255NC", "Junior 470NC"],
+  Skullcandy: ["Crusher 1080 ANC", "Method 360 ANC", "Method 540 ANC"],
+  Logitech: ["G733 LIGHTSPEED", "G933", "G935", "G633", "G635", "G533", "G535 LIGHTSPEED", "G735", "PRO X Wireless", "PRO X 2 LIGHTSPEED", "PRO X"],
+  Apple: ["AirPods", "AirPods (2nd generation)", "AirPods (3rd generation)", "AirPods Pro", "AirPods Pro (2nd generation)", "AirPods Pro (2nd generation, USB-C)", "AirPods Max"],
+  Beats: ["Powerbeats3", "Powerbeats Pro", "Powerbeats4", "BeatsX", "Beats Solo3", "Beats Studio3", "Beats Solo Pro", "Beats Flex", "Beats Studio Buds", "Beats Fit Pro", "Beats Studio Buds+", "Beats Studio Pro"],
+});
