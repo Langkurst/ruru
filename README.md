@@ -1,17 +1,24 @@
 # Ruru
 
-Ruru is a free, open-source app for your headphones on Windows, macOS, Linux, Android and iPhone. It works with Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy and Logitech headphones, and shows the battery of AirPods and Beats. The Bose QC Ultra Headphones (1st Gen) are tested; the other makers are Experimental.
-It changes listening modes, noise cancelling, Wind Block, Immersive Audio, the equaliser,
-multipoint and other everyday settings. It also opens some headphones from Sony, Sennheiser,
-Soundcore, JBL and Skullcandy, Logitech gaming headsets plugged in over USB on a computer, and shows
-the battery of AirPods and Beats; those are Experimental (see the table below). There is no
-account, no cloud and no analytics, and nothing goes online until you press Browse, Upvote or (on computers) Check for updates.
+Ruru is a free, open-source app that changes your headphones' settings from a computer or a phone: listening
+modes, noise cancelling, Wind Block, Immersive Audio, the equaliser, multipoint and more. It runs on Windows,
+macOS, Linux, Android and iPhone.
+
+It's tested with the Bose QC Ultra Headphones (1st Gen) on Windows. Other Bose models and headphones from Sony,
+Sennheiser, Soundcore, JBL, Skullcandy and Logitech are Experimental, which means nobody has confirmed them on
+real hardware yet. AirPods and Beats show their battery only. The [table below](#is-my-headphone-supported) has
+the details.
+
+**[Website](https://ruru-app.pages.dev)** · **[Waiting list for the 2027 version](https://ruru-app.pages.dev/waitlist/)**
+
+There is no account and no analytics. Ruru goes online only when you press a button that needs it, such as
+Check for updates. [Privacy](#privacy) lists each one.
 
 <p align="center">
-  <img src="docs/screenshots/ruru-dark.png" width="760" height="497" alt="Ruru on a computer in the dark theme: a sidebar with the headphones and the pages, and the Sound page with listening modes, noise and the equaliser">
+  <img src="docs/screenshots/ruru-dark.png" width="760" height="497" alt="Ruru in demo mode, dark theme: the menu on the left, listening modes in the middle, and what is playing, volume, noise and the equaliser on the right">
 </p>
 <p align="center">
-  <img src="docs/screenshots/ruru-light.png" width="760" height="497" alt="Ruru on a computer in the light theme">
+  <img src="docs/screenshots/ruru-light.png" width="760" height="497" alt="The same page of Ruru in the light theme">
 </p>
 
 ## Where it runs
@@ -24,8 +31,8 @@ account, no cloud and no analytics, and nothing goes online until you press Brow
 | Linux (BlueZ) | Built and opened in demo mode on GitHub's Linux machines; not yet tested with headphones. Talks to BlueZ over D-Bus. |
 | iPhone, iOS 16 and newer | Control over Bluetooth LE is built; not yet tried on a real iPhone (explained below). Demo mode works. |
 
-Every app has a demo mode that runs a simulated QC Ultra Headphones, so you can see it without
-headphones.
+The pictures above show demo mode. Every app has it: it runs a simulated QC Ultra Headphones, so you can see Ruru
+without headphones.
 
 ## What Ruru does
 
@@ -142,12 +149,16 @@ random number that is not tied to you).
 Nothing else is ever sent: no account, no analytics, no crash reporting, no background
 update checks. On Android and iPhone only Browse profiles and Upvote go online (the Android app asks for
 the internet permission and nothing else network related), and Check for updates opens this website instead. The connection report is text you copy yourself; it masks Bluetooth addresses
-and leaves out the names of your other devices. See [PRIVACY.md](PRIVACY.md).
+and leaves out the names of your other devices. The waiting list is a form on the website, separate from the app. See [PRIVACY.md](PRIVACY.md).
 
-## Support
+## Price and what comes next
 
-Everything in Ruru today is free and will stay free. New extras may cost money later. If it helps you, you can [shout me a coffee on Ko-fi](https://ko-fi.com/keaclip).
-It helps me keep making it better. The app has the same link at the bottom of its window.
+Everything in Ruru today is free and will stay free. New extras may cost money later.
+
+In 2027 I plan to launch a bigger version of Ruru, tested on more makes of headphones. If you'd like to hear when
+it's ready, join the [waiting list](https://ruru-app.pages.dev/waitlist/).
+
+Bugs and suggestions go in [Issues](../../issues/new/choose).
 
 ## Build it
 
