@@ -67,7 +67,8 @@ export function forgetVote(id) {
 export const SOUND_TAGS = Object.freeze(['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts']);
 /** The kinds of music the goose has a dance for. Their names are the same in every language. */
 export const MUSIC = Object.freeze({ disco: 'Disco', hardstyle: 'Hardstyle', pop: 'Pop', metal: 'Metal', hiphop: 'Hip hop', house: 'House', lofi: 'Lo-fi', dnb: 'Drum and bass' });
-export const TAGS = Object.freeze([...SOUND_TAGS, ...Object.keys(MUSIC)]);
+export const MUSIC_TAGS = Object.freeze([...Object.keys(MUSIC), 'other']);
+export const TAGS = Object.freeze([...SOUND_TAGS, ...MUSIC_TAGS]);
 export const tagName = (tag) => MUSIC[tag] || t('js.tag.' + tag);
 
 /** The nickname this browser remembers for sharing ("" when none). */

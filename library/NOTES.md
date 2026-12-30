@@ -206,7 +206,7 @@ the 200-pending cap applies, and the admin approves by hand: that is the switch 
 - `POST /api/unvote {id, install}`: takes your vote back, and clears the once-a-day marks so the vote can be made again.
 - `POST /api/report {id, install, reason: name|sound|spam}`: always `{ok:true}` (it never says whether it counted). Three distinct reporters hide a community profile; after the owner restores it,
   five further ones are needed. AutoEq rows cannot be hidden by reports. Reporters are hashed (HMAC of the install id), one report per install and per address a day, 30 reports a day per address.
-- `POST /api/submit` also takes `name` (32 characters, the same word filter; refusal: "Please choose another name."), `tags` (up to 3 of bass, neutral, warm, bright, vocals, gaming, films, podcasts, and the kinds of music disco, hardstyle, pop, metal, hiphop, house, lofi, dnb) and `ownerKey`
+- `POST /api/submit` also takes `name` (32 characters, the same word filter; refusal: "Please choose another name."), `tags` (up to 3 of bass, neutral, warm, bright, vocals, gaming, films, podcasts, and the kinds of music disco, hardstyle, pop, metal, hiphop, house, lofi, dnb, other) and `ownerKey`
   (43 characters, base64url). 5 a day per address and 5 a day per owner.
 - `POST /api/mine/edit | version | delete` with `{id, ownerKey, ...}`: a wrong key and no such profile give the same 404. A new version needs a passing curve (10 versions a day per owner, at most 50 per profile);
   the stored curve is the newest version and old versions stay readable. A rejected profile cannot be edited, but its owner can delete it. Under `LIBRARY_HOLD` an edit or new version sets the profile back to `pending`. The unique-curve rule covers only each profile's current version.

@@ -275,6 +275,7 @@
   "js.eq.notFound": "这个配置文件已不在资源库中。",
   "js.eq.showAll": "显示所有配置文件",
   "js.eq.takeBack": "取消点赞",
+  "js.tag.other": "其他",
   "js.tags.sound": "声音",
   "js.tags.music": "音乐",
   "js.tag.bass": "低音",

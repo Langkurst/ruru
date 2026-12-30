@@ -687,6 +687,6 @@ test('the site owner\'s token and the library secret are not needed for reading'
 });
 
 test('the tag list is the one in the contract', () => {
-  assert.deepEqual([...MUSIC_TAGS], ['disco', 'hardstyle', 'pop', 'metal', 'hiphop', 'house', 'lofi', 'dnb']);
+  assert.deepEqual([...MUSIC_TAGS], ['disco', 'hardstyle', 'pop', 'metal', 'hiphop', 'house', 'lofi', 'dnb', 'other']);
   assert.deepEqual([...TAGS], ['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts', ...MUSIC_TAGS]);
 });

@@ -3,7 +3,7 @@
 // Nothing is fetched or loaded from anywhere until Submit is pressed: only then is the bot check (Cloudflare Turnstile)
 // loaded, and the profile is sent as soon as it passes.
 import { parse, validateForLibrary } from './eqcore.js';
-import { t, h, api, curveSvg, initLanguageMenu, SOUND_TAGS, MUSIC, tagName, savedName, saveName, ownerKey, adoptOwnerKey } from './lib.js';
+import { t, h, api, curveSvg, initLanguageMenu, SOUND_TAGS, MUSIC_TAGS, tagName, savedName, saveName, ownerKey, adoptOwnerKey } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 const form = $('share-form'), paste = $('share-paste'), codeBox = $('s-code'), problem = $('share-problem');
@@ -15,7 +15,7 @@ initLanguageMenu();
 // The nickname is remembered in this browser; up to three tags can be ticked.
 $('s-name').value = savedName();
 const tagBox = $('s-tags');
-for (const [label, list] of [[t('js.tags.sound'), SOUND_TAGS], [t('js.tags.music'), Object.keys(MUSIC)]]) {
+for (const [label, list] of [[t('js.tags.sound'), SOUND_TAGS], [t('js.tags.music'), MUSIC_TAGS]]) {
   tagBox.append(h('p', { class: 'tag-kind' }, label), h('div', { class: 'tag-row' }, list.map((tg) => h('label', { class: 'tag-pick' }, h('input', { type: 'checkbox', value: tg }), h('span', {}, tagName(tg))))));
 }
 const ticked = () => [...tagBox.querySelectorAll('input:checked')].map((i) => i.value);

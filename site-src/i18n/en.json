@@ -274,6 +274,7 @@
   "js.eq.notFound": "That profile is not in the library any more.",
   "js.eq.showAll": "Show all profiles",
   "js.eq.takeBack": "Take back your upvote",
+  "js.tag.other": "Other",
   "js.tags.sound": "Sound",
   "js.tags.music": "Music",
   "js.tag.bass": "Bass",

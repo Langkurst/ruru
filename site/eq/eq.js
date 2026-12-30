@@ -1,7 +1,7 @@
 // The library page: filters, search, sort tabs, tag filter, the cards, and one profile on its own (#p=<id>).
 import { parse, toFileText } from './eqcore.js';
 import { sourceLine } from './cardtext.js';
-import { t, h, owlIcon, api, installId, votedIds, rememberVote, forgetVote, TAGS, SOUND_TAGS, MUSIC, tagName, shareUrl, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
+import { t, h, owlIcon, api, installId, votedIds, rememberVote, forgetVote, TAGS, SOUND_TAGS, MUSIC_TAGS, tagName, shareUrl, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 const grid = $('eq-grid'), statusEl = $('eq-status'), moreBtn = $('eq-more');
@@ -22,7 +22,7 @@ function fillSelect(select, values, keep) {
 
 function fillTags(keep) {
   const first = fTag.options[0];
-  fTag.replaceChildren(first, ...[[t('js.tags.sound'), SOUND_TAGS], [t('js.tags.music'), Object.keys(MUSIC)]].map(([label, list]) => h('optgroup', { label }, list.map((v) => h('option', { value: v }, tagName(v))))));
+  fTag.replaceChildren(first, ...[[t('js.tags.sound'), SOUND_TAGS], [t('js.tags.music'), MUSIC_TAGS]].map(([label, list]) => h('optgroup', { label }, list.map((v) => h('option', { value: v }, tagName(v))))));
   fTag.value = TAGS.includes(keep) ? keep : '';
   markMusic();
 }
