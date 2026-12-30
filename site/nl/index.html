@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ruru, een gratis opensource-app voor je koptelefoon</title>
-<meta name="description" content="Ruru wijzigt de instellingen van je koptelefoon van Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy en Logitech. Het werkt op je computer en op je telefoon.">
+<title>Wubwob, een gratis opensource-app voor je koptelefoon</title>
+<meta name="description" content="Wubwob wijzigt de instellingen van je koptelefoon van Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy en Logitech. Het werkt op je computer en op je telefoon.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080808">
-<meta property="og:title" content="Ruru">
-<meta property="og:description" content="Ruru wijzigt de instellingen van je koptelefoon van Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy en Logitech. Het werkt op je computer en op je telefoon.">
+<meta property="og:title" content="Wubwob">
+<meta property="og:description" content="Wubwob wijzigt de instellingen van je koptelefoon van Bose, Sony, Sennheiser, Soundcore, JBL, Skullcandy en Logitech. Het werkt op je computer en op je telefoon.">
 <link rel="canonical" href="https://ruru-app.pages.dev/nl/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/">
@@ -52,7 +52,7 @@
  "switching": "Overschakelen",
  "eq.upvote": "Upvote",
  "eq.upvoted": "Geupvoted",
- "eq.open": "Openen in Ruru",
+ "eq.open": "Openen in Wubwob",
  "eq.copy": "Code kopiëren",
  "eq.copied": "Gekopieerd",
  "eq.download": "Bestand downloaden",
@@ -81,8 +81,8 @@
  "tag.films": "Films",
  "tag.podcasts": "Podcasts",
  "share.peak": "Luidste punt na de voorversterker: {peak} dB",
- "share.errCode": "Dit is geen geldige Ruru-profielcode.",
- "share.errPeak": "Deze curve is na de voorversterker luider dan 0 dB. Verlaag de voorversterker in Ruru en probeer het opnieuw.",
+ "share.errCode": "Dit is geen geldige Wubwob-profielcode.",
+ "share.errPeak": "Deze curve is na de voorversterker luider dan 0 dB. Verlaag de voorversterker in Wubwob en probeer het opnieuw.",
  "share.errDevice": "Hier kunnen alleen Pro EQ-profielen worden gedeeld, niet de eigen bas-, midden- en hoogwaarden van de koptelefoon.",
  "share.errEmpty": "In dit profiel staat geen enkele band aan.",
  "share.errFields": "Vul de titel, het merk van de koptelefoon en het model in.",
@@ -105,7 +105,7 @@
 </head>
 <body>
 <header class="header">
-  <a class="brand" href="#top"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
+  <a class="brand" href="#top"><img src="/img/owl-64.png" width="28" height="28" alt="">Wubwob</a>
   <nav class="nav">
     <a href="#features">Functies</a>
     <a href="/nl/eq/">Bibliotheek</a>
@@ -149,8 +149,8 @@
 <main id="top">
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
-    <h1>Maak kennis met de uil die je koptelefoon bedient.</h1>
-    <p class="hero-sub">Verander je ruisonderdrukking en geluid vanaf de computer waarop je werkt, zonder je telefoon te pakken. Voor 2027 is het plan dat dit vanzelf gebeurt als er een gesprek begint.</p>
+    <h1>Verander je ruisonderdrukking vanaf je computer terwijl een gans danst.</h1>
+    <p class="hero-sub">Met Wubwob verander je je ruisonderdrukking en geluid zonder je telefoon te pakken. De gans staat op de draaiknop en danst als je muziek afspeelt, en haar gezicht verandert nooit. Voor 2027 is het plan dat je koptelefoon vanzelf wisselt als er een gesprek begint.</p>
     <div class="cta">
       <a class="go-btn" href="/waitlist/">Zet me op de wachtlijst</a>
     </div>
@@ -161,7 +161,7 @@
           <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
           <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
           <source type="image/avif" srcset="/img/night/l7.avif">
-          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="Een uil met een koptelefoon op een draaiknop, in een ring van oranje lampjes">
+          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="Een witte gans met een koptelefoon, staand op een draaiknop in een ring van oranje lampjes">
         </picture>
         <canvas width="1920" height="1013" aria-hidden="true"></canvas>
       </div>
@@ -194,10 +194,10 @@
   </section>
 
   <section id="desktop" class="sec sr">
-    <div class="sec-head"><h2>Op je computer <span class="dim">Ruru staat naast de klok en laat de batterij zien. Open het om stemmen door te laten tijdens een gesprek, of om daarna de stilte terug te krijgen.</span></h2></div>
+    <div class="sec-head"><h2>Op je computer <span class="dim">Wubwob staat naast de klok en laat de batterij zien. Open het om stemmen door te laten tijdens een gesprek, of om daarna de stilte terug te krijgen.</span></h2></div>
   <div class="stage sr">
     <div class="appwin" id="demo" role="group" aria-label="QuietComfort Ultra Headphones, demomodus">
-      <div class="titlebar" aria-hidden="true"><img src="/img/owl-64.png" width="16" height="16" alt=""><span>Ruru</span><svg class="wc" width="64" height="12" viewBox="0 0 64 12" aria-hidden="true" focusable="false"><path d="M2 6h8M28 2h8v8h-8zM54 2l8 8M62 2l-8 8" fill="none" stroke="currentColor" stroke-width="1"/></svg></div>
+      <div class="titlebar" aria-hidden="true"><img src="/img/owl-64.png" width="16" height="16" alt=""><span>Wubwob</span><svg class="wc" width="64" height="12" viewBox="0 0 64 12" aria-hidden="true" focusable="false"><path d="M2 6h8M28 2h8v8h-8zM54 2l8 8M62 2l-8 8" fill="none" stroke="currentColor" stroke-width="1"/></svg></div>
       <div class="wbody">
         <aside class="side" aria-hidden="true">
           <div class="dev"><img src="/img/owl-64.png" width="44" height="44" alt=""><div><p class="dname">Demo QC Ultra Headphones</p><p class="dst"><span class="dot"></span>Verbonden <span class="chip">Getest</span></p></div></div>
@@ -314,7 +314,7 @@
   </section>
 
 <section id="supported" class="sec sr">
-    <div class="sec-head"><h2>Wordt mijn koptelefoon ondersteund? <span class="dim">Ruru geeft elke fabrikant op elk systeem een van vier woorden.</span></h2></div>
+    <div class="sec-head"><h2>Wordt mijn koptelefoon ondersteund? <span class="dim">Wubwob geeft elke fabrikant op elk systeem een van vier woorden.</span></h2></div>
     <div class="sec-body">
       <div class="table-panel support">
       <table>
@@ -336,8 +336,8 @@
     <ul class="list legend">
       <li>Getest: op de echte koptelefoon uitgeprobeerd. Alleen de QC Ultra Headphones (1st Gen) op Windows.</li>
       <li>Experimenteel: gebouwd op gepubliceerd onderzoek en een virtuele headset, nog niet op echte hardware geprobeerd. Er kan iets mis zijn.</li>
-      <li>Alleen accu: Ruru toont de accu en verandert niets.</li>
-      <li>Niet mogelijk: een iPhone kan de Bluetooth-service van koptelefoons van Sony, Sennheiser, Soundcore en Skullcandy niet openen, en Apple laat een Mac- of iPhone-app de accu van AirPods of Beats niet uitlezen. Logitech-headsets zijn nog niet mogelijk op Android en iPhone, omdat Ruru ze via USB vanaf een computer bereikt.</li>
+      <li>Alleen accu: Wubwob toont de accu en verandert niets.</li>
+      <li>Niet mogelijk: een iPhone kan de Bluetooth-service van koptelefoons van Sony, Sennheiser, Soundcore en Skullcandy niet openen, en Apple laat een Mac- of iPhone-app de accu van AirPods of Beats niet uitlezen. Logitech-headsets zijn nog niet mogelijk op Android en iPhone, omdat Wubwob ze via USB vanaf een computer bereikt.</li>
       <li>In de app leest het koptelefoonrapport wat je koptelefoon ondersteunt en verandert het niets. Het haalt het Bluetooth-adres en het serienummer eruit en laat je het hele rapport zien voordat je kiest het te versturen. Rapporten van eigenaars brengen merken van Experimenteel naar Getest.</li>
     </ul>
     </div>
@@ -346,8 +346,8 @@
 <section id="headphones" class="sec sr">
     <div class="sec-head"><h2>Koptelefoons</h2></div>
     <div class="sec-body">
-      <p>Ruru is getest met de QC Ultra Headphones (1st Gen).</p>
-      <p>Deze zouden ook moeten werken, maar niemand heeft ze nog met Ruru geprobeerd.</p>
+      <p>Wubwob is getest met de QC Ultra Headphones (1st Gen).</p>
+      <p>Deze zouden ook moeten werken, maar niemand heeft ze nog met Wubwob geprobeerd.</p>
       <ul class="list">
         <li>QC Ultra Headphones (2nd Gen)</li>
         <li>QC Ultra Earbuds (1st and 2nd Gen)</li>
@@ -357,12 +357,12 @@
         <li>Ultra Open Earbuds</li>
         <li>Noise Cancelling Headphones 700</li>
       </ul>
-      <p>Heb je Ruru met een van deze geprobeerd? <a href="https://github.com/Langkurst/ruru/issues/new/choose">Laat het me weten op GitHub</a>. Open Hulpmiddelen in Ruru en kies Bekijken en versturen: je ziet eerst het hele rapport en plakt het daarna in het formulier Headphones report.</p>
+      <p>Heb je Wubwob met een van deze geprobeerd? <a href="https://github.com/Langkurst/ruru/issues/new/choose">Laat het me weten op GitHub</a>. Open Hulpmiddelen in Wubwob en kies Bekijken en versturen: je ziet eerst het hele rapport en plakt het daarna in het formulier Headphones report.</p>
     </div>
   </section>
 
   <section id="features" class="sec sr">
-    <div class="sec-head"><h2>Wat Ruru nu doet</h2>
+    <div class="sec-head"><h2>Wat Wubwob nu doet</h2>
       <a class="go" href="#supported">Wordt mijn koptelefoon ondersteund?<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="sec-body">
@@ -406,14 +406,14 @@
         </ul></details>
       </div>
     </div>
-      <p class="after-feats sr">Ruru werkt de firmware van de koptelefoon niet bij. Gebruik daarvoor de app van de fabrikant.</p>
+      <p class="after-feats sr">Wubwob werkt de firmware van de koptelefoon niet bij. Gebruik daarvoor de app van de fabrikant.</p>
     </div>
   </section>
 
 <section id="night" class="sec sr">
     <div class="sec-head"><h2>Nacht</h2></div>
     <div class="sec-body">
-      <p>Dit deel werkt al vanzelf. Stel een bedtijd en een wektijd in, en Ruru wisselt je luisterstand op beide momenten. Ruru moet open zijn en je koptelefoon verbonden.</p>
+      <p>Dit deel werkt al vanzelf. Stel een bedtijd en een wektijd in, en Wubwob wisselt je luisterstand op beide momenten. Wubwob moet open zijn en je koptelefoon verbonden.</p>
       <div class="night">
         <div class="nt"><span><span class="grp">Bedtijd</span> <span class="mono" id="n-bed">22:30</span></span><span><span class="grp" id="n-wl">Opstaan</span> <span class="mono" id="n-wake">06:30</span></span></div>
         <div class="ruler" id="ruler" role="slider" tabindex="0" aria-label="Nacht" aria-valuemin="0" aria-valuemax="40" aria-valuenow="18" aria-valuetext="Bedtijd 22:30, Opstaan 06:30">
@@ -430,7 +430,7 @@
   <section id="soon" class="sec sr">
     <div class="sec-head"><h2>Gepland</h2></div>
     <div class="sec-body">
-      <p>Voor 2027 is het plan dat je koptelefoon vanzelf wisselt voor gesprekken, werk en muziek. Daarvoor komt er een manier om je eigen koptelefoon met Ruru te testen, zodat deze pagina kan zeggen welke werken, en een uil die op je muziek danst.</p>
+      <p>Voor 2027 is het plan dat je koptelefoon vanzelf wisselt voor gesprekken, werk en muziek. Daarvoor komt er een manier om je eigen koptelefoon met Wubwob te testen, zodat deze pagina kan zeggen welke werken.</p>
     </div>
   </section>
 
@@ -439,7 +439,7 @@
       <a class="go" href="/nl/eq/">Bibliotheek<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="sec-body">
-      <p>Ruru heeft een gedeelde bibliotheek met equalizerprofielen. Je kunt erin zoeken, profielen die je goed vindt upvoten en je eigen profielen toevoegen.</p>
+      <p>Wubwob heeft een gedeelde bibliotheek met equalizerprofielen. Je kunt erin zoeken, profielen die je goed vindt upvoten en je eigen profielen toevoegen.</p>
       <div class="drum">
         <ul class="drum-ring" role="list">
         <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 29.3L3.4 29L6.8 28.7L10.2 28.1L13.6 27.5L17 26.7L20.4 26.2L23.8 26.6L27.2 28.1L30.6 30.6L34 33.7L37.4 37.2L40.9 40.7L44.3 43.9L47.7 46.4L51.1 48.3L54.5 49.6L57.9 50.4L61.3 50.9L64.7 51.2L68.1 51.4L71.5 51.5L74.9 51.5L78.3 51.6L81.7 51.6L85.1 51.6L88.5 51.6L91.9 51.6L95.3 51.7L98.7 51.7L102.1 51.7L105.5 51.7L108.9 51.7L112.3 51.7L115.7 51.7L119.1 51.7L122.6 51.8L126 51.8L129.4 52L132.8 52.2L136.2 52.5L139.6 53L143 53.6L146.4 54.2L149.8 54.6L153.2 54.9L156.6 55L160 55"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">Bas</span></li>
@@ -463,22 +463,22 @@
         <img src="/img/night/asleep.webp" width="1000" height="860" loading="lazy" decoding="async" alt="">
       </picture>
       <div class="why-text">
-        <h2>Waarom ik Ruru heb gemaakt</h2>
-        <p>Iemand anders had zo'n app gemaakt en stopte daarna met updaten. Ik dacht dat ik het beter kon, dus begon ik met Ruru.</p>
-        <p>Ik kan niet elke koptelefoon zelf testen, dus ik wil graag dat de mensen die Ruru gebruiken me helpen het te bouwen. Als je het rapport in de app maakt en naar me stuurt, zie ik wat er op die van jou werkt.</p>
-        <p>Ruru gebruikt opensourcewerk van anderen. Ze staan allemaal vermeld op GitHub.</p>
+        <h2>Waarom ik Wubwob heb gemaakt</h2>
+        <p>Iemand anders had zo'n app gemaakt en stopte daarna met updaten. Ik dacht dat ik het beter kon, dus begon ik met Wubwob.</p>
+        <p>Ik kan niet elke koptelefoon zelf testen, dus ik wil graag dat de mensen die Wubwob gebruiken me helpen het te bouwen. Als je het rapport in de app maakt en naar me stuurt, zie ik wat er op die van jou werkt.</p>
+        <p>Wubwob gebruikt opensourcewerk van anderen. Ze staan allemaal vermeld op GitHub.</p>
         <p class="sign">Langkurst, Nieuw-Zeeland</p>
       </div>
     </div>
   </section>
 
 <section id="compare" class="sec sr">
-    <div class="sec-head"><h2>Ruru en de Bose-app</h2></div>
+    <div class="sec-head"><h2>Wubwob en de Bose-app</h2></div>
     <div class="sec-body">
       <div class="table-panel">
       <table>
         <thead>
-          <tr><td></td><th scope="col">Ruru</th><th scope="col">Bose-app</th></tr>
+          <tr><td></td><th scope="col">Wubwob</th><th scope="col">Bose-app</th></tr>
         </thead>
         <tbody>
           <tr><th scope="row">Werkt op</th><td>Windows, Mac, Linux, Android en iPhone</td><td>iPhone en Android</td></tr>
@@ -492,18 +492,18 @@
       </table>
     </div>
     <p class="after-table">Andere gratis Bose-tools werken elk op één of twee van deze systemen.</p>
-    <p>Alles wat Ruru nu kan is gratis en blijft gratis. Nieuwe extra's kunnen later geld kosten.</p>
+    <p>Alles wat Wubwob nu kan is gratis en blijft gratis. Nieuwe extra's kunnen later geld kosten.</p>
     </div>
   </section>
 
 <section id="open-source" class="sec sr">
     <div class="sec-head"><h2>Open source</h2></div>
     <div class="sec-body">
-      <p>Ruru is gratis en open source onder de MIT-licentie. Iedereen kan de code lezen, nagaan wat hij doet en wijzigingen voorstellen.</p>
+      <p>Wubwob is gratis en open source onder de MIT-licentie. Iedereen kan de code lezen, nagaan wat hij doet en wijzigingen voorstellen.</p>
       <p>De code, het wijzigingslogboek en de lijst met fouten en suggesties staan allemaal op GitHub.</p>
       <p class="cta"><a class="pill big" href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Code bekijken</a><a class="pill big" href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Wijzigingslogboek</a></p>
       <div class="star">
-      <p class="star-text"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Ruru is open source. Vind je het fijn, geef het dan een ster op GitHub. Zo vinden anderen het makkelijker.</p>
+      <p class="star-text"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>Wubwob is open source. Vind je het fijn, geef het dan een ster op GitHub. Zo vinden anderen het makkelijker.</p>
       <a class="pill sm star-btn" href="https://github.com/Langkurst/ruru"><svg class="star-i" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 .25a.75.75 0 01.673.418l1.882 3.815 4.21.612a.75.75 0 01.416 1.279l-3.046 2.97.719 4.192a.75.75 0 01-1.088.791L8 12.347l-3.766 1.98a.75.75 0 01-1.088-.79l.72-4.194L.818 6.374a.75.75 0 01.416-1.28l4.21-.611L7.327.668A.75.75 0 018 .25z"/></svg><span>Ster geven op GitHub</span><span class="count" id="stars" hidden></span></a>
     </div>
     </div>
@@ -512,9 +512,9 @@
 <section id="privacy" class="sec sr">
     <div class="sec-head"><h2>Privacy</h2></div>
     <div class="sec-body">
-      <p>Ruru praat met je koptelefoon. Het gebruikt het internet alleen als je op een knop drukt. Op updates controleren vraagt GitHub om de nieuwste versie en downloadt die. Op Windows haalt Equalizer APO downloaden en installeren alleen dat ene programma van SourceForge en controleert het voordat het wordt geopend.</p>
-      <p>Als je naar een update zoekt, vergelijkt Ruru de download met de code die bij die versie op GitHub staat. Komen ze niet overeen, dan verwijdert Ruru het bestand. Er is geen account, geen tracking en geen crashrapporten. Ruru gaat ook online als je gedeelde equalizerprofielen bekijkt of erop stemt. Op Android en iPhone is dat de enige keer.</p>
-      <p>Deze website heeft geen cookies en geen tracking. Hij vraagt GitHub hoeveel sterren Ruru heeft.</p>
+      <p>Wubwob praat met je koptelefoon. Het gebruikt het internet alleen als je op een knop drukt. Op updates controleren vraagt GitHub om de nieuwste versie en downloadt die. Op Windows haalt Equalizer APO downloaden en installeren alleen dat ene programma van SourceForge en controleert het voordat het wordt geopend.</p>
+      <p>Als je naar een update zoekt, vergelijkt Wubwob de download met de code die bij die versie op GitHub staat. Komen ze niet overeen, dan verwijdert Wubwob het bestand. Er is geen account, geen tracking en geen crashrapporten. Wubwob gaat ook online als je gedeelde equalizerprofielen bekijkt of erop stemt. Op Android en iPhone is dat de enige keer.</p>
+      <p>Deze website heeft geen cookies en geen tracking. Hij vraagt GitHub hoeveel sterren Wubwob heeft.</p>
       <h3>De equalizerbibliotheek</h3>
       <p>De bibliotheek en de <a href="/waitlist/">wachtlijst</a> zijn de enige delen van deze site die iets opslaan. Dit is alles wat de bibliotheek bewaart.</p>
       <p class="inv-head">Wat wordt opgeslagen</p>
@@ -536,13 +536,13 @@
 <section id="support" class="sec sr">
     <div class="sec-head"><h2>Steun</h2></div>
     <div class="sec-body">
-      <p>Vind je Ruru fijn, dan kun je <a href="https://ko-fi.com/keaclip">een kop koffie voor me kopen op Ko-fi</a>.</p>
+      <p>Vind je Wubwob fijn, dan kun je <a href="https://ko-fi.com/keaclip">een kop koffie voor me kopen op Ko-fi</a>.</p>
     </div>
   </section> -->
 </main>
 
 <footer class="footer">
-  <p class="small">Ruru is niet gemaakt door Bose, Sony, Sennheiser, Anker Soundcore, JBL of Harman, Skullcandy, Logitech of Apple (Beats inbegrepen) en is er niet mee verbonden. Hun namen zijn merken van hun eigenaren.</p>
+  <p class="small">Wubwob is niet gemaakt door Bose, Sony, Sennheiser, Anker Soundcore, JBL of Harman, Skullcandy, Logitech of Apple (Beats inbegrepen) en is er niet mee verbonden. Hun namen zijn merken van hun eigenaren.</p>
   <p class="small other">Andere projecten</p>
   <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>, een gratis Windows-app om videoclips op te slaan, bij te knippen en te delen.</p>
   <nav class="footer-links">

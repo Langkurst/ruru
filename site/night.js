@@ -1,6 +1,6 @@
-// The owl's noise dial, on the home page and the waiting list page. Turning it from 0 to 10 lights the ring, relaxes the owl
+// The goose's noise dial, on the home page and the waiting list page. Turning it from 0 to 10 lights the ring
 // and quietens a made-up engine noise, if the visitor has pressed the button that plays it. It is a demo: it never touches
-// anyone's headphones. On the home page the cards beside the owl join in: a mode sets the dial, and the equaliser and Wind Block
+// anyone's headphones. On the home page the cards beside the goose join in: a mode sets the dial, and the equaliser and Wind Block
 // change the noise.
 // The page is complete without this script (a still picture). Reduced motion keeps the dial working, without anything gliding.
 (function () {
@@ -32,7 +32,7 @@
   var calm = win.matchMedia("(prefers-reduced-motion: reduce)");
   function still() { return calm.matches || /[?&]static\b/.test(win.location.search); }
   var REST = 7, want = REST, now = REST, frame = 0, last = 0, seen = true, touched = false, ready = false;
-  var frames = [], shut = [], setKey = "", blink = 0, listeners = [];
+  var frames = [], setKey = "", listeners = [];
 
   // ---- pictures. The set (wide or phone, AVIF or WebP) is the one the browser picked for the still picture.
   function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = no; i.src = src; }); }
@@ -43,9 +43,8 @@
     if (key === setKey) return Promise.resolve();
     var all = []; for (var n = 0; n <= MAX; n++) all.push(load(at("l", n)));
     return Promise.all(all).then(function (got) {
-      frames = got; setKey = key; shut = [];
+      frames = got; setKey = key;
       cv.width = got[0].naturalWidth; cv.height = got[0].naturalHeight;
-      for (var b = 0; b < MAX; b++) (function (b) { load(at("b", b)).then(function (i) { if (key === setKey) shut[b] = i; }, function () {}); })(b);
     });
   }
   function draw() {
@@ -53,11 +52,7 @@
     var k = blend(now);
     g.globalAlpha = 1; g.drawImage(frames[k.a], 0, 0);
     if (k.t > 0.002) { g.globalAlpha = k.t; g.drawImage(frames[k.b], 0, 0); g.globalAlpha = 1; }
-    var n = Math.round(now);
-    // A blink is a small picture of the closed eyes over the open ones. Its place is written for the wide picture (art/night/night.py).
-    if (blink && shut[n]) { var s = cv.height / 1013, w = shut[n].naturalWidth, h = shut[n].naturalHeight; g.drawImage(shut[n], (cv.width - w) / 2, Math.round(EYES * cv.height), w, h); }
   }
-  var EYES = 0.32;
 
   // ---- the dial
   function place() {
@@ -146,7 +141,7 @@
     d.addEventListener("visibilitychange", function () { if (d.hidden && au && au.on) snd.click(); });
   }
 
-  // ---- the cards beside the owl (home page only)
+  // ---- the cards beside the goose (home page only)
   var modes = [].slice.call(d.querySelectorAll(".c-mode"));
   modes.forEach(function (b, i) {
     b.addEventListener("click", function () { pick(b); set(+b.getAttribute("data-n"), true); });
@@ -198,13 +193,7 @@
     paintEq(); win.addEventListener("resize", paintEq);
   }
 
-  // ---- life: a blink now and then, and the room leaning a little toward the pointer. Both stop off screen and with reduced motion.
-  function plan() {
-    win.setTimeout(function () {
-      if (seen && !d.hidden && !still() && now === want && want < MAX) { blink = 1; draw(); win.setTimeout(function () { blink = 0; draw(); }, 130); }
-      plan();
-    }, 3600 + Math.random() * 3200);
-  }
+  // ---- life: the room leans a little toward the pointer. It stops off screen and with reduced motion. The goose keeps still on purpose.
   var tx = 0, ty = 0, px = 0, py = 0, lean = 0, floats = [].slice.call(d.querySelectorAll(".float"));
   function leaning() {
     lean = 0; px += (tx - px) * 0.08; py += (ty - py) * 0.08;
@@ -226,7 +215,6 @@
       ready = true;
       if (!still() && !touched && !late) { now = 0; want = 0; show(); scene.classList.add("on"); win.setTimeout(function () { if (!touched) set(REST); }, 450); }
       else { show(); scene.classList.add("on"); }
-      plan();
     }, function () { late = true; scene.classList.add("late"); });
   }
   // On a slow line the still picture shows after 1.5 s, and the dial joins it when the rest has arrived.

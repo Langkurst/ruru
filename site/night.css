@@ -1,4 +1,4 @@
-/* Night watch: what the home page and the waiting list page share. Fonts, colours, buttons and the owl's noise dial.
+/* Night watch: what the home page and the waiting list page share. Fonts, colours, buttons and the goose's noise dial.
    Black, one hot orange, a little yellow. The reasons are in docs/DESIGN.md. */
 @font-face { font-family: "Ruru Gothic"; src: url("fonts/RuruGothic-Regular.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
 @font-face { font-family: "Figtree"; src: url("fonts/Figtree-latin.woff2") format("woff2"); font-weight: 300 900; font-style: normal; font-display: swap; }
@@ -44,7 +44,7 @@ html { scrollbar-color: #3a3738 #080808; }
 .go-btn:focus-visible { outline: 2px solid var(--white); outline-offset: 3px; border-radius: 8px; }
 .go-btn:disabled { opacity: .6; cursor: default; }
 
-/* The scene: the owl on a volume knob, inside a dial of ten lights. Eleven pictures, one for each noise level; night.js draws
+/* The scene: the goose on a volume knob, inside a dial of ten lights. Eleven pictures, one for each noise level; night.js draws
    them on the canvas and blends neighbours. The picture underneath is what shows first, and all there is without the script.
    --cx, --cy and --r say where the ring of lights sits in the picture, as parts of its width and height. */
 .scene {
@@ -79,7 +79,7 @@ html { scrollbar-color: #3a3738 #080808; }
 .scene:not(.on):not(.late) .bead { opacity: 0; }
 @media (scripting: none) { .ring, .desk { display: none; } }
 
-/* The strip on the floor in front of the owl: the level, and the button for the sound. */
+/* The strip on the floor in front of the goose: the level, and the button for the sound. */
 .desk { position: absolute; z-index: 3; left: 50%; bottom: 6%; transform: translateX(-50%); display: flex; align-items: center; gap: 22px; padding: 8px 8px 8px 24px; border-radius: 16px; background: rgba(18, 17, 18, .92); box-shadow: 0 0 0 1px var(--rim), 0 24px 60px #000c; white-space: nowrap; }
 .desk p { margin: 0; font: 500 15px/20px var(--text); color: var(--smoke); }
 .desk output { min-width: 1.25em; padding-top: 7px; font: 400 40px/41px var(--head); -webkit-text-stroke: .5px currentColor; color: var(--white); text-align: center; font-variant-numeric: tabular-nums; }
@@ -100,7 +100,7 @@ html { scrollbar-color: #3a3738 #080808; }
 }
 @media (max-width: 379px) { .desk { gap: 6px; padding-left: 14px; width: calc(100% - 20px); } .snd { padding: 0 14px; } .snd i { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  /* On arrival the room is dark; the lights come on once the pictures are here (night.js). If the script fails, the owl shows after 3 s. */
+  /* On arrival the room is dark; the lights come on once the pictures are here (night.js). If the script fails, the goose shows after 3 s. */
   html.js .scene:not(.on):not(.late) .scene-art img { opacity: 0; animation: owl-late 600ms 3s forwards; }
   html.js .scene.late .scene-art img { animation: owl-late 600ms both; }
   html.js .scene canvas { transition: opacity 500ms ease; }

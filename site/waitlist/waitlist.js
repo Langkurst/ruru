@@ -4,7 +4,7 @@
 const CHAT='';
 if(CHAT){const c=document.querySelector('.chat');c.querySelector('a').href=CHAT;c.hidden=false}
 const $=s=>document.querySelector(s),E='cubic-bezier(.116,.418,.13,.98)',CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-$('h1').innerHTML='Meet the owl that runs your headphones'.split(' ').map(w=>`<span aria-hidden="true">${[...w].map(c=>`<i>${c}</i>`).join('')}</span>`).join(' ');
+$('h1').innerHTML='Change your noise cancelling from your computer while a goose dances'.split(' ').map(w=>`<span aria-hidden="true">${[...w].map(c=>`<i>${c}</i>`).join('')}</span>`).join(' ');
 document.querySelectorAll('.o').forEach(o=>o.innerHTML=o.textContent.split('|').map((t,i)=>`<label><input type="radio" name="${o.dataset.n}" id="${o.dataset.n}${i}" value="${t}">${t}</label>`).join(''));
 // The code that locks a sign-up is 42 KB, so it loads once someone starts on the form.
 let lock;const locker=()=>lock??=Promise.all([import('/waitlist/seal.js'),import('/waitlist/keys.js')]).catch(x=>{lock=null;throw x});
@@ -18,7 +18,7 @@ f.append($('.msg'));if(gap.length){say('Choose one answer for each question. The
 f.querySelector('button').disabled=true;
 // Locked here, before it is sent. The site gets a box it can't open, and a scrambled code that spots the same address joining twice.
 try{const [{seal},{PUBLIC_KEYS}]=await locker(),locked=await seal(PUBLIC_KEYS,'ruru',{email:$('#e').value,headphones:$('#hp').value.trim(),...a,more:$('#q5').value.trim()});
-const r=await fetch('/api/waitlist',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...locked,web:$('#web').value})});if(!r.ok)throw 0;f.classList.add('done');f.innerHTML=`<picture><source type="image/avif" srcset="/img/night/asleep.avif"><img src="/img/night/asleep.webp" width="1000" height="860" alt=""></picture><div><h2 class="nh">You’re on the list</h2><p role="status">I’ll email you when there’s news about Ruru. If you want to try it before then, the free version is on the <a href="/download/">download page</a>.</p>${CHAT?`<a class="pal" href="${CHAT}">Join the Ruru Discord</a>`:''}</div>`;const h=f.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});show(f,'center')}
+const r=await fetch('/api/waitlist',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...locked,web:$('#web').value})});if(!r.ok)throw 0;f.classList.add('done');f.innerHTML=`<picture><source type="image/avif" srcset="/img/night/asleep.avif"><img src="/img/night/asleep.webp" width="1000" height="860" alt=""></picture><div><h2 class="nh">You’re on the list</h2><p role="status">I’ll email you when there’s news about Wubwob.</p>${CHAT?`<a class="pal" href="${CHAT}">Join the Wubwob Discord</a>`:''}</div>`;const h=f.querySelector('h2');h.tabIndex=-1;h.focus({preventScroll:true});show(f,'center')}
 catch{say('That didn’t save. Please try again in a few minutes.');f.querySelector('button').disabled=false}};
 document.querySelectorAll('[required]').forEach(i=>i.oninput=()=>i.removeAttribute('aria-invalid'));
 document.querySelectorAll('fieldset').forEach(q=>q.onchange=()=>q.classList.remove('miss'));

@@ -91,7 +91,7 @@ for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
   check(`${rel}: 2 feature panels with 22 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 22, `ticks ${ticks}`);
-  check(`${rel}: the owl and the story picture have a size, and the owl has words for people who can't see it`, /<img src="\/?img\/night\/l7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && /night\/asleep\.webp" width="1000" height="860" loading="lazy"/.test(html));
+  check(`${rel}: the goose and the story picture have a size, and the goose has words for people who can't see it`, /<img src="\/?img\/night\/l7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && /night\/asleep\.webp" width="1000" height="860" loading="lazy"/.test(html));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }
 // ---- the waiting list page is what gets posted, so its link needs a preview, and its replies must be seen on a phone
@@ -102,8 +102,8 @@ for (const rel of pages) {
   const jpg = fs.readFileSync(new URL('../site/img/night-card.jpg', import.meta.url));
   let at = 2; while (jpg[at + 1] !== 0xc0 && jpg[at + 1] !== 0xc2) at += 2 + jpg.readUInt16BE(at + 2);
   check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/night-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
-  check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Meet the owl that runs your headphones</.test(page));
-  check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Ruru, and I won’t share it\./.test(page));
+  check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Change your noise cancelling from your computer while a goose dances</.test(page));
+  check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Wubwob, and I won’t share it\./.test(page));
   check('waiting list: a missed question and the thank-you are scrolled into view', /show\(gap\[0\]/.test(js) && /show\(f,'center'\)/.test(js));
 }
 
@@ -116,7 +116,7 @@ for (const rel of pages) {
   const table = html.split('<div class="table-panel support">')[1].split('</table>')[0];
   const fromSite = [...table.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map((c) => c[1].trim()));
   check('the site support table is the README support table', JSON.stringify(fromSite) === JSON.stringify(fromReadme) && fromSite.length > 1, JSON.stringify({ fromSite, fromReadme }));
-  check('the home page says what is free now stays free, outside any comment', html.replace(/<!--[\s\S]*?-->/g, '').includes('Everything in Ruru today is free and will stay free.'));
+  check('the home page says what is free now stays free, outside any comment', html.replace(/<!--[\s\S]*?-->/g, '').includes('Everything in Wubwob today is free and will stay free.'));
 }
 // ---- the EQ library pages
 {
@@ -165,7 +165,7 @@ for (const rel of pages) {
   check('library tests pass (node --test library/tests)', ok, detail);
 }
 
-// ---- the owl's noise dial (site/night.js, site/night.css, site/img/night): the sums, a pretend page, the pictures and the budget
+// ---- the goose's noise dial (site/night.js, site/night.css, site/img/night): the sums, a pretend page, the pictures and the budget
 {
   const require = createRequire(import.meta.url);
   const nt = require(path.join(site, 'night.js'));
@@ -196,16 +196,16 @@ for (const rel of pages) {
   dl.parts['.ring'].h.pointerdown({ button: 0, target: dl.parts['.ring'], pointerType: 'mouse', clientX: 225, clientY: 25, pointerId: 1, preventDefault() {} });
   check('dial: pressing the top of the ring sets the middle level', dl.level() === '5', dl.level());
 
-  // the pictures: every level in both sizes and both formats, and the closed eyes for every level but 10
+  // the pictures: every level in both sizes and both formats
   const pics = fs.readdirSync(path.join(site, 'img', 'night'));
-  const need = []; for (const e of ['avif', 'webp']) for (const m of ['', '-m']) for (let n = 0; n <= 10; n++) { need.push(`l${n}${m}.${e}`); if (n < 10) need.push(`b${n}${m}.${e}`); }
+  const need = []; for (const e of ['avif', 'webp']) for (const m of ['', '-m']) for (let n = 0; n <= 10; n++) need.push(`l${n}${m}.${e}`);
   check('dial: all the pictures are there', need.every((f) => pics.includes(f)), need.filter((f) => !pics.includes(f)).join(', '));
   const weight = (re) => pics.filter((f) => re.test(f)).reduce((a, f) => a + fs.statSync(path.join(site, 'img', 'night', f)).size, 0);
-  check('dial: a browser downloads at most 450 KB of pictures for it (AVIF, one size)', weight(/^[lb]\d+\.avif$/) <= 450e3 && weight(/^[lb]\d+-m\.avif$/) <= 450e3, weight(/^[lb]\d+\.avif$/) + ' ' + weight(/^[lb]\d+-m\.avif$/));
+  check('dial: a browser downloads at most 450 KB of pictures for it (AVIF, one size)', weight(/^l\d+\.avif$/) <= 450e3 && weight(/^l\d+-m\.avif$/) <= 450e3, weight(/^l\d+\.avif$/) + ' ' + weight(/^l\d+-m\.avif$/));
   const gz = zlib.gzipSync(src).length + zlib.gzipSync(ncss).length;
   check('dial: night.js and night.css are at most 10 KB gzipped together', gz <= 10240, gz + ' bytes');
   check('dial: the bead never scrolls the page while it is dragged, and the ring leaves scrolling alone', /\.bead \{[^}]*touch-action: none/.test(ncss) && !/\.ring \{[^}]*touch-action/.test(ncss));
-  check('dial: with no script the still owl shows and the controls do not', /@media \(scripting: none\) \{ \.ring, \.desk \{ display: none; \}/.test(ncss) && /html\.js \.scene:not\(\.on\):not\(\.late\) \.scene-art img \{ opacity: 0; animation: owl-late 600ms 3s forwards; \}/.test(ncss));
+  check('dial: with no script the still goose shows and the controls do not', /@media \(scripting: none\) \{ \.ring, \.desk \{ display: none; \}/.test(ncss) && /html\.js \.scene:not\(\.on\):not\(\.late\) \.scene-art img \{ opacity: 0; animation: owl-late 600ms 3s forwards; \}/.test(ncss));
   for (const rel of ['index.html', 'waitlist/index.html']) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
     check(`dial: ${rel} has it, with night.css, night.js deferred, and the still picture asked for first`, /class="scene"/.test(html) && /night\.css"/.test(html) && /night\.js" defer/.test(html) && /night\/l7\.webp" width="1920" height="1013" fetchpriority="high"/.test(html));
@@ -222,16 +222,16 @@ for (const rel of pages) {
   const wc = fs.readFileSync(path.join(site, 'waitlist', 'waitlist.css'), 'utf8');
   check('menu links glide to their section, and jump at once with reduced motion', /prefers-reduced-motion: no-preference\) \{ html \{ scroll-behavior: smooth/.test(fs.readFileSync(path.join(site, 'styles.css'), 'utf8')) && /scroll-behavior:smooth/.test(wc) && /prefers-reduced-motion:reduce\)\{html\{scroll-behavior:auto\}/.test(wc));
 }
-// ---- the owl's vector pictures: the app icon and the small marks
+// ---- the app icon's vector pictures (the owl's until the app's goose branch is merged)
 {
   // the vector files are what the generator gives (needs Python; skipped where there is none)
   try {
     execFileSync('python', [path.join(here, '..', 'art', 'owl', 'owl.py'), '--check'], { stdio: 'pipe' });
-    check('owl: art/*.svg, the web icons and the Android vectors are what art/owl/owl.py gives', true);
+    check('owl: art/*.svg and the Android vectors are what art/owl/owl.py gives', true);
   } catch (e) {
     const msg = String(e.stdout || '') + String(e.stderr || e.message || e);
     if (e.code === 'ENOENT') console.log('skip owl: python is not installed, so owl.py --check did not run');
-    else check('owl: art/*.svg, the web icons and the Android vectors are what art/owl/owl.py gives', false, msg.slice(0, 300));
+    else check('owl: art/*.svg and the Android vectors are what art/owl/owl.py gives', false, msg.slice(0, 300));
   }
 }
 // ---- panel.js: the night ruler and the card tilt (a pretend page; pure parts checked directly)
@@ -354,10 +354,10 @@ for (const rel of pages) {
     const spans = []; (function walk(n) { n.childNodes.forEach((c) => { if (c.className === 'hl-w') spans.push(c); else if (c.childNodes && c.nodeType === 1) walk(c); }); })(h1);
     return { h1, spans };
   }
-  const a = run(['Ruru runs your headphones.', 'Noise modes, sound and battery.']);
-  check('panel: every word of the headline gets a span, in order, and the headline is marked ready', a.spans.map((s) => s.childNodes[0].nodeValue).join(' ') === 'Ruru runs your headphones. Noise modes, sound and battery.' && a.h1.classList.s.has('sp'));
+  const a = run(['Wubwob runs your headphones.', 'Noise modes, sound and battery.']);
+  check('panel: every word of the headline gets a span, in order, and the headline is marked ready', a.spans.map((s) => s.childNodes[0].nodeValue).join(' ') === 'Wubwob runs your headphones. Noise modes, sound and battery.' && a.h1.classList.s.has('sp'));
   check('panel: the words are numbered 0, 1, 2 and so on, and the ones after the tenth wait no longer', a.spans[0].style.v['--w'] === 0 && a.spans[3].style.v['--w'] === 3 && a.spans[a.spans.length - 1].style.v['--w'] === 8 && run(['a b c d e f g h i j k l m n', 'o']).spans.pop().style.v['--w'] === 10);
-  const ja = run(['Ruruはヘッドホンを操作します。', 'ノイズモード、音質、バッテリー。']);
+  const ja = run(['Wubwobはヘッドホンを操作します。', 'ノイズモード、音質、バッテリー。']);
   check('panel: a language without spaces keeps each sentence as one piece', ja.spans.length === 2);
   check('panel: reduced motion and ?static leave the headline alone', run(['One two', 'three'], { reduced: true }).spans.length === 0 && run(['One two', 'three'], { search: '?static' }).spans.length === 0);
 }
