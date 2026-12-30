@@ -194,7 +194,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y rpm xvfb
       - run: ./gradlew :app:desktop:packageReleaseDeb :app:desktop:packageReleaseRpm :app:desktop:createReleaseDistributable --console=plain
       - name: Size budget (the installers can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 114000000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm # 0.3.5: 113.4 MB with the shared library and drag and drop
+        run: bash .github/size-budget.sh 114200000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm # spoken battery level: 114.00 MB (main measured 113.84 MB); 0.3.5: 113.4 MB with the shared library and drag and drop
       - name: Library budget (at most 68 libraries ship; 58 on 11 November 2026, 0.3 B4 adds 5 jars for dbus-java and junixsocket)
         run: |
           n=$(find app/desktop/build/compose/binaries/main-release/app/Ruru/lib/app -maxdepth 1 -name '*.jar' | wc -l)
