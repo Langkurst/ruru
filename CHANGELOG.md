@@ -39,7 +39,7 @@
 
 ### Mini player
 
-- While the window is minimised, a small player (cover, song, previous, play or pause, next) sits in the bottom right corner of the screen. It never takes the keyboard focus. Settings has a switch, Mini player when minimised (Windows, macOS and Linux, on by default).
+- While the window is minimised, a small player (cover, song, previous, play or pause, next) sits in the bottom right corner of the screen Ruru was on. It never takes the keyboard focus. Settings has a switch, Mini player when minimised (Windows, macOS and Linux, on by default).
 
 ### Music visuals
 

@@ -393,6 +393,7 @@ private class WindowHost(
                     if (kind == ChromeKind.Mac) macTitleBar(window)
                     // Last position and size when not maximised, kept for the next start.
                     var normal = window.bounds
+                    lastPlace = normal
                     // The size the window opened at; a different size afterwards means the person resized it.
                     var openedSize: Dimension? = null
                     var userResized = false
@@ -400,6 +401,7 @@ private class WindowHost(
                         private fun note() {
                             if (window.isShowing && !chrome.isMaximised && window.extendedState and Frame.ICONIFIED == 0) {
                                 normal = window.bounds
+                                if (screenIndex(normal, java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.map { it.defaultConfiguration.bounds }) != null) lastPlace = normal
                                 val first = openedSize
                                 if (first != null && window.size != first) userResized = true
                             }
@@ -496,9 +498,12 @@ private class WindowHost(
                     RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) }
                 }
             }
-            if (state.isMinimized && MiniPlayerSetting.on) MiniPlayerWindow(model)
+            if (state.isMinimized && MiniPlayerSetting.on) MiniPlayerWindow(model, lastPlace)
         }
     }
+
+    /** Where the window was before it was minimised or maximised, so the mini player opens on the same screen. */
+    private var lastPlace: java.awt.Rectangle? = null
 
     private fun taskbarTips() = kotlinx.coroutines.runBlocking {
         WinTaskbarButtons.Tips(

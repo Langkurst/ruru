@@ -48,6 +48,41 @@ def tube(f,rings=17,sides=12,flip=False):
     V=np.array(V);T=np.array(T);return V,(T[:,::-1] if flip else T)
 for i,(n,m,f) in enumerate(split()):
     if n.startswith('wing'):v,t=tube(f,flip=n=='wing-1');P[i]=(n,m,v,t,v);print(n,len(v),len(t))
+# The feet are small and nearly flat, where a simplified mesh tears at the edge: even rings again, a smooth dome with a flat sole.
+def dome(x,y,z,a,b,c,sides=18):
+    V=[[x,y,z+c]];T=[]
+    for up in (66,45,26,8,-14):
+        for j in range(sides):
+            t=2*np.pi*j/sides;r=np.cos(np.radians(up));V.append([x+a*r*np.cos(t),y+b*r*np.sin(t),max(.012,z+c*np.sin(np.radians(up)))])
+    V.append([x,y,.012]);e=len(V)-1
+    for j in range(sides):
+        k=(j+1)%sides;T+=[[0,1+j,1+k],[e,e-sides+k,e-sides+j]]
+        for i in range(4):p=1+i*sides;T+=[[p+j,p+sides+j,p+k],[p+k,p+sides+j,p+sides+k]]
+    return np.array(V),np.array(T)
+# The body too: rings of points round its own middle, closer together where the outline bends, so no crease shows on the neck.
+def loft(f,rings=28,sides=28):
+    def middle(z):
+        g=np.mgrid[-1.3:1.3:.02,-1.3:1.3:.02].reshape(2,-1).T;q=np.c_[g,np.full(len(g),z)];inside=g[f(q)<0];return inside.mean(0) if len(inside) else None
+    zs=np.arange(-.2,3.4,.004);up=[z for z in zs if (m:=middle_fast(f,z))];lo,hi=up[0],up[-1]
+    def ring(z):
+        c=middle(z);t=2*np.pi*np.arange(sides)/sides;d=np.stack([np.cos(t),np.sin(t)],1);a=np.zeros(sides);b=np.full(sides,1.4)
+        for _ in range(20):
+            m=(a+b)/2;q=np.c_[c+d*m[:,None],np.full(sides,z)];i=f(q)<0;a=np.where(i,m,a);b=np.where(i,b,m)
+        return np.c_[c+d*a[:,None],np.full(sides,z)]
+    fine=[ring(z) for z in np.linspace(lo+.004,hi-.004,160)];r=np.array([np.linalg.norm(x-x.mean(0),axis=1).mean() for x in fine]);z=np.array([x[0,2] for x in fine])
+    turn=np.abs(np.gradient(np.arctan2(np.gradient(r),np.gradient(z))));step=np.hypot(np.gradient(r),np.gradient(z));s=np.cumsum(step*1.+turn*.35);s=(s-s[0])/(s[-1]-s[0])
+    pick=[fine[int(np.argmin(abs(s-u)))] for u in np.linspace(.012,.988,rings)]
+    V=[[*pick[0][:,:2].mean(0),lo]];[V.extend(x.tolist()) for x in pick];V.append([*pick[-1][:,:2].mean(0),hi]);T=[];e=len(V)-1
+    for j in range(sides):
+        k=(j+1)%sides;T+=[[0,1+k,1+j],[e,e-sides+j,e-sides+k]]
+        for i in range(rings-1):p=1+i*sides;T+=[[p+j,p+k,p+sides+j],[p+k,p+sides+k,p+sides+j]]
+    return np.array(V),np.array(T)
+def middle_fast(f,z):
+    g=np.mgrid[-1.:1.:.05,-1.:1.:.05].reshape(2,-1).T;return bool((f(np.c_[g,np.full(len(g),z)])<0).any())
+for i,(n,m,f) in enumerate(split()):
+    if n=='body':v,t=loft(f);P[i]=(n,m,v,t,v);print(n,len(v),len(t))
+for i,(n,*_) in enumerate(P):
+    if n.startswith('foot') and not n.startswith('footleg'):v,t=dome(.27*(-1 if '-' in n else 1),-.42,.05,.2,.36,.11);P[i]=(n,P[i][1],v,t,v);print(n,len(v),len(t))
 rest=D.pose(0.)
 def placed(n,v):return D.deform(n,v,rest)
 def tree(skip):

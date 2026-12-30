@@ -27,7 +27,7 @@ internal class Mesh(room: Int, corners: Int) {
 }
 
 /**
- * The goose: one smooth lump, two beads, a beak and headphones, about 3,300 triangles. [data] is what art/goose/export.py wrote. [draw] bends it for a
+ * The goose: one smooth lump, two beads, a beak and headphones, about 3,900 triangles. [data] is what art/goose/export.py wrote. [draw] bends it for a
  * [Pose] and lists the triangles from the farthest to the nearest, so nothing can cut through anything else. The head stays where it is while the body
  * moves under it, the way a real goose holds its head still. The light is a picture of a clay ball, read by the direction each point faces.
  * Not safe to share between threads.
