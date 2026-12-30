@@ -14,6 +14,10 @@
 - It doesn't listen to the sound and looks nothing up online.
 - The goose replaces the owl in the app. It has its own licence, LICENSE-GOOSE.md. The code stays under the MIT licence.
 
+### Safer updates
+
+- Ruru checks the downloaded file once more right before it installs it.
+
 ### Equaliser
 
 - The built-in preset "Tuned for QC Ultra" has been taken out. It was worked out from a measurement published by Rtings,
