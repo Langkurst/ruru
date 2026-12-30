@@ -17,5 +17,6 @@
     <string name="goose_off">オフ</string>
     <string name="goose_off_hint">ガチョウなし。</string>
     <string name="goose_about">プレーヤーがジャンルを伝えると、曲に合うダンスになります。ガチョウを押すと別のダンスに変わります。音は聞いていません。</string>
+    <string name="goose_music">プレーヤーがジャンルを伝えないときのダンス:</string>
     <string name="goose_press">ガチョウを踊らせる</string>
 </resources>

@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.ui.dance
 
+import io.github.langkurst.ruru.app.eq.LibraryTags
 import io.github.langkurst.ruru.app.settings.MemorySettingsStore
 import io.github.langkurst.ruru.ui.res.Res
 import kotlinx.coroutines.runBlocking
@@ -62,9 +63,10 @@ class GooseTest {
             "Drum & Bass" to "dnb", "Drum and Bass" to "dnb", "DnB" to "dnb", "Jungle" to "dnb", "Hardstyle" to "hardstyle", "Hip-Hop/Rap" to "hiphop", "Rap" to "hiphop",
             "Trap" to "hiphop", "Tech House" to "house", "Techno" to "house", "Trance" to "house", "K-Pop" to "pop", "Pop" to "pop", "Heavy Metal" to "metal", "Dance" to "pop",
             "UK Garage" to "house", "Lo-Fi Beats" to "lofi", "Nu-Disco" to "disco", "Funk" to "disco",
+            "Hard Rock" to "metal", "EDM" to "house", "Electronic" to "house", "Electronica" to "house", "Amapiano" to "house", "R&B/Soul" to "hiphop", "RnB" to "hiphop",
         )
         for ((words, dance) in said) assertEquals(dance, danceForGenre(words), words)
-        for (listens in listOf("", " ", "Podcast", "Classical", "Jazz", "Country", "Dubstep", "Rock", "Other")) assertNull(danceForGenre(listens), listens)
+        for (listens in listOf("", " ", "Podcast", "Classical", "Jazz", "Country", "Dubstep", "Rock", "Reggaeton", "R", "Other")) assertNull(danceForGenre(listens), listens)
     }
 
     @Test
@@ -133,6 +135,7 @@ class GooseTest {
     @Test
     fun aPressGoesThroughEveryDance() {
         assertEquals(GOOSE_DANCES.map { it.id }.toSet(), DANCES.toSet())
+        assertEquals(DANCES.toSet(), LibraryTags.MUSIC.keys, "the library's kinds of music are the goose's dances")
         assertEquals(DANCES.size, generateSequence("pop") { nextDance(it) }.take(DANCES.size).toSet().size)
         assertTrue(DANCES.containsAll(EVERYDAY))
     }
@@ -143,5 +146,10 @@ class GooseTest {
         assertEquals(GooseMode.Auto, GooseChoice(store).mode)
         GooseChoice(store).mode = GooseMode.Off
         assertEquals(GooseMode.Off, GooseChoice(store).mode)
+        assertNull(GooseChoice(store).music)
+        GooseChoice(store).music = "metal"
+        assertEquals("metal", GooseChoice(store).music)
+        GooseChoice(store).music = null
+        assertNull(GooseChoice(store).music)
     }
 }

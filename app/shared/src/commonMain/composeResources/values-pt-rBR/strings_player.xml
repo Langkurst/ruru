@@ -17,5 +17,6 @@
     <string name="goose_off">Não</string>
     <string name="goose_off_hint">Sem ganso.</string>
     <string name="goose_about">Quando o player informa o gênero, a dança combina. Clique no ganso para trocar. Ele não escuta o som.</string>
+    <string name="goose_music">Se o player não informar o gênero, dançar:</string>
     <string name="goose_press">Fazer o ganso dançar</string>
 </resources>

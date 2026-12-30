@@ -24,9 +24,9 @@ private val GENRES: List<Pair<List<String>, String?>> = listOf(
     listOf("drum and bass", "drum n bass", "drum bass", "drumandbass", "dnb", "d n b", "d b ", "jungle", "neurofunk", "liquid funk", "breakcore") to "dnb",
     listOf("dubstep", "brostep", "riddim", "ambient", "sleep", "meditation", "classical", "country", "jazz", "folk", "latin", "reggae", "ska ") to null,
     listOf("lo fi", "lofi", "chillhop", "study beats", "trip hop", "downtempo", "chillout", "chill out") to "lofi",
-    listOf("metal", "djent", "grindcore", "deathcore", "metalcore") to "metal",
+    listOf("hard rock", "metal", "djent", "grindcore", "deathcore", "metalcore") to "metal",
     listOf("disco", "nu disco", "funk", "boogie", "motown") to "disco",
-    listOf("house", "uk garage", "techno", "trance", "electro house", "big room") to "house",
-    listOf("hip hop", "hiphop", "rap", "boom bap", "trap", "drill", "phonk", "grime") to "hiphop",
+    listOf("house", "uk garage", "techno", "trance", "electro house", "big room", "edm", "electronic", "electro ", "amapiano", "afro house", "eurodance") to "house",
+    listOf("hip hop", "hiphop", "rap", "boom bap", "trap", "drill", "phonk", "grime", "r b ", "rnb") to "hiphop",
     listOf("pop", "k pop", "kpop", "j pop", "jpop", "synth", "dance") to "pop",
 )

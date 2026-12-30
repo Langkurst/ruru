@@ -20,6 +20,8 @@
     <string name="library_tag_gaming">ゲーム</string>
     <string name="library_tag_films">映画</string>
     <string name="library_tag_podcasts">ポッドキャスト</string>
+    <string name="library_tag_other">その他</string>
+    <string name="library_music">音楽</string>
     <string name="library_more_from">%1$s のほかの投稿</string>
     <string name="library_more_from_hint">%1$s。この人のほかの投稿を表示</string>
     <string name="library_filter_remove">絞り込みを解除</string>

@@ -17,5 +17,6 @@
     <string name="goose_off">Uit</string>
     <string name="goose_off_hint">Geen gans.</string>
     <string name="goose_about">Als de speler het genre doorgeeft, past de dans erbij. Klik op de gans voor een andere. Er wordt niet naar het geluid geluisterd.</string>
+    <string name="goose_music">Als de speler het genre niet doorgeeft, dansen op:</string>
     <string name="goose_press">De gans laten dansen</string>
 </resources>

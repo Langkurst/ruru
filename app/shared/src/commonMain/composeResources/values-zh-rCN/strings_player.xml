@@ -17,5 +17,6 @@
     <string name="goose_off">关闭</string>
     <string name="goose_off_hint">不显示大鹅。</string>
     <string name="goose_about">播放器提供曲风时，会选择合适的舞蹈。点击大鹅可换一支。它不会监听声音。</string>
+    <string name="goose_music">播放器不提供曲风时,按这个跳舞:</string>
     <string name="goose_press">让大鹅跳舞</string>
 </resources>

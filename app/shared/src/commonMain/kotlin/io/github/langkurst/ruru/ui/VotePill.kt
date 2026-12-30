@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -41,7 +42,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
@@ -64,10 +64,10 @@ import org.jetbrains.compose.resources.stringResource
 private val PillShape = RoundedCornerShape(50)
 
 /**
- * The vote control: a small ruru owl in a pill with the count. Not voted it is an outline owl and a quiet border; voted it is the
- * filled accent with a dark owl. Tapping it votes, tapping it again takes the vote back ([onClick] is the same either way).
- * On a vote the owl blinks and lifts its wings once and the number rolls to its new value; taking the vote back does the same
- * more gently the other way (a slow blink, the wings tucking in). All of it is drawn in the draw step from animated values read
+ * The vote control: a small goose in a pill with the count. Not voted it is an outline goose and a quiet border; voted it is the
+ * filled accent with a dark goose. Tapping it votes, tapping it again takes the vote back ([onClick] is the same either way).
+ * On a vote the goose blinks and stretches its neck once and the number rolls to its new value; taking the vote back does the same
+ * more gently the other way (a slow blink, the neck tucking in). All of it is drawn in the draw step from animated values read
  * inside the canvas and graphics layers, so no frame is composed or measured, nothing runs while it is idle, and with reduced
  * motion it just changes. The label a screen reader gets stays plain: "Upvote, 12 people" or "Remove your upvote".
  */
@@ -112,7 +112,7 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
             .padding(start = 8.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        VoteOwl(voted, Modifier.size(18.dp))
+        VoteGoose(voted, Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
         RollingCount(votes, ink)
     }
@@ -173,15 +173,15 @@ internal fun compactCount(n: Int): String {
 }
 
 /**
- * The owl for the vote pill: a one-colour glyph (ear tufts, a rounded body, two eyes, a beak and two wings) that turns from an
- * outline into a filled owl when [voted]. Blinks and wing lifts run when [voted] changes, never when the owl first appears.
+ * The goose for the vote pill: a one-colour glyph (head and neck, two bead eyes, a beak and the headphones) that turns from an
+ * outline into a filled goose when [voted]. Blinks and neck stretches run when [voted] changes, never when the goose first appears.
  */
 @Composable
-fun VoteOwl(voted: Boolean, modifier: Modifier = Modifier) {
+fun VoteGoose(voted: Boolean, modifier: Modifier = Modifier) {
     val c = Ruru.colors
     val reduce = LocalReduceMotion.current
     val blink = remember { Animatable(0f) }
-    val wings = remember { Animatable(0f) }
+    val neck = remember { Animatable(0f) }
     val first = remember { voted }
     LaunchedEffect(voted) {
         if (voted == first || reduce) return@LaunchedEffect
@@ -191,8 +191,8 @@ fun VoteOwl(voted: Boolean, modifier: Modifier = Modifier) {
                 blink.animateTo(0f, tween(110))
             }
             launch {
-                wings.animateTo(1f, tween(170, easing = FastOutSlowInEasing))
-                wings.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow))
+                neck.animateTo(1f, tween(170, easing = FastOutSlowInEasing))
+                neck.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow))
             }
         } else coroutineScope {
             launch {
@@ -200,90 +200,63 @@ fun VoteOwl(voted: Boolean, modifier: Modifier = Modifier) {
                 blink.animateTo(0f, tween(190))
             }
             launch {
-                wings.animateTo(-0.3f, tween(220))
-                wings.animateTo(0f, tween(300))
+                neck.animateTo(-0.3f, tween(220))
+                neck.animateTo(0f, tween(300))
             }
         }
     }
     val body = if (voted) c.onEye else c.ink
     val detail = if (voted) c.eye else c.ink
-    Canvas(modifier) { drawVoteOwl(voted, body, detail, blink.value, wings.value) }
+    Canvas(modifier) { drawVoteGoose(voted, body, detail, blink.value, neck.value) }
 }
 
 /** Everything is drawn on a 24 by 24 grid and scaled, so the shapes are built once. */
 private const val GRID = 24f
 private const val STROKE = 1.6f
+private const val EYE = 1.0f
 
-private val bodyPath: Path by lazy {
+/** Head and neck: one plain tube that widens a little towards the bottom. */
+private val headPath: Path by lazy {
     Path().apply {
-        moveTo(5.0f, 2.8f)
-        lineTo(9.3f, 5.0f)
-        quadraticTo(12.0f, 4.1f, 14.7f, 5.0f)
-        lineTo(19.0f, 2.8f)
-        cubicTo(19.9f, 6.2f, 19.7f, 8.8f, 19.3f, 10.6f)
-        cubicTo(20.6f, 15.6f, 17.2f, 21.2f, 12.0f, 21.2f)
-        cubicTo(6.8f, 21.2f, 3.4f, 15.6f, 4.7f, 10.6f)
-        cubicTo(4.3f, 8.8f, 4.1f, 6.2f, 5.0f, 2.8f)
-        close()
-    }
-}
-
-/** The left wing, hanging from the shoulder at (5.6, 11.6). The right one is this one mirrored. */
-private val wingPath: Path by lazy {
-    Path().apply {
-        moveTo(5.6f, 11.6f)
-        cubicTo(2.9f, 13.2f, 3.1f, 18.0f, 7.0f, 19.4f)
-        cubicTo(7.6f, 16.8f, 7.4f, 13.6f, 5.6f, 11.6f)
+        moveTo(7.2f, 21.6f)
+        lineTo(8.0f, 8.6f)
+        cubicTo(8.0f, 6.0f, 9.7f, 4.6f, 12.0f, 4.6f)
+        cubicTo(14.3f, 4.6f, 16.0f, 6.0f, 16.0f, 8.6f)
+        lineTo(16.8f, 21.6f)
         close()
     }
 }
 
 private val beakPath: Path by lazy {
     Path().apply {
-        moveTo(10.9f, 12.4f)
-        lineTo(13.1f, 12.4f)
-        lineTo(12.0f, 14.5f)
+        moveTo(10.0f, 11.2f)
+        quadraticTo(12.0f, 9.9f, 14.0f, 11.2f)
+        quadraticTo(13.7f, 15.2f, 12.0f, 15.6f)
+        quadraticTo(10.3f, 15.2f, 10.0f, 11.2f)
         close()
     }
 }
 
-private val SHOULDER = Offset(5.6f, 11.6f)
-
 /**
- * The owl glyph. [blink] (0 open, 1 shut) squashes the eyes, [lift] swings the wings out (1) or tucks them in (negative).
- * An outline owl when not [filled]; when filled the body is [body], the eyes, beak and wings are [detail] (the pill's own colour).
+ * The goose glyph: its head and neck, with the headphones on. [blink] (0 open, 1 shut) squashes the eyes, [lift] stretches the neck up (1) or
+ * tucks it in (negative). An outline when not [filled]; when filled the head is [body] and the face is [detail] (the pill's own colour).
  */
-internal fun DrawScope.drawVoteOwl(filled: Boolean, body: Color, detail: Color, blink: Float, lift: Float) {
+internal fun DrawScope.drawVoteGoose(filled: Boolean, body: Color, detail: Color, blink: Float, lift: Float) {
     val k = size.minDimension / GRID
     val ox = (size.width - size.minDimension) / 2f
     val oy = (size.height - size.minDimension) / 2f
     scale(k, k, pivot = Offset.Zero) {
-        // The grid is drawn with its own origin moved to the centred square.
-        val dx = ox / k
-        val dy = oy / k
-        translate(dx, dy) {
-            if (filled) drawPath(bodyPath, body) else drawPath(bodyPath, body, style = Stroke(STROKE, cap = StrokeCap.Round, join = StrokeJoin.Round))
-            // Wings: filled in the detail colour when voted, a line when not; they swing about the shoulder.
-            for (mirror in listOf(false, true)) {
-                // Drawn in the left wing's space; the right one is the same picture mirrored, so the same turn swings it outwards too.
-                scale(if (mirror) -1f else 1f, 1f, pivot = Offset(GRID / 2f, 0f)) {
-                    rotate(62f * lift, pivot = SHOULDER) {
-                        if (filled) drawPath(wingPath, detail) else drawPath(wingPath, detail, style = Stroke(STROKE * 0.85f, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                    }
-                }
+        // The grid is drawn with its own origin moved to the centred square; the neck stretches from the bottom.
+        translate(ox / k, oy / k) {
+            scale(1f, 1f + 0.1f * lift, pivot = Offset(GRID / 2f, 21.6f)) {
+                if (filled) drawPath(headPath, body) else drawPath(headPath, body, style = Stroke(STROKE, cap = StrokeCap.Round, join = StrokeJoin.Round))
+                // The headphones: a band over the head and a cup each side.
+                drawArc(body, 180f, 180f, false, Offset(5.4f, 1.9f), Size(13.2f, 14f), style = Stroke(STROKE, cap = StrokeCap.Round))
+                for (x in listOf(4.0f, 17.4f)) drawRoundRect(body, Offset(x, 7.6f), Size(2.6f, 5.4f), CornerRadius(1.3f))
+                val open = (1f - blink).coerceIn(0.12f, 1f)
+                for (cx in listOf(10.4f, 13.6f)) drawOval(detail, Offset(cx - EYE, 8.4f - EYE * open), Size(2 * EYE, 2 * EYE * open))
+                drawPath(beakPath, detail)
             }
-            // Eyes: dots when outlined, bright discs with a dark pupil when filled. A blink squashes them from top and bottom.
-            val open = (1f - blink).coerceIn(0.12f, 1f)
-            val r = if (filled) 2.65f else 1.95f
-            for (cx in listOf(9.0f, 15.0f)) {
-                val cy = 10.4f
-                drawOval(detail, Offset(cx - r, cy - r * open), Size(2 * r, 2 * r * open))
-                if (filled && open > 0.4f) {
-                    val pr = 1.15f
-                    drawOval(body, Offset(cx - pr, cy - pr * open), Size(2 * pr, 2 * pr * open))
-                }
-            }
-            drawPath(beakPath, detail)
         }
     }
 }

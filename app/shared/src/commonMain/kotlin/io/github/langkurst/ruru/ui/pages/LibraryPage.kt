@@ -22,6 +22,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -425,9 +426,12 @@ private fun Controls(ui: LibraryUi, model: LibraryModel) {
                 FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
             }
             FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
-            for (tag in LibraryTags.ALL) {
-                FilterChip(tagLabel(tag), ui.tag == tag, { model.setTag(if (ui.tag == tag) null else tag) })
-            }
+            for (tag in LibraryTags.SOUND) TagChip(tag, ui, model)
+        }
+        // The kinds of music are one row that slides, so the list still starts on the first screen of a phone.
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Txt(stringResource(Res.string.library_music), Ruru.type.small, c.ink3)
+            for (tag in LibraryTags.ALL_MUSIC) TagChip(tag, ui, model)
         }
         val narrowing = !ui.showSaved && ui.owner == null
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -492,11 +496,15 @@ private fun DeskControls(ui: LibraryUi, model: LibraryModel) {
             FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
         }
         FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
-        for (tag in LibraryTags.ALL) {
-            FilterChip(tagLabel(tag), ui.tag == tag, { model.setTag(if (ui.tag == tag) null else tag) })
-        }
+        for (tag in LibraryTags.SOUND) TagChip(tag, ui, model)
+        Txt(stringResource(Res.string.library_music), Ruru.type.small, c.ink3, Modifier.padding(start = 6.dp))
+        for (tag in LibraryTags.ALL_MUSIC) TagChip(tag, ui, model)
     }
 }
+
+@Composable
+private fun TagChip(tag: String, ui: LibraryUi, model: LibraryModel) =
+    FilterChip(tagLabel(tag), ui.tag == tag, { model.setTag(if (ui.tag == tag) null else tag) })
 
 @Composable
 internal fun tagLabel(tag: String): String = when (tag) {
@@ -508,7 +516,8 @@ internal fun tagLabel(tag: String): String = when (tag) {
     "gaming" -> stringResource(Res.string.library_tag_gaming)
     "films" -> stringResource(Res.string.library_tag_films)
     "podcasts" -> stringResource(Res.string.library_tag_podcasts)
-    else -> tag
+    LibraryTags.OTHER_MUSIC -> stringResource(Res.string.library_tag_other)
+    else -> LibraryTags.MUSIC[tag] ?: tag
 }
 
 /**
@@ -585,7 +594,7 @@ private fun SortTab(label: String, chosen: Boolean, enabled: Boolean, maxLines: 
 
 /** A filter chip: pill, 30 dp tall. Chosen is the ink fill (like the main button); [removable] adds a small cross. */
 @Composable
-private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, removable: Boolean = false, hint: String? = null) {
+internal fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, removable: Boolean = false, hint: String? = null) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()

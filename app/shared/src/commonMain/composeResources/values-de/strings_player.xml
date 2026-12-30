@@ -17,5 +17,6 @@
     <string name="goose_off">Aus</string>
     <string name="goose_off_hint">Keine Gans.</string>
     <string name="goose_about">Nennt der Player das Genre, passt der Tanz dazu. Klick auf die Gans für einen anderen. Der Ton wird nicht abgehört.</string>
+    <string name="goose_music">Wenn der Player das Genre nicht nennt, tanzen zu:</string>
     <string name="goose_press">Die Gans tanzen lassen</string>
 </resources>

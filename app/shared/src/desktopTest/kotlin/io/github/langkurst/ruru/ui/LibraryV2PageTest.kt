@@ -250,6 +250,10 @@ class LibraryV2PageTest {
         assertTrue(r.has("Bass, but tidy") && !r.has("Warm evening"))
         r.click("Bass")
         r.until("tag lifted") { r.api.asked.last().tag == null && !r.library.ui.value.loading }
+        r.click("Metal")
+        r.until("music asked") { r.api.asked.last().tag == "metal" && !r.library.ui.value.loading }
+        r.click("Metal")
+        r.until("music lifted") { r.api.asked.last().tag == null && !r.library.ui.value.loading }
         r.click("Shared by Aroha. Show more from this person")
         r.until("owner asked") { r.api.asked.last().owner == ownerA && !r.library.ui.value.loading }
         assertTrue(r.has("More from Aroha. Remove filter"))

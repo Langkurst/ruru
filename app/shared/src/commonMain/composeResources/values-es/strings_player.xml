@@ -17,5 +17,6 @@
     <string name="goose_off">No</string>
     <string name="goose_off_hint">Sin ganso.</string>
     <string name="goose_about">Si el reproductor indica el género, el baile va a juego. Pulsa el ganso para cambiarlo. No escucha el sonido.</string>
+    <string name="goose_music">Si el reproductor no indica el género, bailar:</string>
     <string name="goose_press">Hacer bailar al ganso</string>
 </resources>

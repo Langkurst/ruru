@@ -17,5 +17,6 @@
     <string name="goose_off">Off</string>
     <string name="goose_off_hint">No goose.</string>
     <string name="goose_about">When your player says the genre, the dance fits it. Press the goose for another. It doesn't listen to the sound.</string>
+    <string name="goose_music">If the genre is missing, dance to:</string>
     <string name="goose_press">Make the goose dance</string>
 </resources>
