@@ -36,7 +36,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.util.Locale
 import java.util.concurrent.ExecutionException
-import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -81,7 +80,7 @@ class PlayerBarTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val model = AppModel(DemoPlatform(), scope, startInDemo = true)
         model.start()
-        val ui = Executors.newSingleThreadExecutor { Thread(it, "player-bar-test-ui").apply { isDaemon = true } }
+        val ui = uiThread()
         val before = NowPlayingHub.demoSource
         NowPlayingHub.demoSource = fake
         try {

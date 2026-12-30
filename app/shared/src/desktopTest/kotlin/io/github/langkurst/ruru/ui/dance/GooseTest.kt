@@ -88,6 +88,29 @@ class GooseTest {
         }
     }
 
+    /** Plays the loop in LiveGoose against a frame clock of [clock] Hz: frames drawn and frames asked for in ten seconds. */
+    private fun gate(clock: Int, fps: Int): Pair<Int, Int> {
+        val gate = FrameGate(); val tick = 1.0 / clock
+        var time = 0.0; var last = 0.0; var drawn = 0; var asked = 0
+        while (time < 10.0) {
+            time = (kotlin.math.floor(time / tick + 1e-6) + 1) * tick; asked++
+            if (!gate.due((time - last).toFloat(), fps)) continue
+            last = time; drawn++
+            time += gate.restMs(fps) / 1000.0
+        }
+        return drawn to asked
+    }
+
+    @Test
+    fun aFastFrameClockIsOnlyAskedForTheFramesTheScreenShows() {
+        for ((clock, fps) in listOf(240 to 60, 240 to 240, 240 to 144, 144 to 60, 120 to 60, 60 to 60, 240 to 30, 60 to 30, 144 to 144)) {
+            val (drawn, asked) = gate(clock, fps)
+            assertTrue(drawn >= fps * 10 - 10, "$clock Hz clock, $fps wanted: $drawn drawn in ten seconds")
+            assertTrue(drawn < fps * 10 * 1.9, "$clock Hz clock, $fps wanted: $drawn drawn in ten seconds")
+            assertTrue(asked <= drawn * 1.05 + 5, "$clock Hz clock, $fps wanted: $asked asked for, $drawn drawn")
+        }
+    }
+
     @Test
     fun aSlowDeviceGetsFewerFramesThenAStillGoose() {
         val keeper = PaceKeeper()

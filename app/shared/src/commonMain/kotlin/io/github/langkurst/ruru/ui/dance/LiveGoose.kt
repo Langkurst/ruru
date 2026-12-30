@@ -15,6 +15,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -87,6 +88,29 @@ internal class PaceKeeper(start: Pace = Pace.Best) {
     fun rest() { time = 0f; frames = 0; bad = 0 }
 }
 
+/** How many frames a second the screen under the window shows. The desktop app says so; elsewhere the frame clock already runs at the screen's own pace. */
+val LocalScreenHz = staticCompositionLocalOf { Pace.Best.fps }
+
+/**
+ * Picks the frames to draw when the frame clock is faster than wanted. With a 240 Hz and a 60 Hz screen on one computer, Windows runs the clock at 240 for
+ * both, and asking for a frame draws the whole window, so [restMs] says how long to ask for none.
+ */
+internal class FrameGate {
+    private var tick = Float.MAX_VALUE
+
+    /** Whether a frame [gap] seconds after the last one drawn is due at [fps]. */
+    fun due(gap: Float, fps: Int): Boolean {
+        if (gap > .002f) tick = minOf(tick, gap)
+        return !faster(fps) || gap >= 1f / fps - minOf(.004f, tick * .6f)
+    }
+
+    /** How long to rest after drawing a frame: until just before the clock's tick the next one is due on. 0 when the clock is no faster than [fps]. */
+    fun restMs(fps: Int): Long = if (faster(fps)) ((1f / fps - tick * .75f) * 1000).toLong() else 0
+
+    /** Only a clock about twice as fast can skip ticks and still keep up: 240 can't show 144 evenly, so it draws them all. */
+    private fun faster(fps: Int) = tick * 1.9f < 1f / fps
+}
+
 /** The goose, read once for the whole app, and what this device can keep up with. */
 private object GooseKit {
     val keeper = PaceKeeper()
@@ -144,6 +168,7 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
     if (mode == GooseMode.Off) return
     val reduce = LocalReduceMotion.current
     val rests = LocalClockRests.current
+    val screen by rememberUpdatedState(LocalScreenHz.current)
     val keeper = GooseKit.keeper
     var picked by remember(song, mode) { mutableStateOf<String?>(null) }
     var showOff by remember { mutableIntStateOf(0) }
@@ -184,18 +209,18 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
                 // Standing still: one drawing each time something changes.
                 if (!live) return@collectLatest snapshotFlow { act to unit }.collect { show(0f) }
                 keeper.rest()
+                val gate = FrameGate()
                 var last = withFrameNanos { it }
                 while (true) {
-                    val began = TimeSource.Monotonic.markNow()
-                    val fps = if (act.music) keeper.pace.fps else minOf(keeper.pace.fps, IDLE_FPS)
+                    val fps = minOf(if (act.music) keeper.pace.fps else IDLE_FPS, keeper.pace.fps, screen)
                     val now = withFrameNanos { it }
+                    val began = TimeSource.Monotonic.markNow()
                     val gap = (now - last) / 1e9f
-                    if (gap < 1f / fps - .004f) continue
+                    if (!gate.due(gap, fps)) continue
                     last = now
                     keeper.frame(gap, fps)
                     show(gap.coerceAtMost(.1f))
-                    // Asking for a frame draws the whole window, so a fast screen is not asked for the ones the goose would skip.
-                    if (rests && fps <= 30) (1000L / fps - 6L - began.elapsedNow().inWholeMilliseconds).let { if (it > 0) delay(it) }
+                    if (rests) (gate.restMs(fps) - began.elapsedNow().inWholeMilliseconds).let { if (it > 0) delay(it) }
                 }
             }
         }

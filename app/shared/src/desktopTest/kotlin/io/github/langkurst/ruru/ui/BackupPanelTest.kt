@@ -28,7 +28,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.util.Locale
 import java.util.concurrent.ExecutionException
-import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -74,7 +73,7 @@ class BackupPanelTest {
         val store = MemorySettingsStore()
         val backup = BackupModel(store, files, scope, reload = {}, today = { "2026-12-01" })
         model.start()
-        val ui = Executors.newSingleThreadExecutor { Thread(it, "backup-panel-test-ui").apply { isDaemon = true } }
+        val ui = uiThread()
         try {
             runBlocking { withTimeout(20_000) { model.controller.value.state.first { it.phase == Phase.Connected } } }
             return ui.submit<T> {
