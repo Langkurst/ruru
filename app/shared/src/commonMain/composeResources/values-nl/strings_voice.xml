@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_spoken_battery">Batterijniveau hardop zeggen</string>
+    <string name="desktop_spoken_battery_hint">Als je koptelefoon verbinding maakt, zegt een stem hoeveel batterij er over is en met welke apparaten hij verbonden is. Standaard uit.</string>
+    <string name="tray_say_battery">Batterijniveau zeggen</string>
+    <string name="spoken_battery">Batterij %1$d procent.</string>
+    <string name="spoken_battery_device">Batterij %1$d procent. Verbonden met %2$s.</string>
+    <string name="spoken_battery_devices">Batterij %1$d procent. Verbonden met %2$s en %3$s.</string>
+</resources>

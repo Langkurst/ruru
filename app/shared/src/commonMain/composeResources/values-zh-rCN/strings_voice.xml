@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_spoken_battery">语音播报电量</string>
+    <string name="desktop_spoken_battery_hint">耳机连接时,语音会播报剩余电量和已连接的设备。默认关闭。</string>
+    <string name="tray_say_battery">播报电量</string>
+    <string name="spoken_battery">电量百分之%1$d。</string>
+    <string name="spoken_battery_device">电量百分之%1$d。已连接到%2$s。</string>
+    <string name="spoken_battery_devices">电量百分之%1$d。已连接到%2$s和%3$s。</string>
+</resources>

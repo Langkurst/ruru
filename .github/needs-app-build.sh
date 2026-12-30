@@ -13,7 +13,7 @@ while IFS= read -r f; do
     docs/*|shots/*|site/*|site-src/*|library/*|functions/*) ;;
     # The drawings and scripts behind the website. The icons the apps use are directly in art/, and still build.
     art/owl/*|art/night/*|art/web/*|third_party/*/OFL.txt|.gitignore) ;;
-    .github/ISSUE_TEMPLATE/*|.github/FUNDING.yml|.github/dependabot.yml|.github/workflows/github-page.yml) ;;
+    .github/ISSUE_TEMPLATE/*|.github/FUNDING.yml|.github/dependabot.yml|.github/workflows/github-page.yml|.github/workflows/publish-site.yml|.github/publish.mjs) ;;
     *) echo "apps=true"; exit 0 ;;
   esac
 done <<< "$files"

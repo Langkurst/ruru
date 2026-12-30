@@ -417,6 +417,11 @@ check('reveal.js leaves everything visible with reduced motion', reveal({ reduce
 check('reveal.js leaves everything visible without IntersectionObserver', reveal({ observer: false }) === false);
 check('reveal.js leaves everything visible with ?static', reveal({ search: '?static' }) === false);
 
+// ---- without 404.html the host answers a wrong address with the home page and broken styles, because the home page's links are relative
+{
+  const nf = fs.existsSync(path.join(site, '404.html')) ? fs.readFileSync(path.join(site, '404.html'), 'utf8') : '';
+  check('a wrong address gets its own page, not indexed, with every link from the root', /noindex/.test(nf) && /<h1/.test(nf) && [...nf.matchAll(/(?:href|src)="([^"]+)"/g)].every((m) => m[1].startsWith('/')));
+}
 // Copy rules that need no judgement: no em or en dashes, no exclamation marks, in any language file.
 for (const f of fs.readdirSync(path.join(here, 'i18n')).filter((n) => n.endsWith('.json'))) {
   const data = JSON.parse(fs.readFileSync(path.join(here, 'i18n', f), 'utf8'));

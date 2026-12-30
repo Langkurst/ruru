@@ -27,7 +27,6 @@ import kotlinx.coroutines.withTimeout
 import java.io.File
 import java.util.Locale
 import java.util.concurrent.ExecutionException
-import java.util.concurrent.Executors
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -69,7 +68,7 @@ class BrandControlsTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val model = AppModel(UnsupportedPlatform("test"), scope, startInDemo = true, demoFamily = family)
         model.start()
-        val ui = Executors.newSingleThreadExecutor { Thread(it, "brand-controls-test-ui").apply { isDaemon = true } }
+        val ui = uiThread()
         try {
             runBlocking {
                 withTimeout(20_000) { model.controller.value.state.first { it.phase == Phase.Connected && (!expectControls || it.headset.vendorControls.isNotEmpty()) } }
@@ -279,31 +278,23 @@ class BrandControlsTest {
             val bands = (0..4).map { VendorControl("band$it", "B$it", value = 0, range = -6..6, unit = "dB") }
             assertTrue(planBrandRows(bands).single() is BrandRow.Bands, "five bands with one range are one block")
             assertTrue(planBrandRows(bands.take(2)).all { it is BrandRow.Single }, "two levels are ordinary rows")
-            val ui = Executors.newSingleThreadExecutor { Thread(it, "brand-odd-test-ui").apply { isDaemon = true } }
+            // Already on the thread that owns scenes: withApp runs this there.
+            val scene = try {
+                ImageComposeScene(width = 500, height = 900, density = Density(1f), coroutineContext = uiThread().asCoroutineDispatcher()) {
+                    RuruTheme(dark = true) { Panel("Odd") { BrandRows(odd + bands, model.controller.value) } }
+                }
+            } catch (e: UnsatisfiedLinkError) {
+                return@withApp
+            }
             try {
-                ui.submit {
-                    val scene = try {
-                        ImageComposeScene(width = 500, height = 900, density = Density(1f), coroutineContext = ui.asCoroutineDispatcher()) {
-                            RuruTheme(dark = true) { Panel("Odd") { BrandRows(odd + bands, model.controller.value) } }
-                        }
-                    } catch (e: UnsatisfiedLinkError) {
-                        return@submit
-                    }
-                    try {
-                        scene.frames()
-                        val shown = read(scene).texts
-                        for (t in listOf("No answer switch", "Off row", "Why it is off".let { "Needs noise cancelling on" }, "Read only row", "Two", "Not reported", "Level", "Long list")) {
-                            assertTrue(shown.contains(t), "'$t' is not drawn: $shown")
-                        }
-                        assertEquals(5, shown.count { it == "0 dB" }, "each band shows its value")
-                    } finally {
-                        scene.close()
-                    }
-                }.get()
-            } catch (e: ExecutionException) {
-                throw e.cause ?: e
+                scene.frames()
+                val shown = read(scene).texts
+                for (t in listOf("No answer switch", "Off row", "Why it is off".let { "Needs noise cancelling on" }, "Read only row", "Two", "Not reported", "Level", "Long list")) {
+                    assertTrue(shown.contains(t), "'$t' is not drawn: $shown")
+                }
+                assertEquals(5, shown.count { it == "0 dB" }, "each band shows its value")
             } finally {
-                ui.shutdown()
+                scene.close()
             }
         }
     }
