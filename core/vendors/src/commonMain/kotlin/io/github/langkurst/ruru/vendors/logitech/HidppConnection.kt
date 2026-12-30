@@ -116,14 +116,14 @@ class HidppConnection(
             reader.start()
             if (!guard.isAllowed(request)) {
                 LogitechLog.w("refused -> $request")
-                throw HeadphoneCommandException("Wubwob doesn't send that command to Logitech headsets ($request)")
+                throw HeadphoneCommandException("Ruru doesn't send that command to Logitech headsets ($request)")
             }
             var busyLeft = BUSY_RETRIES
             var tries = 0
             while (tries < attempts) {
                 if (!isOpen) throw HeadphoneCommandException(NOT_CONNECTED)
                 val sent = request.withSoftwareId(nextSoftwareId())
-                if (!guard.isAllowed(sent)) throw HeadphoneCommandException("Wubwob doesn't send that command to Logitech headsets ($request)")
+                if (!guard.isAllowed(sent)) throw HeadphoneCommandException("Ruru doesn't send that command to Logitech headsets ($request)")
                 val answer = CompletableDeferred<HidppReport>()
                 waiting = sent to answer
                 try {

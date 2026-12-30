@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sennheiser headphones: the titles of the settings Wubwob draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
+    <!-- Sennheiser headphones: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
     <string name="vendor_sennheiser_adaptive">Adaptieve ruisonderdrukking</string>
     <string name="vendor_sennheiser_adaptive_hint">Past de onderdrukking aan je omgeving aan</string>
     <string name="vendor_sennheiser_anti_wind">Anti-wind</string>
@@ -37,5 +37,5 @@
 
     <!-- Notes -->
     <string name="sennheiser_note_experimental">Experimenteel: gebouwd op gepubliceerd onderzoek en een virtuele headset, nog niet getest op echte hardware.</string>
-    <string name="sennheiser_note_no_features">Experimenteel: deze koptelefoon gaf zijn functies niet door, dus Wubwob leest niets meer en stuurt niets.</string>
+    <string name="sennheiser_note_no_features">Experimenteel: deze koptelefoon gaf zijn functies niet door, dus Ruru leest niets meer en stuurt niets.</string>
 </resources>

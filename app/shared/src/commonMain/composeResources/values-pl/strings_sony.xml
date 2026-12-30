@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Słuchawki Sony, polski: tytuły ustawień, które Wubwob pokazuje dla nich (klucz = vendor_ plus identyfikator kontrolki), opcje i uwagi. -->
+    <!-- Słuchawki Sony, polski: tytuły ustawień, które Ruru pokazuje dla nich (klucz = vendor_ plus identyfikator kontrolki), opcje i uwagi. -->
     <string name="vendor_sony_ambient_level">Poziom dźwięku otoczenia</string>
     <string name="vendor_sony_ambient_level_hint">Ile dźwięków z otoczenia słyszysz w trybie dźwięku otoczenia</string>
     <string name="vendor_sony_focus_on_voice">Skupienie na głosach</string>
@@ -28,6 +28,6 @@
 
     <!-- Uwagi i problemy -->
     <string name="sony_note_experimental">Eksperymentalne: zbudowane na podstawie opublikowanych badań i wirtualnych słuchawek, jeszcze niewypróbowane na prawdziwym sprzęcie.</string>
-    <string name="sony_note_read_only">Eksperymentalne, tylko odczyt: te słuchawki Sony zgłaszają wersję protokołu, której Wubwob nie zna, więc tylko odczytuje ich ustawienia.</string>
-    <string name="sony_v1_only">Te słuchawki Sony używają starszego protokołu Sony (MDR v1), którym Wubwob nie steruje.</string>
+    <string name="sony_note_read_only">Eksperymentalne, tylko odczyt: te słuchawki Sony zgłaszają wersję protokołu, której Ruru nie zna, więc tylko odczytuje ich ustawienia.</string>
+    <string name="sony_v1_only">Te słuchawki Sony używają starszego protokołu Sony (MDR v1), którym Ruru nie steruje.</string>
 </resources>

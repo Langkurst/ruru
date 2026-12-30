@@ -6,7 +6,7 @@
     <string name="desktop_music_visuals">Efekty wizualne do muzyki</string>
     <string name="desktop_music_visuals_hint">Powolne linie przesuwają się po odtwarzaczu, gdy gra utwór. Dźwięk nie jest podsłuchiwany. Domyślnie wyłączone.</string>
     <string name="desktop_mini_player">Mini odtwarzacz po zminimalizowaniu</string>
-    <string name="desktop_mini_player_hint">Mały odtwarzacz pojawia się w rogu ekranu, gdy Wubwob jest zminimalizowane. Nigdy nie przejmuje fokusu klawiatury.</string>
+    <string name="desktop_mini_player_hint">Mały odtwarzacz pojawia się w rogu ekranu, gdy Ruru jest zminimalizowane. Nigdy nie przejmuje fokusu klawiatury.</string>
     <string name="goose">Gęś</string>
     <string name="goose_auto">Auto</string>
     <string name="goose_auto_hint">Słucha i od czasu do czasu tańczy.</string>
@@ -19,4 +19,10 @@
     <string name="goose_about">Gdy odtwarzacz podaje gatunek, taniec do niego pasuje. Kliknij gęś, aby go zmienić. Dźwięk nie jest podsłuchiwany.</string>
     <string name="goose_music">Gdy odtwarzacz nie podaje gatunku, tańcz do:</string>
     <string name="goose_press">Niech gęś zatańczy</string>
+    <string name="low_title">Tryb dla słabszych urządzeń</string>
+    <string name="low_on">Wł.</string>
+    <string name="low_auto_hint">Włącza się sam, gdy to urządzenie nie nadąża.</string>
+    <string name="low_auto_now">Teraz włączony, bo to urządzenie nie nadążało.</string>
+    <string name="low_on_hint">Gęś porusza się w mniejszej liczbie klatek, co mniej obciąża to urządzenie.</string>
+    <string name="low_off_hint">Gęś porusza się tak płynnie, jak pozwala ekran, nawet jeśli to urządzenie ma z tym kłopot.</string>
 </resources>

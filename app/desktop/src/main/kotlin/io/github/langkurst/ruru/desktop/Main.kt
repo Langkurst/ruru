@@ -226,12 +226,14 @@ fun main(args: Array<String>) {
     }
     // Saving and restoring the settings. A restored equaliser is read again at once (if its model exists; otherwise it reads the store when first made); the night runner watches the store.
     val backup = BackupModel(createSettingsStore(), DesktopEqFiles(), scope, reload = { if (proEq.isInitialized()) proEq.value?.reloadFromStore() })
+    // Says the battery level when the headphones connect, once the person has turned that on.
+    val voice = BatteryVoice(model, scope).also { it.start() }
     var trayMenu: TrayMenu? = null
     // The profile library: asked for only when the person presses Browse (and an upvote sent only when they press Upvote), through the
     // updater's one HTTP file. Making these opens no connection.
     val library = createLibraryModel(scope)
     val drops = FileDropState()
-    val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, library, drops, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
+    val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, library, drops, voice, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
     show.set(window::open)
     // A test aid for timing the close (see HandoverCheck): RURU_QUIT_AFTER=<milliseconds>:<file> quits like the tray's Quit
     // after that long and first writes the moment it began to the file. Not set in normal use.
@@ -246,8 +248,8 @@ fun main(args: Array<String>) {
 
     if (hasTray) {
         // Windows draws the tray menu in the app's own look (a small window); the other systems keep their own menu.
-        val themed = if (os.startsWith("Windows")) TrayPopupHost(model, window::open, quit, onFailure = { trayMenu?.useSystemMenu() }) else null
-        trayMenu = TrayMenu(model, scope, onOpen = window::open, onQuit = quit, popupHost = themed).also { it.install() }
+        val themed = if (os.startsWith("Windows")) TrayPopupHost(model, window::open, quit, voice, onFailure = { trayMenu?.useSystemMenu() }) else null
+        trayMenu = TrayMenu(model, scope, onOpen = window::open, onQuit = quit, voice = voice, popupHost = themed).also { it.install() }
         if ("--hidden" !in args || openedProfile) window.open()
     } else {
         // No tray (some Linux desktops): the window is the app, and closing it quits.
@@ -297,6 +299,7 @@ private class WindowHost(
     private val hasTray: Boolean,
     private val library: io.github.langkurst.ruru.app.eq.LibraryModel,
     private val drops: FileDropState,
+    private val voice: BatteryVoice,
     private val onQuit: () -> Unit,
     private val onFirstTrayClose: () -> Unit,
     private val exitAfterFirstFrame: Boolean = false,
@@ -306,7 +309,7 @@ private class WindowHost(
     @Volatile private var taskbarSink: WinTaskbarButtons? = null
     private val memory = WindowMemory()
     private val reduceMotion = os.startsWith("Windows") && !WinSystem.animationsEnabled()
-    private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray), musicVisualsSwitch(MusicVisualsPreference()), MiniPlayerSetting.switch)
+    private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray), voice.switchOrNull(), musicVisualsSwitch(MusicVisualsPreference()), MiniPlayerSetting.switch)
 
     @Volatile
     private var frame: Frame? = null
@@ -386,7 +389,7 @@ private class WindowHost(
             Window(
                 visible = ready,
                 onCloseRequest = requestClose,
-                title = "Wubwob",
+                title = "Ruru",
                 icon = OwlPainter(),
                 state = state,
                 undecorated = kind == ChromeKind.Windows,

@@ -333,7 +333,7 @@ class SennheiserSession(
     private fun Map<Int, Int>.describe(): String = entries.joinToString(" ") { "${it.key}v${it.value}" }
 
     companion object {
-        const val UNSUPPORTED = "Wubwob's Sennheiser support doesn't have that setting"
+        const val UNSUPPORTED = "Ruru's Sennheiser support doesn't have that setting"
         const val EQ_UNSUPPORTED = "These headphones' EQ needs newer firmware: update them with Sennheiser's app first"
 
         /** The probe's waits: a normal one, then a longer one (some headsets are slow to wake). */

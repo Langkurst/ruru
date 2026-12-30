@@ -1,12 +1,12 @@
-// Small touches on the home page: the headline rising word by word, the library drum turning with the scroll (only where the
-// browser has no scroll-driven CSS), the night ruler, and the cards tilting toward the pointer.
-// The page is complete without this script. Reduced motion skips the headline, the drum's turning and the tilt, and moves the
+// Small touches on the home page: the headline rising word by word, the night ruler, and the feature panels tilting toward the
+// pointer.
+// The page is complete without this script. Reduced motion skips the headline and the tilt, and moves the
 // night band without easing (and it is followed if the setting changes while the page is open); ?static skips everything
 // that moves by itself.
 (function () {
   "use strict";
 
-  // Compose-style springs (mass 1): snap for following a pointer, settle for coming to rest. The same step as hero.js.
+  // Compose-style springs (mass 1): snap for following a pointer, settle for coming to rest. 
   var SNAP = { k: 840, c: 2 * 0.97 * Math.sqrt(840) };
   var SETTLE = { k: 320, c: 2 * 0.95 * Math.sqrt(320) };
   function spring(s, target, p, dt) {
@@ -53,37 +53,6 @@
       })(h);
     } catch (e) { /* the headline stays as it is */ }
     h.classList.add("sp");
-  }
-
-  // The library drum turns with the scroll. Browsers with scroll-driven CSS do it in styles.css; for the rest this sets --turn
-  // from where the drum is on the screen, only while it is on screen.
-  function drum() {
-    var el = d.querySelector(".drum");
-    if (!el || still) return;
-    if (win.CSS && win.CSS.supports && win.CSS.supports("animation-timeline: view()")) return;
-    var queued = 0, on = 0;
-    function update() {
-      queued = 0;
-      var r = el.getBoundingClientRect(), vh = win.innerHeight;
-      var p = Math.max(0, Math.min(1, (vh - r.top) / (vh + r.height)));
-      el.style.setProperty("--turn", ((p * 2 - 1) * 115).toFixed(1) + "deg");
-    }
-    function onScroll() { if (!queued) { queued = 1; raf(update); } }
-    function listen(yes) {
-      if (yes === !!on) return;
-      on = yes ? 1 : 0;
-      var f = yes ? "addEventListener" : "removeEventListener";
-      win[f]("scroll", onScroll, yes ? { passive: true } : undefined); win[f]("resize", onScroll);
-    }
-    var seen = 0;
-    // With reduced motion the drum stays at its finished, still position.
-    function sync() { if (reduced()) { listen(false); el.style.removeProperty("--turn"); } else if (seen) { listen(true); update(); } }
-    onReduce.push(sync);
-    if (!win.IntersectionObserver) { if (!reduced()) update(); return; }
-    new win.IntersectionObserver(function (es) {
-      seen = es[es.length - 1].isIntersecting ? 1 : 0;
-      if (!seen) listen(false); else if (!reduced()) { listen(true); update(); }
-    }).observe(el);
   }
 
   // The night ruler: 18:00 to 12:00 in 15-minute steps, with an 8-hour band for bedtime to wake. Drag it (it follows the
@@ -187,7 +156,7 @@
   }
 
   if (!reduced() && !still) headline();
-  drum(); night(); tilt();
+  night(); tilt();
   var follow = function () { onReduce.forEach(function (f) { f(); }); };
   if (reduceMq.addEventListener) reduceMq.addEventListener("change", follow);
 })();

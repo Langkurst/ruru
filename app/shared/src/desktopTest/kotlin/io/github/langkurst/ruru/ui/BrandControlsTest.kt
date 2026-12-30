@@ -83,7 +83,7 @@ class BrandControlsTest {
                     null
                 }
                 try {
-                    scene?.let { for (i in 0..10) it.render(i * 50_000_000L) }
+                    scene?.let { for (i in 0..10) it.render(i * 50_000_000L).close() }
                     block(model, scene)
                 } finally {
                     scene?.close()

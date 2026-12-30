@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Auriculares y audífonos Skullcandy, español: los títulos de los ajustes que Wubwob muestra para ellos (clave = vendor_ más el id del control), las opciones y las notas. -->
+    <!-- Auriculares y audífonos Skullcandy, español: los títulos de los ajustes que Ruru muestra para ellos (clave = vendor_ más el id del control), las opciones y las notas. -->
     <string name="vendor_skullcandy_crusher">Bajos Crusher</string>
     <string name="vendor_skullcandy_crusher_hint">Siente los bajos a través de las almohadillas</string>
     <string name="vendor_skullcandy_crusher_intensity">Intensidad de Crusher</string>

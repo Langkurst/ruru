@@ -11,7 +11,7 @@
     <string name="devices_switch">Passa a questo</string>
     <string name="devices_switch_to">Sposta l'audio su %1$s</string>
     <string name="devices_switch_hint">Il cambio funziona mentre l'altro dispositivo riproduce qualcosa.</string>
-    <string name="devices_manage_note">Wubwob sposta solo l'audio da un dispositivo all'altro. Non ne rimuove né ne dimentica mai uno. Per associare o rimuovere un dispositivo usa le impostazioni Bluetooth del sistema.</string>
+    <string name="devices_manage_note">Ruru sposta solo l'audio da un dispositivo all'altro. Non ne rimuove né ne dimentica mai uno. Per associare o rimuovere un dispositivo usa le impostazioni Bluetooth del sistema.</string>
     <string name="message_switch_needs_playback">Le cuffie non possono ancora cambiare. Avvia la riproduzione sull'altro dispositivo e riprova.</string>
     <string name="message_nothing_playing">Non c'è nulla in riproduzione da controllare. Avvia qualcosa sul computer o sul telefono e riprova.</string>
     <string name="setting_touch_controls">Controlli touch</string>
@@ -34,8 +34,8 @@
     <string name="tools_mic_finished">Fatto. Riavvia per riascoltare.</string>
     <string name="tools_mic_permission">In attesa della tua risposta sul microfono.</string>
     <string name="tool_audio_failed">L'audio si è fermato in modo inatteso.</string>
-    <string name="tool_no_output">Wubwob non può riprodurre audio su questo sistema in questo momento.</string>
-    <string name="tool_no_input">Wubwob non può usare il microfono. Controlla che nessun'altra app lo usi e che Wubwob abbia il permesso nelle impostazioni della privacy.</string>
+    <string name="tool_no_output">Ruru non può riprodurre audio su questo sistema in questo momento.</string>
+    <string name="tool_no_input">Ruru non può usare il microfono. Controlla che nessun'altra app lo usi e che Ruru abbia il permesso nelle impostazioni della privacy.</string>
     <string name="tool_mic_stopped">Il microfono si è fermato.</string>
     <string name="tool_mic_denied">La prova richiede il permesso di usare il microfono. Puoi darlo nelle impostazioni del telefono.</string>
     <string name="tool_find_no_headphones">Android non sta inviando l'audio alle cuffie, quindi il tono uscirebbe dal telefono. Riproduci qualcosa sulle cuffie e riprova.</string>

@@ -3,6 +3,7 @@ package io.github.langkurst.ruru.desktop
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,6 +42,7 @@ internal class TrayPopupHost(
     private val model: AppModel,
     private val onOpen: () -> Unit,
     private val onQuit: () -> Unit,
+    private val voice: BatteryVoice,
     private val onFailure: () -> Unit,
 ) {
     private val showing = AtomicBoolean(false)
@@ -76,7 +78,7 @@ internal class TrayPopupHost(
             Window(
                 onCloseRequest = close,
                 state = state,
-                title = "Wubwob",
+                title = "Ruru",
                 undecorated = true,
                 transparent = true,
                 resizable = false,
@@ -102,7 +104,10 @@ internal class TrayPopupHost(
                             window.toFront()
                             window.requestFocus()
                         },
-                    ) { TrayPopup(model, onOpen = onOpen, onQuit = onQuit, onClose = close) }
+                    ) {
+                        val speaks by voice.enabled.collectAsState()
+                        TrayPopup(model, onOpen = onOpen, onQuit = onQuit, onClose = close, onSayBattery = if (speaks) voice::sayNow else null)
+                    }
                 }
             }
         }

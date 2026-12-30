@@ -1,5 +1,5 @@
-name: Wubwob won't install or open
-description: The installer or the app stops before Wubwob's window appears
+name: Ruru won't install or open
+description: The installer or the app stops before Ruru's window appears
 labels: ["install"]
 body:
   - type: dropdown

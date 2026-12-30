@@ -21,8 +21,8 @@
     <string name="compat_why_no_cancelling">Estos auriculares no cancelan el ruido.</string>
     <string name="compat_why_no_wind">Wind Block no es un ajuste aparte aquí.</string>
     <string name="compat_why_no_immersive">Estos auriculares no tienen Immersive Audio.</string>
-    <string name="compat_why_battery_only">Wubwob solo puede leer la batería de estos auriculares.</string>
-    <string name="compat_why_no_link">Wubwob aún no llega a los controles de este fabricante.</string>
+    <string name="compat_why_battery_only">Ruru solo puede leer la batería de estos auriculares.</string>
+    <string name="compat_why_no_link">Ruru aún no llega a los controles de este fabricante.</string>
     <string name="compat_why_turned_off">No disponible con los ajustes actuales.</string>
     <string name="tools_lab_report_bug">Informar de un error</string>
     <string name="tools_lab_bug_copied">El informe completo está en el portapapeles. Pégalo en la página que se abrió en el navegador.</string>

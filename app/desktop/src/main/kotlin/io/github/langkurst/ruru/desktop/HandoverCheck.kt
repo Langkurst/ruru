@@ -55,7 +55,7 @@ fun main(args: Array<String>) {
     if ("--window" in args) {
         // A window that only hides when closed, like Ruru's with its tray icon.
         javax.swing.SwingUtilities.invokeAndWait {
-            javax.swing.JFrame("Wubwob handover test").apply { defaultCloseOperation = javax.swing.WindowConstants.HIDE_ON_CLOSE; setSize(320, 200); isVisible = true }
+            javax.swing.JFrame("Ruru handover test").apply { defaultCloseOperation = javax.swing.WindowConstants.HIDE_ON_CLOSE; setSize(320, 200); isVisible = true }
         }
     }
     say("JOB ${WinJobs.report()}")

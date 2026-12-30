@@ -1,11 +1,11 @@
 name: Headphones report
-description: Tell us how Wubwob works with your headphones
+description: Tell us how Ruru works with your headphones
 labels: ["headphones report"]
 body:
   - type: markdown
     attributes:
       value: |
-        A report from real headphones is how a model moves up the README's list. It takes a few minutes. The quicker way is Test my headphones, on the Tools page in Wubwob.
+        A report from real headphones is how a model moves up the README's list. It takes a few minutes. The quicker way is Test my headphones, on the Tools page in Ruru.
   - type: dropdown
     id: model
     attributes:
@@ -37,8 +37,8 @@ body:
   - type: input
     id: version
     attributes:
-      label: Wubwob version
-      description: It's at the bottom of Wubwob's window, for example 0.2.0.
+      label: Ruru version
+      description: It's at the bottom of Ruru's window, for example 0.2.0.
     validations:
       required: true
   - type: textarea
@@ -53,5 +53,5 @@ body:
     id: report
     attributes:
       label: Connection report
-      description: In Wubwob, open Tools (More on a phone), press Run scan, then Copy report, and paste it here. Bluetooth addresses and serial numbers are taken out, and so are the names of your other devices.
+      description: In Ruru, open Tools (More on a phone), press Run scan, then Copy report, and paste it here. Bluetooth addresses and serial numbers are taken out, and so are the names of your other devices.
       render: text

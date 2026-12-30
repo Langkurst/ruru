@@ -65,6 +65,12 @@ import io.github.langkurst.ruru.ui.res.goose_full_hint
 import io.github.langkurst.ruru.ui.res.goose_music
 import io.github.langkurst.ruru.ui.res.goose_off
 import io.github.langkurst.ruru.ui.res.goose_off_hint
+import io.github.langkurst.ruru.ui.res.low_auto_hint
+import io.github.langkurst.ruru.ui.res.low_auto_now
+import io.github.langkurst.ruru.ui.res.low_off_hint
+import io.github.langkurst.ruru.ui.res.low_on
+import io.github.langkurst.ruru.ui.res.low_on_hint
+import io.github.langkurst.ruru.ui.res.low_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -74,6 +80,13 @@ internal enum class GooseMode(val title: StringResource, val hint: StringResourc
     Full(Res.string.goose_full, Res.string.goose_full_hint),
     Chill(Res.string.goose_chill, Res.string.goose_chill_hint),
     Off(Res.string.goose_off, Res.string.goose_off_hint),
+}
+
+/** Low hardware mode: fewer frames for a computer or phone that can't keep up. [Auto] turns it on when that is measured, see [PaceKeeper]. */
+internal enum class LowHardware(val title: StringResource, val hint: StringResource) {
+    Auto(Res.string.goose_auto, Res.string.low_auto_hint),
+    On(Res.string.low_on, Res.string.low_on_hint),
+    Off(Res.string.goose_off, Res.string.low_off_hint),
 }
 
 /** The chosen [GooseMode], remembered between runs. */
@@ -90,8 +103,14 @@ internal class GooseChoice(private val store: SettingsStore) {
         get() = kind
         set(to) { kind = to; store.putString(MUSIC_KEY, to.orEmpty()) }
 
+    private var spare by mutableStateOf(LowHardware.entries.firstOrNull { it.name == store.getString(LOW_KEY) } ?: LowHardware.Auto)
+    var low: LowHardware
+        get() = spare
+        set(to) { spare = to; store.putString(LOW_KEY, to.name) }
+
     companion object {
         const val KEY = "goose.mode"
+        const val LOW_KEY = "goose.low"
         const val MUSIC_KEY = "goose.music"
         val shared by lazy { GooseChoice(createSettingsStore()) }
     }
@@ -109,6 +128,17 @@ internal fun GoosePanel(choice: GooseChoice = GooseChoice.shared) {
             Txt(stringResource(Res.string.goose_about), Ruru.type.small, c.ink3)
         }
         GooseMusic(choice, Modifier.padding(top = 12.dp))
+        if (choice.mode != GooseMode.Off) LowHardwareChoice(choice, Modifier.padding(top = 16.dp))
+    }
+}
+
+@Composable
+private fun LowHardwareChoice(choice: GooseChoice, modifier: Modifier) {
+    val title = stringResource(Res.string.low_title)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Txt(title, Ruru.type.small, Ruru.colors.ink2)
+        Segmented(LowHardware.entries.map { it to stringResource(it.title) }, choice.low, { choice.low = it }, title)
+        Txt(stringResource(if (choice.low == LowHardware.Auto && gooseSlowed) Res.string.low_auto_now else choice.low.hint), Ruru.type.small, Ruru.colors.ink2)
     }
 }
 

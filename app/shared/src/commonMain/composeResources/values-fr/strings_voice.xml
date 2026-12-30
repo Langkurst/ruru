@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_spoken_battery">Annoncer la batterie à voix haute</string>
+    <string name="desktop_spoken_battery_hint">À la connexion du casque, une voix indique la batterie restante et les appareils connectés. Désactivé par défaut.</string>
+    <string name="tray_say_battery">Annoncer la batterie</string>
+    <string name="spoken_battery">Batterie à %1$d pour cent.</string>
+    <string name="spoken_battery_device">Batterie à %1$d pour cent. Connecté à %2$s.</string>
+    <string name="spoken_battery_devices">Batterie à %1$d pour cent. Connecté à %2$s et à %3$s.</string>
+</resources>

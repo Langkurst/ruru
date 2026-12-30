@@ -200,8 +200,8 @@ object SoundcoreStateReader {
         var autoOffIndex: Map<String, Int> = emptyMap()
         var writable = false
         var note: String? = when {
-            layout == null -> "Wubwob reads this model's battery and firmware; its settings aren't mapped yet."
-            !layout.writable -> "Noise cancelling is shown but Wubwob can't change it on this model yet."
+            layout == null -> "Ruru reads this model's battery and firmware; its settings aren't mapped yet."
+            !layout.writable -> "Noise cancelling is shown but Ruru can't change it on this model yet."
             else -> null
         }
 
@@ -227,7 +227,7 @@ object SoundcoreStateReader {
                 val ok = modes != null && sizeOk && lengthRule != false && serialOk
                 writable = ok
                 if (!ok) {
-                    note = "This doesn't match the layout Wubwob knows for the ${model.displayName.removePrefix("Soundcore ")} " +
+                    note = "This doesn't match the layout Ruru knows for the ${model.displayName.removePrefix("Soundcore ")} " +
                         "(another firmware, or a different model), so its settings are read-only."
                 }
             }
@@ -287,7 +287,7 @@ object SoundcoreStateReader {
             charging = combine(listOf(charging(3), charging(4))),
             firmwareLeft = firmware(5), firmwareRight = firmware(6), caseFirmware = firmware(9), serial = serial,
             ambient = ambient, modes = null, settings = emptyMap(), writable = false,
-            note = "Wubwob reads this model's battery, firmware and sound mode; its write commands aren't documented yet.",
+            note = "Ruru reads this model's battery, firmware and sound mode; its write commands aren't documented yet.",
         )
     }
 }

@@ -10,13 +10,13 @@
     <string name="eq_profile_imported">Importé</string>
     <string name="eq_profile_imported_named">Importé : %1$s</string>
     <string name="eq_profile_made_on">Créé avec %1$s</string>
-    <string name="eq_profile_bad">Wubwob n'a pas pu lire cela. Il faut un fichier ou un code d'égaliseur Wubwob. Rien n'a été modifié.</string>
-    <string name="eq_profile_newer">Ce profil vient d'une version plus récente de Wubwob. Mettez Wubwob à jour pour l'utiliser. Rien n'a été modifié.</string>
-    <string name="eq_profile_big">C'est beaucoup trop gros pour un profil d'égaliseur, Wubwob n'y a donc pas touché.</string>
-    <string name="eq_profile_bands">Ce profil a plus de bandes que Wubwob n'en gère, rien n'a donc été modifié.</string>
+    <string name="eq_profile_bad">Ruru n'a pas pu lire cela. Il faut un fichier ou un code d'égaliseur Ruru. Rien n'a été modifié.</string>
+    <string name="eq_profile_newer">Ce profil vient d'une version plus récente de Ruru. Mettez Ruru à jour pour l'utiliser. Rien n'a été modifié.</string>
+    <string name="eq_profile_big">C'est beaucoup trop gros pour un profil d'égaliseur, Ruru n'y a donc pas touché.</string>
+    <string name="eq_profile_bands">Ce profil a plus de bandes que Ruru n'en gère, rien n'a donc été modifié.</string>
     <string name="eq_profile_range">Ce profil contient une valeur hors des limites de l'égaliseur, rien n'a donc été modifié.</string>
-    <string name="eq_profile_clipboard_none">Il n'y a pas de code Wubwob dans le presse-papiers. Copiez-en un, puis réessayez.</string>
+    <string name="eq_profile_clipboard_none">Il n'y a pas de code Ruru dans le presse-papiers. Copiez-en un, puis réessayez.</string>
     <string name="eq_profile_device_hint">Copiez un code pour partager ces trois réglages, ou collez-en un pour l'utiliser.</string>
-    <string name="eq_profile_device_matched">Ce profil a été fait pour l'égaliseur complet. Wubwob l'a adapté aux graves, aux médiums et aux aigus du mieux possible.</string>
+    <string name="eq_profile_device_matched">Ce profil a été fait pour l'égaliseur complet. Ruru l'a adapté aux graves, aux médiums et aux aigus du mieux possible.</string>
     <string name="eq_profile_device_share">Partager ce son</string>
 </resources>

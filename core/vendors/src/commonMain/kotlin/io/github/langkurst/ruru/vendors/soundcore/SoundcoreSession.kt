@@ -138,7 +138,7 @@ class SoundcoreSession(
     private fun applyState(body: ByteArray) {
         val m = model ?: conn.model ?: SoundcoreStateReader.identify(body)
         if (m == null) {
-            SoundcoreLog.w("state of ${body.size} bytes names no Soundcore model Wubwob drives")
+            SoundcoreLog.w("state of ${body.size} bytes names no Soundcore model Ruru drives")
             return
         }
         if (model != m) {
@@ -315,8 +315,8 @@ class SoundcoreSession(
         /** The key of the explained refusal for a Soundcore whose state names no model Ruru drives. */
         const val UNKNOWN_MODEL = "soundcore_unknown_model"
 
-        const val UNSUPPORTED = "Wubwob's Soundcore support doesn't have that setting on these earbuds yet"
-        const val NOT_APPLIED = "The earbuds acknowledged that but didn't change. Their firmware may differ from the layout Wubwob knows."
+        const val UNSUPPORTED = "Ruru's Soundcore support doesn't have that setting on these earbuds yet"
+        const val NOT_APPLIED = "The earbuds acknowledged that but didn't change. Their firmware may differ from the layout Ruru knows."
         private const val SESSION_INIT_GAP_MS = 300L
         private const val VERIFY_DELAY_MS = 500L
     }

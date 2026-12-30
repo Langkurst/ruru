@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Soundcore 이어폰·헤드폰, 한국어: Wubwob이 보여 주는 설정 제목(키 = vendor_ + 컨트롤 ID), 선택지, 안내 문구. -->
+    <!-- Soundcore 이어폰·헤드폰, 한국어: Ruru가 보여 주는 설정 제목(키 = vendor_ + 컨트롤 ID), 선택지, 안내 문구. -->
     <string name="vendor_soundcore_anc">노이즈 캔슬링</string>
     <string name="vendor_soundcore_listening_mode">청취 모드</string>
     <string name="vendor_soundcore_listening_mode_hint">로컬 사운드: 이어폰이 내장된 수면 사운드를 재생하며 휴대폰이 필요 없습니다</string>
@@ -51,8 +51,8 @@
 
     <!-- 안내와 문제 -->
     <string name="soundcore_note_experimental">실험적: 공개된 연구와 가상 헤드셋을 바탕으로 만들었으며 실제 기기에서는 아직 시험하지 않았습니다.</string>
-    <string name="soundcore_note_read_only">실험적, 읽기 전용: Wubwob이 이 Soundcore 설정을 바꿀 수 없거나 알고 있는 구성과 맞지 않아 읽기만 합니다.</string>
-    <string name="soundcore_note_battery_only">실험적, 읽기 전용: Wubwob은 이 Soundcore 모델의 배터리와 펌웨어를 읽습니다. 설정은 아직 지원하지 않습니다.</string>
-    <string name="soundcore_note_unreadable">실험적, 읽기 전용: 이 Soundcore 헤드폰은 연결되었지만 상태가 Wubwob이 아는 어떤 구성과도 맞지 않아 아무것도 표시하거나 바꾸지 않습니다.</string>
-    <string name="soundcore_unknown_model">이 Soundcore 헤드폰이 보낸 상태를 Wubwob이 제어하는 어느 모델과도 연결할 수 없습니다.</string>
+    <string name="soundcore_note_read_only">실험적, 읽기 전용: Ruru가 이 Soundcore 설정을 바꿀 수 없거나 알고 있는 구성과 맞지 않아 읽기만 합니다.</string>
+    <string name="soundcore_note_battery_only">실험적, 읽기 전용: Ruru는 이 Soundcore 모델의 배터리와 펌웨어를 읽습니다. 설정은 아직 지원하지 않습니다.</string>
+    <string name="soundcore_note_unreadable">실험적, 읽기 전용: 이 Soundcore 헤드폰은 연결되었지만 상태가 Ruru가 아는 어떤 구성과도 맞지 않아 아무것도 표시하거나 바꾸지 않습니다.</string>
+    <string name="soundcore_unknown_model">이 Soundcore 헤드폰이 보낸 상태를 Ruru가 제어하는 어느 모델과도 연결할 수 없습니다.</string>
 </resources>

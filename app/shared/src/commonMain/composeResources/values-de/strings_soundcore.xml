@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Soundcore-Ohrhörer und -Kopfhörer, Deutsch: Titel der Einstellungen, die Wubwob dafür zeigt (Schlüssel = vendor_ plus Steuerungs-ID), die Auswahlmöglichkeiten und die Hinweise. -->
+    <!-- Soundcore-Ohrhörer und -Kopfhörer, Deutsch: Titel der Einstellungen, die Ruru dafür zeigt (Schlüssel = vendor_ plus Steuerungs-ID), die Auswahlmöglichkeiten und die Hinweise. -->
     <string name="vendor_soundcore_anc">Geräuschunterdrückung</string>
     <string name="vendor_soundcore_listening_mode">Hörmodus</string>
     <string name="vendor_soundcore_listening_mode_hint">Lokale Klänge: Die Ohrhörer spielen eigene Schlafklänge ab, kein Telefon nötig</string>
@@ -51,8 +51,8 @@
 
     <!-- Hinweise und Probleme -->
     <string name="soundcore_note_experimental">Experimentell: nach veröffentlichter Forschung und einem virtuellen Headset gebaut, noch nicht an echter Hardware getestet.</string>
-    <string name="soundcore_note_read_only">Experimentell, nur lesend: Wubwob kann diese Soundcore-Einstellungen nicht ändern (oder sie passen nicht zum bekannten Aufbau) und liest sie daher nur.</string>
-    <string name="soundcore_note_battery_only">Experimentell, nur lesend: Wubwob liest Akku und Firmware dieses Soundcore-Modells; seine Einstellungen sind noch nicht erfasst.</string>
-    <string name="soundcore_note_unreadable">Experimentell, nur lesend: Diese Soundcore-Kopfhörer sind verbunden, aber ihr Zustand passt zu keinem Aufbau, den Wubwob kennt. Es wird nichts angezeigt oder geändert.</string>
-    <string name="soundcore_unknown_model">Diese Soundcore-Kopfhörer haben einen Zustand gesendet, den Wubwob keinem Modell zuordnen kann, das es ansteuert.</string>
+    <string name="soundcore_note_read_only">Experimentell, nur lesend: Ruru kann diese Soundcore-Einstellungen nicht ändern (oder sie passen nicht zum bekannten Aufbau) und liest sie daher nur.</string>
+    <string name="soundcore_note_battery_only">Experimentell, nur lesend: Ruru liest Akku und Firmware dieses Soundcore-Modells; seine Einstellungen sind noch nicht erfasst.</string>
+    <string name="soundcore_note_unreadable">Experimentell, nur lesend: Diese Soundcore-Kopfhörer sind verbunden, aber ihr Zustand passt zu keinem Aufbau, den Ruru kennt. Es wird nichts angezeigt oder geändert.</string>
+    <string name="soundcore_unknown_model">Diese Soundcore-Kopfhörer haben einen Zustand gesendet, den Ruru keinem Modell zuordnen kann, das es ansteuert.</string>
 </resources>

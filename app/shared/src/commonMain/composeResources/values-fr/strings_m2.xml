@@ -21,8 +21,8 @@
     <string name="compat_why_no_cancelling">Ce casque ne réduit pas le bruit.</string>
     <string name="compat_why_no_wind">Wind Block n'est pas un réglage à part ici.</string>
     <string name="compat_why_no_immersive">Ce casque n'a pas d'Immersive Audio.</string>
-    <string name="compat_why_battery_only">Wubwob ne peut lire que la batterie de ce casque.</string>
-    <string name="compat_why_no_link">Wubwob n'accède pas encore aux commandes de ce fabricant.</string>
+    <string name="compat_why_battery_only">Ruru ne peut lire que la batterie de ce casque.</string>
+    <string name="compat_why_no_link">Ruru n'accède pas encore aux commandes de ce fabricant.</string>
     <string name="compat_why_turned_off">Indisponible avec les réglages actuels.</string>
     <string name="tools_lab_report_bug">Signaler un bug</string>
     <string name="tools_lab_bug_copied">Le rapport complet est dans le presse-papiers. Collez-le dans la page ouverte dans votre navigateur.</string>

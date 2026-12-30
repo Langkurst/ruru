@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sennheiser headphones: the titles of the settings Wubwob draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
+    <!-- Sennheiser headphones: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
     <string name="vendor_sennheiser_adaptive">Adaptive noise cancelling</string>
     <string name="vendor_sennheiser_adaptive_hint">Adjusts the cancelling to your surroundings</string>
     <string name="vendor_sennheiser_anti_wind">Anti-wind</string>
@@ -37,5 +37,5 @@
 
     <!-- Notes -->
     <string name="sennheiser_note_experimental">Experimental: built from published research and a virtual headset, not yet tried on real hardware.</string>
-    <string name="sennheiser_note_no_features">Experimental: these headphones didn't list their features, so Wubwob reads nothing more and sends them nothing.</string>
+    <string name="sennheiser_note_no_features">Experimental: these headphones didn't list their features, so Ruru reads nothing more and sends them nothing.</string>
 </resources>

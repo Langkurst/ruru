@@ -196,7 +196,7 @@ class NowPlayingCardTest {
             model.page.value = DeskPage.Sound
             scene.frames()
             val shown = read(scene)
-            assertTrue(shown.texts.any { it.startsWith("Allow Wubwob to see which app is playing") }, "the explanation: ${shown.texts}")
+            assertTrue(shown.texts.any { it.startsWith("Allow Ruru to see which app is playing") }, "the explanation: ${shown.texts}")
             assertTrue(shown.texts.any { it.contains("does not read your notifications") })
             click(assertNotNull(shown.byLabel["Allow access"] ?: findByText(scene, "Allow access")))
             assertEquals(1, fake.accessRequests)
@@ -269,7 +269,7 @@ class NowPlayingCardTest {
             while ((System.nanoTime() - started) / 1e9 < seconds) {
                 Thread.sleep(40)
                 t += 40_000_000L
-                scene.render(t)
+                scene.render(t).close()
             }
             t += 16_000_000L
             return listOf(first, shot())

@@ -10,13 +10,13 @@
     <string name="eq_profile_imported">Geïmporteerd</string>
     <string name="eq_profile_imported_named">Geïmporteerd: %1$s</string>
     <string name="eq_profile_made_on">Gemaakt op %1$s</string>
-    <string name="eq_profile_bad">Wubwob kon dat niet lezen. Het moet een Wubwob-equalizerbestand of -code zijn. Er is niets veranderd.</string>
-    <string name="eq_profile_newer">Dat profiel komt uit een nieuwere versie van Wubwob. Werk Wubwob bij om het te gebruiken. Er is niets veranderd.</string>
-    <string name="eq_profile_big">Dat is veel te groot voor een equalizerprofiel, dus Wubwob heeft het met rust gelaten.</string>
-    <string name="eq_profile_bands">Dat profiel heeft meer banden dan Wubwob kan gebruiken, dus er is niets veranderd.</string>
+    <string name="eq_profile_bad">Ruru kon dat niet lezen. Het moet een Ruru-equalizerbestand of -code zijn. Er is niets veranderd.</string>
+    <string name="eq_profile_newer">Dat profiel komt uit een nieuwere versie van Ruru. Werk Ruru bij om het te gebruiken. Er is niets veranderd.</string>
+    <string name="eq_profile_big">Dat is veel te groot voor een equalizerprofiel, dus Ruru heeft het met rust gelaten.</string>
+    <string name="eq_profile_bands">Dat profiel heeft meer banden dan Ruru kan gebruiken, dus er is niets veranderd.</string>
     <string name="eq_profile_range">Dat profiel heeft een waarde buiten wat de equalizer toestaat, dus er is niets veranderd.</string>
-    <string name="eq_profile_clipboard_none">Er staat geen Wubwob-code op het klembord. Kopieer er eerst een en probeer het dan opnieuw.</string>
+    <string name="eq_profile_clipboard_none">Er staat geen Ruru-code op het klembord. Kopieer er eerst een en probeer het dan opnieuw.</string>
     <string name="eq_profile_device_hint">Kopieer een code om deze drie instellingen te delen, of plak er een om hem te gebruiken.</string>
-    <string name="eq_profile_device_matched">Dat profiel is gemaakt voor de volledige equalizer, dus Wubwob heeft het zo goed mogelijk omgezet naar Bas, Midden en Hoog.</string>
+    <string name="eq_profile_device_matched">Dat profiel is gemaakt voor de volledige equalizer, dus Ruru heeft het zo goed mogelijk omgezet naar Bas, Midden en Hoog.</string>
     <string name="eq_profile_device_share">Deze klank delen</string>
 </resources>

@@ -17,7 +17,7 @@ package io.github.langkurst.ruru.dsp
 object ApoConfigWriter {
     const val FILE_NAME = "ruru.txt"
     const val INCLUDE_LINE = "Include: $FILE_NAME"
-    const val HEADER = "# Written by Wubwob. Changes are overwritten."
+    const val HEADER = "# Written by Ruru. Changes are overwritten."
 
     private val lineBreaks = Regex("[\\r\\n]+")
 

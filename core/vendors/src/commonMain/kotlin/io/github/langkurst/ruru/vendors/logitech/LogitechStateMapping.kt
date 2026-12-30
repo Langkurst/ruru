@@ -45,12 +45,12 @@ object LogitechStateMapping {
     const val SIDETONE = "logitech_sidetone"
 
     const val SIDETONE_HINT = "How much of your own voice you hear in the headset"
-    const val READ_ONLY_REASON = "Wubwob doesn't change settings on a Logitech model it doesn't know yet"
+    const val READ_ONLY_REASON = "Ruru doesn't change settings on a Logitech model it doesn't know yet"
 
     const val SUPPORT_NOTE =
         "Experimental: built from Logitech's published HID++ documents and a virtual headset, not yet tried on real hardware."
     const val UNKNOWN_NOTE =
-        "Experimental: Wubwob doesn't know this Logitech model yet, so it shows what the headset reports and changes nothing."
+        "Experimental: Ruru doesn't know this Logitech model yet, so it shows what the headset reports and changes nothing."
     const val OFF_NOTE = "The receiver is plugged in, but the headset is off or out of range."
 
     // ---- Battery replies ------------------------------------------------------------------

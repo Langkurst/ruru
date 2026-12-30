@@ -1,23 +1,27 @@
 #!/usr/bin/env python3
-"""Puts the app's new name wherever a person reads it. Safe to run again, for example after merging a branch written before the rename.
+"""Changes the app's name wherever a person reads it. Safe to run again, for example after merging a branch written before the rename.
 
-What keeps the old name on purpose, because installed copies look for it: Ruru.exe, Ruru.app, the install folder and data folders, the download
+What keeps the name Ruru on purpose, because installed copies look for it: Ruru.exe, Ruru.app, the install folder and data folders, the download
 file names (Ruru-x.y.z-setup.exe), the .ruru-eq file type, ruru:// links, the package id, the "Start with Windows" entry and the upgrade ids.
 
-Usage:  python tools/rename/rename.py [--check]     --check changes nothing and fails if something is left to rename
+Usage:  python tools/rename/rename.py <old> <new> [--check]     --check changes nothing and fails if something is left to rename
+The app is called Ruru now, and the lines below are written with that name. On 31 December 2026 it went back to Ruru from a name
+that lasted a day. That was done by swapping the word everywhere, because nothing else had ever used the other name.
 """
 import re, sys
 from pathlib import Path
 
-OLD, NEW = "Ruru", "Wubwob"
+OLD, NEW = [a for a in sys.argv[1:] if not a.startswith("--")][:2] if len([a for a in sys.argv[1:] if not a.startswith("--")]) == 2 else sys.exit(__doc__)
 ROOT = Path(__file__).resolve().parents[2]
-# Korean particles follow the last sound: the old name ended in a vowel, the new one ends in a consonant.
-KOREAN = {"로는": "으로는", "로": "으로", "가": "이", "는": "은", "를": "을", "와": "과"}
+# Korean particles follow the last sound. Written for a name ending in a vowel (Ruru) changing to one ending in a consonant;
+# set VOWEL_TO_CONSONANT to suit the two names.
+VOWEL_TO_CONSONANT = True
+KOREAN = {"로는": "으로는", "로": "으로", "가": "이", "는": "은", "를": "을", "와": "과"} if VOWEL_TO_CONSONANT else {}
 
 
 def words(text, korean=False):
     """The name in running text. File names, code names and paths are left alone."""
-    if korean:
+    if korean and KOREAN:
         text = re.sub(OLD + "(" + "|".join(KOREAN) + ")(?![가-힣])", lambda m: NEW + KOREAN[m[1]], text)
     return re.sub(r"(?<![\w./\\-])" + OLD + r"(?=s?(?![\w/\\]))(?!-(?:<|\$|\d|x\.y))(?!\.(?:exe|app|icns|ipa|msi|EqProfile|xcodeproj|lnk)\b)", NEW, text, flags=re.A)
 
@@ -37,7 +41,7 @@ def lines(text, *starts):
 
 
 def fixed(*names):
-    return lambda t: spoken(lines(t, *((n, words(n)) for n in names)))
+    return lambda t: spoken(lines(t, *((n.replace("Ruru", OLD), n.replace("Ruru", NEW)) for n in names)))  # the names below are written with Ruru
 
 
 APP = "app/shared/src/commonMain/kotlin/io/github/langkurst/ruru/"
@@ -76,7 +80,7 @@ def main():
         raw = path.read_bytes().decode("utf-8"); eol = "\r\n" if "\r\n" in raw else "\n"
         old = raw.replace("\r\n", "\n"); new = job(old)
         if path.name == "ruru.iss":        # the shortcuts, and the old ones an update would leave behind
-            new = new.replace('{autoprograms}\\Ruru"; F', '{autoprograms}\\Wubwob"; F').replace('{autodesktop}\\Ruru"; F', '{autodesktop}\\Wubwob"; F')
+            new = new.replace('{autoprograms}\\' + OLD + '"; F', '{autoprograms}\\' + NEW + '"; F').replace('{autodesktop}\\' + OLD + '"; F', '{autodesktop}\\' + NEW + '"; F')
         if new == old: continue
         left.append(str(path.relative_to(ROOT)))
         if "--check" not in sys.argv: path.write_bytes(new.replace("\n", eol).encode("utf-8"))

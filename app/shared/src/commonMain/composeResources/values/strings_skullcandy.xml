@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Skullcandy headphones and earbuds: the titles of the settings Wubwob draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
+    <!-- Skullcandy headphones and earbuds: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
     <string name="vendor_skullcandy_crusher">Crusher bass</string>
     <string name="vendor_skullcandy_crusher_hint">Feel the bass through the ear cups</string>
     <string name="vendor_skullcandy_crusher_intensity">Crusher intensity</string>

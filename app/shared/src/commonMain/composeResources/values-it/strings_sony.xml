@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Cuffie Sony, italiano: titoli delle impostazioni che Wubwob mostra per loro (chiave = vendor_ più l'id del controllo), le scelte e le note. -->
+    <!-- Cuffie Sony, italiano: titoli delle impostazioni che Ruru mostra per loro (chiave = vendor_ più l'id del controllo), le scelte e le note. -->
     <string name="vendor_sony_ambient_level">Livello del suono ambiente</string>
     <string name="vendor_sony_ambient_level_hint">Quanto dell'ambiente circostante senti con Suono ambiente</string>
     <string name="vendor_sony_focus_on_voice">Priorità alle voci</string>
@@ -28,6 +28,6 @@
 
     <!-- Note e problemi -->
     <string name="sony_note_experimental">Sperimentale: costruito da ricerche pubblicate e da una cuffia virtuale, non ancora provato su dispositivi reali.</string>
-    <string name="sony_note_read_only">Sperimentale, sola lettura: queste cuffie Sony indicano una versione del protocollo che Wubwob non conosce, quindi ne legge solo le impostazioni.</string>
-    <string name="sony_v1_only">Queste cuffie Sony usano il vecchio protocollo di Sony (MDR v1), che Wubwob non gestisce.</string>
+    <string name="sony_note_read_only">Sperimentale, sola lettura: queste cuffie Sony indicano una versione del protocollo che Ruru non conosce, quindi ne legge solo le impostazioni.</string>
+    <string name="sony_v1_only">Queste cuffie Sony usano il vecchio protocollo di Sony (MDR v1), che Ruru non gestisce.</string>
 </resources>

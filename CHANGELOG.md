@@ -7,15 +7,13 @@
 - A new button on the Tools page (More on a phone) looks at what your headphones can do and shows you the result. It changes nothing.
 - If you like, press Send to add the result to the public list on the website. The list shows how many people have tested each model and
   whether their results match. Nothing is sent before you press Send, and Take it back removes your result.
-- There's a second test for anyone who wants to help more. Wubwob changes the listening mode, bass and volume, one at a time, asks if you
+- There's a second test for anyone who wants to help more. Ruru changes the listening mode, bass and volume, one at a time, asks if you
   heard it, and puts each one back before the next. The volume only goes down. Bass and volume are tested on Bose only for now.
-- If the second test is cut short, Wubwob puts the setting back the next time the headphones connect.
+- If the second test is cut short, Ruru puts the setting back the next time the headphones connect.
 - This takes the place of Review and send, which asked you to paste a report into GitHub. Copy report and Report a bug are still there.
 
-### A new name
+### A new icon
 
-- Ruru is called Wubwob from this version on. Your settings, profiles and updates carry over. The program file, the settings folder and the download names
-  still say Ruru, so an update installs over the version you have. On Windows the update swaps the old shortcuts for new ones.
 - The app has a new icon: the goose.
 
 ### The goose
@@ -46,6 +44,14 @@
 ### Taskbar buttons
 
 - On Windows 10 and 11, resting the pointer on Ruru's taskbar button shows previous, play or pause, and next under its thumbnail. They use the same path as the player bar, and the middle one shows pause while a song plays. If Windows refuses them, Ruru carries on without them.
+
+### Battery level out loud
+
+- Settings has a new switch, Say the battery level out loud (Windows, macOS and Linux, off by default). On, a voice says how much
+  battery is left and which devices your headphones are connected to each time they connect. The menu by the clock gets Say battery
+  level, for when you want to hear it again.
+- It's your computer's own voice, so it works with any headphones Ruru can read the battery of, while Ruru is running. Nothing goes
+  online. On Linux it needs Speech Dispatcher (`spd-say`), and the switch isn't there without it.
 
 ### Mini player
 

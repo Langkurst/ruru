@@ -67,11 +67,11 @@ object WriteGuard {
         if (Triple(packet.block, packet.function, packet.operator) in ALLOWED_WRITES) return null
         val where = packet.block to packet.function
         return when {
-            packet.block == 3 -> "Blocked for safety: Wubwob never writes to the firmware update block (${packet.address})"
-            packet.block == 18 -> "Blocked for safety: Wubwob never writes to the authentication block (${packet.address})"
+            packet.block == 3 -> "Blocked for safety: Ruru never writes to the firmware update block (${packet.address})"
+            packet.block == 18 -> "Blocked for safety: Ruru never writes to the authentication block (${packet.address})"
             where in resetFunctions -> "Blocked for safety: ${packet.address} would reset or wipe the headphones"
             where == (4 to 3) -> "Blocked for safety: ${packet.address} would unpair a device from the headphones"
-            else -> "Blocked for safety: Wubwob doesn't send ${packet.operator} to ${packet.address}"
+            else -> "Blocked for safety: Ruru doesn't send ${packet.operator} to ${packet.address}"
         }
     }
 

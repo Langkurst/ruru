@@ -150,7 +150,7 @@ fun main(args: Array<String>) {
     if (demo) {
         NowPlayingHub.demoSource = FakeNowPlaying(
             NowPlayingInfo(
-                title = "Evening Walk", artist = "Wubwob Demo", album = "Quiet Hours", art = demoCover(), artKey = "demo-cover",
+                title = "Evening Walk", artist = "Ruru Demo", album = "Quiet Hours", art = demoCover(), artKey = "demo-cover",
                 status = PlayStatus.PLAYING, positionMs = 74_000, durationMs = 213_000, app = "demo",
             ),
         )

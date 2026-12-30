@@ -102,7 +102,7 @@ class CompatPanelTest {
                     null
                 }
                 try {
-                    scene?.let { for (i in 0..10) it.render(i * 50_000_000L) }
+                    scene?.let { for (i in 0..10) it.render(i * 50_000_000L).close() }
                     block(Run(model, scene, names, clipboard, browser))
                 } finally {
                     scene?.close()
@@ -157,7 +157,7 @@ class CompatPanelTest {
             val shown = read(scene)
             assertTrue("Not available on these headphones" in shown.texts, shown.texts.toString())
             assertTrue("Settings and controls" in shown.texts)
-            assertTrue("Wubwob can only read the battery of these headphones." in shown.texts)
+            assertTrue("Ruru can only read the battery of these headphones." in shown.texts)
             assertTrue("Battery level" in shown.texts)
         }
     }
@@ -193,13 +193,13 @@ class CompatPanelTest {
 
             buttonWith("Copy report", scene)!!.config.getOrNull(SemanticsActions.OnClick)!!.action!!()
             val copied = run.clipboard.text ?: error("nothing on the clipboard after Copy report")
-            assertTrue(copied.startsWith("Wubwob 0.0.0 on "), copied.take(60))
+            assertTrue(copied.startsWith("Ruru 0.0.0 on "), copied.take(60))
             assertTrue("Recent log:" in copied && "Lab: not run" in copied)
             assertTrue(run.browser.opened.isEmpty(), "Copy report must not open the browser")
 
             run.clipboard.text = null
             buttonWith("Report a bug", scene)!!.config.getOrNull(SemanticsActions.OnClick)!!.action!!()
-            assertTrue((run.clipboard.text ?: "").startsWith("Wubwob 0.0.0 on "), "Report a bug did not copy the report")
+            assertTrue((run.clipboard.text ?: "").startsWith("Ruru 0.0.0 on "), "Report a bug did not copy the report")
             val page = run.browser.opened.single()
             assertTrue(page.startsWith(BugReportLink.BASE + "?template=bug-report.yml"), page)
             assertTrue(page.length <= BugReportLink.MAX_LENGTH)

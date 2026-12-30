@@ -98,11 +98,11 @@ class UpdateHandoverTest {
         val runner = ProcessBuilder("cmd.exe", "/c", script.toString()).start()
         try {
             Thread.sleep(3_000)
-            assertFalse(Files.exists(marker), "the setup ran while Wubwob was still alive (alive=${ruru.isAlive}, pid=${ruru.pid()}): " + Files.readString(script))
+            assertFalse(Files.exists(marker), "the setup ran while Ruru was still alive (alive=${ruru.isAlive}, pid=${ruru.pid()}): " + Files.readString(script))
             ruru.descendants().forEach { it.destroyForcibly() }
             ruru.destroyForcibly()
-            assertTrue(runner.waitFor(30, TimeUnit.SECONDS), "the script never finished after Wubwob ended")
-            assertTrue(Files.exists(marker), "the script reaches its last line once Wubwob has ended")
+            assertTrue(runner.waitFor(30, TimeUnit.SECONDS), "the script never finished after Ruru ended")
+            assertTrue(Files.exists(marker), "the script reaches its last line once Ruru has ended")
         } finally {
             runner.destroyForcibly()
             ruru.descendants().forEach { it.destroyForcibly() }

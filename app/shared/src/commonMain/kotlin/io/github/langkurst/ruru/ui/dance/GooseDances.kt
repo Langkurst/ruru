@@ -57,8 +57,8 @@ internal val GOOSE_DANCES: List<GooseDance> = listOf(
         val s = sides(b); val up = smooth(5.8f, 6.2f, b.mod(8f)) * (1 - smooth(7.6f, 8f, b.mod(8f)))
         this[Pose.X] = .40f * s; this[Pose.DIP] = .10f * hit(b) - .05f * up; this[Pose.TWIST] = .28f * s
         val n = floor(b).toInt() % 2
-        this[if (n == 0) Pose.L_LIFT else Pose.R_LIFT] = .20f * hop(b); this[if (n == 0) Pose.L_X else Pose.R_X] = (if (n == 0) .12f else -.12f) * hop(b, 1f)
-        wing(true, mix(-.25f + .58f * s, 1.10f + .12f * wave(b), up), mix(-.45f, .10f, up)); wing(false, mix(-.25f - .58f * s, 1.10f - .12f * wave(b), up), mix(-.45f, .10f, up))
+        this[if (n == 0) Pose.L_LIFT else Pose.R_LIFT] = .20f * hop(b); this[if (n == 0) Pose.L_X else Pose.R_X] = (if (n == 0) .12f else -.12f) * hop(b)
+        wing(true, mix(-.05f + .4f * s, 1.10f + .12f * wave(b), up), mix(-.45f, .10f, up)); wing(false, mix(-.05f - .4f * s, 1.10f - .12f * wave(b), up), mix(-.45f, .10f, up))
     },
     // The body goes round under the head like something in a washing machine.
     GooseDance("house", 124, 16) { b ->
@@ -70,12 +70,12 @@ internal val GOOSE_DANCES: List<GooseDance> = listOf(
         val f = wave(b * 2)
         wing(true, mix(-.30f + .35f * wave(b / 2), .35f + .75f * f, r), mix(-.7f, .5f * wave(2 * b - .17f), r)); wing(false, mix(-.30f - .35f * wave(b / 2), .35f - .75f * f, r), mix(-.7f, -.5f * wave(2 * b - .17f), r))
     },
-    // One wing to the ceiling, then across to the other hip. Four times a side, with great care.
+    // One wing to the ceiling, then back to its hip. Four times a side, with great care.
     GooseDance("disco", 118, 16) { b ->
         val left = b.mod(8f) >= 4; val side = if (left) -1f else 1f; val t = b.mod(2f); val high = smooth(0f, .38f, t) * (1 - smooth(1f, 1.38f, t))
         val come = smooth(0f, .35f, b.mod(4f)) * (1 - smooth(3.65f, 4f, b.mod(4f)))
         this[Pose.X] = side * mix(.26f, -.40f, high) * come; this[Pose.DIP] = mix(.13f, .0f, high) + .05f * hit(b); this[Pose.TWIST] = side * mix(-.45f, .30f, high) * come
-        wing(left, mix(-1.05f, .92f, high) * come + DOWN * (1 - come), mix(-.95f, .05f, high) * come + LIMP * (1 - come), mix(.55f, .0f, high) * come)
+        wing(left, mix(DOWN, mix(-.15f, .92f, high), come), mix(LIMP, mix(-1.55f, .05f, high), come))
         wing(!left, mix(DOWN, -.15f, come), mix(LIMP, -1.55f, come))
         this[if (left) Pose.L_LIFT else Pose.R_LIFT] = .14f * hop(b, .4f) * come; this[if (left) Pose.L_X else Pose.R_X] = side * .16f * high * come
     },
@@ -84,7 +84,9 @@ internal val GOOSE_DANCES: List<GooseDance> = listOf(
         val s = sides(b / 2, .55f); val flip = b >= 8; val pat = hit(b)
         this[Pose.X] = .38f * s; this[Pose.DIP] = .12f + .15f * pat + .05f * hit(2 * b); this[Pose.TWIST] = .40f * s; this[Pose.Y] = -.10f * pat
         val change = smooth(0f, .5f, b.mod(8f)) * (1 - smooth(7.5f, 8f, b.mod(8f)))
-        wing(flip, mix(DOWN + .20f * s, .72f - .34f * pat, change), mix(LIMP, .42f, change), .25f * change); wing(!flip, DOWN + .20f * s, LIMP)
+        // The wing on the side the body goes to is lifted a little, or the belly would hide it.
+        val l = -.36f - .1f * s; val r = -.36f + .1f * s
+        wing(flip, mix(if (flip) l else r, .72f - .34f * pat, change), mix(LIMP, .42f, change), .25f * change); wing(!flip, if (flip) r else l, LIMP)
         val n = floor(b / 2).toInt() % 2
         this[if (n == 0) Pose.L_LIFT else Pose.R_LIFT] = .13f * hop(b / 2, .3f); this[Pose.L_X] = -.10f; this[Pose.R_X] = .10f
     },
@@ -92,7 +94,7 @@ internal val GOOSE_DANCES: List<GooseDance> = listOf(
     GooseDance("dnb", 174, 16) { b ->
         val kick = b.mod(8f) >= 6
         this[Pose.L_LIFT] = .26f * max(0f, wave(b / 2)).pow(.8f); this[Pose.R_LIFT] = .26f * max(0f, -wave(b / 2)).pow(.8f)
-        this[Pose.L_X] = -.20f * max(0f, wave(b / 2 - .08f)); this[Pose.R_X] = .20f * max(0f, -wave(b / 2 - .08f)); this[Pose.L_Y] = -.18f * max(0f, wave(b / 2)); this[Pose.R_Y] = -.18f * max(0f, -wave(b / 2))
+        this[Pose.L_X] = -.20f * max(0f, wave(b / 2)); this[Pose.R_X] = .20f * max(0f, -wave(b / 2)); this[Pose.L_Y] = -.18f * max(0f, wave(b / 2)); this[Pose.R_Y] = -.18f * max(0f, -wave(b / 2))
         this[Pose.X] = .20f * wave(b / 2 + .25f) + .16f * wave(b / 8); this[Pose.DIP] = .06f + .09f * hit(b); this[Pose.TWIST] = .24f * wave(b / 2 + .1f)
         val w = if (kick) smooth(6f, 6.4f, b.mod(8f)) * (1 - smooth(7.6f, 8f, b.mod(8f))) else 0f
         wing(true, mix(-.20f + .22f * wave(b / 2), .55f + .5f * wave(b), w), mix(-1.25f, .1f, w)); wing(false, mix(-.20f - .22f * wave(b / 2), .55f - .5f * wave(b), w), mix(-1.25f, .1f, w))

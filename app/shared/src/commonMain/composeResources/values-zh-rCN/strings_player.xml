@@ -6,7 +6,7 @@
     <string name="desktop_music_visuals">音乐视觉效果</string>
     <string name="desktop_music_visuals_hint">播放歌曲时,播放器上会缓缓流动几条线。它不会监听声音。默认关闭。</string>
     <string name="desktop_mini_player">最小化时显示迷你播放器</string>
-    <string name="desktop_mini_player_hint">Wubwob最小化时,屏幕角落会显示一个小播放器。它不会抢走键盘焦点。</string>
+    <string name="desktop_mini_player_hint">Ruru最小化时,屏幕角落会显示一个小播放器。它不会抢走键盘焦点。</string>
     <string name="goose">大鹅</string>
     <string name="goose_auto">自动</string>
     <string name="goose_auto_hint">跟着听，偶尔跳一段。</string>
@@ -19,4 +19,10 @@
     <string name="goose_about">播放器提供曲风时，会选择合适的舞蹈。点击大鹅可换一支。它不会监听声音。</string>
     <string name="goose_music">播放器不提供曲风时,按这个跳舞:</string>
     <string name="goose_press">让大鹅跳舞</string>
+    <string name="low_title">低配置模式</string>
+    <string name="low_on">开</string>
+    <string name="low_auto_hint">当此设备跟不上时自动开启。</string>
+    <string name="low_auto_now">此设备跟不上，现已开启。</string>
+    <string name="low_on_hint">大鹅以更少的帧数活动，减轻此设备的负担。</string>
+    <string name="low_off_hint">即使此设备吃力，大鹅也会按屏幕允许的最高流畅度活动。</string>
 </resources>

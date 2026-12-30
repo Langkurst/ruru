@@ -194,7 +194,7 @@ object MacHid {
             val rc = io.IOHIDDeviceOpen(device, 0)
             if (rc != 0) {
                 throw IOException(
-                    if (rc == KIO_RETURN_NOT_PERMITTED) "macOS didn't let Wubwob open the headset's control channel (check Privacy settings)"
+                    if (rc == KIO_RETURN_NOT_PERMITTED) "macOS didn't let Ruru open the headset's control channel (check Privacy settings)"
                     else "macOS couldn't open the headset's control channel (error 0x${rc.toUInt().toString(16)})",
                 )
             }

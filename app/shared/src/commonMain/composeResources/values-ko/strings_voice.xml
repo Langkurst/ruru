@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_spoken_battery">배터리 잔량을 음성으로 안내</string>
+    <string name="desktop_spoken_battery_hint">헤드폰이 연결되면 남은 배터리와 연결된 기기를 음성으로 알려 줍니다. 기본값은 꺼짐입니다.</string>
+    <string name="tray_say_battery">배터리 잔량 말하기</string>
+    <string name="spoken_battery">배터리 %1$d퍼센트.</string>
+    <string name="spoken_battery_device">배터리 %1$d퍼센트. 연결된 기기: %2$s.</string>
+    <string name="spoken_battery_devices">배터리 %1$d퍼센트. 연결된 기기: %2$s, %3$s.</string>
+</resources>

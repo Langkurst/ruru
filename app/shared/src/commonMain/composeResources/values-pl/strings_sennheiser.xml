@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sennheiser headphones: the titles of the settings Wubwob draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
+    <!-- Sennheiser headphones: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
     <string name="vendor_sennheiser_adaptive">Adaptacyjna redukcja szumów</string>
     <string name="vendor_sennheiser_adaptive_hint">Dopasowuje redukcję do otoczenia</string>
     <string name="vendor_sennheiser_anti_wind">Ochrona przed wiatrem</string>
@@ -37,5 +37,5 @@
 
     <!-- Notes -->
     <string name="sennheiser_note_experimental">Eksperymentalne: zbudowane na podstawie opublikowanych badań i wirtualnego zestawu, jeszcze nie sprawdzone na prawdziwym sprzęcie.</string>
-    <string name="sennheiser_note_no_features">Eksperymentalne: te słuchawki nie podały swoich funkcji, więc Wubwob niczego więcej nie odczytuje i niczego im nie wysyła.</string>
+    <string name="sennheiser_note_no_features">Eksperymentalne: te słuchawki nie podały swoich funkcji, więc Ruru niczego więcej nie odczytuje i niczego im nie wysyła.</string>
 </resources>

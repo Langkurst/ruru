@@ -3,7 +3,7 @@
     <!-- The Night page: the night schedule, and the start-at-sign-in switch for Mac and Linux. -->
     <string name="night_panel_title">Horario nocturno</string>
     <string name="night_on">Usar el horario nocturno</string>
-    <string name="night_on_hint">Wubwob cambia el modo de escucha al acostarte y otra vez por la mañana.</string>
+    <string name="night_on_hint">Ruru cambia el modo de escucha al acostarte y otra vez por la mañana.</string>
     <string name="night_bedtime">Hora de acostarse</string>
     <string name="night_wake">Hora de despertar</string>
     <string name="night_days">Noches</string>
@@ -30,8 +30,8 @@
     <string name="night_minute_up">Más minutos</string>
     <string name="night_minute_down">Menos minutos</string>
     <string name="night_when_title">Cuándo se ejecuta</string>
-    <string name="night_runs_only">El horario nocturno solo funciona mientras Wubwob está abierto. Deja Wubwob en la bandeja o haz que se inicie al iniciar sesión, y mantén los auriculares conectados. Si se conectan después de la hora de acostarte, el modo nocturno se aplica en ese momento.</string>
-    <string name="night_runs_phone">Por ahora, solo Wubwob en un ordenador ejecuta el horario nocturno.</string>
+    <string name="night_runs_only">El horario nocturno solo funciona mientras Ruru está abierto. Deja Ruru en la bandeja o haz que se inicie al iniciar sesión, y mantén los auriculares conectados. Si se conectan después de la hora de acostarte, el modo nocturno se aplica en ese momento.</string>
+    <string name="night_runs_phone">Por ahora, solo Ruru en un ordenador ejecuta el horario nocturno.</string>
     <string name="night_next_off">El horario nocturno está desactivado.</string>
     <string name="night_next_same">La hora de acostarse y la de despertar son la misma, así que no cambiará nada.</string>
     <string name="night_next_no_days">Elige al menos una noche para usar el horario.</string>

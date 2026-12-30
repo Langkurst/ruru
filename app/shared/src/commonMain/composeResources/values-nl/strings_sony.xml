@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sony-koptelefoons, Nederlands: titels van de instellingen die Wubwob ervoor toont (sleutel = vendor_ plus de id van de regeling), de keuzes en de opmerkingen. -->
+    <!-- Sony-koptelefoons, Nederlands: titels van de instellingen die Ruru ervoor toont (sleutel = vendor_ plus de id van de regeling), de keuzes en de opmerkingen. -->
     <string name="vendor_sony_ambient_level">Niveau omgevingsgeluid</string>
     <string name="vendor_sony_ambient_level_hint">Hoeveel van je omgeving je hoort bij Omgevingsgeluid</string>
     <string name="vendor_sony_focus_on_voice">Focus op stemmen</string>
@@ -28,6 +28,6 @@
 
     <!-- Opmerkingen en problemen -->
     <string name="sony_note_experimental">Experimenteel: gebouwd op gepubliceerd onderzoek en een virtuele koptelefoon, nog niet op echte apparatuur geprobeerd.</string>
-    <string name="sony_note_read_only">Experimenteel, alleen lezen: deze Sony-koptelefoon meldt een protocolversie die Wubwob niet kent, dus Wubwob leest alleen de instellingen.</string>
-    <string name="sony_v1_only">Deze Sony-koptelefoon gebruikt het oudere protocol van Sony (MDR v1), dat Wubwob niet aanstuurt.</string>
+    <string name="sony_note_read_only">Experimenteel, alleen lezen: deze Sony-koptelefoon meldt een protocolversie die Ruru niet kent, dus Ruru leest alleen de instellingen.</string>
+    <string name="sony_v1_only">Deze Sony-koptelefoon gebruikt het oudere protocol van Sony (MDR v1), dat Ruru niet aanstuurt.</string>
 </resources>

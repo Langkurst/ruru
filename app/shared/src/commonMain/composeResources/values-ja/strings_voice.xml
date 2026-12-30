@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_spoken_battery">バッテリー残量を音声で知らせる</string>
+    <string name="desktop_spoken_battery_hint">ヘッドホンの接続時に、バッテリー残量と接続中のデバイスを音声でお知らせします。初期設定ではオフです。</string>
+    <string name="tray_say_battery">バッテリー残量を読み上げる</string>
+    <string name="spoken_battery">バッテリー残量は%1$dパーセントです。</string>
+    <string name="spoken_battery_device">バッテリー残量は%1$dパーセントです。%2$sに接続しています。</string>
+    <string name="spoken_battery_devices">バッテリー残量は%1$dパーセントです。%2$sと%3$sに接続しています。</string>
+</resources>

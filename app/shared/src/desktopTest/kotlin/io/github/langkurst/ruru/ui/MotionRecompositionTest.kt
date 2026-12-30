@@ -31,7 +31,7 @@ class MotionRecompositionTest {
 
     private fun frames(scene: ImageComposeScene, n: Int) = repeat(n) {
         clock += 4_166_667L // 240 Hz
-        scene.render(clock)
+        scene.render(clock).close()
     }
 
     private fun scene(content: @androidx.compose.runtime.Composable () -> Unit): ImageComposeScene? = try {

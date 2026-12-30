@@ -55,3 +55,6 @@ library/seed/*.sql
 _backups/
 _removed*/
 *.bak
+
+# renders before they are encoded (art/night)
+art/night/nf/

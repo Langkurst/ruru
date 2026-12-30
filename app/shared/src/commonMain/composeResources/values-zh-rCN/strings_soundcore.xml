@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Soundcore 耳机，简体中文：Wubwob 为它们显示的设置标题（键 = vendor_ 加控件 ID）、选项和提示。 -->
+    <!-- Soundcore 耳机，简体中文：Ruru 为它们显示的设置标题（键 = vendor_ 加控件 ID）、选项和提示。 -->
     <string name="vendor_soundcore_anc">降噪</string>
     <string name="vendor_soundcore_listening_mode">聆听模式</string>
     <string name="vendor_soundcore_listening_mode_hint">本地声音：耳机播放自带的助眠声音，无需手机</string>
@@ -51,8 +51,8 @@
 
     <!-- 提示和问题 -->
     <string name="soundcore_note_experimental">实验性：依据已公开的研究和虚拟耳机制作，尚未在真实设备上试过。</string>
-    <string name="soundcore_note_read_only">实验性，只读：Wubwob 无法更改这款 Soundcore 的设置（或设置与它已知的布局不符），所以只读取。</string>
-    <string name="soundcore_note_battery_only">实验性，只读：Wubwob 会读取这款 Soundcore 的电量和固件；它的设置尚未支持。</string>
-    <string name="soundcore_note_unreadable">实验性，只读：这款 Soundcore 耳机已连接，但它的状态与 Wubwob 认识的任何布局都不符，所以不显示也不更改任何内容。</string>
-    <string name="soundcore_unknown_model">这款 Soundcore 耳机发来的状态，Wubwob 无法对应到它能控制的任何型号。</string>
+    <string name="soundcore_note_read_only">实验性，只读：Ruru 无法更改这款 Soundcore 的设置（或设置与它已知的布局不符），所以只读取。</string>
+    <string name="soundcore_note_battery_only">实验性，只读：Ruru 会读取这款 Soundcore 的电量和固件；它的设置尚未支持。</string>
+    <string name="soundcore_note_unreadable">实验性，只读：这款 Soundcore 耳机已连接，但它的状态与 Ruru 认识的任何布局都不符，所以不显示也不更改任何内容。</string>
+    <string name="soundcore_unknown_model">这款 Soundcore 耳机发来的状态，Ruru 无法对应到它能控制的任何型号。</string>
 </resources>

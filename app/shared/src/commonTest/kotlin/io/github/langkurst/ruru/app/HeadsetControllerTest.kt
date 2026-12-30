@@ -253,7 +253,7 @@ class HeadsetControllerTest {
             Words("message_built_in_mode", "Quiet"),
             HeadsetController.plainMessage("Quiet is a built-in mode and cannot be changed; save to a custom slot instead"),
         )
-        assertEquals(Words("message_unsupported"), HeadsetController.plainMessage("Wubwob can't control these headphones"))
+        assertEquals(Words("message_unsupported"), HeadsetController.plainMessage("Ruru can't control these headphones"))
         assertEquals(Words("message_noise_per_mode"), HeadsetController.plainMessage(QcUltra2Protocol.NOISE_PER_MODE_MESSAGE))
         // Words the shared code didn't expect to show are passed on as they came.
         assertEquals(Words("message_verbatim", "Auto-off must be 0 to 65535 minutes"), HeadsetController.plainMessage("Auto-off must be 0 to 65535 minutes"))
@@ -516,7 +516,7 @@ class HeadsetControllerTest {
     fun `connection report masks Bluetooth addresses`() {
         val text = ConnectionReport.build(AppState(platformName = "Test"), "0.0.0")
         assertFalse(Regex("(?i)\\b[0-9a-f]{2}(:[0-9a-f]{2}){5}\\b").containsMatchIn(text.replace("xx:xx:xx:xx:xx:xx", "")))
-        assertTrue(text.startsWith("Wubwob 0.0.0 on Test"))
+        assertTrue(text.startsWith("Ruru 0.0.0 on Test"))
     }
 
     @Test

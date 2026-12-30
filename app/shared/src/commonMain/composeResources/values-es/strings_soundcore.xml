@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Auriculares Soundcore, español: los títulos de los ajustes que Wubwob muestra para ellos (clave = vendor_ más el id del control), las opciones y las notas. -->
+    <!-- Auriculares Soundcore, español: los títulos de los ajustes que Ruru muestra para ellos (clave = vendor_ más el id del control), las opciones y las notas. -->
     <string name="vendor_soundcore_anc">Cancelación de ruido</string>
     <string name="vendor_soundcore_listening_mode">Modo de escucha</string>
     <string name="vendor_soundcore_listening_mode_hint">Sonidos locales: los auriculares reproducen sus propios sonidos para dormir, sin necesidad del teléfono</string>
@@ -51,8 +51,8 @@
 
     <!-- Notas y problemas -->
     <string name="soundcore_note_experimental">Experimental: creado a partir de investigación publicada y unos auriculares virtuales, aún no probado en equipos reales.</string>
-    <string name="soundcore_note_read_only">Experimental, solo lectura: Wubwob no puede cambiar estos ajustes de Soundcore (o no coinciden con el esquema que conoce), así que solo los lee.</string>
-    <string name="soundcore_note_battery_only">Experimental, solo lectura: Wubwob lee la batería y el firmware de este modelo Soundcore; sus ajustes aún no están incorporados.</string>
-    <string name="soundcore_note_unreadable">Experimental, solo lectura: estos auriculares Soundcore se conectaron, pero su estado no coincide con ningún esquema que Wubwob reconozca, así que no se muestra ni se cambia nada.</string>
-    <string name="soundcore_unknown_model">Estos auriculares Soundcore enviaron un estado que Wubwob no puede asociar con un modelo que controle.</string>
+    <string name="soundcore_note_read_only">Experimental, solo lectura: Ruru no puede cambiar estos ajustes de Soundcore (o no coinciden con el esquema que conoce), así que solo los lee.</string>
+    <string name="soundcore_note_battery_only">Experimental, solo lectura: Ruru lee la batería y el firmware de este modelo Soundcore; sus ajustes aún no están incorporados.</string>
+    <string name="soundcore_note_unreadable">Experimental, solo lectura: estos auriculares Soundcore se conectaron, pero su estado no coincide con ningún esquema que Ruru reconozca, así que no se muestra ni se cambia nada.</string>
+    <string name="soundcore_unknown_model">Estos auriculares Soundcore enviaron un estado que Ruru no puede asociar con un modelo que controle.</string>
 </resources>

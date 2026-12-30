@@ -21,8 +21,8 @@
     <string name="compat_why_no_cancelling">Diese Kopfhörer unterdrücken keine Geräusche.</string>
     <string name="compat_why_no_wind">Wind Block ist hier keine eigene Einstellung.</string>
     <string name="compat_why_no_immersive">Diese Kopfhörer haben kein Immersive Audio.</string>
-    <string name="compat_why_battery_only">Wubwob kann bei diesen Kopfhörern nur den Akku lesen.</string>
-    <string name="compat_why_no_link">Wubwob erreicht die Steuerung dieses Herstellers noch nicht.</string>
+    <string name="compat_why_battery_only">Ruru kann bei diesen Kopfhörern nur den Akku lesen.</string>
+    <string name="compat_why_no_link">Ruru erreicht die Steuerung dieses Herstellers noch nicht.</string>
     <string name="compat_why_turned_off">Mit den aktuellen Einstellungen nicht verfügbar.</string>
     <string name="tools_lab_report_bug">Fehler melden</string>
     <string name="tools_lab_bug_copied">Der ganze Bericht liegt in der Zwischenablage. Fügen Sie ihn auf der Seite ein, die sich im Browser geöffnet hat.</string>

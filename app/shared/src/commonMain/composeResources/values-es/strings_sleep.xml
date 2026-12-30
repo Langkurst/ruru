@@ -11,7 +11,7 @@
     <string name="sleep_end_stays">Tus auriculares siguen conectados cuando terminan los sonidos.</string>
     <string name="sleep_end_disconnects">Tus auriculares se desconectan cuando terminan los sonidos.</string>
     <string name="sleep_end_switches_off">Tus auriculares se apagan cuando terminan los sonidos.</string>
-    <string name="sleep_end_cant">Este teléfono no puede desconectar tus auriculares desde Wubwob, así que siguen conectados.</string>
+    <string name="sleep_end_cant">Este teléfono no puede desconectar tus auriculares desde Ruru, así que siguen conectados.</string>
     <string name="sleep_alarm_moves_phone">La alarma sonará en el teléfono, porque los auriculares internos estarán apagados.</string>
     <string name="sleep_and">%1$s y %2$s</string>
     <string name="sleep_start">Empezar a dormir</string>
@@ -30,7 +30,7 @@
     <string name="sleep_chip_hours">%1$d h</string>
     <string name="sleep_sounds_title">Sonidos</string>
     <string name="sleep_sounds_hint">Elige hasta tres. Cada uno tiene su propio nivel.</string>
-    <string name="sleep_sounds_none">No has elegido ningún sonido. Wubwob solo usará el temporizador.</string>
+    <string name="sleep_sounds_none">No has elegido ningún sonido. Ruru solo usará el temporizador.</string>
     <string name="sleep_sound_white">Ruido blanco</string>
     <string name="sleep_sound_pink">Ruido rosa</string>
     <string name="sleep_sound_brown">Ruido marrón</string>
@@ -74,9 +74,9 @@
     <string name="sleep_alarm_snooze">Posponer</string>
     <string name="sleep_snooze_off">Desactivado</string>
     <string name="sleep_snooze_minutes">%1$d min</string>
-    <string name="sleep_alarms_blocked">Android necesita tu permiso para que Wubwob haga sonar una alarma en el minuto exacto. Hasta entonces tus alarmas siguen desactivadas.</string>
+    <string name="sleep_alarms_blocked">Android necesita tu permiso para que Ruru haga sonar una alarma en el minuto exacto. Hasta entonces tus alarmas siguen desactivadas.</string>
     <string name="sleep_alarms_allow">Permitir alarmas</string>
-    <string name="sleep_alarm_screen_blocked">Android no deja que Wubwob abra su pantalla de alarma. La alarma sigue sonando, pero Detener y Posponer pueden faltar con el móvil bloqueado.</string>
+    <string name="sleep_alarm_screen_blocked">Android no deja que Ruru abra su pantalla de alarma. La alarma sigue sonando, pero Detener y Posponer pueden faltar con el móvil bloqueado.</string>
     <string name="sleep_alarm_screen_allow">Permitir la pantalla de alarma</string>
     <string name="sleep_end_title">Cuando termina el temporizador</string>
     <string name="sleep_end_action">Auriculares</string>
@@ -102,11 +102,11 @@
     <string name="sleep_note_powered_off">Tus auriculares se apagaron.</string>
     <string name="sleep_note_disconnected">Tus auriculares se desconectaron.</string>
     <string name="sleep_note_restored">Se restauraron los ajustes de tus auriculares.</string>
-    <string name="sleep_note_failed">Un paso no funcionó, así que Wubwob lo omitió.</string>
-    <string name="sleep_note_cant_change">Wubwob no puede cambiar ahora los ajustes de estos auriculares.</string>
+    <string name="sleep_note_failed">Un paso no funcionó, así que Ruru lo omitió.</string>
+    <string name="sleep_note_cant_change">Ruru no puede cambiar ahora los ajustes de estos auriculares.</string>
     <string name="sleep_note_unsupported">Estos auriculares no pueden hacer eso desde una app.</string>
-    <string name="sleep_note_no_disconnect">Este teléfono no puede desconectar tus auriculares desde Wubwob.</string>
+    <string name="sleep_note_no_disconnect">Este teléfono no puede desconectar tus auriculares desde Ruru.</string>
     <string name="sleep_note_power_off_refused">Los auriculares no se apagaron, así que siguieron conectados.</string>
     <string name="about_sound_credits">Los sonidos para dormir de lluvia, océano, arroyo, fuego y canto de pájaros son grabaciones de campo de dominio público de radio aporee ::: maps, de Duane Null, melissapons, Piotrek Zyla, Hoerma y kaoss012.</string>
-    <string name="night_runs_android">Wubwob se despierta solo a la hora de acostarse y por la mañana para cambiar el modo, aunque esté cerrada. Tus auriculares deben estar conectados entonces. Si se conectan después de la hora de acostarse, el modo nocturno se aplica en ese momento.</string>
+    <string name="night_runs_android">Ruru se despierta solo a la hora de acostarse y por la mañana para cambiar el modo, aunque esté cerrada. Tus auriculares deben estar conectados entonces. Si se conectan después de la hora de acostarse, el modo nocturno se aplica en ese momento.</string>
 </resources>

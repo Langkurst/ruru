@@ -3,13 +3,13 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleDisplayName</key>
-    <string>Wubwob</string>
+    <string>Ruru</string>
     <key>CFBundleExecutable</key>
     <string>$(EXECUTABLE_NAME)</string>
     <key>CFBundleIdentifier</key>
     <string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
     <key>CFBundleName</key>
-    <string>Wubwob</string>
+    <string>Ruru</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>
@@ -27,7 +27,7 @@
     <key>CADisableMinimumFrameDurationOnPhone</key>
     <true/>
     <key>NSBluetoothAlwaysUsageDescription</key>
-    <string>Wubwob talks to your headphones over Bluetooth to show and change their settings.</string>
+    <string>Ruru talks to your headphones over Bluetooth to show and change their settings.</string>
     <!-- Sleep: the sounds keep playing with the screen locked (audio), and the headphones stay
          connected through the night (bluetooth-central). -->
     <key>UIBackgroundModes</key>
@@ -35,7 +35,7 @@
         <string>audio</string>
         <string>bluetooth-central</string>
     </array>
-    <!-- Equaliser profiles: a .ruru-eq file opened with Wubwob, and ruru://eq/import?code=... links from the library on the website.
+    <!-- Equaliser profiles: a .ruru-eq file opened with Ruru, and ruru://eq/import?code=... links from the library on the website.
          Both end at "Add this profile?", which changes nothing until Add is pressed. -->
     <key>UTExportedTypeDeclarations</key>
     <array>
@@ -43,7 +43,7 @@
             <key>UTTypeIdentifier</key>
             <string>io.github.langkurst.ruru.eq-profile</string>
             <key>UTTypeDescription</key>
-            <string>Wubwob equaliser profile</string>
+            <string>Ruru equaliser profile</string>
             <key>UTTypeConformsToTypes</key>
             <array>
                 <string>public.json</string>
@@ -65,7 +65,7 @@
     <array>
         <dict>
             <key>CFBundleTypeName</key>
-            <string>Wubwob equaliser profile</string>
+            <string>Ruru equaliser profile</string>
             <key>CFBundleTypeRole</key>
             <string>Viewer</string>
             <key>LSHandlerRank</key>
@@ -90,6 +90,6 @@
         </dict>
     </array>
     <key>NSAlarmKitUsageDescription</key>
-    <string>Wubwob uses the iPhone's alarm so your wake-up alarm rings even when the phone is on Silent.</string>
+    <string>Ruru uses the iPhone's alarm so your wake-up alarm rings even when the phone is on Silent.</string>
 </dict>
 </plist>

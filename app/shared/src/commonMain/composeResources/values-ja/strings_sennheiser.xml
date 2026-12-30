@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sennheiser headphones: the titles of the settings Wubwob draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
+    <!-- Sennheiser headphones: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
     <string name="vendor_sennheiser_adaptive">アダプティブノイズキャンセリング</string>
     <string name="vendor_sennheiser_adaptive_hint">周囲の状況に合わせてノイズキャンセリングを調整します</string>
     <string name="vendor_sennheiser_anti_wind">風切り音低減</string>
@@ -37,5 +37,5 @@
 
     <!-- Notes -->
     <string name="sennheiser_note_experimental">試験的:公開された調査と仮想ヘッドセットをもとに作ったもので、実機ではまだ試していません。</string>
-    <string name="sennheiser_note_no_features">試験的:このヘッドホンは機能の一覧を返さなかったため、Wubwobはこれ以上読み取らず、何も送りません。</string>
+    <string name="sennheiser_note_no_features">試験的:このヘッドホンは機能の一覧を返さなかったため、Ruruはこれ以上読み取らず、何も送りません。</string>
 </resources>

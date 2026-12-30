@@ -61,27 +61,34 @@ internal enum class Pace(val fps: Int) { Best(240), Easy(30), Slow(15) }
 
 /**
  * Watches whether the frames asked for arrive, and moves down a pace when they don't for two and a half seconds. It never moves up again in this run,
- * so the goose does not switch back and forth. Below [Pace.Slow] it stands still.
+ * so the goose does not switch back and forth. Below [Pace.Slow] it stands still. With low hardware mode on it starts at [Pace.Easy]; with it off it
+ * keeps the best pace whatever arrives.
  */
-internal class PaceKeeper(start: Pace = Pace.Best) {
-    var pace by mutableStateOf(start)
-        private set
-    var tooSlow by mutableStateOf(false)
-        private set
+internal class PaceKeeper(start: Pace = Pace.Best, private val low: () -> LowHardware = { LowHardware.Auto }) {
+    private var kept by mutableStateOf(start)
+    private var gaveUp by mutableStateOf(false)
+    val pace: Pace get() = when (low()) { LowHardware.Auto -> kept; LowHardware.On -> maxOf(kept, Pace.Easy); LowHardware.Off -> Pace.Best }
+    val tooSlow: Boolean get() = gaveUp && low() != LowHardware.Off
+
+    /** Whether it moved down by itself. */
+    val slowed: Boolean get() = kept != Pace.Best && low() == LowHardware.Auto
+
+    /** Breathing and looking round need fewer frames than a dance. */
+    val idleFps: Int get() = if (pace == Pace.Best) Pace.Easy.fps else Pace.Slow.fps
     private var time = 0f
     private var frames = 0
     private var bad = 0
 
     /** One frame was shown [seconds] after the last, at a wanted [fps]. A screen shows at least 60, so more than that is never held against the device. */
     fun frame(seconds: Float, fps: Int) {
-        if (seconds > .75f) return rest() // the window was hidden or the computer slept
+        if (seconds > .75f || low() == LowHardware.Off) return rest() // the window was hidden, the computer slept, or nobody wants to know
         time += seconds; frames++
         if (time < 1.25f) return
         bad = if (frames / time < minOf(fps, 60) * .62f) bad + 1 else 0
         time = 0f; frames = 0
         if (bad < 2) return
         bad = 0
-        if (pace == Pace.entries.last()) tooSlow = true else pace = Pace.entries[pace.ordinal + 1]
+        if (pace == Pace.entries.last()) gaveUp = true else kept = Pace.entries[pace.ordinal + 1]
     }
 
     /** Forgets what was measured: the next frames start afresh. */
@@ -97,15 +104,23 @@ val LocalScreenHz = staticCompositionLocalOf { Pace.Best.fps }
  */
 internal class FrameGate {
     private var tick = Float.MAX_VALUE
+    private val waits = FloatArray(6)
+    private var asked = 0
 
     /** Whether a frame [gap] seconds after the last one drawn is due at [fps]. */
     fun due(gap: Float, fps: Int): Boolean {
-        if (gap > .002f) tick = minOf(tick, gap)
+        if (gap > .0035f) tick = minOf(tick, gap) // nothing here runs above 240, and a shorter gap is a late frame catching up
         return !faster(fps) || gap >= 1f / fps - minOf(.004f, tick * .6f)
     }
 
-    /** How long to rest after drawing a frame: until just before the clock's tick the next one is due on. 0 when the clock is no faster than [fps]. */
-    fun restMs(fps: Int): Long = if (faster(fps)) ((1f / fps - tick * .75f) * 1000).toLong() else 0
+    /** The frame asked for came after [seconds]. */
+    fun came(seconds: Float) { waits[asked++ % waits.size] = seconds }
+
+    /**
+     * How long to rest after drawing a frame: until just before the clock's tick the next one is due on. 0 when the clock is no faster than [fps].
+     * A slow device needs longer than a tick to bring a frame, so it is asked for that much sooner.
+     */
+    fun restMs(fps: Int): Long = if (faster(fps)) ((1f / fps - maxOf(tick * .75f, waits.min())) * 1000).toLong().coerceAtLeast(0) else 0
 
     /** Only a clock about twice as fast can skip ticks and still keep up: 240 can't show 144 evenly, so it draws them all. */
     private fun faster(fps: Int) = tick * 1.9f < 1f / fps
@@ -113,7 +128,7 @@ internal class FrameGate {
 
 /** The goose, read once for the whole app, and what this device can keep up with. */
 private object GooseKit {
-    val keeper = PaceKeeper()
+    val keeper = PaceKeeper { GooseChoice.shared.low }
     var stage: Stage? = null
         private set
 
@@ -127,24 +142,34 @@ private object GooseKit {
     }?.also { stage = it }
 }
 
+/** Whether low hardware mode came on by itself in this run. */
+internal val gooseSlowed: Boolean get() = GooseKit.keeper.slowed
+
 /** The goose with its picture, and two lists: one is filled off the UI thread while the other is on show. */
 private class Stage(private val model: GooseModel, private val painter: MeshPainter) {
     private var back = model.mesh()
     private var front = model.mesh()
     private var backUnit = 0f
+    private val backPose = FloatArray(Pose.COUNT)
     private val turn = Mutex()
 
     /** The size of the frame on show, to stretch it for the moment it takes to draw one for a card that changed size. */
     var shownUnit = 0f
         private set
 
-    /** One at a time: a page that is closing may still be at its last frame when the next one starts. */
-    suspend fun fill(pose: FloatArray, unit: Float) = turn.withLock { model.draw(pose, unit, back); backUnit = unit }
+    /** The pose on show; the dancer's own is already the next one. */
+    val shownPose = FloatArray(Pose.COUNT)
 
-    /** On the UI thread only: shows what was filled last. */
+    /** One at a time: a page that is closing may still be at its last frame when the next one starts. */
+    suspend fun fill(pose: FloatArray, unit: Float) = turn.withLock { model.draw(pose, unit, back); backUnit = unit; pose.copyInto(backPose) }
+
+    /** On the UI thread only: shows what was filled last, unless another page is filling right now. */
     fun swap() {
+        if (!turn.tryLock()) return
         val old = front; front = back; back = old
         shownUnit = backUnit
+        backPose.copyInto(shownPose)
+        turn.unlock()
     }
 
     fun paint(canvas: UiCanvas) { if (front.vertices > 0) painter.paint(canvas, front) }
@@ -163,13 +188,12 @@ private const val SHOW_OFF_MS = 8_000L
  * motion, or with the goose off.
  */
 @Composable
-internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Boolean, calm: Boolean, aware: Boolean, modifier: Modifier = Modifier, choice: GooseChoice = GooseChoice.shared) {
+internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Boolean, calm: Boolean, aware: Boolean, modifier: Modifier = Modifier, choice: GooseChoice = GooseChoice.shared, keeper: PaceKeeper = GooseKit.keeper) {
     val mode = choice.mode
     if (mode == GooseMode.Off) return
     val reduce = LocalReduceMotion.current
     val rests = LocalClockRests.current
     val screen by rememberUpdatedState(LocalScreenHz.current)
-    val keeper = GooseKit.keeper
     var picked by remember(song, mode) { mutableStateOf<String?>(null) }
     var showOff by remember { mutableIntStateOf(0) }
     var showing by remember { mutableStateOf(false) }
@@ -194,33 +218,39 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
         LaunchedEffect(hidden, card == IntSize.Zero) {
             if (hidden || card == IntSize.Zero) return@LaunchedEffect
             val on = GooseKit.open() ?: return@LaunchedEffect
-            suspend fun show(seconds: Float) {
+            suspend fun make(seconds: Float) {
                 val now = act; val size = unit; val live = moving
                 withContext(Dispatchers.Default) {
                     if (live) dancer.step(seconds, now) else dancer.still(now)
                     on.fill(dancer.pose, size)
                 }
-                on.swap()
-                stage = on
-                frame.intValue++
             }
-            show(0f)
+            fun show() { on.swap(); stage = on; frame.intValue++ }
+            make(0f); show()
             snapshotFlow { moving }.collectLatest { live ->
                 // Standing still: one drawing each time something changes.
-                if (!live) return@collectLatest snapshotFlow { act to unit }.collect { show(0f) }
+                if (!live) return@collectLatest snapshotFlow { act to unit }.collect { make(0f); show() }
                 keeper.rest()
                 val gate = FrameGate()
                 var last = withFrameNanos { it }
+                var posed = last // the moment the newest pose is for
+                var ahead = 1f / 60
                 while (true) {
-                    val fps = minOf(if (act.music) keeper.pace.fps else IDLE_FPS, keeper.pace.fps, screen)
-                    val now = withFrameNanos { it }
+                    val fps = minOf(if (act.music) keeper.pace.fps else keeper.idleFps, screen)
                     val began = TimeSource.Monotonic.markNow()
-                    val gap = (now - last) / 1e9f
-                    if (!gate.due(gap, fps)) continue
-                    last = now
-                    keeper.frame(gap, fps)
-                    show(gap.coerceAtMost(.1f))
+                    // The next picture is made first and shown inside the frame it is for. Shown any later, it would need a second frame, and the
+                    // whole window would be drawn twice for each step.
+                    val aim = last + (ahead.coerceAtMost(.1f) * 1e9f).toLong()
+                    make(((aim - posed) / 1e9f).coerceIn(0f, .1f))
+                    posed = maxOf(posed, aim)
                     if (rests) (gate.restMs(fps) - began.elapsedNow().inWholeMilliseconds).let { if (it > 0) delay(it) }
+                    val asked = TimeSource.Monotonic.markNow()
+                    var now: Long? = null
+                    while (now == null) now = withFrameNanos { t -> t.takeIf { gate.due((t - last) / 1e9f, fps) }?.also { show() } }
+                    gate.came(asked.elapsedNow().inWholeMicroseconds / 1e6f)
+                    ahead = (now - last) / 1e9f
+                    last = now
+                    keeper.frame(ahead, fps)
                 }
             }
         }
@@ -230,7 +260,7 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
             val room = DialRoom(size)
             val k = if (on.shownUnit > 0f) gooseUnit(room) / on.shownUnit else 1f
             withTransform({ translate(room.centre.x, gooseFeet(room)); scale(k, k, Offset.Zero) }) {
-                shadow(on.shownUnit, dancer.pose)
+                shadow(on.shownUnit, on.shownPose)
                 drawIntoCanvas(on::paint)
             }
         }
@@ -269,6 +299,3 @@ private fun DrawScope.shadow(unit: Float, pose: FloatArray) {
         drawCircle(Brush.radialGradient(0f to Color.Black.copy(alpha = .62f - .4f * up), .55f to Color.Black.copy(alpha = .34f - .2f * up), 1f to Color.Transparent, center = Offset.Zero, radius = r), r, Offset.Zero)
     }
 }
-
-/** Breathing and looking round need fewer frames than a dance. */
-private const val IDLE_FPS = 30

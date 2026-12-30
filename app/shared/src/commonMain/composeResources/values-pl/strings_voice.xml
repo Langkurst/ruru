@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_spoken_battery">Mów na głos poziom baterii</string>
+    <string name="desktop_spoken_battery_hint">Po połączeniu słuchawek głos podaje poziom baterii i połączone urządzenia. Domyślnie wyłączone.</string>
+    <string name="tray_say_battery">Powiedz poziom baterii</string>
+    <string name="spoken_battery">Poziom baterii: %1$d procent.</string>
+    <string name="spoken_battery_device">Poziom baterii: %1$d procent. Połączone urządzenie: %2$s.</string>
+    <string name="spoken_battery_devices">Poziom baterii: %1$d procent. Połączone urządzenia: %2$s i %3$s.</string>
+</resources>

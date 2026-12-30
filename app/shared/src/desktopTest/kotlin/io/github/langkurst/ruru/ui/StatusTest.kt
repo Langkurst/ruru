@@ -51,7 +51,7 @@ class StatusTest {
     fun `a group label shows its text in capitals and the count`() {
         val s = scene { GroupLabel("Connected", count = 2) } ?: return
         try {
-            s.render(0L)
+            s.render(0L).close()
             val shown = texts(s)
             assertTrue(shown.any { "Connected" in it }, "the label is there, in sentence case: $shown")
             assertTrue(shown.any { it.endsWith("2") }, "the count is missing: $shown")
@@ -65,7 +65,7 @@ class StatusTest {
     fun `a group label without a count shows no count`() {
         val s = scene { GroupLabel("Modes") } ?: return
         try {
-            s.render(0L)
+            s.render(0L).close()
             assertEquals(listOf("Modes"), texts(s).map { it.trim() })
         } finally {
             s.close()
@@ -81,7 +81,7 @@ class StatusTest {
             ListRow("Only text")
         } ?: return
         try {
-            s.render(0L)
+            s.render(0L).close()
             val all = nodes(s)
             val quiet = all.first { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text }?.contains("Quiet") == true }
             assertNotNull(quiet.config.getOrNull(SemanticsActions.OnClick), "a row with onClick is clickable")

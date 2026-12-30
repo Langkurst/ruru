@@ -6,7 +6,7 @@
     <string name="desktop_music_visuals">Effets visuels musicaux</string>
     <string name="desktop_music_visuals_hint">De lentes lignes glissent sur le lecteur pendant un morceau. Rien n'écoute le son. Désactivé par défaut.</string>
     <string name="desktop_mini_player">Mini-lecteur à la réduction</string>
-    <string name="desktop_mini_player_hint">Un petit lecteur s'affiche dans un coin de l'écran quand Wubwob est réduit. Il ne prend jamais le focus du clavier.</string>
+    <string name="desktop_mini_player_hint">Un petit lecteur s'affiche dans un coin de l'écran quand Ruru est réduit. Il ne prend jamais le focus du clavier.</string>
     <string name="goose">Oie</string>
     <string name="goose_auto">Auto</string>
     <string name="goose_auto_hint">Écoute et danse de temps en temps.</string>
@@ -19,4 +19,10 @@
     <string name="goose_about">Quand le lecteur indique le genre, la danse s'y accorde. Cliquez sur l'oie pour en changer. Rien n'écoute le son.</string>
     <string name="goose_music">Si le lecteur n'indique pas le genre, danser sur :</string>
     <string name="goose_press">Faire danser l'oie</string>
+    <string name="low_title">Mode appareil modeste</string>
+    <string name="low_on">Activé</string>
+    <string name="low_auto_hint">S'active tout seul quand cet appareil ne suit plus.</string>
+    <string name="low_auto_now">Activé en ce moment, car cet appareil ne suivait plus.</string>
+    <string name="low_on_hint">L'oie bouge avec moins d'images, ce qui demande moins de travail à cet appareil.</string>
+    <string name="low_off_hint">L'oie bouge aussi fluidement que l'écran le permet, même si cet appareil peine.</string>
 </resources>

@@ -49,7 +49,7 @@ class LibraryPageTest {
     private class Rig(val model: AppModel, val api: FakeLibraryApi, val library: LibraryModel, val scene: ImageComposeScene) {
         var t = 0L
 
-        fun frames(n: Int) = repeat(n) { scene.render(t); t += 50_000_000L }
+        fun frames(n: Int) = repeat(n) { scene.render(t).close(); t += 50_000_000L }
 
         /** Draws frames until [check] holds (the library answers on another thread). */
         fun until(what: String, check: () -> Boolean) {
@@ -136,9 +136,9 @@ class LibraryPageTest {
                 return
             }
             try {
-                for (i in 0..10) scene.render(i * 50_000_000L)
+                for (i in 0..10) scene.render(i * 50_000_000L).close()
                 scene.sendKeyEvent(ctrl(Key.Three))
-                for (i in 11..14) scene.render(i * 50_000_000L)
+                for (i in 11..14) scene.render(i * 50_000_000L).close()
                 assertTrue(model.page.value != DeskPage.Library, "Ctrl+3 is the Night page when there is no library")
             } finally {
                 scene.close()

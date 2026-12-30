@@ -121,7 +121,7 @@ private fun Found(result: TestResult) {
         Field(stringResource(Res.string.ht_works), words(result.works).ifEmpty { nothing })
         if (result.missing.isNotEmpty()) Field(stringResource(Res.string.ht_missing), words(result.missing))
         result.tries.forEach { Field(partWord(it.part), tryWords(it)) }
-        Field(stringResource(Res.string.ht_from), listOfNotNull(systemWord(result.system), "Wubwob ${result.app}").joinToString(stringResource(Res.string.list_separator)))
+        Field(stringResource(Res.string.ht_from), listOfNotNull(systemWord(result.system), "Ruru ${result.app}").joinToString(stringResource(Res.string.list_separator)))
         Txt(stringResource(Res.string.ht_code), Ruru.type.small, c.ink3, Modifier.padding(top = 4.dp).widthIn(max = HintMaxWidth))
     }
 }

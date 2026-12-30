@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- The app's name, the same in every language. Having this file in each language folder is what tells
-         Android that Wubwob speaks that language, so the system hands the app that locale (the screens' words
+         Android that Ruru speaks that language, so the system hands the app that locale (the screens' words
          come from the shared strings.xml, not from here). -->
-    <string name="app_name" translatable="false">Wubwob</string>
-    <string name="notif_channel_name">Wubwob im Hintergrund</string>
-    <string name="notif_channel_description">Wird angezeigt, solange Wubwob den Equalizer oder den Nachtplan am Laufen hält.</string>
-    <string name="notif_connected">Wubwob ist mit %1$s verbunden</string>
-    <string name="notif_waiting">Wubwob wartet auf die Kopfhörer</string>
+    <string name="app_name" translatable="false">Ruru</string>
+    <string name="notif_channel_name">Ruru im Hintergrund</string>
+    <string name="notif_channel_description">Wird angezeigt, solange Ruru den Equalizer oder den Nachtplan am Laufen hält.</string>
+    <string name="notif_connected">Ruru ist mit %1$s verbunden</string>
+    <string name="notif_waiting">Ruru wartet auf die Kopfhörer</string>
     <string name="notif_open">Öffnen</string>
     <string name="notif_stop">Stopp</string>
     <string name="sleep_channel_name">Schlaf</string>

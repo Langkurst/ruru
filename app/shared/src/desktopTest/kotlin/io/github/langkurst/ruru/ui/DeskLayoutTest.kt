@@ -49,7 +49,7 @@ class DeskLayoutTest {
                 return
             }
             try {
-                for (i in 0..10) scene.render(i * 50_000_000L) // lets the first frames settle and the root take focus
+                for (i in 0..10) scene.render(i * 50_000_000L).close() // lets the first frames settle and the root take focus
                 block(model, scene)
             } finally {
                 scene.close()
@@ -98,7 +98,7 @@ class DeskLayoutTest {
             // Headphones and More share the 400dp: More is the right half of the 56dp strip at the bottom.
             scene.sendPointerEvent(PointerEventType.Press, Offset(300f, 700f))
             scene.sendPointerEvent(PointerEventType.Release, Offset(300f, 700f))
-            for (i in 11..14) scene.render(i * 50_000_000L)
+            for (i in 11..14) scene.render(i * 50_000_000L).close()
             assertEquals(PhoneTab.More, model.tab.value, "the More tab did not open")
         }
     }

@@ -140,7 +140,7 @@ class ApoInstallerTest {
         assertEquals(listOf(1_000L, 2_000L, 3_000L, 4_000L), seen)
         assertEquals(listOf(release.url), r.http.asked, "only the pinned address is asked for")
         assertEquals(listOf(r.work.resolve(release.fileName)), r.launched)
-        assertEquals(1, r.exits, "Wubwob waited for the installer to end")
+        assertEquals(1, r.exits, "Ruru waited for the installer to end")
         assertEquals(emptyList(), r.files(), "the installer file is deleted once the installer has ended")
     }
 
@@ -219,7 +219,7 @@ class ApoInstallerTest {
         val r = Rig()
         Files.write(r.work.resolve("EqualizerAPO-x64-0.0.1.exe"), "old".toByteArray())
         r.installer.cleanLeftovers()
-        assertEquals(emptyList(), r.files(), "an installer left by an older Wubwob is removed at start")
+        assertEquals(emptyList(), r.files(), "an installer left by an older Ruru is removed at start")
     }
 
     @Test

@@ -23,7 +23,7 @@ object SoundcoreWrites {
     const val WIND = "soundcore_wind"
 
     private fun requireWritable(state: SoundcoreState): SoundModes {
-        if (!state.writable) throw SoundcoreWriteRefused(state.note ?: "Wubwob can read this model but doesn't change its settings yet")
+        if (!state.writable) throw SoundcoreWriteRefused(state.note ?: "Ruru can read this model but doesn't change its settings yet")
         return state.modes ?: throw SoundcoreWriteRefused("The earbuds haven't reported their sound mode yet")
     }
 
@@ -68,7 +68,7 @@ object SoundcoreWrites {
      */
     fun setSetting(state: SoundcoreState, id: String, value: Int): SoundcorePacket {
         requireWritable(state)
-        val layout = state.model.layout ?: throw SoundcoreWriteRefused("This model has no settings Wubwob knows")
+        val layout = state.model.layout ?: throw SoundcoreWriteRefused("This model has no settings Ruru knows")
         val setting = layout.setting(id) ?: throw SoundcoreWriteRefused("The ${state.model.displayName.removePrefix("Soundcore ")} has no setting \"$id\"")
         if (!setting.autoOff) {
             return SoundcorePacket(setting.command, byteArrayOf(if (value != 0) 1 else 0))

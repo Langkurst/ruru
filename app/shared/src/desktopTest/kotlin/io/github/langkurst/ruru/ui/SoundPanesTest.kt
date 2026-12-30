@@ -109,7 +109,7 @@ class SoundPanesTest {
                         RuruTheme(dark = true, reduceMotion = true) {
                             CompositionLocalProvider(LocalDesk provides true) { SoundPanes(state, controller, onOpenEqualiser = null) }
                         }
-                    }.also { for (i in 0..4) it.render(i * 50_000_000L) }
+                    }.also { for (i in 0..4) it.render(i * 50_000_000L).close() }
                 } catch (e: UnsatisfiedLinkError) {
                     println("skipped: no native Skia here (${e.message})")
                     null
@@ -137,7 +137,7 @@ class SoundPanesTest {
     @Test
     fun `the make-your-own link opens the new-mode editor`() = withPage { scene, onUi, _ ->
         onUi { press(scene, "Make your own mode") }
-        onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        onUi { for (i in 5..8) scene.render(i * 50_000_000L).close() }
         val shown = onUi { texts(scene) }
         assertTrue(shown.any { it.startsWith("Name for the new mode") }, "the editor is open: $shown")
     }
@@ -145,12 +145,12 @@ class SoundPanesTest {
     @Test
     fun `an own mode shows Remove, and it asks first`() = withPage { scene, onUi, report ->
         report(2)
-        onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        onUi { for (i in 5..8) scene.render(i * 50_000_000L).close() }
         val shown = onUi { texts(scene) }
         assertTrue(shown.any { it == "Remove" }, "Remove for the person's own mode: $shown")
         assertTrue(shown.none { it == "Can't be changed." }, "an own mode can be changed: $shown")
         onUi { press(scene, "Remove") }
-        onUi { for (i in 9..12) scene.render(i * 50_000_000L) }
+        onUi { for (i in 9..12) scene.render(i * 50_000_000L).close() }
         val asked = onUi { texts(scene) }
         assertTrue(asked.any { it.contains("Commute") && it.contains("?") }, "the remove confirm names the mode: $asked")
     }
@@ -158,7 +158,7 @@ class SoundPanesTest {
     @Test
     fun `a chosen mode shows Switching, then the line under the modes says it is confirmed`() = withPage { scene, onUi, report ->
         var t = 300_000_000L
-        fun frames(n: Int = 3) = onUi { repeat(n) { scene.render(t); t += 50_000_000L } }
+        fun frames(n: Int = 3) = onUi { repeat(n) { scene.render(t).close(); t += 50_000_000L } }
         assertTrue(onUi { texts(scene) }.none { "confirmed by the headphones" in it })
         onUi { press(scene, "Aware") }
         frames()
@@ -181,10 +181,10 @@ class SoundPanesTest {
     @Test
     fun `the remove question opens in the modes card, right under the button that asked`() = withPage { scene, onUi, report ->
         report(2)
-        onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        onUi { for (i in 5..8) scene.render(i * 50_000_000L).close() }
         val button = onUi { boundsOf(scene) { it == "Remove" } }!!
         onUi { press(scene, "Remove") }
-        onUi { for (i in 9..12) scene.render(i * 50_000_000L) }
+        onUi { for (i in 9..12) scene.render(i * 50_000_000L).close() }
         val ask = onUi { boundsOf(scene) { it.startsWith("Remove Commute?") } }
         assertNotNull(ask, "the confirm is shown")
         val tile = onUi { boundsOf(scene) { it.contains("Quiet") && it.contains("Built in") } }!!
@@ -195,12 +195,12 @@ class SoundPanesTest {
     @Test
     fun `removing while the new-mode editor is open closes the editor`() = withPage { scene, onUi, report ->
         report(2)
-        onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        onUi { for (i in 5..8) scene.render(i * 50_000_000L).close() }
         onUi { press(scene, "Add a mode") }
-        onUi { for (i in 9..12) scene.render(i * 50_000_000L) }
+        onUi { for (i in 9..12) scene.render(i * 50_000_000L).close() }
         assertTrue(onUi { texts(scene) }.any { it.startsWith("Name for the new mode") }, "the editor opened")
         onUi { press(scene, "Remove") }
-        onUi { for (i in 13..16) scene.render(i * 50_000_000L) }
+        onUi { for (i in 13..16) scene.render(i * 50_000_000L).close() }
         val shown = onUi { texts(scene) }
         assertTrue(shown.none { it.startsWith("Name for the new mode") }, "the editor closed: $shown")
         assertTrue(shown.any { it.startsWith("Remove Commute?") }, "the confirm is shown: $shown")
@@ -209,7 +209,7 @@ class SoundPanesTest {
     @Test
     fun `the new-mode editor is scrolled into view when the page is taller than the window`() = withPage(height = 330) { scene, onUi, _ ->
         onUi { press(scene, "Make your own mode") }
-        onUi { for (i in 5..20) scene.render(i * 50_000_000L) }
+        onUi { for (i in 5..20) scene.render(i * 50_000_000L).close() }
         val field = onUi { boundsOf(scene) { it.startsWith("Name for the new mode") } }
         assertNotNull(field, "the editor is open")
         assertTrue(field.bottom <= 330f && field.top >= 0f, "the editor is in view: $field")
@@ -263,7 +263,7 @@ class SoundPanesTest {
         assertEquals(0f..10f, range.range)
         assertNotNull(onUi { dial(scene).config.getOrNull(SemanticsActions.SetProgress) }, "an own mode's dial can be turned")
         report(0)
-        onUi { for (i in 5..8) scene.render(i * 50_000_000L) }
+        onUi { for (i in 5..8) scene.render(i * 50_000_000L).close() }
         assertEquals(null, onUi { dial(scene).config.getOrNull(SemanticsActions.SetProgress) }, "a built-in mode's dial cannot, when the headphones have no live control")
     }
 
@@ -298,12 +298,12 @@ class SoundPanesTest {
     fun `a tap on Reset to flat asks first and changes nothing`() = withPage(tilted) { scene, onUi, _ ->
         assertTrue(onUi { texts(scene) }.none { it.startsWith("Reset the equaliser") }, "no question before the tap")
         onUi { press(scene, "Reset to flat") }
-        onUi { for (i in 9..12) scene.render(i * 50_000_000L) }
+        onUi { for (i in 9..12) scene.render(i * 50_000_000L).close() }
         val shown = onUi { texts(scene) }
         assertTrue(shown.any { it == "Reset the equaliser to flat?" }, "the question is asked: $shown")
         assertTrue(shown.any { it == "Reset" } && shown.any { it == "Cancel" }, "with Reset and Cancel: $shown")
         onUi { press(scene, "Cancel") }
-        onUi { for (i in 13..16) scene.render(i * 50_000_000L) }
+        onUi { for (i in 13..16) scene.render(i * 50_000_000L).close() }
         assertTrue(onUi { texts(scene) }.none { it.startsWith("Reset the equaliser") }, "Cancel closes it")
     }
 
@@ -322,7 +322,7 @@ class SoundPanesTest {
         val link = onUi { boundsOf(scene) { it == "Reset to flat" } }!!
         val label = onUi { boundsOf(scene) { it.equals("Equaliser", ignoreCase = true) } }!!
         onUi { press(scene, "Reset to flat") }
-        onUi { for (i in 9..16) scene.render(i * 50_000_000L) }
+        onUi { for (i in 9..16) scene.render(i * 50_000_000L).close() }
         onUi {
             val dir = java.io.File(System.getProperty("user.dir")).resolve("../../shots").also { it.mkdirs() }
             scene.render(17 * 50_000_000L).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes?.let { dir.resolve("motion-reset-question.png").writeBytes(it) }
@@ -332,7 +332,7 @@ class SoundPanesTest {
         assertTrue(question.top <= link.bottom, "it starts at the height of the link: $question and $link")
         assertEquals("Cancel", onUi { focusedText(scene) }, "the focus moves to the question, on the safe answer")
         onUi { press(scene, "Cancel") }
-        onUi { for (i in 17..24) scene.render(i * 50_000_000L) }
+        onUi { for (i in 17..24) scene.render(i * 50_000_000L).close() }
         assertEquals("Reset to flat", onUi { focusedText(scene) }, "Cancel gives the focus back to the link")
     }
 
@@ -342,11 +342,11 @@ class SoundPanesTest {
         val at = androidx.compose.ui.geometry.Offset((b.left + b.right) / 2f, (b.top + b.bottom) / 2f)
         onUi { scene.sendPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Press, at) }
         var t = 1_000_000_000L
-        onUi { repeat(160) { scene.render(t); t += 4_166_667L } }
+        onUi { repeat(160) { scene.render(t).close(); t += 4_166_667L } }
         assertTrue(onUi { texts(scene) }.none { it.startsWith("Reset the equaliser") }, "no question while holding")
-        onUi { repeat(60) { scene.render(t); t += 4_166_667L } }
+        onUi { repeat(60) { scene.render(t).close(); t += 4_166_667L } }
         onUi { scene.sendPointerEvent(androidx.compose.ui.input.pointer.PointerEventType.Release, at) }
-        onUi { repeat(10) { scene.render(t); t += 4_166_667L } }
+        onUi { repeat(10) { scene.render(t).close(); t += 4_166_667L } }
         assertTrue(onUi { texts(scene) }.none { it.startsWith("Reset the equaliser") }, "a hold acts at once and does not ask")
     }
 }

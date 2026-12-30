@@ -683,10 +683,13 @@ private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
     }
 }
 
+/** A credit such as "AutoEq by Someone (https://...)" without its web addresses, which filled half a card. The website shows them as links. */
+internal fun withoutAddresses(credit: String): String = credit.replace(Regex(""" \(https://\S+?\)(?=[,\s]|$)"""), "")
+
 /** "AutoEq, measured by oratory1990" or "Shared by Sam": the line under a profile's title. */
 @Composable
 internal fun creditText(p: LibraryProfile): String = when {
-    p.source == "autoeq" && p.credit != null -> stringResource(Res.string.library_credit_autoeq_by, p.credit)
+    p.source == "autoeq" && p.credit != null -> stringResource(Res.string.library_credit_autoeq_by, withoutAddresses(p.credit))
     p.source == "autoeq" -> stringResource(Res.string.library_credit_autoeq)
     p.sharedBy != null -> stringResource(Res.string.library_credit_community, p.sharedBy!!)
     p.owner != null -> stringResource(Res.string.library_credit_someone)

@@ -5,9 +5,9 @@
     <string name="support_chip_experimental">实验性</string>
     <string name="support_chip_battery">仅电量</string>
     <string name="support_level_not_possible">无法支持</string>
-    <string name="support_explain_tested">Wubwob 已在这个系统上与这款耳机一起试过,每次更改都通过新连接核对过。</string>
-    <string name="support_explain_experimental">Wubwob 是根据公开的研究资料和模拟耳机为这款耳机开发的,还没有在真机上试过,所以可能会有问题。</string>
-    <string name="support_explain_battery">Wubwob 会显示这副耳机的电量,其他设置都无法更改。</string>
+    <string name="support_explain_tested">Ruru 已在这个系统上与这款耳机一起试过,每次更改都通过新连接核对过。</string>
+    <string name="support_explain_experimental">Ruru 是根据公开的研究资料和模拟耳机为这款耳机开发的,还没有在真机上试过,所以可能会有问题。</string>
+    <string name="support_explain_battery">Ruru 会显示这副耳机的电量,其他设置都无法更改。</string>
     <string name="support_send_report">发送报告</string>
     <string name="support_report_copied">报告已复制</string>
     <string name="support_report_paste">请粘贴到浏览器中打开的页面里。</string>
@@ -16,7 +16,7 @@
     <string name="support_legend_experimental">实验性:根据公开研究资料和虚拟耳机开发,尚未在真机上试过。</string>
     <string name="support_why_service">无法支持:iPhone 无法打开这款耳机使用的蓝牙服务。</string>
     <string name="support_why_adverts">无法支持:Apple 不允许 Mac 或 iPhone 应用读取 AirPods 或 Beats。</string>
-    <string name="support_why_usb_android">暂不支持: Wubwob 在 Android 上还无法连接 USB 耳机。</string>
+    <string name="support_why_usb_android">暂不支持: Ruru 在 Android 上还无法连接 USB 耳机。</string>
     <string name="support_why_usb_iphone">无法支持: iPhone 应用无法访问 USB 耳机的控制。</string>
     <string name="tools_lab_title">耳机报告</string>
     <string name="tools_lab_text">逐项读取耳机报告的内容并列出来。只读取,不会更改耳机上的任何设置。</string>
@@ -31,8 +31,8 @@
     <string name="tools_lab_unavailable">实验室暂时无法扫描这款耳机。</string>
     <string name="tools_lab_failed">扫描已停止。请确认耳机仍在连接中,然后重试。</string>
     <string name="pairing_title">要与耳机配对吗?</string>
-    <string name="pairing_question_code">耳机请求与 Wubwob 配对。请核对下面的代码与耳机播报的是否一致,然后选择配对。</string>
-    <string name="pairing_question_plain">耳机请求与 Wubwob 配对。只有在你自己发起时才选择配对。</string>
+    <string name="pairing_question_code">耳机请求与 Ruru 配对。请核对下面的代码与耳机播报的是否一致,然后选择配对。</string>
+    <string name="pairing_question_plain">耳机请求与 Ruru 配对。只有在你自己发起时才选择配对。</string>
     <string name="pairing_pair">配对</string>
     <string name="pairing_not_now">暂不</string>
     <!-- Test my headphones, on the Tools page. -->
@@ -48,10 +48,10 @@
     <string name="ht_from">发送自</string>
     <string name="ht_code">会附上一个随机代码，让每个人只算一次。绝不会附上你的名字、蓝牙地址或序列号。</string>
     <string name="ht_try_title">如果愿意，还有第二项测试</string>
-    <string name="ht_try_text">Wubwob 每次只改一项，并问你有没有听出来：%1$s。改下一项之前会先恢复原样。</string>
+    <string name="ht_try_text">Ruru 每次只改一项，并问你有没有听出来：%1$s。改下一项之前会先恢复原样。</string>
     <string name="ht_try_volume">音量只会调低。</string>
     <string name="ht_try_leaves">不会动名称、已配对设备、触控、已保存的模式和固件。</string>
-    <string name="ht_try_risk">在大多数型号上，Wubwob 还从未改过设置，所以某一项可能会没有恢复。如果发生，Wubwob 会告诉你是哪一项。</string>
+    <string name="ht_try_risk">在大多数型号上，Ruru 还从未改过设置，所以某一项可能会没有恢复。如果发生，Ruru 会告诉你是哪一项。</string>
     <string name="ht_try_ready">请先戴上耳机并播放音乐。</string>
     <string name="ht_try_start">开始第二项测试</string>
     <string name="ht_try_again">再测一次</string>
@@ -81,11 +81,11 @@
     <string name="ht_sent_waiting">谢谢。这个型号是第一次出现，我核对名称后会把它放上列表。</string>
     <string name="ht_not_counted">今天已经有人用同一个网络测试过这个型号，所以这次没有计入。你可以明天再发送。</string>
     <string name="ht_see_list">查看公开列表</string>
-    <string name="ht_demo">这是 Wubwob 的模拟耳机，没有可发送的内容。</string>
-    <string name="ht_no_model">Wubwob 认不出这是哪个型号，所以无法发送结果。</string>
+    <string name="ht_demo">这是 Ruru 的模拟耳机，没有可发送的内容。</string>
+    <string name="ht_no_model">Ruru 认不出这是哪个型号，所以无法发送结果。</string>
     <string name="ht_connect">请连接耳机，然后重试。</string>
-    <string name="ht_problem_back">这项设置可能没有恢复原样：%1$s。请在 Wubwob 中检查。下次耳机连接时，Wubwob 会再试一次。</string>
+    <string name="ht_problem_back">这项设置可能没有恢复原样：%1$s。请在 Ruru 中检查。下次耳机连接时，Ruru 会再试一次。</string>
     <string name="ht_problem_send">没有成功。请检查网络连接，然后重试。</string>
-    <string name="ht_put_back_late">上次测试中途中断，Wubwob 已把那项设置恢复原样。</string>
+    <string name="ht_put_back_late">上次测试中途中断，Ruru 已把那项设置恢复原样。</string>
     <string name="ht_headphones">耳机</string>
 </resources>

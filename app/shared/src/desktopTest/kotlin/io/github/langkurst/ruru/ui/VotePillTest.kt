@@ -28,7 +28,7 @@ import kotlin.test.assertTrue
 class VotePillTest {
     private class Rig(val scene: ImageComposeScene) {
         var t = 1_000_000_000L
-        fun frames(n: Int, stepMs: Long = 16) = repeat(n) { scene.render(t); t += stepMs * 1_000_000L }
+        fun frames(n: Int, stepMs: Long = 16) = repeat(n) { scene.render(t).close(); t += stepMs * 1_000_000L }
 
         fun pill(): SemanticsNode? {
             var found: SemanticsNode? = null

@@ -23,14 +23,16 @@ Bose protocol code; see CREDITS.md.
   app's controller, confirms each on a new connection, then puts both back. The headphones must
   be worn while it runs (they switch off when taken off); if a run is cut short, the next run
   starts by undoing what it changed. `gradlew :tools:probe:run` reads every setting and changes
-  nothing. `gradlew :app:desktop:headphoneTestCheck` runs Test my headphones, both parts, and reads each change back (Bose only)
+  nothing. `gradlew :app:desktop:headphoneTestCheck` runs Test my headphones, both parts, and reads each change back (Bose only). `gradlew :app:desktop:voiceCheck` says the battery level out loud once and changes nothing
 - Windows setup (Inno Setup 6, `winget install JRSoftware.InnoSetup`): `gradlew :app:desktop:createReleaseDistributable`, then
   `iscc /DAppVersion=<v> packaging/windows/ruru.iss` from a short path (ISCC fails past 260 characters; `subst R: <repo>`).
   Never run the setup on a PC with the MSI install without `/DRYRUNMSI`: it removes the MSI copy
 - Android: `gradlew :app:android:assembleRelease` (signed only when `keystore.properties` exists)
 - iOS Kotlin compiles on Windows: `gradlew :app:shared:compileKotlinIosArm64`
-- Website (`site/`, plain HTML, live at https://ruru-app.pages.dev): `npx wrangler pages deploy site
-  --project-name ruru-app --branch main`. Its download links and version come from GitHub's latest
+- Website (`site/`, plain HTML, live at https://ruru-app.pages.dev): merging a change to it into main publishes it
+  (`.github/workflows/publish-site.yml`), once the environment `website` holds the two Cloudflare secrets. It stops if the live
+  site has something main doesn't, or if `library/migrations` changed: run the migration, then start the workflow by hand.
+  By hand: `npx wrangler pages deploy site --project-name ruru-app --branch main`. Its download links and version come from GitHub's latest
   release when the page loads, so a new release needs no redeploy
 
 ## Keeping the GitHub page current

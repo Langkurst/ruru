@@ -8,7 +8,6 @@ This file holds that geometry once, in a 400 x 400 cell with the owl centred at 
   art/ruru-small.svg           the small owl, for 40 px and under
   art/web/favicon.svg          a copy of the small owl
   site/img/favicon.svg         the same, where the website serves it
-  site-src/pages/_owl.html     the animated owl for the website's home page (an inline SVG, see site/owl.js)
   app/android/.../ic_launcher_foreground.xml and ic_launcher_monochrome.xml
   art/owl/ruru-owl.anicraft    the editable AniCraft document, when AniCraft is installed (--anicraft)
 
@@ -570,7 +569,6 @@ def outputs():
     return {
         ROOT / "art/web/favicon.svg": small,
         ROOT / "site/img/favicon.svg": small,
-        ROOT / "site-src/pages/_owl.html": web_markup(),
     }
 
 

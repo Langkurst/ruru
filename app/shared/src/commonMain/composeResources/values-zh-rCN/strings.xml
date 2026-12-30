@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Wubwob, 简体中文. Keys are grouped by screen. %1$s / %1$d are filled in by the app: keep them. -->
+    <!-- Ruru, 简体中文. Keys are grouped by screen. %1$s / %1$d are filled in by the app: keep them. -->
 
     <!-- Words used in several places -->
     <string name="action_ok">确定</string>
@@ -40,58 +40,58 @@
     <string name="volume_of">%1$d / %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">Wubwob 正在查找你的耳机</string>
-    <string name="starting_body_iphone">Wubwob 正在查找这台 iPhone 当前播放声音所用的 Bose 耳机。</string>
-    <string name="starting_body_phone">Wubwob 会检查与这部手机配对的蓝牙设备。</string>
-    <string name="starting_body_computer">Wubwob 会检查与这台电脑配对的蓝牙设备。</string>
-    <string name="blocked_title">Wubwob 暂时看不到你的耳机</string>
-    <string name="none_found_title">Wubwob 找不到你的耳机</string>
+    <string name="starting_title">Ruru 正在查找你的耳机</string>
+    <string name="starting_body_iphone">Ruru 正在查找这台 iPhone 当前播放声音所用的 Bose 耳机。</string>
+    <string name="starting_body_phone">Ruru 会检查与这部手机配对的蓝牙设备。</string>
+    <string name="starting_body_computer">Ruru 会检查与这台电脑配对的蓝牙设备。</string>
+    <string name="blocked_title">Ruru 暂时看不到你的耳机</string>
+    <string name="none_found_title">Ruru 找不到你的耳机</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">请先关闭 Bose 应用，再打开耳机</string>
-    <string name="firstrun_sub">Wubwob 一看到耳机就会自动连接。</string>
+    <string name="firstrun_sub">Ruru 一看到耳机就会自动连接。</string>
     <string name="firstrun_group">请检查</string>
     <string name="firstrun_app_title">Bose 应用已关闭</string>
     <string name="firstrun_app_hint">同一时间只有一个应用能控制耳机。</string>
     <string name="firstrun_paired_title">已在蓝牙设置中配对</string>
-    <string name="firstrun_paired_hint_computer">请在这台电脑的蓝牙设置中配对。Wubwob 会查找名称含 Bose 的设备。</string>
-    <string name="firstrun_paired_hint_phone">请在这部手机的蓝牙设置中配对。Wubwob 会查找名称含 Bose 的设备。</string>
+    <string name="firstrun_paired_hint_computer">请在这台电脑的蓝牙设置中配对。Ruru 会查找名称含 Bose 的设备。</string>
+    <string name="firstrun_paired_hint_phone">请在这部手机的蓝牙设置中配对。Ruru 会查找名称含 Bose 的设备。</string>
     <string name="firstrun_paired_found">已找到：%1$s</string>
     <string name="firstrun_awake_title">耳机已开机且未休眠</string>
     <string name="firstrun_awake_hint_computer">请打开耳机；如果它已休眠，戴上即可唤醒。</string>
     <string name="firstrun_awake_hint_phone">请打开耳机；如果它已休眠，戴上即可唤醒。</string>
-    <string name="none_found_body_iphone">Wubwob 会连接这台 iPhone 当前播放声音所用的 Bose 耳机。请在“设置”&gt;“蓝牙”中连接耳机。如果 iPhone 询问是否与 Wubwob 配对，请选择“配对”。Bose 应用用过耳机之后，可能要过几分钟才会显示出来。如果你在 iPhone 设置中改过耳机的名称，请改回原来的名称。Wubwob 会自动连接。</string>
+    <string name="none_found_body_iphone">Ruru 会连接这台 iPhone 当前播放声音所用的 Bose 耳机。请在“设置”&gt;“蓝牙”中连接耳机。如果 iPhone 询问是否与 Ruru 配对，请选择“配对”。Bose 应用用过耳机之后，可能要过几分钟才会显示出来。如果你在 iPhone 设置中改过耳机的名称，请改回原来的名称。Ruru 会自动连接。</string>
     <string name="connecting_title">正在连接 %1$s</string>
-    <string name="connecting_body_iphone">如果 iPhone 询问是否与 Wubwob 配对，请选择“配对”。</string>
+    <string name="connecting_body_iphone">如果 iPhone 询问是否与 Ruru 配对，请选择“配对”。</string>
     <string name="connecting_body">这需要几秒钟。</string>
     <string name="failed_title">无法连接 %1$s</string>
     <string name="unsupported_title">此系统暂不支持</string>
-    <string name="unsupported_body">Wubwob 在这里无法打开耳机的控制通道。演示模式可以展示这个应用的工作方式。</string>
+    <string name="unsupported_body">Ruru 在这里无法打开耳机的控制通道。演示模式可以展示这个应用的工作方式。</string>
 
     <!-- Why a connection did not work (shown under the title above, or in the message bar) -->
     <string name="problem_open_phone">无法打开与 %1$s 的控制通道。请确认它已连接到这部手机，然后重试。</string>
     <string name="problem_open_computer">无法打开与 %1$s 的控制通道。请确认它已连接到这台电脑，然后重试。</string>
     <string name="problem_busy_phone">%1$s 没有响应。如果这部手机上开着 Bose 应用，请关闭它。同一时间只有一个应用能控制耳机。</string>
     <string name="problem_busy_computer">%1$s 没有响应。请关闭这台电脑上其他控制耳机的应用，然后重试。同一时间只有一个应用能控制耳机。</string>
-    <string name="problem_stopped_answering">%1$s 不再响应。Wubwob 会继续尝试。</string>
-    <string name="problem_android_permission">Wubwob 需要 Android 的“附近的设备”权限才能看到已配对的耳机。请在 Android 设置中为 Wubwob 允许该权限，然后回到这里。</string>
-    <string name="problem_ios_allow_bluetooth">iPhone 询问时，请允许使用蓝牙。Wubwob 只用它与你的耳机通信。</string>
-    <string name="problem_ios_bluetooth_denied">Wubwob 需要蓝牙才能找到你的耳机。请在“设置”中打开 Wubwob，并开启蓝牙。</string>
-    <string name="problem_ios_bluetooth_restricted">这台 iPhone 的蓝牙受到限制（例如被“屏幕使用时间”限制），Wubwob 无法使用。</string>
+    <string name="problem_stopped_answering">%1$s 不再响应。Ruru 会继续尝试。</string>
+    <string name="problem_android_permission">Ruru 需要 Android 的“附近的设备”权限才能看到已配对的耳机。请在 Android 设置中为 Ruru 允许该权限，然后回到这里。</string>
+    <string name="problem_ios_allow_bluetooth">iPhone 询问时，请允许使用蓝牙。Ruru 只用它与你的耳机通信。</string>
+    <string name="problem_ios_bluetooth_denied">Ruru 需要蓝牙才能找到你的耳机。请在“设置”中打开 Ruru，并开启蓝牙。</string>
+    <string name="problem_ios_bluetooth_restricted">这台 iPhone 的蓝牙受到限制（例如被“屏幕使用时间”限制），Ruru 无法使用。</string>
     <string name="problem_ios_bluetooth_off">蓝牙已关闭。请在控制中心或“设置”中打开。</string>
-    <string name="problem_ios_name_clash">附近另一副 Bose 耳机与你的耳机同名，Wubwob 无法区分它们。请远离另一副耳机，Wubwob 会自动连接。</string>
-    <string name="problem_ios_other_set">Wubwob 在附近发现了另一副 %1$s，不是这台 iPhone 当前播放声音所用的那副，所以没有去动它。</string>
-    <string name="problem_ios_not_paired">%1$s 没有与 Wubwob 配对。请点“重试”，并在 iPhone 询问时选择“配对”。如果 iPhone 没有询问，请在“设置”&gt;“蓝牙”中对 %1$s 选择“忽略此设备”，然后重新连接。</string>
-    <string name="problem_ios_not_responding">%1$s 没有通过蓝牙响应。请让耳机靠近这台 iPhone。Wubwob 会继续尝试。</string>
-    <string name="problem_ios_no_bose_controls">%1$s 不提供 Bose 的蓝牙控制功能，所以 Wubwob 无法控制它。</string>
-    <string name="problem_ios_classic_only">iPhone 不允许应用使用这种蓝牙连接，所以 Wubwob 无法在 iPhone 上控制这副耳机。</string>'
-    <string name="problem_ios_no_controls">%1$s 没有提供 Wubwob 支持的蓝牙 LE 控制功能，所以 Wubwob 无法控制它。</string>'
-    <string name="problem_ios_no_answer">%1$s 没有通过蓝牙回应 Wubwob。Wubwob 会继续尝试。</string>
-    <string name="problem_ios_disconnected">%1$s 已断开连接。Wubwob 会继续尝试。</string>
+    <string name="problem_ios_name_clash">附近另一副 Bose 耳机与你的耳机同名，Ruru 无法区分它们。请远离另一副耳机，Ruru 会自动连接。</string>
+    <string name="problem_ios_other_set">Ruru 在附近发现了另一副 %1$s，不是这台 iPhone 当前播放声音所用的那副，所以没有去动它。</string>
+    <string name="problem_ios_not_paired">%1$s 没有与 Ruru 配对。请点“重试”，并在 iPhone 询问时选择“配对”。如果 iPhone 没有询问，请在“设置”&gt;“蓝牙”中对 %1$s 选择“忽略此设备”，然后重新连接。</string>
+    <string name="problem_ios_not_responding">%1$s 没有通过蓝牙响应。请让耳机靠近这台 iPhone。Ruru 会继续尝试。</string>
+    <string name="problem_ios_no_bose_controls">%1$s 不提供 Bose 的蓝牙控制功能，所以 Ruru 无法控制它。</string>
+    <string name="problem_ios_classic_only">iPhone 不允许应用使用这种蓝牙连接，所以 Ruru 无法在 iPhone 上控制这副耳机。</string>'
+    <string name="problem_ios_no_controls">%1$s 没有提供 Ruru 支持的蓝牙 LE 控制功能，所以 Ruru 无法控制它。</string>'
+    <string name="problem_ios_no_answer">%1$s 没有通过蓝牙回应 Ruru。Ruru 会继续尝试。</string>
+    <string name="problem_ios_disconnected">%1$s 已断开连接。Ruru 会继续尝试。</string>
 
     <!-- The message bar, after a change that did not work -->
     <string name="message_not_accepted">耳机没有接受这项更改。如果一直这样，请点下方的“复制连接报告”，并在 GitHub 上提交一个 issue。</string>
     <string name="message_no_answer">耳机没有响应。请重试。</string>
-    <string name="message_disconnected">耳机已断开连接。Wubwob 会自动重新连接。</string>
+    <string name="message_disconnected">耳机已断开连接。Ruru 会自动重新连接。</string>
     <string name="message_mode_empty">这个模式是空的。请先添加一个模式，再选择它。</string>
     <string name="message_custom_only">只能移除你自己的模式。</string>
     <string name="message_built_in_mode">%1$s 是耳机内置的模式，无法更改。请改为添加你自己的模式。</string>
@@ -101,7 +101,7 @@
     <string name="message_noise_read_only">这副耳机的固件不允许其他应用更改降噪级别</string>
     <string name="message_noise_per_mode">这副耳机的噪声设置属于各个模式：请切换到自定义模式后再更改</string>
     <string name="message_no_favorites">这副耳机没有收藏的模式</string>
-    <string name="message_unsupported">Wubwob 无法控制这副耳机</string>
+    <string name="message_unsupported">Ruru 无法控制这副耳机</string>
     <!-- Any other message from the headphones' own software is shown as it came (in English): keep %1$s alone. -->
     <string name="message_verbatim">%1$s</string>
 
@@ -200,44 +200,44 @@
     <string name="about_model">型号</string>
     <string name="about_firmware">固件</string>
     <string name="about_protocol">控制协议</string>
-    <string name="about_untested">Wubwob 还没有在这个型号上测试过。如果有哪里不对，连接报告会有帮助。</string>
-    <string name="about_note_older_app">这副耳机使用 Bose 较早的应用（Bose Connect）。Wubwob 只能显示它们的电量。</string>
-    <string name="about_note_earbuds_app">这副耳塞使用单独的 Bose QC Earbuds 应用。Wubwob 无法控制它们。</string>
+    <string name="about_untested">Ruru 还没有在这个型号上测试过。如果有哪里不对，连接报告会有帮助。</string>
+    <string name="about_note_older_app">这副耳机使用 Bose 较早的应用（Bose Connect）。Ruru 只能显示它们的电量。</string>
+    <string name="about_note_earbuds_app">这副耳塞使用单独的 Bose QC Earbuds 应用。Ruru 无法控制它们。</string>
     <string name="about_note_basic_no_modes">基本支持：电量、均衡器、设置和降噪级别。这副耳机没有聆听模式。</string>
     <string name="about_note_basic_earbuds">基本支持：电量、均衡器、设置、降噪级别和切换模式。在这款耳塞上保存自己的模式尚未测试。</string>
 
     <!-- Bottom of the window -->
     <string name="footer_demo_mode">演示模式</string>
-    <string name="footer_demo_mode_hint">模拟的 %1$s，用于在没有耳机时试用 Wubwob</string>
-    <string name="footer_version">Wubwob %1$s。与 Bose、Sony、Sennheiser、Anker（Soundcore）、Harman（JBL）、Skullcandy、Apple 没有关联。</string>
+    <string name="footer_demo_mode_hint">模拟的 %1$s，用于在没有耳机时试用 Ruru</string>
+    <string name="footer_version">Ruru %1$s。与 Bose、Sony、Sennheiser、Anker（Soundcore）、Harman（JBL）、Skullcandy、Apple 没有关联。</string>
     <string name="footer_check_updates">检查更新</string>
     <string name="update_checking">正在检查更新</string>
-    <string name="update_downloading">正在下载 Wubwob %1$s（%2$d%）</string>
-    <string name="update_ready_title">Wubwob %1$s 已就绪</string>
+    <string name="update_downloading">正在下载 Ruru %1$s（%2$d%）</string>
+    <string name="update_ready_title">Ruru %1$s 已就绪</string>
     <string name="update_ready_detail">已下载并校验</string>
-    <string name="update_ready_note">安装期间，Wubwob 会关闭几秒钟，然后重新打开。</string>
+    <string name="update_ready_note">安装期间，Ruru 会关闭几秒钟，然后重新打开。</string>
     <string name="update_install">安装并重启</string>
     <string name="update_later">稍后</string>
-    <string name="update_installing">正在安装 Wubwob %1$s</string>
-    <string name="update_up_to_date">Wubwob 已是最新版本</string>
+    <string name="update_installing">正在安装 Ruru %1$s</string>
+    <string name="update_up_to_date">Ruru 已是最新版本</string>
     <string name="update_opened_website">下载页面已在你的浏览器中打开。</string>
     <string name="update_failed_check">无法检查更新。请检查你的网络连接，然后重试。</string>
     <string name="update_failed_download">无法下载更新。请检查你的网络连接，然后重试。</string>
-    <string name="update_failed_checksum">下载的文件与校验和不符，因此 Wubwob 已将其丢弃。请稍后再试。</string>
+    <string name="update_failed_checksum">下载的文件与校验和不符，因此 Ruru 已将其丢弃。请稍后再试。</string>
     <string name="update_failed_not_ready">已有更新版本，但下载尚未准备好。请稍后再试。</string>
     <string name="update_failed_install">无法启动安装程序。请改为从网站下载新版本。</string>
     <string name="footer_report_hint">报告有助于排查问题，其中不含蓝牙地址。</string>
     <string name="footer_report_copy">复制连接报告</string>
     <string name="footer_report_copied">已复制</string>
-    <string name="footer_support_hint">Wubwob 是免费的。如果它对你有帮助，欢迎在 Ko-fi 上请开发者喝杯咖啡。</string>
-    <string name="footer_support">支持 Wubwob</string>
+    <string name="footer_support_hint">Ruru 是免费的。如果它对你有帮助，欢迎在 Ko-fi 上请开发者喝杯咖啡。</string>
+    <string name="footer_support">支持 Ruru</string>
     <string name="footer_feedback">建议与问题反馈</string>
     <string name="footer_feedback_hint">发现问题或有想法？这会在浏览器中打开 GitHub。</string>
     <string name="page_sound">声音</string>
-    <string name="page_about_title">关于 Wubwob</string>
+    <string name="page_about_title">关于 Ruru</string>
     <string name="footer_about">关于</string>
-    <string name="about_licence">Wubwob 免费，代码以 MIT 许可证开源。3D 大鹅、它的舞蹈和服装另有许可证。</string>
-    <string name="panel_app">Wubwob</string>
+    <string name="about_licence">Ruru 免费，代码以 MIT 许可证开源。3D 大鹅、它的舞蹈和服装另有许可证。</string>
+    <string name="panel_app">Ruru</string>
     <string name="nav_pages">页面</string>
     <string name="page_night">夜间</string>
     <string name="page_devices">设备</string>
@@ -255,27 +255,27 @@
     <string name="backup_save">保存备份</string>
     <string name="backup_restore">恢复备份</string>
     <string name="backup_saved">备份已保存。</string>
-    <string name="backup_empty">此文件中没有 Wubwob 保存的设置，未作任何更改。</string>
+    <string name="backup_empty">此文件中没有 Ruru 保存的设置，未作任何更改。</string>
     <string name="backup_restored">备份已恢复。已恢复的设置：%1$d 项</string>
     <string name="backup_invalid">无法恢复此文件，未作任何更改。</string>
     <string name="backup_preview">此备份中的设置：%1$d 项。恢复会替换当前设置。</string>
-    <string name="backup_ignored">此版本的 Wubwob 不使用：%1$s</string>
+    <string name="backup_ignored">此版本的 Ruru 不使用：%1$s</string>
     <string name="backup_apply">恢复</string>
 
     <!-- Desktop only: the switch, the tray icon and the notifications -->
     <string name="desktop_start_with_windows">随 Windows 启动</string>
     <string name="desktop_start_with_windows_hint">登录时在托盘中打开</string>
     <string name="desktop_keep_in_tray">在托盘中继续运行</string>
-    <string name="desktop_keep_in_tray_hint">关闭窗口后，Wubwob 会留在托盘中，耳机保持连接。关闭此项后，关闭窗口时 Wubwob 会退出。</string>
-    <string name="desktop_tray_notice">Wubwob 仍在托盘中运行。你可以在设置中更改。</string>
-    <string name="tray_open">打开 Wubwob</string>
+    <string name="desktop_keep_in_tray_hint">关闭窗口后，Ruru 会留在托盘中，耳机保持连接。关闭此项后，关闭窗口时 Ruru 会退出。</string>
+    <string name="desktop_tray_notice">Ruru 仍在托盘中运行。你可以在设置中更改。</string>
+    <string name="tray_open">打开 Ruru</string>
     <string name="tray_quit">退出</string>
     <string name="tray_default_name">耳机</string>
     <string name="tray_tip_battery">电量 %1$d%</string>
     <string name="tray_tip_battery_charging">电量 %1$d%，充电中</string>
-    <string name="tray_tip_connecting">Wubwob：正在连接 %1$s</string>
-    <string name="tray_tip_failed">Wubwob：无法连接</string>
-    <string name="tray_tip_none">Wubwob 睡着了：没有已连接的耳机</string>
+    <string name="tray_tip_connecting">Ruru：正在连接 %1$s</string>
+    <string name="tray_tip_failed">Ruru：无法连接</string>
+    <string name="tray_tip_none">Ruru 睡着了：没有已连接的耳机</string>
     <string name="tray_status_none">没有已连接的耳机</string>
     <string name="tray_status_unsupported">此系统暂不支持</string>
     <string name="notice_charged_title">已充满</string>

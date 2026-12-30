@@ -21,8 +21,8 @@
     <string name="compat_why_no_cancelling">These headphones don't cancel noise.</string>
     <string name="compat_why_no_wind">Wind Block isn't a separate setting here.</string>
     <string name="compat_why_no_immersive">These headphones have no Immersive Audio.</string>
-    <string name="compat_why_battery_only">Wubwob can only read the battery of these headphones.</string>
-    <string name="compat_why_no_link">Wubwob can't reach this maker's controls yet.</string>
+    <string name="compat_why_battery_only">Ruru can only read the battery of these headphones.</string>
+    <string name="compat_why_no_link">Ruru can't reach this maker's controls yet.</string>
     <string name="compat_why_turned_off">Not available with the current settings.</string>
     <string name="tools_lab_report_bug">Report a bug</string>
     <string name="tools_lab_bug_copied">The full report is on your clipboard. Paste it into the page that opened in your browser.</string>

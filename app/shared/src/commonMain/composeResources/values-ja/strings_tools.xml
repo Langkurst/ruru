@@ -11,7 +11,7 @@
     <string name="devices_switch">こちらに切り替え</string>
     <string name="devices_switch_to">音声を %1$s に切り替え</string>
     <string name="devices_switch_hint">もう一方の機器が何か再生している間に切り替えできます。</string>
-    <string name="devices_manage_note">Wubwob は音声を機器間で移すだけで、機器を削除したり忘れさせたりはしません。ペアリングや削除は、システムの Bluetooth 設定で行ってください。</string>
+    <string name="devices_manage_note">Ruru は音声を機器間で移すだけで、機器を削除したり忘れさせたりはしません。ペアリングや削除は、システムの Bluetooth 設定で行ってください。</string>
     <string name="message_switch_needs_playback">ヘッドホンはまだ切り替えられません。もう一方の機器で再生を始めてから、もう一度試してください。</string>
     <string name="message_nothing_playing">操作できる再生中の音声がありません。パソコンやスマートフォンで再生を始めてから、もう一度試してください。</string>
     <string name="setting_touch_controls">タッチ操作</string>
@@ -34,8 +34,8 @@
     <string name="tools_mic_finished">完了しました。もう一度聞くには、もう一度始めてください。</string>
     <string name="tools_mic_permission">マイクの許可の回答を待っています。</string>
     <string name="tool_audio_failed">音が予期せず止まりました。</string>
-    <string name="tool_no_output">Wubwob は今、このシステムで音を再生できません。</string>
-    <string name="tool_no_input">Wubwob はマイクを使えません。ほかのアプリが使っていないか、プライバシー設定で Wubwob が許可されているか確認してください。</string>
+    <string name="tool_no_output">Ruru は今、このシステムで音を再生できません。</string>
+    <string name="tool_no_input">Ruru はマイクを使えません。ほかのアプリが使っていないか、プライバシー設定で Ruru が許可されているか確認してください。</string>
     <string name="tool_mic_stopped">マイクが止まりました。</string>
     <string name="tool_mic_denied">マイクチェックにはマイクの使用許可が必要です。スマートフォンの設定で許可できます。</string>
     <string name="tool_find_no_headphones">Android は今ヘッドホンに音を送っていないため、音はスマートフォンから鳴ってしまいます。先にヘッドホンで何か再生してから、もう一度試してください。</string>

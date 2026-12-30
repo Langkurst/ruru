@@ -1,0 +1,77 @@
+name: Publish site
+
+# Publishes the website, https://ruru-app.pages.dev, when a change to it is merged into main.
+# .github/publish.mjs stops it if the live site has something main doesn't, and compares every live file afterwards.
+# It needs two secrets in the environment called website: CLOUDFLARE_API_TOKEN (Cloudflare Pages: Edit, nothing else) and CLOUDFLARE_ACCOUNT_ID.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "site/**"
+      - "functions/**"
+      - "library/src/**"
+      - "wrangler.toml"
+  workflow_dispatch:
+    inputs:
+      replaces:
+        description: Only if a check stopped it. The id of the live deployment this one may replace.
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+# One at a time, and never cut off halfway.
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24" }
+      - run: node site-src/test.mjs
+      - run: node site-src/build.mjs --check
+
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: website
+    env:
+      PROJECT: ruru-app
+      FOLDER: site
+      HOLD: library/migrations
+      FORM: /api/waitlist
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { fetch-depth: 0, persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with: { node-version: "24" }
+      # Fetched before the key is in reach.
+      - name: Get Cloudflare's publishing tool
+        run: npm install --prefix "$RUNNER_TEMP/tool" --no-audit --no-fund wrangler@4.177.0
+      - name: Check it won't undo what is live
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          REPLACES: ${{ inputs.replaces }}
+        run: node .github/publish.mjs before
+      - name: Publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: "false"
+        run: '"$RUNNER_TEMP/tool/node_modules/.bin/wrangler" pages deploy --branch main --commit-hash "$GITHUB_SHA" --commit-dirty=false'
+      - name: Compare the live site
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: node .github/publish.mjs after

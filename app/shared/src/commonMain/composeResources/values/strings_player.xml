@@ -6,7 +6,7 @@
     <string name="desktop_music_visuals">Music visuals</string>
     <string name="desktop_music_visuals_hint">Slow lines drift across the player while a song plays. It does not listen to the sound. Off by default.</string>
     <string name="desktop_mini_player">Mini player when minimised</string>
-    <string name="desktop_mini_player_hint">A small player sits in the corner of the screen while Wubwob is minimised. It never takes the keyboard focus.</string>
+    <string name="desktop_mini_player_hint">A small player sits in the corner of the screen while Ruru is minimised. It never takes the keyboard focus.</string>
     <string name="goose">Goose</string>
     <string name="goose_auto">Auto</string>
     <string name="goose_auto_hint">Listens along and dances now and then.</string>
@@ -19,4 +19,10 @@
     <string name="goose_about">When your player says the genre, the dance fits it. Press the goose for another. It doesn't listen to the sound.</string>
     <string name="goose_music">If the genre is missing, dance to:</string>
     <string name="goose_press">Make the goose dance</string>
+    <string name="low_title">Low hardware mode</string>
+    <string name="low_on">On</string>
+    <string name="low_auto_hint">Comes on by itself when this device can't keep up.</string>
+    <string name="low_auto_now">On now, because this device couldn't keep up.</string>
+    <string name="low_on_hint">The goose moves with fewer frames, which is less work for this device.</string>
+    <string name="low_off_hint">The goose moves as smoothly as the screen allows, even if this device struggles.</string>
 </resources>

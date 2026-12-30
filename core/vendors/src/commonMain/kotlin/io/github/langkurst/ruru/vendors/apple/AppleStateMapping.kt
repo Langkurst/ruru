@@ -10,10 +10,10 @@ import io.github.langkurst.ruru.core.HeadphoneState
 /** How an AirPods or Beats advert reads as [HeadphoneState]: the batteries, and capabilities that say "battery only". */
 object AppleStateMapping {
     /** The note shown on Home (key [AppleStrings.NOTE_BATTERY_ONLY]). */
-    const val BATTERY_ONLY_NOTE = "Wubwob reads the battery from the adverts your AirPods or Beats send. It sends nothing to them and can't change their settings."
+    const val BATTERY_ONLY_NOTE = "Ruru reads the battery from the adverts your AirPods or Beats send. It sends nothing to them and can't change their settings."
 
     /** Said on a system that cannot hear the adverts (key [AppleStrings.NOTE_NOT_POSSIBLE]); Mac and iPhone never can. */
-    const val NOT_POSSIBLE_NOTE = "Wubwob can't read AirPods or Beats battery on this system. On a Mac or iPhone Apple doesn't allow it."
+    const val NOT_POSSIBLE_NOTE = "Ruru can't read AirPods or Beats battery on this system. On a Mac or iPhone Apple doesn't allow it."
 
     /** What Ruru can do with these headsets: show the battery, nothing else. */
     fun capabilities(headphones: Boolean) = HeadphoneCapabilities(

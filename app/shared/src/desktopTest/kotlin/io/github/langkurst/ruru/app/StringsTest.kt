@@ -222,7 +222,7 @@ class StringsTest {
     @Test
     fun `English reads exactly as it did before the move to resources`() = runBlocking {
         val en = environment("en")
-        assertEquals("Wubwob can't see your headphones yet", getString(en, Res.string.blocked_title))
+        assertEquals("Ruru can't see your headphones yet", getString(en, Res.string.blocked_title))
         assertEquals("Battery 80%, charging", getString(en, Res.string.battery_percent_charging, 80))
         assertEquals("How much of your own voice you hear on calls", getString(en, Res.string.setting_self_voice_hint))
         assertEquals("Cancel", getString(en, Res.string.action_cancel))
@@ -230,7 +230,7 @@ class StringsTest {
         assertEquals("1 hour", getPluralString(en, Res.plurals.setting_auto_off_hours, 1, 1))
         assertEquals("24 hours", getPluralString(en, Res.plurals.setting_auto_off_hours, 24, 24))
         assertEquals(
-            "Bose QC didn't pair with Wubwob. Press Try again and choose Pair when iPhone asks. If iPhone doesn't ask, " +
+            "Bose QC didn't pair with Ruru. Press Try again and choose Pair when iPhone asks. If iPhone doesn't ask, " +
                 "choose Forget This Device for Bose QC in Settings > Bluetooth, then connect them again.",
             getString(en, Res.string.problem_ios_not_paired, "Bose QC"),
         )
