@@ -380,16 +380,21 @@ private class WindowHost(
                 height = start.height.dp,
                 position = WindowPosition(start.x.dp, start.y.dp),
             )
+            // A test window is shown only once it is told not to take the keyboard. Making it unfocusable instead would cost it its taskbar button,
+            // and Windows then leaves a small strip on the main screen when it is minimised.
+            var ready by remember { mutableStateOf(TEST_PLACE == null) }
             Window(
+                visible = ready,
                 onCloseRequest = requestClose,
                 title = "Wubwob",
                 icon = OwlPainter(),
                 state = state,
                 undecorated = kind == ChromeKind.Windows,
-                focusable = TEST_PLACE == null,
             ) {
                 window.minimumSize = Dimension(WindowMemory.MIN_WIDTH, WindowMemory.MIN_HEIGHT)
                 DisposableEffect(Unit) {
+                    window.isAutoRequestFocus = TEST_PLACE == null
+                    ready = true
                     frame = window
                     chrome.awt = window
                     val page = (if (darkNow) DarkColors else LightColors).night
