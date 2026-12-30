@@ -312,6 +312,6 @@ A result only moves counts on the public list. It never changes the app, and no 
 The page is `site-src/pages/headphones.html`. The models are written into it at build time, so it works without scripts; `site/headphones/headphones.js` adds the counts from `GET /api/tests` (cached for 5 minutes).
 After changing the models in the app: `node library/seed/extract-models.mjs`, `node library/seed/build-models.mjs`, `node site-src/build.mjs`.
 
-**Going live, in this order:** back up the database (`npx wrangler@4 d1 export ruru-library --remote --output backup.sql`), apply `0004_headphone_tests.sql`, deploy the site, then release the app. The app's button fails with a plain message while the server part is missing. 0004 only adds tables.
+**Going live, in this order:** back up the database (`npx wrangler@4 d1 export ruru-library --remote --output backup.sql`), apply `0004_headphone_tests.sql`, publish the site, then release the app. Merging this into main starts the Publish site run, which stops because a migration changed. Once 0004 is applied, start that run by hand with the live deployment's id in the box (the stopped run names it). The app's button fails with a plain message while the server part is missing. 0004 only adds tables.
 
 Not proven here: the real Cloudflare runtime and D1's `json_each` there. The tests run on Node's SQLite.
