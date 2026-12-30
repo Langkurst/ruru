@@ -34,6 +34,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
 import io.github.langkurst.ruru.ui.DialRoom
+import io.github.langkurst.ruru.ui.LocalClockRests
 import io.github.langkurst.ruru.ui.LocalReduceMotion
 import io.github.langkurst.ruru.ui.focusRing
 import io.github.langkurst.ruru.ui.res.Res
@@ -48,6 +49,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
+import kotlin.time.TimeSource
 
 /** How Ruru is drawn on this device: the thickness of the fur and the frames a second while dancing. */
 internal enum class Pace(val coat: Coat, val fps: Int) { Best(Coat.Full, 60), Lighter(Coat.Light, 60), Easy(Coat.Least, 30), Slow(Coat.Least, 15) }
@@ -155,6 +157,7 @@ private const val SHOW_OFF_MS = 8_000L
 @Composable
 internal fun LiveRuru(playing: Boolean, song: String, genre: String, asleep: Boolean, calm: Boolean, aware: Boolean, modifier: Modifier = Modifier, moves: RuruMoves = RuruMoves.shared) {
     val reduce = LocalReduceMotion.current
+    val rests = LocalClockRests.current
     val keeper = RuruKit.keeper
     var picked by remember(song) { mutableStateOf<String?>(null) }
     var showOff by remember { mutableIntStateOf(0) }
@@ -195,6 +198,7 @@ internal fun LiveRuru(playing: Boolean, song: String, genre: String, asleep: Boo
                     keeper.rest()
                     var last = withFrameNanos { it }
                     while (true) {
+                        val began = TimeSource.Monotonic.markNow()
                         val fps = if (act.dance != null) keeper.pace.fps else minOf(keeper.pace.fps, IDLE_FPS)
                         val now = withFrameNanos { it }
                         val gap = (now - last) / 1e9f
@@ -202,6 +206,8 @@ internal fun LiveRuru(playing: Boolean, song: String, genre: String, asleep: Boo
                         last = now
                         keeper.frame(gap, fps)
                         show(gap.coerceAtMost(.1f))
+                        // Asking for a frame draws the whole window, so a fast screen is not asked for the ones Ruru would skip.
+                        if (rests) (1000L / fps - 6L - began.elapsedNow().inWholeMilliseconds).let { if (it > 0) delay(it) }
                     }
                 },
                 // Standing still: one drawing each time something changes.

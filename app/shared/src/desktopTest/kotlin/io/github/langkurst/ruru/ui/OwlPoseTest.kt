@@ -177,6 +177,23 @@ class OwlPoseTest {
         near(0f, moodCrossing(0)); near(1f, moodCrossing(180)); near(1f, moodCrossing(400)); near(0.5f, moodCrossing(90))
     }
 
+    @Test
+    fun `an owl that says it holds still draws one picture until the time it gave`() {
+        for (mood in OwlMood.entries) {
+            var t = 0L
+            var rested = 0L
+            while (t < 60_000) {
+                val still = moodStillForMs(mood, t)
+                if (still <= 0L) { t += 7; continue }
+                val now = owlPose(mood, t)
+                for (later in longArrayOf(1, still / 2, still - 1)) if (later in 1 until still) assertEquals(now, owlPose(mood, t + later), "$mood at $t, $later ms on")
+                rested += still
+                t += still
+            }
+            if (mood == OwlMood.Awake) assertTrue(rested > 55_000, "a plain owl rested only $rested of 60000 ms")
+        }
+    }
+
     // ---- which mood the app shows
 
     private fun mode(i: Int, name: String, preset: Boolean = true) = ListeningMode(i, name, preset, isEditable = !preset, isConfigured = true)
