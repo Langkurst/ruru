@@ -218,6 +218,13 @@ for (const rel of pages) {
   { const said = [], g = gj.dancer((id) => said.push(id)); for (let n = 0; n < 60 * 60; n++) g.step(1 / 60, 7); check('goose: left alone it goes from one dance to the next with a rest between', said.length > 5 && said[0] === 'listen' && said[1] === 'disco' && said[2] === 'listen' && said[3] === 'hardstyle', said.join(' '));
     g.pick('metal'); for (let n = 0; n < 3000; n++) g.step(1 / 60, 7); const kept = g.name(); g.set(false); for (let n = 0; n < 60; n++) g.step(1 / 60, 7); check('goose: a dance somebody picks stays, and the stop button really stops it', kept === 'metal' && g.settled() && g.name() === 'still'); }
   check('goose: goose.js is at most 9 KB gzipped, and pages with reduced motion never ask for it', zlib.gzipSync(fs.readFileSync(path.join(site, 'goose.js'))).length <= 9216 && /if \(still\(\)/.test(src) && !/goose\.js/.test(fs.readFileSync(path.join(site, 'index.html'), 'utf8')));
+  { const fj = require(path.join(site, 'film.js')), text = fs.readFileSync(path.join(site, 'film.js'), 'utf8'), heads = fs.readFileSync(path.join(site, '_headers'), 'utf8');
+    check('film: a slow line or data saver waits for the play button, and a browser that says nothing gets the film', fj.thrifty({ saveData: true }) && fj.thrifty({ effectiveType: '3g' }) && !fj.thrifty({ effectiveType: '4g', saveData: false }) && !fj.thrifty(undefined));
+    check('film: film.js is at most 4 KB gzipped, and every page may play it', zlib.gzipSync(text).length <= 4096 && heads.split('\n').filter((l) => /default-src/.test(l)).every((l) => /media-src blob:/.test(l)), zlib.gzipSync(text).length + ' bytes');
+    for (const rel of ['index.html', 'waitlist/index.html']) for (const name of (/data-film="([^"]+)"/.exec(fs.readFileSync(path.join(site, rel), 'utf8')) || ['', ''])[1].split(/\s+/).filter(Boolean)) {
+      const size = (end) => { const f = path.join(site, 'img', 'night', name + end); return fs.existsSync(f) ? fs.statSync(f).size : Infinity; };
+      check(`film: ${name} on ${rel} has all four files, at most 2 MB, or 900 KB on a phone`, size('.mp4') <= 2e6 && size('-m.mp4') <= 9e5 && size('.webp') <= 12e4 && size('-m.webp') <= 6e4, [size('.mp4'), size('-m.mp4')].join(' '));
+    } }
   const gz = zlib.gzipSync(src).length + zlib.gzipSync(ncss).length;
   check('dial: night.js and night.css are at most 10 KB gzipped together', gz <= 10240, gz + ' bytes');
   check('dial: the bead never scrolls the page while it is dragged, and the ring leaves scrolling alone', /\.bead \{[^}]*touch-action: none/.test(ncss) && !/\.ring \{[^}]*touch-action/.test(ncss));

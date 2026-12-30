@@ -47,12 +47,13 @@
       cv.width = got[0].naturalWidth; cv.height = got[0].naturalHeight;
     });
   }
-  // The live goose (goose.js): then the pictures are of the empty room. Without it, or with reduced motion, the goose is in the pictures and stands still.
+  // The moving goose: film (film.js) when the scene names one in data-film, otherwise drawn live (goose.js). Then the pictures are of the empty room.
+  // Without it, or with reduced motion, the goose is in the pictures and stands still.
   function live() {
-    var m = /^(.*\/)l7(-m)?\.\w+$/.exec(img.currentSrc || ""), me = d.querySelector('script[src$="night.js"]');
+    var film = scene.getAttribute("data-film"), m = /^(.*\/)l7(-m)?\.\w+$/.exec(img.currentSrc || ""), me = d.querySelector('script[src$="night.js"]');
     if (still() || !m || !me || !win.WebGLRenderingContext || !win.fetch) return Promise.resolve();
-    return new Promise(function (ok, no) { var s = d.createElement("script"); s.src = me.src.replace(/night\.js$/, "goose.js"); s.onload = ok; s.onerror = no; d.head.appendChild(s); }).then(function () {
-      return win.Goose.mount({ base: m[1], box: art, level: function () { return now; }, awake: function () { return seen && !d.hidden; }, lost: function () { goose = null; kind = "l"; scene.classList.remove("live"); fetchSet().then(draw); } });
+    return new Promise(function (ok, no) { var s = d.createElement("script"); s.src = me.src.replace(/night\.js$/, film ? "film.js" : "goose.js"); s.onload = ok; s.onerror = no; d.head.appendChild(s); }).then(function () {
+      return win.Goose.mount({ base: m[1], films: film, box: art, level: function () { return now; }, awake: function () { return seen && !d.hidden; }, lost: function () { goose = null; kind = "l"; scene.classList.remove("live"); fetchSet().then(draw); } });
     }).then(function (g) { goose = g; kind = "r"; scene.classList.add("live"); if (calm.addEventListener) calm.addEventListener("change", function () { if (goose && calm.matches) goose.calm(); }); }).catch(function () {});
   }
   function draw() {
@@ -234,6 +235,6 @@
   if (img.complete && img.naturalWidth) start(); else { img.addEventListener("load", start); img.addEventListener("error", function () { late = true; scene.classList.add("late"); }); }
   img.addEventListener("load", function () { if (ready) start(); });
   if (win.ResizeObserver) new win.ResizeObserver(place).observe(ring); else win.addEventListener("resize", place);
-  if (win.IntersectionObserver) new win.IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; if (seen) wake(); }).observe(scene);
+  if (win.IntersectionObserver) new win.IntersectionObserver(function (es) { seen = es[es.length - 1].isIntersecting; wake(); }).observe(scene);
   d.addEventListener("visibilitychange", wake);
 })();
