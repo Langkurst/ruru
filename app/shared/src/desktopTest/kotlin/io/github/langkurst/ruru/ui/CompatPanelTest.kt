@@ -33,7 +33,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.util.Locale
 import java.util.concurrent.ExecutionException
-import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -84,7 +83,7 @@ class CompatPanelTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val model = AppModel(UnsupportedPlatform("test"), scope, startInDemo = true, demoFamily = family)
         model.start()
-        val ui = Executors.newSingleThreadExecutor { Thread(it, "compat-test-ui").apply { isDaemon = true } }
+        val ui = uiThread()
         val names = HeadphoneNames(MemorySettingsStore())
         val clipboard = FakeClipboard()
         val browser = FakeBrowser()

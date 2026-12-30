@@ -29,7 +29,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.ExecutionException
-import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -74,7 +73,7 @@ class EqualiserPageTest {
             // One thread owns the scene: its recomposition, its frames and the test steps. With the default
             // (Unconfined) context, a state change from the model's own threads recomposed on that thread
             // while this one was laying out, and Compose's layout bookkeeping broke under load.
-            val ui = Executors.newSingleThreadExecutor { Thread(it, "equaliser-test-ui").apply { isDaemon = true } }
+            val ui = uiThread()
             try {
                 ui.submit {
                     val scene = try {
@@ -93,13 +92,7 @@ class EqualiserPageTest {
                         throw t
                     } finally {
                         stopSources()
-                        // Compose's own RectManager sometimes loses a node while the scene is torn down (a Compose bug,
-                        // seen on CI with and without this test's content). The test body has already passed by now.
-                        try {
-                            scene?.close()
-                        } catch (e: IllegalArgumentException) {
-                            if (e.message?.contains("RectList") != true) throw e
-                        }
+                        scene?.close()
                     }
                 }.get()
             } catch (e: ExecutionException) {
