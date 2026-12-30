@@ -100,7 +100,7 @@ internal class FrameGate {
 
     /** Whether a frame [gap] seconds after the last one drawn is due at [fps]. */
     fun due(gap: Float, fps: Int): Boolean {
-        if (gap > .002f) tick = minOf(tick, gap)
+        if (gap > .0035f) tick = minOf(tick, gap) // nothing here runs above 240, and a shorter gap is a late frame catching up
         return !faster(fps) || gap >= 1f / fps - minOf(.004f, tick * .6f)
     }
 
@@ -132,19 +132,26 @@ private class Stage(private val model: GooseModel, private val painter: MeshPain
     private var back = model.mesh()
     private var front = model.mesh()
     private var backUnit = 0f
+    private val backPose = FloatArray(Pose.COUNT)
     private val turn = Mutex()
 
     /** The size of the frame on show, to stretch it for the moment it takes to draw one for a card that changed size. */
     var shownUnit = 0f
         private set
 
-    /** One at a time: a page that is closing may still be at its last frame when the next one starts. */
-    suspend fun fill(pose: FloatArray, unit: Float) = turn.withLock { model.draw(pose, unit, back); backUnit = unit }
+    /** The pose on show; the dancer's own is already the next one. */
+    val shownPose = FloatArray(Pose.COUNT)
 
-    /** On the UI thread only: shows what was filled last. */
+    /** One at a time: a page that is closing may still be at its last frame when the next one starts. */
+    suspend fun fill(pose: FloatArray, unit: Float) = turn.withLock { model.draw(pose, unit, back); backUnit = unit; pose.copyInto(backPose) }
+
+    /** On the UI thread only: shows what was filled last, unless another page is filling right now. */
     fun swap() {
+        if (!turn.tryLock()) return
         val old = front; front = back; back = old
         shownUnit = backUnit
+        backPose.copyInto(shownPose)
+        turn.unlock()
     }
 
     fun paint(canvas: UiCanvas) { if (front.vertices > 0) painter.paint(canvas, front) }
@@ -163,13 +170,12 @@ private const val SHOW_OFF_MS = 8_000L
  * motion, or with the goose off.
  */
 @Composable
-internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Boolean, calm: Boolean, aware: Boolean, modifier: Modifier = Modifier, choice: GooseChoice = GooseChoice.shared) {
+internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Boolean, calm: Boolean, aware: Boolean, modifier: Modifier = Modifier, choice: GooseChoice = GooseChoice.shared, keeper: PaceKeeper = GooseKit.keeper) {
     val mode = choice.mode
     if (mode == GooseMode.Off) return
     val reduce = LocalReduceMotion.current
     val rests = LocalClockRests.current
     val screen by rememberUpdatedState(LocalScreenHz.current)
-    val keeper = GooseKit.keeper
     var picked by remember(song, mode) { mutableStateOf<String?>(null) }
     var showOff by remember { mutableIntStateOf(0) }
     var showing by remember { mutableStateOf(false) }
@@ -194,33 +200,37 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
         LaunchedEffect(hidden, card == IntSize.Zero) {
             if (hidden || card == IntSize.Zero) return@LaunchedEffect
             val on = GooseKit.open() ?: return@LaunchedEffect
-            suspend fun show(seconds: Float) {
+            suspend fun make(seconds: Float) {
                 val now = act; val size = unit; val live = moving
                 withContext(Dispatchers.Default) {
                     if (live) dancer.step(seconds, now) else dancer.still(now)
                     on.fill(dancer.pose, size)
                 }
-                on.swap()
-                stage = on
-                frame.intValue++
             }
-            show(0f)
+            fun show() { on.swap(); stage = on; frame.intValue++ }
+            make(0f); show()
             snapshotFlow { moving }.collectLatest { live ->
                 // Standing still: one drawing each time something changes.
-                if (!live) return@collectLatest snapshotFlow { act to unit }.collect { show(0f) }
+                if (!live) return@collectLatest snapshotFlow { act to unit }.collect { make(0f); show() }
                 keeper.rest()
                 val gate = FrameGate()
                 var last = withFrameNanos { it }
+                var posed = last // the moment the newest pose is for
+                var ahead = 1f / 60
                 while (true) {
                     val fps = minOf(if (act.music) keeper.pace.fps else IDLE_FPS, keeper.pace.fps, screen)
-                    val now = withFrameNanos { it }
                     val began = TimeSource.Monotonic.markNow()
-                    val gap = (now - last) / 1e9f
-                    if (!gate.due(gap, fps)) continue
-                    last = now
-                    keeper.frame(gap, fps)
-                    show(gap.coerceAtMost(.1f))
+                    // The next picture is made first and shown inside the frame it is for. Shown any later, it would need a second frame, and the
+                    // whole window would be drawn twice for each step.
+                    val aim = last + (ahead.coerceAtMost(.1f) * 1e9f).toLong()
+                    make(((aim - posed) / 1e9f).coerceIn(0f, .1f))
+                    posed = maxOf(posed, aim)
                     if (rests) (gate.restMs(fps) - began.elapsedNow().inWholeMilliseconds).let { if (it > 0) delay(it) }
+                    var now: Long? = null
+                    while (now == null) now = withFrameNanos { t -> t.takeIf { gate.due((t - last) / 1e9f, fps) }?.also { show() } }
+                    ahead = (now - last) / 1e9f
+                    last = now
+                    keeper.frame(ahead, fps)
                 }
             }
         }
@@ -230,7 +240,7 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
             val room = DialRoom(size)
             val k = if (on.shownUnit > 0f) gooseUnit(room) / on.shownUnit else 1f
             withTransform({ translate(room.centre.x, gooseFeet(room)); scale(k, k, Offset.Zero) }) {
-                shadow(on.shownUnit, dancer.pose)
+                shadow(on.shownUnit, on.shownPose)
                 drawIntoCanvas(on::paint)
             }
         }
