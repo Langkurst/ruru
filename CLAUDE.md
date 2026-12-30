@@ -33,9 +33,19 @@ Bose protocol code; see CREDITS.md.
   --project-name ruru-app --branch main`. Its download links and version come from GitHub's latest
   release when the page loads, so a new release needs no redeploy
 
+## Keeping the GitHub page current
+
+- Pictures: publishing a release redraws `docs/screenshots/` from that release's own app (`.github/workflows/github-page.yml`).
+  Don't replace them by hand. It uses `SnapshotKt` with `--demo --frame --width=1100 --height=720 --scale=2 [--light]`.
+- Release notes: add each change under `## Unreleased` in `CHANGELOG.md` as it is made. Before tagging, rename that heading to
+  `## <version> (<date>)`. The draft release takes its notes from there, and a tag without them fails.
+- README: no version numbers in the text or picture descriptions, so a release needs no edit. Its support table comes from the code: see the note under it.
+- If a change alters what the app does, what it costs or what it sends online, change `README.md`, `PRIVACY.md` and the website together.
+- A pull request that touches only the website, wording or pictures skips the app builds (`.github/needs-app-build.sh`).
+
 ## Rules
 
-- Public identity is Langkurst. No personal names, email addresses, Windows user names,
+- Commits and public text are signed Langkurst. No personal names, email addresses, Windows user names,
   Bluetooth addresses or serial numbers in code, docs, commits, screenshots or releases.
   Commit as `Langkurst <145878628+Langkurst@users.noreply.github.com>`.
 - Never commit `_private/`, `PLAN.md`, `keystore.properties` or any `.jks`.
@@ -43,7 +53,7 @@ Bose protocol code; see CREDITS.md.
   setting and puts it back. Never send anything on the Apple accessory (iAP2) channel. No firmware
   updates, ever.
 - Design follows `docs/DESIGN.md`. Wording is plain NZ English. Text users see (app, site, release notes) follows the `plain-business-writing` skill first. Replies, docs, notes, commit messages and pull requests follow the `own-voice-writing` skill: run its `scan_tells.py` on anything saved to a file and fix every error.
-- CI: every push runs tests and builds every app: Windows, Linux, Android (with the emulator check),
+- CI: every push runs tests, and any change that can affect an app builds every app: Windows, Linux, Android (with the emulator check),
   macOS and iPhone. A `v*` tag also makes the draft release; a hand-started run rehearses it. The
   repo is public, so GitHub doesn't charge for these minutes.
 - Line endings come from `.gitattributes` (`gradlew` and shell scripts stay LF).

@@ -32,11 +32,27 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
   nothing else network related (no network or Wi-Fi state), and only one file of code makes the connection.
   It asks for `ruru-app.pages.dev/api/library` and sends upvotes to `ruru-app.pages.dev/api/vote`, over https
   only, with short time limits. The iPhone app does the same through the system's own network library.
-- Bluetooth permission is used to see your paired headphones and talk to them. Ruru does not
-  scan for other devices and does not ask for location.
-- Settings live on the headphones themselves. Ruru stores nothing about you.
+- Bluetooth permission is used to find your headphones and talk to them. On Android, Ruru also listens for a
+  few seconds for nearby AirPods and Beats, to read their battery level, and for headphones with a separate
+  Bluetooth LE address, such as some JBL models. On iPhone it looks for nearby headphones when none is saved or
+  connected. What it hears stays on your phone.
+- Ruru never works out where you are. Android 11 and older only allow that listening with the location
+  permission, so on those phones Ruru asks for it, and only when it needs to listen.
+- Mic check, in Tools, records five seconds from the microphone after you press it and plays them back. The
+  recording is not saved or sent.
+- Headphone settings live on the headphones themselves. Ruru keeps its own settings, your equaliser profiles
+  and the random upvote number on your device.
 - The Support Ruru button opens the Ko-fi page in your web browser. Ruru itself never connects
   to it.
 - The connection report is text you copy yourself. It holds the headphone model, firmware and
   recent connection log lines, with Bluetooth addresses masked and the names of your other
   devices left out. It goes nowhere unless you paste it somewhere.
+
+## The waiting list on the website
+
+The waiting list is a form on [the website](https://ruru-app.pages.dev/waitlist/), and the app has no part in it.
+
+- If you join, the website keeps your email address, your headphones, your answers and the time you joined, in a
+  Cloudflare database, until you ask for them to be deleted.
+- The email address is used only to send you information about Ruru. Reply to any of those emails to be taken off the list.
+- A scrambled code made from your IP address is also kept for a short time, to stop repeated tries.
