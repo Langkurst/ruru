@@ -104,6 +104,8 @@ val LocalScreenHz = staticCompositionLocalOf { Pace.Best.fps }
  */
 internal class FrameGate {
     private var tick = Float.MAX_VALUE
+    private val waits = FloatArray(6)
+    private var asked = 0
 
     /** Whether a frame [gap] seconds after the last one drawn is due at [fps]. */
     fun due(gap: Float, fps: Int): Boolean {
@@ -111,8 +113,14 @@ internal class FrameGate {
         return !faster(fps) || gap >= 1f / fps - minOf(.004f, tick * .6f)
     }
 
-    /** How long to rest after drawing a frame: until just before the clock's tick the next one is due on. 0 when the clock is no faster than [fps]. */
-    fun restMs(fps: Int): Long = if (faster(fps)) ((1f / fps - tick * .75f) * 1000).toLong() else 0
+    /** The frame asked for came after [seconds]. */
+    fun came(seconds: Float) { waits[asked++ % waits.size] = seconds }
+
+    /**
+     * How long to rest after drawing a frame: until just before the clock's tick the next one is due on. 0 when the clock is no faster than [fps].
+     * A slow device needs longer than a tick to bring a frame, so it is asked for that much sooner.
+     */
+    fun restMs(fps: Int): Long = if (faster(fps)) ((1f / fps - maxOf(tick * .75f, waits.min())) * 1000).toLong().coerceAtLeast(0) else 0
 
     /** Only a clock about twice as fast can skip ticks and still keep up: 240 can't show 144 evenly, so it draws them all. */
     private fun faster(fps: Int) = tick * 1.9f < 1f / fps
@@ -236,8 +244,10 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
                     make(((aim - posed) / 1e9f).coerceIn(0f, .1f))
                     posed = maxOf(posed, aim)
                     if (rests) (gate.restMs(fps) - began.elapsedNow().inWholeMilliseconds).let { if (it > 0) delay(it) }
+                    val asked = TimeSource.Monotonic.markNow()
                     var now: Long? = null
                     while (now == null) now = withFrameNanos { t -> t.takeIf { gate.due((t - last) / 1e9f, fps) }?.also { show() } }
+                    gate.came(asked.elapsedNow().inWholeMicroseconds / 1e6f)
                     ahead = (now - last) / 1e9f
                     last = now
                     keeper.frame(ahead, fps)

@@ -126,6 +126,21 @@ class GooseTest {
     }
 
     @Test
+    fun aDeviceThatIsSlowToBringAFrameIsAskedSooner() {
+        // Measured without a graphics card: a frame comes about 23 ms after it is asked for, though the clock once ticked at 60.
+        for ((fps, least) in listOf(30 to 27, 15 to 14)) {
+            val gate = FrameGate(); gate.due(1 / 60f, fps)
+            var t = 0f; var last = 0f; var drawn = 0
+            while (t < 10f) {
+                t += gate.restMs(fps) / 1000f
+                do { t += .023f; gate.came(.023f) } while (!gate.due(t - last, fps))
+                last = t; drawn++
+            }
+            assertTrue(drawn in least * 10..fps * 11, "$fps wanted: ${drawn / 10f} a second")
+        }
+    }
+
+    @Test
     fun lowHardwareModeCanBeForcedOnOrOff() {
         var low = LowHardware.On
         val keeper = PaceKeeper { low }
