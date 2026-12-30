@@ -29,8 +29,10 @@ Bose protocol code; see CREDITS.md.
   Never run the setup on a PC with the MSI install without `/DRYRUNMSI`: it removes the MSI copy
 - Android: `gradlew :app:android:assembleRelease` (signed only when `keystore.properties` exists)
 - iOS Kotlin compiles on Windows: `gradlew :app:shared:compileKotlinIosArm64`
-- Website (`site/`, plain HTML, live at https://ruru-app.pages.dev): `npx wrangler pages deploy site
-  --project-name ruru-app --branch main`. Its download links and version come from GitHub's latest
+- Website (`site/`, plain HTML, live at https://ruru-app.pages.dev): merging a change to it into main publishes it
+  (`.github/workflows/publish-site.yml`), once the environment `website` holds the two Cloudflare secrets. It stops if the live
+  site has something main doesn't, or if `library/migrations` changed: run the migration, then start the workflow by hand.
+  By hand: `npx wrangler pages deploy site --project-name ruru-app --branch main`. Its download links and version come from GitHub's latest
   release when the page loads, so a new release needs no redeploy
 
 ## Keeping the GitHub page current
