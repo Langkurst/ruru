@@ -21,6 +21,10 @@
   "hero.alt": "Un'oca bianca con le cuffie, in piedi su una manopola dentro un anello di luci arancioni",
   "hero.play": "Ascolta il rumore",
   "hero.stop": "Ferma il rumore",
+  "dance.title": "Ballo",
+  "dance.next": "Ballo successivo",
+  "dance.stop": "Ferma il ballo",
+  "dance.start": "Avvia il ballo",
   "star.text": "Wubwob è open source. Se ti piace, metti una stella su GitHub. Aiuta altre persone a trovarlo.",
   "star.button": "Metti una stella su GitHub",
 

@@ -165,8 +165,8 @@
         </picture>
         <canvas width="1920" height="1013" aria-hidden="true"></canvas>
       </div>
-      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Ruisonderdrukking" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span></div>
-      <div class="desk"><p>Ruisonderdrukking</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Speel ruis af|Stop de ruis"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Speel ruis af</span></button></div>
+      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Ruisonderdrukking" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span><button type="button" class="hop" aria-label="Volgende dans" hidden></button></div>
+      <div class="desk"><p>Ruisonderdrukking</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Speel ruis af|Stop de ruis"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Speel ruis af</span></button><button type="button" class="mv" data-words="Stop de dans|Start de dans" hidden></button></div>
     </div>
 
     <div class="float c-eq" role="group" aria-label="Equalizer">
@@ -178,6 +178,11 @@
         <span class="pt-h" role="slider" tabindex="0" aria-label="Hoge tonen" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="2"><b></b></span>
       </div>
       <div class="c-names" aria-hidden="true"><span>Bas</span><span>Midden</span><span>Hoge tonen</span></div>
+    </div>
+    <div class="float c-dance" role="group" aria-labelledby="c-dl" hidden>
+      <p id="c-dl">Dans</p>
+      <p class="c-now" aria-hidden="true">Disco</p>
+      <div class="c-picks"><button type="button" data-dance="disco" aria-pressed="false">Disco</button><button type="button" data-dance="hardstyle" aria-pressed="false">Hardstyle</button><button type="button" data-dance="pop" aria-pressed="false">Pop</button><button type="button" data-dance="metal" aria-pressed="false">Metal</button><button type="button" data-dance="hiphop" aria-pressed="false">Hip hop</button><button type="button" data-dance="house" aria-pressed="false">House</button><button type="button" data-dance="lofi" aria-pressed="false">Lo-fi</button><button type="button" data-dance="dnb" aria-pressed="false">Drum and bass</button></div>
     </div>
     <div class="float c-modes">
       <p id="c-ml">Luistermodus</p>

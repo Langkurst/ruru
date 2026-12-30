@@ -32,22 +32,31 @@
   var calm = win.matchMedia("(prefers-reduced-motion: reduce)");
   function still() { return calm.matches || /[?&]static\b/.test(win.location.search); }
   var REST = 7, want = REST, now = REST, frame = 0, last = 0, seen = true, touched = false, ready = false;
-  var frames = [], setKey = "", listeners = [];
+  var frames = [], setKey = "", listeners = [], goose = null, kind = "l";
 
   // ---- pictures. The set (wide or phone, AVIF or WebP) is the one the browser picked for the still picture.
   function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = no; i.src = src; }); }
   function fetchSet() {
     var m = /^(.*\/)l7(-m)?\.(avif|webp)$/.exec(img.currentSrc || "");
     if (!m) return Promise.reject();
-    var key = m[0], at = function (k, n) { return m[1] + k + n + (m[2] || "") + "." + m[3]; };
+    var key = kind + m[0], at = function (k, n) { return m[1] + k + n + (m[2] || "") + "." + m[3]; };
     if (key === setKey) return Promise.resolve();
-    var all = []; for (var n = 0; n <= MAX; n++) all.push(load(at("l", n)));
+    var all = []; for (var n = 0; n <= MAX; n++) all.push(load(at(kind, n)));
     return Promise.all(all).then(function (got) {
       frames = got; setKey = key;
       cv.width = got[0].naturalWidth; cv.height = got[0].naturalHeight;
     });
   }
+  // The live goose (goose.js): then the pictures are of the empty room. Without it, or with reduced motion, the goose is in the pictures and stands still.
+  function live() {
+    var m = /^(.*\/)l7(-m)?\.\w+$/.exec(img.currentSrc || ""), me = d.querySelector('script[src$="night.js"]');
+    if (still() || !m || !me || !win.WebGLRenderingContext || !win.fetch) return Promise.resolve();
+    return new Promise(function (ok, no) { var s = d.createElement("script"); s.src = me.src.replace(/night\.js$/, "goose.js"); s.onload = ok; s.onerror = no; d.head.appendChild(s); }).then(function () {
+      return win.Goose.mount({ base: m[1], box: art, level: function () { return now; }, awake: function () { return seen && !d.hidden; }, lost: function () { goose = null; kind = "l"; scene.classList.remove("live"); fetchSet().then(draw); } });
+    }).then(function (g) { goose = g; kind = "r"; scene.classList.add("live"); if (calm.addEventListener) calm.addEventListener("change", function () { if (goose && calm.matches) goose.calm(); }); }).catch(function () {});
+  }
   function draw() {
+    if (goose) goose.light();
     if (!frames.length) return;
     var k = blend(now);
     g.globalAlpha = 1; g.drawImage(frames[k.a], 0, 0);
@@ -73,7 +82,7 @@
     if (now !== want) go();
   }
   function go() { if (!frame && seen && !d.hidden) { frame = win.requestAnimationFrame(tick); } }
-  function wake() { last = win.performance.now(); go(); }
+  function wake() { last = win.performance.now(); go(); if (goose) goose.wake(); }
   function set(v, by) {
     want = Math.max(0, Math.min(MAX, v));
     if (by) touched = true;
@@ -210,7 +219,7 @@
 
   // ---- arrival
   function start() {
-    fetchSet().then(function () {
+    (ready || goose ? Promise.resolve() : live()).then(fetchSet).then(function () {
       if (ready) { draw(); return; }
       ready = true;
       if (!still() && !touched && !late) { now = 0; want = 0; show(); scene.classList.add("on"); win.setTimeout(function () { if (!touched) set(REST); }, 450); }

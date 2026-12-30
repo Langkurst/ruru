@@ -21,6 +21,10 @@
   "hero.alt": "一只戴着耳机的白色大鹅站在旋钮上，周围是一圈橙色的灯",
   "hero.play": "播放噪音",
   "hero.stop": "停止噪音",
+  "dance.title": "舞蹈",
+  "dance.next": "下一支舞",
+  "dance.stop": "停止跳舞",
+  "dance.start": "开始跳舞",
   "star.text": "Wubwob 是开源的。如果你喜欢它，请在 GitHub 上给它点个星标，这能帮助更多人找到它。",
   "star.button": "在 GitHub 上点星标",
 

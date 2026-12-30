@@ -21,6 +21,10 @@
   "hero.alt": "Une oie blanche avec un casque, debout sur un bouton de réglage dans un anneau de lumières orange",
   "hero.play": "Écouter le bruit",
   "hero.stop": "Arrêter le bruit",
+  "dance.title": "Danse",
+  "dance.next": "Danse suivante",
+  "dance.stop": "Arrêter la danse",
+  "dance.start": "Lancer la danse",
   "star.text": "Wubwob est open source. Si vous l'aimez, mettez-lui une étoile sur GitHub. Cela aide d'autres personnes à le trouver.",
   "star.button": "Mettre une étoile sur GitHub",
 

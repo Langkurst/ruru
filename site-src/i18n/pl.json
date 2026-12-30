@@ -21,6 +21,10 @@
   "hero.alt": "Biała gęś w słuchawkach stojąca na pokrętle w pierścieniu pomarańczowych świateł",
   "hero.play": "Odtwórz hałas",
   "hero.stop": "Zatrzymaj hałas",
+  "dance.title": "Taniec",
+  "dance.next": "Następny taniec",
+  "dance.stop": "Zatrzymaj taniec",
+  "dance.start": "Włącz taniec",
   "star.text": "Wubwob ma otwarty kod. Jeśli ci się podoba, daj mu gwiazdkę w serwisie GitHub. Dzięki temu łatwiej znajdą go inni.",
   "star.button": "Daj gwiazdkę na GitHub",
 

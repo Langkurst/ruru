@@ -179,6 +179,8 @@ section { scroll-margin-top: calc(28px - clamp(72px, 9vw, 136px)); }
   .float { position: absolute; z-index: 5; display: block; border-radius: 18px; text-align: left; box-shadow: 0 0 0 1px var(--rim), 0 30px 70px #000d; background: var(--coal); will-change: transform; }
   .c-eq { left: calc(50% - min(47vw, 656px)); top: 318px; width: 216px; padding: 14px 0 0; background: var(--ember); color: var(--on-ember); box-shadow: 0 30px 80px #000c, 0 0 90px #fd4a2224; overflow: hidden; }
   .c-modes { right: calc(50% - min(47vw, 660px)); top: 292px; width: 296px; padding: 16px; }
+  .c-dance { left: calc(50% - min(46vw, 640px)); top: 652px; width: 264px; padding: 16px; }
+  .c-dance[hidden] { display: none; }
   .c-wind { right: calc(50% - min(43vw, 590px)); top: 556px; display: flex; align-items: center; gap: 18px; padding: 14px 16px 14px 20px; }
 }
 .c-eq > p { margin: 0 16px; font: 600 14px/20px var(--sans); }
@@ -193,8 +195,13 @@ section { scroll-margin-top: calc(28px - clamp(72px, 9vw, 136px)); }
 .pt-h:focus-visible { outline: 2px solid #fff; outline-offset: -4px; border-radius: 50%; }
 .pt-h b { position: absolute; bottom: 38px; left: 50%; transform: translateX(-50%); min-width: 36px; padding: 0 8px; border-radius: 99px; background: #0c0b0b; color: #fff; font: 500 13px/24px var(--sans); text-align: center; font-variant-numeric: tabular-nums; }
 .c-names { display: grid; grid-template-columns: repeat(3, 1fr); padding: 10px 0 14px; background: var(--ember); font: 500 13px/18px var(--sans); text-align: center; }
-.c-modes > p { margin: 0 4px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
-.c-modes .c-now { margin: 0 4px 12px; font: 400 26px/32px var(--head); -webkit-text-stroke: .4px currentColor; color: var(--ink); }
+.c-modes > p, .c-dance > p { margin: 0 4px; font-size: 14px; line-height: 20px; color: var(--ink-2); }
+.c-modes .c-now, .c-dance .c-now { margin: 0 4px 12px; font: 400 26px/32px var(--head); -webkit-text-stroke: .4px currentColor; color: var(--ink); }
+.c-picks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.c-picks button { min-height: 40px; padding: 0 10px; border: 0; border-radius: 10px; background: var(--ash-2); color: var(--ink); font: 500 13px/16px var(--sans); text-align: left; cursor: pointer; transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 160ms var(--ease); }
+.c-picks button:hover { background: #3a3738; }
+.c-picks button:active { transform: scale(.97); }
+.c-picks button[aria-pressed="true"] { background: #fff; color: #141213; }
 .c-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
 .c-mode { display: flex; flex-direction: column; justify-content: space-between; min-height: 64px; padding: 9px 10px; border: 0; border-radius: 10px; background: var(--ash-2); color: var(--ink); font: 500 13px/16px var(--sans); text-align: left; cursor: pointer; transition: background-color 180ms var(--ease), color 180ms var(--ease), transform 160ms var(--ease); }
 .c-mode span { overflow: hidden; text-overflow: ellipsis; }

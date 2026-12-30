@@ -202,6 +202,19 @@ for (const rel of pages) {
   check('dial: all the pictures are there', need.every((f) => pics.includes(f)), need.filter((f) => !pics.includes(f)).join(', '));
   const weight = (re) => pics.filter((f) => re.test(f)).reduce((a, f) => a + fs.statSync(path.join(site, 'img', 'night', f)).size, 0);
   check('dial: a browser downloads at most 450 KB of pictures for it (AVIF, one size)', weight(/^l\d+\.avif$/) <= 450e3 && weight(/^l\d+-m\.avif$/) <= 450e3, weight(/^l\d+\.avif$/) + ' ' + weight(/^l\d+-m\.avif$/));
+  const rooms = []; for (const e of ['avif', 'webp']) for (const m of ['', '-m']) for (let n = 0; n <= 10; n++) rooms.push(`r${n}${m}.${e}`);
+  check('goose: the empty room is there at every level, with the model and its light', [...rooms, 'goose.bin', 'goose.webp'].every((f) => pics.includes(f)), rooms.filter((f) => !pics.includes(f)).join(', '));
+  check('goose: the room and the goose together are at most 400 KB (AVIF, one size)', [/^(r\d+\.avif|goose\..*)$/, /^(r\d+-m\.avif|goose\..*)$/].every((re) => weight(re) <= 400e3), weight(/^(r\d+\.avif|goose\..*)$/) + '');
+  const gj = require(path.join(site, 'goose.js')), bin = fs.readFileSync(path.join(site, 'img', 'night', 'goose.bin'));
+  const model = gj.read(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length)), bend = gj.bender(model), q = new Float32Array(20), at = (id, s) => { gj.pose(id, s, q); return bend(q); };
+  check('goose: eight dances, and the model has fewer than 4,000 triangles', gj.ORDER.length === 8 && gj.ORDER.every((d) => gj.DANCES[d]) && model.tri.length / 3 < 4000);
+  const face = model.kind.map((k, i) => (k === 5 ? i : -1)).filter((i) => i >= 0), spot = [...at('still', 0)];
+  check('goose: whatever the body does, the head and face never move', gj.ORDER.every((d) => [...Array(60).keys()].every((n) => { const o = at(d, n / 7); return face.every((i) => o[i * 5] === spot[i * 5] && o[i * 5 + 1] === spot[i * 5 + 1]); })));
+  check('goose: no dance leaves the box it is drawn in', gj.ORDER.every((d) => [...Array(200).keys()].every((n) => { const o = at(d, n / 9); for (let i = 0; i < o.length; i += 5) if (!(Math.abs(o[i]) < 2.28 && o[i + 1] > -0.53 && o[i + 1] < 3.4)) return false; return true; })));
+  check('goose: every dance starts where it ends, so the loop has no jump', gj.ORDER.every((d) => { const len = 16 * 60 / gj.DANCES[d][0]; gj.pose(d, 0, q); const a = [...q]; gj.pose(d, len - 1e-4, q); return a.every((v, i) => Math.abs(v - q[i]) < 0.02); }));
+  { const said = [], g = gj.dancer((id) => said.push(id)); for (let n = 0; n < 60 * 60; n++) g.step(1 / 60, 7); check('goose: left alone it goes from one dance to the next with a rest between', said.length > 5 && said[0] === 'listen' && said[1] === 'disco' && said[2] === 'listen' && said[3] === 'hardstyle', said.join(' '));
+    g.pick('metal'); for (let n = 0; n < 3000; n++) g.step(1 / 60, 7); const kept = g.name(); g.set(false); for (let n = 0; n < 60; n++) g.step(1 / 60, 7); check('goose: a dance somebody picks stays, and the stop button really stops it', kept === 'metal' && g.settled() && g.name() === 'still'); }
+  check('goose: goose.js is at most 9 KB gzipped, and pages with reduced motion never ask for it', zlib.gzipSync(fs.readFileSync(path.join(site, 'goose.js'))).length <= 9216 && /if \(still\(\)/.test(src) && !/goose\.js/.test(fs.readFileSync(path.join(site, 'index.html'), 'utf8')));
   const gz = zlib.gzipSync(src).length + zlib.gzipSync(ncss).length;
   check('dial: night.js and night.css are at most 10 KB gzipped together', gz <= 10240, gz + ' bytes');
   check('dial: the bead never scrolls the page while it is dragged, and the ring leaves scrolling alone', /\.bead \{[^}]*touch-action: none/.test(ncss) && !/\.ring \{[^}]*touch-action/.test(ncss));

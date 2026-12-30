@@ -21,6 +21,10 @@
   "hero.alt": "Um ganso branco com fones de ouvido, em pé sobre um botão giratório dentro de um anel de luzes laranja",
   "hero.play": "Tocar o ruído",
   "hero.stop": "Parar o ruído",
+  "dance.title": "Dança",
+  "dance.next": "Próxima dança",
+  "dance.stop": "Parar a dança",
+  "dance.start": "Começar a dança",
   "star.text": "Wubwob é de código aberto. Se você gostar, dê uma estrela no GitHub. Isso ajuda outras pessoas a encontrá-lo.",
   "star.button": "Dar uma estrela no GitHub",
 

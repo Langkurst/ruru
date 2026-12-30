@@ -21,6 +21,10 @@
   "hero.alt": "Un ganso blanco con auriculares, de pie sobre un mando giratorio dentro de un anillo de luces naranjas",
   "hero.play": "Oír el ruido",
   "hero.stop": "Parar el ruido",
+  "dance.title": "Baile",
+  "dance.next": "Siguiente baile",
+  "dance.stop": "Parar el baile",
+  "dance.start": "Empezar el baile",
   "star.text": "Wubwob es de código abierto. Si te gusta, dale una estrella en GitHub. Así otras personas lo encuentran más fácil.",
   "star.button": "Dar una estrella en GitHub",
 

@@ -61,6 +61,12 @@ html { scrollbar-color: #3a3738 #080808; }
   -webkit-mask-image: linear-gradient(90deg, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent), linear-gradient(transparent, #000 var(--top), #000 var(--foot), transparent 99%); -webkit-mask-composite: source-in;
   mask-image: linear-gradient(90deg, transparent, #000 var(--side), #000 calc(100% - var(--side)), transparent), linear-gradient(transparent, #000 var(--top), #000 var(--foot), transparent 99%); mask-composite: intersect;
 }
+/* The live goose (goose.js): 4.6 units wide and 4.1 high, with its feet on the dial. One unit is 12.7% of the picture's height. */
+.scene .goose { left: 50%; top: 17.4%; right: auto; bottom: auto; width: auto; height: 52.07%; aspect-ratio: 46 / 41; transform: translateX(-50%); }
+.scene:not(.live) .goose { display: none; }
+.hop { position: absolute; left: 32%; top: 25%; width: 36%; height: 51%; padding: 0; border: 0; border-radius: 45% 45% 30% 30%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.hop:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
+.scene:not(.live) :is(.hop, .mv) { display: none; }
 .ring { position: absolute; z-index: 2; left: calc(var(--cx) * 100%); top: calc(var(--cy) * 100%); width: calc(var(--r) * 225%); aspect-ratio: 1; margin: calc(var(--r) * -112.5%) 0 0 calc(var(--r) * -112.5%); border-radius: 50%; }
 .ring.near { cursor: grab; }
 .ring.drag { cursor: grabbing; }
@@ -84,6 +90,12 @@ html { scrollbar-color: #3a3738 #080808; }
 .desk p { margin: 0; font: 500 15px/20px var(--text); color: var(--smoke); }
 .desk output { min-width: 1.25em; padding-top: 7px; font: 400 40px/41px var(--head); -webkit-text-stroke: .5px currentColor; color: var(--white); text-align: center; font-variant-numeric: tabular-nums; }
 .snd { flex: none; display: inline-flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 18px 0 14px; border: 0; border-radius: 10px; background: var(--ash-2); color: var(--white); font: 600 15px/1.2 var(--text); cursor: pointer; transition: background-color 180ms, color 180ms, transform 160ms var(--house); }
+.mv { flex: none; display: grid; place-items: center; width: 48px; height: 48px; margin-left: -14px; padding: 0; border: 0; border-radius: 10px; background: var(--ash-2); color: var(--white); cursor: pointer; transition: background-color 180ms, transform 160ms var(--house); }
+.mv::before { content: ""; width: 12px; height: 14px; border: solid currentColor; border-width: 0 4px; box-sizing: border-box; }
+.mv.off::before { width: 0; height: 0; margin-left: 3px; border-width: 8px 0 8px 13px; border-color: transparent transparent transparent currentColor; }
+.mv:hover { background: #3a3738; }
+.mv:active { transform: scale(.96); }
+.mv:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
 .snd:hover { background: #3a3738; }
 .snd:active { transform: scale(.98); }
 .snd:focus-visible { outline: 2px solid var(--white); outline-offset: 2px; }
@@ -95,10 +107,11 @@ html { scrollbar-color: #3a3738 #080808; }
 @media (max-width: 719px) {
   .scene { --r: .4094; width: 100%; aspect-ratio: 883 / 1013; }
   .scene-art { --side: 7%; --top: 7%; --foot: 70%; }
+  .live .snd { padding: 0 12px; white-space: normal; text-align: left; flex: 0 1 auto; } .live .snd i { display: none; } .mv { margin-left: -4px; }
   .desk { bottom: 0; gap: 12px; padding-left: 18px; width: min(100% - 28px, 400px); }
-  .desk p { flex: 1; white-space: normal; line-height: 18px; }
+  .desk p { flex: 1 0 74px; white-space: normal; line-height: 18px; }
 }
-@media (max-width: 379px) { .desk { gap: 6px; padding-left: 14px; width: calc(100% - 20px); } .snd { padding: 0 14px; } .snd i { display: none; } }
+@media (max-width: 379px) { .desk { gap: 6px; padding-left: 14px; width: calc(100% - 20px); } .snd { padding: 0 12px; } .snd i { display: none; } }
 @media (prefers-reduced-motion: no-preference) {
   /* On arrival the room is dark; the lights come on once the pictures are here (night.js). If the script fails, the goose shows after 3 s. */
   html.js .scene:not(.on):not(.late) .scene-art img { opacity: 0; animation: owl-late 600ms 3s forwards; }

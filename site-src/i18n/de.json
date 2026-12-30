@@ -21,6 +21,10 @@
   "hero.alt": "Eine weiße Gans mit Kopfhörern steht auf einem Drehregler in einem Ring aus orangen Lichtern",
   "hero.play": "Lärm abspielen",
   "hero.stop": "Lärm stoppen",
+  "dance.title": "Tanz",
+  "dance.next": "Nächster Tanz",
+  "dance.stop": "Tanz stoppen",
+  "dance.start": "Tanz starten",
   "star.text": "Wubwob ist Open Source. Wenn es dir gefällt, gib ihm bitte einen Stern auf GitHub. So finden es andere leichter.",
   "star.button": "Auf GitHub mit Stern markieren",
 

@@ -20,6 +20,10 @@
   "hero.alt": "A white goose wearing headphones, standing on a volume knob inside a ring of orange lights",
   "hero.play": "Play the noise",
   "hero.stop": "Stop the noise",
+  "dance.title": "Dance",
+  "dance.next": "Next dance",
+  "dance.stop": "Stop the dance",
+  "dance.start": "Start the dance",
   "star.text": "If you like Wubwob, give it a star on GitHub. It helps other people find it.",
   "star.button": "Star on GitHub",
 

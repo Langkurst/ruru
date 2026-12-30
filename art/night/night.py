@@ -1,7 +1,8 @@
-# Night watch hero: the goose on a big volume knob, inside a ring of ten lights. python night.py <level 0..10> <out> [w] [spp]
+# Night watch hero: the goose on a big volume knob, inside a ring of ten lights. python night.py <level 0..10> <out> [w] [spp] [--room]
+# --room leaves the goose out, for the page's live goose to stand in.
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from scene3d import *
-a=sys.argv[1:];LV=float(a[0]);OUT=a[1];W=int(a[2]) if len(a)>2 else 1152;SPP=int(a[3]) if len(a)>3 else 24
+ROOM='--room' in sys.argv;a=[x for x in sys.argv[1:] if x!='--room'];LV=float(a[0]);OUT=a[1];W=int(a[2]) if len(a)>2 else 1152;SPP=int(a[3]) if len(a)>3 else 24
 H=int(W*.5278);s=reset(W,H,SPP);s.cycles.max_bounces=6;s.cycles.adaptive_threshold=.03;s.cycles.seed=3
 world('#0a0a0c',.25)
 def P(m):return next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')
@@ -28,7 +29,7 @@ for i in range(N+1):
 # the goose: its clay model from art/goose, standing on the knob. It never moves and its face never changes; only the lights do
 sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../goose'))
 import goose as G,shoot as S
-E=bpy.data.objects.new('goose',None);bpy.context.collection.objects.link(E);before=set(bpy.data.objects);S.add(G.goose(),0,.014 if W>1000 else .026)
+E=bpy.data.objects.new('goose',None);bpy.context.collection.objects.link(E);before=set(bpy.data.objects);ROOM or S.add(G.goose(),0,.014 if W>1000 else .026)
 for o in set(bpy.data.objects)-before:o.parent=E
 E.location=(0,-.05,-1.205);E.scale=(.96,)*3
 # the knob it stands on
@@ -44,7 +45,7 @@ wl=mat('wall','#171516',.75);bpy.ops.mesh.primitive_plane_add(size=1,location=(0
 # light: soft key from above front, warm rims from both sides
 k=area((-2.6,-6.5,5.2),(0,0,0),2.6,95,'#ffeedd');look(k,(0,0,.2));k.visible_glossy=False
 OC=bpy.data.collections.new('ol');[OC.objects.link(o) for o in E.children_recursive if o.type in('MESH','CURVE')]
-for loc,e,col in(((4.4,1.2,2.4),250,'#ffb48c'),((-4.4,1.2,2.4),150,'#ffd9c9'),((-2.6,-6,2.6),120,'#ffe9d6')):
+for loc,e,col in(() if ROOM else (((4.4,1.2,2.4),250,'#ffb48c'),((-4.4,1.2,2.4),150,'#ffd9c9'),((-2.6,-6,2.6),120,'#ffe9d6'))):
     k=area(loc,(0,0,0),1.4,e,col,3);look(k,(0,0,.2));k.light_linking.receiver_collection=OC;k.visible_glossy=False
 k=area((0,-1.5,6.5),(0,0,0),1.5,70,'#ffffff');look(k,(0,0,-1));k.visible_glossy=False
 KC=bpy.data.collections.new('kl');[KC.objects.link(o) for o in bpy.data.objects if o.type=='MESH' and o.data.materials and o.data.materials[0].name in('knob','ktop')]
