@@ -594,7 +594,7 @@ private fun SortTab(label: String, chosen: Boolean, enabled: Boolean, maxLines: 
 
 /** A filter chip: pill, 30 dp tall. Chosen is the ink fill (like the main button); [removable] adds a small cross. */
 @Composable
-private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, removable: Boolean = false, hint: String? = null) {
+internal fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, removable: Boolean = false, hint: String? = null) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()

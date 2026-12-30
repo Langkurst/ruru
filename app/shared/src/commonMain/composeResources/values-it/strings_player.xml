@@ -17,5 +17,6 @@
     <string name="goose_off">No</string>
     <string name="goose_off_hint">Niente oca.</string>
     <string name="goose_about">Se il lettore indica il genere, il ballo è adatto. Premi l'oca per cambiarlo. Non ascolta l'audio.</string>
+    <string name="goose_music">Se il lettore non indica il genere, ballare:</string>
     <string name="goose_press">Fai ballare l'oca</string>
 </resources>

@@ -17,5 +17,6 @@
     <string name="goose_off">Non</string>
     <string name="goose_off_hint">Pas d'oie.</string>
     <string name="goose_about">Quand le lecteur indique le genre, la danse s'y accorde. Cliquez sur l'oie pour en changer. Rien n'écoute le son.</string>
+    <string name="goose_music">Si le lecteur n'indique pas le genre, danser sur :</string>
     <string name="goose_press">Faire danser l'oie</string>
 </resources>

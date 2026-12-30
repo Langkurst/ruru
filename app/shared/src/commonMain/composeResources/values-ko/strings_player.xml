@@ -17,5 +17,6 @@
     <string name="goose_off">끔</string>
     <string name="goose_off_hint">거위 없음.</string>
     <string name="goose_about">플레이어가 장르를 알려 주면 어울리는 춤을 춥니다. 거위를 누르면 춤이 바뀝니다. 소리를 듣지는 않습니다.</string>
+    <string name="goose_music">플레이어가 장르를 알려 주지 않으면 이 음악에 맞춰 춤추기:</string>
     <string name="goose_press">거위 춤추게 하기</string>
 </resources>

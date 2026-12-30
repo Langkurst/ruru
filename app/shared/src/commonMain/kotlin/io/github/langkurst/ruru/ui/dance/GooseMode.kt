@@ -11,6 +11,8 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -40,6 +42,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import io.github.langkurst.ruru.app.eq.LibraryTags
 import io.github.langkurst.ruru.app.settings.SettingsStore
 import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.ui.LocalDesk
@@ -49,6 +52,7 @@ import io.github.langkurst.ruru.ui.Segmented
 import io.github.langkurst.ruru.ui.Txt
 import io.github.langkurst.ruru.ui.focusRing
 import io.github.langkurst.ruru.ui.hoverSpec
+import io.github.langkurst.ruru.ui.pages.FilterChip
 import io.github.langkurst.ruru.ui.res.Res
 import io.github.langkurst.ruru.ui.res.goose
 import io.github.langkurst.ruru.ui.res.goose_about
@@ -58,6 +62,7 @@ import io.github.langkurst.ruru.ui.res.goose_chill
 import io.github.langkurst.ruru.ui.res.goose_chill_hint
 import io.github.langkurst.ruru.ui.res.goose_full
 import io.github.langkurst.ruru.ui.res.goose_full_hint
+import io.github.langkurst.ruru.ui.res.goose_music
 import io.github.langkurst.ruru.ui.res.goose_off
 import io.github.langkurst.ruru.ui.res.goose_off_hint
 import org.jetbrains.compose.resources.StringResource
@@ -78,8 +83,16 @@ internal class GooseChoice(private val store: SettingsStore) {
         get() = state
         set(to) { state = to; store.putString(KEY, to.name) }
 
+    private var kind by mutableStateOf(store.getString(MUSIC_KEY)?.takeIf { it in DANCES })
+
+    /** The dance for a song whose player does not say the genre (a web browser never does), or null to only listen. */
+    var music: String?
+        get() = kind
+        set(to) { kind = to; store.putString(MUSIC_KEY, to.orEmpty()) }
+
     companion object {
         const val KEY = "goose.mode"
+        const val MUSIC_KEY = "goose.music"
         val shared by lazy { GooseChoice(createSettingsStore()) }
     }
 }
@@ -94,6 +107,20 @@ internal fun GoosePanel(choice: GooseChoice = GooseChoice.shared) {
         Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Txt(stringResource(choice.mode.hint), Ruru.type.small, c.ink2)
             Txt(stringResource(Res.string.goose_about), Ruru.type.small, c.ink3)
+        }
+        GooseMusic(choice, Modifier.padding(top = 12.dp))
+    }
+}
+
+/** What someone mostly plays, for a player that keeps the genre to itself. Pressing the chosen one again clears it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun GooseMusic(choice: GooseChoice, modifier: Modifier) {
+    if (choice.mode != GooseMode.Auto && choice.mode != GooseMode.Full) return
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Txt(stringResource(Res.string.goose_music), Ruru.type.small, Ruru.colors.ink2)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            for ((id, name) in LibraryTags.MUSIC) FilterChip(name, choice.music == id, { choice.music = id.takeIf { it != choice.music } })
         }
     }
 }
@@ -131,6 +158,7 @@ internal fun GooseButton(modifier: Modifier = Modifier, choice: GooseChoice = Go
                 val box = RoundedCornerShape(10.dp)
                 Column(Modifier.widthIn(max = 280.dp).clip(box).background(c.bough).border(1.dp, c.line, box).focusRequester(focus).focusable().padding(6.dp).selectableGroup()) {
                     for (mode in GooseMode.entries) GooseItem(mode, mode == choice.mode) { choice.mode = mode; open = false }
+                    GooseMusic(choice, Modifier.padding(horizontal = 10.dp, vertical = 8.dp))
                 }
             }
         }

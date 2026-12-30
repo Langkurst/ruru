@@ -175,7 +175,7 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
     var showing by remember { mutableStateOf(false) }
     LaunchedEffect(showOff) { if (showOff > 0) { showing = true; delay(SHOW_OFF_MS); showing = false } }
     val still = reduce || keeper.tooSlow
-    val fits = remember(genre) { danceForGenre(genre) }
+    val fits = if (genre.isBlank()) choice.music else remember(genre) { danceForGenre(genre) }
     val music = !still && playing && mode != GooseMode.Chill
     val full = showing || (music && (picked != null || mode == GooseMode.Full))
     // With no genre to go by it only listens, unless someone wants to see a dance.

@@ -17,5 +17,6 @@
     <string name="goose_off">Wył.</string>
     <string name="goose_off_hint">Bez gęsi.</string>
     <string name="goose_about">Gdy odtwarzacz podaje gatunek, taniec do niego pasuje. Kliknij gęś, aby go zmienić. Dźwięk nie jest podsłuchiwany.</string>
+    <string name="goose_music">Gdy odtwarzacz nie podaje gatunku, tańcz do:</string>
     <string name="goose_press">Niech gęś zatańczy</string>
 </resources>

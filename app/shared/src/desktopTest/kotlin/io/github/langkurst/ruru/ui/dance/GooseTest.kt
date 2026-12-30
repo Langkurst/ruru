@@ -146,5 +146,10 @@ class GooseTest {
         assertEquals(GooseMode.Auto, GooseChoice(store).mode)
         GooseChoice(store).mode = GooseMode.Off
         assertEquals(GooseMode.Off, GooseChoice(store).mode)
+        assertNull(GooseChoice(store).music)
+        GooseChoice(store).music = "metal"
+        assertEquals("metal", GooseChoice(store).music)
+        GooseChoice(store).music = null
+        assertNull(GooseChoice(store).music)
     }
 }
