@@ -8,4 +8,6 @@ Blender 5.3 as a Python module (`pip install bpy scikit-image pillow`). Run from
   Copy `goose.bin` to `app/shared/src/commonMain/composeResources/files/night/`, and run `python atlas.py <that folder>/goose.webp` for the balls.
 - The app bends the mesh itself: `GooseModel.kt` has the same bends as `gdance.py`, and `GooseDances.kt` holds the dances.
 
+- `outfits.py` draws the sample picture of four outfits. None of them is in the app.
+
 The rule: whatever the body does, the head stays where it is and the face never changes.
