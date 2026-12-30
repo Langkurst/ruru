@@ -25,7 +25,8 @@ import java.security.MessageDigest
  *
  * The steps: ask GitHub for the newest release, and if it is newer than [currentVersion], download the
  * file that suits how this copy was installed ([kind]), check its SHA-256 against the release's
- * SHA256SUMS.txt, and wait in [UpdateState.Ready] until the person chooses to install.
+ * SHA256SUMS.txt, and wait in [UpdateState.Ready] until the person chooses to install. The file is checked
+ * once more at that moment, so a file changed while it waited is never run.
  */
 class DesktopUpdates(
     private val scope: CoroutineScope,
@@ -44,7 +45,7 @@ class DesktopUpdates(
     private val _state = MutableStateFlow<UpdateState>(UpdateState.Idle)
     override val state: StateFlow<UpdateState> = _state.asStateFlow()
 
-    private class Pending(val version: String, val file: Path)
+    private class Pending(val version: String, val file: Path, val sha256: String)
 
     private class Failure(val words: Words) : Exception(words.toString())
 
@@ -70,6 +71,14 @@ class DesktopUpdates(
         }
         scope.launch(io) {
             try {
+                // The download may have waited here for hours, in a folder other programs can write to. Check it again now.
+                if (!Files.isRegularFile(ready.file) || sha256(ready.file) != ready.sha256) {
+                    Files.deleteIfExists(ready.file)
+                    pending = null
+                    log("The downloaded file changed after it was checked, so it was not installed")
+                    _state.value = UpdateState.Failed(Words("update_failed_checksum"))
+                    return@launch
+                }
                 val plan = Installer.plan(kind, ready.file, workDir, ownProcesses())
                 if (plan.scriptName != null && plan.scriptText != null) {
                     Files.writeString(workDir.resolve(plan.scriptName), plan.scriptText)
@@ -145,7 +154,7 @@ class DesktopUpdates(
                 Files.move(part, target, StandardCopyOption.REPLACE_EXISTING)
             }
             log("Checksum matches the release's SHA256SUMS.txt")
-            pending = Pending(release.version, target)
+            pending = Pending(release.version, target, expected)
             _state.value = UpdateState.Ready(release.version)
         } catch (e: Failure) {
             log("Update stopped: ${e.words}")

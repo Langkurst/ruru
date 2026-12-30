@@ -39,7 +39,7 @@ function show(text) {
   code = clean;
   const svg = curveSvg(clean, 320, 120);
   if (svg) curveBox.prepend(svg);
-  peakEl.textContent = t('js.share.peak', { peak: r.peakDb.toFixed(1) });
+  peakEl.textContent = t('js.share.peak', { peak: r.peakDb.toFixed(1).replace(/^-(?=0\.0$)/, '') });
   curveBox.hidden = false; form.hidden = false;
   if (!$('s-title').value) $('s-title').value = r.profile.name || '';
   if (!$('s-maker').value) $('s-maker').value = r.profile.maker || '';
@@ -55,6 +55,8 @@ async function startTurnstile() {
   const s = document.createElement('script');
   s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
   s.async = true;
+  // A blocker can stop the check from loading. Say so, and let the next press of Submit ask for it again.
+  s.onerror = () => { s.remove(); scriptAsked = false; sendWhenChecked = false; say(t('js.share.errGeneric')); };
   s.onload = () => {
     widgetId = window.turnstile.render('#s-turnstile', {
       sitekey: siteKey,

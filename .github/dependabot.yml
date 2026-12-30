@@ -5,7 +5,13 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    # A bad version is usually caught within hours or days, so new ones wait a week. Security fixes don't wait.
+    cooldown:
+      default-days: 7
   - package-ecosystem: gradle
     directory: /
     schedule:
       interval: weekly
+    # A bad version is usually caught within hours or days, so new ones wait a week. Security fixes don't wait.
+    cooldown:
+      default-days: 7

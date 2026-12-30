@@ -90,7 +90,7 @@ const pages = ['index.html', ...BUILT.map((c) => `${c}/index.html`)];
 for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
-  check(`${rel}: 2 feature panels with 23 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 23, `ticks ${ticks}`);
+  check(`${rel}: 2 feature panels with 22 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 22, `ticks ${ticks}`);
   check(`${rel}: the owl and the story picture have a size, and the owl has words for people who can't see it`, /<img src="\/?img\/night\/l7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && /night\/asleep\.webp" width="1000" height="860" loading="lazy"/.test(html));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }
@@ -139,9 +139,9 @@ for (const rel of pages) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
     const home = rel === 'index.html' ? '/' : '/' + rel.replace('index.html', '');
     check(`${rel}: links to its own language's library, in the nav, the phone menu, the library section and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 4);
-    check(`${rel}: the waiting list is the main button and the downloads are on their own page`, /<div class="cta">\s*<a class="go-btn" href="\/waitlist\/">/.test(html) && !/data-asset=/.test(html) && html.includes(`href="${home}download/"`));
+    check(`${rel}: the waiting list is the main button and nothing links to a download`, /<div class="cta">\s*<a class="go-btn" href="\/waitlist\/">/.test(html) && !/data-asset=/.test(html) && !html.includes('download/"'));
     const dl = fs.readFileSync(path.join(site, rel.replace('index.html', 'download/index.html')), 'utf8');
-    check(`${rel}: the download page has all seven files, the big button and the version line`, (dl.match(/data-asset=/g) || []).length === 7 && /id="hero-button"/.test(dl) && /id="version"/.test(dl) && /<h1/.test(dl));
+    check(`${rel}: the download page says it is closed and has no way to an old version`, /<h1/.test(dl) && !/data-asset=|github\.com\/[^"]*releases/.test(dl));
     check(`${rel}: the privacy section lists what is stored and what is not`, /class="inv-head"/.test(html) && (html.match(/<li>/g) || []).length > 0 && html.split('class="inv-head"').length === 3);
   }
   const share = fs.readFileSync(path.join(site, 'eq/share/index.html'), 'utf8');
@@ -410,6 +410,11 @@ check('reveal.js leaves everything visible with reduced motion', reveal({ reduce
 check('reveal.js leaves everything visible without IntersectionObserver', reveal({ observer: false }) === false);
 check('reveal.js leaves everything visible with ?static', reveal({ search: '?static' }) === false);
 
+// ---- without 404.html the host answers a wrong address with the home page and broken styles, because the home page's links are relative
+{
+  const nf = fs.existsSync(path.join(site, '404.html')) ? fs.readFileSync(path.join(site, '404.html'), 'utf8') : '';
+  check('a wrong address gets its own page, not indexed, with every link from the root', /noindex/.test(nf) && /<h1/.test(nf) && [...nf.matchAll(/(?:href|src)="([^"]+)"/g)].every((m) => m[1].startsWith('/')));
+}
 // Copy rules that need no judgement: no em or en dashes, no exclamation marks, in any language file.
 for (const f of fs.readdirSync(path.join(here, 'i18n')).filter((n) => n.endsWith('.json'))) {
   const data = JSON.parse(fs.readFileSync(path.join(here, 'i18n', f), 'utf8'));
