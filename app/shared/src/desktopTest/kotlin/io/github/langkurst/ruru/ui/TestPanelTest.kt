@@ -102,7 +102,7 @@ class TestPanelTest {
     private fun ImageComposeScene.until(what: String, check: (List<String>) -> Boolean) {
         val end = System.currentTimeMillis() + 15_000
         while (true) {
-            repeat(3) { render(clock); clock += 50_000_000L }
+            repeat(3) { render(clock).close(); clock += 50_000_000L }
             val now = texts(this)
             if (check(now)) return
             if (System.currentTimeMillis() > end) error("never $what: $now")
