@@ -227,6 +227,26 @@ class DesktopUpdatesTest {
     }
 
     @Test
+    fun `a download that is changed or removed while it waits is never run`() {
+        val changed = Rig(inno, current = "0.1.3")
+        changed.updates.check()
+        assertEquals(UpdateState.Ready("0.2.1"), changed.state)
+        Files.writeString(changed.work.resolve("Ruru-0.2.1-setup.exe"), "something else")
+        changed.updates.installAndRestart()
+        assertEquals(UpdateState.Failed(Words("update_failed_checksum")), changed.state)
+        assertEquals(emptyList(), changed.launched)
+        assertEquals(emptyList(), changed.files(), "the changed file must not stay on disk")
+        assertEquals(0, changed.quits)
+
+        val removed = Rig(inno, current = "0.1.3")
+        removed.updates.check()
+        Files.delete(removed.work.resolve("Ruru-0.2.1-setup.exe"))
+        removed.updates.installAndRestart()
+        assertEquals(UpdateState.Failed(Words("update_failed_checksum")), removed.state)
+        assertEquals(emptyList(), removed.launched)
+    }
+
+    @Test
     fun `a missing checksum line, or a missing checksum list, refuses the download`() {
         val noLine = Rig(inno, current = "0.1.3", sumsLine = false)
         noLine.updates.check()

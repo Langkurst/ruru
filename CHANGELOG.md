@@ -22,6 +22,10 @@
 - It doesn't listen to the sound and looks nothing up online.
 - The 3D owl and its dances have their own licence, LICENSE-OWL.md. The code stays under the MIT licence.
 
+### Safer updates
+
+- Ruru checks the downloaded file once more right before it installs it.
+
 ### Equaliser
 
 - The built-in preset "Tuned for QC Ultra" has been taken out. It was worked out from a measurement published by Rtings,

@@ -15,10 +15,10 @@ There is no account and no analytics. Ruru goes online only when you press a but
 Check for updates. [Privacy](#privacy) lists each one.
 
 <p align="center">
-  <img src="docs/screenshots/ruru-dark.png" width="760" height="497" alt="Ruru 0.3.9 in demo mode, dark theme: the menu on the left, listening modes in the middle, and what is playing, volume, noise and the equaliser on the right">
+  <img src="docs/screenshots/ruru-dark.png" width="760" height="497" alt="Ruru in demo mode, dark theme: the menu on the left, listening modes in the middle, and what is playing, volume, noise and the equaliser on the right">
 </p>
 <p align="center">
-  <img src="docs/screenshots/ruru-light.png" width="760" height="497" alt="The same page of Ruru 0.3.9 in the light theme">
+  <img src="docs/screenshots/ruru-light.png" width="760" height="497" alt="The same page of Ruru in the light theme">
 </p>
 
 ## Where it runs
