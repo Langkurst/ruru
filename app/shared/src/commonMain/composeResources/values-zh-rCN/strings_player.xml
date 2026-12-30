@@ -19,4 +19,10 @@
     <string name="goose_about">播放器提供曲风时，会选择合适的舞蹈。点击大鹅可换一支。它不会监听声音。</string>
     <string name="goose_music">播放器不提供曲风时,按这个跳舞:</string>
     <string name="goose_press">让大鹅跳舞</string>
+    <string name="low_title">低配置模式</string>
+    <string name="low_on">开</string>
+    <string name="low_auto_hint">当此设备跟不上时自动开启。</string>
+    <string name="low_auto_now">此设备跟不上，现已开启。</string>
+    <string name="low_on_hint">大鹅以更少的帧数活动，减轻此设备的负担。</string>
+    <string name="low_off_hint">即使此设备吃力，大鹅也会按屏幕允许的最高流畅度活动。</string>
 </resources>

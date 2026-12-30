@@ -19,4 +19,10 @@
     <string name="goose_about">プレーヤーがジャンルを伝えると、曲に合うダンスになります。ガチョウを押すと別のダンスに変わります。音は聞いていません。</string>
     <string name="goose_music">プレーヤーがジャンルを伝えないときのダンス:</string>
     <string name="goose_press">ガチョウを踊らせる</string>
+    <string name="low_title">低スペックモード</string>
+    <string name="low_on">オン</string>
+    <string name="low_auto_hint">この端末の処理が追いつかないと、自動でオンになります。</string>
+    <string name="low_auto_now">この端末の処理が追いつかなかったため、現在オンです。</string>
+    <string name="low_on_hint">ガチョウの動きのコマ数を減らし、この端末の負担を軽くします。</string>
+    <string name="low_off_hint">この端末の負担が大きくても、画面が対応するかぎりなめらかに動きます。</string>
 </resources>

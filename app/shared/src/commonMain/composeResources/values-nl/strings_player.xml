@@ -19,4 +19,10 @@
     <string name="goose_about">Als de speler het genre doorgeeft, past de dans erbij. Klik op de gans voor een andere. Er wordt niet naar het geluid geluisterd.</string>
     <string name="goose_music">Als de speler het genre niet doorgeeft, dansen op:</string>
     <string name="goose_press">De gans laten dansen</string>
+    <string name="low_title">Modus voor trage apparaten</string>
+    <string name="low_on">Aan</string>
+    <string name="low_auto_hint">Gaat vanzelf aan als dit apparaat het niet bijhoudt.</string>
+    <string name="low_auto_now">Nu aan, omdat dit apparaat het niet bijhield.</string>
+    <string name="low_on_hint">De gans beweegt met minder beelden, dat is minder werk voor dit apparaat.</string>
+    <string name="low_off_hint">De gans beweegt zo vloeiend als het scherm toelaat, ook als dit apparaat moeite heeft.</string>
 </resources>

@@ -19,4 +19,10 @@
     <string name="goose_about">Nennt der Player das Genre, passt der Tanz dazu. Klick auf die Gans für einen anderen. Der Ton wird nicht abgehört.</string>
     <string name="goose_music">Wenn der Player das Genre nicht nennt, tanzen zu:</string>
     <string name="goose_press">Die Gans tanzen lassen</string>
+    <string name="low_title">Modus für schwache Geräte</string>
+    <string name="low_on">An</string>
+    <string name="low_auto_hint">Geht von selbst an, wenn dieses Gerät nicht mitkommt.</string>
+    <string name="low_auto_now">Jetzt an, weil dieses Gerät nicht mitkam.</string>
+    <string name="low_on_hint">Die Gans bewegt sich mit weniger Bildern, das macht diesem Gerät weniger Arbeit.</string>
+    <string name="low_off_hint">Die Gans bewegt sich so flüssig, wie der Bildschirm es zulässt, auch wenn das Gerät sich schwertut.</string>
 </resources>

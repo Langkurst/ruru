@@ -19,4 +19,10 @@
     <string name="goose_about">Se il lettore indica il genere, il ballo è adatto. Premi l'oca per cambiarlo. Non ascolta l'audio.</string>
     <string name="goose_music">Se il lettore non indica il genere, ballare:</string>
     <string name="goose_press">Fai ballare l'oca</string>
+    <string name="low_title">Modalità per dispositivi lenti</string>
+    <string name="low_on">Sì</string>
+    <string name="low_auto_hint">Si attiva da sola quando questo dispositivo non regge il ritmo.</string>
+    <string name="low_auto_now">Attiva ora, perché questo dispositivo non reggeva il ritmo.</string>
+    <string name="low_on_hint">L'oca si muove con meno fotogrammi, così questo dispositivo lavora meno.</string>
+    <string name="low_off_hint">L'oca si muove con tutta la fluidità che lo schermo permette, anche se questo dispositivo fatica.</string>
 </resources>

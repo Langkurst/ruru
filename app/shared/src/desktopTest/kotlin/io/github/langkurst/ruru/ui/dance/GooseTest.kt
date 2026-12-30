@@ -126,6 +126,23 @@ class GooseTest {
     }
 
     @Test
+    fun lowHardwareModeCanBeForcedOnOrOff() {
+        var low = LowHardware.On
+        val keeper = PaceKeeper { low }
+        fun run(shown: Float, seconds: Float) { var t = 0f; while (t < seconds) { keeper.frame(1 / shown, keeper.pace.fps); t += 1 / shown } }
+        run(60f, 5f); assertEquals(Pace.Easy, keeper.pace); assertEquals(Pace.Slow.fps, keeper.idleFps); assertTrue(!keeper.slowed)
+        low = LowHardware.Off
+        run(8f, 20f); assertEquals(Pace.Best, keeper.pace); assertTrue(!keeper.tooSlow)
+        low = LowHardware.Auto
+        assertEquals(Pace.Best, keeper.pace); run(24f, 3f); assertEquals(Pace.Easy, keeper.pace); assertTrue(keeper.slowed)
+        run(5f, 7f); assertTrue(keeper.tooSlow)
+        low = LowHardware.Off; assertTrue(!keeper.tooSlow, "someone who turns it off gets the dance back")
+        val store = MemorySettingsStore()
+        assertEquals(LowHardware.Auto, GooseChoice(store).low)
+        GooseChoice(store).low = LowHardware.On; assertEquals(LowHardware.On, GooseChoice(store).low)
+    }
+
+    @Test
     fun oneBadMomentOrAHiddenWindowChangesNothing() {
         val keeper = PaceKeeper()
         repeat(5) { repeat(90) { keeper.frame(1 / 60f, 60) }; repeat(20) { keeper.frame(1 / 20f, 60) }; repeat(120) { keeper.frame(1 / 60f, 60) }; keeper.frame(40f, 60) }

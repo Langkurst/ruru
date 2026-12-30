@@ -19,4 +19,10 @@
     <string name="goose_about">Quando o player informa o gênero, a dança combina. Clique no ganso para trocar. Ele não escuta o som.</string>
     <string name="goose_music">Se o player não informar o gênero, dançar:</string>
     <string name="goose_press">Fazer o ganso dançar</string>
+    <string name="low_title">Modo para aparelhos modestos</string>
+    <string name="low_on">Ligado</string>
+    <string name="low_auto_hint">Liga sozinho quando este aparelho não dá conta.</string>
+    <string name="low_auto_now">Ligado agora, porque este aparelho não deu conta.</string>
+    <string name="low_on_hint">O ganso se move com menos quadros, o que dá menos trabalho a este aparelho.</string>
+    <string name="low_off_hint">O ganso se move com toda a fluidez que a tela permite, mesmo que este aparelho sofra.</string>
 </resources>

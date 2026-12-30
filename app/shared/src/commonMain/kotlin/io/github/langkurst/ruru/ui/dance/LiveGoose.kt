@@ -61,27 +61,34 @@ internal enum class Pace(val fps: Int) { Best(240), Easy(30), Slow(15) }
 
 /**
  * Watches whether the frames asked for arrive, and moves down a pace when they don't for two and a half seconds. It never moves up again in this run,
- * so the goose does not switch back and forth. Below [Pace.Slow] it stands still.
+ * so the goose does not switch back and forth. Below [Pace.Slow] it stands still. With low hardware mode on it starts at [Pace.Easy]; with it off it
+ * keeps the best pace whatever arrives.
  */
-internal class PaceKeeper(start: Pace = Pace.Best) {
-    var pace by mutableStateOf(start)
-        private set
-    var tooSlow by mutableStateOf(false)
-        private set
+internal class PaceKeeper(start: Pace = Pace.Best, private val low: () -> LowHardware = { LowHardware.Auto }) {
+    private var kept by mutableStateOf(start)
+    private var gaveUp by mutableStateOf(false)
+    val pace: Pace get() = when (low()) { LowHardware.Auto -> kept; LowHardware.On -> maxOf(kept, Pace.Easy); LowHardware.Off -> Pace.Best }
+    val tooSlow: Boolean get() = gaveUp && low() != LowHardware.Off
+
+    /** Whether it moved down by itself. */
+    val slowed: Boolean get() = kept != Pace.Best && low() == LowHardware.Auto
+
+    /** Breathing and looking round need fewer frames than a dance. */
+    val idleFps: Int get() = if (pace == Pace.Best) Pace.Easy.fps else Pace.Slow.fps
     private var time = 0f
     private var frames = 0
     private var bad = 0
 
     /** One frame was shown [seconds] after the last, at a wanted [fps]. A screen shows at least 60, so more than that is never held against the device. */
     fun frame(seconds: Float, fps: Int) {
-        if (seconds > .75f) return rest() // the window was hidden or the computer slept
+        if (seconds > .75f || low() == LowHardware.Off) return rest() // the window was hidden, the computer slept, or nobody wants to know
         time += seconds; frames++
         if (time < 1.25f) return
         bad = if (frames / time < minOf(fps, 60) * .62f) bad + 1 else 0
         time = 0f; frames = 0
         if (bad < 2) return
         bad = 0
-        if (pace == Pace.entries.last()) tooSlow = true else pace = Pace.entries[pace.ordinal + 1]
+        if (pace == Pace.entries.last()) gaveUp = true else kept = Pace.entries[pace.ordinal + 1]
     }
 
     /** Forgets what was measured: the next frames start afresh. */
@@ -113,7 +120,7 @@ internal class FrameGate {
 
 /** The goose, read once for the whole app, and what this device can keep up with. */
 private object GooseKit {
-    val keeper = PaceKeeper()
+    val keeper = PaceKeeper { GooseChoice.shared.low }
     var stage: Stage? = null
         private set
 
@@ -126,6 +133,9 @@ private object GooseKit {
         }.getOrNull()
     }?.also { stage = it }
 }
+
+/** Whether low hardware mode came on by itself in this run. */
+internal val gooseSlowed: Boolean get() = GooseKit.keeper.slowed
 
 /** The goose with its picture, and two lists: one is filled off the UI thread while the other is on show. */
 private class Stage(private val model: GooseModel, private val painter: MeshPainter) {
@@ -218,7 +228,7 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
                 var posed = last // the moment the newest pose is for
                 var ahead = 1f / 60
                 while (true) {
-                    val fps = minOf(if (act.music) keeper.pace.fps else IDLE_FPS, keeper.pace.fps, screen)
+                    val fps = minOf(if (act.music) keeper.pace.fps else keeper.idleFps, screen)
                     val began = TimeSource.Monotonic.markNow()
                     // The next picture is made first and shown inside the frame it is for. Shown any later, it would need a second frame, and the
                     // whole window would be drawn twice for each step.
@@ -279,6 +289,3 @@ private fun DrawScope.shadow(unit: Float, pose: FloatArray) {
         drawCircle(Brush.radialGradient(0f to Color.Black.copy(alpha = .62f - .4f * up), .55f to Color.Black.copy(alpha = .34f - .2f * up), 1f to Color.Transparent, center = Offset.Zero, radius = r), r, Offset.Zero)
     }
 }
-
-/** Breathing and looking round need fewer frames than a dance. */
-private const val IDLE_FPS = 30

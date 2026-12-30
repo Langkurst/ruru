@@ -19,4 +19,10 @@
     <string name="goose_about">플레이어가 장르를 알려 주면 어울리는 춤을 춥니다. 거위를 누르면 춤이 바뀝니다. 소리를 듣지는 않습니다.</string>
     <string name="goose_music">플레이어가 장르를 알려 주지 않으면 이 음악에 맞춰 춤추기:</string>
     <string name="goose_press">거위 춤추게 하기</string>
+    <string name="low_title">저사양 모드</string>
+    <string name="low_on">켜기</string>
+    <string name="low_auto_hint">이 기기가 따라가지 못하면 저절로 켜집니다.</string>
+    <string name="low_auto_now">이 기기가 따라가지 못해 지금 켜져 있습니다.</string>
+    <string name="low_on_hint">거위가 더 적은 프레임으로 움직여 이 기기의 부담을 줄입니다.</string>
+    <string name="low_off_hint">이 기기에 부담이 되더라도 화면이 허용하는 만큼 부드럽게 움직입니다.</string>
 </resources>
