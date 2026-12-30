@@ -12,7 +12,7 @@ $('form').addEventListener('focusin',()=>locker().catch(()=>{}),{once:true});
 const say=t=>$('.msg').textContent=t,show=(e,b)=>e.scrollIntoView({block:b,behavior:CALM?'auto':'smooth'});
 $('form').onsubmit=async e=>{e.preventDefault();const f=e.target,bad=[...f.querySelectorAll('[required]')].filter(i=>{const b=!i.value.trim()||!i.checkValidity();i.setAttribute('aria-invalid',b);return b});
 if(bad.length){$('.g').before($('.msg'));const m=$('#e'),h=!bad.includes($('#hp'));say(bad.length>1&&!m.value.trim()?'I need your email, and the make and model of your headphones.':[bad.includes(m)&&(m.value.trim()?'That email address doesn’t look right.':'I need your email.'),h||'I need the make and model of your headphones.'].filter(x=>x&&x!==true).join(' '));bad[0].focus();return}
-const pick=n=>f.querySelector(`[name=${n}]:checked`)?.value,a={now:pick('now'),want:pick('want'),held:pick('held'),bud:pick('bud')};
+const pick=n=>f.querySelector(`[name=${n}]:checked`)?.value,a={now:pick('now'),want:pick('want'),goose:pick('goose'),held:pick('held'),bud:pick('bud')};
 const gap=[...f.querySelectorAll('fieldset')].filter(q=>{const b=!q.querySelector(':checked');q.classList.toggle('miss',b);return b});
 f.append($('.msg'));if(gap.length){say('Choose one answer for each question. The ones you missed are marked.');gap[0].querySelector('input').focus({preventScroll:true});show(gap[0],'center');return}
 f.querySelector('button').disabled=true;
