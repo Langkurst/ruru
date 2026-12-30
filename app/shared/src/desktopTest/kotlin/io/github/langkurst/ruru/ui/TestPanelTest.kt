@@ -40,7 +40,6 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import java.util.Locale
 import java.util.concurrent.ExecutionException
-import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -114,7 +113,7 @@ class TestPanelTest {
     /** Runs [block] on a drawing thread over [content]; skipped where Skia is missing, as in the other screen tests. */
     private fun drawn(width: Int, content: @androidx.compose.runtime.Composable () -> Unit, block: (ImageComposeScene) -> Unit) {
         Locale.setDefault(Locale.ENGLISH)
-        val ui = Executors.newSingleThreadExecutor { Thread(it, "test-panel-ui").apply { isDaemon = true } }
+        val ui = uiThread()
         try {
             ui.submit {
                 val scene = try {
