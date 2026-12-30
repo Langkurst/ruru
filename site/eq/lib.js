@@ -64,7 +64,11 @@ export function forgetVote(id) {
 }
 
 /** The words people can tag a profile with (the server holds the same list). */
-export const TAGS = Object.freeze(['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts']);
+export const SOUND_TAGS = Object.freeze(['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts']);
+/** The kinds of music the goose has a dance for. Their names are the same in every language. */
+export const MUSIC = Object.freeze({ disco: 'Disco', hardstyle: 'Hardstyle', pop: 'Pop', metal: 'Metal', hiphop: 'Hip hop', house: 'House', lofi: 'Lo-fi', dnb: 'Drum and bass' });
+export const TAGS = Object.freeze([...SOUND_TAGS, ...Object.keys(MUSIC)]);
+export const tagName = (tag) => MUSIC[tag] || t('js.tag.' + tag);
 
 /** The nickname this browser remembers for sharing ("" when none). */
 export function savedName() { return store((s) => s.getItem('ruru-name')) || ''; }

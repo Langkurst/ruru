@@ -42,7 +42,9 @@ export const MAX_BODY = 24 * 1024;
 export const MAX_VERSIONS = 50;
 export const HIDE_AFTER = 3;           // distinct reports that hide a profile
 export const HIDE_AFTER_RESTORE = 5;   // distinct further reports that hide it again after the site owner restored it
-export const TAGS = Object.freeze(['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts']);
+// The kinds of music are the goose's eight dances, by the same ids as in the app and site/goose.js.
+export const MUSIC_TAGS = Object.freeze(['disco', 'hardstyle', 'pop', 'metal', 'hiphop', 'house', 'lofi', 'dnb']);
+export const TAGS = Object.freeze(['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts', ...MUSIC_TAGS]);
 export const SORTS = Object.freeze(['top', 'trending', 'new', 'week']);
 const WEEK = 7 * 86400;
 const PAGE_DEFAULT = 24, PAGE_MAX = 50, IDS_MAX = 50;

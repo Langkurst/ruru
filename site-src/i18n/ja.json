@@ -261,6 +261,8 @@
   "js.eq.notFound": "このプロファイルはもうライブラリにありません。",
   "js.eq.showAll": "すべてのプロファイルを表示",
   "js.eq.takeBack": "高評価を取り消す",
+  "js.tags.sound": "音",
+  "js.tags.music": "音楽",
   "js.tag.bass": "低音",
   "js.tag.neutral": "ニュートラル",
   "js.tag.warm": "温かい",

@@ -275,6 +275,8 @@
   "js.eq.notFound": "Dat profiel staat niet meer in de bibliotheek.",
   "js.eq.showAll": "Alle profielen tonen",
   "js.eq.takeBack": "Je upvote intrekken",
+  "js.tags.sound": "Geluid",
+  "js.tags.music": "Muziek",
   "js.tag.bass": "Bas",
   "js.tag.neutral": "Neutraal",
   "js.tag.warm": "Warm",

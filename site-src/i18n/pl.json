@@ -275,6 +275,8 @@
   "js.eq.notFound": "Tego profilu nie ma już w bibliotece.",
   "js.eq.showAll": "Pokaż wszystkie profile",
   "js.eq.takeBack": "Cofnij głos",
+  "js.tags.sound": "Dźwięk",
+  "js.tags.music": "Muzyka",
   "js.tag.bass": "Bas",
   "js.tag.neutral": "Neutralny",
   "js.tag.warm": "Ciepły",
