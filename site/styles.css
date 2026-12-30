@@ -270,7 +270,7 @@ section { scroll-margin-top: calc(28px - clamp(72px, 9vw, 136px)); }
 .appwin button { font: inherit; letter-spacing: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .appwin button:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; border-radius: 6px; }
 .appwin { --pg: 32px; }
-.appwin .pill { padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; transition: background-color var(--base) var(--ease), transform var(--fast) var(--ease); }
+.appwin .pill { border-radius: 999px; padding: 0 14px; border: 1px solid var(--line); background: transparent; transition: background-color var(--base) var(--ease), transform var(--fast) var(--ease); }
 .appwin .pill:hover { background: var(--hover); }
 /* Presses: controls scale to .96 in 120 ms, list rows barely move. A second press starts from where the first one is. */
 .appwin .pill:active, .appwin .sg button:active:not(:disabled), .appwin .sw:active:not(:disabled), .appwin .ib:active { transform: scale(.96); }
@@ -357,7 +357,6 @@ section { scroll-margin-top: calc(28px - clamp(72px, 9vw, 136px)); }
 .act { display: flex; justify-content: space-between; gap: 12px; margin: 10px 0 0 !important; padding-top: 10px; border-top: 1px solid var(--line-soft); font: 12px/16px var(--mono); letter-spacing: 0; color: var(--ink-3); }
 .act > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .act .mono { flex: none; }
-#d-add { margin-top: 0; }
 
 /* Noise */
 .lk { transition: opacity var(--base) var(--ease); }
