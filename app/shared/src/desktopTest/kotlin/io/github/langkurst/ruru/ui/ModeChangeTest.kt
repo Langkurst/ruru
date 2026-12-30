@@ -22,7 +22,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import java.util.concurrent.ExecutionException
-import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -147,7 +146,7 @@ class ModeChangeTest {
     private fun withList(timeoutMs: Long = MODE_PENDING_MS, block: (ImageComposeScene, UiThread, (Int) -> Unit) -> Unit) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val controller = HeadsetController(DemoPlatform(), scope, demo = true)
-        val ui = Executors.newSingleThreadExecutor { Thread(it, "mode-change-test-ui").apply { isDaemon = true } }
+        val ui = uiThread()
         val change = ModeChange(timeoutMs)
         var headset by mutableStateOf(HeadphoneState(currentModeIndex = 0, modes = modes))
         val onUi = UiThread(ui)

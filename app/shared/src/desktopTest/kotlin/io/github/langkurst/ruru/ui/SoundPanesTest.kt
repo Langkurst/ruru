@@ -28,7 +28,6 @@ import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.cancel
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.ExecutorService
-import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -99,7 +98,7 @@ class SoundPanesTest {
     ) {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val controller = HeadsetController(DemoPlatform(), scope, demo = true)
-        val ui = Executors.newSingleThreadExecutor { Thread(it, "sound-panes-test-ui").apply { isDaemon = true } }
+        val ui = uiThread()
         var state by mutableStateOf(AppState(Phase.Connected, headset))
         val onUi = OnUi(ui)
         var scene: ImageComposeScene? = null
