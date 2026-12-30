@@ -225,13 +225,13 @@ for (const rel of pages) {
   }
 }
 
-// ---- the Discord invite stays hidden until its server is open, and the menu glides instead of jumping
+// ---- the Discord invite stays hidden until its server is open (the Planned text may name Discord, with no link), and the menu glides instead of jumping
 {
   const wj = fs.readFileSync(path.join(site, 'waitlist', 'waitlist.js'), 'utf8');
   const wh = fs.readFileSync(path.join(site, 'waitlist', 'index.html'), 'utf8');
   const chat = (/const CHAT='([^']*)'/.exec(wj) || [])[1];
   const footers = ['index.html', 'download/index.html', 'de/index.html'].map((f) => fs.readFileSync(path.join(site, f), 'utf8').replace(/<!--[\s\S]*?-->/g, ''));
-  check('discord: no invite shows before there is one, and the pages agree with the waiting list', /<p class="chat" hidden>/.test(wh) && (chat === '' ? footers.every((h) => !/discord/i.test(h)) : /^https:\/\/discord\.gg\/\w+$/.test(chat) && footers.every((h) => h.includes(chat))), chat);
+  check('discord: no invite shows before there is one, and the pages agree with the waiting list', /<p class="chat" hidden>/.test(wh) && (chat === '' ? footers.every((h) => !/discord\.(gg|com)|<a\b[^>]*>[^<]*discord/i.test(h)) : /^https:\/\/discord\.gg\/\w+$/.test(chat) && footers.every((h) => h.includes(chat))), chat);
   const wc = fs.readFileSync(path.join(site, 'waitlist', 'waitlist.css'), 'utf8');
   check('menu links glide to their section, and jump at once with reduced motion', /prefers-reduced-motion: no-preference\) \{ html \{ scroll-behavior: smooth/.test(fs.readFileSync(path.join(site, 'styles.css'), 'utf8')) && /scroll-behavior:smooth/.test(wc) && /prefers-reduced-motion:reduce\)\{html\{scroll-behavior:auto\}/.test(wc));
 }
