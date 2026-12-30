@@ -69,6 +69,14 @@ class BrandControlsTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val model = AppModel(UnsupportedPlatform("test"), scope, startInDemo = true, demoFamily = family)
         model.start()
+        var stopped = false
+        // Stop everything that can change state before the scene closes, as in EqualiserPageTest.
+        fun stopSources() {
+            if (stopped) return
+            stopped = true
+            model.stop()
+            scope.cancel()
+        }
         val ui = Executors.newSingleThreadExecutor { Thread(it, "brand-controls-test-ui").apply { isDaemon = true } }
         try {
             runBlocking {
@@ -87,15 +95,23 @@ class BrandControlsTest {
                     scene?.let { for (i in 0..10) it.render(i * 50_000_000L) }
                     block(model, scene)
                 } finally {
-                    scene?.close()
+                    stopSources()
+                    // Compose's own RectManager sometimes loses a node while the scene is torn down ("LayoutNode n not
+                    // found in RectList", seen on CI on main too). The test body has already run by now, and its own
+                    // failures still count.
+                    try {
+                        scene?.close()
+                    } catch (e: IllegalArgumentException) {
+                        if (e.message?.contains("RectList") != true) throw e
+                        println("ignored Compose's RectList error while closing the scene: ${e.message}")
+                    }
                 }
             }.get()
         } catch (e: ExecutionException) {
             throw e.cause ?: e
         } finally {
             ui.shutdown()
-            model.stop()
-            scope.cancel()
+            stopSources()
         }
     }
 
