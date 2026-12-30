@@ -653,7 +653,18 @@ tbody td:nth-child(2) { color: var(--ink); }
 #library { contain-intrinsic-size: auto 470px; }
 #night { contain-intrinsic-size: auto 513px; }
 #why { contain-intrinsic-size: auto 540px; }
-#soon { contain-intrinsic-size: auto 336px; }
+#soon { contain-intrinsic-size: auto 760px; }
+/* Where Ruru is heading. The bar beside each row is filled for what is built and hatched for what is only planned,
+   the same way the equaliser and the song's progress show filled and free. */
+.road { margin: 0 0 24px; max-width: 62rem; border-top: 1px solid var(--line); }
+.road > div { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 6px 40px; padding: 24px 0; border-bottom: 1px solid var(--line); }
+.road dt { display: flex; align-items: center; gap: 12px; align-self: start; min-height: 28px; color: var(--ink-3); font-weight: 500; }
+.road dt::before { content: ""; flex: none; width: 28px; height: 9px; border-radius: 5px; background: var(--hatch); box-shadow: inset 0 0 0 1px var(--line); }
+.road .built dt { color: var(--amber); }
+.road .built dt::before { background: var(--amber); box-shadow: none; }
+.road dd { margin: 0; max-width: 42rem; color: var(--ink-2); }
+.road dd b { display: block; margin-bottom: 6px; font: 400 22px/28px var(--head); letter-spacing: -.01em; color: var(--ink); }
+@media (max-width: 720px) { .road > div { grid-template-columns: minmax(0, 1fr); padding: 20px 0; } }
 #compare { contain-intrinsic-size: auto 679px; }
 #supported { contain-intrinsic-size: auto 1018px; }
 #headphones { contain-intrinsic-size: auto 458px; }
@@ -668,7 +679,7 @@ tbody td:nth-child(2) { color: var(--ink); }
   #library { contain-intrinsic-size: auto 700px; }
   #night { contain-intrinsic-size: auto 442px; }
   #why { contain-intrinsic-size: auto 847px; }
-  #soon { contain-intrinsic-size: auto 261px; }
+  #soon { contain-intrinsic-size: auto 900px; }
   #compare { contain-intrinsic-size: auto 761px; }
   #supported { contain-intrinsic-size: auto 1295px; }
   #headphones { contain-intrinsic-size: auto 758px; }

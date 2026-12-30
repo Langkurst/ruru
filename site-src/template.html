@@ -341,9 +341,15 @@
   </section>
 
   <section id="soon" class="sec sr">
-    <div class="sec-head"><h2>{{soon.title}}</h2></div>
+    <div class="sec-head"><h2>{{soon.title}}<span class="dim">{{soon.lead}}</span></h2></div>
     <div class="sec-body">
-      <p>{{soon.p1}}</p>
+      <dl class="road">
+        <div class="built"><dt>{{soon.t1}}</dt><dd><b>{{soon.h1}}</b> {{soon.b1}}</dd></div>
+        <div><dt>{{soon.t2}}</dt><dd><b>{{soon.h2}}</b> {{soon.b2}}</dd></div>
+        <div><dt>{{soon.t3}}</dt><dd><b>{{soon.h3}}</b> {{soon.b3}}</dd></div>
+        <div><dt>{{soon.t4}}</dt><dd><b>{{soon.h4}}</b> {{soon.b4}}</dd></div>
+      </dl>
+      <p class="small">{{soon.p1}}</p>
     </div>
   </section>
 
