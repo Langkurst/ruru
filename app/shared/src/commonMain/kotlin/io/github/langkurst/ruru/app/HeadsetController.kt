@@ -617,7 +617,7 @@ class HeadsetController(
         /** Shown (in English, as the verbatim words are) when the system's Bluetooth library cannot be used at all. */
         private val LISTING_FAILED = Words(
             "message_verbatim",
-            "Ruru could not use Bluetooth on this computer. A security program may be blocking it. Ruru will keep trying.",
+            "Wubwob could not use Bluetooth on this computer. A security program may be blocking it. Wubwob will keep trying.",
         )
         private val monotonicOrigin = TimeSource.Monotonic.markNow()
         private val MonotonicMs: () -> Long = { monotonicOrigin.elapsedNow().inWholeMilliseconds }

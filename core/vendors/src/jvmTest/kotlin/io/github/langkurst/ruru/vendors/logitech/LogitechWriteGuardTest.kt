@@ -82,7 +82,7 @@ class LogitechWriteGuardTest {
 
     @Test fun `IRoot answers only Ruru's two questions, and only about features Ruru uses`() {
         assertFalse(writes.isAllowed(C.featureIndex(0xFF, 0x00C2)), "looking up firmware update")
-        assertFalse(writes.isAllowed(C.featureIndex(0xFF, 0x8310)), "looking up a feature Ruru doesn't use")
+        assertFalse(writes.isAllowed(C.featureIndex(0xFF, 0x8310)), "looking up a feature Wubwob doesn't use")
         assertFalse(writes.isAllowed(HidppRequest(0xFF, 0, 0, bytes(0x83, 0x00, 1))))
         assertFalse(writes.isAllowed(HidppRequest(0xFF, 0, 1, bytes(1, 0, 0x5B))))
         for (fn in 2..15) assertFalse(writes.isAllowed(HidppRequest(0xFF, 0, fn)), "IRoot fn $fn")

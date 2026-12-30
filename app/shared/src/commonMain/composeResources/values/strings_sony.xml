@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sony headphones: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
+    <!-- Sony headphones: the titles of the settings Wubwob draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
     <string name="vendor_sony_ambient_level">Ambient sound level</string>
     <string name="vendor_sony_ambient_level_hint">How much of your surroundings you hear in Ambient sound</string>
     <string name="vendor_sony_focus_on_voice">Focus on voice</string>
@@ -28,6 +28,6 @@
 
     <!-- Notes and problems -->
     <string name="sony_note_experimental">Experimental: built from published research and a virtual headset, not yet tried on real hardware.</string>
-    <string name="sony_note_read_only">Experimental, read-only: these Sony headphones report a protocol version Ruru doesn't know, so it only reads their settings.</string>
-    <string name="sony_v1_only">These Sony headphones use Sony's older protocol (MDR v1), which Ruru doesn't drive.</string>
+    <string name="sony_note_read_only">Experimental, read-only: these Sony headphones report a protocol version Wubwob doesn't know, so it only reads their settings.</string>
+    <string name="sony_v1_only">These Sony headphones use Sony's older protocol (MDR v1), which Wubwob doesn't drive.</string>
 </resources>

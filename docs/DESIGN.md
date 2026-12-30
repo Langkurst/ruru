@@ -1,7 +1,7 @@
 # DESIGN.md: Ruru
 
 Feel: Ruru on a glowing dial in a dark room. The look is called Night watch (picked by the maker on 30 December 2026) and
-the app and the website share it: near-black, one ember orange, one amber, big calm figures, and a 3D owl that is the
+the app and the website share it: near-black, one ember orange, one amber, big calm figures, and a 3D goose that is the
 control, not a decoration. Dark by default, light follows the system; the dial's card is dark in both.
 
 Reference: Outcrowd's audio app concept (Dribbble 27937629) for the cards, tiles and hatched fills. Take the look, never
@@ -29,7 +29,7 @@ its artwork, wording or brand.
 | ink | `#FFFFFF` | `#131112` | main text |
 | ink-2 / ink-3 | `#C9C6C7` / `#9C9899` | `#4A4748` / `#625E5F` | secondary text; hints and labels (at least 4.5:1, checked by ThemeContrastTest) |
 | eye (ember) | `#FD4A22` | `#FD4A22` | the noise ring, the equaliser's field, switches that are on, the song's progress, links |
-| amber | `#FFC51F` | `#FFC51F` | the volume ring, the equaliser's zero line, a favourite's star, the owl's eyes |
+| amber | `#FFC51F` | `#FFC51F` | the volume ring, the equaliser's zero line, a favourite's star |
 | lamp | `#FFFFFF` | `#131112` | the open page's tab, the mode that is on, play and pause |
 | alarm | `#FF7D93` | `#B3123A` | battery at 15% or less, errors |
 | calm | `#5BD08E` | `#1E8A5A` | the connected dot, a confirmed change |
@@ -82,7 +82,7 @@ Still outside `Motion`, as they were before it existed (they move to it when the
 - `Status.kt`: the spinner turns once a second (`tween(1000)`), the shimmer sweeps once every 1.6s, and a page's panels
   rise in 250ms (`tween(250)`).
 - `DropZone.kt` and `VotePill.kt`: the drop zone's spring and the vote pill's roll and wings, each with its own
-  durations. The owl's timings are in `OwlPose.kt` (see Ruru the owl, below).
+  durations. The owl's timings are in `OwlPose.kt` (see The goose's portrait, below).
 
 The rules that keep it smooth:
 
@@ -97,13 +97,11 @@ The rules that keep it smooth:
   still fills because it is the progress itself.
 - Nothing runs while the app is idle. Battery and changes the headphones push update in place without animation.
 
-### Ruru the owl
+### The goose's portrait
 
-The owl is the one in `art/owl/owl.py` (the design source, which also draws the icons and the website owl), drawn in a 400 by 400 cell scaled to the
-size it is given: a round brown body lit from the top left, a cream chest with chevrons, wings with spots, big yellow eyes on a dark mask,
-pale brows, a small beak, cheeks, and slim black headphones with a yellow dot on each cup. At 40dp and under (and in every icon of 32px or
-less) the small owl is drawn: no crown speckles, chest chevrons, wing spots, second glint or band highlight, and the eye lines and brows are
-1.5 times thicker so they survive. `OwlMark` and `OwlPainter` draw the still Awake pose.
+`OwlMark.kt` draws its head and neck in front of a dark disc, in a 400 by 400 cell scaled to the size asked for. At 40dp or less the face is a little larger
+and has no fine highlight. `OwlMark` and `OwlPainter` draw it still. The names are from when it was an owl. Its face never changes: no blinks, no
+smile. Where the pose says the eyes shut, the head goes down a little instead.
 
 `OwlPose.kt` is the pure model: a mood, a reaction and `owlPose(mood, timeMs, reaction, reactionTimeMs, reducedMotion)`, which gives the
 numbers for one frame. `RuruOwl` runs it with one frame clock and reads the time only in the draw step, so a moving owl composes nothing
@@ -219,14 +217,13 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
       lit up to the level, and a bead to drag; pressing the ring, or the arrow keys, does the same. The amber ring inside it
       shows the volume, which is set in the player bar. A built-in mode's level can't be changed on some headphones: then
       the bead is a small dot and the dial is read-only.
-    - Ruru is drawn live (`ui/dance/`), as one list of triangles a frame, made off the UI thread from the same model as
-      `art/live`. While music plays they dance: by the genre when the player gives one (`danceForGenre`), else one of five
-      everyday dances picked by the song. A press changes the dance until the next song. With nothing playing they idle at
-      30 frames a second. Quiet, or levels 9 and 10, shuts the eyes with a smile for a few seconds now and then; Aware
-      lifts the brows. Two switches (Settings, More on a phone) turn the dancing and the idling off; reduced motion, a hidden
-      window and a device too slow for it stop them too. `PaceKeeper` thins the fur, then halves the frames, when they come late.
-    - After a change to `art/live/page/owl.js` or `moves.js`: run `clip.js` (parts cutting into each other), `jumps.js` (sudden
-      moves) and `export.js` (writes `ruru.bin`), and change `RuruModel.kt` to match.
+    - The goose is drawn live (`ui/dance/`), as one list of about 3,800 triangles a frame, made off the UI thread (about 0.2 ms on a computer). The head
+      never moves while it dances: that is the joke, and a test holds it. Auto (the default) listens, with one move that fits the genre for 8 of every
+      48 seconds; Full dance dances whenever music plays; Chill only idles; Off takes it off the dial. A genre none of the eight dances fits is only
+      listened to. A press dances until the next song, and each press after that is the next dance. It idles at 30 frames a second and dances at the
+      screen's own rate. Asleep, its eyes stay open and the neck slowly gives way. Aware makes the neck longer, Quiet a little shorter.
+    - Wings, legs and ear pads are painted before the body, so where they meet it the edge is the body's own. Everything else goes far to near.
+    - The shape, the light and the scripts are in `art/goose`.
     - On a phone the same card sits at the top of the Headphones tab, 330dp high.
     - The modes card names the mode that is on, says "Can't be changed." with a "Make your own mode" link for a built-in one,
       and has Remove for the person's own, which asks in the same card. Modes are tiles; the one that is on is a lamp tile.

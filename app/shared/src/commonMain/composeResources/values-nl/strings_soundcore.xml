@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Soundcore-oordopjes en -koptelefoons, Nederlands: de titels van de instellingen die Ruru ervoor toont (sleutel = vendor_ plus de id van het bedieningselement), de keuzes en de opmerkingen. -->
+    <!-- Soundcore-oordopjes en -koptelefoons, Nederlands: de titels van de instellingen die Wubwob ervoor toont (sleutel = vendor_ plus de id van het bedieningselement), de keuzes en de opmerkingen. -->
     <string name="vendor_soundcore_anc">Ruisonderdrukking</string>
     <string name="vendor_soundcore_listening_mode">Luistermodus</string>
     <string name="vendor_soundcore_listening_mode_hint">Lokale geluiden: de oordopjes spelen hun eigen slaapgeluiden af, geen telefoon nodig</string>
@@ -51,8 +51,8 @@
 
     <!-- Opmerkingen en problemen -->
     <string name="soundcore_note_experimental">Experimenteel: gebouwd op gepubliceerd onderzoek en een virtuele koptelefoon, nog niet op echte apparatuur geprobeerd.</string>
-    <string name="soundcore_note_read_only">Experimenteel, alleen lezen: Ruru kan deze Soundcore-instellingen niet wijzigen (of ze komen niet overeen met de indeling die het kent), dus Ruru leest ze alleen.</string>
-    <string name="soundcore_note_battery_only">Experimenteel, alleen lezen: Ruru leest de batterij en firmware van dit Soundcore-model; de instellingen zijn nog niet in kaart gebracht.</string>
-    <string name="soundcore_note_unreadable">Experimenteel, alleen lezen: deze Soundcore-koptelefoon is verbonden, maar de status komt met geen enkele indeling overeen die Ruru kent, dus er wordt niets getoond of gewijzigd.</string>
-    <string name="soundcore_unknown_model">Deze Soundcore-koptelefoon stuurde een status die Ruru niet aan een model kan koppelen dat het aanstuurt.</string>
+    <string name="soundcore_note_read_only">Experimenteel, alleen lezen: Wubwob kan deze Soundcore-instellingen niet wijzigen (of ze komen niet overeen met de indeling die het kent), dus Wubwob leest ze alleen.</string>
+    <string name="soundcore_note_battery_only">Experimenteel, alleen lezen: Wubwob leest de batterij en firmware van dit Soundcore-model; de instellingen zijn nog niet in kaart gebracht.</string>
+    <string name="soundcore_note_unreadable">Experimenteel, alleen lezen: deze Soundcore-koptelefoon is verbonden, maar de status komt met geen enkele indeling overeen die Wubwob kent, dus er wordt niets getoond of gewijzigd.</string>
+    <string name="soundcore_unknown_model">Deze Soundcore-koptelefoon stuurde een status die Wubwob niet aan een model kan koppelen dat het aanstuurt.</string>
 </resources>

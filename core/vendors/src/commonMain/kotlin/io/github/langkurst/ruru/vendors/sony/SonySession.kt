@@ -139,7 +139,7 @@ class SonySession(
     private suspend fun readProtocol(): SonyProtocolInfo {
         val reply = conn.request(t1(SonyProtocolInfo.GET), resends = PROBE_RESENDS)
         val protocol = SonyProtocolInfo.parse(reply.payload)
-            ?: throw HeadphoneCommandException("These Sony headphones sent something Ruru doesn't recognise")
+            ?: throw HeadphoneCommandException("These Sony headphones sent something Wubwob doesn't recognise")
         if (!protocol.isV2) throw ExplainedConnectException(Words("sony_v1_only"), retry = false)
         return protocol
     }
@@ -248,7 +248,7 @@ class SonySession(
 
     private fun requireWritable() {
         if (!snapshot.writable) {
-            throw HeadphoneCommandException("Ruru doesn't know this Sony protocol version (${snapshot.protocol?.versionText}), so it only reads settings")
+            throw HeadphoneCommandException("Wubwob doesn't know this Sony protocol version (${snapshot.protocol?.versionText}), so it only reads settings")
         }
     }
 
@@ -311,7 +311,7 @@ class SonySession(
         /** The probe gives up sooner than a normal send (3 resends, about 3 s with the 500 ms start delay). */
         const val PROBE_RESENDS = 3
 
-        const val UNSUPPORTED = "Ruru's Sony support doesn't have that setting"
+        const val UNSUPPORTED = "Wubwob's Sony support doesn't have that setting"
 
         private val GENERAL_SETTING_TYPES = SonyFunction.GENERAL_SETTING_1..SonyFunction.GENERAL_SETTING_4
 

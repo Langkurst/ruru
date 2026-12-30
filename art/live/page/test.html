@@ -1,8 +1,0 @@
-<!-- Not under the MIT licence. See LICENSE-OWL.md. -->
-<body style="margin:0;background:#1a0d08"><script src="light.js"></script><script src="owl.js"></script><script>
-window.go=async(poses,w,h,u,opt={})=>{document.querySelectorAll('canvas').forEach(c=>c.remove());const im=new Image;im.src='ruru.webp';await im.decode();const info=[];
- const cols=opt.cols||poses.length;document.body.style.width=cols*w+'px';document.body.style.display='flex';document.body.style.flexWrap='wrap';
- for(const p of poses){const c=document.createElement('canvas');c.width=w;c.height=h;c.style.cssText='display:block';document.body.append(c);const o=new Owl({shells:opt.shells||12,tile:opt.tile||Math.max(40,Math.min(160,Math.round(u*.56)))});o.eyes=p.eyes||opt.eyes||'amber';const P=REST.slice();for(const k in p)if(k in IX)P[IX[k]]=p[k];const t=performance.now();for(let i=0;i<(opt.rep||1);i++)o.draw(P,{x:w/2,y:h-30,u});info.push([o.nv,o.ni/3,((performance.now()-t)/(opt.rep||1)).toFixed(2)]);const pt=Painter(c,im,o);pt.paint();
-  const g=c.getContext('webgl');}
- return info}
-</script>

@@ -11,7 +11,7 @@
     <string name="devices_switch">Mudar para este</string>
     <string name="devices_switch_to">Mudar o som para %1$s</string>
     <string name="devices_switch_hint">A troca funciona enquanto o outro dispositivo está tocando algo.</string>
-    <string name="devices_manage_note">O Ruru só move o som entre dispositivos. Ele nunca remove nem esquece um. Para parear ou remover, use as configurações de Bluetooth do sistema.</string>
+    <string name="devices_manage_note">O Wubwob só move o som entre dispositivos. Ele nunca remove nem esquece um. Para parear ou remover, use as configurações de Bluetooth do sistema.</string>
     <string name="message_switch_needs_playback">O fone ainda não pode trocar. Toque algo no outro dispositivo e tente de novo.</string>
     <string name="message_nothing_playing">Não há nada tocando para controlar. Toque algo no computador ou no celular e tente de novo.</string>
     <string name="setting_touch_controls">Controles por toque</string>
@@ -34,8 +34,8 @@
     <string name="tools_mic_finished">Pronto. Inicie de novo para ouvir outra vez.</string>
     <string name="tools_mic_permission">Aguardando sua resposta sobre o microfone.</string>
     <string name="tool_audio_failed">O som parou inesperadamente.</string>
-    <string name="tool_no_output">O Ruru não consegue tocar som neste sistema agora.</string>
-    <string name="tool_no_input">O Ruru não consegue usar o microfone. Veja se nenhum outro app o usa e se o Ruru tem permissão nas configurações de privacidade.</string>
+    <string name="tool_no_output">O Wubwob não consegue tocar som neste sistema agora.</string>
+    <string name="tool_no_input">O Wubwob não consegue usar o microfone. Veja se nenhum outro app o usa e se o Wubwob tem permissão nas configurações de privacidade.</string>
     <string name="tool_mic_stopped">O microfone parou.</string>
     <string name="tool_mic_denied">O teste precisa de permissão para usar o microfone. Você pode dar nas configurações do celular.</string>
     <string name="tool_find_no_headphones">O Android não está enviando som ao fone agora, então o som sairia do celular. Toque algo no fone e tente de novo.</string>

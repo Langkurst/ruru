@@ -6,10 +6,16 @@
     <string name="desktop_music_visuals">Effetti visivi con la musica</string>
     <string name="desktop_music_visuals_hint">Linee lente scorrono sul lettore mentre suona un brano. Non ascolta l'audio. Disattivato per impostazione predefinita.</string>
     <string name="desktop_mini_player">Mini player da minimizzato</string>
-    <string name="desktop_mini_player_hint">Un piccolo player compare nell'angolo dello schermo mentre Ruru è ridotto a icona. Non prende mai il focus della tastiera.</string>
-    <string name="ruru_dances">Ruru balla con la tua musica</string>
-    <string name="ruru_dances_hint">Sceglie un ballo adatto quando il lettore indica il genere. Fai clic su Ruru per cambiarlo. Non ascolta l'audio.</string>
-    <string name="ruru_idles">Ruru si muove quando non c'è musica</string>
-    <string name="ruru_idles_hint">Respira, si guarda intorno e ogni tanto fa un pisolino.</string>
-    <string name="ruru_change_dance">Cambia il ballo di Ruru</string>
+    <string name="desktop_mini_player_hint">Un piccolo player compare nell'angolo dello schermo mentre Wubwob è ridotto a icona. Non prende mai il focus della tastiera.</string>
+    <string name="goose">Oca</string>
+    <string name="goose_auto">Auto</string>
+    <string name="goose_auto_hint">Ascolta e ogni tanto balla.</string>
+    <string name="goose_full">Ballo completo</string>
+    <string name="goose_full_hint">Balla ogni volta che c'è musica.</string>
+    <string name="goose_chill">Calma</string>
+    <string name="goose_chill_hint">Sta lì. Non balla.</string>
+    <string name="goose_off">No</string>
+    <string name="goose_off_hint">Niente oca.</string>
+    <string name="goose_about">Se il lettore indica il genere, il ballo è adatto. Premi l'oca per cambiarlo. Non ascolta l'audio.</string>
+    <string name="goose_press">Fai ballare l'oca</string>
 </resources>

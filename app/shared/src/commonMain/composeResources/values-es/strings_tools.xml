@@ -11,7 +11,7 @@
     <string name="devices_switch">Cambiar a este</string>
     <string name="devices_switch_to">Pasar el sonido a %1$s</string>
     <string name="devices_switch_hint">El cambio funciona mientras el otro dispositivo reproduce algo.</string>
-    <string name="devices_manage_note">Ruru solo pasa el sonido de un dispositivo a otro. Nunca elimina ni olvida ninguno. Para emparejar o quitar uno, usa los ajustes de Bluetooth de tu sistema.</string>
+    <string name="devices_manage_note">Wubwob solo pasa el sonido de un dispositivo a otro. Nunca elimina ni olvida ninguno. Para emparejar o quitar uno, usa los ajustes de Bluetooth de tu sistema.</string>
     <string name="message_switch_needs_playback">Los auriculares aún no pueden cambiar. Reproduce audio en el otro dispositivo y vuelve a intentarlo.</string>
     <string name="message_nothing_playing">No hay nada en reproducción que controlar. Pon algo en el ordenador o el móvil y vuelve a intentarlo.</string>
     <string name="setting_touch_controls">Controles táctiles</string>
@@ -34,8 +34,8 @@
     <string name="tools_mic_finished">Listo. Inícialo de nuevo para oír otra vez.</string>
     <string name="tools_mic_permission">Esperando tu respuesta sobre el micrófono.</string>
     <string name="tool_audio_failed">El sonido se detuvo de forma inesperada.</string>
-    <string name="tool_no_output">Ruru no puede reproducir sonido en este sistema ahora mismo.</string>
-    <string name="tool_no_input">Ruru no puede usar el micrófono. Comprueba que ninguna otra app lo use y que Ruru tenga permiso en los ajustes de privacidad.</string>
+    <string name="tool_no_output">Wubwob no puede reproducir sonido en este sistema ahora mismo.</string>
+    <string name="tool_no_input">Wubwob no puede usar el micrófono. Comprueba que ninguna otra app lo use y que Wubwob tenga permiso en los ajustes de privacidad.</string>
     <string name="tool_mic_stopped">El micrófono se detuvo.</string>
     <string name="tool_mic_denied">La prueba necesita permiso para usar el micrófono. Puedes darlo en los ajustes del teléfono.</string>
     <string name="tool_find_no_headphones">Android no envía sonido a los auriculares ahora, así que el tono saldría del teléfono. Reproduce algo en los auriculares y vuelve a intentarlo.</string>

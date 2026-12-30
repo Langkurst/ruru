@@ -6,10 +6,16 @@
     <string name="desktop_music_visuals">音楽ビジュアル</string>
     <string name="desktop_music_visuals_hint">曲の再生中、プレーヤーの上をゆっくりした線が流れます。音を聞き取ることはありません。初期設定ではオフです。</string>
     <string name="desktop_mini_player">最小化中のミニプレーヤー</string>
-    <string name="desktop_mini_player_hint">Ruruを最小化している間、画面の隅に小さなプレーヤーを表示します。キーボードのフォーカスは奪いません。</string>
-    <string name="ruru_dances">音楽に合わせてRuruが踊る</string>
-    <string name="ruru_dances_hint">プレーヤーがジャンルを伝えると、曲に合うダンスを選びます。Ruruをクリックすると別のダンスになります。音を聞き取ることはありません。</string>
-    <string name="ruru_idles">何も再生していないときもRuruが動く</string>
-    <string name="ruru_idles_hint">息をしたり、見回したり、ときどき居眠りします。</string>
-    <string name="ruru_change_dance">Ruruのダンスを変える</string>
+    <string name="desktop_mini_player_hint">Wubwobを最小化している間、画面の隅に小さなプレーヤーを表示します。キーボードのフォーカスは奪いません。</string>
+    <string name="goose">ガチョウ</string>
+    <string name="goose_auto">自動</string>
+    <string name="goose_auto_hint">曲を聴きながら、ときどき踊ります。</string>
+    <string name="goose_full">ずっと踊る</string>
+    <string name="goose_full_hint">音楽が流れている間ずっと踊ります。</string>
+    <string name="goose_chill">のんびり</string>
+    <string name="goose_chill_hint">そこにいるだけ。踊りません。</string>
+    <string name="goose_off">オフ</string>
+    <string name="goose_off_hint">ガチョウなし。</string>
+    <string name="goose_about">プレーヤーがジャンルを伝えると、曲に合うダンスになります。ガチョウを押すと別のダンスに変わります。音は聞いていません。</string>
+    <string name="goose_press">ガチョウを踊らせる</string>
 </resources>

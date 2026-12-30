@@ -3,7 +3,7 @@
     <!-- The Night page: the night schedule, and the start-at-sign-in switch for Mac and Linux. -->
     <string name="night_panel_title">Programação noturna</string>
     <string name="night_on">Usar a programação noturna</string>
-    <string name="night_on_hint">O Ruru muda o modo de audição na hora de dormir e de novo de manhã.</string>
+    <string name="night_on_hint">O Wubwob muda o modo de audição na hora de dormir e de novo de manhã.</string>
     <string name="night_bedtime">Hora de dormir</string>
     <string name="night_wake">Hora de acordar</string>
     <string name="night_days">Noites</string>
@@ -30,8 +30,8 @@
     <string name="night_minute_up">Mais minutos</string>
     <string name="night_minute_down">Menos minutos</string>
     <string name="night_when_title">Quando funciona</string>
-    <string name="night_runs_only">A programação noturna só funciona enquanto o Ruru está aberto. Deixe o Ruru na bandeja ou faça-o iniciar quando você entra, e mantenha os fones conectados. Se conectarem depois da hora de dormir, o modo noturno é aplicado nesse momento.</string>
-    <string name="night_runs_phone">Por enquanto, só o Ruru em um computador executa a programação noturna.</string>
+    <string name="night_runs_only">A programação noturna só funciona enquanto o Wubwob está aberto. Deixe o Wubwob na bandeja ou faça-o iniciar quando você entra, e mantenha os fones conectados. Se conectarem depois da hora de dormir, o modo noturno é aplicado nesse momento.</string>
+    <string name="night_runs_phone">Por enquanto, só o Wubwob em um computador executa a programação noturna.</string>
     <string name="night_next_off">A programação noturna está desligada.</string>
     <string name="night_next_same">A hora de dormir e a de acordar são iguais, então nada vai mudar.</string>
     <string name="night_next_no_days">Escolha pelo menos uma noite para usar a programação.</string>

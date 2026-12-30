@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Soundcore earbuds and headphones: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
+    <!-- Soundcore earbuds and headphones: the titles of the settings Wubwob draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
     <string name="vendor_soundcore_anc">Noise cancelling</string>
     <string name="vendor_soundcore_listening_mode">Listening mode</string>
     <string name="vendor_soundcore_listening_mode_hint">Local sounds: the earbuds play their own sleep sounds, no phone needed</string>
@@ -51,8 +51,8 @@
 
     <!-- Notes and problems -->
     <string name="soundcore_note_experimental">Experimental: built from published research and a virtual headset, not yet tried on real hardware.</string>
-    <string name="soundcore_note_read_only">Experimental, read-only: Ruru can't change these Soundcore settings (or they don't match the layout it knows), so it only reads them.</string>
-    <string name="soundcore_note_battery_only">Experimental, read-only: Ruru reads this Soundcore model's battery and firmware; its settings aren't mapped yet.</string>
-    <string name="soundcore_note_unreadable">Experimental, read-only: these Soundcore headphones connected, but their state isn't a layout Ruru recognises, so nothing is shown or changed.</string>
-    <string name="soundcore_unknown_model">These Soundcore headphones sent a state Ruru can't match to a model it drives.</string>
+    <string name="soundcore_note_read_only">Experimental, read-only: Wubwob can't change these Soundcore settings (or they don't match the layout it knows), so it only reads them.</string>
+    <string name="soundcore_note_battery_only">Experimental, read-only: Wubwob reads this Soundcore model's battery and firmware; its settings aren't mapped yet.</string>
+    <string name="soundcore_note_unreadable">Experimental, read-only: these Soundcore headphones connected, but their state isn't a layout Wubwob recognises, so nothing is shown or changed.</string>
+    <string name="soundcore_unknown_model">These Soundcore headphones sent a state Wubwob can't match to a model it drives.</string>
 </resources>

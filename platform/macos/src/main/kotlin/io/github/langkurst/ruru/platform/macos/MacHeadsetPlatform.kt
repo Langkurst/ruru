@@ -74,7 +74,7 @@ class MacHeadsetPlatform(
         val device = hidList().filter { it.key == candidate.key }
         if (device.isEmpty()) throw IOException("${candidate.name} is no longer plugged in")
         if (device.any { it.collection.ids != route.ids }) throw IOException("${candidate.name} is not the USB headset this link was made for")
-        if (device.none { hid.offers(it.collection) }) throw IOException("${candidate.name} is not a USB headset Ruru drives")
+        if (device.none { hid.offers(it.collection) }) throw IOException("${candidate.name} is not a USB headset Wubwob drives")
         return HidReportTransport(hidOpen(candidate.key))
     }
 

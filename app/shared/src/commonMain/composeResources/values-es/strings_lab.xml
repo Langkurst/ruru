@@ -5,9 +5,9 @@
     <string name="support_chip_experimental">Experimental</string>
     <string name="support_chip_battery">Solo batería</string>
     <string name="support_level_not_possible">No es posible</string>
-    <string name="support_explain_tested">Ruru se ha probado con estos auriculares en este sistema, y cada cambio se comprobó en una conexión nueva.</string>
-    <string name="support_explain_experimental">Ruru se creó para estos auriculares a partir de investigación publicada y un auricular simulado. Todavía no se ha probado con el aparato real, así que algo puede fallar.</string>
-    <string name="support_explain_battery">Ruru muestra la batería de este auricular. No puede cambiar nada más en él.</string>
+    <string name="support_explain_tested">Wubwob se ha probado con estos auriculares en este sistema, y cada cambio se comprobó en una conexión nueva.</string>
+    <string name="support_explain_experimental">Wubwob se creó para estos auriculares a partir de investigación publicada y un auricular simulado. Todavía no se ha probado con el aparato real, así que algo puede fallar.</string>
+    <string name="support_explain_battery">Wubwob muestra la batería de este auricular. No puede cambiar nada más en él.</string>
     <string name="support_send_report">Enviar un informe</string>
     <string name="support_report_copied">Informe copiado</string>
     <string name="support_report_paste">Pégalo en la página que se abrió en tu navegador.</string>
@@ -16,7 +16,7 @@
     <string name="support_legend_experimental">Experimental: creado a partir de investigación publicada y un auricular virtual, aún no probado en hardware real.</string>
     <string name="support_why_service">No es posible: un iPhone no puede abrir el servicio Bluetooth que usan estos auriculares.</string>
     <string name="support_why_adverts">No es posible: Apple no deja que una app de Mac o iPhone lea AirPods o Beats.</string>
-    <string name="support_why_usb_android">Aún no es posible: Ruru no llega a los auriculares USB en Android.</string>
+    <string name="support_why_usb_android">Aún no es posible: Wubwob no llega a los auriculares USB en Android.</string>
     <string name="support_why_usb_iphone">No es posible: una app de iPhone no puede llegar a los controles de unos auriculares USB.</string>
     <string name="tools_lab_title">Informe de los auriculares</string>
     <string name="tools_lab_text">Lee lo que informan tus auriculares, un dato a la vez, y lo enumera. Solo lee: no cambia nada en los auriculares.</string>
@@ -32,8 +32,8 @@
     <string name="tools_lab_unavailable">El laboratorio aún no puede analizar estos auriculares.</string>
     <string name="tools_lab_failed">El análisis se detuvo. Comprueba que los auriculares siguen conectados e inténtalo de nuevo.</string>
     <string name="pairing_title">¿Vincular tus auriculares?</string>
-    <string name="pairing_question_code">Tus auriculares piden vincularse con Ruru. Comprueba que el código de abajo coincide con el que anuncian y elige Vincular.</string>
-    <string name="pairing_question_plain">Tus auriculares piden vincularse con Ruru. Elige Vincular solo si lo iniciaste tú.</string>
+    <string name="pairing_question_code">Tus auriculares piden vincularse con Wubwob. Comprueba que el código de abajo coincide con el que anuncian y elige Vincular.</string>
+    <string name="pairing_question_plain">Tus auriculares piden vincularse con Wubwob. Elige Vincular solo si lo iniciaste tú.</string>
     <string name="pairing_pair">Vincular</string>
     <string name="pairing_not_now">Ahora no</string>
     <!-- Test my headphones, on the Tools page. -->
@@ -49,10 +49,10 @@
     <string name="ht_from">Enviado desde</string>
     <string name="ht_code">Va con un código al azar, para que cada persona cuente una vez. Nunca tu nombre, la dirección Bluetooth ni el número de serie.</string>
     <string name="ht_try_title">Hay una segunda prueba, si quieres</string>
-    <string name="ht_try_text">Ruru cambia un ajuste cada vez y te pregunta si lo has notado: %1$s. Cada uno vuelve a su sitio antes del siguiente.</string>
+    <string name="ht_try_text">Wubwob cambia un ajuste cada vez y te pregunta si lo has notado: %1$s. Cada uno vuelve a su sitio antes del siguiente.</string>
     <string name="ht_try_volume">El volumen solo baja.</string>
     <string name="ht_try_leaves">No toca los nombres, los dispositivos emparejados, los controles táctiles, los modos guardados ni el firmware.</string>
-    <string name="ht_try_risk">Ruru nunca ha cambiado un ajuste en la mayoría de los modelos, así que alguno podría quedarse cambiado. Si pasa, Ruru te dice cuál.</string>
+    <string name="ht_try_risk">Wubwob nunca ha cambiado un ajuste en la mayoría de los modelos, así que alguno podría quedarse cambiado. Si pasa, Wubwob te dice cuál.</string>
     <string name="ht_try_ready">Ponte los auriculares y pon música primero.</string>
     <string name="ht_try_start">Empezar la segunda prueba</string>
     <string name="ht_try_again">Repetirla</string>
@@ -82,11 +82,11 @@
     <string name="ht_sent_waiting">Gracias. Este modelo es nuevo en la lista, así que reviso el nombre antes de mostrarlo.</string>
     <string name="ht_not_counted">Alguien ya ha probado hoy este modelo desde tu conexión a internet, así que este no ha contado. Puedes enviarlo otra vez mañana.</string>
     <string name="ht_see_list">Ver la lista pública</string>
-    <string name="ht_demo">Son los auriculares de prueba de Ruru, así que no hay nada que enviar.</string>
-    <string name="ht_no_model">Ruru no reconoce este modelo, así que el resultado no se puede enviar.</string>
+    <string name="ht_demo">Son los auriculares de prueba de Wubwob, así que no hay nada que enviar.</string>
+    <string name="ht_no_model">Wubwob no reconoce este modelo, así que el resultado no se puede enviar.</string>
     <string name="ht_connect">Conecta tus auriculares e inténtalo de nuevo.</string>
-    <string name="ht_problem_back">Puede que este ajuste no haya vuelto a su sitio: %1$s. Compruébalo en Ruru. Ruru lo intentará otra vez la próxima vez que se conecten.</string>
+    <string name="ht_problem_back">Puede que este ajuste no haya vuelto a su sitio: %1$s. Compruébalo en Wubwob. Wubwob lo intentará otra vez la próxima vez que se conecten.</string>
     <string name="ht_problem_send">No se ha podido enviar. Comprueba tu conexión a internet e inténtalo de nuevo.</string>
-    <string name="ht_put_back_late">Tu última prueba se cortó. Ruru ha devuelto ese ajuste a su sitio.</string>
+    <string name="ht_put_back_late">Tu última prueba se cortó. Wubwob ha devuelto ese ajuste a su sitio.</string>
     <string name="ht_headphones">Auriculares</string>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Ruru, 日本語。キーは画面ごとにまとめています。%1$s / %1$d はアプリが埋める部分なので、そのまま残します。 -->
+    <!-- Wubwob, 日本語。キーは画面ごとにまとめています。%1$s / %1$d はアプリが埋める部分なので、そのまま残します。 -->
 
     <!-- 複数の場所で使う言葉 -->
     <string name="action_ok">OK</string>
@@ -40,58 +40,58 @@
     <string name="volume_of">%2$d中%1$d</string>
 
     <!-- ヘッドホンがないときの画面 -->
-    <string name="starting_title">Ruruがヘッドホンを探しています</string>
-    <string name="starting_body_iphone">Ruruは、このiPhoneで音声を再生しているBoseのヘッドホンを探しています。</string>
-    <string name="starting_body_phone">Ruruは、このスマートフォンにペアリングされたBluetooth機器を確認します。</string>
-    <string name="starting_body_computer">Ruruは、このパソコンにペアリングされたBluetooth機器を確認します。</string>
-    <string name="blocked_title">Ruruはまだヘッドホンを見つけられません</string>
-    <string name="none_found_title">Ruruがヘッドホンを見つけられません</string>
+    <string name="starting_title">Wubwobがヘッドホンを探しています</string>
+    <string name="starting_body_iphone">Wubwobは、このiPhoneで音声を再生しているBoseのヘッドホンを探しています。</string>
+    <string name="starting_body_phone">Wubwobは、このスマートフォンにペアリングされたBluetooth機器を確認します。</string>
+    <string name="starting_body_computer">Wubwobは、このパソコンにペアリングされたBluetooth機器を確認します。</string>
+    <string name="blocked_title">Wubwobはまだヘッドホンを見つけられません</string>
+    <string name="none_found_title">Wubwobがヘッドホンを見つけられません</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">Boseアプリを閉じてから、ヘッドホンの電源を入れてください</string>
-    <string name="firstrun_sub">Ruruが見つけ次第、自動で接続します。</string>
+    <string name="firstrun_sub">Wubwobが見つけ次第、自動で接続します。</string>
     <string name="firstrun_group">確認すること</string>
     <string name="firstrun_app_title">Boseアプリが閉じている</string>
     <string name="firstrun_app_hint">ヘッドホンを操作できるアプリは同時に1つだけです。</string>
     <string name="firstrun_paired_title">Bluetooth設定でペアリング済み</string>
-    <string name="firstrun_paired_hint_computer">このコンピューターのBluetooth設定でペアリングしてください。Ruruは名前に「Bose」を含む機器を探します。</string>
-    <string name="firstrun_paired_hint_phone">このスマートフォンのBluetooth設定でペアリングしてください。Ruruは名前に「Bose」を含む機器を探します。</string>
+    <string name="firstrun_paired_hint_computer">このコンピューターのBluetooth設定でペアリングしてください。Wubwobは名前に「Bose」を含む機器を探します。</string>
+    <string name="firstrun_paired_hint_phone">このスマートフォンのBluetooth設定でペアリングしてください。Wubwobは名前に「Bose」を含む機器を探します。</string>
     <string name="firstrun_paired_found">見つかりました: %1$s</string>
     <string name="firstrun_awake_title">ヘッドホンの電源が入っていて、スリープしていない</string>
     <string name="firstrun_awake_hint_computer">電源を入れるか、スリープしている場合は装着してください。</string>
     <string name="firstrun_awake_hint_phone">電源を入れるか、スリープしている場合は装着してください。</string>
-    <string name="none_found_body_iphone">Ruruは、このiPhoneで音声を再生しているBoseのヘッドホンに接続します。設定 &gt; Bluetooth で接続してください。iPhoneがRuruとのペアリングを求めたら、「ペアリング」を選びます。Boseアプリで使ったあとは、表示されるまで数分かかることがあります。iPhoneの設定で名前を変えた場合は、元の名前に戻してください。Ruruは自動で接続します。</string>
+    <string name="none_found_body_iphone">Wubwobは、このiPhoneで音声を再生しているBoseのヘッドホンに接続します。設定 &gt; Bluetooth で接続してください。iPhoneがWubwobとのペアリングを求めたら、「ペアリング」を選びます。Boseアプリで使ったあとは、表示されるまで数分かかることがあります。iPhoneの設定で名前を変えた場合は、元の名前に戻してください。Wubwobは自動で接続します。</string>
     <string name="connecting_title">%1$sに接続しています</string>
-    <string name="connecting_body_iphone">iPhoneがRuruとのペアリングを求めたら、「ペアリング」を選んでください。</string>
+    <string name="connecting_body_iphone">iPhoneがWubwobとのペアリングを求めたら、「ペアリング」を選んでください。</string>
     <string name="connecting_body">数秒かかります。</string>
     <string name="failed_title">%1$sに接続できませんでした</string>
     <string name="unsupported_title">このシステムではまだ使えません</string>
-    <string name="unsupported_body">Ruruはここではヘッドホンの制御チャンネルを開けません。デモモードで、アプリの動きを確認できます。</string>
+    <string name="unsupported_body">Wubwobはここではヘッドホンの制御チャンネルを開けません。デモモードで、アプリの動きを確認できます。</string>
 
     <!-- 接続できなかった理由（上のタイトルの下、またはメッセージバーに表示） -->
     <string name="problem_open_phone">%1$sへの制御チャンネルを開けませんでした。このスマートフォンに接続されているか確認して、もう一度試してください。</string>
     <string name="problem_open_computer">%1$sへの制御チャンネルを開けませんでした。このパソコンに接続されているか確認して、もう一度試してください。</string>
     <string name="problem_busy_phone">%1$sから応答がありません。このスマートフォンでBoseアプリを開いている場合は閉じてください。ヘッドホンを操作できるアプリは、同時に1つだけです。</string>
     <string name="problem_busy_computer">%1$sから応答がありません。このパソコンでヘッドホンを操作している他のアプリを閉じて、もう一度試してください。操作できるアプリは、同時に1つだけです。</string>
-    <string name="problem_stopped_answering">%1$sからの応答が止まりました。Ruruは再試行を続けます。</string>
-    <string name="problem_android_permission">Ruruがペアリング済みのヘッドホンを見つけるには、Androidの「付近のデバイス」の権限が必要です。Androidの設定でRuruに許可してから、戻ってきてください。</string>
-    <string name="problem_ios_allow_bluetooth">iPhoneから求められたら、Bluetoothを許可してください。RuruはBluetoothをヘッドホンとの通信にだけ使います。</string>
-    <string name="problem_ios_bluetooth_denied">Ruruがヘッドホンを見つけるには、Bluetoothが必要です。設定でRuruを開き、Bluetoothをオンにしてください。</string>
-    <string name="problem_ios_bluetooth_restricted">このiPhoneではスクリーンタイムなどによってBluetoothが制限されているため、Ruruは使えません。</string>
+    <string name="problem_stopped_answering">%1$sからの応答が止まりました。Wubwobは再試行を続けます。</string>
+    <string name="problem_android_permission">Wubwobがペアリング済みのヘッドホンを見つけるには、Androidの「付近のデバイス」の権限が必要です。Androidの設定でWubwobに許可してから、戻ってきてください。</string>
+    <string name="problem_ios_allow_bluetooth">iPhoneから求められたら、Bluetoothを許可してください。WubwobはBluetoothをヘッドホンとの通信にだけ使います。</string>
+    <string name="problem_ios_bluetooth_denied">Wubwobがヘッドホンを見つけるには、Bluetoothが必要です。設定でWubwobを開き、Bluetoothをオンにしてください。</string>
+    <string name="problem_ios_bluetooth_restricted">このiPhoneではスクリーンタイムなどによってBluetoothが制限されているため、Wubwobは使えません。</string>
     <string name="problem_ios_bluetooth_off">Bluetoothがオフです。コントロールセンターか設定でオンにしてください。</string>
-    <string name="problem_ios_name_clash">近くにある別のBoseのヘッドホンが同じ名前のため、Ruruは見分けられません。もう一方から離れると、Ruruは自動で接続します。</string>
-    <string name="problem_ios_other_set">Ruruは近くに別の%1$sを見つけましたが、このiPhoneで音声を再生しているものではないため、何もしませんでした。</string>
-    <string name="problem_ios_not_paired">%1$sがRuruとペアリングされませんでした。「もう一度試す」を押して、iPhoneから求められたら「ペアリング」を選んでください。求められない場合は、設定 &gt; Bluetooth で%1$sの「このデバイスの登録を解除」を選び、もう一度接続してください。</string>
-    <string name="problem_ios_not_responding">%1$sがBluetoothで応答しませんでした。このiPhoneの近くに置いてください。Ruruは再試行を続けます。</string>
-    <string name="problem_ios_no_bose_controls">%1$sはBluetoothでBoseの制御に対応していないため、Ruruでは操作できません。</string>
-    <string name="problem_ios_classic_only">iPhoneでは、アプリがこの種類のBluetooth接続を使えないため、RuruはiPhoneでこのヘッドホンを操作できません。</string>'
-    <string name="problem_ios_no_controls">%1$sはRuruが対応しているBluetooth LEの制御機能を備えていないため、Ruruでは操作できません。</string>'
-    <string name="problem_ios_no_answer">%1$sがBluetoothでRuruに応答しませんでした。Ruruは再試行を続けます。</string>
-    <string name="problem_ios_disconnected">%1$sの接続が切れました。Ruruは再試行を続けます。</string>
+    <string name="problem_ios_name_clash">近くにある別のBoseのヘッドホンが同じ名前のため、Wubwobは見分けられません。もう一方から離れると、Wubwobは自動で接続します。</string>
+    <string name="problem_ios_other_set">Wubwobは近くに別の%1$sを見つけましたが、このiPhoneで音声を再生しているものではないため、何もしませんでした。</string>
+    <string name="problem_ios_not_paired">%1$sがWubwobとペアリングされませんでした。「もう一度試す」を押して、iPhoneから求められたら「ペアリング」を選んでください。求められない場合は、設定 &gt; Bluetooth で%1$sの「このデバイスの登録を解除」を選び、もう一度接続してください。</string>
+    <string name="problem_ios_not_responding">%1$sがBluetoothで応答しませんでした。このiPhoneの近くに置いてください。Wubwobは再試行を続けます。</string>
+    <string name="problem_ios_no_bose_controls">%1$sはBluetoothでBoseの制御に対応していないため、Wubwobでは操作できません。</string>
+    <string name="problem_ios_classic_only">iPhoneでは、アプリがこの種類のBluetooth接続を使えないため、WubwobはiPhoneでこのヘッドホンを操作できません。</string>'
+    <string name="problem_ios_no_controls">%1$sはWubwobが対応しているBluetooth LEの制御機能を備えていないため、Wubwobでは操作できません。</string>'
+    <string name="problem_ios_no_answer">%1$sがBluetoothでWubwobに応答しませんでした。Wubwobは再試行を続けます。</string>
+    <string name="problem_ios_disconnected">%1$sの接続が切れました。Wubwobは再試行を続けます。</string>
 
     <!-- メッセージバー（変更がうまくいかなかったとき） -->
     <string name="message_not_accepted">ヘッドホンがその変更を受け付けませんでした。何度も起きる場合は、下の「接続レポートをコピー」を押して、GitHubでissueを作成してください。</string>
     <string name="message_no_answer">ヘッドホンから応答がありません。もう一度試してください。</string>
-    <string name="message_disconnected">ヘッドホンの接続が切れました。Ruruは自動で再接続します。</string>
+    <string name="message_disconnected">ヘッドホンの接続が切れました。Wubwobは自動で再接続します。</string>
     <string name="message_mode_empty">そのモードは空です。先にモードを追加してから選んでください。</string>
     <string name="message_custom_only">削除できるのは、自分で追加したモードだけです。</string>
     <string name="message_built_in_mode">%1$sはヘッドホンに内蔵されていて、変更できません。代わりに、自分用のモードを追加してください。</string>
@@ -101,7 +101,7 @@
     <string name="message_noise_read_only">このヘッドホンのファームウェアでは、他のアプリからノイズキャンセリングのレベルを変更できません</string>
     <string name="message_noise_per_mode">このヘッドホンでは、ノイズの設定はモードごとに決まります。変更するには、自分用のモードに切り替えてください</string>
     <string name="message_no_favorites">このヘッドホンには、お気に入りのモードがありません</string>
-    <string name="message_unsupported">Ruruはこのヘッドホンを操作できません</string>
+    <string name="message_unsupported">Wubwobはこのヘッドホンを操作できません</string>
     <!-- ヘッドホン自身のソフトウェアからのその他のメッセージは、届いたまま（英語で）表示されます。%1$s だけを残してください。 -->
     <string name="message_verbatim">%1$s</string>
 
@@ -200,44 +200,44 @@
     <string name="about_model">モデル</string>
     <string name="about_firmware">ファームウェア</string>
     <string name="about_protocol">制御プロトコル</string>
-    <string name="about_untested">Ruruはこのモデルではまだテストしていません。おかしな点があれば、接続レポートが役に立ちます。</string>
-    <string name="about_note_older_app">このヘッドホンはBoseの旧アプリ（Bose Connect）に対応しています。Ruruで表示できるのはバッテリーだけです。</string>
-    <string name="about_note_earbuds_app">このイヤホンは、別のBose QC Earbudsアプリに対応しています。Ruruでは操作できません。</string>
+    <string name="about_untested">Wubwobはこのモデルではまだテストしていません。おかしな点があれば、接続レポートが役に立ちます。</string>
+    <string name="about_note_older_app">このヘッドホンはBoseの旧アプリ（Bose Connect）に対応しています。Wubwobで表示できるのはバッテリーだけです。</string>
+    <string name="about_note_earbuds_app">このイヤホンは、別のBose QC Earbudsアプリに対応しています。Wubwobでは操作できません。</string>
     <string name="about_note_basic_no_modes">基本対応：バッテリー、イコライザー、設定、ノイズキャンセリングのレベル。このヘッドホンにはリスニングモードがありません。</string>
     <string name="about_note_basic_earbuds">基本対応：バッテリー、イコライザー、設定、ノイズキャンセリングのレベル、モードの切り替え。自分用のモードの保存は、このイヤホンではテストしていません。</string>
 
     <!-- ウィンドウの下部 -->
     <string name="footer_demo_mode">デモモード</string>
-    <string name="footer_demo_mode_hint">ヘッドホンがなくてもRuruを試せる、%1$sの模擬版です</string>
-    <string name="footer_version">Ruru %1$s。Bose、Sony、Sennheiser、Anker（Soundcore）、Harman（JBL）、Skullcandy、Appleとは関係ありません。</string>
+    <string name="footer_demo_mode_hint">ヘッドホンがなくてもWubwobを試せる、%1$sの模擬版です</string>
+    <string name="footer_version">Wubwob %1$s。Bose、Sony、Sennheiser、Anker（Soundcore）、Harman（JBL）、Skullcandy、Appleとは関係ありません。</string>
     <string name="footer_check_updates">アップデートを確認</string>
     <string name="update_checking">アップデートを確認しています</string>
-    <string name="update_downloading">Ruru %1$s をダウンロード中 (%2$d%)</string>
-    <string name="update_ready_title">Ruru %1$s の準備ができました</string>
+    <string name="update_downloading">Wubwob %1$s をダウンロード中 (%2$d%)</string>
+    <string name="update_ready_title">Wubwob %1$s の準備ができました</string>
     <string name="update_ready_detail">ダウンロードと確認が済みました</string>
-    <string name="update_ready_note">インストール中、Ruruは数秒間閉じてから、もう一度開きます。</string>
+    <string name="update_ready_note">インストール中、Wubwobは数秒間閉じてから、もう一度開きます。</string>
     <string name="update_install">インストールして再起動</string>
     <string name="update_later">あとで</string>
-    <string name="update_installing">Ruru %1$s をインストール中</string>
-    <string name="update_up_to_date">Ruruは最新です</string>
+    <string name="update_installing">Wubwob %1$s をインストール中</string>
+    <string name="update_up_to_date">Wubwobは最新です</string>
     <string name="update_opened_website">ダウンロードページをブラウザで開きました。</string>
     <string name="update_failed_check">アップデートを確認できませんでした。インターネット接続を確認して、もう一度お試しください。</string>
     <string name="update_failed_download">アップデートをダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。</string>
-    <string name="update_failed_checksum">ダウンロードしたファイルがチェックサムと一致しなかったため、Ruruは破棄しました。しばらくしてからもう一度お試しください。</string>
+    <string name="update_failed_checksum">ダウンロードしたファイルがチェックサムと一致しなかったため、Wubwobは破棄しました。しばらくしてからもう一度お試しください。</string>
     <string name="update_failed_not_ready">新しいバージョンが公開されていますが、ダウンロードの準備がまだできていません。あとでもう一度お試しください。</string>
     <string name="update_failed_install">インストーラーを起動できませんでした。代わりにウェブサイトから新しいバージョンをダウンロードしてください。</string>
     <string name="footer_report_hint">レポートは問題の修正に役立ちます。Bluetoothアドレスは含まれません。</string>
     <string name="footer_report_copy">接続レポートをコピー</string>
     <string name="footer_report_copied">コピーしました</string>
-    <string name="footer_support_hint">Ruruは無料です。気に入ったら、Ko-fiで開発者にコーヒーをごちそうできます。</string>
-    <string name="footer_support">Ruruを応援</string>
+    <string name="footer_support_hint">Wubwobは無料です。気に入ったら、Ko-fiで開発者にコーヒーをごちそうできます。</string>
+    <string name="footer_support">Wubwobを応援</string>
     <string name="footer_feedback">要望と不具合</string>
     <string name="footer_feedback_hint">不具合やご要望はこちら。ブラウザで GitHub が開きます。</string>
     <string name="page_sound">サウンド</string>
-    <string name="page_about_title">Ruruについて</string>
+    <string name="page_about_title">Wubwobについて</string>
     <string name="footer_about">情報</string>
-    <string name="about_licence">Ruruは無料で、コードはMITライセンスのオープンソースです。3Dのフクロウ、ダンス、衣装には別のライセンスがあります。</string>
-    <string name="panel_app">Ruru</string>
+    <string name="about_licence">Wubwobは無料で、コードはMITライセンスのオープンソースです。3Dのガチョウ、ダンス、衣装には別のライセンスがあります。</string>
+    <string name="panel_app">Wubwob</string>
     <string name="nav_pages">ページ</string>
     <string name="page_night">夜</string>
     <string name="page_devices">デバイス</string>
@@ -255,27 +255,27 @@
     <string name="backup_save">バックアップを保存</string>
     <string name="backup_restore">バックアップを復元</string>
     <string name="backup_saved">バックアップを保存しました。</string>
-    <string name="backup_empty">このファイルには、Ruruが保存する設定がありません。何も変更していません。</string>
+    <string name="backup_empty">このファイルには、Wubwobが保存する設定がありません。何も変更していません。</string>
     <string name="backup_restored">バックアップを復元しました。戻した設定: %1$d 件</string>
     <string name="backup_invalid">このファイルは復元できません。何も変更していません。</string>
     <string name="backup_preview">このバックアップの設定: %1$d 件。復元すると、現在の設定が置き換わります。</string>
-    <string name="backup_ignored">このバージョンのRuruでは使わない項目: %1$s</string>
+    <string name="backup_ignored">このバージョンのWubwobでは使わない項目: %1$s</string>
     <string name="backup_apply">復元</string>
 
     <!-- デスクトップ専用：スイッチ、トレイアイコン、通知 -->
     <string name="desktop_start_with_windows">Windows起動時に開く</string>
     <string name="desktop_start_with_windows_hint">サインインすると、トレイで開きます</string>
     <string name="desktop_keep_in_tray">トレイで実行を続ける</string>
-    <string name="desktop_keep_in_tray_hint">ウィンドウを閉じても Ruru はトレイに残り、ヘッドホンは接続されたままです。オフにすると、ウィンドウを閉じたときに Ruru が終了します。</string>
-    <string name="desktop_tray_notice">Ruru はトレイで実行中です。設定で変更できます。</string>
-    <string name="tray_open">Ruruを開く</string>
+    <string name="desktop_keep_in_tray_hint">ウィンドウを閉じても Wubwob はトレイに残り、ヘッドホンは接続されたままです。オフにすると、ウィンドウを閉じたときに Wubwob が終了します。</string>
+    <string name="desktop_tray_notice">Wubwob はトレイで実行中です。設定で変更できます。</string>
+    <string name="tray_open">Wubwobを開く</string>
     <string name="tray_quit">終了</string>
     <string name="tray_default_name">ヘッドホン</string>
     <string name="tray_tip_battery">バッテリー %1$d%</string>
     <string name="tray_tip_battery_charging">バッテリー %1$d%、充電中</string>
-    <string name="tray_tip_connecting">Ruru：%1$sに接続中</string>
-    <string name="tray_tip_failed">Ruru：接続できませんでした</string>
-    <string name="tray_tip_none">Ruruは寝ています：ヘッドホンが接続されていません</string>
+    <string name="tray_tip_connecting">Wubwob：%1$sに接続中</string>
+    <string name="tray_tip_failed">Wubwob：接続できませんでした</string>
+    <string name="tray_tip_none">Wubwobは寝ています：ヘッドホンが接続されていません</string>
     <string name="tray_status_none">ヘッドホンが接続されていません</string>
     <string name="tray_status_unsupported">このシステムでは使えません</string>
     <string name="notice_charged_title">充電完了</string>

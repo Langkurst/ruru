@@ -15,7 +15,7 @@ import io.github.langkurst.ruru.ui.PlatformSwitch
 import io.github.langkurst.ruru.ui.SettingsPanel
 import io.github.langkurst.ruru.ui.ShortcutPanel
 import io.github.langkurst.ruru.ui.SupportTablePanel
-import io.github.langkurst.ruru.ui.dance.RuruMovesPanel
+import io.github.langkurst.ruru.ui.dance.GoosePanel
 import io.github.langkurst.ruru.ui.res.*
 import org.jetbrains.compose.resources.stringResource
 
@@ -46,7 +46,7 @@ internal fun MorePage(
         }
         if (showNight) LocalNight.current?.let { NightPanels(it, state, emptyList()) }
         if (hasTools(LocalAudioTools.current, state.phase == Phase.Connected, hasTest(state.headset))) ToolPanels(state, controller, appVersion)
-        RuruMovesPanel()
+        GoosePanel()
         BackupPanel()
         SupportTablePanel()
         Footer(state, model, appVersion, extras, updates, onCopyReport)

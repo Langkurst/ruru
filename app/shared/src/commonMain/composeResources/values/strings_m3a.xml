@@ -10,13 +10,13 @@
     <string name="eq_profile_imported">Imported</string>
     <string name="eq_profile_imported_named">Imported: %1$s</string>
     <string name="eq_profile_made_on">Made on %1$s</string>
-    <string name="eq_profile_bad">Ruru couldn't read that. It needs to be a Ruru equaliser file or code. Nothing was changed.</string>
-    <string name="eq_profile_newer">That profile is from a newer Ruru. Update Ruru to use it. Nothing was changed.</string>
-    <string name="eq_profile_big">That's far too big to be an equaliser profile, so Ruru left it alone.</string>
-    <string name="eq_profile_bands">That profile has more bands than Ruru can run, so nothing was changed.</string>
+    <string name="eq_profile_bad">Wubwob couldn't read that. It needs to be a Wubwob equaliser file or code. Nothing was changed.</string>
+    <string name="eq_profile_newer">That profile is from a newer Wubwob. Update Wubwob to use it. Nothing was changed.</string>
+    <string name="eq_profile_big">That's far too big to be an equaliser profile, so Wubwob left it alone.</string>
+    <string name="eq_profile_bands">That profile has more bands than Wubwob can run, so nothing was changed.</string>
     <string name="eq_profile_range">That profile has a value outside what the equaliser allows, so nothing was changed.</string>
-    <string name="eq_profile_clipboard_none">There's no Ruru code on the clipboard. Copy one first, then try again.</string>
+    <string name="eq_profile_clipboard_none">There's no Wubwob code on the clipboard. Copy one first, then try again.</string>
     <string name="eq_profile_device_hint">Copy a code to share these three settings, or paste one to use it.</string>
-    <string name="eq_profile_device_matched">That profile was made for the full equaliser, so Ruru matched it to Bass, Mid and Treble as closely as it could.</string>
+    <string name="eq_profile_device_matched">That profile was made for the full equaliser, so Wubwob matched it to Bass, Mid and Treble as closely as it could.</string>
     <string name="eq_profile_device_share">Share this sound</string>
 </resources>

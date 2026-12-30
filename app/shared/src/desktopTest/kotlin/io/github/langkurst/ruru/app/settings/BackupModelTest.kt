@@ -108,7 +108,7 @@ class BackupModelTest {
         val store = MemorySettingsStore().also { it.putString("sleep.plan", "old") }
         val reloaded = IntArray(1)
         val bad = """{"ruru":"backup","version":1,"settings":{"sleep.plan":42}}"""
-        for ((text, words) in listOf("not json" to "This is not a Ruru backup file.", bad to "\"sleep.plan\" should be string.")) {
+        for ((text, words) in listOf("not json" to "This is not a Wubwob backup file.", bad to "\"sleep.plan\" should be string.")) {
             val m = model(store, FakeFiles(PickedText("b.json", text)), reloaded)
             m.chooseRestore("Restore a backup")
             val invalid = assertIs<BackupUi.Invalid>(m.await { it is BackupUi.Invalid })

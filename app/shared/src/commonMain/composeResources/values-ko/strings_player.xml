@@ -6,10 +6,16 @@
     <string name="desktop_music_visuals">음악 비주얼</string>
     <string name="desktop_music_visuals_hint">곡이 재생되는 동안 플레이어 위로 느린 선이 흐릅니다. 소리를 듣지는 않습니다. 기본값은 꺼짐입니다.</string>
     <string name="desktop_mini_player">최소화 시 미니 플레이어</string>
-    <string name="desktop_mini_player_hint">Ruru를 최소화하면 화면 구석에 작은 플레이어가 나타납니다. 키보드 포커스를 가져가지 않습니다.</string>
-    <string name="ruru_dances">음악에 맞춰 Ruru가 춤추기</string>
-    <string name="ruru_dances_hint">플레이어가 장르를 알려 주면 곡에 맞는 춤을 고릅니다. Ruru를 클릭하면 다른 춤으로 바뀝니다. 소리를 듣지는 않습니다.</string>
-    <string name="ruru_idles">재생 중이 아닐 때 Ruru 움직이기</string>
-    <string name="ruru_idles_hint">숨을 쉬고, 주위를 둘러보고, 가끔 낮잠을 잡니다.</string>
-    <string name="ruru_change_dance">Ruru의 춤 바꾸기</string>
+    <string name="desktop_mini_player_hint">Wubwob을 최소화하면 화면 구석에 작은 플레이어가 나타납니다. 키보드 포커스를 가져가지 않습니다.</string>
+    <string name="goose">거위</string>
+    <string name="goose_auto">자동</string>
+    <string name="goose_auto_hint">음악을 듣다가 가끔 춤을 춥니다.</string>
+    <string name="goose_full">계속 춤추기</string>
+    <string name="goose_full_hint">음악이 나오는 동안 계속 춤춥니다.</string>
+    <string name="goose_chill">느긋하게</string>
+    <string name="goose_chill_hint">그냥 서 있습니다. 춤추지 않습니다.</string>
+    <string name="goose_off">끔</string>
+    <string name="goose_off_hint">거위 없음.</string>
+    <string name="goose_about">플레이어가 장르를 알려 주면 어울리는 춤을 춥니다. 거위를 누르면 춤이 바뀝니다. 소리를 듣지는 않습니다.</string>
+    <string name="goose_press">거위 춤추게 하기</string>
 </resources>

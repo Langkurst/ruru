@@ -122,7 +122,7 @@ class DevicesTest {
         val forbidden = setOf(QcUltra2.DM_REMOVE_DEVICE, QcUltra2.DM_DISCONNECT, FunctionAddress(4, 7), FunctionAddress(7, 5), FunctionAddress(7, 6), FunctionAddress(7, 11))
         for (packet in sent) {
             assertFalse(packet.address in forbidden, "sent $packet")
-            assertNull(WriteGuard.refusalReason(packet), "the guard refuses nothing that Ruru sends: $packet")
+            assertNull(WriteGuard.refusalReason(packet), "the guard refuses nothing that Wubwob sends: $packet")
         }
     }
 

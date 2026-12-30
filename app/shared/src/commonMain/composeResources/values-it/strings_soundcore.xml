@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Auricolari e cuffie Soundcore, italiano: i titoli delle impostazioni che Ruru mostra per loro (chiave = vendor_ più l'id del controllo), le scelte e le note. -->
+    <!-- Auricolari e cuffie Soundcore, italiano: i titoli delle impostazioni che Wubwob mostra per loro (chiave = vendor_ più l'id del controllo), le scelte e le note. -->
     <string name="vendor_soundcore_anc">Cancellazione del rumore</string>
     <string name="vendor_soundcore_listening_mode">Modalità di ascolto</string>
     <string name="vendor_soundcore_listening_mode_hint">Suoni locali: gli auricolari riproducono i propri suoni per dormire, senza telefono</string>
@@ -51,8 +51,8 @@
 
     <!-- Note e problemi -->
     <string name="soundcore_note_experimental">Sperimentale: costruito da ricerche pubblicate e da una cuffia virtuale, non ancora provato su dispositivi reali.</string>
-    <string name="soundcore_note_read_only">Sperimentale, sola lettura: Ruru non può cambiare queste impostazioni Soundcore (o non corrispondono alla struttura che conosce), quindi le legge soltanto.</string>
-    <string name="soundcore_note_battery_only">Sperimentale, sola lettura: Ruru legge batteria e firmware di questo modello Soundcore; le sue impostazioni non sono ancora mappate.</string>
-    <string name="soundcore_note_unreadable">Sperimentale, sola lettura: queste cuffie Soundcore si sono connesse, ma il loro stato non corrisponde a nessuna struttura che Ruru riconosca, quindi non viene mostrato né cambiato nulla.</string>
-    <string name="soundcore_unknown_model">Queste cuffie Soundcore hanno inviato uno stato che Ruru non sa associare a un modello che gestisce.</string>
+    <string name="soundcore_note_read_only">Sperimentale, sola lettura: Wubwob non può cambiare queste impostazioni Soundcore (o non corrispondono alla struttura che conosce), quindi le legge soltanto.</string>
+    <string name="soundcore_note_battery_only">Sperimentale, sola lettura: Wubwob legge batteria e firmware di questo modello Soundcore; le sue impostazioni non sono ancora mappate.</string>
+    <string name="soundcore_note_unreadable">Sperimentale, sola lettura: queste cuffie Soundcore si sono connesse, ma il loro stato non corrisponde a nessuna struttura che Wubwob riconosca, quindi non viene mostrato né cambiato nulla.</string>
+    <string name="soundcore_unknown_model">Queste cuffie Soundcore hanno inviato uno stato che Wubwob non sa associare a un modello che gestisce.</string>
 </resources>

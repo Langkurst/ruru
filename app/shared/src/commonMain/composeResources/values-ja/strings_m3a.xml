@@ -10,13 +10,13 @@
     <string name="eq_profile_imported">読み込みました</string>
     <string name="eq_profile_imported_named">読み込みました: %1$s</string>
     <string name="eq_profile_made_on">作成した機器: %1$s</string>
-    <string name="eq_profile_bad">読み込めませんでした。Ruru のイコライザーのファイルかコードが必要です。何も変更していません。</string>
-    <string name="eq_profile_newer">このプロファイルはより新しい Ruru のものです。使うには Ruru を更新してください。何も変更していません。</string>
-    <string name="eq_profile_big">イコライザーのプロファイルにしては大きすぎるため、Ruru は何もしませんでした。</string>
-    <string name="eq_profile_bands">このプロファイルは Ruru が扱えるより多くのバンドを含むため、何も変更していません。</string>
+    <string name="eq_profile_bad">読み込めませんでした。Wubwob のイコライザーのファイルかコードが必要です。何も変更していません。</string>
+    <string name="eq_profile_newer">このプロファイルはより新しい Wubwob のものです。使うには Wubwob を更新してください。何も変更していません。</string>
+    <string name="eq_profile_big">イコライザーのプロファイルにしては大きすぎるため、Wubwob は何もしませんでした。</string>
+    <string name="eq_profile_bands">このプロファイルは Wubwob が扱えるより多くのバンドを含むため、何も変更していません。</string>
     <string name="eq_profile_range">このプロファイルにはイコライザーで許される範囲外の値があるため、何も変更していません。</string>
-    <string name="eq_profile_clipboard_none">クリップボードに Ruru のコードがありません。先にコピーしてから、もう一度お試しください。</string>
+    <string name="eq_profile_clipboard_none">クリップボードに Wubwob のコードがありません。先にコピーしてから、もう一度お試しください。</string>
     <string name="eq_profile_device_hint">コードをコピーすると、この 3 つの設定を共有できます。コードを貼り付けると使えます。</string>
-    <string name="eq_profile_device_matched">このプロファイルはフルのイコライザー用です。Ruru は低音、中音、高音にできるだけ近づけました。</string>
+    <string name="eq_profile_device_matched">このプロファイルはフルのイコライザー用です。Wubwob は低音、中音、高音にできるだけ近づけました。</string>
     <string name="eq_profile_device_share">この音を共有</string>
 </resources>

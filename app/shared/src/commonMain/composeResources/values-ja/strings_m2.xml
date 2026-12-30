@@ -21,8 +21,8 @@
     <string name="compat_why_no_cancelling">このヘッドホンにはノイズキャンセリングがありません。</string>
     <string name="compat_why_no_wind">ここでは Wind Block は独立した設定ではありません。</string>
     <string name="compat_why_no_immersive">このヘッドホンには Immersive Audio がありません。</string>
-    <string name="compat_why_battery_only">Ruru はこのヘッドホンのバッテリーだけ読み取れます。</string>
-    <string name="compat_why_no_link">Ruru はこのメーカーの操作にまだ届きません。</string>
+    <string name="compat_why_battery_only">Wubwob はこのヘッドホンのバッテリーだけ読み取れます。</string>
+    <string name="compat_why_no_link">Wubwob はこのメーカーの操作にまだ届きません。</string>
     <string name="compat_why_turned_off">現在の設定では使えません。</string>
     <string name="tools_lab_report_bug">不具合を報告</string>
     <string name="tools_lab_bug_copied">完全なレポートはクリップボードにあります。ブラウザで開いたページに貼り付けてください。</string>

@@ -7,7 +7,7 @@
 ; Installs for the current user only (no admin prompt) into %LOCALAPPDATA%\Programs\Ruru, adds a Start menu
 ; shortcut and a Settings > Apps entry, and removes an older per-user MSI copy of Ruru first so nobody
 ; ends up with two. The window is drawn by the script below to match docs/DESIGN.md: a borderless dark
-; window with the owl, a smooth bar and a percentage. Silent use (the updater, CI):
+; window with the goose, a smooth bar and a percentage. Silent use (the updater, CI):
 ;
 ;   Ruru-<version>-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART [/RELAUNCH]
 ;
@@ -31,18 +31,18 @@
 [Setup]
 ; Fixed for good: it ties updates and the uninstall entry to the same program.
 AppId={{7C1F3E52-9B0D-4E7A-8A63-5D2E1B94C0AF}
-AppName=Ruru
+AppName=Wubwob
 AppVersion={#AppVersion}
-AppVerName=Ruru {#AppVersion}
+AppVerName=Wubwob {#AppVersion}
 AppPublisher=Langkurst
 AppPublisherURL=https://ruru-app.pages.dev
 AppSupportURL=https://github.com/Langkurst/ruru/issues
 AppCopyright=Copyright (c) 2026 Langkurst and Earshot contributors. MIT licence.
 VersionInfoVersion={#AppVersion}.0
-VersionInfoProductName=Ruru
+VersionInfoProductName=Wubwob
 VersionInfoProductVersion={#AppVersion}
 VersionInfoCompany=Langkurst
-VersionInfoDescription=Ruru setup
+VersionInfoDescription=Wubwob setup
 DefaultDirName={localappdata}\Programs\Ruru
 PrivilegesRequired=lowest
 PrivilegesRequiredOverridesAllowed=
@@ -63,7 +63,7 @@ CloseApplicationsFilter=Ruru.exe
 RestartApplications=no
 SetupIconFile=..\..\art\ruru.ico
 UninstallDisplayIcon={app}\Ruru.exe
-UninstallDisplayName=Ruru
+UninstallDisplayName=Wubwob
 OutputDir={#OutDir}
 OutputBaseFilename=Ruru-{#AppVersion}-setup
 Compression=lzma2/ultra64
@@ -75,9 +75,9 @@ SetupLogging=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-; Only the setup window uses these three: the owl and the two Figtree weights. They come first so
+; Only the setup window uses these three: the goose and the two Figtree weights. They come first so
 ; the solid archive hands them over at once, before the window shows.
-Source: "owl.bmp"; Flags: dontcopy
+Source: "goose.bmp"; Flags: dontcopy
 Source: "{#FontDir}\figtree_regular.ttf"; Flags: dontcopy
 Source: "{#FontDir}\figtree_semibold.ttf"; Flags: dontcopy
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -89,28 +89,31 @@ Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubd
 ; data in %LOCALAPPDATA%\Ruru, never in here. Runs before the new files are copied; Ruru is closed by then.
 Type: filesandordirs; Name: "{app}\app"
 Type: filesandordirs; Name: "{app}\runtime"
+; The app was called Ruru until 0.3.9: its old shortcuts go, and new ones take their place below.
+Type: files; Name: "{autoprograms}\Ruru.lnk"
+Type: files; Name: "{autodesktop}\Ruru.lnk"
 
 [Icons]
-Name: "{autoprograms}\Ruru"; Filename: "{app}\Ruru.exe"
+Name: "{autoprograms}\Wubwob"; Filename: "{app}\Ruru.exe"
 ; Off unless asked for with /DESKTOPICON (the setup shows no choices).
-Name: "{autodesktop}\Ruru"; Filename: "{app}\Ruru.exe"; Check: DesktopIconRequested
+Name: "{autodesktop}\Wubwob"; Filename: "{app}\Ruru.exe"; Check: DesktopIconRequested
 
 [Registry]
 ; Opening a .ruru-eq file (double-click) or a ruru:// link (from the library on the website) starts Ruru on "Add this profile?", or
 ; shows it in the copy that is already running. Per person (HKCU, like the rest of the setup), and taken out again by the uninstaller.
 Root: HKCU; Subkey: "Software\Classes\.ruru-eq"; ValueType: string; ValueName: ""; ValueData: "Ruru.EqProfile"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\.ruru-eq"; ValueType: string; ValueName: "Content Type"; ValueData: "application/x-ruru-eq"
-Root: HKCU; Subkey: "Software\Classes\Ruru.EqProfile"; ValueType: string; ValueName: ""; ValueData: "Ruru equaliser profile"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\Ruru.EqProfile"; ValueType: string; ValueName: ""; ValueData: "Wubwob equaliser profile"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\Ruru.EqProfile\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Ruru.exe,0"
 Root: HKCU; Subkey: "Software\Classes\Ruru.EqProfile\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Ruru.exe"" ""%1"""
-Root: HKCU; Subkey: "Software\Classes\ruru"; ValueType: string; ValueName: ""; ValueData: "URL:Ruru equaliser profile"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\ruru"; ValueType: string; ValueName: ""; ValueData: "URL:Wubwob equaliser profile"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\ruru"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKCU; Subkey: "Software\Classes\ruru\DefaultIcon"; ValueType: string; ValueName: ""; ValueData: "{app}\Ruru.exe,0"
 Root: HKCU; Subkey: "Software\Classes\ruru\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\Ruru.exe"" ""%1"""
 
 [Run]
-; Only for /RELAUNCH (the updater). A person installing by hand uses the Open Ruru button instead.
-Filename: "{app}\Ruru.exe"; Description: "Open Ruru"; Flags: nowait postinstall runasoriginaluser; Check: RelaunchRequested
+; Only for /RELAUNCH (the updater). A person installing by hand uses the Open Wubwob button instead.
+Filename: "{app}\Ruru.exe"; Description: "Open Wubwob"; Flags: nowait postinstall runasoriginaluser; Check: RelaunchRequested
 
 [UninstallDelete]
 ; Anything Ruru wrote next to itself (caches, logs) goes too, so the folder really disappears.
@@ -187,9 +190,12 @@ begin
     end;
 end;
 
+var
+  HadDesktopIcon: Boolean;  { an old desktop shortcut, seen before it is removed, so an update puts the new one back }
+
 function DesktopIconRequested: Boolean;
 begin
-  Result := HasSwitch('/DESKTOPICON');
+  Result := HasSwitch('/DESKTOPICON') or HadDesktopIcon;
 end;
 
 function RelaunchRequested: Boolean;
@@ -334,7 +340,7 @@ begin
   C.Rectangle(0, 0, W + 1, H + 1);
   if OpenHot then C.Brush.Color := clBtnHot else C.Brush.Color := clInk;
   C.RoundRect(0, 0, W + 1, H + 1, ScaleX(14), ScaleX(14));
-  PutText(C, FontBold, 13, clNight, 'Open Ruru', W div 2, (H - ScaleY(13) * 12 div 10) div 2 - ScaleY(1));
+  PutText(C, FontBold, 13, clNight, 'Open Wubwob', W div 2, (H - ScaleY(13) * 12 div 10) div 2 - ScaleY(1));
   OpenPic.Invalidate;
 end;
 
@@ -354,7 +360,7 @@ end;
 procedure ShowFinishedScreen;
 begin
   Finished := True;
-  TitleText.Caption := 'Ruru is installed';
+  TitleText.Caption := 'Wubwob is installed';
   SubText.Caption := 'It''s in the Start menu. Put your headphones on to connect.';
   BarPic.Visible := False;
   NoteText.Visible := False;
@@ -474,6 +480,7 @@ end;
 function InitializeSetup: Boolean;
 begin
   Plain := WizardSilent;
+  HadDesktopIcon := FileExists(ExpandConstant('{autodesktop}\Ruru.lnk'));
   Result := True;
 end;
 
@@ -488,7 +495,7 @@ begin
   FontRegular := 'Segoe UI';
   ExtractTemporaryFile('figtree_regular.ttf');
   ExtractTemporaryFile('figtree_semibold.ttf');
-  ExtractTemporaryFile('owl.bmp');
+  ExtractTemporaryFile('goose.bmp');
   Tmp := ExpandConstant('{tmp}');
   if AddFontResourceEx(Tmp + '\figtree_regular.ttf', FR_PRIVATE, 0) > 0 then FontRegular := 'Figtree';
   if AddFontResourceEx(Tmp + '\figtree_semibold.ttf', FR_PRIVATE, 0) > 0 then FontBold := 'Figtree SemiBold';
@@ -524,12 +531,12 @@ begin
   OwlPic.Parent := WizardForm;
   OwlPic.Stretch := True;
   OwlPic.SetBounds((WizardForm.ClientWidth - ScaleX(132)) div 2, ScaleY(32), ScaleX(132), ScaleY(132));
-  OwlPic.Bitmap.LoadFromFile(Tmp + '\owl.bmp');
+  OwlPic.Bitmap.LoadFromFile(Tmp + '\goose.bmp');
   OwlPic.Enabled := False;   { clicks fall through to the window, which drags }
 
   TitleText := TLabel.Create(WizardForm);
   StyleLabel(TitleText, FontBold, 17, clInk, 175, 0, 460, 24, taCenter);
-  TitleText.Caption := 'Installing Ruru';
+  TitleText.Caption := 'Installing Wubwob';
 
   SubText := TLabel.Create(WizardForm);
   StyleLabel(SubText, FontRegular, 13, clInk3, 202, 0, 460, 20, taCenter);

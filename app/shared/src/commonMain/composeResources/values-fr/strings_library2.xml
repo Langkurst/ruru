@@ -29,7 +29,7 @@
     <string name="library_earlier_versions">Versions précédentes (%1$d)</string>
     <string name="library_hide_earlier">Masquer les versions précédentes</string>
     <string name="library_versions_loading">Chargement des versions précédentes</string>
-    <string name="library_versions_failed">Ruru n'a pas pu charger les versions précédentes.</string>
+    <string name="library_versions_failed">Wubwob n'a pas pu charger les versions précédentes.</string>
     <string name="library_try">Essayer 30 secondes</string>
     <string name="library_try_short">Essayer</string>
     <string name="library_menu">Plus d'options</string>

@@ -146,11 +146,11 @@ class TestPanelTest {
                 press("Test my headphones", scene)
                 scene.until("found") { "What it found" in it }
                 val shown = texts(scene)
-                for (part in listOf("Bose QuietComfort Ultra Headphones", "1.6.7", "2 of 3 questions", "Windows, Ruru 0.3.9")) assertTrue(part in shown, "$part is not shown: $shown")
+                for (part in listOf("Bose QuietComfort Ultra Headphones", "1.6.7", "2 of 3 questions", "Windows, Wubwob 0.3.9")) assertTrue(part in shown, "$part is not shown: $shown")
                 assertTrue(shown.any { it.startsWith("A random code goes with it") })
                 // The second test says what it changes, what it leaves and what could go wrong, before its button.
                 assertTrue(shown.any { it.contains("Bass, Volume") } && "The volume only goes down." in shown)
-                assertTrue(shown.any { it.startsWith("It leaves names, paired devices") } && shown.any { it.startsWith("Ruru has never changed a setting on most models") })
+                assertTrue(shown.any { it.startsWith("It leaves names, paired devices") } && shown.any { it.startsWith("Wubwob has never changed a setting on most models") })
                 assertEquals(emptyList(), sender.bodies)
 
                 press("Start the second test", scene)
@@ -189,7 +189,7 @@ class TestPanelTest {
                     scene.until("$where offered the test") { button("Test my headphones", scene) != null }
                     press("Test my headphones", scene)
                     scene.until("$where found something") { "What it found" in it }
-                    assertTrue("These are Ruru's pretend headphones, so there is nothing to send." in texts(scene), "$where: ${texts(scene)}")
+                    assertTrue("These are Wubwob's pretend headphones, so there is nothing to send." in texts(scene), "$where: ${texts(scene)}")
                     assertFalse(button("Send", scene) != null, "$where offers Send")
                 }
                 assertEquals(emptyList(), sender.bodies)

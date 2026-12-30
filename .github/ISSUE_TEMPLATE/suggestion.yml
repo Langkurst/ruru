@@ -1,5 +1,5 @@
 name: Suggestion
-description: An idea for Ruru
+description: An idea for Wubwob
 labels: ["suggestion"]
 body:
   - type: markdown

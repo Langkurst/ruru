@@ -95,7 +95,7 @@ class BragiSafetyTest {
         p.type != BosMessageType.REQUEST -> "not a request"
         p.serviceId !in knownServices -> "an undocumented service (firmware update and feature toggles live in services like this)"
         kind(p) in forbidden -> forbidden.getValue(kind(p))
-        kind(p) !in permitted -> "not on Ruru's list"
+        kind(p) !in permitted -> "not on Wubwob's list"
         else -> null
     }
 

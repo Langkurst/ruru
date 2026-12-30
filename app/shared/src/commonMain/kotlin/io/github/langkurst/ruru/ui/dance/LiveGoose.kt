@@ -1,0 +1,249 @@
+package io.github.langkurst.ruru.ui.dance
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas as UiCanvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.InputMode
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalInputModeManager
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.toSize
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.compose.currentStateAsState
+import io.github.langkurst.ruru.ui.DialRoom
+import io.github.langkurst.ruru.ui.LocalClockRests
+import io.github.langkurst.ruru.ui.LocalReduceMotion
+import io.github.langkurst.ruru.ui.focusRing
+import io.github.langkurst.ruru.ui.res.Res
+import io.github.langkurst.ruru.ui.res.goose_press
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.decodeToImageBitmap
+import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
+import kotlin.time.TimeSource
+
+/** The frames a second while dancing. [Best] is every frame the screen shows, up to 240. */
+internal enum class Pace(val fps: Int) { Best(240), Easy(30), Slow(15) }
+
+/**
+ * Watches whether the frames asked for arrive, and moves down a pace when they don't for two and a half seconds. It never moves up again in this run,
+ * so the goose does not switch back and forth. Below [Pace.Slow] it stands still.
+ */
+internal class PaceKeeper(start: Pace = Pace.Best) {
+    var pace by mutableStateOf(start)
+        private set
+    var tooSlow by mutableStateOf(false)
+        private set
+    private var time = 0f
+    private var frames = 0
+    private var bad = 0
+
+    /** One frame was shown [seconds] after the last, at a wanted [fps]. A screen shows at least 60, so more than that is never held against the device. */
+    fun frame(seconds: Float, fps: Int) {
+        if (seconds > .75f) return rest() // the window was hidden or the computer slept
+        time += seconds; frames++
+        if (time < 1.25f) return
+        bad = if (frames / time < minOf(fps, 60) * .62f) bad + 1 else 0
+        time = 0f; frames = 0
+        if (bad < 2) return
+        bad = 0
+        if (pace == Pace.entries.last()) tooSlow = true else pace = Pace.entries[pace.ordinal + 1]
+    }
+
+    /** Forgets what was measured: the next frames start afresh. */
+    fun rest() { time = 0f; frames = 0; bad = 0 }
+}
+
+/** The goose, read once for the whole app, and what this device can keep up with. */
+private object GooseKit {
+    val keeper = PaceKeeper()
+    var stage: Stage? = null
+        private set
+
+    suspend fun open(): Stage? = stage ?: withContext(Dispatchers.Default) {
+        runCatching {
+            val picture = Res.readBytes("files/night/goose.webp").decodeToImageBitmap()
+            val pixels = IntArray(picture.width * picture.height)
+            picture.readPixels(pixels)
+            Stage(GooseModel(Res.readBytes("files/night/goose.bin")), meshPainter(pixels, picture.width, picture.height))
+        }.getOrNull()
+    }?.also { stage = it }
+}
+
+/** The goose with its picture, and two lists: one is filled off the UI thread while the other is on show. */
+private class Stage(private val model: GooseModel, private val painter: MeshPainter) {
+    private var back = model.mesh()
+    private var front = model.mesh()
+    private var backUnit = 0f
+    private val turn = Mutex()
+
+    /** The size of the frame on show, to stretch it for the moment it takes to draw one for a card that changed size. */
+    var shownUnit = 0f
+        private set
+
+    /** One at a time: a page that is closing may still be at its last frame when the next one starts. */
+    suspend fun fill(pose: FloatArray, unit: Float) = turn.withLock { model.draw(pose, unit, back); backUnit = unit }
+
+    /** On the UI thread only: shows what was filled last. */
+    fun swap() {
+        val old = front; front = back; back = old
+        shownUnit = backUnit
+    }
+
+    fun paint(canvas: UiCanvas) { if (front.vertices > 0) painter.paint(canvas, front) }
+}
+
+/** Where the goose stands on the dial: the size of the model, and the place of the feet. */
+internal fun gooseUnit(room: DialRoom) = room.height * 0.127f
+internal fun gooseFeet(room: DialRoom) = room.top + room.height * 0.625f
+
+/** How long the goose dances for a press when no music plays, or in Chill. */
+private const val SHOW_OFF_MS = 8_000L
+
+/**
+ * The goose on the dial, drawn live. While music plays it listens, and makes a move that fits the [genre] now and then; in Full, or after a press, it
+ * dances until the next [song]. The work is one list of triangles a frame, made off the UI thread. Nothing runs while the window is hidden, with reduced
+ * motion, or with the goose off.
+ */
+@Composable
+internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Boolean, calm: Boolean, aware: Boolean, modifier: Modifier = Modifier, choice: GooseChoice = GooseChoice.shared) {
+    val mode = choice.mode
+    if (mode == GooseMode.Off) return
+    val reduce = LocalReduceMotion.current
+    val rests = LocalClockRests.current
+    val keeper = GooseKit.keeper
+    var picked by remember(song, mode) { mutableStateOf<String?>(null) }
+    var showOff by remember { mutableIntStateOf(0) }
+    var showing by remember { mutableStateOf(false) }
+    LaunchedEffect(showOff) { if (showOff > 0) { showing = true; delay(SHOW_OFF_MS); showing = false } }
+    val still = reduce || keeper.tooSlow
+    val fits = remember(genre) { danceForGenre(genre) }
+    val music = !still && playing && mode != GooseMode.Chill
+    val full = showing || (music && (picked != null || mode == GooseMode.Full))
+    // With no genre to go by it only listens, unless someone wants to see a dance.
+    val dance = picked ?: fits ?: if (full) danceForSong(song) else null
+    val act by rememberUpdatedState(Act(music || showing, dance, full, asleep && !music && !showing, calm, aware))
+    val moving by rememberUpdatedState(!still)
+
+    var card by remember { mutableStateOf(IntSize.Zero) }
+    Box(modifier.onSizeChanged { card = it }) {
+        val unit by rememberUpdatedState(gooseUnit(DialRoom(card.toSize())))
+        var stage by remember { mutableStateOf(GooseKit.stage) }
+        val frame = remember { mutableIntStateOf(0) }
+        val seen by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+        val hidden = !seen.isAtLeast(Lifecycle.State.STARTED)
+        val dancer = remember { GooseDancer() }
+        LaunchedEffect(hidden, card == IntSize.Zero) {
+            if (hidden || card == IntSize.Zero) return@LaunchedEffect
+            val on = GooseKit.open() ?: return@LaunchedEffect
+            suspend fun show(seconds: Float) {
+                val now = act; val size = unit; val live = moving
+                withContext(Dispatchers.Default) {
+                    if (live) dancer.step(seconds, now) else dancer.still(now)
+                    on.fill(dancer.pose, size)
+                }
+                on.swap()
+                stage = on
+                frame.intValue++
+            }
+            show(0f)
+            snapshotFlow { moving }.collectLatest { live ->
+                // Standing still: one drawing each time something changes.
+                if (!live) return@collectLatest snapshotFlow { act to unit }.collect { show(0f) }
+                keeper.rest()
+                var last = withFrameNanos { it }
+                while (true) {
+                    val began = TimeSource.Monotonic.markNow()
+                    val fps = if (act.music) keeper.pace.fps else minOf(keeper.pace.fps, IDLE_FPS)
+                    val now = withFrameNanos { it }
+                    val gap = (now - last) / 1e9f
+                    if (gap < 1f / fps - .004f) continue
+                    last = now
+                    keeper.frame(gap, fps)
+                    show(gap.coerceAtMost(.1f))
+                    // Asking for a frame draws the whole window, so a fast screen is not asked for the ones the goose would skip.
+                    if (rests && fps <= 30) (1000L / fps - 6L - began.elapsedNow().inWholeMilliseconds).let { if (it > 0) delay(it) }
+                }
+            }
+        }
+        Canvas(Modifier.fillMaxSize().graphicsLayer()) {
+            frame.intValue
+            val on = stage ?: return@Canvas
+            val room = DialRoom(size)
+            val k = if (on.shownUnit > 0f) gooseUnit(room) / on.shownUnit else 1f
+            withTransform({ translate(room.centre.x, gooseFeet(room)); scale(k, k, Offset.Zero) }) {
+                shadow(on.shownUnit, dancer.pose)
+                drawIntoCanvas(on::paint)
+            }
+        }
+        if (!still) {
+            val label = stringResource(Res.string.goose_press)
+            val press = remember { MutableInteractionSource() }
+            // The ring is for someone finding their way with the keyboard; after a click it would only be in the way.
+            val keys = LocalInputModeManager.current.inputMode == InputMode.Keyboard
+            Box(
+                Modifier
+                    .layout { measurable, all ->
+                        // Asked how big it would like to be, with no limit given: it has no wish of its own.
+                        if (!all.hasBoundedHeight || !all.hasBoundedWidth) return@layout layout(0, 0) { }
+                        val room = DialRoom(Size(all.maxWidth.toFloat(), all.maxHeight.toFloat()))
+                        val one = gooseUnit(room); val w = (one * 2.3f).roundToInt(); val h = (one * 3.2f).roundToInt()
+                        val button = measurable.measure(Constraints.fixed(w, h))
+                        layout(all.maxWidth, all.maxHeight) { button.place((room.centre.x - w / 2).roundToInt(), (gooseFeet(room) + one * .12f - h).roundToInt()) }
+                    }
+                    .then(if (keys) Modifier.focusRing(press, RoundedCornerShape(12.dp)) else Modifier)
+                    .clickable(press, indication = null, onClickLabel = label, role = Role.Button) {
+                        val now = if (act.full) act.dance else null
+                        picked = if (now != null) nextDance(now) else picked ?: fits ?: danceForSong(song)
+                        if (!music) showOff++
+                    },
+            )
+        }
+    }
+}
+
+/** The soft dark patch where the goose stands: it follows the body, and fades a little when a foot is up. */
+private fun DrawScope.shadow(unit: Float, pose: FloatArray) {
+    if (unit <= 0f) return
+    val up = maxOf(pose[Pose.L_LIFT], pose[Pose.R_LIFT])
+    withTransform({ translate(pose[Pose.X] * .45f * unit, .02f * unit); scale(1f, .2f, Offset.Zero) }) {
+        val r = 1.05f * unit
+        drawCircle(Brush.radialGradient(0f to Color.Black.copy(alpha = .62f - .4f * up), .55f to Color.Black.copy(alpha = .34f - .2f * up), 1f to Color.Transparent, center = Offset.Zero, radius = r), r, Offset.Zero)
+    }
+}
+
+/** Breathing and looking round need fewer frames than a dance. */
+private const val IDLE_FPS = 30

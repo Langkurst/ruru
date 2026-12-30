@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Słuchawki Soundcore, polski: tytuły ustawień, które Ruru dla nich pokazuje (klucz = vendor_ plus identyfikator kontrolki), wybory i uwagi. -->
+    <!-- Słuchawki Soundcore, polski: tytuły ustawień, które Wubwob dla nich pokazuje (klucz = vendor_ plus identyfikator kontrolki), wybory i uwagi. -->
     <string name="vendor_soundcore_anc">Redukcja szumów</string>
     <string name="vendor_soundcore_listening_mode">Tryb słuchania</string>
     <string name="vendor_soundcore_listening_mode_hint">Dźwięki lokalne: słuchawki odtwarzają własne dźwięki do spania, telefon niepotrzebny</string>
@@ -51,8 +51,8 @@
 
     <!-- Uwagi i problemy -->
     <string name="soundcore_note_experimental">Eksperymentalne: zbudowane na podstawie opublikowanych badań i wirtualnych słuchawek, jeszcze niewypróbowane na prawdziwym sprzęcie.</string>
-    <string name="soundcore_note_read_only">Eksperymentalne, tylko odczyt: Ruru nie może zmienić tych ustawień Soundcore (lub nie pasują do znanego mu układu), więc tylko je odczytuje.</string>
-    <string name="soundcore_note_battery_only">Eksperymentalne, tylko odczyt: Ruru odczytuje baterię i oprogramowanie sprzętowe tego modelu Soundcore; jego ustawienia nie są jeszcze obsługiwane.</string>
-    <string name="soundcore_note_unreadable">Eksperymentalne, tylko odczyt: te słuchawki Soundcore połączyły się, ale ich stan nie pasuje do żadnego układu znanego Ruru, więc nic nie jest pokazywane ani zmieniane.</string>
-    <string name="soundcore_unknown_model">Te słuchawki Soundcore wysłały stan, którego Ruru nie potrafi przypisać do żadnego obsługiwanego modelu.</string>
+    <string name="soundcore_note_read_only">Eksperymentalne, tylko odczyt: Wubwob nie może zmienić tych ustawień Soundcore (lub nie pasują do znanego mu układu), więc tylko je odczytuje.</string>
+    <string name="soundcore_note_battery_only">Eksperymentalne, tylko odczyt: Wubwob odczytuje baterię i oprogramowanie sprzętowe tego modelu Soundcore; jego ustawienia nie są jeszcze obsługiwane.</string>
+    <string name="soundcore_note_unreadable">Eksperymentalne, tylko odczyt: te słuchawki Soundcore połączyły się, ale ich stan nie pasuje do żadnego układu znanego Wubwob, więc nic nie jest pokazywane ani zmieniane.</string>
+    <string name="soundcore_unknown_model">Te słuchawki Soundcore wysłały stan, którego Wubwob nie potrafi przypisać do żadnego obsługiwanego modelu.</string>
 </resources>

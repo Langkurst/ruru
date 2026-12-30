@@ -6,7 +6,7 @@
     <string name="library_all_headphones">所有耳机</string>
     <string name="library_showing_for">%1$s 的配置文件</string>
     <string name="library_loading">正在加载配置文件</string>
-    <string name="library_offline">Ruru 现在连不上资料库。请检查网络后重试。</string>
+    <string name="library_offline">Wubwob 现在连不上资料库。请检查网络后重试。</string>
     <string name="library_empty_for">这款耳机还没有配置文件。打开“所有耳机”可查看其他的。</string>
     <string name="library_empty_search">没有符合搜索的配置文件。</string>
     <string name="library_show_more">显示更多</string>
@@ -24,7 +24,7 @@
     <string name="prompt_note_bands">只保留了前 20 个频段。</string>
     <string name="prompt_note_preamp">前级增益设为 %1$s dB，使声音不会超过 0 dB。</string>
     <string name="prompt_connect_first">请先连接耳机，然后再打开这个。</string>
-    <string name="prompt_cannot_title">Ruru 无法添加这个</string>
+    <string name="prompt_cannot_title">Wubwob 无法添加这个</string>
     <string name="drop_ready">松开即可添加这个配置文件</string>
-    <string name="drop_other">Ruru 可以添加 .ruru-eq 和 AutoEq 文件</string>
+    <string name="drop_other">Wubwob 可以添加 .ruru-eq 和 AutoEq 文件</string>
 </resources>

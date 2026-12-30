@@ -288,7 +288,7 @@ class JblSession(
     }
 
     companion object {
-        const val UNSUPPORTED = "Ruru's JBL support doesn't have that setting"
+        const val UNSUPPORTED = "Wubwob's JBL support doesn't have that setting"
 
         /** jbl-control pauses this long after the push registration before its first read. */
         const val NOTIFY_SETTLE_MS = 300L

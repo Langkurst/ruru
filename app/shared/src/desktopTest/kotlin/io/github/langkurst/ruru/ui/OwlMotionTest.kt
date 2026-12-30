@@ -84,18 +84,18 @@ class OwlMotionTest {
     }
 
     @Test
-    fun `a hand asked blink shuts the eyes and a counter that starts high does nothing`() {
+    fun `a hand asked blink ducks the head and a counter that starts high does nothing`() {
         var blink by mutableIntStateOf(5)
         val h = MotionHarness.open(120, 120) { RuruOwl(100.dp, mood = OwlMood.Awake, blink = blink) } ?: return
         try {
             h.advance(100)
             val open = h.pixels(h.advance(100))
             val same = h.pixels(h.advance(100))
-            assertContentEquals(open, same, "an owl that starts with a high counter must stay still")
+            assertContentEquals(open, same, "a goose that starts with a high counter must stay still")
             blink++
             h.advance(20)
             val shut = h.pixels(h.advance(110))
-            assertTrue(!open.contentEquals(shut), "the owl did not blink")
+            assertTrue(!open.contentEquals(shut), "the goose did not react")
         } finally {
             h.close()
         }

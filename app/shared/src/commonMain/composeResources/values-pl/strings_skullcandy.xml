@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Słuchawki Skullcandy, polski: tytuły ustawień, które Ruru dla nich pokazuje (klucz = vendor_ plus identyfikator opcji), wybory i uwagi. -->
+    <!-- Słuchawki Skullcandy, polski: tytuły ustawień, które Wubwob dla nich pokazuje (klucz = vendor_ plus identyfikator opcji), wybory i uwagi. -->
     <string name="vendor_skullcandy_crusher">Bas Crusher</string>
     <string name="vendor_skullcandy_crusher_hint">Poczuj bas przez muszle słuchawek</string>
     <string name="vendor_skullcandy_crusher_intensity">Intensywność Crusher</string>

@@ -21,8 +21,8 @@
     <string name="compat_why_no_cancelling">这副耳机不支持降噪。</string>
     <string name="compat_why_no_wind">这里 Wind Block 不是单独的设置。</string>
     <string name="compat_why_no_immersive">这副耳机没有 Immersive Audio。</string>
-    <string name="compat_why_battery_only">Ruru 只能读取这副耳机的电量。</string>
-    <string name="compat_why_no_link">Ruru 暂时无法访问此厂商的控制。</string>
+    <string name="compat_why_battery_only">Wubwob 只能读取这副耳机的电量。</string>
+    <string name="compat_why_no_link">Wubwob 暂时无法访问此厂商的控制。</string>
     <string name="compat_why_turned_off">当前设置下不可用。</string>
     <string name="tools_lab_report_bug">报告错误</string>
     <string name="tools_lab_bug_copied">完整报告已在剪贴板中。请粘贴到浏览器中打开的页面。</string>

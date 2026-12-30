@@ -197,7 +197,7 @@ class NowPlayingCardTest {
             model.page.value = DeskPage.Sound
             scene.frames()
             val shown = read(scene)
-            assertTrue(shown.texts.any { it.startsWith("Allow Ruru to see which app is playing") }, "the explanation: ${shown.texts}")
+            assertTrue(shown.texts.any { it.startsWith("Allow Wubwob to see which app is playing") }, "the explanation: ${shown.texts}")
             assertTrue(shown.texts.any { it.contains("does not read your notifications") })
             click(assertNotNull(shown.byLabel["Allow access"] ?: findByText(scene, "Allow access")))
             assertEquals(1, fake.accessRequests)

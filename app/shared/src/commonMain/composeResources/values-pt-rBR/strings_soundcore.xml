@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fones Soundcore, português do Brasil: os títulos dos ajustes que o Ruru mostra para eles (chave = vendor_ mais o id do controle), as opções e as notas. -->
+    <!-- Fones Soundcore, português do Brasil: os títulos dos ajustes que o Wubwob mostra para eles (chave = vendor_ mais o id do controle), as opções e as notas. -->
     <string name="vendor_soundcore_anc">Cancelamento de ruído</string>
     <string name="vendor_soundcore_listening_mode">Modo de audição</string>
     <string name="vendor_soundcore_listening_mode_hint">Sons locais: os fones tocam os próprios sons para dormir, sem precisar do celular</string>
@@ -51,8 +51,8 @@
 
     <!-- Notas e problemas -->
     <string name="soundcore_note_experimental">Experimental: feito a partir de pesquisas publicadas e de um fone virtual, ainda não testado em aparelhos reais.</string>
-    <string name="soundcore_note_read_only">Experimental, somente leitura: o Ruru não consegue alterar estes ajustes da Soundcore (ou eles não batem com o layout que ele conhece), então só os lê.</string>
-    <string name="soundcore_note_battery_only">Experimental, somente leitura: o Ruru lê a bateria e o firmware deste modelo Soundcore; os ajustes dele ainda não foram mapeados.</string>
-    <string name="soundcore_note_unreadable">Experimental, somente leitura: estes fones Soundcore se conectaram, mas o estado deles não bate com nenhum layout que o Ruru reconheça, então nada é mostrado nem alterado.</string>
-    <string name="soundcore_unknown_model">Estes fones Soundcore enviaram um estado que o Ruru não consegue associar a um modelo que ele controle.</string>
+    <string name="soundcore_note_read_only">Experimental, somente leitura: o Wubwob não consegue alterar estes ajustes da Soundcore (ou eles não batem com o layout que ele conhece), então só os lê.</string>
+    <string name="soundcore_note_battery_only">Experimental, somente leitura: o Wubwob lê a bateria e o firmware deste modelo Soundcore; os ajustes dele ainda não foram mapeados.</string>
+    <string name="soundcore_note_unreadable">Experimental, somente leitura: estes fones Soundcore se conectaram, mas o estado deles não bate com nenhum layout que o Wubwob reconheça, então nada é mostrado nem alterado.</string>
+    <string name="soundcore_unknown_model">Estes fones Soundcore enviaram um estado que o Wubwob não consegue associar a um modelo que ele controle.</string>
 </resources>

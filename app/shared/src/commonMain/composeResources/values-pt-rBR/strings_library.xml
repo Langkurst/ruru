@@ -6,7 +6,7 @@
     <string name="library_all_headphones">Todos os fones</string>
     <string name="library_showing_for">Perfis para %1$s</string>
     <string name="library_loading">Carregando perfis</string>
-    <string name="library_offline">O Ruru não consegue acessar a biblioteca agora. Confira sua conexão e tente de novo.</string>
+    <string name="library_offline">O Wubwob não consegue acessar a biblioteca agora. Confira sua conexão e tente de novo.</string>
     <string name="library_empty_for">Ainda não há perfis para este fone. Ative Todos os fones para ver o resto.</string>
     <string name="library_empty_search">Nenhum perfil corresponde à busca.</string>
     <string name="library_show_more">Mostrar mais</string>
@@ -24,7 +24,7 @@
     <string name="prompt_note_bands">Só as 20 primeiras bandas foram mantidas.</string>
     <string name="prompt_note_preamp">O pré-amplificador está em %1$s dB para o som nunca passar de 0 dB.</string>
     <string name="prompt_connect_first">Conecte o fone primeiro e abra isto de novo.</string>
-    <string name="prompt_cannot_title">O Ruru não pode adicionar isto</string>
+    <string name="prompt_cannot_title">O Wubwob não pode adicionar isto</string>
     <string name="drop_ready">Solte para adicionar este perfil</string>
-    <string name="drop_other">O Ruru adiciona arquivos .ruru-eq e AutoEq</string>
+    <string name="drop_other">O Wubwob adiciona arquivos .ruru-eq e AutoEq</string>
 </resources>

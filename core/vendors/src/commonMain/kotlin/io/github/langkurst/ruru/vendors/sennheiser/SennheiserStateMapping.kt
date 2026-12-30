@@ -36,7 +36,7 @@ object SennheiserStateMapping {
     const val SUPPORT_NOTE =
         "Experimental: built from published research and a virtual headset, not yet tried on real hardware."
     const val NO_FEATURES_NOTE =
-        "Experimental: these headphones didn't list their features, so Ruru reads nothing more and sends them nothing."
+        "Experimental: these headphones didn't list their features, so Wubwob reads nothing more and sends them nothing."
 
     // VendorControl ids.
     const val ANTI_WIND = "sennheiser_anti_wind"

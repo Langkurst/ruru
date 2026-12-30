@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- ソニーのヘッドホン、日本語: Ruru が表示する設定の見出し (キー = vendor_ + コントロールの ID)、選択肢、注意書き。 -->
+    <!-- ソニーのヘッドホン、日本語: Wubwob が表示する設定の見出し (キー = vendor_ + コントロールの ID)、選択肢、注意書き。 -->
     <string name="vendor_sony_ambient_level">外音取り込みのレベル</string>
     <string name="vendor_sony_ambient_level_hint">外音取り込みで周囲の音をどれだけ聞くか</string>
     <string name="vendor_sony_focus_on_voice">ボイスにフォーカス</string>
@@ -28,6 +28,6 @@
 
     <!-- 注意書きと問題 -->
     <string name="sony_note_experimental">実験的: 公開されている調査結果と仮想のヘッドセットをもとに作られており、実機ではまだ試していません。</string>
-    <string name="sony_note_read_only">実験的 (読み取り専用): このソニーのヘッドホンは Ruru が知らないプロトコルのバージョンを報告したため、設定の読み取りのみ行います。</string>
-    <string name="sony_v1_only">このソニーのヘッドホンは旧式のプロトコル (MDR v1) を使っており、Ruru は操作できません。</string>
+    <string name="sony_note_read_only">実験的 (読み取り専用): このソニーのヘッドホンは Wubwob が知らないプロトコルのバージョンを報告したため、設定の読み取りのみ行います。</string>
+    <string name="sony_v1_only">このソニーのヘッドホンは旧式のプロトコル (MDR v1) を使っており、Wubwob は操作できません。</string>
 </resources>

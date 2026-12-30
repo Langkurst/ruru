@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Sennheiser headphones: the titles of the settings Ruru draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
+    <!-- Sennheiser headphones: the titles of the settings Wubwob draws for them (key = vendor_ plus the control id), the choices in them and the notes. -->
     <string name="vendor_sennheiser_adaptive">自适应降噪</string>
     <string name="vendor_sennheiser_adaptive_hint">根据周围环境调整降噪</string>
     <string name="vendor_sennheiser_anti_wind">防风噪</string>
@@ -37,5 +37,5 @@
 
     <!-- Notes -->
     <string name="sennheiser_note_experimental">实验性:根据已发布的研究和虚拟耳机制作,尚未在真实设备上测试。</string>
-    <string name="sennheiser_note_no_features">实验性:这款耳机没有列出它的功能,所以 Ruru 不再读取更多内容,也不会向它发送任何内容。</string>
+    <string name="sennheiser_note_no_features">实验性:这款耳机没有列出它的功能,所以 Wubwob 不再读取更多内容,也不会向它发送任何内容。</string>
 </resources>

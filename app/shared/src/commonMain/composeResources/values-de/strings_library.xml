@@ -6,7 +6,7 @@
     <string name="library_all_headphones">Alle Kopfhörer</string>
     <string name="library_showing_for">Profile für %1$s</string>
     <string name="library_loading">Profile werden geladen</string>
-    <string name="library_offline">Ruru erreicht die Bibliothek gerade nicht. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="library_offline">Wubwob erreicht die Bibliothek gerade nicht. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="library_empty_for">Für diese Kopfhörer gibt es noch keine Profile. Schalte „Alle Kopfhörer“ ein, um den Rest zu sehen.</string>
     <string name="library_empty_search">Kein Profil passt zu dieser Suche.</string>
     <string name="library_show_more">Mehr anzeigen</string>
@@ -24,7 +24,7 @@
     <string name="prompt_note_bands">Nur die ersten 20 Bänder wurden übernommen.</string>
     <string name="prompt_note_preamp">Der Vorverstärker steht auf %1$s dB, damit der Klang nie über 0 dB geht.</string>
     <string name="prompt_connect_first">Verbinde zuerst deine Kopfhörer und öffne das dann erneut.</string>
-    <string name="prompt_cannot_title">Ruru kann das nicht hinzufügen</string>
+    <string name="prompt_cannot_title">Wubwob kann das nicht hinzufügen</string>
     <string name="drop_ready">Loslassen, um das Profil hinzuzufügen</string>
-    <string name="drop_other">.ruru-eq- und AutoEq-Dateien kann Ruru hinzufügen</string>
+    <string name="drop_other">.ruru-eq- und AutoEq-Dateien kann Wubwob hinzufügen</string>
 </resources>

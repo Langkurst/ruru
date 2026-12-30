@@ -1466,6 +1466,6 @@ class QcUltra2Protocol(
             "On these headphones noise settings belong to a mode: switch to a custom mode to change them"
         const val NO_FAVORITES_MESSAGE = "These headphones don't have favourite modes"
         const val SWITCH_NEEDS_PLAYBACK_MESSAGE = "The headphones can't switch yet. Start playing audio on the other device, then try again."
-        const val UNSUPPORTED_MESSAGE = "Ruru can't control these headphones"
+        const val UNSUPPORTED_MESSAGE = "Wubwob can't control these headphones"
     }
 }

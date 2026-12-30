@@ -11,7 +11,7 @@
     <string name="devices_switch">Przełącz na to</string>
     <string name="devices_switch_to">Przełącz dźwięk na %1$s</string>
     <string name="devices_switch_hint">Przełączanie działa, gdy drugie urządzenie coś odtwarza.</string>
-    <string name="devices_manage_note">Ruru tylko przenosi dźwięk między urządzeniami. Nigdy żadnego nie usuwa ani nie zapomina. Aby sparować lub usunąć urządzenie, użyj ustawień Bluetooth w systemie.</string>
+    <string name="devices_manage_note">Wubwob tylko przenosi dźwięk między urządzeniami. Nigdy żadnego nie usuwa ani nie zapomina. Aby sparować lub usunąć urządzenie, użyj ustawień Bluetooth w systemie.</string>
     <string name="message_switch_needs_playback">Słuchawki nie mogą jeszcze się przełączyć. Włącz odtwarzanie na drugim urządzeniu i spróbuj ponownie.</string>
     <string name="message_nothing_playing">Nic nie jest odtwarzane, więc nie ma czym sterować. Włącz coś na komputerze lub telefonie i spróbuj ponownie.</string>
     <string name="setting_touch_controls">Sterowanie dotykiem</string>
@@ -34,8 +34,8 @@
     <string name="tools_mic_finished">Gotowe. Uruchom ponownie, by posłuchać jeszcze raz.</string>
     <string name="tools_mic_permission">Czekam na twoją odpowiedź w sprawie mikrofonu.</string>
     <string name="tool_audio_failed">Dźwięk nieoczekiwanie się zatrzymał.</string>
-    <string name="tool_no_output">Ruru nie może teraz odtwarzać dźwięku w tym systemie.</string>
-    <string name="tool_no_input">Ruru nie może użyć mikrofonu. Sprawdź, czy nie używa go inna aplikacja i czy Ruru ma zgodę w ustawieniach prywatności.</string>
+    <string name="tool_no_output">Wubwob nie może teraz odtwarzać dźwięku w tym systemie.</string>
+    <string name="tool_no_input">Wubwob nie może użyć mikrofonu. Sprawdź, czy nie używa go inna aplikacja i czy Wubwob ma zgodę w ustawieniach prywatności.</string>
     <string name="tool_mic_stopped">Mikrofon się zatrzymał.</string>
     <string name="tool_mic_denied">Test wymaga zgody na użycie mikrofonu. Możesz ją dać w ustawieniach telefonu.</string>
     <string name="tool_find_no_headphones">Android nie wysyła teraz dźwięku do słuchawek, więc dźwięk wyszedłby z telefonu. Najpierw odtwórz coś na słuchawkach i spróbuj ponownie.</string>

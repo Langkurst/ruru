@@ -3,7 +3,7 @@
     <!-- The Night page: the night schedule, and the start-at-sign-in switch for Mac and Linux. -->
     <string name="night_panel_title">Night schedule</string>
     <string name="night_on">Use the night schedule</string>
-    <string name="night_on_hint">Ruru changes your listening mode at bedtime and again in the morning.</string>
+    <string name="night_on_hint">Wubwob changes your listening mode at bedtime and again in the morning.</string>
     <string name="night_bedtime">Bedtime</string>
     <string name="night_wake">Wake time</string>
     <string name="night_days">Nights</string>
@@ -30,8 +30,8 @@
     <string name="night_minute_up">Minutes up</string>
     <string name="night_minute_down">Minutes down</string>
     <string name="night_when_title">When it runs</string>
-    <string name="night_runs_only">The night schedule runs only while Ruru is running. Keep Ruru in the tray or start it when you sign in, and keep your headphones connected. If they connect after bedtime, the night mode is applied then.</string>
-    <string name="night_runs_phone">For now only Ruru on a computer carries out the night schedule.</string>
+    <string name="night_runs_only">The night schedule runs only while Wubwob is running. Keep Wubwob in the tray or start it when you sign in, and keep your headphones connected. If they connect after bedtime, the night mode is applied then.</string>
+    <string name="night_runs_phone">For now only Wubwob on a computer carries out the night schedule.</string>
     <string name="night_next_off">The night schedule is off.</string>
     <string name="night_next_same">Bedtime and wake time are the same, so nothing will change.</string>
     <string name="night_next_no_days">Pick at least one night to use the schedule.</string>

@@ -5,9 +5,9 @@
     <string name="support_chip_experimental">Sperimentale</string>
     <string name="support_chip_battery">Solo batteria</string>
     <string name="support_level_not_possible">Non possibile</string>
-    <string name="support_explain_tested">Ruru è stato provato con queste cuffie su questo sistema, e ogni modifica è stata verificata su una nuova connessione.</string>
-    <string name="support_explain_experimental">Ruru è stato creato per queste cuffie da ricerche pubblicate e da una cuffia simulata. Non è ancora stato provato sull'apparecchio vero, quindi qualcosa potrebbe non andare.</string>
-    <string name="support_explain_battery">Ruru mostra la batteria di queste cuffie. Non può cambiare nient'altro.</string>
+    <string name="support_explain_tested">Wubwob è stato provato con queste cuffie su questo sistema, e ogni modifica è stata verificata su una nuova connessione.</string>
+    <string name="support_explain_experimental">Wubwob è stato creato per queste cuffie da ricerche pubblicate e da una cuffia simulata. Non è ancora stato provato sull'apparecchio vero, quindi qualcosa potrebbe non andare.</string>
+    <string name="support_explain_battery">Wubwob mostra la batteria di queste cuffie. Non può cambiare nient'altro.</string>
     <string name="support_send_report">Invia un rapporto</string>
     <string name="support_report_copied">Rapporto copiato</string>
     <string name="support_report_paste">Incollalo nella pagina aperta nel browser.</string>
@@ -16,7 +16,7 @@
     <string name="support_legend_experimental">Sperimentale: creato da ricerche pubblicate e da una cuffia virtuale, non ancora provato su hardware vero.</string>
     <string name="support_why_service">Non possibile: un iPhone non può aprire il servizio Bluetooth di queste cuffie.</string>
     <string name="support_why_adverts">Non possibile: Apple non lascia che un'app per Mac o iPhone legga AirPods o Beats.</string>
-    <string name="support_why_usb_android">Non ancora possibile: Ruru non raggiunge ancora le cuffie USB su Android.</string>
+    <string name="support_why_usb_android">Non ancora possibile: Wubwob non raggiunge ancora le cuffie USB su Android.</string>
     <string name="support_why_usb_iphone">Non possibile: un'app per iPhone non può raggiungere i comandi di cuffie USB.</string>
     <string name="tools_lab_title">Rapporto sulle cuffie</string>
     <string name="tools_lab_text">Legge ciò che le tue cuffie riportano, voce per voce, e lo elenca. Legge soltanto: sulle cuffie non cambia nulla.</string>
@@ -32,8 +32,8 @@
     <string name="tools_lab_unavailable">Il laboratorio non può ancora analizzare queste cuffie.</string>
     <string name="tools_lab_failed">La scansione si è fermata. Controlla che le cuffie siano ancora connesse e riprova.</string>
     <string name="pairing_title">Associare le tue cuffie?</string>
-    <string name="pairing_question_code">Le tue cuffie chiedono di associarsi a Ruru. Controlla che il codice qui sotto corrisponda a quello che annunciano, poi scegli Associa.</string>
-    <string name="pairing_question_plain">Le tue cuffie chiedono di associarsi a Ruru. Scegli Associa solo se l'hai avviato tu.</string>
+    <string name="pairing_question_code">Le tue cuffie chiedono di associarsi a Wubwob. Controlla che il codice qui sotto corrisponda a quello che annunciano, poi scegli Associa.</string>
+    <string name="pairing_question_plain">Le tue cuffie chiedono di associarsi a Wubwob. Scegli Associa solo se l'hai avviato tu.</string>
     <string name="pairing_pair">Associa</string>
     <string name="pairing_not_now">Non ora</string>
     <!-- Test my headphones, on the Tools page. -->
@@ -49,10 +49,10 @@
     <string name="ht_from">Inviato da</string>
     <string name="ht_code">Parte anche un codice casuale, così ogni persona conta una volta. Mai il tuo nome, l'indirizzo Bluetooth o il numero di serie.</string>
     <string name="ht_try_title">C'è una seconda prova, se vuoi</string>
-    <string name="ht_try_text">Ruru cambia un'impostazione alla volta e chiede se l'hai sentita: %1$s. Ognuna torna com'era prima della successiva.</string>
+    <string name="ht_try_text">Wubwob cambia un'impostazione alla volta e chiede se l'hai sentita: %1$s. Ognuna torna com'era prima della successiva.</string>
     <string name="ht_try_volume">Il volume può solo scendere.</string>
     <string name="ht_try_leaves">Non tocca nomi, dispositivi associati, comandi touch, modalità salvate né firmware.</string>
-    <string name="ht_try_risk">Ruru non ha mai cambiato un'impostazione sulla maggior parte dei modelli, quindi una potrebbe restare cambiata. Se succede, Ruru ti dice quale.</string>
+    <string name="ht_try_risk">Wubwob non ha mai cambiato un'impostazione sulla maggior parte dei modelli, quindi una potrebbe restare cambiata. Se succede, Wubwob ti dice quale.</string>
     <string name="ht_try_ready">Metti le cuffie e fai partire della musica.</string>
     <string name="ht_try_start">Inizia la seconda prova</string>
     <string name="ht_try_again">Rifalla</string>
@@ -82,11 +82,11 @@
     <string name="ht_sent_waiting">Grazie. Questo modello è nuovo nell'elenco, quindi controllo il nome prima di mostrarlo.</string>
     <string name="ht_not_counted">Oggi qualcuno ha già provato questo modello dalla tua connessione, quindi questo risultato non è stato contato. Puoi inviarlo di nuovo domani.</string>
     <string name="ht_see_list">Vedi l'elenco pubblico</string>
-    <string name="ht_demo">Sono le cuffie finte di Ruru, quindi non c'è niente da inviare.</string>
-    <string name="ht_no_model">Ruru non riconosce questo modello, quindi il risultato non si può inviare.</string>
+    <string name="ht_demo">Sono le cuffie finte di Wubwob, quindi non c'è niente da inviare.</string>
+    <string name="ht_no_model">Wubwob non riconosce questo modello, quindi il risultato non si può inviare.</string>
     <string name="ht_connect">Connetti le cuffie e riprova.</string>
-    <string name="ht_problem_back">Questa impostazione potrebbe non essere tornata com'era: %1$s. Controllala in Ruru. Ruru ci riprova alla prossima connessione delle cuffie.</string>
+    <string name="ht_problem_back">Questa impostazione potrebbe non essere tornata com'era: %1$s. Controllala in Wubwob. Wubwob ci riprova alla prossima connessione delle cuffie.</string>
     <string name="ht_problem_send">Non è andata a buon fine. Controlla la connessione a internet e riprova.</string>
-    <string name="ht_put_back_late">La tua ultima prova si è interrotta. Ruru ha rimesso l'impostazione com'era.</string>
+    <string name="ht_put_back_late">La tua ultima prova si è interrotta. Wubwob ha rimesso l'impostazione com'era.</string>
     <string name="ht_headphones">Cuffie</string>
 </resources>

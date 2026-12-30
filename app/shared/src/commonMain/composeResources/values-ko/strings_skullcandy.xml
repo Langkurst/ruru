@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Skullcandy 헤드폰과 이어버드, 한국어: Ruru가 보여 주는 설정의 제목(키 = vendor_ + 컨트롤 ID), 선택지, 안내 문구. -->
+    <!-- Skullcandy 헤드폰과 이어버드, 한국어: Wubwob이 보여 주는 설정의 제목(키 = vendor_ + 컨트롤 ID), 선택지, 안내 문구. -->
     <string name="vendor_skullcandy_crusher">Crusher 베이스</string>
     <string name="vendor_skullcandy_crusher_hint">이어컵을 통해 베이스를 느껴 보세요</string>
     <string name="vendor_skullcandy_crusher_intensity">Crusher 강도</string>
