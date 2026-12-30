@@ -11,7 +11,7 @@
     <string name="sleep_end_stays">Seus fones continuam conectados quando os sons terminam.</string>
     <string name="sleep_end_disconnects">Seus fones se desconectam quando os sons terminam.</string>
     <string name="sleep_end_switches_off">Seus fones se desligam quando os sons terminam.</string>
-    <string name="sleep_end_cant">Este celular não consegue desconectar seus fones pelo Ruru, então eles continuam conectados.</string>
+    <string name="sleep_end_cant">Este celular não consegue desconectar seus fones pelo Wubwob, então eles continuam conectados.</string>
     <string name="sleep_alarm_moves_phone">O alarme vai tocar no celular, porque os fones intra-auriculares estarão desligados.</string>
     <string name="sleep_and">%1$s e %2$s</string>
     <string name="sleep_start">Começar a dormir</string>
@@ -30,7 +30,7 @@
     <string name="sleep_chip_hours">%1$d h</string>
     <string name="sleep_sounds_title">Sons</string>
     <string name="sleep_sounds_hint">Escolha até três. Cada um tem o seu nível.</string>
-    <string name="sleep_sounds_none">Nenhum som escolhido. O Ruru vai rodar só o timer.</string>
+    <string name="sleep_sounds_none">Nenhum som escolhido. O Wubwob vai rodar só o timer.</string>
     <string name="sleep_sound_white">Ruído branco</string>
     <string name="sleep_sound_pink">Ruído rosa</string>
     <string name="sleep_sound_brown">Ruído marrom</string>
@@ -74,9 +74,9 @@
     <string name="sleep_alarm_snooze">Soneca</string>
     <string name="sleep_snooze_off">Desligada</string>
     <string name="sleep_snooze_minutes">%1$d min</string>
-    <string name="sleep_alarms_blocked">O Android precisa da sua permissão para o Ruru tocar um alarme no minuto certo. Até lá, seus alarmes ficam desligados.</string>
+    <string name="sleep_alarms_blocked">O Android precisa da sua permissão para o Wubwob tocar um alarme no minuto certo. Até lá, seus alarmes ficam desligados.</string>
     <string name="sleep_alarms_allow">Permitir alarmes</string>
-    <string name="sleep_alarm_screen_blocked">O Android não deixa o Ruru abrir a tela do alarme. O alarme ainda toca, mas Parar e Soneca podem faltar com o celular bloqueado.</string>
+    <string name="sleep_alarm_screen_blocked">O Android não deixa o Wubwob abrir a tela do alarme. O alarme ainda toca, mas Parar e Soneca podem faltar com o celular bloqueado.</string>
     <string name="sleep_alarm_screen_allow">Permitir a tela do alarme</string>
     <string name="sleep_end_title">Quando o timer termina</string>
     <string name="sleep_end_action">Fones</string>
@@ -102,11 +102,11 @@
     <string name="sleep_note_powered_off">Seus fones foram desligados.</string>
     <string name="sleep_note_disconnected">Seus fones foram desconectados.</string>
     <string name="sleep_note_restored">Os ajustes dos seus fones foram restaurados.</string>
-    <string name="sleep_note_failed">Uma etapa não funcionou, então o Ruru a pulou.</string>
-    <string name="sleep_note_cant_change">O Ruru não consegue mudar os ajustes destes fones agora.</string>
+    <string name="sleep_note_failed">Uma etapa não funcionou, então o Wubwob a pulou.</string>
+    <string name="sleep_note_cant_change">O Wubwob não consegue mudar os ajustes destes fones agora.</string>
     <string name="sleep_note_unsupported">Estes fones não fazem isso por um app.</string>
-    <string name="sleep_note_no_disconnect">Este celular não consegue desconectar seus fones pelo Ruru.</string>
+    <string name="sleep_note_no_disconnect">Este celular não consegue desconectar seus fones pelo Wubwob.</string>
     <string name="sleep_note_power_off_refused">Os fones não desligaram, então continuaram conectados.</string>
     <string name="about_sound_credits">Os sons para dormir de chuva, oceano, riacho, fogo e canto de pássaros são gravações de campo em domínio público do radio aporee ::: maps, de Duane Null, melissapons, Piotrek Zyla, Hoerma e kaoss012.</string>
-    <string name="night_runs_android">O Ruru acorda sozinho na hora de dormir e de manhã para trocar o modo, mesmo fechado. Seus fones precisam estar conectados nessa hora. Se conectarem depois da hora de dormir, o modo noturno é aplicado então.</string>
+    <string name="night_runs_android">O Wubwob acorda sozinho na hora de dormir e de manhã para trocar o modo, mesmo fechado. Seus fones precisam estar conectados nessa hora. Se conectarem depois da hora de dormir, o modo noturno é aplicado então.</string>
 </resources>

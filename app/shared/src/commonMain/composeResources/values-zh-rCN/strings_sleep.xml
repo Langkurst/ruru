@@ -11,7 +11,7 @@
     <string name="sleep_end_stays">声音停止后，耳机仍保持连接。</string>
     <string name="sleep_end_disconnects">声音停止后，耳机会断开连接。</string>
     <string name="sleep_end_switches_off">声音停止后，耳机会关机。</string>
-    <string name="sleep_end_cant">这部手机无法通过 Ruru 断开耳机连接，所以耳机会保持连接。</string>
+    <string name="sleep_end_cant">这部手机无法通过 Wubwob 断开耳机连接，所以耳机会保持连接。</string>
     <string name="sleep_alarm_moves_phone">闹钟会在手机上响，因为那时耳塞已关机。</string>
     <string name="sleep_and">%1$s 和 %2$s</string>
     <string name="sleep_start">开始睡眠</string>
@@ -30,7 +30,7 @@
     <string name="sleep_chip_hours">%1$d 小时</string>
     <string name="sleep_sounds_title">声音</string>
     <string name="sleep_sounds_hint">最多选三种。每种有各自的音量。</string>
-    <string name="sleep_sounds_none">没有选择声音。Ruru 只会运行定时器。</string>
+    <string name="sleep_sounds_none">没有选择声音。Wubwob 只会运行定时器。</string>
     <string name="sleep_sound_white">白噪声</string>
     <string name="sleep_sound_pink">粉红噪声</string>
     <string name="sleep_sound_brown">棕色噪声</string>
@@ -74,9 +74,9 @@
     <string name="sleep_alarm_snooze">贪睡</string>
     <string name="sleep_snooze_off">关闭</string>
     <string name="sleep_snooze_minutes">%1$d 分钟</string>
-    <string name="sleep_alarms_blocked">Android 需要你的许可，Ruru 才能准点响起闹钟。在此之前，你的闹钟会保持关闭。</string>
+    <string name="sleep_alarms_blocked">Android 需要你的许可，Wubwob 才能准点响起闹钟。在此之前，你的闹钟会保持关闭。</string>
     <string name="sleep_alarms_allow">允许闹钟</string>
-    <string name="sleep_alarm_screen_blocked">Android 不允许 Ruru 打开闹钟界面。闹钟仍会响，但手机锁屏时可能没有停止和贪睡按钮。</string>
+    <string name="sleep_alarm_screen_blocked">Android 不允许 Wubwob 打开闹钟界面。闹钟仍会响，但手机锁屏时可能没有停止和贪睡按钮。</string>
     <string name="sleep_alarm_screen_allow">允许闹钟界面</string>
     <string name="sleep_end_title">定时器结束时</string>
     <string name="sleep_end_action">耳机</string>
@@ -102,11 +102,11 @@
     <string name="sleep_note_powered_off">耳机已关机。</string>
     <string name="sleep_note_disconnected">耳机已断开连接。</string>
     <string name="sleep_note_restored">耳机设置已恢复。</string>
-    <string name="sleep_note_failed">有一步没有成功，Ruru 已跳过。</string>
-    <string name="sleep_note_cant_change">Ruru 暂时无法更改这款耳机的设置。</string>
+    <string name="sleep_note_failed">有一步没有成功，Wubwob 已跳过。</string>
+    <string name="sleep_note_cant_change">Wubwob 暂时无法更改这款耳机的设置。</string>
     <string name="sleep_note_unsupported">这款耳机无法通过应用做到这一点。</string>
-    <string name="sleep_note_no_disconnect">这部手机无法通过 Ruru 断开耳机连接。</string>
+    <string name="sleep_note_no_disconnect">这部手机无法通过 Wubwob 断开耳机连接。</string>
     <string name="sleep_note_power_off_refused">耳机没有关机，所以仍保持连接。</string>
     <string name="about_sound_credits">助眠声音中的雨声、海浪、溪流、火声和鸟鸣，是来自 radio aporee ::: maps 的公有领域实地录音，录制者为 Duane Null、melissapons、Piotrek Zyla、Hoerma 和 kaoss012。</string>
-    <string name="night_runs_android">Ruru 会在睡觉时间和早上自己启动来切换模式，即使应用已关闭。那时耳机需要处于连接状态。如果耳机在睡觉时间之后才连接，会在那时应用夜间模式。</string>
+    <string name="night_runs_android">Wubwob 会在睡觉时间和早上自己启动来切换模式，即使应用已关闭。那时耳机需要处于连接状态。如果耳机在睡觉时间之后才连接，会在那时应用夜间模式。</string>
 </resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Auriculares Sony, español (Latinoamérica): títulos de los ajustes que Ruru dibuja para ellos (clave = vendor_ más el id del control), las opciones y las notas. -->
+    <!-- Auriculares Sony, español (Latinoamérica): títulos de los ajustes que Wubwob dibuja para ellos (clave = vendor_ más el id del control), las opciones y las notas. -->
     <string name="vendor_sony_ambient_level">Nivel de sonido ambiente</string>
     <string name="vendor_sony_ambient_level_hint">Cuánto de tu entorno oyes en Sonido ambiente</string>
     <string name="vendor_sony_focus_on_voice">Enfocar en voces</string>
@@ -28,6 +28,6 @@
 
     <!-- Notas y problemas -->
     <string name="sony_note_experimental">Experimental: creado a partir de investigación publicada y unos auriculares virtuales, aún no probado en equipos reales.</string>
-    <string name="sony_note_read_only">Experimental, solo lectura: estos auriculares Sony informan una versión de protocolo que Ruru no conoce, así que solo lee sus ajustes.</string>
-    <string name="sony_v1_only">Estos auriculares Sony usan el protocolo anterior de Sony (MDR v1), que Ruru no controla.</string>
+    <string name="sony_note_read_only">Experimental, solo lectura: estos auriculares Sony informan una versión de protocolo que Wubwob no conoce, así que solo lee sus ajustes.</string>
+    <string name="sony_v1_only">Estos auriculares Sony usan el protocolo anterior de Sony (MDR v1), que Wubwob no controla.</string>
 </resources>

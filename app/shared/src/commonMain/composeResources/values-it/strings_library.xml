@@ -6,7 +6,7 @@
     <string name="library_all_headphones">Tutte le cuffie</string>
     <string name="library_showing_for">Profili per %1$s</string>
     <string name="library_loading">Caricamento dei profili</string>
-    <string name="library_offline">Ruru non riesce a raggiungere la libreria. Controlla la connessione e riprova.</string>
+    <string name="library_offline">Wubwob non riesce a raggiungere la libreria. Controlla la connessione e riprova.</string>
     <string name="library_empty_for">Non ci sono ancora profili per queste cuffie. Attiva Tutte le cuffie per vedere gli altri.</string>
     <string name="library_empty_search">Nessun profilo corrisponde alla ricerca.</string>
     <string name="library_show_more">Mostra altro</string>
@@ -24,7 +24,7 @@
     <string name="prompt_note_bands">Sono state tenute solo le prime 20 bande.</string>
     <string name="prompt_note_preamp">Il preamplificatore è a %1$s dB così il suono non supera mai 0 dB.</string>
     <string name="prompt_connect_first">Collega prima le cuffie, poi riapri questo.</string>
-    <string name="prompt_cannot_title">Ruru non può aggiungere questo</string>
+    <string name="prompt_cannot_title">Wubwob non può aggiungere questo</string>
     <string name="drop_ready">Rilascia per aggiungere questo profilo</string>
-    <string name="drop_other">Ruru può aggiungere file .ruru-eq e AutoEq</string>
+    <string name="drop_other">Wubwob può aggiungere file .ruru-eq e AutoEq</string>
 </resources>

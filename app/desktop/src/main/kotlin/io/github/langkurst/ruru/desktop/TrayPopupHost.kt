@@ -76,7 +76,7 @@ internal class TrayPopupHost(
             Window(
                 onCloseRequest = close,
                 state = state,
-                title = "Ruru",
+                title = "Wubwob",
                 undecorated = true,
                 transparent = true,
                 resizable = false,

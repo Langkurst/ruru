@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 소니 헤드폰, 한국어: Ruru가 보여 주는 설정의 제목(키 = vendor_ + 컨트롤 ID), 선택지, 안내 문구. -->
+    <!-- 소니 헤드폰, 한국어: Wubwob이 보여 주는 설정의 제목(키 = vendor_ + 컨트롤 ID), 선택지, 안내 문구. -->
     <string name="vendor_sony_ambient_level">주변 소리 수준</string>
     <string name="vendor_sony_ambient_level_hint">주변 소리 모드에서 주변 소리를 얼마나 들을지</string>
     <string name="vendor_sony_focus_on_voice">음성에 집중</string>
@@ -28,6 +28,6 @@
 
     <!-- 안내와 문제 -->
     <string name="sony_note_experimental">실험적: 공개된 연구와 가상 헤드셋을 바탕으로 만들었으며 실제 기기에서는 아직 시험하지 않았습니다.</string>
-    <string name="sony_note_read_only">실험적, 읽기 전용: 이 소니 헤드폰은 Ruru가 모르는 프로토콜 버전을 알려 와서 설정을 읽기만 합니다.</string>
-    <string name="sony_v1_only">이 소니 헤드폰은 소니의 이전 프로토콜(MDR v1)을 사용하며, Ruru는 이를 제어하지 않습니다.</string>
+    <string name="sony_note_read_only">실험적, 읽기 전용: 이 소니 헤드폰은 Wubwob이 모르는 프로토콜 버전을 알려 와서 설정을 읽기만 합니다.</string>
+    <string name="sony_v1_only">이 소니 헤드폰은 소니의 이전 프로토콜(MDR v1)을 사용하며, Wubwob은 이를 제어하지 않습니다.</string>
 </resources>

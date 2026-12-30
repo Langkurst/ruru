@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Écouteurs et casques Soundcore, français : les titres des réglages que Ruru affiche pour eux (clé = vendor_ plus l'id du contrôle), les choix et les notes. -->
+    <!-- Écouteurs et casques Soundcore, français : les titres des réglages que Wubwob affiche pour eux (clé = vendor_ plus l'id du contrôle), les choix et les notes. -->
     <string name="vendor_soundcore_anc">Réduction de bruit</string>
     <string name="vendor_soundcore_listening_mode">Mode d'écoute</string>
     <string name="vendor_soundcore_listening_mode_hint">Sons locaux : les écouteurs jouent leurs propres sons pour dormir, sans téléphone</string>
@@ -51,8 +51,8 @@
 
     <!-- Notes et problèmes -->
     <string name="soundcore_note_experimental">Expérimental : conçu d'après des recherches publiées et un casque virtuel, pas encore essayé sur un vrai appareil.</string>
-    <string name="soundcore_note_read_only">Expérimental, lecture seule : Ruru ne peut pas modifier ces réglages Soundcore (ou ils ne correspondent pas à la structure qu'il connaît), il ne fait donc que les lire.</string>
-    <string name="soundcore_note_battery_only">Expérimental, lecture seule : Ruru lit la batterie et le firmware de ce modèle Soundcore ; ses réglages ne sont pas encore pris en charge.</string>
-    <string name="soundcore_note_unreadable">Expérimental, lecture seule : ces casques Soundcore sont connectés, mais leur état ne correspond à aucune structure que Ruru connaît, donc rien n'est affiché ni modifié.</string>
-    <string name="soundcore_unknown_model">Ces casques Soundcore ont envoyé un état que Ruru ne peut rattacher à aucun modèle qu'il pilote.</string>
+    <string name="soundcore_note_read_only">Expérimental, lecture seule : Wubwob ne peut pas modifier ces réglages Soundcore (ou ils ne correspondent pas à la structure qu'il connaît), il ne fait donc que les lire.</string>
+    <string name="soundcore_note_battery_only">Expérimental, lecture seule : Wubwob lit la batterie et le firmware de ce modèle Soundcore ; ses réglages ne sont pas encore pris en charge.</string>
+    <string name="soundcore_note_unreadable">Expérimental, lecture seule : ces casques Soundcore sont connectés, mais leur état ne correspond à aucune structure que Wubwob connaît, donc rien n'est affiché ni modifié.</string>
+    <string name="soundcore_unknown_model">Ces casques Soundcore ont envoyé un état que Wubwob ne peut rattacher à aucun modèle qu'il pilote.</string>
 </resources>

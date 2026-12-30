@@ -93,11 +93,12 @@ class MacGattTransport internal constructor(
         if (!open) return
         open = false
         LogRing.add('I', MacBtHelper.TAG, "$name: $reason")
+        // The helper goes first: whoever sees the stream end may check or reopen straight away.
+        runCatching { output.close() }
+        stopProcess()
         results.close(IOException(reason))
         inbox.close(IOException(reason))
         onDrop?.invoke(reason)
-        runCatching { output.close() }
-        stopProcess()
     }
 
     override suspend fun write(bytes: ByteArray) = writing.withLock {

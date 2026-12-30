@@ -91,6 +91,6 @@ object SoundcoreWriteGuard {
     }
 
     fun check(model: SoundcoreModel?, packet: SoundcorePacket) {
-        require(isAllowed(model, packet)) { "Soundcore command ${SoundcorePacket.commandName(packet.command)} is not on Ruru's allow-list" }
+        require(isAllowed(model, packet)) { "Soundcore command ${SoundcorePacket.commandName(packet.command)} is not on Wubwob's allow-list" }
     }
 }

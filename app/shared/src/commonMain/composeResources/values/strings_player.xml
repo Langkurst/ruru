@@ -6,7 +6,7 @@
     <string name="desktop_music_visuals">Music visuals</string>
     <string name="desktop_music_visuals_hint">Slow lines drift across the player while a song plays. It does not listen to the sound. Off by default.</string>
     <string name="desktop_mini_player">Mini player when minimised</string>
-    <string name="desktop_mini_player_hint">A small player sits in the corner of the screen while Ruru is minimised. It never takes the keyboard focus.</string>
+    <string name="desktop_mini_player_hint">A small player sits in the corner of the screen while Wubwob is minimised. It never takes the keyboard focus.</string>
     <string name="goose">Goose</string>
     <string name="goose_auto">Auto</string>
     <string name="goose_auto_hint">Listens along and dances now and then.</string>

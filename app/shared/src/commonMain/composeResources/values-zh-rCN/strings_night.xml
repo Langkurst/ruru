@@ -3,7 +3,7 @@
     <!-- The Night page: the night schedule, and the start-at-sign-in switch for Mac and Linux. -->
     <string name="night_panel_title">夜间计划</string>
     <string name="night_on">使用夜间计划</string>
-    <string name="night_on_hint">Ruru 会在睡前和早上切换聆听模式。</string>
+    <string name="night_on_hint">Wubwob 会在睡前和早上切换聆听模式。</string>
     <string name="night_bedtime">睡觉时间</string>
     <string name="night_wake">起床时间</string>
     <string name="night_days">夜晚</string>
@@ -30,8 +30,8 @@
     <string name="night_minute_up">分钟增加</string>
     <string name="night_minute_down">分钟减少</string>
     <string name="night_when_title">何时运行</string>
-    <string name="night_runs_only">夜间计划只在 Ruru 运行时执行。请让 Ruru 留在托盘中，或设为登录时启动，并保持耳机连接。如果耳机在睡觉时间之后才连接，会在那时切换到夜间模式。</string>
-    <string name="night_runs_phone">目前只有电脑上的 Ruru 会执行夜间计划。</string>
+    <string name="night_runs_only">夜间计划只在 Wubwob 运行时执行。请让 Wubwob 留在托盘中，或设为登录时启动，并保持耳机连接。如果耳机在睡觉时间之后才连接，会在那时切换到夜间模式。</string>
+    <string name="night_runs_phone">目前只有电脑上的 Wubwob 会执行夜间计划。</string>
     <string name="night_next_off">夜间计划已关闭。</string>
     <string name="night_next_same">睡觉时间和起床时间相同，所以不会有任何变化。</string>
     <string name="night_next_no_days">请至少选择一个夜晚来使用计划。</string>

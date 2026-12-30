@@ -53,4 +53,4 @@ class VirtualHeadset(val name: String, val usb: UsbIds? = null, val open: () -> 
 
 /** For a vendor whose session isn't written yet (later milestones): fails loudly, sends nothing. */
 internal fun notYet(family: DeviceFamily): Nothing =
-    throw NotImplementedError("The ${family.name} session isn't written yet; Ruru never opens these headphones")
+    throw NotImplementedError("The ${family.name} session isn't written yet; Wubwob never opens these headphones")

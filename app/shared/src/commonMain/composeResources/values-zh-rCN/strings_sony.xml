@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- 索尼耳机，简体中文：Ruru 为它们显示的设置标题（键 = vendor_ 加控件 ID）、选项和说明。 -->
+    <!-- 索尼耳机，简体中文：Wubwob 为它们显示的设置标题（键 = vendor_ 加控件 ID）、选项和说明。 -->
     <string name="vendor_sony_ambient_level">环境音级别</string>
     <string name="vendor_sony_ambient_level_hint">在环境音模式下能听到多少周围的声音</string>
     <string name="vendor_sony_focus_on_voice">突出人声</string>
@@ -28,6 +28,6 @@
 
     <!-- 说明与问题 -->
     <string name="sony_note_experimental">实验性：依据已公开的研究和虚拟耳机制作，尚未在真实设备上试过。</string>
-    <string name="sony_note_read_only">实验性，只读：这款索尼耳机报告的协议版本 Ruru 不认识，所以只读取它的设置。</string>
-    <string name="sony_v1_only">这款索尼耳机使用索尼较早的协议（MDR v1），Ruru 无法控制。</string>
+    <string name="sony_note_read_only">实验性，只读：这款索尼耳机报告的协议版本 Wubwob 不认识，所以只读取它的设置。</string>
+    <string name="sony_v1_only">这款索尼耳机使用索尼较早的协议（MDR v1），Wubwob 无法控制。</string>
 </resources>

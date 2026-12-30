@@ -6,7 +6,7 @@
     <string name="library_all_headphones">Tous les casques</string>
     <string name="library_showing_for">Profils pour %1$s</string>
     <string name="library_loading">Chargement des profils</string>
-    <string name="library_offline">Ruru n'arrive pas à joindre la bibliothèque. Vérifiez votre connexion, puis réessayez.</string>
+    <string name="library_offline">Wubwob n'arrive pas à joindre la bibliothèque. Vérifiez votre connexion, puis réessayez.</string>
     <string name="library_empty_for">Il n'y a pas encore de profil pour ce casque. Activez Tous les casques pour voir les autres.</string>
     <string name="library_empty_search">Aucun profil ne correspond à cette recherche.</string>
     <string name="library_show_more">Afficher plus</string>
@@ -24,7 +24,7 @@
     <string name="prompt_note_bands">Seules les 20 premières bandes ont été gardées.</string>
     <string name="prompt_note_preamp">Le préampli est réglé sur %1$s dB pour que le son ne dépasse jamais 0 dB.</string>
     <string name="prompt_connect_first">Connectez d'abord votre casque, puis rouvrez ceci.</string>
-    <string name="prompt_cannot_title">Ruru ne peut pas ajouter ceci</string>
+    <string name="prompt_cannot_title">Wubwob ne peut pas ajouter ceci</string>
     <string name="drop_ready">Déposez pour ajouter ce profil</string>
-    <string name="drop_other">Ruru accepte les fichiers .ruru-eq et AutoEq</string>
+    <string name="drop_other">Wubwob accepte les fichiers .ruru-eq et AutoEq</string>
 </resources>

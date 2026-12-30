@@ -5,9 +5,9 @@
     <string name="support_chip_experimental">실험적</string>
     <string name="support_chip_battery">배터리만</string>
     <string name="support_level_not_possible">불가능</string>
-    <string name="support_explain_tested">이 헤드폰은 이 시스템에서 Ruru로 사용해 보았고, 변경할 때마다 새 연결로 확인했습니다.</string>
-    <string name="support_explain_experimental">Ruru는 공개된 연구 자료와 시뮬레이션 헤드셋으로 이 헤드폰용으로 만들었습니다. 실제 기기에서는 아직 써 보지 않아서 문제가 있을 수 있습니다.</string>
-    <string name="support_explain_battery">Ruru는 이 헤드셋의 배터리를 보여 줍니다. 그 외에는 바꿀 수 없습니다.</string>
+    <string name="support_explain_tested">이 헤드폰은 이 시스템에서 Wubwob으로 사용해 보았고, 변경할 때마다 새 연결로 확인했습니다.</string>
+    <string name="support_explain_experimental">Wubwob은 공개된 연구 자료와 시뮬레이션 헤드셋으로 이 헤드폰용으로 만들었습니다. 실제 기기에서는 아직 써 보지 않아서 문제가 있을 수 있습니다.</string>
+    <string name="support_explain_battery">Wubwob은 이 헤드셋의 배터리를 보여 줍니다. 그 외에는 바꿀 수 없습니다.</string>
     <string name="support_send_report">보고서 보내기</string>
     <string name="support_report_copied">보고서 복사됨</string>
     <string name="support_report_paste">브라우저에서 열린 페이지에 붙여 넣으세요.</string>
@@ -16,7 +16,7 @@
     <string name="support_legend_experimental">실험적: 공개된 연구 자료와 가상 헤드셋으로 만들었으며 실제 기기에서는 아직 써 보지 않았습니다.</string>
     <string name="support_why_service">불가능: iPhone은 이 헤드폰의 블루투스 서비스를 열 수 없습니다.</string>
     <string name="support_why_adverts">불가능: Apple은 Mac이나 iPhone 앱이 AirPods와 Beats를 읽지 못하게 합니다.</string>
-    <string name="support_why_usb_android">아직 불가능: Ruru는 Android에서 아직 USB 헤드셋에 연결할 수 없습니다.</string>
+    <string name="support_why_usb_android">아직 불가능: Wubwob은 Android에서 아직 USB 헤드셋에 연결할 수 없습니다.</string>
     <string name="support_why_usb_iphone">불가능: iPhone 앱은 USB 헤드셋의 제어 기능에 접근할 수 없습니다.</string>
     <string name="tools_lab_title">헤드폰 보고서</string>
     <string name="tools_lab_text">헤드폰이 알려 주는 내용을 항목별로 읽어 목록으로 보여 줍니다. 읽기만 하며 헤드폰은 바뀌지 않습니다.</string>
@@ -31,8 +31,8 @@
     <string name="tools_lab_unavailable">랩은 아직 이 헤드폰을 스캔할 수 없습니다.</string>
     <string name="tools_lab_failed">스캔이 멈췄습니다. 헤드폰이 계속 연결되어 있는지 확인하고 다시 시도하세요.</string>
     <string name="pairing_title">헤드폰과 페어링할까요?</string>
-    <string name="pairing_question_code">헤드폰이 Ruru와 페어링하려 합니다. 아래 코드가 헤드폰이 알려 주는 코드와 같은지 확인한 뒤 페어링을 선택하세요.</string>
-    <string name="pairing_question_plain">헤드폰이 Ruru와 페어링하려 합니다. 직접 시작한 경우에만 페어링을 선택하세요.</string>
+    <string name="pairing_question_code">헤드폰이 Wubwob과 페어링하려 합니다. 아래 코드가 헤드폰이 알려 주는 코드와 같은지 확인한 뒤 페어링을 선택하세요.</string>
+    <string name="pairing_question_plain">헤드폰이 Wubwob과 페어링하려 합니다. 직접 시작한 경우에만 페어링을 선택하세요.</string>
     <string name="pairing_pair">페어링</string>
     <string name="pairing_not_now">나중에</string>
     <string name="tools_lab_review">확인하고 보내기</string>

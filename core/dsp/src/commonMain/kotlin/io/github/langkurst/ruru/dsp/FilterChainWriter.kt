@@ -19,7 +19,7 @@ import kotlin.math.exp
 object FilterChainWriter {
     const val SINK_NODE_NAME = "ruru_eq"
     const val SINK_DESCRIPTION = "Ruru EQ"
-    const val HEADER = "# Written by Ruru. Changes are overwritten."
+    const val HEADER = "# Written by Wubwob. Changes are overwritten."
 
     /**
      * What `pipewire -c` needs besides the filter itself: the same spa libraries and modules as PipeWire's own

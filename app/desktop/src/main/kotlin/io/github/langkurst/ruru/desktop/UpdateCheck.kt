@@ -45,7 +45,7 @@ fun main(args: Array<String>) {
         workDir = workDir,
         log = { say(it) },
     )
-    say("pretending to be Ruru $fake, install kind ${kind::class.simpleName}, work folder $workDir")
+    say("pretending to be Wubwob $fake, install kind ${kind::class.simpleName}, work folder $workDir")
     scope.launch {
         var last: UpdateState? = null
         updates.state.collect { s ->

@@ -10,5 +10,5 @@ body:
   - type: input
     id: version
     attributes:
-      label: Ruru version and system
+      label: Wubwob version and system
       placeholder: 0.2.0 on Windows 11

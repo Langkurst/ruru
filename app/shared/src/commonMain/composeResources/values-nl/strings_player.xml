@@ -6,7 +6,7 @@
     <string name="desktop_music_visuals">Muziekvisuals</string>
     <string name="desktop_music_visuals_hint">Langzame lijnen glijden over de speler terwijl een nummer speelt. Er wordt niet naar het geluid geluisterd. Standaard uit.</string>
     <string name="desktop_mini_player">Minispeler bij minimaliseren</string>
-    <string name="desktop_mini_player_hint">Een kleine speler staat in de hoek van het scherm zolang Ruru geminimaliseerd is. Hij neemt nooit de toetsenbordfocus over.</string>
+    <string name="desktop_mini_player_hint">Een kleine speler staat in de hoek van het scherm zolang Wubwob geminimaliseerd is. Hij neemt nooit de toetsenbordfocus over.</string>
     <string name="goose">Gans</string>
     <string name="goose_auto">Auto</string>
     <string name="goose_auto_hint">Luistert mee en danst af en toe.</string>

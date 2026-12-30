@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### A new name
+
+- Ruru is called Wubwob from this version on. Your settings, profiles and updates carry over. The program file, the settings folder and the download names
+  still say Ruru, so an update installs over the version you have. On Windows the update swaps the old shortcuts for new ones.
+- The app has a new icon: the goose.
+
 ### The goose
 
 - A white goose with headphones now stands on the Sound page, drawn live in 3D. While a song plays it listens, and now and then it dances. Its face has

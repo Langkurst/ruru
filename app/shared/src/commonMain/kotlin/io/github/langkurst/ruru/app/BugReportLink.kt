@@ -56,9 +56,9 @@ object BugReportLink {
 
     const val REPORT_TEMPLATE = "headphones-report.yml"
 
-    const val REPORT_BODY = "Ruru's full report is on my clipboard; I will paste it here."
+    const val REPORT_BODY = "Wubwob's full report is on my clipboard; I will paste it here."
 
-    const val BODY = "Describe what happened here. Ruru's full report is on my clipboard; I will paste it below."
+    const val BODY = "Describe what happened here. Wubwob's full report is on my clipboard; I will paste it below."
 
     private fun build(fields: Map<String, String?>): String =
         BASE + "?" + fields.entries.filter { !it.value.isNullOrEmpty() }.joinToString("&") { it.key + "=" + encode(it.value!!) }

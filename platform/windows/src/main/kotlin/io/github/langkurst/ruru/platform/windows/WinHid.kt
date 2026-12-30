@@ -183,7 +183,7 @@ object WinHid {
         val handle = Kernel32.INSTANCE.CreateFileW(WString(c.path), GENERIC_READ_WRITE, FILE_SHARE_READ_WRITE, null, OPEN_EXISTING, FILE_FLAG_OVERLAPPED, null)
         if (isInvalid(handle)) {
             val err = Native.getLastError()
-            if (err == ERROR_ACCESS_DENIED) throw IOException("Windows didn't let Ruru open the headset's control channel")
+            if (err == ERROR_ACCESS_DENIED) throw IOException("Windows didn't let Wubwob open the headset's control channel")
             throw IOException("Windows couldn't open the headset's control channel (error $err)")
         }
         return try {

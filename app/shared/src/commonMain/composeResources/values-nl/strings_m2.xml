@@ -21,8 +21,8 @@
     <string name="compat_why_no_cancelling">Deze koptelefoon dempt geen ruis.</string>
     <string name="compat_why_no_wind">Wind Block is hier geen aparte instelling.</string>
     <string name="compat_why_no_immersive">Deze koptelefoon heeft geen Immersive Audio.</string>
-    <string name="compat_why_battery_only">Ruru kan van deze koptelefoon alleen de batterij lezen.</string>
-    <string name="compat_why_no_link">Ruru bereikt de bediening van deze fabrikant nog niet.</string>
+    <string name="compat_why_battery_only">Wubwob kan van deze koptelefoon alleen de batterij lezen.</string>
+    <string name="compat_why_no_link">Wubwob bereikt de bediening van deze fabrikant nog niet.</string>
     <string name="compat_why_turned_off">Niet beschikbaar met de huidige instellingen.</string>
     <string name="tools_lab_report_bug">Fout melden</string>
     <string name="tools_lab_bug_copied">Het volledige rapport staat op je klembord. Plak het op de pagina die in je browser is geopend.</string>

@@ -84,7 +84,7 @@ class BugReportTest {
                 val withoutMarks = text.replace("[user]", "")
                 for (name in systemUserNames().filter { it.length > 2 }) assertFalse(withoutMarks.contains(name, ignoreCase = true), "$family: the system user name '$name' is in the report")
                 // What it should hold is still there.
-                assertTrue(text.startsWith("Ruru 9.9.9 on "), text.take(80))
+                assertTrue(text.startsWith("Wubwob 9.9.9 on "), text.take(80))
                 assertTrue("System: " in text && "Test 1.0" in text, "$family: no system line")
                 assertTrue("Maker: " in text && "Model: " in text && "Firmware: " in text, "$family: no headset lines")
                 assertTrue("Support: " in text, "$family: no support tier")
@@ -104,7 +104,7 @@ class BugReportTest {
     fun `the report says when the Lab was not run`() {
         val text = ConnectionReport.build(AppState(platformName = "Test"), "0.0.0", masking = ReportMasking())
         assertTrue("Lab: not run" in text)
-        assertTrue(text.startsWith("Ruru 0.0.0 on Test"))
+        assertTrue(text.startsWith("Wubwob 0.0.0 on Test"))
     }
 
     // ---- the masking on its own

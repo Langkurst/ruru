@@ -17,7 +17,7 @@ enum class SupportLevel { TESTED, EXPERIMENTAL, BATTERY_ONLY, NOT_POSSIBLE }
 enum class NotPossibleReason(val plain: String) {
     NO_SERVICE_LINK("An iPhone can't open the Bluetooth service these headphones use."),
     NO_ADVERTS("Apple doesn't let a Mac or an iPhone app read AirPods or Beats, so the battery can't be shown here."),
-    NO_USB_YET("Ruru can't reach USB headsets on Android yet."),
+    NO_USB_YET("Wubwob can't reach USB headsets on Android yet."),
     NO_USB_IPHONE("An iPhone app can't reach a USB headset's controls."),
 }
 

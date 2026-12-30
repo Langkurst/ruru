@@ -127,10 +127,10 @@ class SoundcoreConnection(
     ): SoundcorePacket {
         val packet = SoundcorePacket(command, body)
         if (!SoundcoreWriteGuard.isAllowed(model, packet)) {
-            throw HeadphoneCommandException("Ruru doesn't send that command to Soundcore headsets (${SoundcorePacket.commandName(command)})")
+            throw HeadphoneCommandException("Wubwob doesn't send that command to Soundcore headsets (${SoundcorePacket.commandName(command)})")
         }
         if (!SoundcoreWriteGuard.isRead(packet) && !writesUnlocked) {
-            throw HeadphoneCommandException("Ruru hasn't matched these earbuds to a layout it knows, so it only reads them")
+            throw HeadphoneCommandException("Wubwob hasn't matched these earbuds to a layout it knows, so it only reads them")
         }
         return requests.withLock {
             for (timeout in timeoutsMs) {

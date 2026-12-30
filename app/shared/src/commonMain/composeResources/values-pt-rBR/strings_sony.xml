@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Fones Sony, português (Brasil): títulos dos ajustes que o Ruru mostra para eles (chave = vendor_ mais o id do controle), as opções e as notas. -->
+    <!-- Fones Sony, português (Brasil): títulos dos ajustes que o Wubwob mostra para eles (chave = vendor_ mais o id do controle), as opções e as notas. -->
     <string name="vendor_sony_ambient_level">Nível do som ambiente</string>
     <string name="vendor_sony_ambient_level_hint">Quanto do ambiente ao redor você ouve no Som ambiente</string>
     <string name="vendor_sony_focus_on_voice">Foco em vozes</string>
@@ -28,6 +28,6 @@
 
     <!-- Notas e problemas -->
     <string name="sony_note_experimental">Experimental: feito a partir de pesquisas publicadas e de um fone virtual, ainda não testado em aparelhos reais.</string>
-    <string name="sony_note_read_only">Experimental, somente leitura: estes fones Sony informam uma versão de protocolo que o Ruru não conhece, então ele só lê os ajustes.</string>
-    <string name="sony_v1_only">Estes fones Sony usam o protocolo antigo da Sony (MDR v1), que o Ruru não controla.</string>
+    <string name="sony_note_read_only">Experimental, somente leitura: estes fones Sony informam uma versão de protocolo que o Wubwob não conhece, então ele só lê os ajustes.</string>
+    <string name="sony_v1_only">Estes fones Sony usam o protocolo antigo da Sony (MDR v1), que o Wubwob não controla.</string>
 </resources>

@@ -40,15 +40,15 @@ object SoundcoreModelMapping {
 
     /** The model's layout is known but this state didn't match it, or the model is one Ruru only reads. */
     const val READ_ONLY_NOTE =
-        "Experimental, read-only: Ruru can't change these Soundcore settings (or they don't match the layout it knows), so it only reads them."
+        "Experimental, read-only: Wubwob can't change these Soundcore settings (or they don't match the layout it knows), so it only reads them."
 
     /** A model with no layout in the table: battery and firmware only. */
     const val BATTERY_ONLY_NOTE =
-        "Experimental, read-only: Ruru reads this Soundcore model's battery and firmware; its settings aren't mapped yet."
+        "Experimental, read-only: Wubwob reads this Soundcore model's battery and firmware; its settings aren't mapped yet."
 
     /** The state was a size or shape no layout fits. */
     const val UNREADABLE_NOTE =
-        "Experimental, read-only: these Soundcore headphones connected, but their state isn't a layout Ruru recognises, so nothing is shown or changed."
+        "Experimental, read-only: these Soundcore headphones connected, but their state isn't a layout Wubwob recognises, so nothing is shown or changed."
 
     fun modeIndex(mode: AmbientMode): Int = mode.wire
 

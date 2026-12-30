@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Soundcore のイヤホン・ヘッドホン、日本語: Ruru が表示する設定のタイトル（キー = vendor_ + コントロール ID）、選択肢、注意書き。 -->
+    <!-- Soundcore のイヤホン・ヘッドホン、日本語: Wubwob が表示する設定のタイトル（キー = vendor_ + コントロール ID）、選択肢、注意書き。 -->
     <string name="vendor_soundcore_anc">ノイズキャンセリング</string>
     <string name="vendor_soundcore_listening_mode">リスニングモード</string>
     <string name="vendor_soundcore_listening_mode_hint">ローカルサウンド: イヤホン内蔵の睡眠用サウンドを再生します。スマートフォンは不要です</string>
@@ -51,8 +51,8 @@
 
     <!-- 注意書きと問題 -->
     <string name="soundcore_note_experimental">実験的: 公開されている調査結果と仮想のヘッドセットをもとに作られており、実機ではまだ試していません。</string>
-    <string name="soundcore_note_read_only">実験的 (読み取り専用): Ruru はこの Soundcore の設定を変更できない（または既知のレイアウトと一致しない）ため、読み取りのみ行います。</string>
-    <string name="soundcore_note_battery_only">実験的 (読み取り専用): Ruru はこの Soundcore モデルの電池残量とファームウェアを読み取ります。設定はまだ対応していません。</string>
-    <string name="soundcore_note_unreadable">実験的 (読み取り専用): この Soundcore のヘッドホンは接続しましたが、状態が Ruru の知るレイアウトと一致しないため、何も表示も変更もしません。</string>
-    <string name="soundcore_unknown_model">この Soundcore のヘッドホンが送った状態は、Ruru が操作できるどのモデルとも一致しませんでした。</string>
+    <string name="soundcore_note_read_only">実験的 (読み取り専用): Wubwob はこの Soundcore の設定を変更できない（または既知のレイアウトと一致しない）ため、読み取りのみ行います。</string>
+    <string name="soundcore_note_battery_only">実験的 (読み取り専用): Wubwob はこの Soundcore モデルの電池残量とファームウェアを読み取ります。設定はまだ対応していません。</string>
+    <string name="soundcore_note_unreadable">実験的 (読み取り専用): この Soundcore のヘッドホンは接続しましたが、状態が Wubwob の知るレイアウトと一致しないため、何も表示も変更もしません。</string>
+    <string name="soundcore_unknown_model">この Soundcore のヘッドホンが送った状態は、Wubwob が操作できるどのモデルとも一致しませんでした。</string>
 </resources>

@@ -77,7 +77,7 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Ruru"
             packageVersion = ruruVersion
-            description = "Ruru, the owl that runs your headphones"
+            description = "Wubwob"
             vendor = "Langkurst"
             copyright = "Copyright (c) 2026 Langkurst and Earshot contributors. Code under the MIT licence, 3D goose under LICENSE-GOOSE.md."
             licenseFile.set(rootProject.file("LICENSE"))
@@ -89,7 +89,7 @@ compose.desktop {
             appResourcesRootDir.set(project.layout.projectDirectory.dir("resources"))
 
             windows {
-                menuGroup = "Ruru"
+                menuGroup = "Wubwob"
                 perUserInstall = true
                 shortcut = true
                 dirChooser = true
@@ -97,7 +97,7 @@ compose.desktop {
                 iconFile.set(rootProject.file("art/ruru.ico"))
                 // Double-clicking a .ruru-eq file opens Ruru on "Add this profile?" (the MSI registers this; the setup program
                 // from packaging/windows registers the same file type and the ruru:// links for the person who installs it).
-                fileAssociation("application/x-ruru-eq", "ruru-eq", "Ruru equaliser profile", rootProject.file("art/ruru.ico"))
+                fileAssociation("application/x-ruru-eq", "ruru-eq", "Wubwob equaliser profile", rootProject.file("art/ruru.ico"))
             }
             macOS {
                 bundleID = "io.github.langkurst.ruru"
@@ -115,12 +115,12 @@ compose.desktop {
                 infoPlist {
                     extraKeysRawXml = """
                         <key>NSBluetoothAlwaysUsageDescription</key>
-                        <string>Ruru talks to your headphones over Bluetooth to show and change their settings.</string>
+                        <string>Wubwob talks to your headphones over Bluetooth to show and change their settings.</string>
                         <key>CFBundleDocumentTypes</key>
                         <array>
                             <dict>
                                 <key>CFBundleTypeName</key>
-                                <string>Ruru equaliser profile</string>
+                                <string>Wubwob equaliser profile</string>
                                 <key>CFBundleTypeRole</key>
                                 <string>Viewer</string>
                                 <key>LSHandlerRank</key>
@@ -139,7 +139,7 @@ compose.desktop {
                                 <key>UTTypeIdentifier</key>
                                 <string>io.github.langkurst.ruru.eq</string>
                                 <key>UTTypeDescription</key>
-                                <string>Ruru equaliser profile</string>
+                                <string>Wubwob equaliser profile</string>
                                 <key>UTTypeIconFile</key>
                                 <string>Ruru.icns</string>
                                 <key>UTTypeConformsTo</key>
@@ -164,7 +164,7 @@ compose.desktop {
                         <array>
                             <dict>
                                 <key>CFBundleURLName</key>
-                                <string>Ruru equaliser profile link</string>
+                                <string>Wubwob equaliser profile link</string>
                                 <key>CFBundleURLSchemes</key>
                                 <array>
                                     <string>ruru</string>
@@ -183,8 +183,8 @@ compose.desktop {
                 menuGroup = "AudioVideo"
                 // .ruru-eq files open in Ruru. The second line adds x-scheme-handler/ruru to the menu entry's MimeType, which is how
                 // a Linux desktop knows ruru:// links are Ruru's (the extension in it is only a name jpackage needs).
-                fileAssociation("application/x-ruru-eq", "ruru-eq", "Ruru equaliser profile", rootProject.file("art/ruru.png"))
-                fileAssociation("x-scheme-handler/ruru", "ruru-link", "Ruru equaliser profile link", rootProject.file("art/ruru.png"))
+                fileAssociation("application/x-ruru-eq", "ruru-eq", "Wubwob equaliser profile", rootProject.file("art/ruru.png"))
+                fileAssociation("x-scheme-handler/ruru", "ruru-link", "Wubwob equaliser profile link", rootProject.file("art/ruru.png"))
             }
         }
     }
@@ -345,7 +345,7 @@ tasks.matching { it.name == "createDistributable" || it.name == "createReleaseDi
 // (installs nothing). See HandoverCheck.kt for the arguments.
 tasks.register<JavaExec>("handoverCheck") {
     group = "ruru"
-    description = "Time Ruru's close and check a detached child survives it (installs nothing)"
+    description = "Time Wubwob's close and check a detached child survives it (installs nothing)"
     mainClass.set("io.github.langkurst.ruru.desktop.HandoverCheckKt")
     classpath = sourceSets["main"].runtimeClasspath
 }

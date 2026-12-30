@@ -79,7 +79,7 @@ class WindowsHeadsetPlatform(
         val path = candidate.key.removePrefix("hid:")
         val found = hidList().firstOrNull { it.path == path } ?: throw IOException("${candidate.name} is no longer plugged in")
         if (found.collection.ids != route.ids) throw IOException("${candidate.name} is not the USB headset this link was made for")
-        if (!hid.offers(found.collection)) throw IOException("${candidate.name} is not a USB headset Ruru drives")
+        if (!hid.offers(found.collection)) throw IOException("${candidate.name} is not a USB headset Wubwob drives")
         return HidReportTransport(hidOpen(found))
     }
 

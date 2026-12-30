@@ -44,7 +44,7 @@ sealed class BackupImport {
 object Backup {
     const val VERSION = 1
 
-    private const val NOT_A_BACKUP = "This is not a Ruru backup file."
+    private const val NOT_A_BACKUP = "This is not a Wubwob backup file."
 
     /** The file text for [values]; keys outside [keys] and values of the wrong type are dropped. */
     fun encode(values: Map<String, Any>, keys: List<BackupKey> = BackupKeys.all, app: String = RURU_VERSION): String {
@@ -64,7 +64,7 @@ object Backup {
         if (root["ruru"] != "backup") return BackupImport.Invalid(listOf(NOT_A_BACKUP))
         val version = root["version"]
         if (version != 1.0) {
-            return BackupImport.Invalid(listOf("This backup is from a different version of Ruru (file version ${version ?: "missing"}, expected $VERSION)."))
+            return BackupImport.Invalid(listOf("This backup is from a different version of Wubwob (file version ${version ?: "missing"}, expected $VERSION)."))
         }
         val settings = root["settings"] as? Map<*, *> ?: return BackupImport.Invalid(listOf("The backup has no settings."))
         val known = keys.associateBy { it.key }

@@ -308,7 +308,7 @@ class LinuxPipeWireEqBackendTest {
         system.defaultName = "bluez_output.AA_BB_CC_DD_EE_01.1" // chosen in the sound settings
         val before = system.setDefaults.size
         b.off()
-        assertEquals(before, system.setDefaults.size, "Ruru must not override a later choice")
+        assertEquals(before, system.setDefaults.size, "Wubwob must not override a later choice")
         assertEquals("bluez_output.AA_BB_CC_DD_EE_01.1", system.defaultName)
         assertNotNull(system.children.firstOrNull())
         assertTrue(system.children.none { it.alive })

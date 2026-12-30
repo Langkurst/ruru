@@ -34,7 +34,7 @@ object Installer {
             val script = scriptDir.resolve(MAC_SCRIPT)
             InstallPlan(listOf("/bin/sh", script.toString()), MAC_SCRIPT, macScript(file, kind.bundle, waitFor))
         }
-        InstallKind.Other -> throw IllegalStateException("This copy of Ruru can't install updates by itself")
+        InstallKind.Other -> throw IllegalStateException("This copy of Wubwob can't install updates by itself")
     }
 
     /** cmd lines that wait (about 20 s at most) for each process in [pids] to end, then a second for its launcher to let go of Ruru.exe. */
@@ -59,7 +59,7 @@ object Installer {
      */
     internal fun setupScript(setup: Path, waitFor: List<Long>): String = (listOf(
         "@echo off",
-        "rem Waits for Ruru to close, then runs the setup program, which opens the new Ruru when it is done.",
+        "rem Waits for Wubwob to close, then runs the setup program, which opens the new Wubwob when it is done.",
     ) + waitLines(waitFor) + listOf(
         "cd /d \"%TEMP%\"",
         "\"${cmd(setup)}\" ${SETUP_FLAGS.joinToString(" ")}",
@@ -68,7 +68,7 @@ object Installer {
     /** A per-user MSI upgrades without an administrator. msiexec doesn't make cmd wait, so `start /wait` does. */
     internal fun msiScript(msi: Path, appExe: Path, waitFor: List<Long> = emptyList()): String = (listOf(
         "@echo off",
-        "rem Waits for Ruru to close, installs the new version, opens Ruru again.",
+        "rem Waits for Wubwob to close, installs the new version, opens Wubwob again.",
     ) + waitLines(waitFor) + listOf(
         "start \"\" /wait msiexec /i \"${cmd(msi)}\" /qn /norestart",
         "start \"\" \"${cmd(appExe)}\"",
