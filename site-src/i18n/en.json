@@ -3,7 +3,7 @@
   "_htmlLang": "en-NZ",
 
   "meta.title": "Ruru: change your noise cancelling from your computer",
-  "meta.description": "Change your noise cancelling and sound from your computer while a goose dances. Tested on the Bose QC Ultra Headphones. Experimental on Sony, Sennheiser, Soundcore, JBL, Skullcandy and Logitech.",
+  "meta.description": "Change your noise cancelling and sound from your computer, and share your sound settings with other owners. Tested on the Bose QC Ultra Headphones. Experimental on Sony, Sennheiser, Soundcore, JBL, Skullcandy and Logitech.",
 
   "nav.compare": "Compare",
   "nav.privacy": "Privacy",
@@ -14,8 +14,8 @@
   "nav.support": "Support on Ko-fi",
   "lang.label": "Language",
 
-  "intro.h1a": "Change your noise cancelling from your computer while a goose dances.",
-  "intro.sub": "Ruru lets you change your noise cancelling and sound without picking up your phone, and share the sound settings you like. The goose dancing on the dial is called Gorbert. For 2027, I'm planning for your headphones to switch by themselves when a call starts.",
+  "intro.h1a": "Change your noise cancelling from your computer, and share your sound settings with other owners.",
+  "intro.sub": "Ruru lets you change your noise cancelling and sound without picking up your phone. In the Library you can search equaliser settings by make and model, upvote the ones you like and add your own. The goose dancing on the dial is called Gorbert. For 2027, I'm planning for your headphones to switch by themselves when a call starts.",
   "intro.join": "Join the waiting list",
   "hero.alt": "A black and white goose wearing headphones, dancing on a volume knob inside a ring of orange lights",
   "hero.play": "Play the noise",

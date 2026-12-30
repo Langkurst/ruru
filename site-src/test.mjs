@@ -105,7 +105,7 @@ for (const rel of pages) {
   const share = fs.readFileSync(new URL('../site/eq/share.js', import.meta.url), 'utf8');
   check('share a profile: a blocked check says so and can be asked for again', /s\.onerror = \(\) => \{[^}]*scriptAsked = false;[^}]*say\(/.test(share));
   check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/night-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
-  check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Change your noise cancelling from your computer while a goose dances</.test(page));
+  check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Change your noise cancelling from your computer, and share your sound settings with other owners</.test(page));
   check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Ruru, and I won’t share it\./.test(page));
   check('waiting list: a missed question and the thank-you are scrolled into view', /show\(gap\[0\]/.test(js) && /show\(f,'center'\)/.test(js));
 }
