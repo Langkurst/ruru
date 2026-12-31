@@ -52,7 +52,13 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
 
 The waiting list is a form on [the website](https://ruru-app.pages.dev/waitlist/), and the app has no part in it.
 
-- If you join, the website keeps your email address, your headphones, your answers and the time you joined, in a
-  Cloudflare database, until you ask for them to be deleted.
-- The email address is used only to send you information about Ruru. Reply to any of those emails to be taken off the list.
-- A scrambled code made from your IP address is also kept for a short time, to stop repeated tries.
+- If you join, your browser locks your email address, your headphones and your answers before it sends them. The
+  website keeps them locked in a Cloudflare database and has no way to open them. Only the maker has the keys. If you
+  pick a package afterwards, that is locked and kept the same way.
+- Next to each sign-up the website keeps the day you joined and a scrambled code made from your email address, so
+  nobody ends up on the list twice.
+- The email address is used only to send you news about Ruru. When that happens, an email service has to see the
+  address to deliver it.
+- A scrambled code made from your IP address caps how many times one connection can try in a day. It stays until the
+  first sign-up of the next day.
+- Sign-ups are deleted after about 18 months. To be taken off sooner, email uvostudio+ruru@protonmail.com.
