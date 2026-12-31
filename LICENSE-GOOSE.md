@@ -15,6 +15,8 @@ The files are:
 - `app/shared/src/commonMain/composeResources/files/night/gorbert-disco.look` and `gorbert.webp`: the goose's shape, clothes and colours in the app
 - the `.dance` files in `app/shared/src/commonMain/composeResources/files/night/`: its movements in the app
 - `app/shared/src/desktopTest/resources/gorbert/`: its shape again, for the tests
+- `site/img/night/`: the film and pictures of the goose on the website, and the first goose's shape there
+- `packaging/windows/goose.bmp`: its picture in the Windows setup
 
 The MIT licence does not cover these files.
 
