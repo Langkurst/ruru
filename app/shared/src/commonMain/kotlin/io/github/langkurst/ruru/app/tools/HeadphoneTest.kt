@@ -184,6 +184,8 @@ data class TestUi(
     val canTry: Boolean = false,
     /** These are the demo headphones: a result of them is never sent. */
     val pretend: Boolean = false,
+    /** Test my headphones was pressed on another page: the panel scrolls itself into view, then says so with [HeadphoneTest.arrived]. */
+    val arriving: Boolean = false,
 ) {
     val busy: Boolean get() = phase != TestPhase.Idle && phase != TestPhase.Ready
 }
@@ -260,6 +262,19 @@ class HeadphoneTest(
             }
         }
     }
+
+    /**
+     * Test my headphones was pressed somewhere other than the panel. With nothing on the panel yet that press is the first test,
+     * so the person doesn't have to press a second button of the same name when they get there. A result that is already showing
+     * stays. Like [look], it only reads.
+     */
+    fun open() {
+        current.update { it.copy(arriving = true) }
+        if (current.value.result == null) look()
+    }
+
+    /** The panel is in view. */
+    fun arrived() = current.update { it.copy(arriving = false) }
 
     /** The first test. It reads what the headphones report and changes nothing. */
     fun look() {

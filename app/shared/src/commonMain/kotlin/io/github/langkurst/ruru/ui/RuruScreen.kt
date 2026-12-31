@@ -228,7 +228,8 @@ fun RuruScreen(
         test.watch()
         onDispose { if (givenTest == null) test.close() }
     }
-    val goToTest = remember(model) { { model.openTools() } }
+    // A press of Test my headphones on another page is the test's first press: it goes to the panel and the look starts there.
+    val goToTest = remember(model, test) { { model.openTools(); test.open() } }
     val openTest: (() -> Unit)? = if (available.shows(DeskPage.Tools) && state.phase == Phase.Connected && hasTest(state.headset)) goToTest else null
     CompositionLocalProvider(LocalHeadphoneTest provides test, LocalOpenTest provides openTest, LocalOwlReactions provides owlReactions, LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night).then(modifier)) {

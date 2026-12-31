@@ -198,6 +198,11 @@ class NetworkGuardTest {
             assertTrue(!Regex("""TransportTestSender|LibraryTransport|createHeadphoneTest""").containsMatchIn(text), "$tool never sends")
         }
         val model = sources().single { it.name == "HeadphoneTest.kt" }.readText()
+        // A Test my headphones button on another page starts the first test. The screen wires it, and it reads and sends nothing.
+        val openers = sources().filter { Regex("""\btest(\.|::)open\b""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("RuruScreen.kt"), openers)
+        val open = model.substringAfter("fun open()").substringBefore("fun look()")
+        assertTrue(listOf("sender.", "send(", "tryChanges", "takeBack").none { it in open }, "a press on another page only looks")
         // Following the connection (which starts by itself) never sends anything to the list.
         assertTrue("sender." !in model.substringAfter("fun watch()").substringBefore("fun look()"))
         // The model is made by the screen, over the one transport.

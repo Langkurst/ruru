@@ -136,6 +136,24 @@ class HeadphoneTestTest {
     }
 
     @Test
+    fun `a press on another page is the first test, and a result that is showing stays`() {
+        val h = FakeHeadset()
+        val sender = FakeSender()
+        val t = test(h, sender)
+        t.open()
+        val first = t.await("looked") { it.phase == TestPhase.Ready }
+        assertTrue(first.arriving, "the panel is told to come into view")
+        assertEquals(1, first.result!!.answered)
+        t.arrived()
+        assertFalse(t.ui.value.arriving)
+        // Coming back while a result is on the panel only shows it again, so the second test's answers are not thrown away.
+        t.open()
+        assertTrue(t.ui.value.result === first.result && t.ui.value.phase == TestPhase.Ready && t.ui.value.arriving)
+        assertEquals(emptyList(), h.sent)
+        assertEquals(emptyList(), sender.bodies)
+    }
+
+    @Test
     fun `nothing is uploaded until Send and then only the fields on the screen`() {
         val sender = FakeSender()
         val settings = MemorySettingsStore()

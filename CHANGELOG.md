@@ -5,6 +5,7 @@
 ### Test my headphones
 
 - A new button on the Tools page (More on a phone) looks at what your headphones can do and shows you the result. It changes nothing.
+- The Tested or Experimental label beside your headphones' name offers the same test. One press there runs it and takes you to the result.
 - If you like, press Send to add the result to the public list on the website. The list shows how many people have tested each model and
   whether their results match. Nothing is sent before you press Send, and Take it back removes your result.
 - There's a second test for anyone who wants to help more. Ruru changes the listening mode, bass and volume, one at a time, asks if you

@@ -14,10 +14,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalUriHandler
@@ -28,8 +33,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.Feature
-import io.github.langkurst.ruru.app.tools.Heard
 import io.github.langkurst.ruru.app.tools.HeadphoneTest
+import io.github.langkurst.ruru.app.tools.Heard
 import io.github.langkurst.ruru.app.tools.TestAnswer
 import io.github.langkurst.ruru.app.tools.TestPart
 import io.github.langkurst.ruru.app.tools.TestPhase
@@ -58,7 +63,10 @@ import org.jetbrains.compose.resources.stringResource
 /** The app's "Test my headphones". The screen makes one; a test or a snapshot can provide its own. */
 val LocalHeadphoneTest = staticCompositionLocalOf<HeadphoneTest?> { null }
 
-/** Goes to the page the test is on; null while there is nothing to test. It changes with the connection, so only its readers redraw for it. */
+/**
+ * Test my headphones, for a button on any other page: it goes to the panel and, with no result there yet, starts the first test.
+ * Null while there is nothing to test. It changes with the connection, so only its readers redraw for it.
+ */
 internal val LocalOpenTest = compositionLocalOf<(() -> Unit)?> { null }
 
 /** Every headset Ruru talks to can be tested, and one it only reads the battery of can say that much. */
@@ -74,7 +82,21 @@ internal fun TestPanel(state: AppState, test: HeadphoneTest) {
     val c = Ruru.colors
     val ui = test.ui.collectAsState().value
     val result = ui.result
-    Panel(stringResource(Res.string.ht_title), Modifier.cardMaxWidth(620.dp)) {
+    // On a phone the panel is far down More, so a press on another page scrolls to it: once on arriving, and again when the result
+    // has made it taller, so Send is on the screen without a search for it.
+    val inView = remember { BringIntoViewRequester() }
+    LaunchedEffect(ui.arriving, ui.phase == TestPhase.Looking) {
+        if (ui.arriving) {
+            try {
+                withFrameNanos { }
+                inView.bringIntoView()
+            } finally {
+                // Also when the person scrolls away in the middle: the page is theirs again and isn't pulled back later.
+                if (ui.phase != TestPhase.Looking) test.arrived()
+            }
+        }
+    }
+    Panel(stringResource(Res.string.ht_title), Modifier.cardMaxWidth(620.dp).bringIntoViewRequester(inView)) {
         Hint(stringResource(Res.string.ht_text), big = true)
         Spacer(Modifier.height(4.dp))
         Hint(stringResource(Res.string.ht_note))

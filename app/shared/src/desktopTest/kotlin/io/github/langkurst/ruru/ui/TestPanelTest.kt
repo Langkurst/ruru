@@ -93,6 +93,11 @@ class TestPanelTest {
         return nodes(scene).firstOrNull { it.config.getOrNull(SemanticsActions.OnClick) != null && holds(it) }
     }
 
+    /** The Tested or Experimental label beside the headphones' name. It opens the note that offers the test. */
+    private fun chip(scene: ImageComposeScene): SemanticsNode? = nodes(scene).firstOrNull { n ->
+        n.config.getOrNull(SemanticsActions.OnClick) != null && n.config.getOrNull(SemanticsProperties.ContentDescription)?.any { it == "Tested" || it == "Experimental" } == true
+    }
+
     private fun press(text: String, scene: ImageComposeScene) {
         val node = button(text, scene) ?: error("no button '$text' in ${texts(scene)}")
         node.config.getOrNull(SemanticsActions.OnClick)!!.action!!()
@@ -111,13 +116,13 @@ class TestPanelTest {
     }
 
     /** Runs [block] on a drawing thread over [content]; skipped where Skia is missing, as in the other screen tests. */
-    private fun drawn(width: Int, content: @androidx.compose.runtime.Composable () -> Unit, block: (ImageComposeScene) -> Unit) {
+    private fun drawn(width: Int, content: @androidx.compose.runtime.Composable () -> Unit, height: Int = 2600, block: (ImageComposeScene) -> Unit) {
         Locale.setDefault(Locale.ENGLISH)
         val ui = uiThread()
         try {
             ui.submit {
                 val scene = try {
-                    ImageComposeScene(width = width, height = 2600, density = Density(1f), coroutineContext = ui.asCoroutineDispatcher()) { RuruTheme(dark = true) { content() } }
+                    ImageComposeScene(width = width, height = height, density = Density(1f), coroutineContext = ui.asCoroutineDispatcher()) { RuruTheme(dark = true) { content() } }
                 } catch (e: UnsatisfiedLinkError) {
                     println("skipped: no native Skia here (${e.message})")
                     return@submit
@@ -168,6 +173,40 @@ class TestPanelTest {
             }
         } finally {
             scope.cancel()
+        }
+    }
+
+    @Test
+    fun `one press on another page runs the test and brings what it found onto the screen`() {
+        for (wide in listOf(true, false)) {
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            val model = AppModel(UnsupportedPlatform("test"), scope, startInDemo = true)
+            model.start()
+            try {
+                runBlocking { withTimeout(20_000) { model.controller.value.state.first { it.phase == Phase.Connected && it.headset.info?.modelName != null } } }
+                val test = HeadphoneTest(model.controller.value, MemorySettingsStore(), Sender(), "0.3.9")
+                val where = if (wide) "wide" else "narrow"
+                // A window as low as a phone held upright: on a phone the panel starts far below the fold of More.
+                drawn(if (wide) 1100 else 400, { CompositionLocalProvider(LocalHeadphoneTest provides test) { RuruScreen(model, "0.3.9") } }, height = 800) { scene ->
+                    scene.until("$where shows the label") { chip(scene) != null }
+                    assertTrue(button("Test my headphones", scene) == null, "$where: the first page has no test button until the label is opened")
+                    chip(scene)!!.config.getOrNull(SemanticsActions.OnClick)!!.action!!()
+                    scene.until("$where offers the test under the label") { button("Test my headphones", scene) != null }
+                    press("Test my headphones", scene)
+                    // No second press: the look has started, and its result scrolls into view.
+                    scene.until("$where found something") { "What it found" in it }
+                    scene.until("$where scrolled to it") {
+                        val found = nodes(scene).first { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString("") { it.text } == "What it found" }.boundsInRoot
+                        found.height > 0f && found.top >= 0f && found.bottom <= 800f
+                    }
+                    // The scroll is asked for once: afterwards the page stays where the person puts it.
+                    scene.until("$where finished arriving") { !test.ui.value.arriving }
+                }
+                test.close()
+            } finally {
+                model.stop()
+                scope.cancel()
+            }
         }
     }
 
