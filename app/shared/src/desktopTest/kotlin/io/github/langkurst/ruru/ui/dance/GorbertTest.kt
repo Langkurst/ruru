@@ -1,7 +1,11 @@
 package io.github.langkurst.ruru.ui.dance
 
 import io.github.langkurst.ruru.ui.res.Res
+import androidx.compose.ui.graphics.asComposeCanvas
 import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.decodeToImageBitmap
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.Surface
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.abs
@@ -56,6 +60,37 @@ class GorbertTest {
             assertTrue(mesh.indices % 3 == 0 && mesh.indices <= mesh.index.size)
         }
         assertTrue(most < 65536 && most > look.points, "$most points")
+    }
+
+    /** Made at twice the size and shown at half, he stands in the same place as when he is made at the size on show. */
+    @Test
+    fun twiceTheSizeShownAtHalfLandsWhereTheSmallOneDoes() {
+        val picture = file("gorbert.webp").decodeToImageBitmap()
+        val pixels = IntArray(picture.width * picture.height); picture.readPixels(pixels)
+        val painter = meshPainter(pixels, picture.width, picture.height)
+        assertTrue(painter.doubles)
+        val model = GorbertModel(look, picture.width, picture.height); val list = model.mesh()
+        /** Left, top, right and bottom of what was painted, and how many dots are not fully solid or clear. */
+        fun painted(twice: Boolean): IntArray {
+            val surface = Surface.makeRasterN32Premul(300, 400)
+            surface.canvas.translate(150f, 368f)
+            disco.pose(40f, bones); model.draw(bones, if (twice) 190f else 95f, list, fine = false)
+            if (twice) surface.canvas.scale(.5f, .5f)
+            painter.paint(surface.canvas.asComposeCanvas(), list, if (twice) .5f else 1f)
+            val map = Bitmap().also { it.allocN32Pixels(300, 400); surface.readPixels(it, 0, 0) }
+            val box = intArrayOf(300, 400, 0, 0, 0)
+            for (y in 0 until 400) for (x in 0 until 300) {
+                val a = map.getColor(x, y) ushr 24
+                if (a > 127) { box[0] = minOf(box[0], x); box[1] = minOf(box[1], y); box[2] = maxOf(box[2], x); box[3] = maxOf(box[3], y) }
+                if (a in 8..247) box[4]++
+            }
+            return box
+        }
+        val small = painted(false); val twice = painted(true)
+        for (i in 0..3) assertTrue(abs(small[i] - twice[i]) <= 2, "side $i is at ${small[i]} small and ${twice[i]} made twice the size")
+        assertTrue(small[2] - small[0] in 150..290 && small[3] - small[1] in 250..390, "he is ${small[2] - small[0]} by ${small[3] - small[1]}")
+        // Shrinking smooths the edges inside him too, so more dots end up between solid and clear.
+        assertTrue(twice[4] > small[4], "${twice[4]} soft dots made twice the size, ${small[4]} small")
     }
 
     @Test

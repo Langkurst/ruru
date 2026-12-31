@@ -13,6 +13,9 @@
   describe the old white goose until his other dances are made.
 - His edges are smoother where one part of him lies over another, such as his neck over his collar, and his feathers no longer sparkle when
   he is drawn small. A device that can't keep up gives up the smoother edges first.
+- He has a finer model and a sharper picture, with fur, feathers and the shine on his belt and collar taken from his film. On a computer he is drawn at
+  twice the size and shown at half, which smooths every edge. A computer that can't keep up, or one in low hardware mode, draws him at the size on show.
+  Each installer is about 0.23 MB bigger for it.
 - A white goose with headphones now stands on the Sound page, drawn live in 3D. While a song plays it listens, and now and then it dances. Its face has
   nothing to do with it.
 - Eight dances: drum and bass, hardstyle, house, hip hop, metal, disco, lo-fi and pop. When your music player says the genre, the dance fits it. For any

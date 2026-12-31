@@ -191,7 +191,10 @@ private class Stage(private val model: GorbertModel, private val painter: MeshPa
         turn.unlock()
     }
 
-    fun paint(canvas: UiCanvas) { if (front.vertices > 0) painter.paint(canvas, front) }
+    /** Whether he can be made at twice the size and shown smaller, which smooths every edge. */
+    val doubles get() = painter.doubles
+
+    fun paint(canvas: UiCanvas, shrink: Float) { if (front.vertices > 0) painter.paint(canvas, front, shrink) }
 }
 
 /** Where the goose stands on the dial: the size of the model, and the place of the feet. */
@@ -248,8 +251,10 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
                 val now = act; val size = unit; val live = moving
                 withContext(Dispatchers.Default) {
                     if (live) dancer.step(seconds, now) else dancer.still(now)
-                    // The soft edges inside his outline are the first thing a slow device gives up.
-                    on.fill(dancer.pose, size, keeper.pace == Pace.Best)
+                    // Twice the size, or the soft edges inside his outline, is the first thing a slow device gives up.
+                    // Where he can be made at twice the size, that smooths the edges inside his outline too, so they need no strips of their own.
+                    val fine = keeper.pace == Pace.Best
+                    if (fine && on.doubles) on.fill(dancer.pose, size * 2, false) else on.fill(dancer.pose, size, fine)
                 }
             }
             fun show() { on.swap(); stage = on; frame.intValue++ }
@@ -290,7 +295,7 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
             val k = if (on.shownUnit > 0f) gooseUnit(room) / on.shownUnit else 1f
             withTransform({ translate(room.centre.x, gooseFeet(room)); scale(k, k, Offset.Zero) }) {
                 shadow(on.shownUnit, on.shownLean, on.shownLift)
-                drawIntoCanvas(on::paint)
+                drawIntoCanvas { on.paint(it, k) }
             }
         }
         if (!still) {

@@ -23,7 +23,14 @@ internal class Mesh(room: Int, corners: Int) {
 
 /** Paints a [Mesh] from one picture. Each system has a call that takes a whole list of triangles at once, so a frame of the goose is one drawing step. */
 internal interface MeshPainter {
-    fun paint(canvas: Canvas, mesh: Mesh)
+    /**
+     * Whether a list made at twice the size can be painted into a layer of its own and shrunk: every edge inside him is then smoothed, which the
+     * soft strips alone can't do where one piece of him crosses another.
+     */
+    val doubles: Boolean get() = false
+
+    /** [shrink] is how much smaller than the list he is shown: 1 for a list made at the size on show, a half for one made at twice the size. */
+    fun paint(canvas: Canvas, mesh: Mesh, shrink: Float = 1f)
 }
 
 /** [pixels] are the picture's colours, alpha first and not multiplied in. */

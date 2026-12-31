@@ -18,7 +18,7 @@ internal actual fun meshPainter(pixels: IntArray, width: Int, height: Int): Mesh
     return object : MeshPainter {
         private var page: Bitmap? = null
 
-        override fun paint(canvas: Canvas, mesh: Mesh) {
+        override fun paint(canvas: Canvas, mesh: Mesh, shrink: Float) {
             val target = canvas.nativeCanvas
             // Android 9 can't draw triangles with the graphics chip: there they are drawn into a picture first.
             if (Build.VERSION.SDK_INT >= 29 || !target.isHardwareAccelerated) triangles(target, mesh) else drawn(target, mesh)
