@@ -195,7 +195,7 @@ internal fun rememberHearing(state: AppState, controller: HeadsetController, pro
         else -> null
     }
     val own = when {
-        full && proUi != null -> fullBefore ?: if (preview == null) ownBands(proUi.eq) else null
+        full -> fullBefore ?: if (preview == null) ownBands(proUi.eq) else null
         ownEq != null -> (d?.before ?: ownEq).let { EqProfiles.deviceBands(it.bass, it.mid, it.treble) }
         else -> null
     }
@@ -204,7 +204,7 @@ internal fun rememberHearing(state: AppState, controller: HeadsetController, pro
         device.putBack()
     }
     val keep: () -> Unit = {
-        if (preview != null && proEq != null && proUi != null) {
+        if (preview != null && proEq != null) {
             proEq.keepPreview { code, title ->
                 // A full list of saved sounds asks which one to replace, and that question is on the Equaliser page: the card leads there.
                 if (proUi.presets.isFull) {
@@ -225,7 +225,7 @@ internal fun rememberHearing(state: AppState, controller: HeadsetController, pro
         kept = null
         when {
             now?.code == p.code -> putBack()
-            full && proEq != null && proUi != null -> {
+            full -> {
                 device.putBack()
                 if (proUi.preview == null) fullBefore = ownBands(proUi.eq)
                 proEq.startPreview(p.code, p.title)

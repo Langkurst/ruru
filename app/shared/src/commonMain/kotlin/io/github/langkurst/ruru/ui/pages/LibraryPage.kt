@@ -1050,7 +1050,7 @@ private fun ProfileRow(
         val soft = c.lineSoft
         val pane = LocalPaneWidth.current
         val roomForCurve = pane == 0.dp || pane >= 560.dp
-        val tags = p.tags.joinToString(", ") { tagLabel(it) }
+        val tags = p.tags.map { tagLabel(it) }.joinToString(", ")
         Column(
             Modifier
                 .fillMaxWidth()
