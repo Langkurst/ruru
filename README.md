@@ -193,4 +193,6 @@ their owners. Ruru uses the names only to say which headphones it works with.
 
 ## Licence
 
-MIT. See [LICENSE](LICENSE).
+The code is MIT. See [LICENSE](LICENSE).
+
+Gorbert the goose is separate. His model, dances and pictures are covered by [LICENSE-GOOSE.md](LICENSE-GOOSE.md) and can't be reused in other projects.
