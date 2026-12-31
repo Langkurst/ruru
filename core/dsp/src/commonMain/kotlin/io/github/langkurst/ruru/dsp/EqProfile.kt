@@ -64,11 +64,16 @@ data class EqProfile(
     fun toCode(): String = EqProfileCodec.CODE_PREFIX + Base64.UrlSafe.withPadding(PaddingOption.ABSENT).encode(toJson().encodeToByteArray())
 
     companion object {
-        /** "Sony WH-1000XM5": the maker in front unless the model already starts with it. */
+        /**
+         * "Sony WH-1000XM5": the maker in front unless the model already starts with it. The library's general profiles are filed
+         * under maker "Any", model "All headphones": they were made on no headphones in particular, so they have no such line
+         * (it read "Any All headphones", and adding one warned that it was made on other headphones).
+         */
         fun madeOnText(maker: String?, model: String?): String? {
             val mk = maker?.trim()?.takeIf { it.isNotEmpty() }
             val md = model?.trim()?.takeIf { it.isNotEmpty() }
             return when {
+                mk.equals("Any", ignoreCase = true) && md.equals("All headphones", ignoreCase = true) -> null
                 mk == null -> md
                 md == null -> mk
                 md.startsWith(mk, ignoreCase = true) -> md

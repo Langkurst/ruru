@@ -138,12 +138,18 @@ private object GooseKit {
     var stage: Stage? = null
         private set
 
+    private suspend fun dance(name: String) = GorbertDance(Res.readBytes("files/night/$name.dance"))
+
     suspend fun open(): Stage? = stage ?: withContext(Dispatchers.Default) {
         runCatching {
-            val picture = Res.readBytes("files/night/goose.webp").decodeToImageBitmap()
+            val picture = Res.readBytes("files/night/gorbert.webp").decodeToImageBitmap()
             val pixels = IntArray(picture.width * picture.height)
             picture.readPixels(pixels)
-            Stage(GooseModel(Res.readBytes("files/night/goose.bin")), meshPainter(pixels, picture.width, picture.height))
+            Stage(
+                GorbertModel(GorbertLook(Res.readBytes("files/night/gorbert-disco.look")), picture.width, picture.height),
+                meshPainter(softRim(pixels, picture.width, picture.height), picture.width, picture.height),
+                GorbertMoves(dance("standing"), dance("listening"), dance("disco"), dance("nod-off"), dance("sleeping")),
+            )
         }.getOrNull()
     }?.also { stage = it }
 }
@@ -151,34 +157,44 @@ private object GooseKit {
 /** Whether low hardware mode came on by itself in this run. */
 internal val gooseSlowed: Boolean get() = GooseKit.keeper.slowed
 
-/** The goose with its picture, and two lists: one is filled off the UI thread while the other is on show. */
-private class Stage(private val model: GooseModel, private val painter: MeshPainter) {
+/** Gorbert with his picture and dances, and two lists: one is filled off the UI thread while the other is on show. */
+private class Stage(private val model: GorbertModel, private val painter: MeshPainter, private val moves: GorbertMoves) {
     private var back = model.mesh()
     private var front = model.mesh()
     private var backUnit = 0f
-    private val backPose = FloatArray(Pose.COUNT)
+    private var backLean = 0f
+    private var backLift = 0f
     private val turn = Mutex()
+
+    /** A page's own dancer: two pages may show him at different moments. */
+    fun dancer() = GorbertDancer(moves)
 
     /** The size of the frame on show, to stretch it for the moment it takes to draw one for a card that changed size. */
     var shownUnit = 0f
         private set
 
-    /** The pose on show; the dancer's own is already the next one. */
-    val shownPose = FloatArray(Pose.COUNT)
+    /** Where the feet are in the frame on show, and how far off the floor: the dancer's own pose is already the next one. */
+    var shownLean = 0f
+        private set
+    var shownLift = 0f
+        private set
 
     /** One at a time: a page that is closing may still be at its last frame when the next one starts. */
-    suspend fun fill(pose: FloatArray, unit: Float) = turn.withLock { model.draw(pose, unit, back); backUnit = unit; pose.copyInto(backPose) }
+    suspend fun fill(pose: FloatArray, unit: Float, fine: Boolean) = turn.withLock { model.draw(pose, unit, back, fine); backUnit = unit; backLean = model.lean; backLift = model.lift }
 
     /** On the UI thread only: shows what was filled last, unless another page is filling right now. */
     fun swap() {
         if (!turn.tryLock()) return
         val old = front; front = back; back = old
         shownUnit = backUnit
-        backPose.copyInto(shownPose)
+        shownLean = backLean; shownLift = backLift
         turn.unlock()
     }
 
-    fun paint(canvas: UiCanvas) { if (front.vertices > 0) painter.paint(canvas, front) }
+    /** Whether he can be made at twice the size and shown smaller, which smooths every edge. */
+    val doubles get() = painter.doubles
+
+    fun paint(canvas: UiCanvas, shrink: Float) { if (front.vertices > 0) painter.paint(canvas, front, shrink) }
 }
 
 /** Where the goose stands on the dial: the size of the model, and the place of the feet. */
@@ -187,6 +203,7 @@ internal fun gooseFeet(room: DialRoom) = room.top + room.height * 0.625f
 
 /** How long the goose dances for a press when no music plays, or in Chill. */
 private const val SHOW_OFF_MS = 8_000L
+private const val DROWSY_MS = 8_000L  // how long it stays quiet before he nods off
 
 /**
  * The goose on the dial, drawn live. While music plays it listens, and makes a move that fits the [genre] now and then; in Full, or after a press, it
@@ -210,7 +227,12 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
     val full = showing || (music && (picked != null || mode == GooseMode.Full))
     // With no genre to go by it only listens, unless someone wants to see a dance.
     val dance = picked ?: fits ?: if (full) danceForSong(song) else null
-    val act by rememberUpdatedState(Act(music || showing, dance, full, asleep && !music && !showing, calm, aware))
+    // With the noise cancelling at 9 or 10 and nothing playing, the room is quiet enough to sleep in: after a little while he nods off.
+    // Music or a press wakes him. (With no headphones the dial isn't on the screen at all, so [asleep] alone is never seen there.)
+    var drowsy by remember { mutableStateOf(false) }
+    val quiet = calm && !music && !showing
+    LaunchedEffect(quiet) { drowsy = false; if (quiet) { delay(DROWSY_MS); drowsy = true } }
+    val act by rememberUpdatedState(Act(music || showing, dance, full, (asleep || drowsy) && !music && !showing, calm, aware))
     val moving by rememberUpdatedState(!still)
 
     var card by remember { mutableStateOf(IntSize.Zero) }
@@ -220,15 +242,19 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
         val frame = remember { mutableIntStateOf(0) }
         val seen by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
         val hidden = !seen.isAtLeast(Lifecycle.State.STARTED)
-        val dancer = remember { GooseDancer() }
+        val dancers = remember { mutableListOf<GorbertDancer>() }
         LaunchedEffect(hidden, card == IntSize.Zero) {
             if (hidden || card == IntSize.Zero) return@LaunchedEffect
             val on = GooseKit.open() ?: return@LaunchedEffect
+            val dancer = dancers.firstOrNull() ?: on.dancer().also { dancers += it }
             suspend fun make(seconds: Float) {
                 val now = act; val size = unit; val live = moving
                 withContext(Dispatchers.Default) {
                     if (live) dancer.step(seconds, now) else dancer.still(now)
-                    on.fill(dancer.pose, size)
+                    // Twice the size, or the soft edges inside his outline, is the first thing a slow device gives up.
+                    // Where he can be made at twice the size, that smooths the edges inside his outline too, so they need no strips of their own.
+                    val fine = keeper.pace == Pace.Best
+                    if (fine && on.doubles) on.fill(dancer.pose, size * 2, false) else on.fill(dancer.pose, size, fine)
                 }
             }
             fun show() { on.swap(); stage = on; frame.intValue++ }
@@ -268,8 +294,8 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
             val room = DialRoom(size)
             val k = if (on.shownUnit > 0f) gooseUnit(room) / on.shownUnit else 1f
             withTransform({ translate(room.centre.x, gooseFeet(room)); scale(k, k, Offset.Zero) }) {
-                shadow(on.shownUnit, on.shownPose)
-                drawIntoCanvas(on::paint)
+                shadow(on.shownUnit, on.shownLean, on.shownLift)
+                drawIntoCanvas { on.paint(it, k) }
             }
         }
         if (!still) {
@@ -299,10 +325,9 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
 }
 
 /** The soft dark patch where the goose stands: it follows the body, and fades a little when a foot is up. */
-private fun DrawScope.shadow(unit: Float, pose: FloatArray) {
+private fun DrawScope.shadow(unit: Float, lean: Float, up: Float) {
     if (unit <= 0f) return
-    val up = maxOf(pose[Pose.L_LIFT], pose[Pose.R_LIFT])
-    withTransform({ translate(pose[Pose.X] * .45f * unit, .02f * unit); scale(1f, .2f, Offset.Zero) }) {
+    withTransform({ translate(lean * .8f * unit, .02f * unit); scale(1f, .2f, Offset.Zero) }) {
         val r = 1.05f * unit
         drawCircle(Brush.radialGradient(0f to Color.Black.copy(alpha = .62f - .4f * up), .55f to Color.Black.copy(alpha = .34f - .2f * up), 1f to Color.Transparent, center = Offset.Zero, radius = r), r, Offset.Zero)
     }

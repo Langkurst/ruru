@@ -24,7 +24,6 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080808">
 <meta property="og:image" content="https://ruru-app.pages.dev/img/night-card.jpg">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -71,6 +70,9 @@
  "eq.notFound": "Ese perfil ya no está en la biblioteca.",
  "eq.showAll": "Mostrar todos los perfiles",
  "eq.takeBack": "Quitar tu voto",
+ "tag.other": "Otra",
+ "tags.sound": "Sonido",
+ "tags.music": "Música",
  "tag.bass": "Graves",
  "tag.neutral": "Neutro",
  "tag.warm": "Cálido",
@@ -161,7 +163,7 @@
       <div class="field"><label for="s-model">Modelo de los auriculares</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generación (opcional)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
       <div class="field wide"><label for="s-name">Apodo (opcional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Se muestra junto a tu perfil. Déjalo vacío para compartir sin nombre.</p></div>
-      <fieldset class="field wide tags"><legend>Etiquetas (hasta tres)</legend><div id="s-tags" class="tag-row"></div></fieldset>
+      <fieldset class="field wide tags"><legend>Etiquetas (hasta tres)</legend><div id="s-tags"></div></fieldset>
       <div class="field wide"><label for="s-note">Nota (opcional)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
       <p class="small wide">Los perfiles compartidos son públicos. Llevan tu apodo si escribes uno, y nada más sobre ti.</p>

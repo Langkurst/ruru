@@ -26,7 +26,6 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -72,6 +71,9 @@
  "eq.notFound": "Dieses Profil ist nicht mehr in der Bibliothek.",
  "eq.showAll": "Alle Profile anzeigen",
  "eq.takeBack": "Upvote zurücknehmen",
+ "tag.other": "Andere",
+ "tags.sound": "Klang",
+ "tags.music": "Musik",
  "tag.bass": "Bass",
  "tag.neutral": "Neutral",
  "tag.warm": "Warm",
@@ -149,24 +151,24 @@
 <main id="top">
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
-    <h1>Diese Eule steuert deine Kopfhörer.</h1>
-    <p class="hero-sub">Ändere Geräuschunterdrückung und Klang an dem Computer, an dem du arbeitest, ohne zum Handy zu greifen. Für 2027 plane ich, dass es das von selbst macht, wenn ein Anruf beginnt.</p>
+    <h1>Ändere deine Geräuschunterdrückung am Computer und teile deine Klangeinstellungen mit anderen.</h1>
+    <p class="hero-sub">Mit Ruru änderst du Geräuschunterdrückung und Klang, ohne zum Handy zu greifen. In der Bibliothek kannst du Equalizer-Einstellungen nach Marke und Modell suchen, die bewerten, die dir gefallen, und eigene ergänzen. Die Gans, die auf dem Regler tanzt, heißt Gorbert. Für 2027 plane ich, dass deine Kopfhörer von selbst umschalten, wenn ein Anruf beginnt.</p>
     <div class="cta">
       <a class="go-btn" href="/waitlist/">Zur Warteliste</a>
     </div>
 
-    <div class="scene" role="group" aria-label="Geräuschunterdrückung">
+    <div class="scene" data-film="disco-1" role="group" aria-label="Geräuschunterdrückung">
       <div class="scene-art">
         <picture>
           <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
           <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
           <source type="image/avif" srcset="/img/night/l7.avif">
-          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="Eine Eule mit Kopfhörern sitzt auf einem Drehregler in einem Ring aus orangen Lichtern">
+          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="Eine schwarz-weiße Gans mit Kopfhörern tanzt auf einem Drehregler in einem Ring aus orangen Lichtern">
         </picture>
         <canvas width="1920" height="1013" aria-hidden="true"></canvas>
       </div>
-      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Geräuschunterdrückung" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span></div>
-      <div class="desk"><p>Geräuschunterdrückung</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Lärm abspielen|Lärm stoppen"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Lärm abspielen</span></button></div>
+      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Geräuschunterdrückung" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span><button type="button" class="hop" aria-label="Nächster Tanz" hidden></button></div>
+      <div class="desk"><p>Geräuschunterdrückung</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Lärm abspielen|Lärm stoppen"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Lärm abspielen</span></button><button type="button" class="mv" data-words="Tanz stoppen|Tanz starten" hidden></button></div>
     </div>
 
     <div class="float c-eq" role="group" aria-label="Equalizer">
@@ -178,6 +180,11 @@
         <span class="pt-h" role="slider" tabindex="0" aria-label="Höhen" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="2"><b></b></span>
       </div>
       <div class="c-names" aria-hidden="true"><span>Bässe</span><span>Mitten</span><span>Höhen</span></div>
+    </div>
+    <div class="float c-dance" role="group" aria-labelledby="c-dl" hidden>
+      <p id="c-dl">Tanz</p>
+      <p class="c-now" aria-hidden="true">Disco</p>
+      <div class="c-picks"><button type="button" data-dance="disco" aria-pressed="false">Disco</button><button type="button" data-dance="hardstyle" aria-pressed="false">Hardstyle</button><button type="button" data-dance="pop" aria-pressed="false">Pop</button><button type="button" data-dance="metal" aria-pressed="false">Metal</button><button type="button" data-dance="hiphop" aria-pressed="false">Hip hop</button><button type="button" data-dance="house" aria-pressed="false">House</button><button type="button" data-dance="lofi" aria-pressed="false">Lo-fi</button><button type="button" data-dance="dnb" aria-pressed="false">Drum and bass</button></div>
     </div>
     <div class="float c-modes">
       <p id="c-ml">Hörmodus</p>
@@ -315,7 +322,7 @@
 <section id="supported" class="sec sr">
     <div class="sec-head"><h2>Wird mein Kopfhörer unterstützt? <span class="dim">Ruru kennzeichnet jeden Hersteller auf jedem System mit einem von vier Wörtern.</span></h2></div>
     <div class="sec-body">
-      <div class="table-panel support">
+      <div class="table-panel support" role="region" tabindex="0" aria-label="Wird mein Kopfhörer unterstützt?">
       <table>
         <thead>
           <tr><th scope="col">Hersteller</th><th scope="col">Windows</th><th scope="col">macOS</th><th scope="col">Linux</th><th scope="col">Android</th><th scope="col">iPhone</th></tr>
@@ -390,7 +397,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Läuft unter Windows, Mac, Linux, Android und iPhone</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Akkustand neben der Uhr auf dem Computer</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Ein vollständiger Equalizer unter Windows, Linux und Android, mit bis zu 50 gespeicherten Profilen und einer gemeinsamen Bibliothek mit Profilen anderer Leute zum Durchsuchen, Bewerten und Ergänzen</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Ein vollständiger Equalizer unter Windows, Linux und Android, mit bis zu 50 gespeicherten Profilen und einer gemeinsamen Bibliothek mit Klangprofilen zum Durchsuchen, Bewerten und Ergänzen</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Schlafklänge, Timer und Wecker auf Android und iPhone</span></li>
         </ul>
         <details class="more"><summary>Weitere Funktionen</summary>
@@ -427,9 +434,16 @@
   </section>
 
   <section id="soon" class="sec sr">
-    <div class="sec-head"><h2>Geplant</h2></div>
+    <div class="sec-head"><h2>Wohin Ruru geht<span class="dim">Die ersten zwei Zeilen sind gebaut. Der Rest ist mein Plan, und davon gibt es noch nichts.</span></h2></div>
     <div class="sec-body">
-      <p>Für 2027 plane ich, dass sich deine Kopfhörer für Anrufe, Arbeit und Musik von selbst umstellen. Davor kommt eine Möglichkeit, deine eigenen Kopfhörer mit Ruru zu testen, damit diese Seite sagen kann, welche funktionieren, und eine Eule, die zu deiner Musik tanzt.</p>
+      <dl class="road">
+        <div class="built"><dt>Gebaut</dt><dd><b>Kopfhörersteuerung und die Bibliothek</b> Du änderst Geräuschunterdrückung, Modi und Equalizer am Computer. Ruru zeigt den Titel, der gerade läuft, mit Wiedergabe, Pause und Überspringen, unter Windows, Linux und Android. In der Bibliothek teilst du deine Equalizer-Einstellungen, suchst nach Marke und Modell, nutzt eine Einstellung auf deinen eigenen Kopfhörern und bewertest sie.</dd></div>
+        <div class="built"><dt>In der nächsten Version</dt><dd><b>Der Akkustand, laut angesagt</b> Ruru sagt, wie viel Akku noch übrig ist, wenn sich deine Kopfhörer verbinden. Das ist gebaut und wartet auf die nächste Version. Es ist aus, bis du es einschaltest, und für Windows, Mac und Linux gemacht.</dd></div>
+        <div><dt>Als Nächstes</dt><dd><b>Ein Test für deine eigenen Kopfhörer</b> Du startest ihn in der App, und diese Seite kann dann sagen, welche Kopfhörer funktionieren, statt sie experimentell zu nennen.</dd></div>
+        <div><dt>Für 2027</dt><dd><b>Kopfhörer, die von selbst umschalten</b> Sie schalten um, wenn ein Anruf beginnt, und zurück, wenn er endet. Du legst eigene Regeln für Arbeit, Musik und Spiele fest, und die Klangeinstellung kann sich mit der Musikrichtung ändern, wenn dein Musikplayer sie angibt.</dd></div>
+        <div><dt>Wenn die Warteliste es will</dt><dd><b>Konten, Profile und ein Ort zum Reden</b> Eine Profilseite würde deinen Namen, deine Gans und die Einstellungen zeigen, die du geteilt hast, damit andere mehr von dir finden. Kommentare stünden unter jeder Einstellung. Geredet würde auf Discord, und es gäbe Outfits für Gorbert.</dd></div>
+      </dl>
+      <p class="small">Ruru ist ein Arbeitstitel, die App kann bis dahin also anders heißen.</p>
     </div>
   </section>
 
@@ -549,6 +563,7 @@
     <a href="/de/eq/">EQ-Bibliothek</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Änderungsprotokoll</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Vorschläge und Fehler</a>
+    <a href="mailto:uvostudio+ruru@protonmail.com">E-Mail an Ruru</a>
     <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
     <!-- <a href="https://ko-fi.com/keaclip">Ko-fi</a> -->
     <a href="/code-signing.html">Code signing policy</a>

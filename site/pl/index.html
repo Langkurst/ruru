@@ -26,7 +26,6 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -72,6 +71,9 @@
  "eq.notFound": "Tego profilu nie ma już w bibliotece.",
  "eq.showAll": "Pokaż wszystkie profile",
  "eq.takeBack": "Cofnij głos",
+ "tag.other": "Inna",
+ "tags.sound": "Dźwięk",
+ "tags.music": "Muzyka",
  "tag.bass": "Bas",
  "tag.neutral": "Neutralny",
  "tag.warm": "Ciepły",
@@ -149,24 +151,24 @@
 <main id="top">
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
-    <h1>Poznaj sowę, która steruje twoimi słuchawkami.</h1>
-    <p class="hero-sub">Zmieniaj redukcję szumów i dźwięk na komputerze, przy którym pracujesz, bez sięgania po telefon. Na 2027 rok planuję, żeby działo się to samo, gdy zaczyna się rozmowa.</p>
+    <h1>Zmieniaj redukcję szumów na komputerze i udostępniaj swoje ustawienia dźwięku innym.</h1>
+    <p class="hero-sub">Ruru pozwala zmieniać redukcję szumów i dźwięk bez sięgania po telefon. W bibliotece można szukać ustawień equalizera według marki i modelu, głosować na te, które się podobają, i dodawać własne. Gęś tańcząca na pokrętle ma na imię Gorbert. Na 2027 rok planuję, żeby słuchawki same się przełączały, gdy zaczyna się rozmowa.</p>
     <div class="cta">
       <a class="go-btn" href="/waitlist/">Zapisz się na listę</a>
     </div>
 
-    <div class="scene" role="group" aria-label="Redukcja szumów">
+    <div class="scene" data-film="disco-1" role="group" aria-label="Redukcja szumów">
       <div class="scene-art">
         <picture>
           <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
           <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
           <source type="image/avif" srcset="/img/night/l7.avif">
-          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="Sowa w słuchawkach na pokrętle, w pierścieniu pomarańczowych świateł">
+          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="Czarno-biała gęś w słuchawkach tańcząca na pokrętle w pierścieniu pomarańczowych świateł">
         </picture>
         <canvas width="1920" height="1013" aria-hidden="true"></canvas>
       </div>
-      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Redukcja szumów" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span></div>
-      <div class="desk"><p>Redukcja szumów</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Odtwórz hałas|Zatrzymaj hałas"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Odtwórz hałas</span></button></div>
+      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Redukcja szumów" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span><button type="button" class="hop" aria-label="Następny taniec" hidden></button></div>
+      <div class="desk"><p>Redukcja szumów</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Odtwórz hałas|Zatrzymaj hałas"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Odtwórz hałas</span></button><button type="button" class="mv" data-words="Zatrzymaj taniec|Włącz taniec" hidden></button></div>
     </div>
 
     <div class="float c-eq" role="group" aria-label="Korektor">
@@ -178,6 +180,11 @@
         <span class="pt-h" role="slider" tabindex="0" aria-label="Wysokie" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="2"><b></b></span>
       </div>
       <div class="c-names" aria-hidden="true"><span>Basy</span><span>Średnie</span><span>Wysokie</span></div>
+    </div>
+    <div class="float c-dance" role="group" aria-labelledby="c-dl" hidden>
+      <p id="c-dl">Taniec</p>
+      <p class="c-now" aria-hidden="true">Disco</p>
+      <div class="c-picks"><button type="button" data-dance="disco" aria-pressed="false">Disco</button><button type="button" data-dance="hardstyle" aria-pressed="false">Hardstyle</button><button type="button" data-dance="pop" aria-pressed="false">Pop</button><button type="button" data-dance="metal" aria-pressed="false">Metal</button><button type="button" data-dance="hiphop" aria-pressed="false">Hip hop</button><button type="button" data-dance="house" aria-pressed="false">House</button><button type="button" data-dance="lofi" aria-pressed="false">Lo-fi</button><button type="button" data-dance="dnb" aria-pressed="false">Drum and bass</button></div>
     </div>
     <div class="float c-modes">
       <p id="c-ml">Tryb odsłuchu</p>
@@ -315,7 +322,7 @@
 <section id="supported" class="sec sr">
     <div class="sec-head"><h2>Czy moje słuchawki są obsługiwane? <span class="dim">Ruru oznacza każdego producenta w każdym systemie jednym z czterech słów.</span></h2></div>
     <div class="sec-body">
-      <div class="table-panel support">
+      <div class="table-panel support" role="region" tabindex="0" aria-label="Czy moje słuchawki są obsługiwane?">
       <table>
         <thead>
           <tr><th scope="col">Producent</th><th scope="col">Windows</th><th scope="col">macOS</th><th scope="col">Linux</th><th scope="col">Android</th><th scope="col">iPhone</th></tr>
@@ -390,7 +397,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Działa w systemach Windows, Mac, Linux, Android i iPhone</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Poziom baterii przy zegarze na komputerze</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Pełny equalizer w systemach Windows, Linux i Android, z maksymalnie 50 zapisanymi profilami i wspólną biblioteką profili innych osób do przeszukiwania, głosowania i uzupełniania</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Pełny equalizer w systemach Windows, Linux i Android, z maksymalnie 50 zapisanymi profilami i wspólną biblioteką profili dźwięku do przeszukiwania, głosowania i uzupełniania</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Dźwięki do snu, minutnik i budziki na Androidzie i iPhonie</span></li>
         </ul>
         <details class="more"><summary>Więcej funkcji</summary>
@@ -427,9 +434,16 @@
   </section>
 
   <section id="soon" class="sec sr">
-    <div class="sec-head"><h2>W planach</h2></div>
+    <div class="sec-head"><h2>Dokąd zmierza Ruru<span class="dim">Pierwsze dwa wiersze są gotowe. Reszta to mój plan i nic z tego jeszcze nie istnieje.</span></h2></div>
     <div class="sec-body">
-      <p>Na 2027 rok planuję, żeby słuchawki same się przełączały do rozmów, pracy i muzyki. Wcześniej dodaję sposób na sprawdzenie własnych słuchawek z Ruru, żeby ta strona mogła podać, które działają, oraz sowę, która tańczy do twojej muzyki.</p>
+      <dl class="road">
+        <div class="built"><dt>Gotowe</dt><dd><b>Sterowanie słuchawkami i biblioteka</b> Redukcję szumów, tryby i equalizer zmienia się na komputerze. Ruru pokazuje odtwarzany utwór, z odtwarzaniem, pauzą i pomijaniem, w systemach Windows, Linux i Android. W bibliotece można udostępniać swoje ustawienia equalizera, szukać według marki i modelu, używać ustawień na własnych słuchawkach i na nie głosować.</dd></div>
+        <div class="built"><dt>W następnej wersji</dt><dd><b>Poziom baterii na głos</b> Ruru mówi, ile baterii zostało, gdy słuchawki się połączą. To jest gotowe i czeka na następną wersję. Jest wyłączone, dopóki się tego nie włączy, i jest przeznaczone dla systemów Windows, Mac i Linux.</dd></div>
+        <div><dt>Następnie</dt><dd><b>Test własnych słuchawek</b> Test uruchamia się w aplikacji, a ta strona może potem podać, które słuchawki działają, zamiast nazywać je eksperymentalnymi.</dd></div>
+        <div><dt>Na 2027 rok</dt><dd><b>Słuchawki, które przełączają się same</b> Przełączają się, gdy zaczyna się rozmowa, i wracają, gdy się kończy. Można ustawić własne reguły do pracy, muzyki i gier, a ustawienie dźwięku może się zmieniać z gatunkiem muzyki, jeśli odtwarzacz go podaje.</dd></div>
+        <div><dt>Jeśli lista oczekujących o to poprosi</dt><dd><b>Konta, profile i miejsce do rozmów</b> Strona profilu pokazywałaby nazwę, gęś i udostępnione ustawienia, żeby inni mogli znaleźć więcej ustawień tej samej osoby. Komentarze byłyby pod każdym ustawieniem. Rozmowy odbywałyby się na Discordzie, a dla Gorberta byłyby stroje.</dd></div>
+      </dl>
+      <p class="small">Ruru to nazwa robocza, więc do tego czasu aplikacja może się nazywać inaczej.</p>
     </div>
   </section>
 
@@ -549,6 +563,7 @@
     <a href="/pl/eq/">Biblioteka EQ</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Lista zmian</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestie i błędy</a>
+    <a href="mailto:uvostudio+ruru@protonmail.com">Napisz do Ruru</a>
     <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
     <!-- <a href="https://ko-fi.com/keaclip">Ko-fi</a> -->
     <a href="/code-signing.html">Code signing policy</a>

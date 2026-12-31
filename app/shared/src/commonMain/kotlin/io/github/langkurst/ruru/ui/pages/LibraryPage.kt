@@ -107,6 +107,7 @@ import io.github.langkurst.ruru.app.eq.LibraryClient
 import io.github.langkurst.ruru.app.eq.LibraryModel
 import io.github.langkurst.ruru.app.eq.LibraryNotice
 import io.github.langkurst.ruru.app.eq.LibraryProfile
+import io.github.langkurst.ruru.app.eq.measuredBy
 import io.github.langkurst.ruru.app.eq.LibraryReason
 import io.github.langkurst.ruru.app.eq.LibrarySort
 import io.github.langkurst.ruru.app.eq.LibraryTags
@@ -217,7 +218,7 @@ internal fun LibraryPage(
         // The Try bar and the Manage sheet go here, above the list, so they are in view whichever row opened them.
         cards()
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { credit, code -> prompter.proposeText(code, source = credit) })
+            PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { title, credit, code -> prompter.proposeText(code, source = credit, title = title) })
         }
         // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
         Box(Modifier.fillMaxWidth().heightIn(min = 44.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
@@ -259,7 +260,7 @@ private fun DeskLibrary(
                 // The Try bar and the Manage sheet go here, above the list, so they are in view whichever row opened them.
                 cards()
                 Box(Modifier.weight(1f).fillMaxWidth()) {
-                    PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { credit, code -> prompter.proposeText(code, source = credit) })
+                    PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { title, credit, code -> prompter.proposeText(code, source = credit, title = title) })
                 }
                 // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
                 Box(Modifier.fillMaxWidth().heightIn(min = 40.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
@@ -315,7 +316,7 @@ private fun PageBody(
     ownerTag: String?,
     onTry: ((LibraryProfile) -> Unit)?,
     onManage: ((LibraryProfile) -> Unit)?,
-    onAdd: (credit: String, code: String) -> Unit,
+    onAdd: (title: String, credit: String, code: String) -> Unit,
 ) {
     val c = Ruru.colors
     val clipboard = LocalClipboardManager.current
@@ -683,14 +684,10 @@ private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
     }
 }
 
-/** A credit such as "AutoEq by Someone (https://...)" without its web addresses, which filled half a card. The website shows them as links. */
-internal fun withoutAddresses(credit: String): String = credit.replace(Regex(""" \(https://\S+?\)(?=[,\s]|$)"""), "")
-
 /** "AutoEq, measured by oratory1990" or "Shared by Sam": the line under a profile's title. */
 @Composable
 internal fun creditText(p: LibraryProfile): String = when {
-    p.source == "autoeq" && p.credit != null -> stringResource(Res.string.library_credit_autoeq_by, withoutAddresses(p.credit))
-    p.source == "autoeq" -> stringResource(Res.string.library_credit_autoeq)
+    p.source == "autoeq" -> p.credit?.let(::measuredBy)?.let { stringResource(Res.string.library_credit_autoeq_by, it) } ?: stringResource(Res.string.library_credit_autoeq)
     p.sharedBy != null -> stringResource(Res.string.library_credit_community, p.sharedBy!!)
     p.owner != null -> stringResource(Res.string.library_credit_someone)
     else -> stringResource(Res.string.library_credit_community_anon)
@@ -708,7 +705,7 @@ private fun ProfileRow(
     hidden: Boolean,
     reported: Boolean,
     versionList: VersionList?,
-    onAdd: (credit: String, code: String) -> Unit,
+    onAdd: (title: String, credit: String, code: String) -> Unit,
     onVote: () -> Unit,
     onUploader: (() -> Unit)?,
     onToggleVersions: () -> Unit,
@@ -761,7 +758,7 @@ private fun ProfileRow(
                 Spacer(Modifier.width(4.dp))
                 RowMenu(p, mine, saved, hidden, reported, onShare, onCopyCode, onSave, onReport, onHide, onTry, onManage)
                 Spacer(Modifier.width(4.dp))
-                QuietButton(stringResource(Res.string.library_add), { onAdd(credit, p.code) }, small = true)
+                QuietButton(stringResource(Res.string.library_add), { onAdd(p.title, credit, p.code) }, small = true)
             }
             if (p.tags.isNotEmpty() || mine) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -818,7 +815,7 @@ private fun ProfileRow(
                 else if (unvoteFailed) Txt(stringResource(Res.string.library_unvote_failed), Ruru.type.small, c.alarm, maxLines = 2)
             }
             RowMenu(p, mine, saved, hidden, reported, onShare, onCopyCode, onSave, onReport, onHide, onTry, onManage)
-            QuietButton(stringResource(Res.string.library_add), { onAdd(credit, p.code) }, small = true)
+            QuietButton(stringResource(Res.string.library_add), { onAdd(p.title, credit, p.code) }, small = true)
         }
     }
 }
@@ -865,7 +862,7 @@ private fun VersionsBlock(
     list: VersionList?,
     onToggle: () -> Unit,
     onRetry: () -> Unit,
-    onAdd: (credit: String, code: String) -> Unit,
+    onAdd: (title: String, credit: String, code: String) -> Unit,
     onTry: ((LibraryProfile) -> Unit)?,
 ) {
     val c = Ruru.colors
@@ -917,14 +914,14 @@ private fun VersionsBlock(
 }
 
 @Composable
-private fun EarlierVersionRow(p: LibraryProfile, v: LibraryVersion, onAdd: (credit: String, code: String) -> Unit, onTry: ((LibraryProfile) -> Unit)?) {
+private fun EarlierVersionRow(p: LibraryProfile, v: LibraryVersion, onAdd: (title: String, credit: String, code: String) -> Unit, onTry: ((LibraryProfile) -> Unit)?) {
     val c = Ruru.colors
     val credit = creditText(p)
     Row(Modifier.fillMaxWidth().heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Txt(stringResource(Res.string.library_version, v.version), Ruru.type.body, c.ink, maxLines = 1)
         Txt(LibraryClient.dateOf(v.createdAt) ?: "", Ruru.type.mono, c.ink3, Modifier.weight(1f), maxLines = 2)
         if (onTry != null) QuietButton(stringResource(Res.string.library_try_short), { onTry(p.copy(code = v.code, version = v.version)) }, small = true)
-        QuietButton(stringResource(Res.string.library_add), { onAdd(credit, v.code) }, small = true)
+        QuietButton(stringResource(Res.string.library_add), { onAdd(p.title, credit, v.code) }, small = true)
     }
 }
 

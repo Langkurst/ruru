@@ -274,9 +274,12 @@ fun main(args: Array<String>) {
     // --library=fake gives the Library page a made-up library to show (open it with --page=library, or --tab=library on a phone; all drops the "narrowed to your headphones" start, offline makes the library
     // unreachable), --drop=profile|other draws the drop zone over the curve, --prompt=1 the "Add this profile?" card for a made-up profile
     // that has to be adjusted. All of them run on stand-ins, so nothing goes online and nothing is added.
+    val prompter = ProfilePrompter()
     val libraryArg = args.firstOrNull { it.startsWith("--library=") }?.substringAfter('=')
     val library = libraryArg?.let {
-        val api = FakeLibraryApi(sampleLibrary(), failWith = if (it == "offline") LibraryException("offline") else null, weekFrom = "2026-11-26", versionsOf = sampleVersions())
+        // --library=live:<file> draws the page from a saved copy of the real library's answer (curl https://ruru-app.pages.dev/api/library?all=1), so the page can be checked with what people really see.
+        val rows = if (it.startsWith("live:")) io.github.langkurst.ruru.app.eq.LibraryClient.parsePage(java.io.File(it.substringAfter(':')).readText())?.profiles.orEmpty() else sampleLibrary()
+        val api = FakeLibraryApi(rows, failWith = if (it == "offline") LibraryException("offline") else null, weekFrom = "2026-11-26", versionsOf = sampleVersions())
         // This install has already upvoted Warm evening and saved Podcast clear, and hid one row for itself: the page shows all three.
         val settings = MemorySettingsStore().also { s ->
             s.putString(LibraryModel.VOTED_KEY, "b2")
@@ -287,7 +290,7 @@ fun main(args: Array<String>) {
             m.setHeadphones("Bose", "QuietComfort Ultra Headphones")
             // The page asks the library itself when it opens; "all" then lifts the narrowing a moment later.
             if (it == "all" && args.none { a -> a.startsWith("--library-view=") }) scope.launch { kotlinx.coroutines.delay(400); m.setAllHeadphones(true) }
-            // --library-view=<steps>: what the person does a moment after the page opens, separated by commas (versions, saved, hidden, sort=trending, tag=bass, owner).
+            // --library-view=<steps>: what the person does a moment after the page opens, separated by commas (versions, saved, hidden, sort=trending, tag=bass, search=text, all, add, owner).
             args.firstOrNull { a -> a.startsWith("--library-view=") }?.substringAfter('=')?.split(',')?.let { steps ->
                 scope.launch {
                     kotlinx.coroutines.delay(1200) // after the page has opened (opening resets the filters)
@@ -298,6 +301,10 @@ fun main(args: Array<String>) {
                         step == "hidden" -> m.setShowHidden(true)
                         step.startsWith("sort=") -> m.setSort(io.github.langkurst.ruru.app.eq.LibrarySort.entries.first { s -> s.wire == step.substringAfter('=') })
                         step.startsWith("tag=") -> m.setTag(step.substringAfter('='))
+                        step.startsWith("search=") -> m.setSearch(step.substringAfter('='))
+                        step == "all" -> m.setAllHeadphones(true)
+                        // add: the "Add this profile?" card for the first row, as pressing its Add gives it (the credit line is written out here).
+                        step == "add" -> rows.firstOrNull()?.let { r -> prompter.proposeText(r.code, source = r.credit?.let { c -> io.github.langkurst.ruru.app.eq.measuredBy(c) }?.let { by -> "AutoEq, measured by $by" } ?: r.sharedBy?.let { by -> "Shared by $by" }, title = r.title) }
                         step == "owner" -> m.setOwner(OWNER_SAM, "Sam")
                     }
                 }
@@ -307,7 +314,6 @@ fun main(args: Array<String>) {
     val drops = args.firstOrNull { it.startsWith("--drop=") }?.substringAfter('=')?.let {
         FileDropState().also { d -> d.set(if (it == "other") DropHover.Other else DropHover.Profile) }
     }
-    val prompter = ProfilePrompter()
     if ("--prompt=1" in args) {
         prompter.propose(
             EqProfile(

@@ -4,10 +4,18 @@
 
 ### A new icon
 
-- The app has a new icon: the goose.
+- The app has a new icon: Gorbert the goose, with his white face, black neck and headphones.
 
 ### The goose
 
+- Work in progress, not ready to release: the goose is getting a new look. He is Gorbert, a black and white goose in a green disco suit. With no music
+  he stands and looks about, with music he listens and dances the disco, and when the noise cancelling is at 9 or 10 with nothing playing he nods off and sleeps until music starts or you press him. The lines below
+  describe the old white goose until his other dances are made.
+- His edges are smoother where one part of him lies over another, such as his neck over his collar, and his feathers no longer sparkle when
+  he is drawn small. A device that can't keep up gives up the smoother edges first.
+- He has a finer model and a sharper picture, with fur, feathers and the shine on his belt and collar taken from his film. On a computer he is drawn at
+  twice the size and shown at half, which smooths every edge. A computer that can't keep up, or one in low hardware mode, draws him at the size on show.
+  Each installer is about 0.23 MB bigger for it.
 - A white goose with headphones now stands on the Sound page, drawn live in 3D. While a song plays it listens, and now and then it dances. Its face has
   nothing to do with it.
 - Eight dances: drum and bass, hardstyle, house, hip hop, metal, disco, lo-fi and pop. When your music player says the genre, the dance fits it. For any
@@ -30,6 +38,12 @@
   The other six built-in presets haven't changed.
 - The shared library has a profile for the same headphones, "Neutral sound for Bose QuietComfort Ultra", made from a
   different measurement.
+- On the Library page a profile made from a measurement now says who measured it, such as "AutoEq, measured by
+  Kuulokenurkka". The line used to be cut off part way through a web address.
+- A profile added from the Library keeps the name it has in the Library. It used to take a name from inside the file.
+- General profiles that suit any headphones no longer say "Any All headphones", and adding one no longer warns that it
+  was made on other headphones.
+- The note at the top of the Equaliser page no longer has an empty gap above it.
 
 ### Taskbar buttons
 

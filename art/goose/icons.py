@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The goose's portrait as the app's icons: the same shapes as ui/OwlMark.kt, in a 400 x 400 cell.
+"""Gorbert's portrait as the app's icons: the same shapes as ui/OwlMark.kt, in a 400 x 400 cell.
 
   art/ruru.svg, art/ruru-small.svg              the portrait, and the one for 40 px and under (a larger face)
   art/ruru.png .ico .icns                       Linux, Windows, macOS
@@ -18,10 +18,14 @@ SETUP = (11, 12, 10)
 NECK = "M118,170 C118,108 152,76 200,76 C248,76 282,108 282,170 C282,250 284,300 312,420 L325,480 L75,480 L88,420 C116,300 118,250 118,170 Z"
 BEAK = "M200,156 C227,156 245,176 243,200 C241,228 220,270 200,270 C180,270 159,228 157,200 C155,176 173,156 200,156 Z"
 BAND = "M99,165 C99,106 144,58 200,58 C256,58 301,106 301,165"
+# His white face on the black neck: a ragged edge under the black cap and feather tips below the bill. Drawn inside the neck's own outline.
+FACE = ("M100,104 L135,100 L150,108 L170,101 L186,110 L200,103 L214,110 L230,101 L250,108 L265,100 L300,104 L300,278 "
+        "L282,292 L262,276 L244,296 L222,280 L200,300 L178,280 L156,296 L138,276 L118,292 L100,278 Z")
+FEATHER = ((0, "#2C2624"), (.22, "#3D3532"), (.55, "#241F1D"), (.84, "#151110"), (1, "#0C0908"))
 CLAY = ((0, "#E9E2D6"), (.22, "#FDF8EC"), (.55, "#E9E2D6"), (.84, "#B98A70"), (1, "#6B4434"))
 PHONES = ((0, "#FD4A22"), (1, "#B52A0E"))
-BILL = ((0, "#F49A22"), (.5, "#F49A22"), (1, "#B9610F"))
-DISC = ((0, "#3A1A10"), (1, "#17110E"))
+BILL = ((0, "#F6A765"), (.5, "#F29550"), (1, "#C4622C"))
+DISC = ((0, "#5A2414"), (1, "#17110E"))
 
 
 def stops(s):
@@ -32,7 +36,7 @@ def svg(small=False, disc=True, size=1024):
     r = 15.5 if small else 13
     eyes = "".join(f'<circle cx="{x}" cy="140" r="{r}" fill="#0E0B0A"/><circle cx="{x - r * .32:.2f}" cy="{140 - r * .36:.2f}" r="{r * .3:.2f}" fill="#fff"/>' for x in (174, 226))
     cups = "".join(f'<rect x="{x}" y="126" width="40" height="100" rx="18" fill="url(#p)"/>' for x in (79, 281))
-    head = (f'<path d="{BAND}" fill="none" stroke="#FD4A22" stroke-width="20"/><path d="{NECK}" fill="url(#n)"/>{cups}{eyes}<path d="{BEAK}" fill="url(#b)"/>'
+    head = (f'<path d="{BAND}" fill="none" stroke="#FD4A22" stroke-width="20"/><path d="{NECK}" fill="url(#f)"/><path d="{FACE}" fill="url(#n)" clip-path="url(#k)"/>{cups}{eyes}<path d="{BEAK}" fill="url(#b)"/>'
             + ("" if small else '<ellipse cx="185" cy="186" rx="9" ry="12" fill="#fff" fill-opacity=".33"/>'))
     if small: head = f'<g transform="translate(200 210) scale(1.16) translate(-200 -210)">{head}</g>'
     back = '<circle cx="200" cy="200" r="196" fill="url(#d)"/>' if disc else '<rect width="400" height="400" fill="url(#d)"/>'
@@ -40,6 +44,8 @@ def svg(small=False, disc=True, size=1024):
             "  <!-- The goose's portrait. Written by art/goose/icons.py; edit that, not this file. -->\n"
             f'  <defs><radialGradient id="d" gradientUnits="userSpaceOnUse" cx="200" cy="330" r="300">{stops(DISC)}</radialGradient>'
             f'<linearGradient id="n" gradientUnits="userSpaceOnUse" x1="108" y1="0" x2="296" y2="26">{stops(CLAY)}</linearGradient>'
+            f'<linearGradient id="f" gradientUnits="userSpaceOnUse" x1="108" y1="0" x2="296" y2="26">{stops(FEATHER)}</linearGradient>'
+            f'<clipPath id="k"><path d="{NECK}"/></clipPath>'
             f'<linearGradient id="p" gradientUnits="userSpaceOnUse" x1="0" y1="130" x2="0" y2="226">{stops(PHONES)}</linearGradient>'
             f'<linearGradient id="b" gradientUnits="userSpaceOnUse" x1="170" y1="170" x2="238" y2="250">{stops(BILL)}</linearGradient>'
             '<clipPath id="c"><circle cx="200" cy="200" r="196"/></clipPath></defs>\n'
@@ -101,7 +107,7 @@ def android(mono):
     if mono:
         parts = [band, path(f"{NECK} {dot(174, 140, 14)} {dot(226, 140, 14)} {BEAK}", "#FF000000", extra='android:fillType="evenOdd" '), path(BEAK, "#73000000"), path(cup(79), "#FF000000"), path(cup(281), "#FF000000")]
     else:
-        parts = [band, path(NECK, g=(CLAY, 108, 0, 296, 26)), *(path(cup(x), g=(PHONES, 0, 130, 0, 226)) for x in (79, 281)),
+        parts = [band, path(NECK, g=(FEATHER, 108, 0, 296, 26)), f'        <group>\n        <clip-path android:pathData="{NECK}"/>\n{path(FACE, g=(CLAY, 108, 0, 296, 26))}\n        </group>', *(path(cup(x), g=(PHONES, 0, 130, 0, 226)) for x in (79, 281)),
                  *(path(dot(x, 140, 14), "#FF0E0B0A") for x in (174, 226)), *(path(dot(x - 4.5, 135, 4.2), "#FFFFFFFF") for x in (174, 226)), path(BEAK, g=(BILL, 170, 170, 238, 250))]
     return ('<?xml version="1.0" encoding="utf-8"?>\n<!-- The goose\'s portrait. Written by art/goose/icons.py; edit that, not this file. -->\n'
             '<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"\n'

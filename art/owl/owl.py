@@ -6,8 +6,6 @@ This file holds that geometry once, in a 400 x 400 cell with the owl centred at 
 
   art/ruru.svg                 the big owl (awake), gradients as SVG gradients
   art/ruru-small.svg           the small owl, for 40 px and under
-  art/web/favicon.svg          a copy of the small owl
-  site/img/favicon.svg         the same, where the website serves it
   app/android/.../ic_launcher_foreground.xml and ic_launcher_monochrome.xml
   art/owl/ruru-owl.anicraft    the editable AniCraft document, when AniCraft is installed (--anicraft)
 
@@ -564,12 +562,8 @@ def write_anicraft(target):
 # ---------------------------------------------------------------- run
 
 def outputs():
-    """The website's owl only: the app's icons are the goose now (art/goose/icons.py)."""
-    small = static_svg("awake", True)
-    return {
-        ROOT / "art/web/favicon.svg": small,
-        ROOT / "site/img/favicon.svg": small,
-    }
+    """Nothing now: the app's icons are the goose (art/goose/icons.py) and the website's marks are Gorbert's head (site-src/stills.py --icons)."""
+    return {}
 
 
 def main(argv):

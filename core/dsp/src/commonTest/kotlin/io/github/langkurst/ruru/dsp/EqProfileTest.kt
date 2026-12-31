@@ -317,6 +317,9 @@ class EqProfileTest {
         val (_, p) = PresetStore().saveNew("Mine", ProEqState(), "Bose", "QuietComfort Ultra Headphones")
         assertEquals("Bose QuietComfort Ultra Headphones", p.madeOn)
         assertEquals("JBL Tune 770NC", EqProfile.madeOnText("JBL", "JBL Tune 770NC"))
+        // The library's general profiles were made on no headphones in particular.
+        assertEquals(null, EqProfile.madeOnText("Any", "All headphones"))
+        assertEquals("Any Model", EqProfile.madeOnText("Any", "Model"))
         assertNotEquals(null, p.maker)
     }
 

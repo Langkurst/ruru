@@ -91,7 +91,7 @@ for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
   check(`${rel}: 2 feature panels with 22 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 22, `ticks ${ticks}`);
-  check(`${rel}: the owl and the story picture have a size, and the owl has words for people who can't see it`, /<img src="\/?img\/night\/l7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && /night\/asleep\.webp" width="1000" height="860" loading="lazy"/.test(html));
+  check(`${rel}: the goose and the story picture have a size, and the goose has words for people who can't see it`, /<img src="\/?img\/night\/l7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && /night\/asleep\.webp" width="1000" height="860" loading="lazy"/.test(html));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }
 // ---- the waiting list page is what gets posted, so its link needs a preview, and its replies must be seen on a phone
@@ -101,9 +101,15 @@ for (const rel of pages) {
   // a JPEG's size sits in its "start of frame" part (FFC0 or FFC2)
   const jpg = fs.readFileSync(new URL('../site/img/night-card.jpg', import.meta.url));
   let at = 2; while (jpg[at + 1] !== 0xc0 && jpg[at + 1] !== 0xc2) at += 2 + jpg.readUInt16BE(at + 2);
+  check('waiting list: someone past the daily limit is told to come back tomorrow, not in a few minutes', /throw r\.status/.test(js) && /e===429\?'[^']*tomorrow/.test(js));
+  const share = fs.readFileSync(new URL('../site/eq/share.js', import.meta.url), 'utf8');
+  check('share a profile: a blocked check says so and can be asked for again', /s\.onerror = \(\) => \{[^}]*scriptAsked = false;[^}]*say\(/.test(share));
   check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/night-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
-  check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Meet the owl that runs your headphones</.test(page));
+  check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Change your noise cancelling from your computer, and share your sound settings with other owners</.test(page));
   check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Ruru, and I won’t share it\./.test(page));
+  const person = fs.readFileSync(new URL('../site/waitlist/person.js', import.meta.url), 'utf8');
+  check('waiting list: the check that a person is joining waits for the form, shows only when a tick is needed, and a sign-up goes without it when it cannot load', /addEventListener\('focusin',\(\)=>\{locker\(\)\.catch\(\(\)=>\{\}\);person\(\)\},\{once:true\}\)/.test(js) && !/challenges\.cloudflare\.com/.test(page + js) && /appearance: 'interaction-only'/.test(person) && /s\.onerror = stop;/.test(person) && /\.catch\(\(\)=>\(\{answer:async\(\)=>''\}\)\)/.test(js) && (js.match(/turnstile:await \(await person\(\)\)\.answer\(/g) || []).length === 2);
+  check('waiting list: the page says the check runs', /starting the form also runs Cloudflare Turnstile/i.test(page));
   check('waiting list: a missed question and the thank-you are scrolled into view', /show\(gap\[0\]/.test(js) && /show\(f,'center'\)/.test(js));
 }
 
@@ -113,7 +119,7 @@ for (const rel of pages) {
   const block = readme.split('<!-- support-table:start -->')[1].split('<!-- support-table:end -->')[0];
   const fromReadme = block.split('\n').filter((l) => l.startsWith('|') && !l.startsWith('|---')).map((l) => l.split('|').slice(1, -1).map((c) => c.trim()));
   const html = fs.readFileSync(path.join(site, 'index.html'), 'utf8');
-  const table = html.split('<div class="table-panel support">')[1].split('</table>')[0];
+  const table = html.split('<div class="table-panel support"')[1].split('</table>')[0];
   const fromSite = [...table.matchAll(/<tr>(.*?)<\/tr>/g)].map((m) => [...m[1].matchAll(/<t[hd][^>]*>(.*?)<\/t[hd]>/g)].map((c) => c[1].trim()));
   check('the site support table is the README support table', JSON.stringify(fromSite) === JSON.stringify(fromReadme) && fromSite.length > 1, JSON.stringify({ fromSite, fromReadme }));
   check('the home page says what is free now stays free, outside any comment', html.replace(/<!--[\s\S]*?-->/g, '').includes('Everything in Ruru today is free and will stay free.'));
@@ -126,9 +132,9 @@ for (const rel of pages) {
   const blocks = headers.split(/^(?=\S)/m);
   const general = cspOf(blocks.find((b) => b.startsWith('/*')))[0];
   check('the site CSP still allows scripts and styles from the site only, plus fetches to itself and GitHub', /script-src 'self';/.test(general) && /style-src 'self';/.test(general) && /connect-src 'self' https:\/\/api\.github\.com;/.test(general));
-  const shareBlocks = ['/eq/share/', '/:lang/eq/share/'].map((p) => blocks.find((b) => b.startsWith(p + '\n')));
-  check('only the share pages let Cloudflare Turnstile in, and replace the general CSP rather than add to it', shareBlocks.every((b) => b && /! Content-Security-Policy/.test(b) && /script-src 'self' https:\/\/challenges\.cloudflare\.com;/.test(b) && /frame-src https:\/\/challenges\.cloudflare\.com;/.test(b) && !/unsafe/.test(b)));
-  check('no other rule loosens the CSP', !/unsafe-/.test(headers) && (headers.match(/challenges\.cloudflare\.com/g) || []).length === 4);
+  const shareBlocks = ['/eq/share/', '/:lang/eq/share/', '/waitlist/'].map((p) => blocks.find((b) => b.startsWith(p + '\n')));
+  check('only the share pages and the waiting list let Cloudflare Turnstile in, and replace the general CSP rather than add to it', shareBlocks.every((b) => b && /! Content-Security-Policy/.test(b) && /script-src 'self' https:\/\/challenges\.cloudflare\.com;/.test(b) && /frame-src https:\/\/challenges\.cloudflare\.com;/.test(b) && !/unsafe/.test(b)));
+  check('no other rule loosens the CSP', !/unsafe-/.test(headers) && (headers.match(/challenges\.cloudflare\.com/g) || []).length === 6);
 
   for (const rel of ['eq/index.html', 'eq/share/index.html', ...BUILT.flatMap((c) => [`${c}/eq/index.html`, `${c}/eq/share/index.html`])]) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
@@ -165,7 +171,7 @@ for (const rel of pages) {
   check('library tests pass (node --test library/tests)', ok, detail);
 }
 
-// ---- the owl's noise dial (site/night.js, site/night.css, site/img/night): the sums, a pretend page, the pictures and the budget
+// ---- the goose's noise dial (site/night.js, site/night.css, site/img/night): the sums, a pretend page, the pictures and the budget
 {
   const require = createRequire(import.meta.url);
   const nt = require(path.join(site, 'night.js'));
@@ -196,42 +202,62 @@ for (const rel of pages) {
   dl.parts['.ring'].h.pointerdown({ button: 0, target: dl.parts['.ring'], pointerType: 'mouse', clientX: 225, clientY: 25, pointerId: 1, preventDefault() {} });
   check('dial: pressing the top of the ring sets the middle level', dl.level() === '5', dl.level());
 
-  // the pictures: every level in both sizes and both formats, and the closed eyes for every level but 10
+  // the pictures: every level in both sizes and both formats
   const pics = fs.readdirSync(path.join(site, 'img', 'night'));
-  const need = []; for (const e of ['avif', 'webp']) for (const m of ['', '-m']) for (let n = 0; n <= 10; n++) { need.push(`l${n}${m}.${e}`); if (n < 10) need.push(`b${n}${m}.${e}`); }
+  const need = []; for (const e of ['avif', 'webp']) for (const m of ['', '-m']) for (let n = 0; n <= 10; n++) need.push(`l${n}${m}.${e}`);
   check('dial: all the pictures are there', need.every((f) => pics.includes(f)), need.filter((f) => !pics.includes(f)).join(', '));
   const weight = (re) => pics.filter((f) => re.test(f)).reduce((a, f) => a + fs.statSync(path.join(site, 'img', 'night', f)).size, 0);
-  check('dial: a browser downloads at most 450 KB of pictures for it (AVIF, one size)', weight(/^[lb]\d+\.avif$/) <= 450e3 && weight(/^[lb]\d+-m\.avif$/) <= 450e3, weight(/^[lb]\d+\.avif$/) + ' ' + weight(/^[lb]\d+-m\.avif$/));
+  check('dial: a browser downloads at most 450 KB of pictures for it (AVIF, one size)', weight(/^l\d+\.avif$/) <= 450e3 && weight(/^l\d+-m\.avif$/) <= 450e3, weight(/^l\d+\.avif$/) + ' ' + weight(/^l\d+-m\.avif$/));
+  const rooms = []; for (const e of ['avif', 'webp']) for (const m of ['', '-m']) for (let n = 0; n <= 10; n++) rooms.push(`r${n}${m}.${e}`);
+  check('goose: the empty room is there at every level, with the model and its light', [...rooms, 'goose.bin', 'goose.webp'].every((f) => pics.includes(f)), rooms.filter((f) => !pics.includes(f)).join(', '));
+  check('goose: the room and the goose together are at most 400 KB (AVIF, one size)', [/^(r\d+\.avif|goose\..*)$/, /^(r\d+-m\.avif|goose\..*)$/].every((re) => weight(re) <= 400e3), weight(/^(r\d+\.avif|goose\..*)$/) + '');
+  const gj = require(path.join(site, 'goose.js')), bin = fs.readFileSync(path.join(site, 'img', 'night', 'goose.bin'));
+  const model = gj.read(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length)), bend = gj.bender(model), q = new Float32Array(20), at = (id, s) => { gj.pose(id, s, q); return bend(q); };
+  check('goose: eight dances, and the model has fewer than 4,000 triangles', gj.ORDER.length === 8 && gj.ORDER.every((d) => gj.DANCES[d]) && model.tri.length / 3 < 4000);
+  const face = model.kind.map((k, i) => (k === 5 ? i : -1)).filter((i) => i >= 0), spot = [...at('still', 0)];
+  check('goose: whatever the body does, the head and face never move', gj.ORDER.every((d) => [...Array(60).keys()].every((n) => { const o = at(d, n / 7); return face.every((i) => o[i * 5] === spot[i * 5] && o[i * 5 + 1] === spot[i * 5 + 1]); })));
+  check('goose: no dance leaves the box it is drawn in', gj.ORDER.every((d) => [...Array(200).keys()].every((n) => { const o = at(d, n / 9); for (let i = 0; i < o.length; i += 5) if (!(Math.abs(o[i]) < 2.28 && o[i + 1] > -0.53 && o[i + 1] < 3.4)) return false; return true; })));
+  check('goose: every dance starts where it ends, so the loop has no jump', gj.ORDER.every((d) => { const len = 16 * 60 / gj.DANCES[d][0]; gj.pose(d, 0, q); const a = [...q]; gj.pose(d, len - 1e-4, q); return a.every((v, i) => Math.abs(v - q[i]) < 0.02); }));
+  { const said = [], g = gj.dancer((id) => said.push(id)); for (let n = 0; n < 60 * 60; n++) g.step(1 / 60, 7); check('goose: left alone it goes from one dance to the next with a rest between', said.length > 5 && said[0] === 'listen' && said[1] === 'disco' && said[2] === 'listen' && said[3] === 'hardstyle', said.join(' '));
+    g.pick('metal'); for (let n = 0; n < 3000; n++) g.step(1 / 60, 7); const kept = g.name(); g.set(false); for (let n = 0; n < 60; n++) g.step(1 / 60, 7); check('goose: a dance somebody picks stays, and the stop button really stops it', kept === 'metal' && g.settled() && g.name() === 'still'); }
+  check('goose: goose.js is at most 9 KB gzipped, and pages with reduced motion never ask for it', zlib.gzipSync(fs.readFileSync(path.join(site, 'goose.js'))).length <= 9216 && /if \(still\(\)/.test(src) && !/goose\.js/.test(fs.readFileSync(path.join(site, 'index.html'), 'utf8')));
+  { const fj = require(path.join(site, 'film.js')), text = fs.readFileSync(path.join(site, 'film.js'), 'utf8'), heads = fs.readFileSync(path.join(site, '_headers'), 'utf8');
+    check('film: a slow line or data saver waits for the play button, and a browser that says nothing gets the film', fj.thrifty({ saveData: true }) && fj.thrifty({ effectiveType: '3g' }) && !fj.thrifty({ effectiveType: '4g', saveData: false }) && !fj.thrifty(undefined));
+    check('film: film.js is at most 4 KB gzipped, and every page may play it', zlib.gzipSync(text).length <= 4096 && heads.split('\n').filter((l) => /default-src/.test(l)).every((l) => /media-src blob:/.test(l)), zlib.gzipSync(text).length + ' bytes');
+    for (const rel of ['index.html', 'waitlist/index.html']) for (const name of (/data-film="([^"]+)"/.exec(fs.readFileSync(path.join(site, rel), 'utf8')) || ['', ''])[1].split(/\s+/).filter(Boolean)) {
+      const size = (end) => { const f = path.join(site, 'img', 'night', name + end); return fs.existsSync(f) ? fs.statSync(f).size : Infinity; };
+      check(`film: ${name} on ${rel} has all four files, at most 2 MB, or 900 KB on a phone`, size('.mp4') <= 2e6 && size('-m.mp4') <= 9e5 && size('.webp') <= 12e4 && size('-m.webp') <= 6e4, [size('.mp4'), size('-m.mp4')].join(' '));
+    } }
   const gz = zlib.gzipSync(src).length + zlib.gzipSync(ncss).length;
   check('dial: night.js and night.css are at most 10 KB gzipped together', gz <= 10240, gz + ' bytes');
   check('dial: the bead never scrolls the page while it is dragged, and the ring leaves scrolling alone', /\.bead \{[^}]*touch-action: none/.test(ncss) && !/\.ring \{[^}]*touch-action/.test(ncss));
-  check('dial: with no script the still owl shows and the controls do not', /@media \(scripting: none\) \{ \.ring, \.desk \{ display: none; \}/.test(ncss) && /html\.js \.scene:not\(\.on\):not\(\.late\) \.scene-art img \{ opacity: 0; animation: owl-late 600ms 3s forwards; \}/.test(ncss));
+  check('dial: with no script the still goose shows and the controls do not', /@media \(scripting: none\) \{ \.ring, \.desk \{ display: none; \}/.test(ncss) && /html\.js \.scene:not\(\.on\):not\(\.late\) \.scene-art img \{ opacity: 0; animation: owl-late 600ms 3s forwards; \}/.test(ncss));
   for (const rel of ['index.html', 'waitlist/index.html']) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
     check(`dial: ${rel} has it, with night.css, night.js deferred, and the still picture asked for first`, /class="scene"/.test(html) && /night\.css"/.test(html) && /night\.js" defer/.test(html) && /night\/l7\.webp" width="1920" height="1013" fetchpriority="high"/.test(html));
   }
 }
 
-// ---- the Discord invite stays hidden until its server is open, and the menu glides instead of jumping
+// ---- the Discord invite stays hidden until its server is open (the Planned text may name Discord, with no link), and the menu glides instead of jumping
 {
   const wj = fs.readFileSync(path.join(site, 'waitlist', 'waitlist.js'), 'utf8');
   const wh = fs.readFileSync(path.join(site, 'waitlist', 'index.html'), 'utf8');
   const chat = (/const CHAT='([^']*)'/.exec(wj) || [])[1];
   const footers = ['index.html', 'download/index.html', 'de/index.html'].map((f) => fs.readFileSync(path.join(site, f), 'utf8').replace(/<!--[\s\S]*?-->/g, ''));
-  check('discord: no invite shows before there is one, and the pages agree with the waiting list', /<p class="chat" hidden>/.test(wh) && (chat === '' ? footers.every((h) => !/discord/i.test(h)) : /^https:\/\/discord\.gg\/\w+$/.test(chat) && footers.every((h) => h.includes(chat))), chat);
+  check('discord: no invite shows before there is one, and the pages agree with the waiting list', /<p class="chat" hidden>/.test(wh) && (chat === '' ? footers.every((h) => !/discord\.(gg|com)|<a\b[^>]*>[^<]*discord/i.test(h)) : /^https:\/\/discord\.gg\/\w+$/.test(chat) && footers.every((h) => h.includes(chat))), chat);
   const wc = fs.readFileSync(path.join(site, 'waitlist', 'waitlist.css'), 'utf8');
   check('menu links glide to their section, and jump at once with reduced motion', /prefers-reduced-motion: no-preference\) \{ html \{ scroll-behavior: smooth/.test(fs.readFileSync(path.join(site, 'styles.css'), 'utf8')) && /scroll-behavior:smooth/.test(wc) && /prefers-reduced-motion:reduce\)\{html\{scroll-behavior:auto\}/.test(wc));
 }
-// ---- the owl's vector pictures: the app icon and the small marks
+// ---- the app icon's vector pictures (the owl's until the app's goose branch is merged)
 {
   // the vector files are what the generator gives (needs Python; skipped where there is none)
   try {
     execFileSync('python', [path.join(here, '..', 'art', 'owl', 'owl.py'), '--check'], { stdio: 'pipe' });
-    check('owl: art/*.svg, the web icons and the Android vectors are what art/owl/owl.py gives', true);
+    check('owl: art/*.svg and the Android vectors are what art/owl/owl.py gives', true);
   } catch (e) {
     const msg = String(e.stdout || '') + String(e.stderr || e.message || e);
     if (e.code === 'ENOENT') console.log('skip owl: python is not installed, so owl.py --check did not run');
-    else check('owl: art/*.svg, the web icons and the Android vectors are what art/owl/owl.py gives', false, msg.slice(0, 300));
+    else check('owl: art/*.svg and the Android vectors are what art/owl/owl.py gives', false, msg.slice(0, 300));
   }
 }
 // ---- panel.js: the night ruler and the card tilt (a pretend page; pure parts checked directly)

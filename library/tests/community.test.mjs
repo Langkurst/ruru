@@ -3,7 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import nodeCrypto from 'node:crypto';
-import { route, RATE, TAGS, HIDE_AFTER, HIDE_AFTER_RESTORE, MAX_VERSIONS } from '../src/api.mjs';
+import { route, RATE, TAGS, MUSIC_TAGS, HIDE_AFTER, HIDE_AFTER_RESTORE, MAX_VERSIONS } from '../src/api.mjs';
 import { toCode, validateForLibrary } from '../src/eqcore.mjs';
 import { ownerTag, OWNER_KEY_RE } from '../src/crypto.mjs';
 import { fakeD1 } from './fakeD1.mjs';
@@ -259,6 +259,8 @@ test('tag filter, owner filter, name search', async () => {
   assert.deepEqual((await titles(s, '?tag=bass&sort=new')).sort(), ['Profile 0', 'Profile 1']);
   assert.deepEqual(await titles(s, '?tag=gaming'), ['Profile 0']);
   assert.deepEqual(await titles(s, '?tag=podcasts'), []);
+  await upload(s, 3, { tags: ['metal', 'bass'] });
+  assert.deepEqual(await titles(s, '?tag=metal'), ['Profile 3']);
   assert.equal((await s.call('GET', '/api/library?tag=bogus')).status, 400);
   assert.deepEqual(await titles(s, `?owner=${VECTOR_TAG}`), ['Profile 0']);
   assert.deepEqual(await titles(s, `?owner=${await ownerTag(KEY_B)}`), ['Profile 1']);
@@ -685,5 +687,6 @@ test('the site owner\'s token and the library secret are not needed for reading'
 });
 
 test('the tag list is the one in the contract', () => {
-  assert.deepEqual([...TAGS], ['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts']);
+  assert.deepEqual([...MUSIC_TAGS], ['disco', 'hardstyle', 'pop', 'metal', 'hiphop', 'house', 'lofi', 'dnb', 'other']);
+  assert.deepEqual([...TAGS], ['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts', ...MUSIC_TAGS]);
 });

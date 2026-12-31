@@ -290,7 +290,9 @@ private fun StatusPanel(ui: ProEqUi, model: ProEqModel, withSwitch: Boolean = tr
             }
         }
         ui.setupNote?.let {
-            Spacer(Modifier.height(10.dp))
+            // The gap is from the words above. When the note is all the panel holds (the equaliser is on and set up), it starts at the top.
+            val alone = !withSwitch && (status is EqBackendStatus.Ready || status is EqBackendStatus.On) && ui.install !is EqInstallState.InstallerOpen
+            if (!alone) Spacer(Modifier.height(10.dp))
             Txt(it.text(), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
         }
     }
