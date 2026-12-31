@@ -345,7 +345,7 @@ list shows only the favourites once any are set, and every mode until then.
 
 Switching listening mode: the spinner on the chosen row while the command is on its way, the yellow dot
 settling on it when the headphones confirm, and the activity line with the time it took. That is the one
-thing the app shows off. The website plays the same thing by itself in its live app window.
+thing the app shows off. 
 
 ## Website
 
@@ -357,18 +357,19 @@ website's tokens, type and dial are in `site/night.css`; its sections are in `si
 - **Type:** Ruru Gothic for headlines (TeX Gyre Adventor, cut down and renamed, GUST licence in `site/fonts/`), Figtree for the rest
   (SIL OFL 1.1). A 0.4 to 0.8 px stroke in the text colour stands in for the medium weight the family doesn't have.
 - **Colour:** page #080808, cards #121112, controls #2a2829, card edge #353233, text white, #bdbabb and #969293. Ember #fd4a22 is for
-  the one main button, the dial and ticks. Amber #ffc51f is the owl's eyes and the light. On ember, text is #1d0701.
-- **The dial is the page.** The owl sits inside a real 3D noise dial, drawn in Blender (`art/night/`). There is one picture for each
-  level from 0 to 10 and one of the closed eyes, blended on a canvas by `site/night.js`. Drag the bead, press the ring or use the
-  arrow keys. "Play the noise" plays made-up engine noise that the dial quietens. It never touches anyone's headphones, and the page
-  says it is a demo.
+  the one main button, the dial and ticks. Amber #ffc51f is the light. On ember, text is #1d0701.
+- **The dial is the page.** A real 3D noise dial, drawn in Blender (`art/night/`), with the level in the middle. There is one picture
+  for each level from 0 to 10, blended on a canvas by `site/night.js`. Drag the bead, press the ring or use the arrow keys. "Play the
+  noise" plays made-up engine noise that the dial quietens. It never touches anyone's headphones, and the page says it is a demo.
+- **The app is shown as it is.** Pictures of the real app in demo mode (`site/img/app/`) on a hatched ember panel, cut off at the
+  bottom so the words stay large enough to read. The caption says the version isn't out yet. No mascot.
 - **Shape:** buttons 8 px corners, 48 px high, 24 px at the sides, and a second colour fills from the middle on hover (600 ms). Cards
   27 px corners (22 on a phone). A hatched ember panel marks the one loud thing in a group.
-- **Motion:** house curve `cubic-bezier(.116, .418, .13, .98)`, 850 ms on arrival. The lights come on, the dial turns up to 7, and the
-  owl blinks now and then. Menu links glide to their section. Reduced motion lands on the finished page at once, and without
-  JavaScript the still owl shows.
-- **The headline leads with the owl** ("Meet the owl that runs your headphones.", picked by the maker), the line under it names the result, and joining the waiting list is the one main
-  button. Downloads have their own page.
+- **Motion:** house curve `cubic-bezier(.116, .418, .13, .98)`, 850 ms on arrival. The lights come on and the
+  dial turns up to 7. Menu links glide to their section. Reduced motion lands on the finished page at once, and without JavaScript
+  the still picture shows.
+- **The headline says what it does** ("Change your noise cancelling from your computer, and share your sound settings with other
+  owners."), and joining the waiting list is the one main button. Downloads have their own page.
 - **The waiting list page** shares the dial. Its Discord invite stays hidden until the server is open (`CHAT` in
   `site/waitlist/waitlist.js`, and the comment in both footers).
 

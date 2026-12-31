@@ -9,10 +9,10 @@
   app/android/.../ic_launcher_foreground.xml    and _monochrome.xml, inside the 72 dp safe circle
 
 The files keep the name "ruru" because installed copies and the build look for it. Needs Pillow and Chromium or Edge. Usage:  python art/mark/icons.py
+        python art/mark/icons.py --check    write nothing; exit 1 if the SVG or an Android vector is not what this gives
 """
 import glob, io, math, os, shutil, struct, subprocess, sys, tempfile
 from pathlib import Path
-from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 SETUP = (11, 12, 10)
@@ -112,11 +112,18 @@ def android(mono):
             "    </group>\n</vector>\n")
 
 
+def vectors():
+    res = "app/android/src/main/res/drawable/ic_launcher_"
+    return {"art/ruru.svg": svg(), res + "foreground.xml": android(False), res + "monochrome.xml": android(True)}
+
+
+def check():
+    bad = [f for f, text in vectors().items() if (ROOT / f).read_text(encoding="utf-8") != text]
+    if bad: sys.exit("not what icons.py gives (run: python art/mark/icons.py): " + ", ".join(bad))
+
+
 def main():
-    (ROOT / "art/ruru.svg").write_text(svg(), encoding="utf-8", newline="\n")
-    res = ROOT / "app/android/src/main/res/drawable"
-    (res / "ic_launcher_foreground.xml").write_text(android(False), encoding="utf-8", newline="\n")
-    (res / "ic_launcher_monochrome.xml").write_text(android(True), encoding="utf-8", newline="\n")
+    for f, text in vectors().items(): (ROOT / f).write_text(text, encoding="utf-8", newline="\n")
     big = render(svg())
     def px(s): return big.resize((s, s), Image.LANCZOS)
     px(512).save(ROOT / "art/ruru.png", optimize=True)
@@ -130,4 +137,8 @@ def main():
     setup.convert("RGB").save(ROOT / "packaging/windows/mark.bmp", format="BMP")
 
 
-main()
+if "--check" in sys.argv:
+    check()
+else:
+    from PIL import Image
+    main()
