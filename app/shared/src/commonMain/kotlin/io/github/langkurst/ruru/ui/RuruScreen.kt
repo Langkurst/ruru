@@ -216,8 +216,7 @@ fun RuruScreen(
     }
     // The Library page is a row in the sidebar (or a card on the phone's Sound tab); the Equaliser page's link goes to it too.
     val openLibrary: (() -> Unit)? = if (library == null) null else model::openLibrary
-    val owlReactions = remember { OwlReactions() }
-    CompositionLocalProvider(LocalOwlReactions provides owlReactions, LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
+    CompositionLocalProvider(LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night).then(modifier)) {
         if (maxWidth >= DeskMinWidth) {
             // A computer window: sidebar and pages, as in docs/DESIGN.md.

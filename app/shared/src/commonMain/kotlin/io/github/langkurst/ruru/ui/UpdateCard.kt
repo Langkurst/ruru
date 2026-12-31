@@ -28,7 +28,7 @@ import io.github.langkurst.ruru.ui.res.*
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * What the Check for updates button is doing, as a small inset card under its row: the small owl,
+ * What the Check for updates button is doing, as a small inset card under its row: the app's mark,
  * one line saying where it has got to, and the button the person is expected to press.
  * Draws nothing when there is nothing to say.
  */

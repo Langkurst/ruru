@@ -32,6 +32,7 @@
 - When no owner has shared a sound setting for your headphones yet, the list says so, with a button to share yours.
 - The five sound settings the Library started with now say "Starter from the app's maker".
 - "Try for 30 seconds" has gone from the menu at the end of each row, because the play button does the same thing.
+- The upvote button has an up arrow instead of the owl, and the owl has gone from the Library page.
 
 ### Equaliser
 
@@ -66,7 +67,7 @@
 
 ### Music visuals
 
-- Settings has a new switch, Music visuals (Windows, macOS and Linux, off by default). On, slow lines drift behind the player bar and the owl sways gently while a song plays. They don't listen to the sound, stop when nothing is playing or when reduced motion is on, and cost nothing when the switch is off.
+- Settings has a new switch, Music visuals (Windows, macOS and Linux, off by default). On, slow lines drift behind the player bar while a song plays. They don't listen to the sound, stop when nothing is playing or when reduced motion is on, and cost nothing when the switch is off.
 
 ### Player bar
 

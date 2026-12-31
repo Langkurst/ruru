@@ -134,7 +134,7 @@ private val SlotHeight = 52.dp
 private val ToastShape = Shapes.Panel
 
 /**
- * A slot of fixed height for the small message with Ruru's owl. It is always there, so showing or hiding the message moves nothing;
+ * A slot of fixed height for the small message with the app's mark. It is always there, so showing or hiding the message moves nothing;
  * with no message it holds [idle] (a hint, or an error in [idleColor]). The message fades with the hover curve (nothing with reduced motion).
  */
 @Composable
