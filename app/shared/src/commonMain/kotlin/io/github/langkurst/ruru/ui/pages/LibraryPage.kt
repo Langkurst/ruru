@@ -102,6 +102,12 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import io.github.langkurst.ruru.app.AppState
+import io.github.langkurst.ruru.app.Phase
+import io.github.langkurst.ruru.app.RURU_VERSION
+import io.github.langkurst.ruru.dsp.EqProfile
+import io.github.langkurst.ruru.dsp.EqProfileCurve
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.Dp
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.eq.LibraryClient
 import io.github.langkurst.ruru.app.eq.LibraryModel
@@ -128,7 +134,9 @@ import io.github.langkurst.ruru.dsp.EqResponse
 import io.github.langkurst.ruru.dsp.ProEq
 import io.github.langkurst.ruru.ui.LocalDesk
 import io.github.langkurst.ruru.ui.MessageBar
+import io.github.langkurst.ruru.ui.PrimaryButton
 import io.github.langkurst.ruru.ui.QuietButton
+import io.github.langkurst.ruru.ui.drawHatch
 import io.github.langkurst.ruru.ui.ROW_PRESS_SCALE
 import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.LocalOwlReactions
@@ -153,6 +161,21 @@ internal val LocalLibrary = androidx.compose.runtime.staticCompositionLocalOf<Li
 /** Takes the person to the Library page (its row in the sidebar, or the phone's Library tab); null where there is no library to show. */
 internal val LocalOpenLibrary = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
 
+/**
+ * Starts the headphone test for the connected headphones, where the screen has one to offer and they are not on the tested list yet;
+ * null everywhere else, and then the Library shows no such button. The Library only presses it: it looks nothing up and sends nothing itself.
+ */
+internal val LocalTestMyHeadphones = androidx.compose.runtime.compositionLocalOf<(() -> Unit)?> { null }
+
+/** The narrowest page with room for the booth beside the list. Under it the list has the whole width and what is playing is a bar above it. */
+private val BoothMinWidth = 960.dp
+
+/** The widest the page grows with the booth beside the list. */
+private val BoothMaxWidth = 1400.dp
+
+/** The list's share of the row it has with the booth (the booth has 1). */
+private const val LIST_WEIGHT = 1.28f
+
 private val FieldShape = Shapes.Row
 private val MenuShape = Shapes.Panel
 private val ChipShape = RoundedCornerShape(50)
@@ -168,6 +191,12 @@ private val SegmentShape = Shapes.Panel
  * Each row has one main button (Add) and a menu for the rest. [ownerTag] is this install's public owner tag: rows with that owner are "Yours".
  * [onTry] (when given) adds "Try for 30 seconds" to the menu and to earlier versions, and [onManage] adds "Manage" (edit and delete) to your own rows.
  *
+ * With [hearing] every row that can be read starts with a play button: one press plays the profile, and what is playing has Keep it and
+ * Put mine back. On a wide window that is the booth, a card beside the list that draws the profile against the person's own sound; on a
+ * phone or a narrow window it is a bar above the list. While the list is narrowed to the connected headphones it is drawn in groups: the
+ * profiles made for them, the ones for any headphones, and a row that opens the rest. [onShareMine] is the button of the slot that
+ * says no owner has shared one for these headphones yet.
+ *
  * Ruru the owl sits by the title and hops once when a profile has been added (after it is confirmed); in an empty or offline state it is bigger and blinks slowly.
  */
 @Composable
@@ -180,6 +209,8 @@ internal fun LibraryPage(
     ownerTag: String? = null,
     onTry: ((LibraryProfile) -> Unit)? = null,
     onManage: ((LibraryProfile) -> Unit)? = null,
+    hearing: Hearing? = null,
+    onShareMine: (() -> Unit)? = null,
     cards: @Composable () -> Unit = {},
 ) {
     val ui by model.ui.collectAsState()
@@ -204,7 +235,7 @@ internal fun LibraryPage(
         model.dismissNotice(ui.noticeSeq)
     }
     if (desk) {
-        DeskLibrary(model, ui, prompter, state, controller, ownerTag, onTry, onManage, hops, cards)
+        DeskLibrary(model, ui, prompter, state, controller, ownerTag, onTry, onManage, hops, hearing, onShareMine, cards)
         return
     }
     // A phone: the same flat pane. A 48dp header (Back at its start, the owl at its end), the Try bar and Manage sheet, the controls over a hairline, the
@@ -215,10 +246,11 @@ internal fun LibraryPage(
         }
         state.message?.let { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) } }
         if (onBack != null) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) { QuietButton(stringResource(Res.string.library_back), onBack) }
-        // The Try bar and the Manage sheet go here, above the list, so they are in view whichever row opened them.
+        // What is playing and the Manage sheet go here, above the list, so they are in view whichever row opened them.
+        if (hearing != null) Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) { HearingBar(hearing) }
         cards()
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { title, credit, code -> prompter.proposeText(code, source = credit, title = title) })
+            PageBody(ui, model, ownerTag, onTry, onManage, hearing, onShareMine, booth = false, onAdd = { title, credit, code -> prompter.proposeText(code, source = credit, title = title) })
         }
         // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
         Box(Modifier.fillMaxWidth().heightIn(min = 44.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
@@ -226,8 +258,10 @@ internal fun LibraryPage(
 }
 
 /**
- * The Library page on a computer, as one flat pane: a 42dp header with the title, then at its end the search box and the small owl; under it the
- * filter and sort row, the Try bar and Manage sheet, the profiles as flat two-line rows with hairlines between them, and the notice strip at the bottom.
+ * The Library page on a computer: a header with the title, then at its end the search box and the small owl, and under it the list card
+ * (the filter and sort row, the Manage sheet, the profiles as flat two-line rows with hairlines between them, and the notice strip).
+ * On a window wide enough ([BoothMinWidth]) the booth stands beside the list and shows what is playing; on a narrower one the list has
+ * the whole width and what is playing is a bar at the top of it.
  */
 @Composable
 private fun DeskLibrary(
@@ -240,34 +274,63 @@ private fun DeskLibrary(
     onTry: ((LibraryProfile) -> Unit)?,
     onManage: ((LibraryProfile) -> Unit)?,
     hops: Int,
+    hearing: Hearing?,
+    onShareMine: (() -> Unit)?,
     cards: @Composable () -> Unit,
 ) {
     val c = Ruru.colors
-    Box(Modifier.fillMaxSize().background(c.night), contentAlignment = Alignment.TopCenter) {
-      BoxWithConstraints(Modifier.widthIn(max = PageMaxWidth).fillMaxSize().padding(start = DeskMargin, end = DeskMargin, top = 18.dp, bottom = CardGap)) {
-        CompositionLocalProvider(LocalPaneWidth provides maxWidth, LocalPanelStyle provides PanelStyle.Section) {
-            Column(Modifier.fillMaxSize()) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 4.dp, end = 4.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Txt(stringResource(Res.string.page_library), Ruru.type.big, c.ink, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
-                    Box(Modifier.width(280.dp)) { SearchField(ui.search, model::setSearch, compact = true) }
-                    Spacer(Modifier.width(12.dp))
-                    RuruOwl(26.dp, hop = hops)
-                }
-                Column(Modifier.weight(1f).fillMaxWidth().deskCard(c)) {
-                state.message?.let {
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) }
-                }
-                // The Try bar and the Manage sheet go here, above the list, so they are in view whichever row opened them.
-                cards()
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    PageBody(ui, model, ownerTag, onTry, onManage, onAdd = { title, credit, code -> prompter.proposeText(code, source = credit, title = title) })
-                }
-                // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
-                Box(Modifier.fillMaxWidth().heightIn(min = 40.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
+    val owl = LocalOwlReactions.current
+    BoxWithConstraints(Modifier.fillMaxSize().background(c.night), contentAlignment = Alignment.TopCenter) {
+        val booth = hearing != null && maxWidth >= BoothMinWidth
+        val page = minOf(maxWidth, if (booth) BoothMaxWidth else PageMaxWidth)
+        val inner = page - DeskMargin * 2
+        val listWidth = if (booth) (inner - CardGap) * (LIST_WEIGHT / (LIST_WEIGHT + 1f)) else inner
+        Box(Modifier.width(page).fillMaxHeight().padding(start = DeskMargin, end = DeskMargin, top = 18.dp, bottom = CardGap)) {
+            CompositionLocalProvider(LocalPaneWidth provides listWidth, LocalPanelStyle provides PanelStyle.Section) {
+                Column(Modifier.fillMaxSize()) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 4.dp, end = 4.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Txt(stringResource(Res.string.page_library), Ruru.type.big, c.ink, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
+                        Box(Modifier.width(280.dp)) { SearchField(ui.search, model::setSearch, compact = true) }
+                        Spacer(Modifier.width(12.dp))
+                        RuruOwl(26.dp, hop = hops)
+                    }
+                    val list: @Composable (Modifier) -> Unit = { m ->
+                        Column(m.deskCard(c)) {
+                            state.message?.let {
+                                Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) }
+                            }
+                            // What is playing (where there is no booth) and the Manage sheet go here, above the list, so they are in view whichever row opened them.
+                            if (hearing != null && !booth) HearingBar(hearing)
+                            cards()
+                            Box(Modifier.weight(1f).fillMaxWidth()) {
+                                PageBody(ui, model, ownerTag, onTry, onManage, hearing, onShareMine, booth, onAdd = { title, credit, code -> prompter.proposeText(code, source = credit, title = title) })
+                            }
+                            // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
+                            Box(Modifier.fillMaxWidth().heightIn(min = 40.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
+                        }
+                    }
+                    if (hearing != null && booth) {
+                        Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
+                            list(Modifier.weight(LIST_WEIGHT).fillMaxHeight())
+                            val playing = hearing.now?.let { now -> ui.profiles.firstOrNull { it.code == now.code } ?: ui.general.firstOrNull { it.code == now.code } }
+                            BoothCard(
+                                hearing, playingTitle(controller), playing,
+                                voted = playing != null && playing.id in ui.voted,
+                                onVote = {
+                                    if (playing != null) {
+                                        if (playing.id !in ui.voted) owl.hop()
+                                        model.toggleVote(playing.id)
+                                    }
+                                },
+                                Modifier.weight(1f).fillMaxHeight(),
+                            )
+                        }
+                    } else {
+                        list(Modifier.weight(1f).fillMaxWidth())
+                    }
                 }
             }
         }
-      }
     }
 }
 
@@ -292,16 +355,37 @@ internal fun LibraryPageHost(
         createLibraryManageModel(owner, { proEq?.exportCode().orEmpty() }, scope, onChanged = { model.retry() })
     }
     val tag = ownerTag ?: remember(owner) { owner.tag() }
+    // One press on a row plays it: through the full equaliser where that is ready, else through the headphones' own bass, mid and treble.
+    val hearing = rememberHearing(state, controller, proEq, proUi, prompter)
+    // "Share mine" opens the website's share page with the person's own sound in the address, exactly as Share on the Equaliser page does.
+    val uri = LocalUriHandler.current
+    val identity = if (state.phase == Phase.Connected) profileIdentity(state.headset) else null
+    val ownValues = hearing.ownValues
+    val shareMine: (() -> Unit)? = when {
+        proEq != null -> ({
+            // The person's own sound is what is shared, never one that is only playing for a moment.
+            hearing.putBack()
+            runCatching { uri.openUri(owner.shareUrl(proEq.exportCode())) }
+            Unit
+        })
+        ownValues != null -> ({
+            val mine = EqProfile(null, RURU_VERSION, identity?.maker, identity?.model, EqProfileCurve.Device(ownValues.bass, ownValues.mid, ownValues.treble))
+            runCatching { uri.openUri(owner.shareUrl(mine.toCode())) }
+            Unit
+        })
+        else -> null
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val cardsMax = maxHeight * 0.6f
         LibraryPage(
             model, prompter, state, controller, onBack, tag,
-            onTry = onTry ?: tryAction(proEq, proUi),
+            onTry = onTry ?: hearing.play.takeIf { hearing.possible },
             onManage = onManage ?: { p -> manage.open(OwnProfile(p.id, p.title, p.note, p.name, p.tags)) },
+            hearing = hearing,
+            onShareMine = shareMine,
             cards = {
                 // A long Manage sheet scrolls within its share of the page, so the list never shrinks to nothing on a small phone.
                 Column(Modifier.fillMaxWidth().heightIn(max = cardsMax).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    if (proEq != null) PreviewBar(proEq, prompter)
                     LibraryManageSheet(manage)
                 }
             },
@@ -309,6 +393,11 @@ internal fun LibraryPageHost(
     }
 }
 
+/**
+ * The list. While it is narrowed to the connected headphones it is drawn in groups: the profiles made for them (with a slot that says
+ * so when no owner has shared one yet), the ones made for any headphones, and a row that opens the rest. Every other list (All
+ * headphones, one uploader, Saved) is one flat run of rows, as before. [booth] is true when the booth stands beside the list.
+ */
 @Composable
 private fun PageBody(
     ui: LibraryUi,
@@ -316,29 +405,93 @@ private fun PageBody(
     ownerTag: String?,
     onTry: ((LibraryProfile) -> Unit)?,
     onManage: ((LibraryProfile) -> Unit)?,
+    hearing: Hearing?,
+    onShareMine: (() -> Unit)?,
+    booth: Boolean,
     onAdd: (title: String, credit: String, code: String) -> Unit,
 ) {
     val c = Ruru.colors
     val clipboard = LocalClipboardManager.current
     val owl = LocalOwlReactions.current
+    val onTest = LocalTestMyHeadphones.current
     // No visible row yet but more to ask for: ask (one page at a time; a failed ask stops here and offers Try again).
     LaunchedEffect(ui.next, ui.loadingMore, ui.moreFailed, ui.profiles.isEmpty(), ui.loading, ui.answered, ui.loadCount) {
         if (ui.answered && !ui.loading && ui.profiles.isEmpty() && ui.next != null && !ui.loadingMore && !ui.moreFailed) model.loadMore()
     }
     val desk = LocalDesk.current
+    val grouped = !ui.allHeadphones && ui.headphones != null && !ui.showSaved && ui.owner == null
+    val filtered = ui.search.isNotBlank() || ui.tag != null
+    // Nothing to draw at all: in a grouped list that needs both groups to be empty.
+    val nothing = ui.profiles.isEmpty() && (!grouped || ui.general.isEmpty())
+    // The slot is honest only when the whole group is in hand and none of it came from an owner (AutoEq's measured rows are not an owner's).
+    val slot = grouped && !filtered && ui.next == null && !ui.loading && ui.loaded.none { it.source != "autoeq" } && (onShareMine != null || onTest != null)
+    val row: @Composable (LibraryProfile) -> Unit = { p ->
+        val mine = ownerTag != null && p.owner == ownerTag
+        val now = hearing?.now?.takeIf { it.code == p.code }
+        ProfileRow(
+            p,
+            voted = p.id in ui.voted,
+            voteFailed = ui.voteFailed == p.id,
+            unvoteFailed = ui.unvoteFailed == p.id,
+            mine = mine,
+            saved = p.id in ui.saved,
+            hidden = p.id in ui.hidden,
+            reported = p.id in ui.reported,
+            versionList = ui.versionLists[p.id],
+            onAdd = onAdd,
+            onVote = { if (p.id !in ui.voted) owl.hop(); model.toggleVote(p.id) },
+            onUploader = if (p.owner != null && p.sharedBy != null && !mine) ({ model.setOwner(p.owner, p.sharedBy) }) else null,
+            onToggleVersions = { model.toggleVersions(p.id) },
+            onRetryVersions = { model.retryVersions(p.id) },
+            onShare = {
+                clipboard.setText(AnnotatedString(LibraryClient.profileLink(p.id)))
+                model.copied(link = true)
+            },
+            onCopyCode = {
+                clipboard.setText(AnnotatedString(p.code))
+                model.copied(link = false)
+            },
+            onSave = { model.toggleSaved(p.id) },
+            onReport = { reason -> model.report(p.id, reason) },
+            onHide = { if (p.id in ui.hidden) model.unhide(p.id) else model.hide(p.id) },
+            onTry = onTry,
+            onManage = if (mine) onManage else null,
+            onPlay = hearing?.takeIf { it.possible }?.let { h -> { h.play(p) } },
+            playing = now != null,
+            secondsLeft = now?.secondsLeft ?: 0,
+        )
+    }
+    val more: @Composable () -> Unit = {
+        Row(Modifier.fillMaxWidth().padding(vertical = if (desk) 14.dp else 4.dp), horizontalArrangement = Arrangement.Center) {
+            if (ui.moreFailed) QuietButton(stringResource(Res.string.action_try_again), model::loadMore)
+            else QuietButton(stringResource(Res.string.library_show_more), model::loadMore, enabled = !ui.loadingMore)
+        }
+    }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        item(key = "controls") { if (desk) DeskControls(ui, model) else Controls(ui, model) }
+        item(key = "controls") { if (booth) BoothControls(ui, model) else if (desk) DeskControls(ui, model) else Controls(ui, model) }
         when {
-            ui.failed && ui.profiles.isEmpty() -> item(key = "state") {
+            ui.failed && nothing -> item(key = "state") {
                 EmptyState(stringResource(Res.string.library_offline), stringResource(Res.string.action_try_again), model::retry)
             }
-            !ui.answered || (ui.loading && ui.profiles.isEmpty()) -> item(key = "state") {
+            !ui.answered || (ui.loading && nothing) -> item(key = "state") {
                 Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp, horizontal = sectionSide()).semantics { liveRegion = LiveRegionMode.Polite })
             }
             // Everything asked for so far is hidden (or filtered out here) but the library has more: ask for the next page rather than saying there is nothing.
             ui.profiles.isEmpty() && ui.next != null -> item(key = "state") {
                 if (ui.moreFailed) EmptyState(stringResource(Res.string.library_offline), stringResource(Res.string.action_try_again), model::loadMore)
                 else Txt(stringResource(Res.string.library_loading), Ruru.type.small, c.ink3, Modifier.padding(vertical = 8.dp, horizontal = sectionSide()).semantics { liveRegion = LiveRegionMode.Polite })
+            }
+            // The groups. Search words or a tag that match nothing in either group fall through to the plain "nothing found" below.
+            grouped && !(nothing && filtered) -> {
+                item(key = "group-yours") { GroupHeading(stringResource(Res.string.library_group_yours, ui.headphones.orEmpty()), ui.profiles.size.takeIf { ui.next == null }) }
+                items(ui.profiles, key = { it.id }) { p -> row(p) }
+                if (ui.next != null || ui.moreFailed) item(key = "more") { more() }
+                if (slot) item(key = "slot") { ShareSlot(ui.headphones.orEmpty(), onShareMine, onTest) }
+                if (ui.general.isNotEmpty()) {
+                    item(key = "group-any") { GroupHeading(stringResource(Res.string.library_group_any), ui.general.size) }
+                    items(ui.general, key = { it.id }) { p -> row(p) }
+                }
+                item(key = "group-other") { OtherHeadphonesRow { model.setAllHeadphones(true) } }
             }
             ui.profiles.isEmpty() -> item(key = "state") {
                 when {
@@ -355,44 +508,8 @@ private fun PageBody(
                 }
             }
             else -> {
-                items(ui.profiles, key = { it.id }) { p ->
-                    val mine = ownerTag != null && p.owner == ownerTag
-                    ProfileRow(
-                        p,
-                        voted = p.id in ui.voted,
-                        voteFailed = ui.voteFailed == p.id,
-                        unvoteFailed = ui.unvoteFailed == p.id,
-                        mine = mine,
-                        saved = p.id in ui.saved,
-                        hidden = p.id in ui.hidden,
-                        reported = p.id in ui.reported,
-                        versionList = ui.versionLists[p.id],
-                        onAdd = onAdd,
-                        onVote = { if (p.id !in ui.voted) owl.hop(); model.toggleVote(p.id) },
-                        onUploader = if (p.owner != null && p.sharedBy != null && !mine) ({ model.setOwner(p.owner, p.sharedBy) }) else null,
-                        onToggleVersions = { model.toggleVersions(p.id) },
-                        onRetryVersions = { model.retryVersions(p.id) },
-                        onShare = {
-                            clipboard.setText(AnnotatedString(LibraryClient.profileLink(p.id)))
-                            model.copied(link = true)
-                        },
-                        onCopyCode = {
-                            clipboard.setText(AnnotatedString(p.code))
-                            model.copied(link = false)
-                        },
-                        onSave = { model.toggleSaved(p.id) },
-                        onReport = { reason -> model.report(p.id, reason) },
-                        onHide = { if (p.id in ui.hidden) model.unhide(p.id) else model.hide(p.id) },
-                        onTry = onTry,
-                        onManage = if (mine) onManage else null,
-                    )
-                }
-                if (ui.next != null || ui.moreFailed) item(key = "more") {
-                    Row(Modifier.fillMaxWidth().padding(vertical = if (desk) 14.dp else 4.dp), horizontalArrangement = Arrangement.Center) {
-                        if (ui.moreFailed) QuietButton(stringResource(Res.string.action_try_again), model::loadMore)
-                        else QuietButton(stringResource(Res.string.library_show_more), model::loadMore, enabled = !ui.loadingMore)
-                    }
-                }
+                items(ui.profiles, key = { it.id }) { p -> row(p) }
+                if (ui.next != null || ui.moreFailed) item(key = "more") { more() }
             }
         }
         if (ui.hiddenCount > 0) item(key = "hidden") {
@@ -402,6 +519,86 @@ private fun PageBody(
                     { model.setShowHidden(!ui.showHidden) },
                 )
             }
+        }
+    }
+}
+
+/** The name of a group in the list, with how many profiles it holds when that is known. */
+@Composable
+private fun GroupHeading(text: String, count: Int?) {
+    val c = Ruru.colors
+    val side = if (LocalDesk.current) 20.dp else 16.dp
+    Row(Modifier.fillMaxWidth().padding(start = side, end = side, top = 18.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Txt(text, Ruru.type.title, c.ink, Modifier.weight(1f, fill = false).semantics { heading() }, maxLines = 2)
+        if (count != null) Txt(count.toString(), Ruru.type.small, c.ink3, maxLines = 1)
+    }
+}
+
+/**
+ * The place where an owner's own profile for these headphones would go, while there is none: it says so, and offers to share the
+ * person's own sound and (where the screen has a test to offer) to test their headphones. Hatched like the Sound page's add tile.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ShareSlot(headphones: String, onShare: (() -> Unit)?, onTest: (() -> Unit)?) {
+    val c = Ruru.colors
+    val side = if (LocalDesk.current) 12.dp else 16.dp
+    FlowRow(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = side, vertical = 6.dp)
+            .clip(Shapes.Tile)
+            .drawBehind {
+                drawRect(c.hover)
+                drawHatch(c.line)
+            }
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).widthIn(min = 200.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Txt(stringResource(Res.string.library_slot_title, headphones), Ruru.type.bodyMedium, c.ink)
+            Txt(stringResource(Res.string.library_slot_body), Ruru.type.small, c.ink2)
+        }
+        if (onTest != null) QuietButton(stringResource(Res.string.library_test_mine), onTest, small = true)
+        if (onShare != null) PrimaryButton(stringResource(Res.string.library_share_mine), onShare, small = true)
+    }
+}
+
+/** The last row of a grouped list: it opens the profiles made on every other headphone (the same as All headphones). */
+@Composable
+private fun OtherHeadphonesRow(onOpen: () -> Unit) {
+    val c = Ruru.colors
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val fill = animateColorAsState(if (hovered) c.hover else Color.Transparent, hoverSpec())
+    val side = if (LocalDesk.current) 20.dp else 16.dp
+    val soft = c.lineSoft
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+            .fillBehind(fill)
+            .drawBehind { drawRect(soft, Offset.Zero, Size(size.width, 1.dp.toPx())) }
+            .focusRing(interaction, Shapes.Row)
+            .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onOpen)
+            .hoverable(interaction)
+            .padding(horizontal = side, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Txt(stringResource(Res.string.library_group_other), Ruru.type.title, c.ink, maxLines = 2)
+            Txt(stringResource(Res.string.library_group_other_hint), Ruru.type.small, c.ink3, maxLines = 2)
+        }
+        Canvas(Modifier.size(12.dp)) {
+            val p = Path().apply {
+                moveTo(size.width * 0.3f, size.height * 0.1f)
+                lineTo(size.width * 0.75f, size.height / 2f)
+                lineTo(size.width * 0.3f, size.height * 0.9f)
+            }
+            drawPath(p, c.ink2, style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }
@@ -500,6 +697,119 @@ private fun DeskControls(ui: LibraryUi, model: LibraryModel) {
         for (tag in LibraryTags.SOUND) TagChip(tag, ui, model)
         Txt(stringResource(Res.string.library_music), Ruru.type.small, c.ink3, Modifier.padding(start = 6.dp))
         for (tag in LibraryTags.ALL_MUSIC) TagChip(tag, ui, model)
+    }
+}
+
+/**
+ * The filter row of the list when the booth stands beside it: the sort tabs, then one menu for the sound tags and one for the music
+ * tags (the card is too narrow for sixteen chips), and Saved. "All headphones" is a chip here only while it is on, to take off:
+ * turning it on is the last row of the grouped list.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun BoothControls(ui: LibraryUi, model: LibraryModel) {
+    val c = Ruru.colors
+    val sorts = LibrarySort.entries.map {
+        it to stringResource(
+            when (it) {
+                LibrarySort.TOP -> Res.string.library_sort_top
+                LibrarySort.TRENDING -> Res.string.library_sort_trending
+                LibrarySort.NEW -> Res.string.library_sort_new
+                LibrarySort.WEEK -> Res.string.library_sort_week
+            },
+        )
+    }
+    FlowRow(
+        Modifier
+            .fillMaxWidth()
+            .drawBehind { drawRect(c.lineSoft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Segmented(sorts, ui.sort, model::setSort, stringResource(Res.string.library_sort_label), enabled = !ui.showSaved)
+        if (ui.owner != null) {
+            val text = stringResource(Res.string.library_more_from, ui.ownerName ?: stringResource(Res.string.library_credit_community_anon))
+            FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
+        }
+        if (ui.allHeadphones && ui.headphones != null && !ui.showSaved && ui.owner == null) {
+            FilterChip(stringResource(Res.string.library_all_headphones), selected = true, onClick = { model.setAllHeadphones(false) }, removable = true, hint = stringResource(Res.string.library_filter_remove))
+        }
+        TagMenu(stringResource(Res.string.library_tag_sound), LibraryTags.SOUND, ui, model)
+        TagMenu(stringResource(Res.string.library_music), LibraryTags.ALL_MUSIC, ui, model)
+        FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
+    }
+}
+
+/** A chip that opens a list of [tags] to choose one from. With one chosen it shows that tag's name, filled like a chosen chip. */
+@Composable
+private fun TagMenu(label: String, tags: Collection<String>, ui: LibraryUi, model: LibraryModel) {
+    val c = Ruru.colors
+    var open by remember { mutableStateOf(false) }
+    val chosen = ui.tag?.takeIf { it in tags }
+    val interaction = remember { MutableInteractionSource() }
+    val hovered by interaction.collectIsHoveredAsState()
+    val fill = animateColorAsState(if (chosen != null) c.ink else if (hovered || open) c.bark else Color.Transparent, hoverSpec())
+    val ink = if (chosen != null) c.night else c.ink2
+    val shown = chosen?.let { tagLabel(it) }
+    Box {
+        Row(
+            Modifier
+                .heightIn(min = 24.dp)
+                .focusRing(interaction, ChipShape)
+                .clip(ChipShape)
+                .background(fill.value)
+                .border(1.dp, if (chosen != null) c.ink else c.line, ChipShape)
+                .clickable(role = Role.Button, interactionSource = interaction, indication = null) { open = !open }
+                .hoverable(interaction)
+                .semantics { contentDescription = if (shown != null) "$label: $shown" else label }
+                .padding(horizontal = 10.dp, vertical = 2.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Txt(shown ?: label, Ruru.type.small, ink, maxLines = 1)
+            Spacer(Modifier.width(6.dp))
+            Canvas(Modifier.size(8.dp)) {
+                val p = Path().apply {
+                    moveTo(0f, size.height * 0.3f)
+                    lineTo(size.width / 2f, size.height * 0.75f)
+                    lineTo(size.width, size.height * 0.3f)
+                }
+                drawPath(p, ink, style = Stroke(1.4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+            }
+        }
+        if (open) {
+            val menuFocus = remember { FocusRequester() }
+            Popup(popupPositionProvider = MenuPositionStart, onDismissRequest = { open = false }, properties = PopupProperties(focusable = true)) {
+                // Escape closes the menu and nothing else, as in the row menu.
+                LaunchedEffect(Unit) { runCatching { menuFocus.requestFocus() } }
+                Column(
+                    Modifier
+                        .widthIn(min = 180.dp, max = 240.dp)
+                        .clip(MenuShape)
+                        .background(c.bough)
+                        .border(1.dp, c.line, MenuShape)
+                        .onPreviewKeyEvent { e ->
+                            if (e.key == Key.Escape) {
+                                if (e.type == KeyEventType.KeyDown) open = false
+                                true
+                            } else false
+                        }
+                        .focusRequester(menuFocus)
+                        .focusable()
+                        .padding(vertical = 6.dp),
+                ) {
+                    MenuItem(stringResource(Res.string.library_tag_any)) {
+                        open = false
+                        if (chosen != null) model.setTag(null)
+                    }
+                    for (t in tags) MenuItem(tagLabel(t)) {
+                        open = false
+                        model.setTag(if (ui.tag == t) null else t)
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -684,9 +994,10 @@ private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
     }
 }
 
-/** "AutoEq, measured by oratory1990" or "Shared by Sam": the line under a profile's title. */
+/** "AutoEq, measured by oratory1990", "Shared by Sam" or, for the profiles the library started with, "Starter from the app's maker": the line under a profile's title. */
 @Composable
 internal fun creditText(p: LibraryProfile): String = when {
+    p.id in LibraryClient.STARTERS -> stringResource(Res.string.library_credit_starter)
     p.source == "autoeq" -> p.credit?.let(::measuredBy)?.let { stringResource(Res.string.library_credit_autoeq_by, it) } ?: stringResource(Res.string.library_credit_autoeq)
     p.sharedBy != null -> stringResource(Res.string.library_credit_community, p.sharedBy!!)
     p.owner != null -> stringResource(Res.string.library_credit_someone)
@@ -717,6 +1028,10 @@ private fun ProfileRow(
     onHide: () -> Unit,
     onTry: ((LibraryProfile) -> Unit)?,
     onManage: ((LibraryProfile) -> Unit)?,
+    /** Plays this profile, or (on the row that is playing) puts the person's own sound back. Null where nothing here can play one. */
+    onPlay: (() -> Unit)? = null,
+    playing: Boolean = false,
+    secondsLeft: Int = 0,
 ) {
     val c = Ruru.colors
     val credit = creditText(p)
@@ -725,10 +1040,17 @@ private fun ProfileRow(
     // The row look of docs/DESIGN.md: 6dp corners, a hairline, and the hover tint under the pointer.
     val rowInteraction = remember { MutableInteractionSource() }
     val rowHovered by rowInteraction.collectIsHoveredAsState()
-    val rowFill = animateColorAsState(if (rowHovered) c.hover else Color.Transparent, hoverSpec())
+    val rowFill = animateColorAsState(if (rowHovered || playing) c.hover else Color.Transparent, hoverSpec())
+    // The play button is on every row whose curve can be read; the menu's "Try for 30 seconds" is then the same thing, so it is left out.
+    val play = onPlay?.takeIf { bands != null }
+    val menuTry = if (play != null) null else onTry
     if (LocalDesk.current) {
-        // A flat row: the title, "headphones, credit" under it and, at the end, the curve, the upvote pill, the menu and Add; a hairline under it.
+        // A flat row: the play button, the title, "headphones, credit" and the tags under it and, at the end, the curve, the upvote pill, the menu
+        // and Add; a hairline under it. A narrow list (the booth beside it on a small window) leaves the curve out so the title keeps its room.
         val soft = c.lineSoft
+        val pane = LocalPaneWidth.current
+        val roomForCurve = pane == 0.dp || pane >= 560.dp
+        val tags = p.tags.joinToString(", ") { tagLabel(it) }
         Column(
             Modifier
                 .fillMaxWidth()
@@ -740,32 +1062,32 @@ private fun ProfileRow(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (play != null) {
+                    PlayButton(p.title, playing, secondsLeft, play)
+                    Spacer(Modifier.width(12.dp))
+                }
                 Column(Modifier.weight(1f)) {
                     Txt(p.title, Ruru.type.bodyMedium, c.ink, maxLines = 1)
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         p.headphones?.let { Txt("$it, ", Ruru.type.small, c.ink3, Modifier.weight(1f, fill = false), maxLines = 1) }
                         Byline(credit, onUploader, Modifier.weight(1f, fill = false))
+                        if (tags.isNotEmpty()) Txt(" · $tags", Ruru.type.small, c.ink3, maxLines = 1)
                     }
                     if (voteFailed) Txt(stringResource(Res.string.library_vote_failed), Ruru.type.small, c.alarm, maxLines = 2)
                     else if (unvoteFailed) Txt(stringResource(Res.string.library_unvote_failed), Ruru.type.small, c.alarm, maxLines = 2)
                 }
-                if (bands != null) {
+                if (bands != null && roomForCurve) {
                     Spacer(Modifier.width(12.dp))
                     MiniCurve(bands, p.title, Modifier.size(width = 112.dp, height = 40.dp))
                 }
                 Spacer(Modifier.width(12.dp))
                 VotePill(p.votes, voted, onVote)
                 Spacer(Modifier.width(4.dp))
-                RowMenu(p, mine, saved, hidden, reported, onShare, onCopyCode, onSave, onReport, onHide, onTry, onManage)
+                RowMenu(p, mine, saved, hidden, reported, onShare, onCopyCode, onSave, onReport, onHide, menuTry, onManage)
                 Spacer(Modifier.width(4.dp))
                 QuietButton(stringResource(Res.string.library_add), { onAdd(p.title, credit, p.code) }, small = true)
             }
-            if (p.tags.isNotEmpty() || mine) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (mine) TagChip(stringResource(Res.string.library_yours), strong = true)
-                    for (t in p.tags) TagChip(tagLabel(t), strong = false)
-                }
-            }
+            if (mine) TagChip(stringResource(Res.string.library_yours), strong = true)
             p.note?.let { Txt(it, Ruru.type.small, c.ink3, maxLines = 2) }
             if (p.versions > 1) VersionsBlock(p, versionList, onToggleVersions, onRetryVersions, onAdd, onTry)
         }
@@ -809,12 +1131,13 @@ private fun ProfileRow(
             verticalArrangement = Arrangement.spacedBy(4.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
+            if (play != null) PlayButton(p.title, playing, secondsLeft, play)
             VotePill(p.votes, voted, onVote, touchTarget = !LocalDesk.current)
             Box(Modifier.weight(1f)) {
                 if (voteFailed) Txt(stringResource(Res.string.library_vote_failed), Ruru.type.small, c.alarm, maxLines = 2)
                 else if (unvoteFailed) Txt(stringResource(Res.string.library_unvote_failed), Ruru.type.small, c.alarm, maxLines = 2)
             }
-            RowMenu(p, mine, saved, hidden, reported, onShare, onCopyCode, onSave, onReport, onHide, onTry, onManage)
+            RowMenu(p, mine, saved, hidden, reported, onShare, onCopyCode, onSave, onReport, onHide, menuTry, onManage)
             QuietButton(stringResource(Res.string.library_add), { onAdd(p.title, credit, p.code) }, small = true)
         }
     }
@@ -1046,6 +1369,17 @@ private object MenuPosition : PopupPositionProvider {
     override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
         val gap = 4
         val x = (anchorBounds.right - popupContentSize.width).coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
+        var y = anchorBounds.bottom + gap
+        if (y + popupContentSize.height > windowSize.height) y = anchorBounds.top - popupContentSize.height - gap
+        return IntOffset(x, y.coerceIn(0, (windowSize.height - popupContentSize.height).coerceAtLeast(0)))
+    }
+}
+
+/** Under the button, left edges together (a menu opened from the filter row); above it when there is no room below; always inside the window. */
+private object MenuPositionStart : PopupPositionProvider {
+    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset {
+        val gap = 4
+        val x = anchorBounds.left.coerceIn(0, (windowSize.width - popupContentSize.width).coerceAtLeast(0))
         var y = anchorBounds.bottom + gap
         if (y + popupContentSize.height > windowSize.height) y = anchorBounds.top - popupContentSize.height - gap
         return IntOffset(x, y.coerceIn(0, (windowSize.height - popupContentSize.height).coerceAtLeast(0)))

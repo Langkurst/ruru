@@ -3,7 +3,10 @@ package io.github.langkurst.ruru.app.eq
 import io.github.langkurst.ruru.app.settings.SettingsStore
 import io.github.langkurst.ruru.dsp.EqLinks
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -176,6 +179,12 @@ object LibraryClient {
     const val MAX_VERSIONS = 100
 
     /** The address that asks for [query]. */
+    /**
+     * The five general profiles the library started with, put there by the app's maker. They are known by their ids (which only the
+     * library gives out) so that nobody's upload can be mistaken for one, and the page credits them as starters, not as an owner's share.
+     */
+    val STARTERS = setOf("ced05099598c", "c899c9f34186", "92028be7aff7", "59fd078f6c2e", "3b37e14e9504")
+
     fun listUrl(query: LibraryQuery): String = "$LIST_URL?${query.toQueryString()}"
 
     /** The address that asks for every version of [id]. */
@@ -364,6 +373,21 @@ object BrowseFilter {
         )
     }
 
+    /** How the library files a profile made for no headphones in particular (the starters). */
+    const val ANY_MAKER = "Any"
+    const val ANY_MODEL = "All headphones"
+
+    /**
+     * The second ask of a list narrowed to the connected headphones: the profiles made for any headphones, with the same search words,
+     * [sort] and [tag], so the page can show them under the headphones' own. Null when the list is not narrowed (All headphones, one
+     * uploader, or no headphones to narrow to), because those lists already hold them.
+     */
+    fun generalQuery(maker: String?, model: String?, allHeadphones: Boolean, text: String, sort: LibrarySort = LibrarySort.TOP, tag: String? = null, owner: String? = null): LibraryQuery? {
+        if (allHeadphones || owner != null || !canNarrow(maker, model)) return null
+        if (maker?.trim().equals(ANY_MAKER, ignoreCase = true)) return null
+        return LibraryQuery(maker = ANY_MAKER, model = ANY_MODEL, text = text.trim().take(80).ifEmpty { null }, sort = sort, tag = tag)
+    }
+
     /** Whether the sheet can start narrowed: it needs at least a maker or a model. */
     fun canNarrow(maker: String?, model: String?): Boolean = !maker.isNullOrBlank() || !model.isNullOrBlank()
 
@@ -422,6 +446,13 @@ data class LibraryUi(
     val removing: Set<String> = emptySet(),
     /** The rows exactly as the library sent them; [profiles] is these with the pending upvotes counted. */
     val loaded: List<LibraryProfile> = emptyList(),
+    /**
+     * The profiles made for any headphones, drawn as their own group under the connected headphones' rows: [loadedGeneral] with the pending
+     * upvotes counted and the hidden ones left out. Empty unless the list is narrowed to the connected headphones.
+     */
+    val general: List<LibraryProfile> = emptyList(),
+    /** [general] exactly as the library sent it. */
+    val loadedGeneral: List<LibraryProfile> = emptyList(),
     /** An upvote that could not be sent (the id), shown quietly on its row. */
     val voteFailed: String? = null,
     /** An upvote that could not be taken back (the id). */
@@ -477,7 +508,8 @@ private fun savedChunk(plan: List<String>, saved: List<String>, start: Int): Sav
 /**
  * The library's state and its asks. The library is asked only when the person opens the Library page ([open]), searches, switches
  * "All headphones", a tab or a tag, presses Try again or Load more, and a vote or report is sent only when its button is pressed.
- * Nothing here runs at start-up.
+ * While the list is narrowed to the connected headphones each of those asks is two requests: the headphones' own profiles and the ones
+ * made for any headphones ([BrowseFilter.generalQuery]). Nothing here runs at start-up.
  * [install] is a random id made once and kept in the settings: it only stops one install voting twice and is never tied to a person.
  * Votes, saved and hidden profiles and reports are kept in the settings (ids only).
  */
@@ -505,19 +537,23 @@ class LibraryModel(
     }
 
     private fun derive(u: LibraryUi): LibraryUi {
-        val counted = if (u.pending.isEmpty() && u.removing.isEmpty()) u.loaded else u.loaded.map {
+        fun counted(rows: List<LibraryProfile>) = if (u.pending.isEmpty() && u.removing.isEmpty()) rows else rows.map {
             val delta = (if (it.id in u.pending) 1 else 0) - (if (it.id in u.removing) 1 else 0)
             if (delta == 0) it else it.copy(votes = (it.votes + delta).coerceAtLeast(0))
         }
-        val hiddenCount = counted.count { it.id in u.hidden }
+        val counted = counted(u.loaded)
+        // The Saved list has one group only.
+        val any = if (u.showSaved) emptyList() else counted(u.loadedGeneral)
+        val hiddenCount = counted.count { it.id in u.hidden } + any.count { it.id in u.hidden }
         var rows = if (u.showHidden) counted else counted.filter { it.id !in u.hidden }
+        val general = if (u.showHidden) any else any.filter { it.id !in u.hidden }
         if (u.showSaved) {
             // The Saved list: only what is still saved, in the order it was saved, and the search words applied here (the library ignores them for ids).
             val words = u.search.trim().lowercase()
             rows = rows.filter { it.id in u.saved }.sortedBy { u.saved.indexOf(it.id) }
                 .filter { words.isEmpty() || listOfNotNull(it.title, it.headphones, it.sharedBy, it.note).any { f -> f.lowercase().contains(words) } }
         }
-        return u.copy(voted = (u.confirmed + u.pending) - u.removing, profiles = rows, hiddenCount = hiddenCount)
+        return u.copy(voted = (u.confirmed + u.pending) - u.removing, profiles = rows, general = general, hiddenCount = hiddenCount)
     }
 
     private var maker: String? = null
@@ -545,7 +581,7 @@ class LibraryModel(
         val narrow = BrowseFilter.canNarrow(maker, model)
         set {
             it.copy(
-                open = true, search = "", allHeadphones = !narrow, loaded = emptyList(), next = null, failed = false, answered = false,
+                open = true, search = "", allHeadphones = !narrow, loaded = emptyList(), loadedGeneral = emptyList(), next = null, failed = false, answered = false,
                 voteFailed = null, unvoteFailed = null, sort = LibrarySort.TOP, tag = null, owner = null, ownerName = null, showSaved = false,
                 showHidden = false, notice = null, noticeId = null, versionLists = emptyMap(),
             )
@@ -672,25 +708,47 @@ class LibraryModel(
         val sent = clock
         if (ui.showSaved && ui.saved.isEmpty()) {
             // Nothing saved: there is nothing to ask for.
-            set { it.copy(loading = false, failed = false, loadingMore = false, answered = true, loaded = emptyList(), next = null, savedPlan = emptyList(), loadCount = it.loadCount + 1) }
+            set { it.copy(loading = false, failed = false, loadingMore = false, answered = true, loaded = emptyList(), loadedGeneral = emptyList(), next = null, savedPlan = emptyList(), loadCount = it.loadCount + 1) }
             return
         }
         val chunk = if (ui.showSaved) savedChunk(ui.saved, ui.saved, 0) else null
+        // A list narrowed to the connected headphones also asks for the profiles made for any headphones, which the page draws as a second group.
+        val generalQuery = if (ui.showSaved) null else BrowseFilter.generalQuery(maker, model, ui.allHeadphones, ui.search, ui.sort, ui.tag, ui.owner)
         set { it.copy(loading = true, failed = false, loadingMore = false, moreFailed = false, savedPlan = if (ui.showSaved) ui.saved else emptyList()) }
         job = scope.launch {
             try {
-                val page = api.list(if (chunk != null) LibraryQuery(ids = chunk.asked) else queryFor(ui))
+                val (page, general) = coroutineScope {
+                    // The second group is extra: if its ask fails, the headphones' own rows still show. It is sent first and at once, so the
+                    // headphones' own ask is always the last one made.
+                    val second = generalQuery?.let { q ->
+                        async(start = CoroutineStart.UNDISPATCHED) {
+                            try {
+                                api.list(q).profiles
+                            } catch (e: kotlinx.coroutines.CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                emptyList()
+                            }
+                        }
+                    }
+                    api.list(if (chunk != null) LibraryQuery(ids = chunk.asked) else queryFor(ui)) to (second?.await() ?: emptyList())
+                }
                 if (gen != generation) return@launch
                 set { cur ->
                     val rows = freshVotes(page.profiles, sent)
-                    val loaded = cur.copy(loading = false, failed = false, answered = true, loadCount = cur.loadCount + 1, loaded = rows, next = null)
+                    // A profile is drawn once: one the headphones' own list already holds is left out of the second group.
+                    val own = rows.mapTo(HashSet()) { it.id }
+                    val loaded = cur.copy(
+                        loading = false, failed = false, answered = true, loadCount = cur.loadCount + 1, loaded = rows, next = null,
+                        loadedGeneral = freshVotes(general, sent).filter { it.id !in own },
+                    )
                     if (chunk != null) pruneSaved(loaded, chunk, rows) else loaded.copy(next = page.next)
                 }
                 if (chunk != null) saveList(SAVED_KEY, current.value.saved, MAX_REMEMBERED)
             } catch (e: Exception) {
                 if (gen != generation) return@launch
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                set { it.copy(loading = false, failed = true, answered = true, loadCount = it.loadCount + 1, loaded = emptyList(), next = null) }
+                set { it.copy(loading = false, failed = true, answered = true, loadCount = it.loadCount + 1, loaded = emptyList(), loadedGeneral = emptyList(), next = null) }
             }
         }
     }
@@ -724,6 +782,7 @@ class LibraryModel(
                         confirmed = remember,
                         pending = ui.pending - id,
                         loaded = ui.loaded.map { if (it.id == id) it.copy(votes = votes) else it },
+                        loadedGeneral = ui.loadedGeneral.map { if (it.id == id) it.copy(votes = votes) else it },
                     )
                 }
                 saveList(VOTED_KEY, remember.toList(), MAX_VOTED)
@@ -754,6 +813,7 @@ class LibraryModel(
                         confirmed = remember,
                         removing = ui.removing - id,
                         loaded = ui.loaded.map { if (it.id == id) it.copy(votes = votes) else it },
+                        loadedGeneral = ui.loadedGeneral.map { if (it.id == id) it.copy(votes = votes) else it },
                     )
                 }
                 saveList(VOTED_KEY, remember.toList(), MAX_VOTED)

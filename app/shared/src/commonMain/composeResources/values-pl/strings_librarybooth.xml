@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_group_yours">Dla Twoich %1$s</string>
+    <string name="library_group_any">Dla dowolnych słuchawek</string>
+    <string name="library_group_other">Dla innych słuchawek</string>
+    <string name="library_group_other_hint">Profile utworzone na innych słuchawkach</string>
+    <string name="library_slot_title">Nikt jeszcze nie udostępnił profilu utworzonego na %1$s.</string>
+    <string name="library_slot_body">Twój byłby pierwszy, z Twoją nazwą.</string>
+    <string name="library_share_mine">Udostępnij mój</string>
+    <string name="library_test_mine">Przetestuj moje słuchawki</string>
+    <string name="library_credit_starter">Profil startowy od twórcy aplikacji</string>
+    <string name="library_hear">Posłuchaj: %1$s</string>
+    <string name="library_hear_stop">Zatrzymaj %1$s i przywróć mój dźwięk</string>
+    <string name="library_tag_sound">Brzmienie</string>
+    <string name="library_tag_any">Dowolne</string>
+    <string name="booth_idle_label">Nic z biblioteki teraz nie gra</string>
+    <string name="booth_idle_title">Naciśnij odtwarzanie, żeby usłyszeć profil</string>
+    <string name="booth_idle_body">Gra przez 30 sekund na tym, czego słuchasz. Potem wraca Twój dźwięk, chyba że go zachowasz.</string>
+    <string name="booth_none_title">Na razie nic nie może odtworzyć profilu</string>
+    <string name="booth_none_body">Połącz słuchawki z własnym basem, środkiem i górą, a w każdym wierszu pojawi się przycisk odtwarzania. Każdy profil nadal możesz dodać.</string>
+    <string name="booth_hearing">Teraz słychać</string>
+    <string name="booth_hearing_on">Teraz słychać, na %1$s</string>
+    <string name="booth_returns">Twój dźwięk wróci za %1$d s</string>
+    <string name="booth_keep">Zachowaj</string>
+    <string name="booth_put_back">Przywróć mój</string>
+    <string name="booth_legend_this">Ten profil</string>
+    <string name="booth_legend_heard">To, co słyszysz</string>
+    <string name="booth_legend_exact">Dokładny profil</string>
+    <string name="booth_legend_yours">Twój dźwięk teraz</string>
+    <string name="booth_zero">0 dB, bez zmian</string>
+    <string name="booth_close_match">Przybliżenie: używa własnego basu, środka i góry Twoich słuchawek.</string>
+    <string name="booth_close_match_apo">Żeby usłyszeć dokładny dźwięk, skonfiguruj Equalizer APO w Korektorze.</string>
+    <string name="booth_measured_on">Zmierzono na %1$s</string>
+    <string name="booth_kept">Zachowano. Jest zapisany w Twoim Korektorze i teraz gra.</string>
+    <string name="booth_kept_device">Zachowano. Twoje słuchawki używają teraz tego basu, środka i góry.</string>
+    <string name="booth_curve">%1$s w porównaniu z Twoim dźwiękiem</string>
+</resources>

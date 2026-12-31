@@ -21,9 +21,6 @@
     <string name="mine_err_offline">The library could not be reached, so this may not have gone through. Check it and try again.</string>
     <string name="mine_err_refused">The library did not accept that change. Check the words you used and try again.</string>
     <string name="mine_err_other">Could not confirm that. Check the library and try again.</string>
-    <string name="preview_trying">Trying %1$s, %2$d s left</string>
-    <string name="preview_keep">Keep</string>
-    <string name="preview_undo">Undo</string>
     <string name="mine_use_name">Use %1$s</string>
     <string name="backup_key_note">The backup file includes the key that manages your shared profiles. Keep it private.</string>
     <string name="backup_key_changed">This backup has its own library key. Uploads from this install can no longer be managed from here.</string>

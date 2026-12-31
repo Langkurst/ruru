@@ -21,9 +21,6 @@
     <string name="mine_err_offline">No se pudo conectar con la biblioteca, así que puede que esto no se haya enviado. Compruébalo e inténtalo de nuevo.</string>
     <string name="mine_err_refused">La biblioteca no aceptó ese cambio. Revisa lo que escribiste e inténtalo de nuevo.</string>
     <string name="mine_err_other">No se pudo confirmar. Revisa la biblioteca e inténtalo de nuevo.</string>
-    <string name="preview_trying">Probando %1$s, quedan %2$d s</string>
-    <string name="preview_keep">Conservar</string>
-    <string name="preview_undo">Deshacer</string>
     <string name="mine_use_name">Usar %1$s</string>
     <string name="backup_key_note">El archivo de copia incluye la clave que gestiona tus perfiles compartidos. Mantenlo privado.</string>
     <string name="backup_key_changed">Esta copia tiene su propia clave de la biblioteca. Las subidas de esta instalación ya no se pueden gestionar desde aquí.</string>

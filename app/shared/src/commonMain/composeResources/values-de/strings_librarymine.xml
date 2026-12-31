@@ -21,9 +21,6 @@
     <string name="mine_err_offline">Die Bibliothek ist nicht erreichbar, daher kam das vielleicht nicht an. Prüfe es und versuche es erneut.</string>
     <string name="mine_err_refused">Die Bibliothek hat diese Änderung nicht angenommen. Prüfe deine Eingaben und versuche es erneut.</string>
     <string name="mine_err_other">Das konnte nicht bestätigt werden. Prüfe die Bibliothek und versuche es erneut.</string>
-    <string name="preview_trying">Probe: %1$s, noch %2$d s</string>
-    <string name="preview_keep">Behalten</string>
-    <string name="preview_undo">Rückgängig</string>
     <string name="mine_use_name">%1$s verwenden</string>
     <string name="backup_key_note">Die Sicherungsdatei enthält den Schlüssel, der deine geteilten Profile verwaltet. Halte sie privat.</string>
     <string name="backup_key_changed">Diese Sicherung hat einen eigenen Bibliotheksschlüssel. Uploads dieser Installation lassen sich von hier aus nicht mehr verwalten.</string>

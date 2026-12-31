@@ -21,9 +21,6 @@
     <string name="mine_err_offline">Nie można połączyć się z biblioteką, więc to mogło nie dojść. Sprawdź i spróbuj ponownie.</string>
     <string name="mine_err_refused">Biblioteka nie przyjęła tej zmiany. Sprawdź użyte słowa i spróbuj ponownie.</string>
     <string name="mine_err_other">Nie udało się tego potwierdzić. Sprawdź bibliotekę i spróbuj ponownie.</string>
-    <string name="preview_trying">Próbujesz: %1$s, zostało %2$d s</string>
-    <string name="preview_keep">Zachowaj</string>
-    <string name="preview_undo">Cofnij</string>
     <string name="mine_use_name">Użyj: %1$s</string>
     <string name="backup_key_note">Plik kopii zawiera klucz, który zarządza Twoimi udostępnionymi profilami. Zachowaj go dla siebie.</string>
     <string name="backup_key_changed">Ta kopia ma własny klucz biblioteki. Wysłanych z tej instalacji profili nie da się już stąd zarządzać.</string>

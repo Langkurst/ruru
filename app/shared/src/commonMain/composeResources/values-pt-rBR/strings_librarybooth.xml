@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_group_yours">Feitos para o seu %1$s</string>
+    <string name="library_group_any">Para qualquer fone</string>
+    <string name="library_group_other">Para outros fones</string>
+    <string name="library_group_other_hint">Perfis criados em outros fones</string>
+    <string name="library_slot_title">Ninguém compartilhou ainda um perfil criado em %1$s.</string>
+    <string name="library_slot_body">O seu seria o primeiro, com o seu nome.</string>
+    <string name="library_share_mine">Compartilhar o meu</string>
+    <string name="library_test_mine">Testar meus fones</string>
+    <string name="library_credit_starter">Perfil inicial do criador do app</string>
+    <string name="library_hear">Ouvir %1$s</string>
+    <string name="library_hear_stop">Parar %1$s e voltar ao meu som</string>
+    <string name="library_tag_sound">Som</string>
+    <string name="library_tag_any">Qualquer</string>
+    <string name="booth_idle_label">Nada da biblioteca está tocando</string>
+    <string name="booth_idle_title">Aperte reproduzir para ouvir um perfil</string>
+    <string name="booth_idle_body">Ele toca por 30 segundos no que você está ouvindo. Depois o seu som volta, a não ser que você o mantenha.</string>
+    <string name="booth_none_title">Ainda não há como tocar um perfil</string>
+    <string name="booth_none_body">Conecte um fone que tenha seus próprios graves, médios e agudos e um botão de reproduzir aparece em cada linha. Você ainda pode adicionar qualquer perfil.</string>
+    <string name="booth_hearing">Ouvindo agora</string>
+    <string name="booth_hearing_on">Ouvindo agora, em %1$s</string>
+    <string name="booth_returns">Seu som volta em %1$d s</string>
+    <string name="booth_keep">Manter</string>
+    <string name="booth_put_back">Voltar ao meu</string>
+    <string name="booth_legend_this">Este perfil</string>
+    <string name="booth_legend_heard">O que você ouve</string>
+    <string name="booth_legend_exact">O perfil exato</string>
+    <string name="booth_legend_yours">Seu som agora</string>
+    <string name="booth_zero">0 dB, sem alteração</string>
+    <string name="booth_close_match">Uma aproximação: usa os graves, médios e agudos do próprio fone.</string>
+    <string name="booth_close_match_apo">Para o som exato, configure o Equalizer APO no Equalizador.</string>
+    <string name="booth_measured_on">Medido em %1$s</string>
+    <string name="booth_kept">Mantido. Está salvo no seu Equalizador e tocando agora.</string>
+    <string name="booth_kept_device">Mantido. Seu fone agora usa estes graves, médios e agudos.</string>
+    <string name="booth_curve">%1$s comparado ao seu som</string>
+</resources>
