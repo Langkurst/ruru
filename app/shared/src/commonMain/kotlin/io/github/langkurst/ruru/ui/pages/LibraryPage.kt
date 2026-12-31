@@ -56,7 +56,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -93,7 +92,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -108,7 +106,6 @@ import io.github.langkurst.ruru.app.RURU_VERSION
 import io.github.langkurst.ruru.dsp.EqProfile
 import io.github.langkurst.ruru.dsp.EqProfileCurve
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.unit.Dp
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.eq.LibraryClient
 import io.github.langkurst.ruru.app.eq.LibraryModel
@@ -140,8 +137,6 @@ import io.github.langkurst.ruru.ui.QuietButton
 import io.github.langkurst.ruru.ui.drawHatch
 import io.github.langkurst.ruru.ui.ROW_PRESS_SCALE
 import io.github.langkurst.ruru.ui.Ruru
-import io.github.langkurst.ruru.ui.LocalOwlReactions
-import io.github.langkurst.ruru.ui.RuruOwl
 import io.github.langkurst.ruru.ui.Toggle
 import io.github.langkurst.ruru.ui.Txt
 import io.github.langkurst.ruru.ui.VotePill
@@ -153,7 +148,6 @@ import io.github.langkurst.ruru.ui.res.*
 import io.github.langkurst.ruru.ui.text
 import kotlinx.coroutines.delay
 import kotlin.math.ln
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The library, on every system that runs the app. Where a build has none, Browse opens the library page on the website. */
@@ -197,8 +191,6 @@ private val SegmentShape = Shapes.Panel
  * phone or a narrow window it is a bar above the list. While the list is narrowed to the connected headphones it is drawn in groups: the
  * profiles made for them, the ones for any headphones, and a row that opens the rest. [onShareMine] is the button of the slot that
  * says no owner has shared one for these headphones yet.
- *
- * Ruru the owl sits by the title and hops once when a profile has been added (after it is confirmed); in an empty or offline state it is bigger and blinks slowly.
  */
 @Composable
 internal fun LibraryPage(
@@ -216,18 +208,6 @@ internal fun LibraryPage(
     val ui by model.ui.collectAsState()
     val c = Ruru.colors
     val desk = LocalDesk.current
-    // The owl hops when a library profile has been added, not when Add is pressed (the person may still cancel).
-    val owl = LocalOwlReactions.current
-    val added by prompter.added.collectAsState()
-    var seenAdded by remember { mutableIntStateOf(added) }
-    var hops by remember { mutableIntStateOf(0) }
-    LaunchedEffect(added) {
-        if (added != seenAdded) {
-            seenAdded = added
-            hops++
-            owl.hop()
-        }
-    }
     // A notice ("Link copied") stays a few seconds, then goes; Hidden stays a little longer so Undo can be found.
     LaunchedEffect(ui.noticeSeq) {
         val n = ui.notice ?: return@LaunchedEffect
@@ -235,15 +215,13 @@ internal fun LibraryPage(
         model.dismissNotice(ui.noticeSeq)
     }
     if (desk) {
-        DeskLibrary(model, ui, prompter, state, controller, ownerTag, onManage, hops, hearing, onShareMine, cards)
+        DeskLibrary(model, ui, prompter, state, controller, ownerTag, onManage, hearing, onShareMine, cards)
         return
     }
-    // A phone: the same flat pane. A 48dp header (Back at its start, the owl at its end), the Try bar and Manage sheet, the controls over a hairline, the
+    // A phone: the same flat pane. A 48dp header with the title, the Try bar and Manage sheet, the controls over a hairline, the
     // profiles as flat rows with hairlines between them, and the notice strip at the bottom.
     Column(Modifier.fillMaxSize()) {
-        PaneHeader(stringResource(Res.string.page_library), startPad = 16.dp, big = true) {
-            RuruOwl(30.dp, hop = hops)
-        }
+        PaneHeader(stringResource(Res.string.page_library), startPad = 16.dp, big = true)
         state.message?.let { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) } }
         if (onBack != null) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) { QuietButton(stringResource(Res.string.library_back), onBack) }
         // What is playing and the Manage sheet go here, above the list, so they are in view whichever row opened them.
@@ -258,7 +236,7 @@ internal fun LibraryPage(
 }
 
 /**
- * The Library page on a computer: a header with the title, then at its end the search box and the small owl, and under it the list card
+ * The Library page on a computer: a header with the title, then at its end the search box, and under it the list card
  * (the filter and sort row, the Manage sheet, the profiles as flat two-line rows with hairlines between them, and the notice strip).
  * On a window wide enough ([BoothMinWidth]) the booth stands beside the list and shows what is playing; on a narrower one the list has
  * the whole width and what is playing is a bar at the top of it.
@@ -272,13 +250,11 @@ private fun DeskLibrary(
     controller: HeadsetController,
     ownerTag: String?,
     onManage: ((LibraryProfile) -> Unit)?,
-    hops: Int,
     hearing: Hearing?,
     onShareMine: (() -> Unit)?,
     cards: @Composable () -> Unit,
 ) {
     val c = Ruru.colors
-    val owl = LocalOwlReactions.current
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night), contentAlignment = Alignment.TopCenter) {
         val booth = hearing != null && maxWidth >= BoothMinWidth
         val page = minOf(maxWidth, if (booth) BoothMaxWidth else PageMaxWidth)
@@ -290,8 +266,6 @@ private fun DeskLibrary(
                     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 4.dp, end = 4.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Txt(stringResource(Res.string.page_library), Ruru.type.big, c.ink, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
                         Box(Modifier.width(280.dp)) { SearchField(ui.search, model::setSearch, compact = true) }
-                        Spacer(Modifier.width(12.dp))
-                        RuruOwl(26.dp, hop = hops)
                     }
                     val list: @Composable (Modifier) -> Unit = { m ->
                         Column(m.deskCard(c)) {
@@ -315,12 +289,7 @@ private fun DeskLibrary(
                             BoothCard(
                                 hearing, playingTitle(controller), playing,
                                 voted = playing != null && playing.id in ui.voted,
-                                onVote = {
-                                    if (playing != null) {
-                                        if (playing.id !in ui.voted) owl.hop()
-                                        model.toggleVote(playing.id)
-                                    }
-                                },
+                                onVote = { if (playing != null) model.toggleVote(playing.id) },
                                 Modifier.weight(1f).fillMaxHeight(),
                             )
                         }
@@ -408,7 +377,6 @@ private fun PageBody(
 ) {
     val c = Ruru.colors
     val clipboard = LocalClipboardManager.current
-    val owl = LocalOwlReactions.current
     val onTest = LocalTestMyHeadphones.current
     // No visible row yet but more to ask for: ask (one page at a time; a failed ask stops here and offers Try again).
     LaunchedEffect(ui.next, ui.loadingMore, ui.moreFailed, ui.profiles.isEmpty(), ui.loading, ui.answered, ui.loadCount) {
@@ -435,7 +403,7 @@ private fun PageBody(
             reported = p.id in ui.reported,
             versionList = ui.versionLists[p.id],
             onAdd = onAdd,
-            onVote = { if (p.id !in ui.voted) owl.hop(); model.toggleVote(p.id) },
+            onVote = { model.toggleVote(p.id) },
             onUploader = if (p.owner != null && p.sharedBy != null && !mine) ({ model.setOwner(p.owner, p.sharedBy) }) else null,
             onToggleVersions = { model.toggleVersions(p.id) },
             onRetryVersions = { model.retryVersions(p.id) },
@@ -971,10 +939,7 @@ private fun NoticeBar(notice: LibraryNotice, onUndo: () -> Unit) {
     }
 }
 
-/**
- * One plain sentence and one action. On a phone Ruru is bigger than anywhere else, blinking slowly now and then; on a computer the sentence and the
- * button are centred in the pane and the small owl in the header is the only one.
- */
+/** One plain sentence and one action, centred in the pane on a computer and near the top on a phone. */
 @Composable
 private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
     val c = Ruru.colors
@@ -984,7 +949,6 @@ private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = if (desk) Arrangement.spacedBy(12.dp, Alignment.CenterVertically) else Arrangement.spacedBy(12.dp),
     ) {
-        if (!desk) RuruOwl(72.dp)
         Txt(text, Ruru.type.body, c.ink2, Modifier.widthIn(max = 420.dp).padding(horizontal = 20.dp), align = TextAlign.Center)
         QuietButton(action, onAction)
     }

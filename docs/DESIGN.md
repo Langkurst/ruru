@@ -81,7 +81,7 @@ Still outside `Motion`, as they were before it existed (they move to it when the
   and 1500 (settling on its step after a release). It has no token because it is a spring of its own kind.
 - `Status.kt`: the spinner turns once a second (`tween(1000)`), the shimmer sweeps once every 1.6s, and a page's panels
   rise in 250ms (`tween(250)`).
-- `DropZone.kt` and `VotePill.kt`: the drop zone's spring and the vote pill's roll and wings, each with its own
+- `DropZone.kt` and `VotePill.kt`: the drop zone's spring and the vote pill's roll and arrow, each with its own
   durations. The owl's timings are in `OwlPose.kt` (see The goose's portrait, below).
 
 The rules that keep it smooth:
@@ -334,7 +334,7 @@ On screen the word is "sound setting", or "setting" once that is clear. Code, fi
   one sentence and a flat two-line row per profile with a hairline under it. Upvote
   answers at once (outlined with an up arrow, then filled and "Upvoted", the count one higher) and is taken back with a short
   plain sentence if the library does not answer. Offline, an empty list or an empty search is one plain sentence and one action
-  (Try again, Show all headphones, Clear search), with a 72dp Ruru that blinks now and then.
+  (Try again, Show all headphones, Clear search), with no picture.
 - Hearing a profile: every row starts with a 34dp round play button (48dp to press on a phone). While its profile plays, the button is ember with pause bars and a
   ring that runs down over 30 seconds, and the row keeps the hover tint. From a page width of 960dp the list shares the page with the booth, 1.28 to 1, and the page may be
   1400dp wide. The booth is one card: what is playing and the seconds left, the profile's name in the head size, where it was made and who by, the ember panel, then Keep it
@@ -347,8 +347,8 @@ On screen the word is "sound setting", or "setting" once that is clear. Code, fi
   has three groups: made for them, for any headphones, and a last row that opens the rest. When no owner has shared one for them, a hatched tile says so and offers Share mine
   (and Test my headphones, where the page is given a test to open). A list with no groups (All headphones, one uploader, Saved) is one run of rows.
 - Press feedback: every button and row dips to 0.96 (rows 0.985) on a press and springs back in about 150 ms with a little overshoot,
-  one modifier (`pressSpring`) in a graphics layer. Ruru reacts a little: the Upvote arrow pops and a small owl by the count
-  blinks as an upvote goes in, the owl by the headphones' name hops once for an upvote, and the owl by the title hops once when a profile is added. Draw step only; with reduced motion nothing
+  one modifier (`pressSpring`) in a graphics layer. The upvote's arrow is an outline that fills in: it rises
+  2dp and lands as an upvote goes in, dips as one is taken back, and the count rolls. Draw step only; with reduced motion nothing
   moves; nothing animates while the page is idle or off screen.
 - Every way of adding a profile without hearing it (a file, a pasted code, a drop, a link, Add in the library) ends at one card, "Add this sound setting?",
   drawn over the whole window: the name, where it was made, the curve exactly as it will play, and, if it had to change, a

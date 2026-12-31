@@ -45,6 +45,7 @@
 - When no owner has shared a sound setting for your headphones yet, the list says so, with a button to share yours.
 - The five sound settings the Library started with now say "Starter from the app's maker".
 - "Try for 30 seconds" has gone from the menu at the end of each row, because the play button does the same thing.
+- The upvote button has an up arrow instead of the owl, and the owl has gone from the Library page.
 
 ### Equaliser
 
