@@ -79,6 +79,29 @@ class GorbertTest {
     }
 
     @Test
+    fun inAutoHeMostlyStandsAndDancesNowAndThen() {
+        val before = FloatArray(look.corners * 3)
+        /** The furthest any corner moves in a sixtieth of a second over [seconds], and how many of those frames he danced. */
+        fun watch(seconds: Int, act: Act): Pair<Float, Int> {
+            val dancer = GorbertDancer(disco, nodOff); var furthest = 0f; var dancing = 0
+            repeat(60 * seconds) { frame ->
+                dancer.step(1 / 60f, act)
+                if (dancer.move == GorbertDancer.DANCE) dancing++
+                model.draw(dancer.pose, 100f, mesh)
+                for (c in before.indices) { val v = model.placeOf(c); if (frame > 30) furthest = maxOf(furthest, abs(v - before[c])); before[c] = v }
+            }
+            return furthest to dancing
+        }
+        val (whole, _) = watch(20, Act(music = true, dance = "disco", full = true))
+        val (auto, dancing) = watch(60, Act(music = true, dance = "disco"))
+        assertTrue(dancing > 0 && dancing < 60 * 60 / 4, "$dancing of ${60 * 60}")
+        // Starting and stopping melt into standing: nothing moves further in one frame than it does in the dance itself.
+        assertTrue(auto <= whole * 1.1f, "a corner moves $auto in one frame, in the dance itself $whole")
+        // A fast dance is done at half its beat, so he never has to rush.
+        assertTrue(TEMPO.keys == DANCES.toSet() && TEMPO.values.all { it in 60..200 })
+    }
+
+    @Test
     fun heStandsDancesToMusicAndNodsOffOnce() {
         val dancer = GorbertDancer(disco, nodOff)
         val standing = FloatArray(look.bones * 12).also { nodOff.pose(0f, it) }
@@ -98,5 +121,4 @@ class GorbertTest {
         // Opened on someone already asleep, or with reduced motion: asleep at once, not nodding off again.
         val late = GorbertDancer(disco, nodOff); late.still(Act(asleep = true))
         assertTrue(late.pose.indices.maxOf { abs(late.pose[it] - last[it]) } < 1e-4f)
-    }
-}
+    }}

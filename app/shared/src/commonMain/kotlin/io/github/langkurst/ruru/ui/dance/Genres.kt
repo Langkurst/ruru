@@ -14,6 +14,9 @@ internal val DANCES = listOf("disco", "hardstyle", "pop", "metal", "hiphop", "ho
 
 internal val EVERYDAY = listOf("disco", "pop", "house")
 
+/** Beats a minute each kind of music is danced at. */
+internal val TEMPO = mapOf("pop" to 116, "house" to 124, "disco" to 118, "hiphop" to 92, "dnb" to 174, "hardstyle" to 150, "metal" to 140, "lofi" to 78)
+
 /** The dance after [now] in the list, for a press. */
 internal fun nextDance(now: String): String = DANCES[(DANCES.indexOf(now) + 1) % DANCES.size]
 

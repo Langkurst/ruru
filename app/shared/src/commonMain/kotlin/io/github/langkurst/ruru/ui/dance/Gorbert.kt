@@ -5,7 +5,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sqrt
 
-/** Big-endian numbers out of a file, as goose.bin and Gorbert's files hold them. */
+/** Big-endian numbers out of a file, as Gorbert's files hold them. */
 private class Reader(private val data: ByteArray, private var at: Int) {
     fun u8() = data[at++].toInt() and 255
     fun i8() = data[at++].toInt()
@@ -279,6 +279,9 @@ internal class GorbertModel(private val look: GorbertLook, private val pictureWi
     }
 }
 
+/** What the goose is doing. [dance] is the dance that fits the song, [full] whether to dance all of it instead of a move now and then. Asleep wins. */
+internal data class Act(val music: Boolean = false, val dance: String? = null, val full: Boolean = false, val asleep: Boolean = false, val calm: Boolean = false, val aware: Boolean = false)
+
 /**
  * Chooses what Gorbert does and how far through it he is, one move melting into the next, and leaves his bones in [pose]. So far he has one dance
  * and one way of nodding off. He stands still where the old goose swayed or listened, until those are made.
@@ -328,7 +331,7 @@ internal class GorbertDancer(private val disco: GorbertDance, private val nodOff
     }
 
     /** The dance was made at 120 beats a minute, twelve frames a beat, and follows the beat of the dance that fits the song. */
-    private fun beatsASecond(act: Act) = (act.dance?.let { gooseDance(it).bpm.toFloat() } ?: disco.bpm).let { if (it > 145) it / 2 else it } / 60
+    private fun beatsASecond(act: Act) = (act.dance?.let { TEMPO[it]?.toFloat() } ?: disco.bpm).let { if (it > 145) it / 2 else it } / 60
 
     private fun write(id: String, seconds: Float, beats: Float, out: FloatArray) = when (id) {
         DANCE -> disco.pose(seconds * beats * disco.fps * 60 / disco.bpm, out)
