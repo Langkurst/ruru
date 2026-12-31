@@ -115,11 +115,11 @@ What the person sees:
   path) and shows one mono activity line: "Quiet confirmed by the headphones" and the time it took ("0.4 s"). The
   tick belongs to the headphones' answer, never to the press.
 - **Status strip**: one flat row at the top of the phone Headphones tab. It says
-  one thing at a time, and only what the app already knows: connecting (spinner), a mode change waiting (spinner,
-  "Switching to Quiet"), a battery under 15% and not charging, or "Connected" with a tick for 3s after the
+  one thing at a time, and only what the app already knows: connecting (spinner), a battery under 15% and not charging, or "Connected" with a tick for 3s after the
   connection comes up. Its height is kept for as long as it shows, so nothing below it moves while it fades; inside
   that height only its opacity and a 6dp lift move. The content below does step down by the strip's 34dp once when it
-  appears and steps back up once when it has gone; it does not move in between. The phone header already says "Connected", so there the strip
+  appears and steps back up once when it has gone; it does not move in between. A mode change waiting is said by the
+  mode's own tile or row, not here, so pressing a mode never moves the page. The phone header already says "Connected", so there the strip
   leaves the tick out and it is said once. The status of asleep or off the head is not shown, because the app does
   not know it.
 - **Status**: the phone header and the Devices page show the word Status (small, ink-3) over its value.

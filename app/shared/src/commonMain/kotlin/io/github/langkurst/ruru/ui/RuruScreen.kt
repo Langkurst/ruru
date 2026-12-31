@@ -244,9 +244,8 @@ fun RuruScreen(
                             when (tab) {
                                 PhoneTab.Headphones -> {
                                     val change = remember { ModeChange() }
-                                    val waiting = change.pending?.let { i -> state.headset.modes.firstOrNull { it.index == i } }?.let { modeName(it) }
                                     // The header under it already says "Connected", so the strip leaves the connected tick out here and says it once.
-                                    StatusStrip(state, waiting, connectedTick = false)
+                                    StatusStrip(state, connectedTick = false)
                                     Header(state, copyReport)
                                     state.message?.let { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) } }
                                     if (state.phase == Phase.Connected) Connected(state, controller, change) else NotConnected(state, controller, model)

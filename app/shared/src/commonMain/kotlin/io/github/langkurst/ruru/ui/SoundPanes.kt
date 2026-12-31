@@ -140,7 +140,7 @@ internal fun SoundPanes(state: AppState, controller: HeadsetController, onOpenEq
     val extras: (@Composable (Modifier) -> Unit)? = noise?.takeIf { hasNoiseExtras(h, headerSaysIt) }?.let { n -> { m -> NoiseCard(h, n, controller, headerSaysIt, m) } }
 
     Column(modifier.fillMaxSize().background(Ruru.colors.night)) {
-        StatusStrip(state, pendingMode?.let { modeName(it) })
+        StatusStrip(state)
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val room = DpSize(maxWidth, maxHeight)
             Column(
