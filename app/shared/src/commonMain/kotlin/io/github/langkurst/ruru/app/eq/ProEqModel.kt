@@ -301,7 +301,7 @@ class ProEqModel(
         endPreview(restore = true)
     }
 
-    /** Keep: the sound from before comes back and [onKeep] is given the profile's code and title, to go through the same "Add this profile?" card as the library's Add. */
+    /** Keep: the sound from before comes back and [onKeep] is given the profile's code and title, to go through the same "Add this sound setting?" card as the library's Add. */
     fun keepPreview(onKeep: (code: String, title: String) -> Unit) {
         val p = current.value.preview ?: return
         // Only the caller that really ended the trial hands it over, so two presses at once propose it once.
@@ -618,7 +618,7 @@ class ProEqModel(
         scope.launch { files.saveText(title, "$base.${EqProfileCodec.FILE_EXTENSION}", profile.toFileText()) }
     }
 
-    /** Pick a profile file and hand its name and text to [onPicked] (the "Add this profile?" card). Does nothing where there are no file dialogs. */
+    /** Pick a profile file and hand its name and text to [onPicked] (the "Add this sound setting?" card). Does nothing where there are no file dialogs. */
     fun pickProfile(title: String, onPicked: (fileName: String, text: String) -> Unit) {
         val files = files ?: return
         scope.launch {

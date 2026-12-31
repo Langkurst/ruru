@@ -332,16 +332,16 @@ class LibraryV2PageTest {
 
     @Test
     fun `on a wide window one press plays a profile, the booth says what is playing, and one press puts your sound back`() = withBooth { r, _ ->
-        assertTrue(r.has("Press play to hear a profile"))
+        assertTrue(r.has("Press play to hear a setting"))
         r.click("Hear Gentle bass boost")
         r.until("playing") { r.has("Keep it") && r.has("Put mine back") && r.has("Stop Gentle bass boost and put my sound back") }
         assertTrue(r.has("Your own sound returns in 30 s") || r.has("Your own sound returns in 29 s"))
-        assertTrue(r.has("What you hear") && r.has("The exact profile"), "with no full equaliser the plot says it is a close match")
+        assertTrue(r.has("What you hear") && r.has("The exact setting"), "with no full equaliser the plot says it is a close match")
         // Another row takes over in one press, and only that row is marked.
         r.click("Hear Harman target")
         r.until("switched") { r.has("Stop Harman target and put my sound back") && r.has("Hear Gentle bass boost") }
         r.click("Stop Harman target and put my sound back")
-        r.until("put back") { r.has("Press play to hear a profile") && !r.has("Keep it") }
+        r.until("put back") { r.has("Press play to hear a setting") && !r.has("Keep it") }
     }
 
     @Test
@@ -356,7 +356,7 @@ class LibraryV2PageTest {
     fun `the list is grouped by headphones, credits the starters, and offers the empty place to the owner`() = withBooth { r, _ ->
         assertTrue(r.has("Made for your Bose QuietComfort Ultra Headphones") && r.has("For any headphones") && r.has("For other headphones"))
         assertTrue(r.top("Made for your Bose QuietComfort Ultra Headphones") < r.top("Harman target") && r.top("Harman target") < r.top("For any headphones") && r.top("For any headphones") < r.top("Gentle bass boost"))
-        assertTrue(r.has("No owner has shared a profile made on Bose QuietComfort Ultra Headphones yet.") && r.has("Share mine"), "an AutoEq row is not an owner's")
+        assertTrue(r.has("No owner has shared a sound setting made on Bose QuietComfort Ultra Headphones yet.") && r.has("Share mine"), "an AutoEq row is not an owner's")
         assertTrue(r.has("Starter from the app's maker"))
         assertFalse(r.has("Test my headphones"), "only where a test is offered")
         r.click("For other headphones")
@@ -379,7 +379,7 @@ class LibraryV2PageTest {
     fun `when every row loaded is hidden but there is more, the next page is asked for instead of saying nothing is there`() =
         withPage(rows = manyRows(), hide = (1..20).joinToString(",") { "r%02d".format(it) }, waitFor = "Row 21") { r, _ ->
             assertTrue(r.has("Row 25"))
-            assertFalse(r.has("There are no profiles for these headphones yet. Turn on All headphones to see the rest."), "there are rows, so nothing is said to be missing")
+            assertFalse(r.has("There are no sound settings for these headphones yet. Turn on All headphones to see the rest."), "there are rows, so nothing is said to be missing")
             assertTrue(r.has("Show hidden (20)"))
         }
 

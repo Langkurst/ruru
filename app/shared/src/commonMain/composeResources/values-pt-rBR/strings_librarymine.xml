@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Your own library uploads (Manage), Try for 30 seconds, and the tag names. -->
-    <string name="mine_title">Gerenciar seu perfil</string>
+    <string name="mine_title">Gerenciar seu ajuste de som</string>
     <string name="mine_field_title">Título</string>
     <string name="mine_field_note">Nota</string>
-    <string name="mine_field_name">Seu nome, exibido com o perfil</string>
+    <string name="mine_field_name">Seu nome, exibido com o ajuste de som</string>
     <string name="mine_tags">Tags, até 3</string>
     <string name="mine_save">Salvar alterações</string>
     <string name="mine_saved">Salvo</string>
@@ -13,15 +13,15 @@
     <string name="mine_update_hint">Adiciona o som atual do seu equalizador como uma nova versão. Votos, título e tags permanecem.</string>
     <string name="mine_updated">Nova versão adicionada</string>
     <string name="mine_delete">Excluir</string>
-    <string name="mine_delete_ask">Excluir este perfil? Todas as versões e votos serão removidos e isso não pode ser desfeito.</string>
+    <string name="mine_delete_ask">Excluir este ajuste de som? Todas as versões e votos serão removidos e isso não pode ser desfeito.</string>
     <string name="mine_delete_yes">Excluir definitivamente</string>
-    <string name="mine_err_not_found">Este perfil não foi encontrado com a sua chave. Talvez já tenha sido excluído.</string>
+    <string name="mine_err_not_found">Este ajuste de som não foi encontrado com a sua chave. Talvez já tenha sido excluído.</string>
     <string name="mine_err_same_curve">Esta curva já está compartilhada.</string>
     <string name="mine_err_too_many">Você fez alterações demais hoje. Tente de novo amanhã.</string>
     <string name="mine_err_offline">Não foi possível acessar a biblioteca, então isso pode não ter sido enviado. Confira e tente de novo.</string>
     <string name="mine_err_refused">A biblioteca não aceitou essa alteração. Confira as palavras usadas e tente de novo.</string>
     <string name="mine_err_other">Não foi possível confirmar. Confira a biblioteca e tente de novo.</string>
     <string name="mine_use_name">Usar %1$s</string>
-    <string name="backup_key_note">O arquivo de backup inclui a chave que gerencia seus perfis compartilhados. Mantenha-o privado.</string>
+    <string name="backup_key_note">O arquivo de backup inclui a chave que gerencia seus ajustes de som compartilhados. Mantenha-o privado.</string>
     <string name="backup_key_changed">Este backup tem a própria chave da biblioteca. Os envios desta instalação não podem mais ser gerenciados daqui.</string>
 </resources>

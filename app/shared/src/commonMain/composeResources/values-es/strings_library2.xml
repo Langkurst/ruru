@@ -55,9 +55,9 @@
     <string name="library_undo">Deshacer</string>
     <string name="library_show_hidden">Mostrar ocultos (%1$d)</string>
     <string name="library_hide_hidden">Volver a ocultarlos</string>
-    <string name="library_empty_saved">Aún no hay nada guardado. Abre el menú de un perfil y elige Guardar.</string>
+    <string name="library_empty_saved">Aún no hay nada guardado. Abre el menú de un ajuste de sonido y elige Guardar.</string>
     <string name="library_leave_saved">Volver a la biblioteca</string>
-    <string name="library_empty_filter">Aún no hay perfiles aquí.</string>
+    <string name="library_empty_filter">Aún no hay ajustes de sonido aquí.</string>
     <string name="library_clear_filters">Borrar filtros</string>
     <string name="library_credit_someone">Compartido por alguien</string>
 </resources>

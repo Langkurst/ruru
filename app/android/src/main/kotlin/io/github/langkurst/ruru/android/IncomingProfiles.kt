@@ -11,7 +11,7 @@ import io.github.langkurst.ruru.app.eq.ProfilePrompter
 import io.github.langkurst.ruru.dsp.EqLinks
 
 /**
- * An equaliser profile that another app (or the library on the website) hands to Ruru, which all end at the "Add this profile?" card:
+ * An equaliser profile that another app (or the library on the website) hands to Ruru, which all end at the "Add this sound setting?" card:
  *  - a `.ruru-eq` file opened with Ruru (ACTION_VIEW on a content address),
  *  - a file or some text with a `RURU-EQ1:` code in it shared to Ruru (ACTION_SEND),
  *  - a `ruru://eq/import?code=...` link (ACTION_VIEW on the ruru scheme).

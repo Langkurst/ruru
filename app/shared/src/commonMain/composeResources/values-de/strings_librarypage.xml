@@ -6,6 +6,6 @@
     <string name="library_show_all">Alle Kopfhörer anzeigen</string>
     <string name="library_clear_search">Suche löschen</string>
     <string name="library_link_title">Geteilte Bibliothek</string>
-    <string name="library_link_body">Profile, die andere für deine Kopfhörer geteilt haben, die am besten bewerteten zuerst.</string>
+    <string name="library_link_body">Klangeinstellungen für deine Kopfhörer, die am besten bewerteten zuerst.</string>
     <string name="library_browse_page">Geteilte Bibliothek durchsuchen</string>
 </resources>

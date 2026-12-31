@@ -6,7 +6,7 @@ import java.io.File
 /**
  * What the system hands Ruru when the person opens a profile with it: the command line of a launch (Windows and Linux pass the file or
  * link there; a second launch passes it on to the copy that is running) and, on a Mac, the file and link events. Every one ends at
- * [ProfilePrompter], which shows "Add this profile?" before anything changes.
+ * [ProfilePrompter], which shows "Add this sound setting?" before anything changes.
  *
  * Only two things are acted on: a link that is exactly `ruru://eq/import?code=RURU-EQ1:...` and a `.ruru-eq` or `.txt` file of at
  * most [DropRules.MAX_FILE_BYTES] bytes. Anything else (a switch like `--hidden`, another kind of file, a long path) is ignored.

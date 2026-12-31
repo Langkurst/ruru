@@ -54,9 +54,9 @@
     <string name="library_undo">撤销</string>
     <string name="library_show_hidden">显示已隐藏 (%1$d)</string>
     <string name="library_hide_hidden">再次隐藏</string>
-    <string name="library_empty_saved">还没有收藏。打开某个配置文件的菜单，选择收藏。</string>
+    <string name="library_empty_saved">还没有收藏。打开某个声音设置的菜单，选择收藏。</string>
     <string name="library_leave_saved">返回资料库</string>
-    <string name="library_empty_filter">这里还没有配置文件。</string>
+    <string name="library_empty_filter">这里还没有声音设置。</string>
     <string name="library_clear_filters">清除筛选</string>
     <string name="library_credit_someone">由某人分享</string>
 </resources>

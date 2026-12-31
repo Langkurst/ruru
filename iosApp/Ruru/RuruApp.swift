@@ -21,7 +21,7 @@ struct RuruApp: App {
         WindowGroup {
             ComposeView()
                 .ignoresSafeArea()
-                // A .ruru-eq file or a ruru:// link opened with Ruru: shown on "Add this profile?", which changes nothing until Add is pressed.
+                // A .ruru-eq file or a ruru:// link opened with Ruru: shown on "Add this sound setting?", which changes nothing until Add is pressed.
                 .onOpenURL { url in OpenedProfile.open(url) }
         }
     }

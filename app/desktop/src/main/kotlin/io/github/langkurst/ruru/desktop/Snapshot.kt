@@ -276,7 +276,7 @@ fun main(args: Array<String>) {
         override suspend fun saveText(title: String, suggestedName: String, text: String) = false
     }, scope, reload = {})
     // --library=fake gives the Library page a made-up library to show (open it with --page=library, or --tab=library on a phone; all drops the "narrowed to your headphones" start, offline makes the library
-    // unreachable), --drop=profile|other draws the drop zone over the curve, --prompt=1 the "Add this profile?" card for a made-up profile
+    // unreachable), --drop=profile|other draws the drop zone over the curve, --prompt=1 the "Add this sound setting?" card for a made-up profile
     // that has to be adjusted. All of them run on stand-ins, so nothing goes online and nothing is added.
     val prompter = ProfilePrompter()
     val libraryArg = args.firstOrNull { it.startsWith("--library=") }?.substringAfter('=')
@@ -307,7 +307,7 @@ fun main(args: Array<String>) {
                         step.startsWith("tag=") -> m.setTag(step.substringAfter('='))
                         step.startsWith("search=") -> m.setSearch(step.substringAfter('='))
                         step == "all" -> m.setAllHeadphones(true)
-                        // add: the "Add this profile?" card for the first row, as pressing its Add gives it (the credit line is written out here).
+                        // add: the "Add this sound setting?" card for the first row, as pressing its Add gives it (the credit line is written out here).
                         step == "add" -> rows.firstOrNull()?.let { r -> prompter.proposeText(r.code, source = r.credit?.let { c -> io.github.langkurst.ruru.app.eq.measuredBy(c) }?.let { by -> "AutoEq, measured by $by" } ?: r.sharedBy?.let { by -> "Shared by $by" }, title = r.title) }
                         step == "owner" -> m.setOwner(OWNER_SAM, "Sam")
                     }

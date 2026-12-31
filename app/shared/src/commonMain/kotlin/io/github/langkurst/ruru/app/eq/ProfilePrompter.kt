@@ -35,7 +35,7 @@ object ProfileText {
     }
 }
 
-/** What the "Add this profile?" card is asking about, or why there is nothing to ask. */
+/** What the "Add this sound setting?" card is asking about, or why there is nothing to ask. */
 sealed interface ProfilePrompt {
     val id: Long
 
@@ -48,7 +48,7 @@ sealed interface ProfilePrompt {
 
 /**
  * The one place every way of adding a profile meets: opening a file, a code, a drop on the window, a link, a file or text from
- * another app, the library. Each calls a `propose` function; the person sees the curve (and any adjustment) in "Add this profile?"
+ * another app, the library. Each calls a `propose` function; the person sees the curve (and any adjustment) in "Add this sound setting?"
  * and nothing changes until they press Add. One of these is shared by the whole app ([shared]), so a file opened before the
  * window exists is waiting for it.
  */

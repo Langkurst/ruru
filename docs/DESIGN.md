@@ -319,14 +319,16 @@ On Windows the page is always listed, so people find out it exists. Without Equa
 setup state with a button that opens APO's website (Ruru downloads nothing). On a Mac and an iPhone there is no page: one
 sentence under the headphones' own 3-band equaliser says why.
 
-### Shared profiles: Browse, Share, Add this profile, the drop zone
+### Shared sound settings: Browse, Share, Add this sound setting, the drop zone
+
+On screen the word is "sound setting", or "setting" once that is clear. Code, file names and the .ruru-eq format still say profile, and so do the notes below.
 
 - The preset panel's buttons start with "Browse the shared library" and end with Share. Browse goes to the Library page: a row
   right after Equaliser in the top bar (where the equaliser exists), and on a phone a flat row at the top of the Sound tab ("Shared
   library", one line, a chevron) that opens the page one step in, with Back. A fifth bottom tab was rejected: five tabs leave
   72dp each at 360dp, tight for the longer tab names in other languages. The page asks the library only when it is opened and lets go
   of it when it is left. On a computer the header holds the small Ruru and a search box; under it one slim row has the All headphones switch (off, with
-  "Showing profiles for <maker model>", while headphones are connected) and the sort and filter chips, then one flat two-line row per
+  "Showing sound settings for <maker model>", while headphones are connected) and the sort and filter chips, then one flat two-line row per
   profile with hairlines between them: title, then "headphones, credit" (AutoEq or the person who shared it) in ink-3, and at the end a
   112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and Add as small outlined pills. On a phone it keeps the title,
   one sentence and a flat two-line row per profile with a hairline under it. Upvote
@@ -348,12 +350,12 @@ sentence under the headphones' own 3-band equaliser says why.
   one modifier (`pressSpring`) in a graphics layer. Ruru reacts a little: the Upvote arrow pops and a small owl by the count
   blinks as an upvote goes in, the owl by the headphones' name hops once for an upvote, and the owl by the title hops once when a profile is added. Draw step only; with reduced motion nothing
   moves; nothing animates while the page is idle or off screen.
-- Every way of adding a profile without hearing it (a file, a pasted code, a drop, a link, Add in the library) ends at one card, "Add this profile?",
+- Every way of adding a profile without hearing it (a file, a pasted code, a drop, a link, Add in the library) ends at one card, "Add this sound setting?",
   drawn over the whole window: the name, where it was made, the curve exactly as it will play, and, if it had to change, a
   short note (boosts held to 12 dB, the first 20 bands kept, the preamp lowered so the loudest point stays at 0 dB). Cancel
   or Add; Escape and Enter work. Nothing changes until Add; then the curve eases to the new sound and says Imported.
 - Dragging a file over a computer window fades a drop zone in over the Equaliser page's curve: a flat veil, a 1.5dp ink ring
-  with two fainter rings round it, and "Drop to add this profile". Only opacity, scale (98.5 to 100%) and 6dp of lift move, on a
+  with two fainter rings round it, and "Drop to add this sound setting". Only opacity, scale (98.5 to 100%) and 6dp of lift move, on a
   spring driven by the frame clock; with reduced motion it just appears. Any other file gets the same zone with no ring and the
   sentence "Ruru can add .ruru-eq and AutoEq files".
 

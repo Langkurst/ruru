@@ -55,9 +55,9 @@
     <string name="library_undo">Ongedaan maken</string>
     <string name="library_show_hidden">Verborgen tonen (%1$d)</string>
     <string name="library_hide_hidden">Weer verbergen</string>
-    <string name="library_empty_saved">Nog niets bewaard. Open het menu van een profiel en kies Bewaren.</string>
+    <string name="library_empty_saved">Nog niets bewaard. Open het menu van een geluidsinstelling en kies Bewaren.</string>
     <string name="library_leave_saved">Terug naar de bibliotheek</string>
-    <string name="library_empty_filter">Hier zijn nog geen profielen.</string>
+    <string name="library_empty_filter">Hier zijn nog geen geluidsinstellingen.</string>
     <string name="library_clear_filters">Filters wissen</string>
     <string name="library_credit_someone">Gedeeld door iemand</string>
 </resources>

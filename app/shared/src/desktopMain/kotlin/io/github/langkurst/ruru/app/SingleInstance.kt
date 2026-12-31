@@ -18,7 +18,7 @@ import kotlin.io.path.listDirectoryEntries
  * the first to show its window by leaving a small file beside the lock, and then closes.
  *
  * A later copy may also hand over what it was started with (a `.ruru-eq` file or a `ruru://` link the system opened it with):
- * those words travel in the same small file, so the running copy can show "Add this profile?" instead of the second copy.
+ * those words travel in the same small file, so the running copy can show "Add this sound setting?" instead of the second copy.
  *
  * Files rather than a local network port, so nothing ever listens for connections. The system
  * drops the lock when the process ends, however it ends.

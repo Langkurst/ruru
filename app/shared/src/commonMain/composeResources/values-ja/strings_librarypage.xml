@@ -6,6 +6,6 @@
     <string name="library_show_all">すべてのヘッドホンを表示</string>
     <string name="library_clear_search">検索をクリア</string>
     <string name="library_link_title">共有ライブラリ</string>
-    <string name="library_link_body">ほかの人があなたのヘッドホン向けに共有したプロファイルを、投票の多い順に表示します。</string>
+    <string name="library_link_body">あなたのヘッドホン向けのサウンド設定を、投票の多い順に表示します。</string>
     <string name="library_browse_page">共有ライブラリを見る</string>
 </resources>

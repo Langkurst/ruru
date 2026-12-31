@@ -191,7 +191,7 @@ internal fun ProfileButtons(ui: ProEqUi, model: ProEqModel, onCopied: () -> Unit
     val importTitle = stringResource(Res.string.eq_profile_import_file)
     val exportTitle = stringResource(Res.string.eq_profile_export)
     BrowseButton()
-    // A file or a pasted code goes to the "Add this profile?" card, which shows the curve before anything changes.
+    // A file or a pasted code goes to the "Add this sound setting?" card, which shows the curve before anything changes.
     if (ui.canImportExport) QuietButton(importTitle, { model.pickProfile(importTitle) { name, text -> prompter.proposeText(text, name) } }, small = true)
     QuietButton(stringResource(Res.string.eq_profile_paste), {
         val text = clipboard.getText()?.text
@@ -278,7 +278,7 @@ internal fun DeviceProfileRow(eq: HeadphoneEq, range: IntRange, controller: Head
             msg = DeviceMsg.Failed(null)
             return
         }
-        // A readable code goes to the "Add this profile?" card (its Add sets Bass, Mid and Treble); a refused one says why, here.
+        // A readable code goes to the "Add this sound setting?" card (its Add sets Bass, Mid and Treble); a refused one says why, here.
         when (val r = EqProfileCodec.parse(text)) {
             is EqProfileParse.Refused -> msg = DeviceMsg.Failed(r.error)
             is EqProfileParse.Ok -> {

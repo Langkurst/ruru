@@ -26,7 +26,7 @@
     <string name="library_more_from">Altro da %1$s</string>
     <string name="library_more_from_hint">%1$s. Mostra altro di questa persona</string>
     <string name="library_filter_remove">Rimuovi filtro</string>
-    <string name="library_yours">Tuo</string>
+    <string name="library_yours">Tua</string>
     <string name="library_version">Versione %1$d</string>
     <string name="library_earlier_versions">Versioni precedenti (%1$d)</string>
     <string name="library_hide_earlier">Nascondi versioni precedenti</string>
@@ -55,9 +55,9 @@
     <string name="library_undo">Annulla</string>
     <string name="library_show_hidden">Mostra nascosti (%1$d)</string>
     <string name="library_hide_hidden">Nascondili di nuovo</string>
-    <string name="library_empty_saved">Ancora niente di salvato. Apri il menu di un profilo e scegli Salva.</string>
+    <string name="library_empty_saved">Ancora niente di salvato. Apri il menu di un'impostazione audio e scegli Salva.</string>
     <string name="library_leave_saved">Torna alla libreria</string>
-    <string name="library_empty_filter">Ancora nessun profilo qui.</string>
+    <string name="library_empty_filter">Ancora nessuna impostazione audio qui.</string>
     <string name="library_clear_filters">Cancella filtri</string>
     <string name="library_credit_someone">Condiviso da qualcuno</string>
 </resources>

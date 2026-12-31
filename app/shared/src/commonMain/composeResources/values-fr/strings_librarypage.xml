@@ -6,6 +6,6 @@
     <string name="library_show_all">Afficher tous les casques</string>
     <string name="library_clear_search">Effacer la recherche</string>
     <string name="library_link_title">Bibliothèque partagée</string>
-    <string name="library_link_body">Profils que d’autres personnes ont partagés pour votre casque, les plus votés en premier.</string>
+    <string name="library_link_body">Réglages de son faits pour votre casque, les plus votés en premier.</string>
     <string name="library_browse_page">Parcourir la bibliothèque partagée</string>
 </resources>
