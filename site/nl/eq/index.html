@@ -23,7 +23,6 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080808">
 <meta property="og:image" content="https://ruru-app.pages.dev/img/night-card.jpg">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -70,6 +69,9 @@
  "eq.notFound": "Dat profiel staat niet meer in de bibliotheek.",
  "eq.showAll": "Alle profielen tonen",
  "eq.takeBack": "Je upvote intrekken",
+ "tag.other": "Anders",
+ "tags.sound": "Geluid",
+ "tags.music": "Muziek",
  "tag.bass": "Bas",
  "tag.neutral": "Neutraal",
  "tag.warm": "Warm",
@@ -152,6 +154,19 @@
     <button class="file tab" type="button" data-sort="trending" aria-pressed="false">Trending</button>
     <button class="file tab" type="button" data-sort="new" aria-pressed="false">Nieuw</button>
     <button class="file tab" type="button" data-sort="week" aria-pressed="false">Deze week</button>
+  </div>
+
+  <div class="eq-tabs eq-music" role="group" aria-labelledby="eq-music-name" id="eq-music">
+    <span class="small" id="eq-music-name">Muziek</span>
+    <button class="file tab" type="button" data-music="disco" aria-pressed="false">Disco</button>
+    <button class="file tab" type="button" data-music="hardstyle" aria-pressed="false">Hardstyle</button>
+    <button class="file tab" type="button" data-music="pop" aria-pressed="false">Pop</button>
+    <button class="file tab" type="button" data-music="metal" aria-pressed="false">Metal</button>
+    <button class="file tab" type="button" data-music="hiphop" aria-pressed="false">Hip hop</button>
+    <button class="file tab" type="button" data-music="house" aria-pressed="false">House</button>
+    <button class="file tab" type="button" data-music="lofi" aria-pressed="false">Lo-fi</button>
+    <button class="file tab" type="button" data-music="dnb" aria-pressed="false">Drum and bass</button>
+    <button class="file tab" type="button" data-music="other" aria-pressed="false">Anders</button>
   </div>
 
   <section class="eq-results" aria-live="polite">

@@ -26,7 +26,6 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -72,6 +71,9 @@
  "eq.notFound": "이 프로필은 더 이상 라이브러리에 없습니다.",
  "eq.showAll": "모든 프로필 보기",
  "eq.takeBack": "추천 취소",
+ "tag.other": "기타",
+ "tags.sound": "소리",
+ "tags.music": "음악",
  "tag.bass": "저음",
  "tag.neutral": "중립",
  "tag.warm": "따뜻함",
@@ -149,24 +151,24 @@
 <main id="top">
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
-    <h1>헤드폰을 움직이는 부엉이를 만나 보세요.</h1>
-    <p class="hero-sub">휴대폰을 집어 들지 않고, 일하는 컴퓨터에서 노이즈 캔슬링과 소리를 바꾸세요. 2027년에는 통화가 시작되면 저절로 바뀌게 할 계획이에요.</p>
+    <h1>컴퓨터에서 노이즈 캔슬링을 바꾸고, 소리 설정을 다른 사람들과 공유하세요.</h1>
+    <p class="hero-sub">Ruru를 쓰면 휴대폰을 집어 들지 않고 노이즈 캔슬링과 소리를 바꿀 수 있어요. 라이브러리에서는 이퀄라이저 설정을 제조사와 모델로 검색하고, 마음에 드는 설정을 추천하고, 내 설정을 추가할 수 있어요. 다이얼 위에서 춤추는 거위의 이름은 Gorbert예요. 2027년에는 통화가 시작되면 헤드폰이 저절로 바뀌게 할 계획이에요.</p>
     <div class="cta">
       <a class="go-btn" href="/waitlist/">대기자 명단에 등록</a>
     </div>
 
-    <div class="scene" role="group" aria-label="노이즈 캔슬링">
+    <div class="scene" data-film="disco-1" role="group" aria-label="노이즈 캔슬링">
       <div class="scene-art">
         <picture>
           <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
           <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
           <source type="image/avif" srcset="/img/night/l7.avif">
-          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="주황색 불빛 고리 안에서 다이얼 위에 서 있는, 헤드폰을 쓴 올빼미">
+          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="주황색 불빛 고리 안에서 다이얼 위에서 춤추는, 헤드폰을 쓴 흑백 거위">
         </picture>
         <canvas width="1920" height="1013" aria-hidden="true"></canvas>
       </div>
-      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="노이즈 캔슬링" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span></div>
-      <div class="desk"><p>노이즈 캔슬링</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="소음 재생|소음 멈춤"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>소음 재생</span></button></div>
+      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="노이즈 캔슬링" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span><button type="button" class="hop" aria-label="다음 춤" hidden></button></div>
+      <div class="desk"><p>노이즈 캔슬링</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="소음 재생|소음 멈춤"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>소음 재생</span></button><button type="button" class="mv" data-words="춤 멈추기|춤 시작" hidden></button></div>
     </div>
 
     <div class="float c-eq" role="group" aria-label="이퀄라이저">
@@ -178,6 +180,11 @@
         <span class="pt-h" role="slider" tabindex="0" aria-label="고음" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="2"><b></b></span>
       </div>
       <div class="c-names" aria-hidden="true"><span>저음</span><span>중음</span><span>고음</span></div>
+    </div>
+    <div class="float c-dance" role="group" aria-labelledby="c-dl" hidden>
+      <p id="c-dl">춤</p>
+      <p class="c-now" aria-hidden="true">Disco</p>
+      <div class="c-picks"><button type="button" data-dance="disco" aria-pressed="false">Disco</button><button type="button" data-dance="hardstyle" aria-pressed="false">Hardstyle</button><button type="button" data-dance="pop" aria-pressed="false">Pop</button><button type="button" data-dance="metal" aria-pressed="false">Metal</button><button type="button" data-dance="hiphop" aria-pressed="false">Hip hop</button><button type="button" data-dance="house" aria-pressed="false">House</button><button type="button" data-dance="lofi" aria-pressed="false">Lo-fi</button><button type="button" data-dance="dnb" aria-pressed="false">Drum and bass</button></div>
     </div>
     <div class="float c-modes">
       <p id="c-ml">청취 모드</p>
@@ -315,7 +322,7 @@
 <section id="supported" class="sec sr">
     <div class="sec-head"><h2>내 헤드폰도 지원되나요? <span class="dim">Ruru는 제조사마다, 시스템마다 네 가지 말 중 하나를 붙여요.</span></h2></div>
     <div class="sec-body">
-      <div class="table-panel support">
+      <div class="table-panel support" role="region" tabindex="0" aria-label="내 헤드폰도 지원되나요?">
       <table>
         <thead>
           <tr><th scope="col">제조사</th><th scope="col">Windows</th><th scope="col">macOS</th><th scope="col">Linux</th><th scope="col">Android</th><th scope="col">iPhone</th></tr>
@@ -390,7 +397,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows, Mac, Linux, Android, iPhone에서 작동</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>컴퓨터에서는 시계 옆에 배터리 잔량 표시</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows, Linux, Android의 완전한 이퀄라이저. 프로필을 최대 50개까지 저장하고, 다른 사람의 프로필을 검색하고 추천하고 추가할 수 있는 공유 라이브러리도 있습니다</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows, Linux, Android의 완전한 이퀄라이저. 프로필을 최대 50개까지 저장하고, 소리 프로필을 검색하고 추천하고 추가할 수 있는 공유 라이브러리도 있습니다</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Android와 iPhone의 수면 소리, 타이머, 알람</span></li>
         </ul>
         <details class="more"><summary>더 많은 기능</summary>
@@ -427,9 +434,16 @@
   </section>
 
   <section id="soon" class="sec sr">
-    <div class="sec-head"><h2>계획 중</h2></div>
+    <div class="sec-head"><h2>Ruru가 가려는 방향<span class="dim">처음 두 줄은 만들어져 있어요. 나머지는 계획이고, 아직 아무것도 없어요.</span></h2></div>
     <div class="sec-body">
-      <p>2027년에는 통화, 일, 음악에 맞춰 헤드폰이 저절로 바뀌게 할 계획이에요. 그 전에 내 헤드폰을 Ruru로 시험해 보는 방법을 추가해서 어떤 헤드폰이 되는지 이 페이지에 적을 수 있게 하고, 음악에 맞춰 춤추는 부엉이도 추가할 거예요.</p>
+      <dl class="road">
+        <div class="built"><dt>완성</dt><dd><b>헤드폰 조작과 라이브러리</b> 컴퓨터에서 노이즈 캔슬링, 모드, 이퀄라이저를 바꿀 수 있어요. Windows, Linux, Android에서는 재생 중인 곡을 보여 주고, 재생, 일시 정지, 건너뛰기를 할 수 있어요. 라이브러리에서는 이퀄라이저 설정을 공유하고, 제조사와 모델로 검색하고, 설정을 내 헤드폰에 쓰고, 추천할 수 있어요.</dd></div>
+        <div class="built"><dt>다음 버전</dt><dd><b>배터리 잔량을 소리로</b> 헤드폰이 연결되면 Ruru가 배터리가 얼마나 남았는지 말해 줘요. 이미 만들어져 있고 다음 버전을 기다리고 있어요. 직접 켜기 전에는 꺼져 있고, Windows, Mac, Linux용이에요.</dd></div>
+        <div><dt>다음</dt><dd><b>내 헤드폰 테스트</b> 앱에서 테스트를 실행하면, 이 페이지가 실험적이라고 쓰는 대신 어떤 헤드폰이 작동하는지 알려 줄 수 있어요.</dd></div>
+        <div><dt>2027년</dt><dd><b>저절로 바뀌는 헤드폰</b> 통화가 시작되면 바뀌고, 끝나면 원래대로 돌아와요. 일, 음악, 게임에 맞는 규칙을 직접 정할 수 있고, 음악 플레이어가 장르를 알려 주면 장르에 따라 소리 설정도 바뀔 수 있어요.</dd></div>
+        <div><dt>대기 명단에서 원하면</dt><dd><b>계정, 프로필, 이야기할 곳</b> 프로필 페이지에 이름, 내 거위, 공유한 설정이 보여서 다른 사람들이 내 설정을 더 찾을 수 있어요. 댓글은 각 설정 아래에 달려요. 이야기는 Discord에서 하고, Gorbert의 옷도 생각하고 있어요.</dd></div>
+      </dl>
+      <p class="small">Ruru는 임시 이름이라서 그때는 앱 이름이 바뀌어 있을 수도 있어요.</p>
     </div>
   </section>
 
@@ -549,6 +563,7 @@
     <a href="/ko/eq/">EQ 라이브러리</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">변경 내역</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">건의 및 버그</a>
+    <a href="mailto:uvostudio+ruru@protonmail.com">Ruru에 이메일 보내기</a>
     <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
     <!-- <a href="https://ko-fi.com/keaclip">Ko-fi</a> -->
     <a href="/code-signing.html">Code signing policy</a>

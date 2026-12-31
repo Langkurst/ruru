@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <title>Ruru waiting list</title>
-<meta name="description" content="A bigger version of Ruru is planned for 2027. Tell me which headphones you have, and I’ll email you when it’s ready.">
+<meta name="description" content="For 2027, I’m planning for your headphones to switch by themselves when a call starts. Tell me which ones you have, and I’ll email you when it’s ready.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080808">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ruru-app.pages.dev/waitlist/">
-<meta property="og:title" content="Meet the owl that runs your headphones">
-<meta property="og:description" content="A bigger version of Ruru is planned for 2027. Tell me which headphones you have, and I’ll email you when it’s ready.">
+<meta property="og:title" content="Change your noise cancelling from your computer, and share your sound settings with other owners">
+<meta property="og:description" content="For 2027, I’m planning for your headphones to switch by themselves when a call starts. Tell me which ones you have, and I’ll email you when it’s ready.">
 <meta property="og:image" content="https://ruru-app.pages.dev/img/night-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Meet the owl that runs your headphones, above a noise dial">
+<meta property="og:image:alt" content="A black and white goose wearing headphones on a noise dial, beside the words: Change your noise cancelling from your computer, and share your sound settings with other owners">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://ruru-app.pages.dev/waitlist/">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/night.css">
@@ -33,23 +33,23 @@
 </nav>
 <main>
 <section class="hero">
-<h1 class="nh" aria-label="Meet the owl that runs your headphones">Meet the owl that runs your headphones</h1>
-<p class="lead">I’m planning a bigger version of Ruru for 2027, so your headphones are set for calls, work and music without you touching them. Tell me which ones you have, and I’ll email you when it’s ready.</p>
+<h1 class="nh" aria-label="Change your noise cancelling from your computer, and share your sound settings with other owners">Change your noise cancelling from your computer, and share your sound settings with other owners</h1>
+<p class="lead">For 2027, I’m planning for your headphones to switch by themselves when a call starts. Tell me which ones you have, and I’ll email you when it’s ready. The goose dancing on the dial is called Gorbert.</p>
 <div class="cta">
 <a class="go-btn" href="#list">Join the waiting list</a>
 </div>
-<div class="scene" role="group" aria-label="Noise cancelling demo">
+<div class="scene" data-film="disco-1" role="group" aria-label="Noise cancelling demo">
 <div class="scene-art">
 <picture>
 <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
 <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
 <source type="image/avif" srcset="/img/night/l7.avif">
-<img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="An owl wearing headphones on a volume knob, inside a ring of orange lights">
+<img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="A black and white goose wearing headphones, dancing on a volume knob inside a ring of orange lights">
 </picture>
 <canvas width="1920" height="1013" aria-hidden="true"></canvas>
 </div>
-<div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Noise cancelling" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span></div>
-<div class="desk"><p>Noise cancelling</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Play the noise|Stop the noise"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Play the noise</span></button></div>
+<div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Noise cancelling" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span><button type="button" class="hop" aria-label="Next dance" hidden></button></div>
+<div class="desk"><p>Noise cancelling</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Play the noise|Stop the noise"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Play the noise</span></button><button type="button" class="mv" data-words="Stop the dance|Start the dance" hidden></button></div>
 </div>
 <p class="note">The dial is a demo. Your own headphones stay as they are.</p>
 </section>
@@ -62,12 +62,14 @@
 <li>Switch listening modes and set the noise cancelling level</li>
 <li>Change the bass, mid and treble</li>
 <li>See how much battery is left</li>
+<li>Share your sound settings in a library, by headphone make and model, and use the ones that are there</li>
 <li>Tested on one pair so far, the first Bose QC Ultra Headphones, on Windows</li>
 </ul>
+<p>Still to come: outfits for the goose, and a Discord where people can talk and swap their sound settings.</p>
 </div>
 <figure class="shot sr">
-<div><img src="/img/app-dark-1100.webp" srcset="/img/app-dark-1100.webp 1100w, /img/app-dark-2200.webp 2200w" sizes="(max-width:900px) 150vw, 1100px" width="2200" height="1440" loading="lazy" decoding="async" alt="Ruru on a computer, showing listening modes, noise cancelling and the equaliser"></div>
-<figcaption class="note">Ruru in demo mode, with pretend headphones.</figcaption>
+<div><img src="/img/app-sound-1100.webp" srcset="/img/app-sound-1100.webp 1100w, /img/app-sound-2200.webp 2200w" sizes="(max-width:900px) 150vw, 1100px" width="2200" height="1240" loading="lazy" decoding="async" alt="Ruru’s Sound page, showing the noise and volume dial, listening modes, the equaliser and the song that’s playing"></div>
+<figcaption class="note">Ruru’s Sound page in demo mode, with pretend headphones. The goose is switched off here, because Gorbert’s new look isn’t in the app yet.</figcaption>
 </figure>
 </section>
 
@@ -79,9 +81,9 @@
 </div>
 <div class="g">
 <div>
-<label>Email<input id="e" type="email" autocomplete="email" maxlength="200" aria-describedby="eh" required>
+<label>Email<input id="e" type="email" pattern="[^\s@]+@[^\s@]+\.[^\s@]+" autocomplete="email" maxlength="200" aria-describedby="eh" required>
 </label>
-<p class="dim hint-e" id="eh">I’ll only use this for news about Ruru, and I won’t share it.</p>
+<p class="dim hint-e" id="eh">I’ll only use this for news about Ruru, and I won’t share it. Your browser locks it before sending.</p>
 </div>
 <label>Your headphones (make and model)<input id="hp" maxlength="100" required>
 </label>
@@ -92,8 +94,13 @@
 </fieldset>
 <fieldset>
 <legend>Which of these do you want most?</legend>
-<div class="o" data-n="want">Headphones that change by themselves for calls, work and music|Change noise cancelling without my phone|Better sound for my exact headphones|An owl on my screen that dances to my music|A place to talk and swap settings with other owners|Something else</div>
+<div class="o" data-n="want">Headphones that change by themselves for calls, work and music|Change noise cancelling without my phone|Better sound for my exact headphones|Sound settings shared by other owners of my headphones|A place to talk with other owners|Bring back something an update took away|A goose on my screen that dances to my music|It keeps my details private|Something else</div>
 <p class="dim">Some of these are planned and not built yet.</p>
+</fieldset>
+<fieldset>
+<legend>If Ruru had pages and comments for owners, what would you use most?</legend>
+<div class="o" data-n="owners">Find the top settings for my headphones|Share my own settings and see who upvotes them|Comment on a setting or ask its maker a question|See more settings from someone whose sound I like|Dress up my goose and show it on my page|None of these. I just want the headphone controls</div>
+<p class="dim">These are ideas. I’ll only build the ones people ask for.</p>
 </fieldset>
 <fieldset>
 <legend>What has stopped you so far?</legend>
@@ -108,20 +115,28 @@
 </label>
 <label class="trap" aria-hidden="true">Website<input id="web" tabindex="-1" autocomplete="off">
 </label>
-<p class="dim">Your email, headphones and answers are kept until you ask me to delete them. Reply to any email about Ruru and I’ll take you off the list.</p>
 <button class="go-btn">Join the waiting list</button>
 <p class="msg" role="status">
 </p>
 </form>
 </section>
+
+<section class="wrap keep" id="your-details">
+<h2 class="nh">Your email and answers</h2>
+<div>
+<p>This website stores them locked, and it has no way to open them. I have the only keys. When I email you, though, an email service has to see your address to deliver it.</p>
+<p>Next to each sign-up I keep the day you joined and a scrambled code made from your email address, so nobody ends up on the list twice. Your IP address gets a code too, and it caps how many times one connection can try in a day. That one stays until the first sign-up of the next day. I delete sign-ups after about 18 months. If you want to go sooner, email uvostudio+ruru@protonmail.com.<span class="pk" hidden> If you pick a package afterwards, that’s locked and kept the same way.</span></p>
+</div>
+</section>
 </main>
 <footer class="wrap" id="about">
 <h2 class="nh">Why I made Ruru</h2>
 <div>
-<p>Someone else made an app like this, then stopped updating it. I thought I could do it better, so I started Ruru. I can’t test every pair of headphones myself, so I’d like the people who use it to help me build it.</p>
+<p>Someone else made an app like this, then stopped updating it. I thought I could do it better, so I started Ruru. That’s a working name, so it may change before the app is ready. I can’t test every pair of headphones myself, so I’d like the people who use it to help me build it.</p>
 <p>I’m rebuilding the app, so there’s nothing to download right now. Its code is open source, and everything that was free stays free. The 2027 version may have a paid extra.</p>
 <p class="sign">Langkurst, New Zealand</p>
 <p class="dim">Ruru is not affiliated with or endorsed by Bose or any other headphone maker. Makes other than Bose are marked Experimental until they have been tested on real headphones.</p>
+<p><a href="mailto:uvostudio+ruru@protonmail.com">Email Ruru</a></p>
 <p class="chat" hidden><a>Join the Ruru Discord</a></p>
 </div>
 </footer>

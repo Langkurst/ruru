@@ -10,10 +10,27 @@
  * @param t      t(key, vars) of the page
  */
 export function sourceLine(p, t) {
+  return sourceParts(p, t).map((x) => x.text).join('');
+}
+
+/** The same line in pieces, { text, href }: a credit written as "Name (https://...)" becomes the name with the address as its link. */
+export function sourceParts(p, t) {
   const first = p.source === 'community' && p.name ? t('js.eq.by', { name: p.name }) : p.source === 'autoeq' ? t('js.eq.sourceAutoeq') : t('js.eq.sourceCommunity');
-  const credit = p.credit ? t('js.eq.credit', { credit: p.credit }) : '';
-  const version = p.versions > 1 ? t('js.eq.version', { n: p.version }) : '';
-  return [first, credit, version].filter(Boolean).join(' · ');
+  const parts = [{ text: first }];
+  if (p.credit) {
+    const [before, after] = t('js.eq.credit', { credit: '\n' }).split('\n');
+    parts.push({ text: ' · ' + before });
+    let at = 0;
+    // The address may hold brackets of its own, so it ends at the bracket before a comma, a space or the end.
+    for (const m of p.credit.matchAll(/([^,\s][^,]*?) \((https:\/\/\S+?)\)(?=[,\s]|$)/g)) {
+      if (m.index > at) parts.push({ text: p.credit.slice(at, m.index) });
+      parts.push({ text: m[1], href: m[2] });
+      at = m.index + m[0].length;
+    }
+    parts.push({ text: p.credit.slice(at) + (after || '') });
+  }
+  if (p.versions > 1) parts.push({ text: ' · ' + t('js.eq.version', { n: p.version }) });
+  return parts.filter((x) => x.text);
 }
 
 /** The owner page's small lines for one profile; a line that has nothing to say is left out (never the word "null"). */

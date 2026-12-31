@@ -1,12 +1,12 @@
 // The library page: filters, search, sort tabs, tag filter, the cards, and one profile on its own (#p=<id>).
 import { parse, toFileText } from './eqcore.js';
-import { sourceLine } from './cardtext.js';
-import { t, h, owlIcon, api, installId, votedIds, rememberVote, forgetVote, TAGS, shareUrl, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
+import { sourceParts } from './cardtext.js';
+import { t, h, gooseIcon, api, installId, votedIds, rememberVote, forgetVote, TAGS, SOUND_TAGS, MUSIC_TAGS, tagName, shareUrl, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 const grid = $('eq-grid'), statusEl = $('eq-status'), moreBtn = $('eq-more');
 const fMaker = $('f-maker'), fModel = $('f-model'), fGen = $('f-generation'), fTag = $('f-tag'), fQ = $('f-q');
-const tabs = [...document.querySelectorAll('#eq-tabs .tab')];
+const tabs = [...document.querySelectorAll('#eq-tabs .tab')], music = [...document.querySelectorAll('#eq-music .tab')];
 const loadingText = statusEl.textContent;
 const SORTS = ['top', 'trending', 'new', 'week'];
 let tree = [], next = null, ticket = 0, voted = votedIds(), sort = 'top', single = '';
@@ -22,9 +22,13 @@ function fillSelect(select, values, keep) {
 
 function fillTags(keep) {
   const first = fTag.options[0];
-  fTag.replaceChildren(first, ...TAGS.map((v) => h('option', { value: v }, t('js.tag.' + v))));
+  fTag.replaceChildren(first, ...[[t('js.tags.sound'), SOUND_TAGS], [t('js.tags.music'), MUSIC_TAGS]].map(([label, list]) => h('optgroup', { label }, list.map((v) => h('option', { value: v }, tagName(v))))));
   fTag.value = TAGS.includes(keep) ? keep : '';
+  markMusic();
 }
+
+/** The row of music buttons is the same choice as the Tag list, so the two always agree. */
+function markMusic() { for (const b of music) b.setAttribute('aria-pressed', String(b.dataset.music === fTag.value)); }
 
 function syncFilters(keep = {}) {
   const maker = tree.find((m) => m.maker === fMaker.value);
@@ -54,13 +58,13 @@ function card(p) {
   const made = [p.maker, p.model, p.generation].filter(Boolean).join(' ');
   const countEl = h('span', { class: 'count' }, String(p.votes));
   const label = h('span', {}, voted.has(p.id) ? t('js.eq.upvoted') : t('js.eq.upvote'));
-  const up = h('button', { type: 'button', class: 'file up', 'aria-pressed': voted.has(p.id) }, owlIcon(voted.has(p.id)), label, countEl);
+  const up = h('button', { type: 'button', class: 'file up', 'aria-pressed': voted.has(p.id) }, gooseIcon(voted.has(p.id)), label, countEl);
   up.setAttribute('aria-label', t('js.eq.votes', { n: p.votes }));
   const showVote = (on, n) => {
     countEl.textContent = String(n);
     label.textContent = on ? t('js.eq.upvoted') : t('js.eq.upvote');
     up.setAttribute('aria-pressed', String(on));
-    up.firstChild.replaceWith(owlIcon(on));
+    up.firstChild.replaceWith(gooseIcon(on));
     up.setAttribute('aria-label', on ? t('js.eq.takeBack') + ' (' + t('js.eq.votes', { n }) + ')' : t('js.eq.votes', { n }));
   };
   if (voted.has(p.id)) showVote(true, p.votes);
@@ -95,8 +99,8 @@ function card(p) {
     h('h3', {}, p.title),
     h('p', { class: 'small eq-made' }, made),
     curveSvg(p.code, 160, 48),
-    p.tags && p.tags.length ? h('p', { class: 'eq-tags' }, p.tags.map((x) => h('span', { class: 'tag' }, t('js.tag.' + x)))) : null,
-    h('p', { class: 'small eq-source' }, sourceLine(p, t)),
+    p.tags && p.tags.length ? h('p', { class: 'eq-tags' }, p.tags.map((x) => h('span', { class: 'tag' }, tagName(x)))) : null,
+    h('p', { class: 'small eq-source' }, sourceParts(p, t).map((x) => (x.href ? h('a', { href: x.href, rel: 'noopener' }, x.text) : x.text))),
     note,
     h('div', { class: 'eq-actions' }, up, open, copy, file, link));
 }
@@ -146,7 +150,8 @@ const wanted = () => { const m = /^#p=([A-Za-z0-9_-]{1,64})$/.exec(location.hash
 
 let timer = 0;
 fQ.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(refresh, 250); });
-fTag.addEventListener('change', refresh);
+fTag.addEventListener('change', () => { markMusic(); refresh(); });
+for (const b of music) b.addEventListener('click', () => { fTag.value = fTag.value === b.dataset.music ? '' : b.dataset.music; markMusic(); refresh(); });
 for (const b of tabs) b.addEventListener('click', () => { setSort(b.dataset.sort); refresh(); });
 fMaker.addEventListener('change', () => { syncFilters(); refresh(); });
 fModel.addEventListener('change', () => { syncFilters({ model: fModel.value }); refresh(); });
