@@ -106,14 +106,20 @@ internal class FrameGate {
     private var tick = Float.MAX_VALUE
     private val waits = FloatArray(6)
     private var asked = 0
+    private var early = 0f
 
     /** Whether a frame [gap] seconds after the last one drawn is due at [fps]. */
     fun due(gap: Float, fps: Int): Boolean {
-        if (gap > .0035f) tick = minOf(tick, gap) // nothing here runs above 240, and a shorter gap is a late frame catching up
-        return !faster(fps) || gap >= 1f / fps - minOf(.004f, tick * .6f)
+        // The tick is the time since the frame before this one, drawn or not. Measured only from the last one drawn, a tick that looked long
+        // while a page opened would stay long: every step would be asked for too soon and draw the window two or three times.
+        val step = gap - early
+        if (step > .0035f) tick = minOf(tick, step) // nothing here runs above 240, and a shorter gap is a late frame catching up
+        val due = !faster(fps) || gap >= 1f / fps - minOf(.004f, tick * .6f)
+        early = if (due) 0f else gap
+        return due
     }
 
-    /** The frame asked for came after [seconds]. */
+    /** The first frame after asking came after [seconds], whether or not it was due. */
     fun came(seconds: Float) { waits[asked++ % waits.size] = seconds }
 
     /**
@@ -245,9 +251,11 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
                     posed = maxOf(posed, aim)
                     if (rests) (gate.restMs(fps) - began.elapsedNow().inWholeMilliseconds).let { if (it > 0) delay(it) }
                     val asked = TimeSource.Monotonic.markNow()
-                    var now: Long? = null
-                    while (now == null) now = withFrameNanos { t -> t.takeIf { gate.due((t - last) / 1e9f, fps) }?.also { show() } }
+                    var now = withFrameNanos { t -> t.takeIf { gate.due((t - last) / 1e9f, fps) }?.also { show() } }
+                    // Only the first frame says how slow the device is. If it came too soon to show, timing the wait for the ones after it
+                    // would count this loop's own asking as slowness, and every step after would ask sooner and draw the window more often.
                     gate.came(asked.elapsedNow().inWholeMicroseconds / 1e6f)
+                    while (now == null) now = withFrameNanos { t -> t.takeIf { gate.due((t - last) / 1e9f, fps) }?.also { show() } }
                     ahead = (now - last) / 1e9f
                     last = now
                     keeper.frame(ahead, fps)

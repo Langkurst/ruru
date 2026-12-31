@@ -114,6 +114,31 @@ class GooseTest {
     }
 
     @Test
+    fun aSlowStartDoesNotLeaveAQuickDeviceAskingTooSoon() {
+        // Measured on a quick computer with low hardware mode on: about three drawings of the window for each step of the goose. The first
+        // frames of a page come late, and the wait for a frame that was due used to include the frames this loop had asked for too soon.
+        for ((clock, fps) in listOf(240 to 30, 240 to 60, 240 to 15, 120 to 30)) {
+            val gate = FrameGate(); val tick = 1.0 / clock
+            var time = 0.0; var last = 0.0; var steps = 0; var drawn = 0; var asked = 0
+            while (time < 12.0) {
+                time += gate.restMs(fps) / 1000.0
+                val from = time
+                var first = true
+                do {
+                    time = if (steps < 12) time + .02 else (kotlin.math.floor(time / tick + 1e-6) + 1) * tick
+                    if (time >= 2.0) asked++
+                    if (first) gate.came((time - from).toFloat())
+                    first = false
+                } while (!gate.due((time - last).toFloat(), fps))
+                last = time; steps++
+                if (time >= 2.0) drawn++
+            }
+            assertTrue(drawn >= fps * 10 - 10, "$clock Hz clock, $fps wanted: $drawn drawn in ten seconds")
+            assertTrue(asked <= drawn * 1.05 + 5, "$clock Hz clock, $fps wanted: $asked asked for, $drawn drawn")
+        }
+    }
+
+    @Test
     fun aSlowDeviceGetsFewerFramesThenAStillGoose() {
         val keeper = PaceKeeper()
         fun run(shown: Float, seconds: Float) { var t = 0f; while (t < seconds) { keeper.frame(1 / shown, keeper.pace.fps); t += 1 / shown } }
