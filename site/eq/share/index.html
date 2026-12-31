@@ -24,7 +24,6 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#080808">
 <meta property="og:image" content="https://ruru-app.pages.dev/img/night-card.jpg">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -71,6 +70,9 @@
  "eq.notFound": "That profile is not in the library any more.",
  "eq.showAll": "Show all profiles",
  "eq.takeBack": "Take back your upvote",
+ "tag.other": "Other",
+ "tags.sound": "Sound",
+ "tags.music": "Music",
  "tag.bass": "Bass",
  "tag.neutral": "Neutral",
  "tag.warm": "Warm",
@@ -161,7 +163,7 @@
       <div class="field"><label for="s-model">Headphone model</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generation (optional)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
       <div class="field wide"><label for="s-name">Nickname (optional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Shown next to your profile. Leave it empty to share without a name.</p></div>
-      <fieldset class="field wide tags"><legend>Tags (up to three)</legend><div id="s-tags" class="tag-row"></div></fieldset>
+      <fieldset class="field wide tags"><legend>Tags (up to three)</legend><div id="s-tags"></div></fieldset>
       <div class="field wide"><label for="s-note">Note (optional)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
       <p class="small wide">Shared profiles are public. They carry your nickname if you type one, and nothing else about you.</p>

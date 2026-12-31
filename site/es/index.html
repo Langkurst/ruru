@@ -26,7 +26,6 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -72,6 +71,9 @@
  "eq.notFound": "Ese perfil ya no está en la biblioteca.",
  "eq.showAll": "Mostrar todos los perfiles",
  "eq.takeBack": "Quitar tu voto",
+ "tag.other": "Otra",
+ "tags.sound": "Sonido",
+ "tags.music": "Música",
  "tag.bass": "Graves",
  "tag.neutral": "Neutro",
  "tag.warm": "Cálido",
@@ -149,24 +151,24 @@
 <main id="top">
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
-    <h1>Conoce al búho que controla tus auriculares.</h1>
-    <p class="hero-sub">Cambia la cancelación de ruido y el sonido desde el ordenador en el que trabajas, sin coger el teléfono. Para 2027 planeo que lo haga solo cuando empiece una llamada.</p>
+    <h1>Cambia la cancelación de ruido desde tu ordenador y comparte tus ajustes de sonido con otras personas.</h1>
+    <p class="hero-sub">Ruru te deja cambiar la cancelación de ruido y el sonido sin coger el teléfono. En la biblioteca puedes buscar ajustes de ecualizador por marca y modelo, votar los que te gusten y añadir los tuyos. El ganso que baila en el mando se llama Gorbert. Para 2027 planeo que tus auriculares cambien solos cuando empiece una llamada.</p>
     <div class="cta">
       <a class="go-btn" href="/waitlist/">Apuntarme a la lista de espera</a>
     </div>
 
-    <div class="scene" role="group" aria-label="Cancelación de ruido">
+    <div class="scene" data-film="disco-1" role="group" aria-label="Cancelación de ruido">
       <div class="scene-art">
         <picture>
           <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
           <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
           <source type="image/avif" srcset="/img/night/l7.avif">
-          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="Un búho con auriculares sobre un mando giratorio, dentro de un anillo de luces naranjas">
+          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="Un ganso blanco y negro con auriculares, bailando sobre un mando giratorio dentro de un anillo de luces naranjas">
         </picture>
         <canvas width="1920" height="1013" aria-hidden="true"></canvas>
       </div>
-      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Cancelación de ruido" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span></div>
-      <div class="desk"><p>Cancelación de ruido</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Oír el ruido|Parar el ruido"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Oír el ruido</span></button></div>
+      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Cancelación de ruido" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span><button type="button" class="hop" aria-label="Siguiente baile" hidden></button></div>
+      <div class="desk"><p>Cancelación de ruido</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Oír el ruido|Parar el ruido"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Oír el ruido</span></button><button type="button" class="mv" data-words="Parar el baile|Empezar el baile" hidden></button></div>
     </div>
 
     <div class="float c-eq" role="group" aria-label="Ecualizador">
@@ -178,6 +180,11 @@
         <span class="pt-h" role="slider" tabindex="0" aria-label="Agudos" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="2"><b></b></span>
       </div>
       <div class="c-names" aria-hidden="true"><span>Graves</span><span>Medios</span><span>Agudos</span></div>
+    </div>
+    <div class="float c-dance" role="group" aria-labelledby="c-dl" hidden>
+      <p id="c-dl">Baile</p>
+      <p class="c-now" aria-hidden="true">Disco</p>
+      <div class="c-picks"><button type="button" data-dance="disco" aria-pressed="false">Disco</button><button type="button" data-dance="hardstyle" aria-pressed="false">Hardstyle</button><button type="button" data-dance="pop" aria-pressed="false">Pop</button><button type="button" data-dance="metal" aria-pressed="false">Metal</button><button type="button" data-dance="hiphop" aria-pressed="false">Hip hop</button><button type="button" data-dance="house" aria-pressed="false">House</button><button type="button" data-dance="lofi" aria-pressed="false">Lo-fi</button><button type="button" data-dance="dnb" aria-pressed="false">Drum and bass</button></div>
     </div>
     <div class="float c-modes">
       <p id="c-ml">Modo de escucha</p>
@@ -315,7 +322,7 @@
 <section id="supported" class="sec sr">
     <div class="sec-head"><h2>¿Son compatibles mis auriculares? <span class="dim">Ruru marca a cada fabricante en cada sistema con una de cuatro palabras.</span></h2></div>
     <div class="sec-body">
-      <div class="table-panel support">
+      <div class="table-panel support" role="region" tabindex="0" aria-label="¿Son compatibles mis auriculares?">
       <table>
         <thead>
           <tr><th scope="col">Fabricante</th><th scope="col">Windows</th><th scope="col">macOS</th><th scope="col">Linux</th><th scope="col">Android</th><th scope="col">iPhone</th></tr>
@@ -390,7 +397,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Funciona en Windows, Mac, Linux, Android e iPhone</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Nivel de batería junto al reloj en una computadora</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Un ecualizador completo en Windows, Linux y Android, con hasta 50 perfiles guardados y una biblioteca compartida de perfiles de otras personas para buscar, votar y ampliar</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Un ecualizador completo en Windows, Linux y Android, con hasta 50 perfiles guardados y una biblioteca compartida de perfiles de sonido para buscar, votar y ampliar</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Sonidos para dormir, temporizador y alarmas en Android y iPhone</span></li>
         </ul>
         <details class="more"><summary>Más funciones</summary>
@@ -427,9 +434,16 @@
   </section>
 
   <section id="soon" class="sec sr">
-    <div class="sec-head"><h2>Previsto</h2></div>
+    <div class="sec-head"><h2>Hacia dónde va Ruru<span class="dim">Las dos primeras filas están hechas. El resto es mi plan, y nada de eso existe todavía.</span></h2></div>
     <div class="sec-body">
-      <p>Para 2027 planeo que tus auriculares cambien solos para llamadas, trabajo y música. Antes añadiré una forma de probar tus propios auriculares con Ruru, para que esta página pueda decir cuáles funcionan, y un búho que baila con tu música.</p>
+      <dl class="road">
+        <div class="built"><dt>Hecho</dt><dd><b>Los controles de los auriculares y la biblioteca</b> Cambias la cancelación de ruido, los modos y el ecualizador desde tu ordenador. Ruru muestra la canción que suena, con reproducir, pausar y saltar, en Windows, Linux y Android. En la biblioteca compartes tus ajustes de ecualizador, buscas por marca y modelo, usas un ajuste en tus auriculares y lo votas.</dd></div>
+        <div class="built"><dt>En la próxima versión</dt><dd><b>El nivel de batería, en voz alta</b> Ruru dice cuánta batería queda cuando se conectan tus auriculares. Está hecho y espera a la próxima versión. Está apagado hasta que lo enciendas, y está hecho para Windows, Mac y Linux.</dd></div>
+        <div><dt>Después</dt><dd><b>Una prueba para tus auriculares</b> La haces en la aplicación, y esta página puede decir entonces qué auriculares funcionan en lugar de llamarlos experimentales.</dd></div>
+        <div><dt>Para 2027</dt><dd><b>Auriculares que cambian solos</b> Cambian cuando empieza una llamada y vuelven cuando termina. Pones tus propias reglas para el trabajo, la música y los juegos, y el ajuste de sonido puede cambiar según el género de música cuando tu reproductor lo indica.</dd></div>
+        <div><dt>Si la lista de espera lo pide</dt><dd><b>Cuentas, perfiles y un lugar para hablar</b> Una página de perfil mostraría tu nombre, tu ganso y los ajustes que has compartido, para que otras personas encuentren más ajustes tuyos. Los comentarios irían debajo de cada ajuste. Se hablaría en Discord, y habría ropa para Gorbert.</dd></div>
+      </dl>
+      <p class="small">Ruru es un nombre provisional, así que para entonces la app podría llamarse de otra forma.</p>
     </div>
   </section>
 
@@ -549,6 +563,7 @@
     <a href="/es/eq/">Biblioteca de EQ</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Registro de cambios</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugerencias y errores</a>
+    <a href="mailto:uvostudio+ruru@protonmail.com">Escribir a Ruru</a>
     <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
     <!-- <a href="https://ko-fi.com/keaclip">Ko-fi</a> -->
     <a href="/code-signing.html">Code signing policy</a>

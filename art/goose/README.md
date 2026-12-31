@@ -8,5 +8,6 @@ Blender 5.3 as a Python module (`pip install bpy scikit-image pillow`). Run from
   The app no longer loads these. It now draws Gorbert, the black and white goose, from `gorbert-disco.look`, `gorbert.webp` and the `.dance` files in
   `app/shared/src/commonMain/composeResources/files/night/`, which are made outside this repository and read by `Gorbert.kt`.
 - The icons (`icons.py`) are still drawn from this first goose.
+- `outfits.py` draws the sample picture of four outfits. None of them is in the app.
 
 The rule: whatever the body does, the head stays where it is and the face never changes.

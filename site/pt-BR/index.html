@@ -26,7 +26,6 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -72,6 +71,9 @@
  "eq.notFound": "Esse perfil não está mais na biblioteca.",
  "eq.showAll": "Mostrar todos os perfis",
  "eq.takeBack": "Tirar seu voto",
+ "tag.other": "Outra",
+ "tags.sound": "Som",
+ "tags.music": "Música",
  "tag.bass": "Graves",
  "tag.neutral": "Neutro",
  "tag.warm": "Quente",
@@ -149,24 +151,24 @@
 <main id="top">
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
-    <h1>Conheça a coruja que controla seus fones.</h1>
-    <p class="hero-sub">Mude o cancelamento de ruído e o som no computador em que você trabalha, sem pegar o celular. Para 2027, planejo que ele faça isso sozinho quando uma chamada começar.</p>
+    <h1>Mude o cancelamento de ruído no computador e compartilhe seus ajustes de som com outras pessoas.</h1>
+    <p class="hero-sub">Com o Ruru, você muda o cancelamento de ruído e o som sem pegar o celular. Na biblioteca, você pode procurar ajustes de equalizador por marca e modelo, votar nos que gosta e adicionar os seus. O ganso que dança em cima do botão se chama Gorbert. Para 2027, planejo que seus fones mudem sozinhos quando uma chamada começar.</p>
     <div class="cta">
       <a class="go-btn" href="/waitlist/">Entrar na lista de espera</a>
     </div>
 
-    <div class="scene" role="group" aria-label="Cancelamento de ruído">
+    <div class="scene" data-film="disco-1" role="group" aria-label="Cancelamento de ruído">
       <div class="scene-art">
         <picture>
           <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
           <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
           <source type="image/avif" srcset="/img/night/l7.avif">
-          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="Uma coruja com fones de ouvido sobre um botão giratório, dentro de um anel de luzes laranja">
+          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="Um ganso preto e branco com fones de ouvido, dançando sobre um botão giratório dentro de um anel de luzes laranja">
         </picture>
         <canvas width="1920" height="1013" aria-hidden="true"></canvas>
       </div>
-      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Cancelamento de ruído" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span></div>
-      <div class="desk"><p>Cancelamento de ruído</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Tocar o ruído|Parar o ruído"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Tocar o ruído</span></button></div>
+      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="Cancelamento de ruído" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span><button type="button" class="hop" aria-label="Próxima dança" hidden></button></div>
+      <div class="desk"><p>Cancelamento de ruído</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="Tocar o ruído|Parar o ruído"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>Tocar o ruído</span></button><button type="button" class="mv" data-words="Parar a dança|Começar a dança" hidden></button></div>
     </div>
 
     <div class="float c-eq" role="group" aria-label="Equalizador">
@@ -178,6 +180,11 @@
         <span class="pt-h" role="slider" tabindex="0" aria-label="Agudos" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="2"><b></b></span>
       </div>
       <div class="c-names" aria-hidden="true"><span>Graves</span><span>Médios</span><span>Agudos</span></div>
+    </div>
+    <div class="float c-dance" role="group" aria-labelledby="c-dl" hidden>
+      <p id="c-dl">Dança</p>
+      <p class="c-now" aria-hidden="true">Disco</p>
+      <div class="c-picks"><button type="button" data-dance="disco" aria-pressed="false">Disco</button><button type="button" data-dance="hardstyle" aria-pressed="false">Hardstyle</button><button type="button" data-dance="pop" aria-pressed="false">Pop</button><button type="button" data-dance="metal" aria-pressed="false">Metal</button><button type="button" data-dance="hiphop" aria-pressed="false">Hip hop</button><button type="button" data-dance="house" aria-pressed="false">House</button><button type="button" data-dance="lofi" aria-pressed="false">Lo-fi</button><button type="button" data-dance="dnb" aria-pressed="false">Drum and bass</button></div>
     </div>
     <div class="float c-modes">
       <p id="c-ml">Modo de audição</p>
@@ -315,7 +322,7 @@
 <section id="supported" class="sec sr">
     <div class="sec-head"><h2>Meu fone é compatível? <span class="dim">O Ruru marca cada fabricante em cada sistema com uma de quatro palavras.</span></h2></div>
     <div class="sec-body">
-      <div class="table-panel support">
+      <div class="table-panel support" role="region" tabindex="0" aria-label="Meu fone é compatível?">
       <table>
         <thead>
           <tr><th scope="col">Fabricante</th><th scope="col">Windows</th><th scope="col">macOS</th><th scope="col">Linux</th><th scope="col">Android</th><th scope="col">iPhone</th></tr>
@@ -390,7 +397,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Funciona no Windows, Mac, Linux, Android e iPhone</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Nível da bateria perto do relógio no computador</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Um equalizador completo no Windows, Linux e Android, com até 50 perfis salvos e uma biblioteca compartilhada de perfis de outras pessoas para pesquisar, votar e ampliar</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Um equalizador completo no Windows, Linux e Android, com até 50 perfis salvos e uma biblioteca compartilhada de perfis de som para pesquisar, votar e ampliar</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Sons para dormir, timer e alarmes no Android e iPhone</span></li>
         </ul>
         <details class="more"><summary>Mais recursos</summary>
@@ -427,9 +434,16 @@
   </section>
 
   <section id="soon" class="sec sr">
-    <div class="sec-head"><h2>Planejado</h2></div>
+    <div class="sec-head"><h2>Para onde o Ruru vai<span class="dim">As duas primeiras linhas estão prontas. O resto é o meu plano, e nada disso existe ainda.</span></h2></div>
     <div class="sec-body">
-      <p>Para 2027, planejo que seus fones mudem sozinhos para chamadas, trabalho e música. Antes disso, vou adicionar um jeito de testar seus próprios fones com o Ruru, para esta página poder dizer quais funcionam, e uma coruja que dança com a sua música.</p>
+      <dl class="road">
+        <div class="built"><dt>Pronto</dt><dd><b>Os controles dos fones e a biblioteca</b> Você muda o cancelamento de ruído, os modos e o equalizador no computador. O Ruru mostra a música que está tocando, com tocar, pausar e pular, no Windows, Linux e Android. Na biblioteca, você compartilha seus ajustes de equalizador, procura por marca e modelo, usa um ajuste nos seus fones e vota nele.</dd></div>
+        <div class="built"><dt>Na próxima versão</dt><dd><b>O nível da bateria, em voz alta</b> O Ruru diz quanta bateria resta quando seus fones se conectam. Está pronto e espera a próxima versão. Fica desligado até você ligar, e foi feito para Windows, Mac e Linux.</dd></div>
+        <div><dt>Depois</dt><dd><b>Um teste para os seus fones</b> Você faz o teste no aplicativo, e esta página passa a dizer quais fones funcionam em vez de chamar todos de experimentais.</dd></div>
+        <div><dt>Para 2027</dt><dd><b>Fones que mudam sozinhos</b> Eles mudam quando uma chamada começa e voltam quando ela termina. Você define suas próprias regras para trabalho, música e jogos, e o ajuste de som pode mudar com o gênero da música quando o seu player informa qual é.</dd></div>
+        <div><dt>Se a lista de espera pedir</dt><dd><b>Contas, perfis e um lugar para conversar</b> Uma página de perfil mostraria seu nome, seu ganso e os ajustes que você compartilhou, para outras pessoas encontrarem mais ajustes seus. Os comentários ficariam embaixo de cada ajuste. A conversa seria no Discord, e haveria roupas para o Gorbert.</dd></div>
+      </dl>
+      <p class="small">Ruru é um nome provisório, então até lá o app pode ter outro nome.</p>
     </div>
   </section>
 
@@ -549,6 +563,7 @@
     <a href="/pt-BR/eq/">Biblioteca de EQ</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">Histórico de alterações</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">Sugestões e bugs</a>
+    <a href="mailto:uvostudio+ruru@protonmail.com">Enviar e-mail ao Ruru</a>
     <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
     <!-- <a href="https://ko-fi.com/keaclip">Ko-fi</a> -->
     <a href="/code-signing.html">Code signing policy</a>

@@ -12,7 +12,7 @@
 //   POST /api/mine/edit                  {id, ownerKey, title?, note?, name?, tags?}
 //   POST /api/mine/version               {id, ownerKey, code}
 //   POST /api/mine/delete                {id, ownerKey}
-//   POST /api/waitlist                   {email, headphones, now, want, held, bud, more?}
+//   POST /api/waitlist                   {box, tag}: a sign-up already locked in the browser (sealed-list.mjs)
 //   GET  /api/admin/list?status=         owner only (X-Admin-Token): pending, approved, hidden or rejected, with report counts
 //   POST /api/admin/decide               owner only: {id, action: approve | reject | restore | delete}
 //
@@ -21,6 +21,7 @@
 // The contract is described in docs and library/NOTES.md.
 
 import { validateForLibrary, toCode, curveJson } from './eqcore.mjs';
+import { joinSealed } from './sealed-list.mjs';
 import { clean, hasProfanity, hasLink, LIMITS } from './text.mjs';
 import { derive, hmacHex, sha256Hex, safeEqual, randomId, ownerTag, OWNER_KEY_RE } from './crypto.mjs';
 
@@ -34,7 +35,6 @@ export const RATE = Object.freeze({
   mineVersionOwner: { limit: 10, seconds: 86400 },
   mineEditOwner: { limit: 30, seconds: 86400 },
   mineDeleteOwner: { limit: 20, seconds: 86400 },
-  waitlist: { limit: 5, seconds: 86400 },
   adminFail: { limit: 10, seconds: 3600 },
 });
 export const MAX_PENDING = 200;
@@ -42,7 +42,9 @@ export const MAX_BODY = 24 * 1024;
 export const MAX_VERSIONS = 50;
 export const HIDE_AFTER = 3;           // distinct reports that hide a profile
 export const HIDE_AFTER_RESTORE = 5;   // distinct further reports that hide it again after the site owner restored it
-export const TAGS = Object.freeze(['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts']);
+// The kinds of music are the goose's eight dances, by the same ids as in the app and site/goose.js, and 'other' for the rest.
+export const MUSIC_TAGS = Object.freeze(['disco', 'hardstyle', 'pop', 'metal', 'hiphop', 'house', 'lofi', 'dnb', 'other']);
+export const TAGS = Object.freeze(['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts', ...MUSIC_TAGS]);
 export const SORTS = Object.freeze(['top', 'trending', 'new', 'week']);
 const WEEK = 7 * 86400;
 const PAGE_DEFAULT = 24, PAGE_MAX = 50, IDS_MAX = 50;
@@ -760,31 +762,6 @@ async function adminDecide(request, env, deps) {
   return json({ id, status });
 }
 
-// ---------------------------------------------------------------- waiting list
-
-const EMAIL_RE = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]+$/;
-export const WAITLIST_DAY = 500; // sign-ups the whole site takes in 24 hours, so a flood can't fill the database
-
-/** Saves one sign-up. Joining twice changes nothing and answers the same, so the form never tells anyone who is on the list. */
-async function joinWaitlist(request, env, deps) {
-  sameOrigin(request);
-  needSecret(env);
-  const b = await readJson(request);
-  const text = (v, max) => (typeof v === 'string' ? clean(v).slice(0, max) : '');
-  if (text(b.web, 200)) return json({ ok: true }); // a hidden box only bots fill in
-  const email = (typeof b.email === 'string' ? b.email.trim() : '').toLowerCase();
-  if (email.length > 200 || !EMAIL_RE.test(email)) throw new Refusal(400, 'bad_email', 'Please check your email address.');
-  const answers = [text(b.headphones, 100), text(b.now, 80), text(b.want, 80), text(b.held, 80), text(b.bud, 80)];
-  if (answers.some((v) => !v)) throw new Refusal(400, 'missing', 'Please answer each question.');
-  const now = Math.floor(deps.now() / 1000);
-  await rateLimit(env, request, 'waitlist', now);
-  const { n } = await env.DB.prepare('SELECT COUNT(*) AS n FROM waitlist WHERE created_at > ?1').bind(now - 86400).first();
-  if (n >= WAITLIST_DAY) throw new Refusal(503, 'busy', 'The list is busy today. Please try again tomorrow.');
-  await env.DB.prepare('INSERT INTO waitlist (email, headphones, q_now, q_want, q_held, q_budget, q_more, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8) ON CONFLICT (email) DO NOTHING')
-    .bind(email, ...answers, text(b.more, 1000), now).run();
-  return json({ ok: true });
-}
-
 // ---------------------------------------------------------------- router
 
 export async function route(request, env, deps = {}) {
@@ -806,7 +783,9 @@ export async function route(request, env, deps = {}) {
     if (path === '/api/mine/edit' && m === 'POST') return await mineEdit(request, env, deps);
     if (path === '/api/mine/version' && m === 'POST') return await mineVersion(request, env, deps);
     if (path === '/api/mine/delete' && m === 'POST') return await mineDelete(request, env, deps);
-    if (path === '/api/waitlist' && m === 'POST') return await joinWaitlist(request, env, deps);
+    if (path === '/api/waitlist' && m === 'POST') return await joinSealed(request, env, { list: 'ruru', secret: env.LIBRARY_SECRET, now: deps.now() });
+    // Which of the three packages someone would go for, asked straight after they join. Locked and kept the same way as the sign-up.
+    if (path === '/api/packages' && m === 'POST') return await joinSealed(request, env, { list: 'ruru-packages', secret: env.LIBRARY_SECRET, now: deps.now() });
     if (path === '/api/admin/list' && m === 'GET') return await adminList(request, env, deps);
     if (path === '/api/admin/decide' && m === 'POST') return await adminDecide(request, env, deps);
     if (path.startsWith('/api/')) return fail(m === 'GET' || m === 'POST' ? 404 : 405, 'not_found', 'There is nothing here.');

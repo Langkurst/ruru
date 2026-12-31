@@ -26,7 +26,6 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
 <link rel="apple-touch-icon" href="/img/owl-180.png">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
@@ -72,6 +71,9 @@
  "eq.notFound": "このプロファイルはもうライブラリにありません。",
  "eq.showAll": "すべてのプロファイルを表示",
  "eq.takeBack": "高評価を取り消す",
+ "tag.other": "その他",
+ "tags.sound": "音",
+ "tags.music": "音楽",
  "tag.bass": "低音",
  "tag.neutral": "ニュートラル",
  "tag.warm": "温かい",
@@ -149,24 +151,24 @@
 <main id="top">
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
-    <h1>あなたのヘッドホンを動かす、フクロウです。</h1>
-    <p class="hero-sub">ノイズキャンセリングも音も、スマートフォンを手に取らずに、仕事で使うパソコンから変えられます。2027年には、通話が始まると自動で切り替わるようにする計画です。</p>
+    <h1>パソコンからノイズキャンセリングを変えて、音の設定をほかの人と共有できます。</h1>
+    <p class="hero-sub">Ruruを使えば、スマートフォンを手に取らずにノイズキャンセリングと音を変えられます。ライブラリーでは、イコライザーの設定をメーカーと機種で検索したり、気に入った設定に投票したり、自分の設定を追加したりできます。ダイヤルの上で踊っているガチョウの名前はGorbertです。2027年には、通話が始まるとヘッドホンが自動で切り替わるようにする計画です。</p>
     <div class="cta">
       <a class="go-btn" href="/waitlist/">ウェイティングリストに登録</a>
     </div>
 
-    <div class="scene" role="group" aria-label="ノイズキャンセリング">
+    <div class="scene" data-film="disco-1" role="group" aria-label="ノイズキャンセリング">
       <div class="scene-art">
         <picture>
           <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
           <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
           <source type="image/avif" srcset="/img/night/l7.avif">
-          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="オレンジ色の光の輪の中で、ダイヤルの上に立つヘッドホンをつけたフクロウ">
+          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="オレンジ色の光の輪の中で、ダイヤルの上で踊る、ヘッドホンをつけた白黒のガチョウ">
         </picture>
         <canvas width="1920" height="1013" aria-hidden="true"></canvas>
       </div>
-      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="ノイズキャンセリング" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span></div>
-      <div class="desk"><p>ノイズキャンセリング</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="騒音を再生|騒音を停止"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>騒音を再生</span></button></div>
+      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="ノイズキャンセリング" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span><button type="button" class="hop" aria-label="次のダンス" hidden></button></div>
+      <div class="desk"><p>ノイズキャンセリング</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="騒音を再生|騒音を停止"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>騒音を再生</span></button><button type="button" class="mv" data-words="ダンスを止める|ダンスを始める" hidden></button></div>
     </div>
 
     <div class="float c-eq" role="group" aria-label="イコライザー">
@@ -178,6 +180,11 @@
         <span class="pt-h" role="slider" tabindex="0" aria-label="高音" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="2"><b></b></span>
       </div>
       <div class="c-names" aria-hidden="true"><span>低音</span><span>中音</span><span>高音</span></div>
+    </div>
+    <div class="float c-dance" role="group" aria-labelledby="c-dl" hidden>
+      <p id="c-dl">ダンス</p>
+      <p class="c-now" aria-hidden="true">Disco</p>
+      <div class="c-picks"><button type="button" data-dance="disco" aria-pressed="false">Disco</button><button type="button" data-dance="hardstyle" aria-pressed="false">Hardstyle</button><button type="button" data-dance="pop" aria-pressed="false">Pop</button><button type="button" data-dance="metal" aria-pressed="false">Metal</button><button type="button" data-dance="hiphop" aria-pressed="false">Hip hop</button><button type="button" data-dance="house" aria-pressed="false">House</button><button type="button" data-dance="lofi" aria-pressed="false">Lo-fi</button><button type="button" data-dance="dnb" aria-pressed="false">Drum and bass</button></div>
     </div>
     <div class="float c-modes">
       <p id="c-ml">リスニングモード</p>
@@ -315,7 +322,7 @@
 <section id="supported" class="sec sr">
     <div class="sec-head"><h2>自分のヘッドホンは対応していますか <span class="dim">Ruruは、メーカーごと、システムごとに、次の4つの言葉のどれかを付けています。</span></h2></div>
     <div class="sec-body">
-      <div class="table-panel support">
+      <div class="table-panel support" role="region" tabindex="0" aria-label="自分のヘッドホンは対応していますか">
       <table>
         <thead>
           <tr><th scope="col">メーカー</th><th scope="col">Windows</th><th scope="col">macOS</th><th scope="col">Linux</th><th scope="col">Android</th><th scope="col">iPhone</th></tr>
@@ -390,7 +397,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows、Mac、Linux、Android、iPhoneで動作</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>パソコンでは時計のそばにバッテリー残量を表示</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows、Linux、Androidで使える本格的なイコライザー。プロファイルを50件まで保存でき、ほかの人のプロファイルを検索・投票・追加できる共有ライブラリーもあります</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows、Linux、Androidで使える本格的なイコライザー。プロファイルを50件まで保存でき、音のプロファイルを検索・投票・追加できる共有ライブラリーもあります</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>AndroidとiPhoneで使える睡眠用サウンド、タイマー、アラーム</span></li>
         </ul>
         <details class="more"><summary>その他の機能</summary>
@@ -427,9 +434,16 @@
   </section>
 
   <section id="soon" class="sec sr">
-    <div class="sec-head"><h2>計画中</h2></div>
+    <div class="sec-head"><h2>Ruruのこれから<span class="dim">最初の2行はできています。残りは計画で、まだ何もありません。</span></h2></div>
     <div class="sec-body">
-      <p>2027年に向けて、通話、仕事、音楽に合わせてヘッドホンが自動で切り替わるようにする計画です。その前に、自分のヘッドホンをRuruで試せる機能を加えて、どれが使えるかをこのページに載せられるようにします。音楽に合わせて踊るフクロウも加えます。</p>
+      <dl class="road">
+        <div class="built"><dt>完成</dt><dd><b>ヘッドホンの操作とライブラリー</b> パソコンからノイズキャンセリング、モード、イコライザーを変えられます。Windows、Linux、Androidでは、再生中の曲を表示し、再生、一時停止、スキップができます。ライブラリーでは、イコライザーの設定を共有し、メーカーと機種で検索し、設定を自分のヘッドホンで使い、投票できます。</dd></div>
+        <div class="built"><dt>次のバージョン</dt><dd><b>バッテリー残量の読み上げ</b> ヘッドホンが接続されると、Ruruがバッテリー残量を声で知らせます。すでにできていて、次のリリースを待っています。自分でオンにするまではオフで、Windows、Mac、Linux向けです。</dd></div>
+        <div><dt>次</dt><dd><b>自分のヘッドホンのテスト</b> アプリでテストを実行すると、このページで「実験的」と書く代わりに、どのヘッドホンが使えるかを示せるようになります。</dd></div>
+        <div><dt>2027年</dt><dd><b>自動で切り替わるヘッドホン</b> 通話が始まると切り替わり、終わると元に戻ります。仕事、音楽、ゲーム用に自分のルールを決められ、音楽プレーヤーがジャンルを伝える場合は、ジャンルに合わせて音の設定も変えられます。</dd></div>
+        <div><dt>ウェイティングリストで要望があれば</dt><dd><b>アカウント、プロフィール、話せる場所</b> プロフィールページに名前、自分のガチョウ、共有した設定が並び、ほかの人があなたの設定をもっと見つけられるようにします。コメントはそれぞれの設定の下に付きます。会話はDiscordで行い、Gorbertの衣装も考えています。</dd></div>
+      </dl>
+      <p class="small">Ruruは仮の名前なので、それまでにアプリの名前が変わるかもしれません。</p>
     </div>
   </section>
 
@@ -549,6 +563,7 @@
     <a href="/ja/eq/">EQライブラリ</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">変更履歴</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">要望と不具合</a>
+    <a href="mailto:uvostudio+ruru@protonmail.com">Ruruにメール</a>
     <!-- The Discord link is hidden until the server is open. To show it, put the invite in here and uncomment, and set CHAT in site/waitlist/waitlist.js: <a href="https://discord.gg/" rel="noopener">Discord</a> -->
     <!-- <a href="https://ko-fi.com/keaclip">Ko-fi</a> -->
     <a href="/code-signing.html">Code signing policy</a>

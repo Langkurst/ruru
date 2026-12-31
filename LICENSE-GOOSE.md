@@ -4,7 +4,7 @@ Copyright (c) 2026 Langkurst. All rights reserved, except for what is allowed be
 
 Ruru's code is under the MIT licence in LICENSE. This file covers the artwork instead:
 
-- the 3D goose: its model, shape, light and colours
+- Gorbert, the 3D goose: the model, shape, light and colours
 - its dances and other movements
 - its outfits
 - pictures and video made from them
