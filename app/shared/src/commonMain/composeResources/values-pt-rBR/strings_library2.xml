@@ -32,7 +32,6 @@
     <string name="library_hide_earlier">Ocultar versões anteriores</string>
     <string name="library_versions_loading">Carregando versões anteriores</string>
     <string name="library_versions_failed">O Ruru não conseguiu carregar as versões anteriores.</string>
-    <string name="library_try">Testar por 30 segundos</string>
     <string name="library_try_short">Testar</string>
     <string name="library_menu">Mais opções</string>
     <string name="library_manage">Gerenciar</string>

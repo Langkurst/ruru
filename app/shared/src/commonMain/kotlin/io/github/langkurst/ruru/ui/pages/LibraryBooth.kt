@@ -130,6 +130,8 @@ internal class Hearing(
     val now: HearingNow?,
     /** Whether anything here can play a profile: the full equaliser when it is ready, else headphones with their own bass, mid and treble. */
     val possible: Boolean,
+    /** Whether a profile plays exactly (the full equaliser is ready) or as the headphones' closest match, which needs a line to say so. */
+    val exact: Boolean,
     /** The person's own sound as a curve (empty is flat), or null when it is not known. */
     val own: List<ParametricBand>?,
     /** The connected headphones' own bass, mid and treble as the person set them (not a trial's), or null when there are none. */
@@ -141,6 +143,9 @@ internal class Hearing(
     val keep: () -> Unit,
     val putBack: () -> Unit,
 )
+
+/** The play button's drawn size; on a phone its tappable area is 48 dp. */
+internal val PlaySize = 34.dp
 
 private const val KEPT_NOTE_MS = 6_000L
 private const val HEAR_SECONDS = LibraryHearing.HEAR_MS / 1000f
@@ -237,6 +242,7 @@ internal fun rememberHearing(state: AppState, controller: HeadsetController, pro
     return Hearing(
         now = now,
         possible = full || ownEq != null,
+        exact = full,
         own = own,
         ownValues = if (ownEq == null) null else d?.before ?: ownEq,
         canSetUpFull = proEq != null && !full && LocalSystemKind.current == SystemKind.Windows,
@@ -280,7 +286,7 @@ internal fun PlayButton(title: String, playing: Boolean, secondsLeft: Int, onCli
         modifier
             .then(if (touch) act.minTouch() else Modifier)
             .pressSpring(interaction)
-            .size(34.dp)
+            .size(PlaySize)
             .focusRing(interaction, Shapes.Pill)
             .clip(Shapes.Pill)
             .fillBehind(fill)
@@ -289,7 +295,7 @@ internal fun PlayButton(title: String, playing: Boolean, secondsLeft: Int, onCli
         contentAlignment = Alignment.Center,
     ) {
         val ink = if (playing) c.onEye else c.ink
-        Canvas(Modifier.size(34.dp)) {
+        Canvas(Modifier.size(PlaySize)) {
             val cx = size.width / 2f
             val cy = size.height / 2f
             if (playing) {
@@ -335,7 +341,8 @@ internal fun BoothCard(hearing: Hearing, track: String?, row: LibraryProfile?, v
     val c = Ruru.colors
     val now = hearing.now
     Column(modifier.deskCard(c).padding(8.dp)) {
-        Column(Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        // The top and the foot keep one height whether or not something plays, so the plot between them does not jump when a profile starts.
+        Column(Modifier.fillMaxWidth().heightIn(min = 98.dp).padding(start = 12.dp, top = 12.dp, end = 12.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val label = when {
                 now != null && track != null -> stringResource(Res.string.booth_hearing_on, track)
                 now != null -> stringResource(Res.string.booth_hearing)
@@ -366,9 +373,6 @@ internal fun BoothCard(hearing: Hearing, track: String?, row: LibraryProfile?, v
                     Txt(creditText(row), Ruru.type.small, c.ink3, maxLines = 1)
                 }
             }
-            if (now == null) {
-                Txt(stringResource(if (hearing.possible) Res.string.booth_idle_body else Res.string.booth_none_body), Ruru.type.body, c.ink2, Modifier.widthIn(max = 460.dp))
-            }
         }
         Column(Modifier.fillMaxWidth().weight(1f).heightIn(min = 200.dp).clip(RoundedCornerShape(16.dp)).background(c.eye)) {
             FlowRow(
@@ -390,21 +394,25 @@ internal fun BoothCard(hearing: Hearing, track: String?, row: LibraryProfile?, v
                 }
             }
         }
-        if (now != null) {
-            Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                PrimaryButton(stringResource(Res.string.booth_keep), hearing.keep)
-                QuietButton(stringResource(Res.string.booth_put_back), hearing.putBack)
-                Spacer(Modifier.weight(1f))
-                if (row != null) VotePill(row.votes, voted, onVote)
+        Column(Modifier.fillMaxWidth().heightIn(min = if (hearing.exact) 64.dp else 96.dp).padding(start = 4.dp, top = 12.dp, end = 4.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (now != null) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    PrimaryButton(stringResource(Res.string.booth_keep), hearing.keep)
+                    QuietButton(stringResource(Res.string.booth_put_back), hearing.putBack)
+                    Spacer(Modifier.weight(1f))
+                    if (row != null) VotePill(row.votes, voted, onVote)
+                }
+            }
+            val note = hearingNote(hearing)
+            val words = note ?: if (now != null) null else stringResource(if (hearing.possible) Res.string.booth_idle_body else Res.string.booth_none_body)
+            if (words != null) {
+                Txt(
+                    words, if (now == null) Ruru.type.body else Ruru.type.small, if (now == null) c.ink2 else c.ink3,
+                    Modifier.widthIn(max = 460.dp).padding(horizontal = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    maxLines = 4,
+                )
             }
         }
-        val note = hearingNote(hearing)
-        // The line is always there, so starting and stopping a profile never changes the plot's height by a line of text.
-        Txt(
-            note ?: " ", Ruru.type.small, if (hearing.kept != null) c.ink2 else c.ink3,
-            Modifier.fillMaxWidth().heightIn(min = 36.dp).padding(start = 12.dp, top = 10.dp, end = 12.dp, bottom = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
-            maxLines = 3,
-        )
     }
 }
 
@@ -481,7 +489,7 @@ private fun BoothPlot(heard: List<ParametricBand>?, full: List<ParametricBand>?,
         }
     }
     Canvas(modifier.semantics { contentDescription = description }) {
-        val pad = 26.dp.toPx()
+        val pad = 10.dp.toPx()
         val reach = (size.height / 2f - pad).coerceAtLeast(1f)
         val zero = size.height / 2f
         fun y(db: Float) = zero - (db.coerceIn(-BOOTH_REACH_DB, BOOTH_REACH_DB) / BOOTH_REACH_DB) * reach
@@ -507,8 +515,25 @@ private fun BoothPlot(heard: List<ParametricBand>?, full: List<ParametricBand>?,
             clipPath(under) { drawHatch(Color.White.copy(alpha = 0.42f)) }
         }
         drawLine(c.amber, Offset(0f, zero), Offset(size.width, zero), 2.dp.toPx())
+        // The words for the amber line go where no curve runs through them: right or left, above the line or below it.
         val text = measurer.measure(zeroLabel, labelStyle, maxLines = 1)
-        if (text.size.width + 24.dp.toPx() < size.width) drawText(text, topLeft = Offset(size.width - text.size.width - 12.dp.toPx(), zero - text.size.height - 4.dp.toPx()))
+        val side = 12.dp.toPx()
+        val drawn = listOfNotNull(b, ownG, fullG)
+        fun free(x: Float, top: Float): Boolean {
+            val first = ((x - side) / size.width * (BOOTH_POINTS - 1)).toInt().coerceAtLeast(0)
+            val last = ((x + text.size.width + side) / size.width * (BOOTH_POINTS - 1)).toInt().coerceAtMost(BOOTH_POINTS - 1)
+            return drawn.none { g ->
+                val ys = (first..last).map { y(g[it]) }
+                // The curve's own height range over the words, with a hair of room, must miss the words altogether.
+                ys.min() < top + text.size.height + 2.dp.toPx() && ys.max() > top - 2.dp.toPx()
+            }
+        }
+        if (text.size.width + 2 * side < size.width) {
+            val above = zero - text.size.height - 4.dp.toPx()
+            val below = zero + 4.dp.toPx()
+            val right = size.width - text.size.width - side
+            listOf(Offset(right, above), Offset(right, below), Offset(side, above), Offset(side, below)).firstOrNull { free(it.x, it.y) }?.let { drawText(text, topLeft = it) }
+        }
         val round = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
         ownG?.let { g -> drawPath(line { g[it] }, BoothInk, style = round) }
         fullG?.let { g -> drawPath(line { g[it] }, Color.White.copy(alpha = 0.9f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))) }
@@ -536,21 +561,33 @@ internal fun HearingBar(hearing: Hearing, modifier: Modifier = Modifier) {
         modifier
             .fillMaxWidth()
             .then(
-                if (flat) Modifier.drawBehind { drawRect(soft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }.padding(horizontal = 20.dp, vertical = 10.dp)
+                if (flat) Modifier.drawBehind { drawRect(soft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }.padding(horizontal = if (LocalDesk.current) 20.dp else 16.dp, vertical = 10.dp)
                 else Modifier.clip(shape).background(c.bough).border(1.dp, c.line, shape).padding(horizontal = 14.dp, vertical = 10.dp),
             ),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (now != null) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(Modifier.weight(1f).widthIn(min = 80.dp)) {
+            val words: @Composable (Modifier) -> Unit = { m ->
+                Column(m) {
                     Txt(now.title, Ruru.type.bodyMedium, c.ink, maxLines = 2)
                     Txt(stringResource(Res.string.booth_returns, now.secondsLeft), Ruru.type.small, c.ink3, maxLines = 1)
                 }
+            }
+            val buttons: @Composable () -> Unit = {
                 ButtonRow {
                     PrimaryButton(stringResource(Res.string.booth_keep), hearing.keep, small = true)
                     QuietButton(stringResource(Res.string.booth_put_back), hearing.putBack, small = true)
                 }
+            }
+            if (LocalDesk.current) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    words(Modifier.weight(1f).widthIn(min = 80.dp))
+                    buttons()
+                }
+            } else {
+                // A phone has no room beside the buttons for the title and the seconds left, so they go above.
+                words(Modifier.fillMaxWidth())
+                buttons()
             }
         }
         if (note != null) Txt(note, Ruru.type.small, if (hearing.kept != null) c.ink2 else c.ink3, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, maxLines = 4)

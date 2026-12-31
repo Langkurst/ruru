@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.DemoHeadsets
@@ -95,7 +99,7 @@ import kotlin.system.exitProcess
 
 /**
  * Renders the real app off-screen to a PNG, for checking the design and for README screenshots.
- * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--library-view=<steps>] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
+ * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--library-view=<steps>] [--press=<words>] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
  * headphones like the app does and waits for them.
  */
 fun main(args: Array<String>) {
@@ -348,6 +352,18 @@ fun main(args: Array<String>) {
         Thread.sleep(80)
         image = scene.render(i * 80_000_000L)
     }
+    // --press=<words>: presses the button a screen reader calls that ("Hear Gentle bass boost"), then lets two seconds pass. Several are separated by |.
+    args.firstOrNull { it.startsWith("--press=") }?.substringAfter('=')?.split('|')?.let { presses ->
+        var t = 41 * 80_000_000L
+        for (words in presses) {
+            scene.press(words)
+            repeat(25) {
+                Thread.sleep(80)
+                t += 80_000_000L
+                image = scene.render(t)
+            }
+        }
+    }
     if (eqImport != null) {
         // The import happens now; the frame clock is driven by hand so the picture is taken at a known moment of the ease.
         var t = 13 * 80_000_000L
@@ -365,6 +381,17 @@ fun main(args: Array<String>) {
     scene.close()
     model.stop()
     exitProcess(0)
+}
+
+/** Presses the first thing on the page (or in an open menu) whose text or description is [words]. */
+private fun ImageComposeScene.press(words: String) {
+    fun find(n: SemanticsNode): SemanticsNode? {
+        val said = n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+        if (words in said && n.config.getOrNull(SemanticsActions.OnClick) != null) return n
+        return n.children.firstNotNullOfOrNull(::find)
+    }
+    val node = semanticsOwners.firstNotNullOfOrNull { find(it.rootSemanticsNode) } ?: error("nothing to press says \"$words\"")
+    node.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke()
 }
 
 /** Made-up uploaders: their public owner tags (32 hex characters each), as the library sends them. */

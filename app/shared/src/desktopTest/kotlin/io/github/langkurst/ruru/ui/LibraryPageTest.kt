@@ -111,15 +111,15 @@ class LibraryPageTest {
         r.scene.sendKeyEvent(ctrl(Key.Three))
         r.frames(2)
         assertEquals(DeskPage.Library, r.model.page.value, "Ctrl+3 is the third row")
-        r.until("asked") { r.api.asked.size == 1 && r.library.ui.value.answered }
+        r.until("asked") { r.api.asked.size == 2 && r.library.ui.value.answered }
         assertEquals(listOf("a", "b"), r.library.ui.value.profiles.map { it.id })
         r.frames(10)
-        assertEquals(1, r.api.asked.size, "once, not on every frame")
+        assertEquals(2, r.api.asked.size, "once for each group, not on every frame")
         // Leaving the page lets go of the library; coming back asks again, because the person opened it again.
         r.scene.sendKeyEvent(ctrl(Key.One))
         r.until("closed") { !r.library.ui.value.open }
         r.scene.sendKeyEvent(ctrl(Key.Three))
-        r.until("asked again") { r.api.asked.size == 2 }
+        r.until("asked again") { r.api.asked.size == 4 }
     }
 
     @Test
@@ -156,7 +156,7 @@ class LibraryPageTest {
         runBlocking { delay(200) }
         assertEquals(0, r.api.asked.size, "the card that leads to the page asks nothing")
         r.model.tab.value = PhoneTab.Library
-        r.until("asked") { r.api.asked.size == 1 && r.library.ui.value.answered }
+        r.until("asked") { r.api.asked.size == 2 && r.library.ui.value.answered }
         r.model.tab.value = PhoneTab.Sound
         r.until("closed") { !r.library.ui.value.open }
     }

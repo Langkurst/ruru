@@ -31,7 +31,6 @@
     <string name="library_hide_earlier">隐藏早期版本</string>
     <string name="library_versions_loading">正在加载早期版本</string>
     <string name="library_versions_failed">Ruru 无法加载早期版本。</string>
-    <string name="library_try">试用 30 秒</string>
     <string name="library_try_short">试用</string>
     <string name="library_menu">更多选项</string>
     <string name="library_manage">管理</string>

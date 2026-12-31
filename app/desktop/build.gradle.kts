@@ -243,6 +243,8 @@ tasks.register<JavaExec>("snapshot") {
             // the drop zone over the curve, -Pprompt=1 the "Add this profile?" card for a made-up profile that needs adjusting.
             providers.gradleProperty("library").orNull?.let { "--library=$it" },
             providers.gradleProperty("libraryView").orNull?.let { "--library-view=$it" },
+            // -Ppress="Hear Gentle bass boost" presses that button before the picture is taken; several are separated by |.
+            providers.gradleProperty("press").orNull?.let { "--press=$it" },
             providers.gradleProperty("drop").orNull?.let { "--drop=$it" },
             providers.gradleProperty("prompt").orNull?.let { "--prompt=$it" },
             // -Ptray draws the tray menu's window (the one that opens from the tray icon on Windows) instead of the app.

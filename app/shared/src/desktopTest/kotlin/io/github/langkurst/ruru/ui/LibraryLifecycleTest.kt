@@ -35,6 +35,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class LibraryLifecycleTest {
+    /** Opening the page asks twice while it is narrowed to the connected headphones: for the profiles made for any headphones, and for the ones made for these. */
+    private val OPENING = 2
+
     private fun code(name: String) =
         EqProfile(name, "0.3.5", "Bose", "QuietComfort Ultra Headphones", EqProfileCurve.Parametric(-3.0, listOf(ParametricBand(100.0, 3.0, 0.7, FilterType.LOW_SHELF)))).toCode()
 
@@ -69,19 +72,19 @@ class LibraryLifecycleTest {
         scene.sendKeyEvent(ctrl(Key.Three)); frames(3)
         runBlocking { delay(300) }; frames(3)
         println("PROBE resize: asked after open = ${api.asked.size}, page=${model.page.value}")
-        assertEquals(1, api.asked.size)
+        assertEquals(OPENING, api.asked.size)
         scene.constraints = Constraints.fixed(400, 720); frames(6); runBlocking { delay(300) }; frames(3)
         println("PROBE resize: asked after narrowing = ${api.asked.size}, tab=${model.tab.value}")
         scene.constraints = Constraints.fixed(1100, 720); frames(6); runBlocking { delay(300) }; frames(3)
         println("PROBE resize: asked after widening = ${api.asked.size}")
-        assertEquals(1, api.asked.size, "a resize is not the person opening the page")
+        assertEquals(OPENING, api.asked.size, "a resize is not the person opening the page")
     }
 
     /** Mac: Library is reached with page = Library but has no sidebar row; Ctrl+digits still map to the rows. */
     @Test fun macHasNoRowButPageStillOpens() = rig(1100, true) { model, api, library, scene, frames ->
         model.page.value = DeskPage.Library; frames(6); runBlocking { delay(300) }; frames(3)
         println("PROBE mac: asked=${api.asked.size} open=${library.ui.value.open}")
-        assertEquals(1, api.asked.size)
+        assertEquals(OPENING, api.asked.size)
         scene.sendKeyEvent(ctrl(Key.Two)); frames(3)
         println("PROBE mac: Ctrl+2 -> ${model.page.value}")
     }
@@ -89,7 +92,7 @@ class LibraryLifecycleTest {
     /** Phone layout: page and tab both set by the opener; leaving via Back (tab=Sound) closes. And a desk page left at Library on a phone. */
     @Test fun phoneBackClosesLibrary() = rig(400, false) { model, api, library, scene, frames ->
         model.tab.value = PhoneTab.Library; frames(6); runBlocking { delay(300) }; frames(3)
-        assertEquals(1, api.asked.size)
+        assertEquals(OPENING, api.asked.size)
         model.tab.value = PhoneTab.Sound; frames(6)
         println("PROBE phone: open after leaving = ${library.ui.value.open}")
         assertEquals(false, library.ui.value.open)

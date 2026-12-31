@@ -30,6 +30,21 @@
 
 - Ruru checks the downloaded file once more right before it installs it.
 
+### Library
+
+- Every profile in the Library has a play button. One press plays it on what you're listening to for 30 seconds, then your own sound comes back. Keep it saves the
+  profile with one press, and Put mine back ends it early. Leaving the page also puts your own sound back.
+- In a wide window, a card beside the list draws the profile you're hearing against your own sound, over bass, mid and treble. In a narrow window and on a phone,
+  a bar above the list has the seconds left and the same two buttons.
+- Without the full equaliser, Ruru plays a profile through your headphones' own bass, mid and treble. It says when that is only a close match, and draws the exact
+  profile next to it. If the headphones disconnect part way, they get their old values back the next time you open the Library with them connected.
+- That close match is closer than before, for all nine profiles in the Library today. Gentle bass boost and Big bass used to come out much too weak.
+- With headphones connected, the list has groups: the profiles made for your headphones, the ones made for any headphones, and a row that opens the rest. The general
+  profiles used to show only with All headphones on.
+- When no owner has shared a profile for your headphones yet, the list says so, with a button to share yours.
+- The five profiles the Library started with now say "Starter from the app's maker".
+- "Try for 30 seconds" has gone from the menu at the end of each row, because the play button does the same thing.
+
 ### Equaliser
 
 - The built-in preset "Tuned for QC Ultra" has been taken out. It was worked out from a measurement published by Rtings,

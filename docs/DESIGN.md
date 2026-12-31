@@ -333,11 +333,22 @@ sentence under the headphones' own 3-band equaliser says why.
   answers at once (outlined with an up arrow, then filled and "Upvoted", the count one higher) and is taken back with a short
   plain sentence if the library does not answer. Offline, an empty list or an empty search is one plain sentence and one action
   (Try again, Show all headphones, Clear search), with a 72dp Ruru that blinks now and then.
+- Hearing a profile: every row starts with a 34dp round play button (48dp to press on a phone). While its profile plays, the button is ember with pause bars and a
+  ring that runs down over 30 seconds, and the row keeps the hover tint. From a page width of 960dp the list shares the page with the booth, 1.28 to 1, and the page may be
+  1400dp wide. The booth is one card: what is playing and the seconds left, the profile's name in the head size, where it was made and who by, the ember panel, then Keep it
+  (the one filled button), Put mine back and the upvote. The top and the foot keep one height, so the panel doesn't move when a profile starts. Narrower than 960dp, and on a
+  phone, the booth is a bar above the list with the name, the seconds left and the two buttons.
+- The ember panel runs from 20 Hz to 20 kHz, so bass, mid and treble are a third each, and 12 dB up and down. Amber is no change, the dark line is the person's own sound, the
+  white line over slanted lines is what plays. When the headphones' own bass, mid and treble stand in for a profile, the white line is still what plays, the profile's own
+  curve is dashed, and a line under the buttons says it is a close match. A new curve eases in from the last one over 300 ms, or at once with reduced motion.
+- Beside the booth the filter row has the sort tabs, one menu for the sound tags, one for the music tags, and Saved. While the list is narrowed to the connected headphones it
+  has three groups: made for them, for any headphones, and a last row that opens the rest. When no owner has shared one for them, a hatched tile says so and offers Share mine
+  (and Test my headphones, where the page is given a test to open). A list with no groups (All headphones, one uploader, Saved) is one run of rows.
 - Press feedback: every button and row dips to 0.96 (rows 0.985) on a press and springs back in about 150 ms with a little overshoot,
   one modifier (`pressSpring`) in a graphics layer. Ruru reacts a little: the Upvote arrow pops and a small owl by the count
   blinks as an upvote goes in, the owl by the headphones' name hops once for an upvote, and the owl by the title hops once when a profile is added. Draw step only; with reduced motion nothing
   moves; nothing animates while the page is idle or off screen.
-- Every way of adding a profile (a file, a pasted code, a drop, a link, the library) ends at one card, "Add this profile?",
+- Every way of adding a profile without hearing it (a file, a pasted code, a drop, a link, Add in the library) ends at one card, "Add this profile?",
   drawn over the whole window: the name, where it was made, the curve exactly as it will play, and, if it had to change, a
   short note (boosts held to 12 dB, the first 20 bands kept, the preamp lowered so the loudest point stays at 0 dB). Cancel
   or Add; Escape and Enter work. Nothing changes until Add; then the curve eases to the new sound and says Imported.

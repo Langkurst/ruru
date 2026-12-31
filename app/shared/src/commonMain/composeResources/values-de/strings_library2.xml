@@ -32,7 +32,6 @@
     <string name="library_hide_earlier">Frühere Versionen ausblenden</string>
     <string name="library_versions_loading">Frühere Versionen werden geladen</string>
     <string name="library_versions_failed">Ruru konnte die früheren Versionen nicht laden.</string>
-    <string name="library_try">30 Sekunden ausprobieren</string>
     <string name="library_try_short">Testen</string>
     <string name="library_menu">Weitere Optionen</string>
     <string name="library_manage">Verwalten</string>

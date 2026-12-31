@@ -59,6 +59,20 @@ class ProfilePrompterTest {
     }
 
     @Test
+    fun `a profile kept after hearing it needs no card, takes its row's name and counts as added`() {
+        val p = ProfilePrompter()
+        val kept = p.kept(loud.toCode(), "Loud and clear")
+        assertEquals("Loud and clear", kept?.name)
+        assertEquals(loud.curve, kept?.curve)
+        assertNull(p.state.value, "it was heard and drawn already, so no second question")
+        assertEquals(1, p.added.value)
+        assertNull(p.kept("not a code", "Nothing"))
+        assertEquals(1, p.added.value, "what cannot be read adds nothing")
+        p.keptOnHeadphones()
+        assertEquals(2, p.added.value)
+    }
+
+    @Test
     fun `a file by name keeps its name as the source`() {
         val p = ProfilePrompter()
         p.proposeText(loud.toFileText(), "Warm.ruru-eq")

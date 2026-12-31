@@ -31,7 +31,6 @@
     <string name="library_hide_earlier">이전 버전 숨기기</string>
     <string name="library_versions_loading">이전 버전을 불러오는 중</string>
     <string name="library_versions_failed">이전 버전을 불러오지 못했습니다.</string>
-    <string name="library_try">30초 동안 써 보기</string>
     <string name="library_try_short">써 보기</string>
     <string name="library_menu">옵션 더 보기</string>
     <string name="library_manage">관리</string>
