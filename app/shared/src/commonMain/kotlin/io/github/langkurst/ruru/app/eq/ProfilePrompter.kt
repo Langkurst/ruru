@@ -77,7 +77,7 @@ class ProfilePrompter {
         if (EqProfileCodec.looksLikeProfile(text)) {
             when (val r = EqProfileCodec.parse(text)) {
                 is EqProfileParse.Refused -> unreadable(refusalKey(r.error))
-                is EqProfileParse.Ok -> show(title?.let(::nameFrom)?.let { r.profile.copy(name = it) } ?: r.profile, false, source ?: fileLabel(fileName))
+                is EqProfileParse.Ok -> show(title?.let { nameFrom(it, r.profile.maker) }?.let { r.profile.copy(name = it) } ?: r.profile, false, source ?: fileLabel(fileName))
             }
             return
         }
@@ -93,7 +93,7 @@ class ProfilePrompter {
      */
     fun kept(code: String, title: String?): EqProfile? {
         val read = (EqProfileCodec.parse(code) as? EqProfileParse.Ok)?.profile ?: return null
-        val profile = title?.let(::nameFrom)?.let { read.copy(name = it) } ?: read
+        val profile = title?.let { nameFrom(it, read.maker) }?.let { read.copy(name = it) } ?: read
         if (EqSafety.check(profile, false).refused) return null
         addedCount.update { it + 1 }
         return profile
@@ -132,9 +132,14 @@ class ProfilePrompter {
         current.value = ProfilePrompt.Unreadable(++count, Words(key))
     }
 
-    /** A row's title as a preset name: whole words, within the name's length ("Neutral sound for Bose QuietComfort Ultra" loses "Ultra", not half of it). */
-    internal fun nameFrom(title: String): String? {
-        val t = title.trim().replace(Regex("""\s+"""), " ")
+    /**
+     * A row's title as a preset name, within the name's length. A longer one loses the headphones' [maker] first, because the model is what tells
+     * two names apart ("Neutral sound for Bose QuietComfort Ultra" keeps "Ultra"), and then its last words, never half a word.
+     */
+    internal fun nameFrom(title: String, maker: String? = null): String? {
+        val spaces = Regex("""\s+""")
+        var t = title.trim().replace(spaces, " ")
+        if (t.length > PresetStore.MAX_NAME_LENGTH && !maker.isNullOrBlank()) t = " $t ".replace(" ${maker.trim()} ", " ", ignoreCase = true).trim().ifEmpty { t }
         if (t.length <= PresetStore.MAX_NAME_LENGTH) return t.takeIf { it.isNotEmpty() }
         val cut = t.take(PresetStore.MAX_NAME_LENGTH + 1).substringBeforeLast(' ', "").trim()
         return cut.ifEmpty { t.take(PresetStore.MAX_NAME_LENGTH) }

@@ -1,4 +1,4 @@
-/* The waiting list page. Fonts, colours, the main button and the goose's dial are in /night.css. */
+/* The waiting list page. Fonts, colours, the main button and the dial are in /night.css. */
 *{box-sizing:border-box;min-width:0}
 html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:96px}
 body{margin:0;background:var(--black);color:var(--white);font:17px/1.55 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -43,8 +43,8 @@ fieldset{border:0;margin:0;padding:0}.o{display:flex;flex-wrap:wrap;gap:10px;mar
 fieldset.miss legend::after{content:" Please choose one";color:#ff8a70}
 .trap{position:absolute;left:-9999px}.msg:empty{display:none}.msg{margin:0;color:#ff8d73;font-weight:600}
 button.go-btn{justify-self:start;min-height:56px;padding:0 32px;font-size:18px}
-/* After joining: the goose with everything quiet. .chat is the place for the Discord invite; waitlist.js shows it once there is a link. */
-.form.done{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0;padding:0;overflow:hidden}.done picture,.done img{display:block;width:100%;height:100%}.done img{object-fit:cover;min-height:380px}
+/* After joining. .chat is the place for the Discord invite; waitlist.js shows it once there is a link. */
+.form.done{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:0;padding:0;overflow:hidden}.done picture,.done img{display:block;width:100%;height:100%}.done img{object-fit:cover;object-position:0 0;min-height:380px}
 .done div{align-self:center;display:grid;gap:20px;justify-items:start;padding:clamp(28px,5vw,72px)}.done p{font-size:19px;line-height:29px;color:var(--smoke)}
 .done a:not(.pal),footer a{text-decoration:underline;text-decoration-color:var(--ember);text-decoration-thickness:2px;text-underline-offset:4px}
 .pal{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:8px;background:var(--ash-2);color:#fff;font-weight:600;font-size:16px;text-decoration:none;transition:background-color .18s}.pal:hover{background:#3a3738}

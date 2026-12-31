@@ -5,7 +5,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.Canvas
 import io.github.langkurst.ruru.ui.Segmented
-import io.github.langkurst.ruru.ui.PaneHeader
+import io.github.langkurst.ruru.ui.PhoneHeaderHeight
 import io.github.langkurst.ruru.ui.PanelStyle
 import io.github.langkurst.ruru.ui.Panel
 import io.github.langkurst.ruru.ui.CardGap
@@ -15,6 +15,8 @@ import io.github.langkurst.ruru.ui.sectionSide
 import io.github.langkurst.ruru.ui.LocalPanelStyle
 import io.github.langkurst.ruru.ui.LocalPaneWidth
 import io.github.langkurst.ruru.ui.fillBehind
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.drawBehind
@@ -22,7 +24,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -56,7 +57,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -93,7 +93,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
-import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
@@ -108,7 +107,6 @@ import io.github.langkurst.ruru.app.RURU_VERSION
 import io.github.langkurst.ruru.dsp.EqProfile
 import io.github.langkurst.ruru.dsp.EqProfileCurve
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.unit.Dp
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.eq.LibraryClient
 import io.github.langkurst.ruru.app.eq.LibraryModel
@@ -140,9 +138,6 @@ import io.github.langkurst.ruru.ui.QuietButton
 import io.github.langkurst.ruru.ui.drawHatch
 import io.github.langkurst.ruru.ui.ROW_PRESS_SCALE
 import io.github.langkurst.ruru.ui.Ruru
-import io.github.langkurst.ruru.ui.LocalOwlReactions
-import io.github.langkurst.ruru.ui.RuruOwl
-import io.github.langkurst.ruru.ui.Toggle
 import io.github.langkurst.ruru.ui.Txt
 import io.github.langkurst.ruru.ui.VotePill
 import io.github.langkurst.ruru.ui.focusRing
@@ -153,7 +148,6 @@ import io.github.langkurst.ruru.ui.res.*
 import io.github.langkurst.ruru.ui.text
 import kotlinx.coroutines.delay
 import kotlin.math.ln
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The library, on every system that runs the app. Where a build has none, Browse opens the library page on the website. */
@@ -182,6 +176,9 @@ private val MenuShape = Shapes.Panel
 private val ChipShape = RoundedCornerShape(50)
 private val SegmentShape = Shapes.Panel
 
+/** The frame round the phone's sort tabs: its corners follow the tabs' own (12dp) from 2dp outside them. */
+private val SortFrame = Shapes.Tile
+
 /**
  * The Library page: shared equaliser profiles, most upvoted first (or Trending, New, This week), narrowed to the connected headphones until
  * "All headphones" is on, with a Saved list, eight tags and "More from <name>" for one uploader. The library is asked when the page is opened
@@ -194,11 +191,9 @@ private val SegmentShape = Shapes.Panel
  *
  * With [hearing] every row that can be read starts with a play button: one press plays the profile, and what is playing has Keep it and
  * Put mine back. On a wide window that is the booth, a card beside the list that draws the profile against the person's own sound; on a
- * phone or a narrow window it is a bar above the list. While the list is narrowed to the connected headphones it is drawn in groups: the
+ * phone or a narrow window it is a bar under the list. While the list is narrowed to the connected headphones it is drawn in groups: the
  * profiles made for them, the ones for any headphones, and a row that opens the rest. [onShareMine] is the button of the slot that
  * says no owner has shared one for these headphones yet.
- *
- * Ruru the owl sits by the title and hops once when a profile has been added (after it is confirmed); in an empty or offline state it is bigger and blinks slowly.
  */
 @Composable
 internal fun LibraryPage(
@@ -216,18 +211,6 @@ internal fun LibraryPage(
     val ui by model.ui.collectAsState()
     val c = Ruru.colors
     val desk = LocalDesk.current
-    // The owl hops when a library profile has been added, not when Add is pressed (the person may still cancel).
-    val owl = LocalOwlReactions.current
-    val added by prompter.added.collectAsState()
-    var seenAdded by remember { mutableIntStateOf(added) }
-    var hops by remember { mutableIntStateOf(0) }
-    LaunchedEffect(added) {
-        if (added != seenAdded) {
-            seenAdded = added
-            hops++
-            owl.hop()
-        }
-    }
     // A notice ("Link copied") stays a few seconds, then goes; Hidden stays a little longer so Undo can be found.
     LaunchedEffect(ui.noticeSeq) {
         val n = ui.notice ?: return@LaunchedEffect
@@ -235,33 +218,68 @@ internal fun LibraryPage(
         model.dismissNotice(ui.noticeSeq)
     }
     if (desk) {
-        DeskLibrary(model, ui, prompter, state, controller, ownerTag, onManage, hops, hearing, onShareMine, cards)
+        DeskLibrary(model, ui, prompter, state, controller, ownerTag, onManage, hearing, onShareMine, cards)
         return
     }
-    // A phone: the same flat pane. A 48dp header (Back at its start, the owl at its end), the Try bar and Manage sheet, the controls over a hairline, the
-    // profiles as flat rows with hairlines between them, and the notice strip at the bottom.
+    // A phone: the same flat pane. A 48dp header with Back and the title, the Manage sheet, the controls over a hairline, the
+    // profiles as flat rows with hairlines between them, and what is playing or a notice at the bottom.
     Column(Modifier.fillMaxSize()) {
-        PaneHeader(stringResource(Res.string.page_library), startPad = 16.dp, big = true) {
-            RuruOwl(30.dp, hop = hops)
-        }
+        PhoneHeader(stringResource(Res.string.page_library), onBack)
         state.message?.let { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) } }
-        if (onBack != null) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)) { QuietButton(stringResource(Res.string.library_back), onBack) }
-        // What is playing and the Manage sheet go here, above the list, so they are in view whichever row opened them.
-        if (hearing != null) HearingBar(hearing)
+        // The Manage sheet goes here, above the list, so it is in view whichever row opened it.
         cards()
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            PageBody(ui, model, ownerTag, onManage, hearing, onShareMine, booth = false, onAdd = { title, credit, code -> prompter.proposeText(code, source = credit, title = title) })
+            PageBody(ui, model, ownerTag, onManage, hearing, onShareMine, onAdd = { title, credit, code -> prompter.proposeText(code, source = credit, title = title) })
         }
-        // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
-        Box(Modifier.fillMaxWidth().heightIn(min = 44.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
+        ListFoot(hearing, ui.notice, 44.dp, model::undoHide)
+    }
+}
+
+/** The phone's header: a Back arrow (48dp to press) where there is somewhere to go back to, the title, and a hairline under them. */
+@Composable
+private fun PhoneHeader(title: String, onBack: (() -> Unit)?) {
+    val c = Ruru.colors
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .height(PhoneHeaderHeight)
+            .drawBehind { drawRect(c.lineSoft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
+            .padding(start = if (onBack == null) 16.dp else 0.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (onBack != null) {
+            val back = stringResource(Res.string.library_back)
+            val interaction = remember { MutableInteractionSource() }
+            Box(
+                Modifier
+                    .size(48.dp)
+                    .pressSpring(interaction)
+                    .focusRing(interaction, Shapes.Row)
+                    .clip(Shapes.Row)
+                    .clickable(role = Role.Button, interactionSource = interaction, indication = null, onClick = onBack)
+                    .hoverable(interaction)
+                    .semantics { contentDescription = back },
+                contentAlignment = Alignment.Center,
+            ) {
+                Canvas(Modifier.size(16.dp)) {
+                    val p = Path().apply {
+                        moveTo(size.width * 0.66f, size.height * 0.12f)
+                        lineTo(size.width * 0.3f, size.height / 2f)
+                        lineTo(size.width * 0.66f, size.height * 0.88f)
+                    }
+                    drawPath(p, c.ink, style = Stroke(1.8.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+                }
+            }
+        }
+        Txt(title, Ruru.type.section.copy(fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp), c.ink, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
     }
 }
 
 /**
- * The Library page on a computer: a header with the title, then at its end the search box and the small owl, and under it the list card
+ * The Library page on a computer: a header with the title, then at its end the search box, and under it the list card
  * (the filter and sort row, the Manage sheet, the profiles as flat two-line rows with hairlines between them, and the notice strip).
  * On a window wide enough ([BoothMinWidth]) the booth stands beside the list and shows what is playing; on a narrower one the list has
- * the whole width and what is playing is a bar at the top of it.
+ * the whole width and what is playing is a bar at the bottom of it.
  */
 @Composable
 private fun DeskLibrary(
@@ -272,13 +290,11 @@ private fun DeskLibrary(
     controller: HeadsetController,
     ownerTag: String?,
     onManage: ((LibraryProfile) -> Unit)?,
-    hops: Int,
     hearing: Hearing?,
     onShareMine: (() -> Unit)?,
     cards: @Composable () -> Unit,
 ) {
     val c = Ruru.colors
-    val owl = LocalOwlReactions.current
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night), contentAlignment = Alignment.TopCenter) {
         val booth = hearing != null && maxWidth >= BoothMinWidth
         val page = minOf(maxWidth, if (booth) BoothMaxWidth else PageMaxWidth)
@@ -290,22 +306,18 @@ private fun DeskLibrary(
                     Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 4.dp, end = 4.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
                         Txt(stringResource(Res.string.page_library), Ruru.type.big, c.ink, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
                         Box(Modifier.width(280.dp)) { SearchField(ui.search, model::setSearch, compact = true) }
-                        Spacer(Modifier.width(12.dp))
-                        RuruOwl(26.dp, hop = hops)
                     }
                     val list: @Composable (Modifier) -> Unit = { m ->
                         Column(m.deskCard(c)) {
                             state.message?.let {
                                 Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) }
                             }
-                            // What is playing (where there is no booth) and the Manage sheet go here, above the list, so they are in view whichever row opened them.
-                            if (hearing != null && !booth) HearingBar(hearing)
+                            // The Manage sheet goes here, above the list, so it is in view whichever row opened it.
                             cards()
                             Box(Modifier.weight(1f).fillMaxWidth()) {
-                                PageBody(ui, model, ownerTag, onManage, hearing, onShareMine, booth, onAdd = { title, credit, code -> prompter.proposeText(code, source = credit, title = title) })
+                                PageBody(ui, model, ownerTag, onManage, hearing, onShareMine, onAdd = { title, credit, code -> prompter.proposeText(code, source = credit, title = title) })
                             }
-                            // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
-                            Box(Modifier.fillMaxWidth().heightIn(min = 40.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
+                            ListFoot(hearing.takeIf { !booth }, ui.notice, 40.dp, model::undoHide)
                         }
                     }
                     if (hearing != null && booth) {
@@ -315,12 +327,7 @@ private fun DeskLibrary(
                             BoothCard(
                                 hearing, playingTitle(controller), playing,
                                 voted = playing != null && playing.id in ui.voted,
-                                onVote = {
-                                    if (playing != null) {
-                                        if (playing.id !in ui.voted) owl.hop()
-                                        model.toggleVote(playing.id)
-                                    }
-                                },
+                                onVote = { if (playing != null) model.toggleVote(playing.id) },
                                 Modifier.weight(1f).fillMaxHeight(),
                             )
                         }
@@ -393,7 +400,7 @@ internal fun LibraryPageHost(
 /**
  * The list. While it is narrowed to the connected headphones it is drawn in groups: the profiles made for them (with a slot that says
  * so when no owner has shared one yet), the ones made for any headphones, and a row that opens the rest. Every other list (All
- * headphones, one uploader, Saved) is one flat run of rows, as before. [booth] is true when the booth stands beside the list.
+ * headphones, one uploader, Saved) is one flat run of rows, as before.
  */
 @Composable
 private fun PageBody(
@@ -403,12 +410,10 @@ private fun PageBody(
     onManage: ((LibraryProfile) -> Unit)?,
     hearing: Hearing?,
     onShareMine: (() -> Unit)?,
-    booth: Boolean,
     onAdd: (title: String, credit: String, code: String) -> Unit,
 ) {
     val c = Ruru.colors
     val clipboard = LocalClipboardManager.current
-    val owl = LocalOwlReactions.current
     val onTest = LocalTestMyHeadphones.current
     // No visible row yet but more to ask for: ask (one page at a time; a failed ask stops here and offers Try again).
     LaunchedEffect(ui.next, ui.loadingMore, ui.moreFailed, ui.profiles.isEmpty(), ui.loading, ui.answered, ui.loadCount) {
@@ -435,7 +440,7 @@ private fun PageBody(
             reported = p.id in ui.reported,
             versionList = ui.versionLists[p.id],
             onAdd = onAdd,
-            onVote = { if (p.id !in ui.voted) owl.hop(); model.toggleVote(p.id) },
+            onVote = { model.toggleVote(p.id) },
             onUploader = if (p.owner != null && p.sharedBy != null && !mine) ({ model.setOwner(p.owner, p.sharedBy) }) else null,
             onToggleVersions = { model.toggleVersions(p.id) },
             onRetryVersions = { model.retryVersions(p.id) },
@@ -464,7 +469,7 @@ private fun PageBody(
         }
     }
     LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(0.dp)) {
-        item(key = "controls") { if (booth) BoothControls(ui, model) else if (desk) DeskControls(ui, model) else Controls(ui, model) }
+        item(key = "controls") { Controls(ui, model) }
         when {
             ui.failed && nothing -> item(key = "state") {
                 EmptyState(stringResource(Res.string.library_offline), stringResource(Res.string.action_try_again), model::retry)
@@ -495,10 +500,11 @@ private fun PageBody(
                         EmptyState(stringResource(Res.string.library_empty_saved), stringResource(Res.string.library_leave_saved)) { model.setShowSaved(false) }
                     ui.showSaved ->
                         EmptyState(stringResource(Res.string.library_empty_search), stringResource(Res.string.library_clear_search)) { model.setSearch("") }
+                    // Narrowed to the connected headphones: the same words or tag may well match a setting made on others.
+                    grouped ->
+                        EmptyState(stringResource(if (ui.search.isNotBlank()) Res.string.library_empty_search else Res.string.library_empty_filter), stringResource(Res.string.library_show_all)) { model.setAllHeadphones(true) }
                     ui.tag != null || ui.owner != null ->
                         EmptyState(stringResource(Res.string.library_empty_filter), stringResource(Res.string.library_clear_filters), model::clearFilters)
-                    !ui.allHeadphones && ui.search.isBlank() && ui.headphones != null ->
-                        EmptyState(stringResource(Res.string.library_empty_for), stringResource(Res.string.library_show_all)) { model.setAllHeadphones(true) }
                     else ->
                         EmptyState(stringResource(Res.string.library_empty_search), stringResource(Res.string.library_clear_search)) { model.setSearch("") }
                 }
@@ -599,144 +605,65 @@ private fun OtherHeadphonesRow(onOpen: () -> Unit) {
     }
 }
 
-/** Search, the four sort tabs, the chips (Saved and the tags) and the All headphones switch: what narrows the list. */
+/**
+ * What narrows the list: the sort tabs, then [Filters], with a hairline under them. On a computer they share a row that wraps (the search box is in
+ * the header there); on a phone the search box, the tabs and the filters are three rows, so the list starts on the first screen.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Controls(ui: LibraryUi, model: LibraryModel) {
     val c = Ruru.colors
-    val soft = c.lineSoft
-    Column(
-        Modifier
-            .fillMaxWidth()
-            .drawBehind { drawRect(soft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        SearchField(ui.search, model::setSearch)
-        SortTabs(ui.sort, enabled = !ui.showSaved, onSort = model::setSort)
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (ui.owner != null) {
-                val text = stringResource(Res.string.library_more_from, ui.ownerName ?: stringResource(Res.string.library_credit_community_anon))
-                FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
-            }
-            FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
-            for (tag in LibraryTags.SOUND) TagChip(tag, ui, model)
+    val desk = LocalDesk.current
+    val line = Modifier
+        .fillMaxWidth()
+        .drawBehind { drawRect(c.lineSoft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
+    if (desk) {
+        val sorts = LibrarySort.entries.map { it to sortLabel(it) }
+        FlowRow(
+            line.padding(horizontal = 20.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Segmented(sorts, ui.sort, model::setSort, stringResource(Res.string.library_sort_label), enabled = !ui.showSaved)
+            Filters(ui, model)
         }
-        // The kinds of music are one row that slides, so the list still starts on the first screen of a phone.
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Txt(stringResource(Res.string.library_music), Ruru.type.small, c.ink3)
-            for (tag in LibraryTags.ALL_MUSIC) TagChip(tag, ui, model)
-        }
-        val narrowing = !ui.showSaved && ui.owner == null
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            val label = stringResource(Res.string.library_all_headphones)
-            Toggle(ui.allHeadphones || !narrowing, model::setAllHeadphones, label, enabled = ui.headphones != null && narrowing, touchTarget = !LocalDesk.current)
-            Spacer(Modifier.size(10.dp))
-            Column(Modifier.weight(1f)) {
-                Txt(label, Ruru.type.body, c.ink)
-                Txt(
-                    if (narrowing && !ui.allHeadphones && ui.headphones != null) stringResource(Res.string.library_showing_for, ui.headphones) else " ",
-                    Ruru.type.small, c.ink3, maxLines = 1,
-                )
-            }
+    } else {
+        Column(line.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SearchField(ui.search, model::setSearch)
+            SortTabs(ui.sort, enabled = !ui.showSaved, onSort = model::setSort)
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) { Filters(ui, model) }
         }
     }
 }
 
 /**
- * What narrows the list, on a computer: the sort control, the All headphones switch, the Saved chip and the tags, in one row that wraps,
- * with a hairline under it.
+ * The chips: one uploader or "All headphones" while the list is set to it, to take off, then one menu for the sound tags, one for the
+ * music tags, and Saved. Turning All headphones on is the last row of the grouped list.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun DeskControls(ui: LibraryUi, model: LibraryModel) {
-    val c = Ruru.colors
-    val narrowing = !ui.showSaved && ui.owner == null
-    val label = stringResource(Res.string.library_all_headphones)
-    val sorts = LibrarySort.entries.map {
-        it to stringResource(
-            when (it) {
-                LibrarySort.TOP -> Res.string.library_sort_top
-                LibrarySort.TRENDING -> Res.string.library_sort_trending
-                LibrarySort.NEW -> Res.string.library_sort_new
-                LibrarySort.WEEK -> Res.string.library_sort_week
-            },
-        )
+private fun Filters(ui: LibraryUi, model: LibraryModel) {
+    if (ui.owner != null) {
+        val text = stringResource(Res.string.library_more_from, ui.ownerName ?: stringResource(Res.string.library_credit_community_anon))
+        FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
     }
-    FlowRow(
-        Modifier
-            .fillMaxWidth()
-            .drawBehind { drawRect(c.lineSoft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Segmented(sorts, ui.sort, model::setSort, stringResource(Res.string.library_sort_label), enabled = !ui.showSaved)
-        Row(Modifier.padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-            Toggle(ui.allHeadphones || !narrowing, model::setAllHeadphones, label, enabled = ui.headphones != null && narrowing)
-            Spacer(Modifier.width(8.dp))
-            // The second line is always there once the headphones are known (drawn clear when it has nothing to say), so the group keeps its size
-            // and flipping the switch never moves the chips beside it.
-            val showing = ui.headphones?.let { stringResource(Res.string.library_showing_for, it) }
-            val sayIt = narrowing && !ui.allHeadphones && showing != null
-            Column {
-                Txt(label, Ruru.type.small, c.ink2, maxLines = 1)
-                Txt(showing ?: " ", Ruru.type.small, if (sayIt) c.ink3 else Color.Transparent, if (sayIt) Modifier else Modifier.clearAndSetSemantics { }, maxLines = 1)
-            }
-        }
-        if (ui.owner != null) {
-            val text = stringResource(Res.string.library_more_from, ui.ownerName ?: stringResource(Res.string.library_credit_community_anon))
-            FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
-        }
-        FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
-        for (tag in LibraryTags.SOUND) TagChip(tag, ui, model)
-        Txt(stringResource(Res.string.library_music), Ruru.type.small, c.ink3, Modifier.padding(start = 6.dp))
-        for (tag in LibraryTags.ALL_MUSIC) TagChip(tag, ui, model)
+    if (ui.allHeadphones && ui.headphones != null && !ui.showSaved && ui.owner == null) {
+        FilterChip(stringResource(Res.string.library_all_headphones), selected = true, onClick = { model.setAllHeadphones(false) }, removable = true, hint = stringResource(Res.string.library_filter_remove))
     }
+    TagMenu(stringResource(Res.string.library_tag_sound), LibraryTags.SOUND, ui, model)
+    TagMenu(stringResource(Res.string.library_music), LibraryTags.ALL_MUSIC, ui, model)
+    FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
 }
 
-/**
- * The filter row of the list when the booth stands beside it: the sort tabs, then one menu for the sound tags and one for the music
- * tags (the card is too narrow for sixteen chips), and Saved. "All headphones" is a chip here only while it is on, to take off:
- * turning it on is the last row of the grouped list.
- */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun BoothControls(ui: LibraryUi, model: LibraryModel) {
-    val c = Ruru.colors
-    val sorts = LibrarySort.entries.map {
-        it to stringResource(
-            when (it) {
-                LibrarySort.TOP -> Res.string.library_sort_top
-                LibrarySort.TRENDING -> Res.string.library_sort_trending
-                LibrarySort.NEW -> Res.string.library_sort_new
-                LibrarySort.WEEK -> Res.string.library_sort_week
-            },
-        )
-    }
-    FlowRow(
-        Modifier
-            .fillMaxWidth()
-            .drawBehind { drawRect(c.lineSoft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
-            .padding(horizontal = 20.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Segmented(sorts, ui.sort, model::setSort, stringResource(Res.string.library_sort_label), enabled = !ui.showSaved)
-        if (ui.owner != null) {
-            val text = stringResource(Res.string.library_more_from, ui.ownerName ?: stringResource(Res.string.library_credit_community_anon))
-            FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
-        }
-        if (ui.allHeadphones && ui.headphones != null && !ui.showSaved && ui.owner == null) {
-            FilterChip(stringResource(Res.string.library_all_headphones), selected = true, onClick = { model.setAllHeadphones(false) }, removable = true, hint = stringResource(Res.string.library_filter_remove))
-        }
-        TagMenu(stringResource(Res.string.library_tag_sound), LibraryTags.SOUND, ui, model)
-        TagMenu(stringResource(Res.string.library_music), LibraryTags.ALL_MUSIC, ui, model)
-        FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
-    }
-}
+private fun sortLabel(sort: LibrarySort): String = stringResource(
+    when (sort) {
+        LibrarySort.TOP -> Res.string.library_sort_top
+        LibrarySort.TRENDING -> Res.string.library_sort_trending
+        LibrarySort.NEW -> Res.string.library_sort_new
+        LibrarySort.WEEK -> Res.string.library_sort_week
+    },
+)
 
 /** A chip that opens a list of [tags] to choose one from. With one chosen it shows that tag's name, filled like a chosen chip. */
 @Composable
@@ -749,18 +676,23 @@ private fun TagMenu(label: String, tags: Collection<String>, ui: LibraryUi, mode
     val fill = animateColorAsState(if (chosen != null) c.ink else if (hovered || open) c.bark else Color.Transparent, hoverSpec())
     val ink = if (chosen != null) c.night else c.ink2
     val shown = chosen?.let { tagLabel(it) }
+    val touch = !LocalDesk.current
+    val act = Modifier
+        .clickable(role = Role.Button, interactionSource = interaction, indication = null) { open = !open }
+        .hoverable(interaction)
+        .semantics { contentDescription = if (shown != null) "$label: $shown" else label }
     Box {
         Row(
+            // The same size as a [FilterChip], with the same 48 dp to press on a phone.
             Modifier
-                .heightIn(min = 24.dp)
+                .then(if (touch) act.minTouch() else Modifier)
+                .heightIn(min = if (touch) 30.dp else 24.dp)
                 .focusRing(interaction, ChipShape)
                 .clip(ChipShape)
                 .background(fill.value)
                 .border(1.dp, if (chosen != null) c.ink else c.line, ChipShape)
-                .clickable(role = Role.Button, interactionSource = interaction, indication = null) { open = !open }
-                .hoverable(interaction)
-                .semantics { contentDescription = if (shown != null) "$label: $shown" else label }
-                .padding(horizontal = 10.dp, vertical = 2.dp),
+                .then(if (touch) Modifier else act)
+                .padding(horizontal = if (touch) 12.dp else 10.dp, vertical = if (touch) 5.dp else 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Txt(shown ?: label, Ruru.type.small, ink, maxLines = 1)
@@ -793,6 +725,8 @@ private fun TagMenu(label: String, tags: Collection<String>, ui: LibraryUi, mode
                         }
                         .focusRequester(menuFocus)
                         .focusable()
+                        // A phone on its side is shorter than the list of tags.
+                        .verticalScroll(rememberScrollState())
                         .padding(vertical = 6.dp),
                 ) {
                     MenuItem(stringResource(Res.string.library_tag_any)) {
@@ -808,10 +742,6 @@ private fun TagMenu(label: String, tags: Collection<String>, ui: LibraryUi, mode
         }
     }
 }
-
-@Composable
-private fun TagChip(tag: String, ui: LibraryUi, model: LibraryModel) =
-    FilterChip(tagLabel(tag), ui.tag == tag, { model.setTag(if (ui.tag == tag) null else tag) })
 
 @Composable
 internal fun tagLabel(tag: String): String = when (tag) {
@@ -836,14 +766,7 @@ internal fun tagLabel(tag: String): String = when (tag) {
 private fun SortTabs(sort: LibrarySort, enabled: Boolean, onSort: (LibrarySort) -> Unit) {
     val c = Ruru.colors
     val group = stringResource(Res.string.library_sort_label)
-    val labels = LibrarySort.entries.map {
-        when (it) {
-            LibrarySort.TOP -> stringResource(Res.string.library_sort_top)
-            LibrarySort.TRENDING -> stringResource(Res.string.library_sort_trending)
-            LibrarySort.NEW -> stringResource(Res.string.library_sort_new)
-            LibrarySort.WEEK -> stringResource(Res.string.library_sort_week)
-        }
-    }
+    val labels = LibrarySort.entries.map { sortLabel(it) }
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val style = Ruru.type.bodyMedium
@@ -855,9 +778,9 @@ private fun SortTabs(sort: LibrarySort, enabled: Boolean, onSort: (LibrarySort) 
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(SegmentShape)
+                .clip(SortFrame)
                 .background(c.lineSoft)
-                .border(1.dp, c.line, SegmentShape)
+                .border(1.dp, c.line, SortFrame)
                 .padding(2.dp)
                 .alpha(if (enabled) 1f else 0.45f)
                 .semantics { contentDescription = group },
@@ -885,7 +808,7 @@ private fun SortTab(label: String, chosen: Boolean, enabled: Boolean, maxLines: 
         // A phone's thumb needs 48 dp; the tabs are that tall there (and the frame around them with them).
         modifier
             .heightIn(min = if (LocalDesk.current) 32.dp else 48.dp)
-            .focusRing(interaction, SegmentShape)
+            .focusRing(interaction, Shapes.Row)
             .clip(Shapes.Row)
             .background(fill.value)
             .then(if (chosen) Modifier.border(1.dp, c.line, Shapes.Row) else Modifier)
@@ -942,7 +865,18 @@ internal fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, re
     }
 }
 
-/** The short message above the list. Never over a row; the person's last action is the only thing it says. */
+/**
+ * Under the list: what is playing from it (where there is no booth), or a strip for the short notice. The strip is there, empty, when there is
+ * neither, so a notice never moves a row and never sits over one.
+ */
+@Composable
+private fun ListFoot(hearing: Hearing?, notice: LibraryNotice?, strip: Dp, onUndo: () -> Unit) {
+    val bar = hearing != null && (hearing.now != null || hearing.kept != null)
+    if (bar) HearingBar(hearing)
+    if (!bar || notice != null) Box(Modifier.fillMaxWidth().heightIn(min = strip)) { if (notice != null) NoticeBar(notice, onUndo) }
+}
+
+/** The short message under the list. The person's last action is the only thing it says. */
 @Composable
 private fun NoticeBar(notice: LibraryNotice, onUndo: () -> Unit) {
     val c = Ruru.colors
@@ -971,10 +905,7 @@ private fun NoticeBar(notice: LibraryNotice, onUndo: () -> Unit) {
     }
 }
 
-/**
- * One plain sentence and one action. On a phone Ruru is bigger than anywhere else, blinking slowly now and then; on a computer the sentence and the
- * button are centred in the pane and the small owl in the header is the only one.
- */
+/** One plain sentence and one action, centred in the pane on a computer and near the top on a phone. */
 @Composable
 private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
     val c = Ruru.colors
@@ -984,7 +915,6 @@ private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = if (desk) Arrangement.spacedBy(12.dp, Alignment.CenterVertically) else Arrangement.spacedBy(12.dp),
     ) {
-        if (!desk) RuruOwl(72.dp)
         Txt(text, Ruru.type.body, c.ink2, Modifier.widthIn(max = 420.dp).padding(horizontal = 20.dp), align = TextAlign.Center)
         QuietButton(action, onAction)
     }
@@ -1352,7 +1282,7 @@ private fun MenuItem(text: String, enabled: Boolean = true, onClick: () -> Unit)
     Box(
         Modifier
             .fillMaxWidth()
-            .heightIn(min = 40.dp)
+            .heightIn(min = if (LocalDesk.current) 40.dp else 48.dp)
             .focusRing(interaction, RoundedCornerShape(6.dp))
             .background(fill.value)
             .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction, indication = null, onClick = onClick)

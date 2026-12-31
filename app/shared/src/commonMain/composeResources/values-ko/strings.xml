@@ -236,7 +236,7 @@
     <string name="page_sound">사운드</string>
     <string name="page_about_title">Ruru 정보</string>
     <string name="footer_about">정보</string>
-    <string name="about_licence">Ruru는 무료이고, 코드는 MIT 라이선스의 오픈 소스예요. 3D 거위와 춤, 의상에는 별도의 라이선스가 있어요.</string>
+    <string name="about_licence">Ruru는 무료 오픈 소스이고, MIT 라이선스예요.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">페이지</string>
     <string name="page_night">야간</string>

@@ -4,10 +4,8 @@
     <string name="library_share">Partager</string>
     <string name="library_search_hint">Chercher par nom ou casque</string>
     <string name="library_all_headphones">Tous les casques</string>
-    <string name="library_showing_for">Réglages de son pour %1$s</string>
     <string name="library_loading">Chargement des réglages de son</string>
     <string name="library_offline">Ruru n'arrive pas à joindre la bibliothèque. Vérifiez votre connexion, puis réessayez.</string>
-    <string name="library_empty_for">Il n'y a pas encore de réglage de son pour ce casque. Activez Tous les casques pour voir les autres.</string>
     <string name="library_empty_search">Aucun réglage de son ne correspond à cette recherche.</string>
     <string name="library_show_more">Afficher plus</string>
     <string name="library_add">Ajouter</string>

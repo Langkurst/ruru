@@ -22,12 +22,12 @@
 <link rel="alternate" hreflang="ko" href="https://ruru-app.pages.dev/ko/">
 <link rel="alternate" hreflang="pl" href="https://ruru-app.pages.dev/pl/">
 <link rel="alternate" hreflang="x-default" href="https://ruru-app.pages.dev/">
-<meta property="og:image" content="https://ruru-app.pages.dev/img/night-card.jpg">
+<meta property="og:image" content="https://ruru-app.pages.dev/img/noise-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="/img/owl-64.png" type="image/png" sizes="64x64">
-<link rel="apple-touch-icon" href="/img/owl-180.png">
+<link rel="icon" href="/img/mark-64.png" type="image/png" sizes="64x64">
+<link rel="apple-touch-icon" href="/img/mark-180.png">
 <link rel="preload" href="/fonts/RuruGothic-Regular.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/Figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/night.css">
@@ -45,10 +45,6 @@
  "update.same": "最新バージョンをお使いです。",
  "size": "{n} MB",
  "noiseN": "ノイズ {n}",
- "windBlock": "Wind Block",
- "immersive": "イマーシブ",
- "join": "、",
- "switching": "切り替え中",
  "eq.upvote": "高評価",
  "eq.upvoted": "高評価済み",
  "eq.open": "Ruruで開く",
@@ -101,13 +97,12 @@
 }</script>
 <script src="/reveal.js"></script>
 <script src="/app.js" defer></script>
-<script src="/demo.js" defer></script>
 <script src="/night.js" defer></script>
 <script src="/panel.js" defer></script>
 </head>
 <body>
 <header class="header">
-  <a class="brand" href="#top"><img src="/img/owl-64.png" width="28" height="28" alt="">Ruru</a>
+  <a class="brand" href="#top"><img src="/img/mark-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
     <a href="#features">機能</a>
     <a href="/ja/eq/">ライブラリ</a>
@@ -152,23 +147,24 @@
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
     <h1>パソコンからノイズキャンセリングを変えて、音の設定をほかの人と共有できます。</h1>
-    <p class="hero-sub">Ruruを使えば、スマートフォンを手に取らずにノイズキャンセリングと音を変えられます。ライブラリーでは、イコライザーの設定をメーカーと機種で検索したり、気に入った設定に投票したり、自分の設定を追加したりできます。ダイヤルの上で踊っているガチョウの名前はGorbertです。2027年には、通話が始まるとヘッドホンが自動で切り替わるようにする計画です。</p>
+    <p class="hero-sub">Ruruを使えば、スマートフォンを手に取らずにノイズキャンセリングと音を変えられます。ライブラリーでは、イコライザーの設定をメーカーと機種で検索したり、気に入った設定に投票したり、自分の設定を追加したりできます。2027年には、通話が始まるとヘッドホンが自動で切り替わるようにする計画です。</p>
     <div class="cta">
       <a class="go-btn" href="/waitlist/">ウェイティングリストに登録</a>
     </div>
 
-    <div class="scene" data-film="disco-1" role="group" aria-label="ノイズキャンセリング">
+    <div class="scene" role="group" aria-label="ノイズキャンセリング">
       <div class="scene-art">
         <picture>
-          <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/l7-m.avif">
-          <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/l7-m.webp">
-          <source type="image/avif" srcset="/img/night/l7.avif">
-          <img src="/img/night/l7.webp" width="1920" height="1013" fetchpriority="high" alt="オレンジ色の光の輪の中で、ダイヤルの上で踊る、ヘッドホンをつけた白黒のガチョウ">
+          <source type="image/avif" media="(max-width: 719px)" srcset="/img/night/r7-m.avif">
+          <source type="image/webp" media="(max-width: 719px)" srcset="/img/night/r7-m.webp">
+          <source type="image/avif" srcset="/img/night/r7.avif">
+          <img src="/img/night/r7.webp" width="1920" height="1013" fetchpriority="high" alt="オレンジ色の光の輪の中にある、7に合わせたノイズのダイヤル">
         </picture>
         <canvas width="1920" height="1013" aria-hidden="true"></canvas>
       </div>
-      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="ノイズキャンセリング" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span><button type="button" class="hop" aria-label="次のダンス" hidden></button></div>
-      <div class="desk"><p>ノイズキャンセリング</p><output aria-hidden="true">7</output><button type="button" class="snd" aria-pressed="false" data-words="騒音を再生|騒音を停止"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>騒音を再生</span></button><button type="button" class="mv" data-words="ダンスを止める|ダンスを始める" hidden></button></div>
+      <div class="ring"><span class="bead" role="slider" tabindex="0" aria-label="ノイズキャンセリング" aria-valuemin="0" aria-valuemax="10" aria-valuenow="7"></span></div>
+      <p class="read" aria-hidden="true"><output>7</output>ノイズキャンセリング</p>
+      <div class="desk"><button type="button" class="snd" aria-pressed="false" data-words="騒音を再生|騒音を停止"><i aria-hidden="true"><b></b><b></b><b></b><b></b></i><span>騒音を再生</span></button></div>
     </div>
 
     <div class="float c-eq" role="group" aria-label="イコライザー">
@@ -180,11 +176,6 @@
         <span class="pt-h" role="slider" tabindex="0" aria-label="高音" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="2"><b></b></span>
       </div>
       <div class="c-names" aria-hidden="true"><span>低音</span><span>中音</span><span>高音</span></div>
-    </div>
-    <div class="float c-dance" role="group" aria-labelledby="c-dl" hidden>
-      <p id="c-dl">ダンス</p>
-      <p class="c-now" aria-hidden="true">Disco</p>
-      <div class="c-picks"><button type="button" data-dance="disco" aria-pressed="false">Disco</button><button type="button" data-dance="hardstyle" aria-pressed="false">Hardstyle</button><button type="button" data-dance="pop" aria-pressed="false">Pop</button><button type="button" data-dance="metal" aria-pressed="false">Metal</button><button type="button" data-dance="hiphop" aria-pressed="false">Hip hop</button><button type="button" data-dance="house" aria-pressed="false">House</button><button type="button" data-dance="lofi" aria-pressed="false">Lo-fi</button><button type="button" data-dance="dnb" aria-pressed="false">Drum and bass</button></div>
     </div>
     <div class="float c-modes">
       <p id="c-ml">リスニングモード</p>
@@ -202,121 +193,11 @@
 
   <section id="desktop" class="sec sr">
     <div class="sec-head"><h2>パソコンで <span class="dim">Ruruは時計のそばに表示され、バッテリー残量がわかります。通話で声を聞こえるようにしたいとき、終わって静けさを取り戻したいときに開いてください。</span></h2></div>
-  <div class="stage sr">
-    <div class="appwin" id="demo" role="group" aria-label="QuietComfort Ultra Headphones、デモモード">
-      <div class="titlebar" aria-hidden="true"><img src="/img/owl-64.png" width="16" height="16" alt=""><span>Ruru</span><svg class="wc" width="64" height="12" viewBox="0 0 64 12" aria-hidden="true" focusable="false"><path d="M2 6h8M28 2h8v8h-8zM54 2l8 8M62 2l-8 8" fill="none" stroke="currentColor" stroke-width="1"/></svg></div>
-      <div class="wbody">
-        <aside class="side" aria-hidden="true">
-          <div class="dev"><img src="/img/owl-64.png" width="44" height="44" alt=""><div><p class="dname">デモ QC Ultra Headphones</p><p class="dst"><span class="dot"></span>接続済み <span class="chip">検証済み</span></p></div></div>
-          <div class="bat"><span>バッテリー 72%</span><span class="bar"><i></i></span></div>
-          <p class="grp">ヘッドホン</p>
-          <span class="nv sel"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 10V8a5 5 0 0 1 10 0v2"/><rect x="2" y="9.5" width="3" height="4.5" rx="1"/><rect x="11" y="9.5" width="3" height="4.5" rx="1"/></svg><span>サウンド</span><span class="kb">Ctrl 1</span></span>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M4 2v12M8 2v12M12 2v12"/><circle cx="4" cy="10" r="1.6"/><circle cx="8" cy="5" r="1.6"/><circle cx="12" cy="9" r="1.6"/></svg><span>イコライザー</span><span class="kb">Ctrl 2</span></span>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 3h10v10H3z"/><path d="M6 6h4M6 9h4"/></svg><span>ライブラリ</span><span class="kb">Ctrl 3</span></span>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><rect x="2" y="3" width="8" height="7" rx="1"/><rect x="10" y="6" width="4" height="7" rx="1"/></svg><span>デバイス</span><span class="kb">Ctrl 4</span></span>
-          <p class="grp">このパソコン</p>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="2.2"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M3.4 12.6l1.4-1.4M11.2 4.8l1.4-1.4"/></svg><span>設定</span><span class="kb">Ctrl 5</span></span>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M10 2.5a3 3 0 0 0-3.6 3.9L2.5 10.3l1.8 1.8 3.9-3.9A3 3 0 0 0 12.1 4.6l-1.6 1.6-1.4-.3-.3-1.4z"/></svg><span>ツール</span><span class="kb">Ctrl 6</span></span>
-          <span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M12.5 10A5.5 5.5 0 0 1 6 3.5a5.5 5.5 0 1 0 6.5 6.5z"/></svg><span>夜</span><span class="kb">Ctrl 7</span></span>
-          <div class="foot"><span class="nv"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M13 8a5 5 0 1 1-1.5-3.5M13 2.5v3h-3"/></svg><span>アップデートを確認</span></span></div>
-        </aside>
-        <div class="page">
-          <div class="head"><p class="stitle">サウンド</p></div>
-          <div class="np" aria-hidden="true">
-            <span class="ib"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M2 2h1.5v8H2zM10 2v8L4 6z"/></svg></span>
-            <span class="ib"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M3 2h2v8H3zM7 2h2v8H7z"/></svg></span>
-            <span class="ib"><svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor"><path d="M8.5 2H10v8H8.5zM2 2l6 4-6 4z"/></svg></span>
-            <span class="what"><span class="eqbars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>このパソコンから再生中</span>
-            <span class="vol"><i></i><b></b></span>
-            <span class="mono">8/31</span>
-          </div>
-          <div class="cols">
-            <div class="dp">
-              <div class="pt"><span>リスニングモード</span><span class="grp">モード <span class="n">5</span></span></div>
-              <div class="modes" role="radiogroup" aria-label="リスニングモード">
-                <span class="mk"></span>
-                <button type="button" class="mode" role="radio" aria-checked="true" tabindex="0"><span class="gl"></span><span class="lb"><span class="a">Quiet</span></span><span class="end"><span class="a"></span><span class="w"></span></span></button>
-                <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">Aware</span></span><span class="end"><span class="a"></span><span class="w"></span></span></button>
-                <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">Immersion</span></span><span class="end"><span class="a"></span><span class="w"></span></span></button>
-                <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">通勤</span></span><span class="end"><span class="a">ノイズ 7</span><span class="w"></span></span></button>
-                <button type="button" class="mode" role="radio" aria-checked="false" tabindex="-1"><span class="gl"></span><span class="lb"><span class="a">集中</span></span><span class="end"><span class="a">ノイズ 10</span><span class="w"></span></span></button>
-              </div>
-              <p class="act"><span><span id="am">Quiet</span>をヘッドホンが確認しました</span><span class="mono">0.4 秒</span></p>
-            </div>
-
-            <div class="dp locked" id="nz">
-              <div class="pt"><span>ノイズ</span></div>
-              <div class="lk">
-                <div class="kv"><span id="nl">ノイズキャンセリング</span><span class="val" id="nv">10</span></div>
-                <div class="sl p100" role="slider" tabindex="-1" aria-disabled="true" aria-labelledby="nl" aria-valuemin="0" aria-valuemax="10" aria-valuenow="10" aria-valuetext="10" data-min="0" data-max="10" data-o="nv">
-                  <span class="rail"><span class="trk"><span class="fu"></span></span><span class="th"></span></span>
-                </div>
-                <div class="ticks" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
-                <div class="d-row">
-                  <span><span class="lbl" id="wl">Wind Block</span><span class="hint">屋外の風切り音を抑えます</span></span>
-                  <button type="button" class="sw" role="switch" aria-checked="false" aria-labelledby="wl" disabled><span class="knob"></span></button>
-                </div>
-                <p class="ia" id="il">Immersive Audio</p>
-                <div class="seg" role="radiogroup" aria-labelledby="il">
-                  <span class="sg"><span class="sk"></span>
-                    <button type="button" role="radio" aria-checked="true" tabindex="0" disabled>オフ</button>
-                    <button type="button" role="radio" aria-checked="false" tabindex="-1" disabled>静止</button>
-                    <button type="button" role="radio" aria-checked="false" tabindex="-1" disabled>モーション</button>
-                  </span>
-                </div>
-              </div>
-              <p class="d-lock"><span id="ln">Quiet</span>はヘッドホンに内蔵されていて、変更できません。これらを設定するには、自分用のモードを選ぶか追加してください。</p>
-            </div>
-          </div>
-
-          <div class="dp">
-            <div class="pt"><span>イコライザー</span><button type="button" class="pill sm" id="d-reset">フラットに戻す</button></div>
-            <div class="eqrow">
-              <div class="curve" aria-hidden="true">
-                <svg viewBox="0 0 400 110" preserveAspectRatio="none" focusable="false"><line x1="0" y1="55" x2="400" y2="55"/><path id="cv" d="M0 55H400"/></svg>
-                <div class="ax"><span>50</span><span>200</span><span>1k</span><span>5k</span><span>10k</span></div>
-              </div>
-              <div class="eq">
-                <span id="e0">低音</span>
-                <div class="sl bip p50" role="slider" tabindex="0" aria-labelledby="e0" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="0" aria-valuetext="0" data-min="-10" data-max="10" data-o="v0"><span class="rail"><span class="trk"><span class="fp"></span><span class="fn"></span></span><span class="th"></span></span></div>
-                <span class="val" id="v0">0</span>
-                <span id="e1">中音</span>
-                <div class="sl bip p40" role="slider" tabindex="0" aria-labelledby="e1" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="-2" aria-valuetext="−2" data-min="-10" data-max="10" data-o="v1"><span class="rail"><span class="trk"><span class="fp"></span><span class="fn"></span></span><span class="th"></span></span></div>
-                <span class="val" id="v1">−2</span>
-                <span id="e2">高音</span>
-                <div class="sl bip p20" role="slider" tabindex="0" aria-labelledby="e2" aria-valuemin="-10" aria-valuemax="10" aria-valuenow="-6" aria-valuetext="−6" data-min="-10" data-max="10" data-o="v2"><span class="rail"><span class="trk"><span class="fp"></span><span class="fn"></span></span><span class="th"></span></span></div>
-                <span class="val" id="v2">−6</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="phone" aria-hidden="true" inert>
-      <div class="p-sys"><span>9:41</span><span class="mono">5G 82%</span></div>
-      <div class="p-body">
-        <div class="p-hdr"><img src="/img/owl-64.png" width="44" height="44" alt=""><div><p class="p-name">デモ QC Ultra Headphones</p><p class="dst"><span><span class="dot"></span>接続済み</span><span class="chip">検証済み</span></p></div></div>
-        <div class="p-bat"><span>バッテリー 72%</span><span class="bar"><i></i></span></div>
-        <div class="dp pm-panel">
-          <div class="pt"><span>リスニングモード</span><span class="grp">モード <span class="n">5</span></span></div>
-          <div class="prow on"><span class="gl"></span><span class="lb">Quiet</span><span class="end"></span></div>
-          <div class="prow"><span class="gl"></span><span class="lb">Aware</span><span class="end"></span></div>
-          <div class="prow"><span class="gl"></span><span class="lb">Immersion</span><span class="end"></span></div>
-          <div class="prow"><span class="gl"></span><span class="lb">通勤</span><span class="end">ノイズ 7</span></div>
-          <div class="prow"><span class="gl"></span><span class="lb">集中</span><span class="end">ノイズ 10</span></div>
-          <p class="act"><span><span class="pam">Quiet</span>をヘッドホンが確認しました</span><span class="mono">0.4 秒</span></p>
-        </div>
-        <div class="dp">
-          <div class="pt"><span>ノイズ</span></div>
-          <div class="kv"><span>ノイズキャンセリング</span><span class="mono pv">10</span></div>
-          <div class="pslider"><i class="tr"></i><i class="fl"></i><i class="th"></i></div>
-          <div class="d-row"><span><span class="lbl">Wind Block</span><span class="hint">屋外の風切り音を抑えます</span></span><span class="pswitch"></span></div>
-        </div>
-      </div>
-    </div>
+  <div class="stage two sr">
+    <div class="win"><picture><source type="image/avif" srcset="/img/app/sound-1280.avif 1280w, /img/app/sound-2560.avif 2560w" sizes="(max-width: 719px) 190vw, 1000px"><img src="/img/app/sound-1280.webp" srcset="/img/app/sound-1280.webp 1280w, /img/app/sound-2560.webp 2560w" sizes="(max-width: 719px) 190vw, 1000px" width="1280" height="800" loading="lazy" decoding="async" alt="Ruruのサウンド画面。7に合わせたノイズのダイヤル、5つのリスニングモード、イコライザー、再生中の曲"></picture></div>
+    <div class="ph"><picture><source type="image/avif" srcset="/img/app/phone-402.avif 402w, /img/app/phone-804.avif 804w" sizes="(max-width: 719px) 70vw, 260px"><img src="/img/app/phone-402.webp" srcset="/img/app/phone-402.webp 402w, /img/app/phone-804.webp 804w" sizes="(max-width: 719px) 70vw, 260px" width="402" height="860" loading="lazy" decoding="async" alt="スマートフォンでの同じ画面"></picture></div>
   </div>
-  <p class="small d-cap">これは、架空のヘッドホンで動く、本物のアプリのコピーです。</p>
+  <p class="small d-cap">Ruruの新しいバージョンのサウンド画面です（パソコンとスマートフォン）。まだ公開していません。架空のヘッドホンを使ったデモモードです。</p>
   </section>
 
 <section id="supported" class="sec sr">
@@ -441,7 +322,7 @@
         <div class="built"><dt>次のバージョン</dt><dd><b>バッテリー残量の読み上げ</b> ヘッドホンが接続されると、Ruruがバッテリー残量を声で知らせます。すでにできていて、次のリリースを待っています。自分でオンにするまではオフで、Windows、Mac、Linux向けです。</dd></div>
         <div><dt>次</dt><dd><b>自分のヘッドホンのテスト</b> アプリでテストを実行すると、このページで「実験的」と書く代わりに、どのヘッドホンが使えるかを示せるようになります。</dd></div>
         <div><dt>2027年</dt><dd><b>自動で切り替わるヘッドホン</b> 通話が始まると切り替わり、終わると元に戻ります。仕事、音楽、ゲーム用に自分のルールを決められ、音楽プレーヤーがジャンルを伝える場合は、ジャンルに合わせて音の設定も変えられます。</dd></div>
-        <div><dt>ウェイティングリストで要望があれば</dt><dd><b>アカウント、プロフィール、話せる場所</b> プロフィールページに名前、自分のガチョウ、共有した設定が並び、ほかの人があなたの設定をもっと見つけられるようにします。コメントはそれぞれの設定の下に付きます。会話はDiscordで行い、Gorbertの衣装も考えています。</dd></div>
+        <div><dt>ウェイティングリストで要望があれば</dt><dd><b>アカウント、プロフィール、話せる場所</b> プロフィールページに名前と共有した設定が並び、ほかの人があなたの設定をもっと見つけられるようにします。コメントはそれぞれの設定の下に付きます。会話はDiscordで行います。</dd></div>
       </dl>
       <p class="small">Ruruは仮の名前なので、それまでにアプリの名前が変わるかもしれません。</p>
     </div>
@@ -453,30 +334,17 @@
     </div>
     <div class="sec-body">
       <p>Ruruには、イコライザーのプロファイルを共有するライブラリーがあります。検索したり、気に入ったプロファイルに投票したり、自分のプロファイルを追加したりできます。</p>
-      <div class="drum">
-        <ul class="drum-ring" role="list">
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 29.3L3.4 29L6.8 28.7L10.2 28.1L13.6 27.5L17 26.7L20.4 26.2L23.8 26.6L27.2 28.1L30.6 30.6L34 33.7L37.4 37.2L40.9 40.7L44.3 43.9L47.7 46.4L51.1 48.3L54.5 49.6L57.9 50.4L61.3 50.9L64.7 51.2L68.1 51.4L71.5 51.5L74.9 51.5L78.3 51.6L81.7 51.6L85.1 51.6L88.5 51.6L91.9 51.6L95.3 51.7L98.7 51.7L102.1 51.7L105.5 51.7L108.9 51.7L112.3 51.7L115.7 51.7L119.1 51.7L122.6 51.8L126 51.8L129.4 52L132.8 52.2L136.2 52.5L139.6 53L143 53.6L146.4 54.2L149.8 54.6L153.2 54.9L156.6 55L160 55"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">低音</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 40L3.4 40L6.8 40L10.2 40L13.6 40L17 40L20.4 40L23.8 40L27.2 40L30.6 40L34 40L37.4 40L40.9 40L44.3 40L47.7 40L51.1 40L54.5 40L57.9 40L61.3 40L64.7 40L68.1 40L71.5 40L74.9 40.1L78.3 40.1L81.7 40.1L85.1 40.2L88.5 40.2L91.9 40.3L95.3 40.5L98.7 40.6L102.1 40.9L105.5 41.4L108.9 42L112.3 42.9L115.7 43.7L119.1 43.6L122.6 42.7L126 41.5L129.4 40.4L132.8 39.3L136.2 38L139.6 37.5L143 38.2L146.4 39.1L149.8 39.6L153.2 39.8L156.6 39.9L160 40"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">ニュートラル</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 35L3.4 35L6.8 35L10.2 35L13.6 35L17 35L20.4 35L23.8 35.1L27.2 35.1L30.6 35.2L34 35.4L37.4 35.7L40.9 36.1L44.3 36.8L47.7 37.8L51.1 39.1L54.5 40.5L57.9 41.8L61.3 42.9L64.7 43.7L68.1 44.3L71.5 44.6L74.9 44.8L78.3 45L81.7 45.1L85.1 45.2L88.5 45.3L91.9 45.5L95.3 45.7L98.7 46L102.1 46.4L105.5 47L108.9 47.8L112.3 48.9L115.7 50.2L119.1 51.2L122.6 51.7L126 52L129.4 52.7L132.8 54L136.2 55.4L139.6 56.6L143 57.5L146.4 58L149.8 58.3L153.2 58.4L156.6 58.4L160 58.3"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">温かい</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 53.3L3.4 53.3L6.8 53.3L10.2 53.3L13.6 53.3L17 53.2L20.4 53.2L23.8 53.1L27.2 52.9L30.6 52.6L34 52.2L37.4 51.6L40.9 51L44.3 50.2L47.7 49.6L51.1 49.1L54.5 48.8L57.9 48.6L61.3 48.4L64.7 48.3L68.1 48.3L71.5 48.2L74.9 48.1L78.3 48L81.7 47.9L85.1 47.7L88.5 47.5L91.9 47.2L95.3 46.7L98.7 46L102.1 45L105.5 43.8L108.9 42.4L112.3 41.4L115.7 41.1L119.1 41.1L122.6 40.8L126 39.8L129.4 38.2L132.8 36.6L136.2 35.2L139.6 34.3L143 33.7L146.4 33.5L149.8 33.3L153.2 33.3L156.6 33.3L160 33.3"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">明るい</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 55L3.4 55L6.8 54.9L10.2 54.9L13.6 54.8L17 54.7L20.4 54.5L23.8 54.2L27.2 53.7L30.6 52.9L34 51.9L37.4 50.7L40.9 49.6L44.3 48.5L47.7 47.8L51.1 47.3L54.5 46.9L57.9 46.6L61.3 46.4L64.7 46.2L68.1 46L71.5 45.7L74.9 45.3L78.3 44.8L81.7 44L85.1 43L88.5 41.5L91.9 39.6L95.3 37.5L98.7 35.9L102.1 35.7L105.5 36.7L108.9 37.8L112.3 38L115.7 37.5L119.1 37.1L122.6 38.5L126 40.9L129.4 42.8L132.8 44.2L136.2 45L139.6 45.6L143 46L146.4 46.2L149.8 46.4L153.2 46.5L156.6 46.6L160 46.6"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">ボーカル</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 49L3.4 48.6L6.8 48L10.2 47.2L13.6 46.1L17 44.6L20.4 43L23.8 41.8L27.2 41.9L30.6 43.1L34 44.7L37.4 46.2L40.9 47.2L44.3 48L47.7 48.6L51.1 49L54.5 49.2L57.9 49.4L61.3 49.5L64.7 49.6L68.1 49.7L71.5 49.7L74.9 49.7L78.3 49.7L81.7 49.6L85.1 49.5L88.5 49.3L91.9 49.1L95.3 48.7L98.7 48.1L102.1 47.2L105.5 45.8L108.9 43.5L112.3 40.4L115.7 38.3L119.1 39.7L122.6 42.8L126 45.2L129.4 46.5L132.8 46.9L136.2 46.7L139.6 45.9L143 44.7L146.4 43.4L149.8 42.4L153.2 41.9L156.6 41.7L160 41.7"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">ゲーム</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 35.1L3.4 35.2L6.8 35.3L10.2 35.5L13.6 35.9L17 36.5L20.4 37.6L23.8 39.1L27.2 41.2L30.6 43.8L34 46.6L37.4 49.1L40.9 51.1L44.3 52.6L47.7 53.5L51.1 54.1L54.5 54.4L57.9 54.6L61.3 54.7L64.7 54.7L68.1 54.7L71.5 54.7L74.9 54.6L78.3 54.4L81.7 54.2L85.1 53.9L88.5 53.5L91.9 53L95.3 52.3L98.7 51.4L102.1 50.6L105.5 50L108.9 50.1L112.3 50.8L115.7 51.6L119.1 52.3L122.6 52.8L126 52.9L129.4 52.7L132.8 52L136.2 50.8L139.6 49.3L143 47.7L146.4 46.4L149.8 45.6L153.2 45.2L156.6 45L160 45"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">映画</span></li>
-        <li class="dc"><svg viewBox="0 0 160 80" aria-hidden="true" focusable="false"><path class="z" d="M0 40H160"/><path class="v" d="M53 0V80M107 0V80"/><path class="c" d="M0 63.3L3.4 63.3L6.8 63.3L10.2 63.3L13.6 63.2L17 63.1L20.4 63L23.8 62.7L27.2 62.2L30.6 61.5L34 60.4L37.4 58.8L40.9 56.7L44.3 54.4L47.7 52.1L51.1 50.3L54.5 48.9L57.9 48L61.3 47.4L64.7 47L68.1 46.7L71.5 46.5L74.9 46.3L78.3 46.1L81.7 45.9L85.1 45.6L88.5 45.1L91.9 44.5L95.3 43.6L98.7 42.4L102.1 40.7L105.5 38.7L108.9 36.9L112.3 36.4L115.7 37.7L119.1 40L122.6 42.5L126 45L129.4 48.1L132.8 51.8L136.2 51.5L139.6 48.9L143 47.6L146.4 47.1L149.8 46.8L153.2 46.7L156.6 46.7L160 46.7"/></svg><span class="ax" aria-hidden="true"><span>50</span><span>1k</span><span>10k</span></span><span class="dn">ポッドキャスト</span></li>
-        </ul>
+      <div class="stage">
+        <div class="win"><picture><source type="image/avif" srcset="/img/app/library-1280.avif 1280w, /img/app/library-2560.avif 2560w" sizes="(max-width: 719px) 190vw, 1000px"><img src="/img/app/library-1280.webp" srcset="/img/app/library-1280.webp 1280w, /img/app/library-2560.webp 2560w" sizes="(max-width: 719px) 190vw, 1000px" width="1280" height="800" loading="lazy" decoding="async" alt="Ruruのライブラリー画面。再生、投票、追加のボタンが付いた設定の一覧と、現在の音のカーブ"></picture></div>
       </div>
-      <p class="small after-drum">これらのカードは例として描いた曲線です。ライブラリーのプロファイルではありません。</p>
+      <p class="small d-cap">新しいバージョンのライブラリー画面です。まだ公開していません。画像の設定は、実際のライブラリーのものです。</p>
     </div>
   </section>
 
 <section id="why" class="sec">
     <div class="why sr">
-      <picture>
-        <source type="image/avif" srcset="/img/night/asleep.avif">
-        <img src="/img/night/asleep.webp" width="1000" height="860" loading="lazy" decoding="async" alt="">
-      </picture>
+      <h2>Ruruを作った理由</h2>
       <div class="why-text">
-        <h2>Ruruを作った理由</h2>
         <p>同じようなアプリを作った人がいましたが、更新が止まってしまいました。自分ならもっとよくできると思い、Ruruを始めました。</p>
         <p>すべてのヘッドホンを自分で試すことはできません。だから、Ruruを使う人たちに一緒に作ってほしいと思っています。アプリでレポートを作って送ってもらえれば、お使いの機種で何が動くかがわかります。</p>
         <p>Ruruは、ほかの人たちのオープンソースの成果を使っています。全員の名前をGitHubに載せています。</p>

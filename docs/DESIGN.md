@@ -1,7 +1,7 @@
 # DESIGN.md: Ruru
 
-Feel: Ruru on a glowing dial in a dark room. The look is called Night watch (picked by the maker on 30 December 2026) and
-the app and the website share it: near-black, one ember orange, one amber, big calm figures, and a 3D goose that is the
+Feel: a glowing dial in a dark room. The look is called Night watch (picked by the maker on 30 December 2026) and
+the app and the website share it: near-black, one ember orange, one amber, big calm figures, and a 3D noise dial that is the
 control, not a decoration. Dark by default, light follows the system; the dial's card is dark in both.
 
 Reference: Outcrowd's audio app concept (Dribbble 27937629) for the cards, tiles and hatched fills. Take the look, never
@@ -81,8 +81,8 @@ Still outside `Motion`, as they were before it existed (they move to it when the
   and 1500 (settling on its step after a release). It has no token because it is a spring of its own kind.
 - `Status.kt`: the spinner turns once a second (`tween(1000)`), the shimmer sweeps once every 1.6s, and a page's panels
   rise in 250ms (`tween(250)`).
-- `DropZone.kt` and `VotePill.kt`: the drop zone's spring and the vote pill's roll and wings, each with its own
-  durations. The owl's timings are in `OwlPose.kt` (see The goose's portrait, below).
+- `DropZone.kt` and `VotePill.kt`: the drop zone's spring and the vote pill's roll and arrow, each with its own
+  durations.
 
 The rules that keep it smooth:
 
@@ -97,32 +97,14 @@ The rules that keep it smooth:
   still fills because it is the progress itself.
 - Nothing runs while the app is idle. Battery and changes the headphones push update in place without animation.
 
-### The goose's portrait
+### The mark
 
-`OwlMark.kt` draws its head and neck in front of a dark disc, in a 400 by 400 cell scaled to the size asked for. At 40dp or less the face is a little larger
-and has no fine highlight. `OwlMark` and `OwlPainter` draw it still. The names are from when it was an owl. Its face never changes: no blinks, no
-smile. Where the pose says the eyes shut, the head goes down a little instead.
+`AppMark.kt` draws the app's mark, the noise dial from the front: a ring that runs 270 degrees from the lower left, lit in ember up to 7 of 10, with a white
+bead at the end. `art/mark/icons.py` draws the same shapes for the icons, in the same 400 by 400 cell.
 
-`OwlPose.kt` is the pure model: a mood, a reaction and `owlPose(mood, timeMs, reaction, reactionTimeMs, reducedMotion)`, which gives the
-numbers for one frame. `RuruOwl` runs it with one frame clock and reads the time only in the draw step, so a moving owl composes nothing
-(`OwlMotionTest` counts). The clock runs only while the owl is in composition, so it stops when its page or row goes. With reduced motion
-there is no clock: the owl is its mood's still pose and ignores reactions.
-
-| Mood | Where | Eyes and motion |
-| --- | --- | --- |
-| Awake | the default, and any other listening mode | open; blinks every 3.8 to 5.2s (close 110ms, open 140ms) |
-| Quiet | the Quiet mode | shut in a calm curve; breathes, height 1.00 to 1.02 over 3.2s, ease in and out |
-| Aware | the Aware mode | one lid down; looks left, middle, right, each hold 1.4s, each move 260ms; the right brow lifts while it looks right |
-| Immersion | the Immersion mode | open with lids at 0.3; bobs 3% up and tilts 3 degrees each way at 100 bpm; the cup dots pulse |
-| Sleeping | no headphones found, Bluetooth off, an error | headphones off, shut eyes, breathes over 4s, a "z" rises 30 units and fades every 2.4s |
-| Searching | looking for or connecting to headphones | eyes sweep left and right over 1.6s with a 5 degree tilt |
-| Asleep | headphones connected but in standby or off the head | as Sleeping with the headphones on; not wired yet, the app does not know this state |
-
-A change of mood crosses the eyes over in 180ms. The owl by the headphones' name (top bar 34dp, phone header 36dp, and 96dp on the
-no-headphones page) follows the phase and the current listening mode. Reactions play on top of the mood and end by themselves:
-**hop** (an upvote goes in, a profile is added: a 90ms rise, a springy landing, a squash of 0.92 by 1.05 for 120ms), **squint** (a
-favourite is saved: happy eyes and stronger cheeks for 600ms) and **nod** (the headphones confirm a change: a 0, 6, 0, 4, 0 degree
-tilt about the feet over 520ms). `OwlReactions` (`LocalOwlReactions`) carries them from where they happen to the device owl.
+`DeviceMark` is the same dial without its tile, beside the headphones' name (top bar 34dp, phone header 36dp, tray 30dp, and 96dp on the no-headphones page).
+It stands where the noise cancelling stands, with a full ring for headphones that don't report a level. While Ruru looks for headphones a short amber light
+goes round it in 1.6s. With no headphones it is dark. With reduced motion the light stands still. The words beside it say the same, so it has none of its own.
 
 What the person sees:
 
@@ -187,7 +169,7 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
   with full-width hairlines between them and a group label as each heading; no cards. Rows
   are 48dp minimum (touch). A control row's label column is 104dp under 480dp so the control keeps room. The page
   header is 48dp: the page name in 17 / 600 sans, the same end slot as on a computer. The headphones header is the
-  owl (36dp), the short name in 17 / 600 sans (two lines at most), the status line with the chips under it, then
+  small dial (36dp), the short name in 17 / 600 sans (two lines at most), the status line with the chips under it, then
   the battery line. Headphones tab: now playing (the buttons sit under the progress row), volume, the listening modes with
   the "Built in" and "Your modes" groups and two-line rows as on a computer, an outlined "Add a mode" pill under
   them, then noise and the equaliser as control rows. Sound tab: the Pro EQ page, with the shared library as one flat
@@ -200,7 +182,7 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
 - From 880dp (a computer window, the default is 1240 x 800): the title bar, a 60dp top bar, the page, and the player bar in
   a card along the bottom. Pages are cards on night with 12dp between them.
   - Title bar: 40dp, the word "Ruru" centred in ink-3, the three caption buttons at the right.
-  - Top bar, left: the owl, the short name ("Bose QC Ultra"; only a name that starts with a maker Ruru knows is shortened, and
+  - Top bar, left: the small dial, the short name ("Bose QC Ultra"; only a name that starts with a maker Ruru knows is shortened, and
     a later generation keeps its marker), the status line, the support chip and "Mic muted" while the mic is muted. The full
     name is in Settings and is the accessible name.
   - Top bar, middle: the pages (Sound, Equaliser, Library, Devices, Settings, Tools, Night), each only when it has content.
@@ -217,20 +199,14 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
       lit up to the level, and a bead to drag; pressing the ring, or the arrow keys, does the same. The amber ring inside it
       shows the volume, which is set in the player bar. A built-in mode's level can't be changed on some headphones: then
       the bead is a small dot and the dial is read-only.
-    - The goose is drawn live (`ui/dance/`), as one list of about 3,800 triangles a frame, made off the UI thread (about 0.2 ms on a computer). The head
-      never moves while it dances: that is the joke, and a test holds it. Auto (the default) listens, with one move that fits the genre for 8 of every
-      48 seconds; Full dance dances whenever music plays; Chill only idles; Off takes it off the dial. A genre none of the eight dances fits is only
-      listened to. A press dances until the next song, and each press after that is the next dance. It idles at 30 frames a second and dances at the
-      screen's own rate. Asleep, its eyes stay open and the neck slowly gives way. Aware makes the neck longer, Quiet a little shorter.
-    - Wings, legs and ear pads are painted before the body, so where they meet it the edge is the body's own. Everything else goes far to near.
-    - The shape, the light and the scripts are in `art/goose`.
+    - The level stands in the middle of the ring in 84sp figures, with the listening mode's name under it. Noise and Volume are named in the top corners.
     - On a phone the same card sits at the top of the Headphones tab, 330dp high.
     - The modes card names the mode that is on, says "Can't be changed." with a "Make your own mode" link for a built-in one,
       and has Remove for the person's own, which asks in the same card. Modes are tiles; the one that is on is a lamp tile.
       The editor opens in this card. The line after a confirmed change sits under it.
     - The equaliser card shows the largest change as its title and a curve over three handles, with "Reset to flat".
   - Every other page: a 30sp title, then cards up to 940dp wide in the middle of the window. A setting's hint is its second line.
-  - No headphones (looking, not paired, Bluetooth off, an error): the owl, a title, one sentence and the buttons, centred.
+  - No headphones (looking, not paired, Bluetooth off, an error): the small dial, a title, one sentence and the buttons, centred.
   - Pages change with a cross-fade: the old page fades out in 150ms, the new one fades in over 250ms starting 80ms later and
     rises 8dp, ease-out-quint. Reduced motion changes pages instantly.
   - Keyboard: Ctrl+1 to 7 (Command on a Mac) open the pages in the order of the top bar; Tab goes through the top bar first,
@@ -327,28 +303,28 @@ On screen the word is "sound setting", or "setting" once that is clear. Code, fi
   right after Equaliser in the top bar (where the equaliser exists), and on a phone a flat row at the top of the Sound tab ("Shared
   library", one line, a chevron) that opens the page one step in, with Back. A fifth bottom tab was rejected: five tabs leave
   72dp each at 360dp, tight for the longer tab names in other languages. The page asks the library only when it is opened and lets go
-  of it when it is left. On a computer the header holds the small Ruru and a search box; under it one slim row has the All headphones switch (off, with
-  "Showing sound settings for <maker model>", while headphones are connected) and the sort and filter chips, then one flat two-line row per
+  of it when it is left. On a computer the header holds a search box; under it one slim row has the sort tabs and the filters, then one flat two-line row per
   profile with hairlines between them: title, then "headphones, credit" (AutoEq or the person who shared it) in ink-3, and at the end a
-  112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and Add as small outlined pills. On a phone it keeps the title,
-  one sentence and a flat two-line row per profile with a hairline under it. Upvote
+  112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and Add as small outlined pills. On a phone the header has a Back arrow and
+  the title, then the search box, the sort tabs and the filters take a row each, so the first group starts within 300dp of the top. Upvote
   answers at once (outlined with an up arrow, then filled and "Upvoted", the count one higher) and is taken back with a short
   plain sentence if the library does not answer. Offline, an empty list or an empty search is one plain sentence and one action
-  (Try again, Show all headphones, Clear search), with a 72dp Ruru that blinks now and then.
+  (Try again, Show all headphones, Clear search), with no picture.
 - Hearing a profile: every row starts with a 34dp round play button (48dp to press on a phone). While its profile plays, the button is ember with pause bars and a
   ring that runs down over 30 seconds, and the row keeps the hover tint. From a page width of 960dp the list shares the page with the booth, 1.28 to 1, and the page may be
   1400dp wide. The booth is one card: what is playing and the seconds left, the profile's name in the head size, where it was made and who by, the ember panel, then Keep it
   (the one filled button), Put mine back and the upvote. The top and the foot keep one height, so the panel doesn't move when a profile starts. Narrower than 960dp, and on a
-  phone, the booth is a bar above the list with the name, the seconds left and the two buttons.
+  phone, the booth is a bar under the list with the name, the seconds left and the two buttons, so the row that was pressed doesn't move.
 - The ember panel runs from 20 Hz to 20 kHz, so bass, mid and treble are a third each, and 12 dB up and down. Amber is no change, the dark line is the person's own sound, the
   white line over slanted lines is what plays. When the headphones' own bass, mid and treble stand in for a profile, the white line is still what plays, the profile's own
   curve is dashed, and a line under the buttons says it is a close match. A new curve eases in from the last one over 300 ms, or at once with reduced motion.
-- Beside the booth the filter row has the sort tabs, one menu for the sound tags, one for the music tags, and Saved. While the list is narrowed to the connected headphones it
+- The filters are the same at every width: one menu for the sound tags, one for the music tags, and Saved, with a chip to take off for one uploader or All
+  headphones while the list is set to it. A search or tag that matches nothing made for the connected headphones offers Show all headphones and stays on. While the list is narrowed to the connected headphones it
   has three groups: made for them, for any headphones, and a last row that opens the rest. When no owner has shared one for them, a hatched tile says so and offers Share mine
   (and Test my headphones, where the page is given a test to open). A list with no groups (All headphones, one uploader, Saved) is one run of rows.
 - Press feedback: every button and row dips to 0.96 (rows 0.985) on a press and springs back in about 150 ms with a little overshoot,
-  one modifier (`pressSpring`) in a graphics layer. Ruru reacts a little: the Upvote arrow pops and a small owl by the count
-  blinks as an upvote goes in, the owl by the headphones' name hops once for an upvote, and the owl by the title hops once when a profile is added. Draw step only; with reduced motion nothing
+  one modifier (`pressSpring`) in a graphics layer. The upvote's arrow is an outline that fills in: it rises
+  2dp and lands as an upvote goes in, dips as one is taken back, and the count rolls. Draw step only; with reduced motion nothing
   moves; nothing animates while the page is idle or off screen.
 - Every way of adding a profile without hearing it (a file, a pasted code, a drop, a link, Add in the library) ends at one card, "Add this sound setting?",
   drawn over the whole window: the name, where it was made, the curve exactly as it will play, and, if it had to change, a
@@ -369,7 +345,7 @@ list shows only the favourites once any are set, and every mode until then.
 
 Switching listening mode: the spinner on the chosen row while the command is on its way, the yellow dot
 settling on it when the headphones confirm, and the activity line with the time it took. That is the one
-thing the app shows off. The website plays the same thing by itself in its live app window.
+thing the app shows off. 
 
 ## Website
 
@@ -381,18 +357,19 @@ website's tokens, type and dial are in `site/night.css`; its sections are in `si
 - **Type:** Ruru Gothic for headlines (TeX Gyre Adventor, cut down and renamed, GUST licence in `site/fonts/`), Figtree for the rest
   (SIL OFL 1.1). A 0.4 to 0.8 px stroke in the text colour stands in for the medium weight the family doesn't have.
 - **Colour:** page #080808, cards #121112, controls #2a2829, card edge #353233, text white, #bdbabb and #969293. Ember #fd4a22 is for
-  the one main button, the dial and ticks. Amber #ffc51f is the owl's eyes and the light. On ember, text is #1d0701.
-- **The dial is the page.** The owl sits inside a real 3D noise dial, drawn in Blender (`art/night/`). There is one picture for each
-  level from 0 to 10 and one of the closed eyes, blended on a canvas by `site/night.js`. Drag the bead, press the ring or use the
-  arrow keys. "Play the noise" plays made-up engine noise that the dial quietens. It never touches anyone's headphones, and the page
-  says it is a demo.
+  the one main button, the dial and ticks. Amber #ffc51f is the light. On ember, text is #1d0701.
+- **The dial is the page.** A real 3D noise dial, drawn in Blender (`art/night/`), with the level in the middle. There is one picture
+  for each level from 0 to 10, blended on a canvas by `site/night.js`. Drag the bead, press the ring or use the arrow keys. "Play the
+  noise" plays made-up engine noise that the dial quietens. It never touches anyone's headphones, and the page says it is a demo.
+- **The app is shown as it is.** Pictures of the real app in demo mode (`site/img/app/`) on a hatched ember panel, cut off at the
+  bottom so the words stay large enough to read. The caption says the version isn't out yet. No mascot.
 - **Shape:** buttons 8 px corners, 48 px high, 24 px at the sides, and a second colour fills from the middle on hover (600 ms). Cards
   27 px corners (22 on a phone). A hatched ember panel marks the one loud thing in a group.
-- **Motion:** house curve `cubic-bezier(.116, .418, .13, .98)`, 850 ms on arrival. The lights come on, the dial turns up to 7, and the
-  owl blinks now and then. Menu links glide to their section. Reduced motion lands on the finished page at once, and without
-  JavaScript the still owl shows.
-- **The headline leads with the owl** ("Meet the owl that runs your headphones.", picked by the maker), the line under it names the result, and joining the waiting list is the one main
-  button. Downloads have their own page.
+- **Motion:** house curve `cubic-bezier(.116, .418, .13, .98)`, 850 ms on arrival. The lights come on and the
+  dial turns up to 7. Menu links glide to their section. Reduced motion lands on the finished page at once, and without JavaScript
+  the still picture shows.
+- **The headline says what it does** ("Change your noise cancelling from your computer, and share your sound settings with other
+  owners."), and joining the waiting list is the one main button. Downloads have their own page.
 - **The waiting list page** shares the dial. Its Discord invite stays hidden until the server is open (`CHAT` in
   `site/waitlist/waitlist.js`, and the comment in both footers).
 

@@ -5,8 +5,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -81,10 +79,9 @@ import io.github.langkurst.ruru.platform.windows.WinWindowChrome
 import io.github.langkurst.ruru.platform.windows.WindowsHeadsetPlatform
 import io.github.langkurst.ruru.ui.DarkColors
 import io.github.langkurst.ruru.ui.LightColors
-import io.github.langkurst.ruru.ui.OwlPainter
+import io.github.langkurst.ruru.ui.AppMarkPainter
 import io.github.langkurst.ruru.ui.RuruScreen
 import io.github.langkurst.ruru.ui.RuruTheme
-import io.github.langkurst.ruru.ui.dance.LocalScreenHz
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -378,7 +375,6 @@ private class WindowHost(
         // A different kind of title bar needs a different window, so the window is keyed on it.
         key(kind) {
             val chrome = remember { WindowChromeState(kind, requestClose) }
-            var screenHz by remember { mutableIntStateOf(Int.MAX_VALUE) }
             // The remembered window, or the first one: 1240 x 800 or 92% of the screen's work area, centred.
             val start = resume[0] ?: TEST_PLACE ?: WindowMemory.defaultBounds(WindowMemory.primaryWorkArea())
             val state = rememberWindowState(
@@ -393,7 +389,7 @@ private class WindowHost(
                 visible = ready,
                 onCloseRequest = requestClose,
                 title = "Ruru",
-                icon = OwlPainter(),
+                icon = AppMarkPainter(),
                 state = state,
                 undecorated = kind == ChromeKind.Windows,
             ) {
@@ -415,7 +411,6 @@ private class WindowHost(
                     var userResized = false
                     val track = object : ComponentAdapter() {
                         fun note() {
-                            screenHz = refreshRate(window)
                             // Some set-ups shrink a minimised window to a small strip and say so before they say it is minimised.
                             if (window.width < WindowMemory.MIN_WIDTH || window.height < WindowMemory.MIN_HEIGHT) return
                             if (window.isShowing && !chrome.isMaximised && window.extendedState and Frame.ICONIFIED == 0) {
@@ -429,7 +424,6 @@ private class WindowHost(
                         override fun componentMoved(e: ComponentEvent) = note()
                     }
                     window.addComponentListener(track)
-                    screenHz = refreshRate(window)
                     // A .ruru-eq or AutoEq file dropped anywhere on the window goes to "Add this sound setting?"; dragging one over lights the drop zone.
                     val dropper = WindowFileDrop(drops)
                     dropper.attach(window.contentPane)
@@ -516,7 +510,7 @@ private class WindowHost(
                 }
                 // Minimised, nobody sees the window, so nothing in it may move: a scrolling song title alone would keep the whole window drawing.
                 RuruTheme(dark = dark, reduceMotion = reduceMotion || state.isMinimized) {
-                    CompositionLocalProvider(LocalScreenHz provides screenHz) { RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) } }
+                    RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) }
                 }
             }
             if (state.isMinimized && MiniPlayerSetting.on) MiniPlayerWindow(model, lastPlace)
@@ -554,10 +548,6 @@ private class WindowHost(
         const val RAISE_HOLD_MS = 400
     }
 }
-
-/** How often the screen the window is on shows a new picture. Not every system says; then the app doesn't hold back. */
-private fun refreshRate(window: java.awt.Window): Int =
-    runCatching { window.graphicsConfiguration.device.displayMode.refreshRate }.getOrDefault(0).takeIf { it >= 30 } ?: Int.MAX_VALUE
 
 /**
  * For measuring a build on a computer someone is using: RURU_TEST_WINDOW=x,y,width,height opens the window there, and it never takes the

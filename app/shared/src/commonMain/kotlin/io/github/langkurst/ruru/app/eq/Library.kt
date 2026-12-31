@@ -62,7 +62,7 @@ data class LibraryVersion(val version: Int, val code: String, val createdAt: Str
 object LibraryTags {
     val SOUND = listOf("bass", "neutral", "warm", "bright", "vocals", "gaming", "films", "podcasts")
 
-    /** The kinds of music the goose has a dance for, by the ids of its dances. Their names are the same in every language. */
+    /** The kinds of music a sound setting can be tagged with, by the ids the library keeps. Their names are the same in every language. */
     val MUSIC = linkedMapOf(
         "disco" to "Disco", "hardstyle" to "Hardstyle", "pop" to "Pop", "metal" to "Metal",
         "hiphop" to "Hip hop", "house" to "House", "lofi" to "Lo-fi", "dnb" to "Drum and bass",

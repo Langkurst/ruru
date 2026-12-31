@@ -44,7 +44,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.github.langkurst.ruru.ui.deskScale
-import io.github.langkurst.ruru.ui.OwlMark
+import io.github.langkurst.ruru.ui.AppMark
 import io.github.langkurst.ruru.ui.Ruru
 import io.github.langkurst.ruru.ui.fillBehind
 import io.github.langkurst.ruru.ui.hoverSpec

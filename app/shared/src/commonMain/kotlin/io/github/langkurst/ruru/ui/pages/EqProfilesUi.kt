@@ -51,7 +51,7 @@ import io.github.langkurst.ruru.dsp.EqProfileParse
 import io.github.langkurst.ruru.dsp.ProEqState
 import io.github.langkurst.ruru.ui.HintMaxWidth
 import io.github.langkurst.ruru.ui.LocalReduceMotion
-import io.github.langkurst.ruru.ui.OwlMark
+import io.github.langkurst.ruru.ui.AppMark
 import io.github.langkurst.ruru.ui.QuietButton
 import io.github.langkurst.ruru.app.eq.OwnerIdentity
 import io.github.langkurst.ruru.app.settings.createSettingsStore
@@ -134,7 +134,7 @@ private val SlotHeight = 52.dp
 private val ToastShape = Shapes.Panel
 
 /**
- * A slot of fixed height for the small message with Ruru's owl. It is always there, so showing or hiding the message moves nothing;
+ * A slot of fixed height for the small message with the app's mark. It is always there, so showing or hiding the message moves nothing;
  * with no message it holds [idle] (a hint, or an error in [idleColor]). The message fades with the hover curve (nothing with reduced motion).
  */
 @Composable
@@ -158,7 +158,7 @@ private fun ToastCard(toast: ToastText, modifier: Modifier = Modifier) {
         modifier.widthIn(max = 420.dp).clip(ToastShape).background(c.bark).border(1.dp, c.line, ToastShape).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        OwlMark(24.dp)
+        AppMark(24.dp)
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f, fill = false)) {
             Txt(toast.title, Ruru.type.bodyMedium, c.ink, maxLines = 1)

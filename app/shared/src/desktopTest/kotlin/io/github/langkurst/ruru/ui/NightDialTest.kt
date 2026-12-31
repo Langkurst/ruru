@@ -5,7 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The arithmetic of the noise dial: its angles, the gap at the bottom, where the picture sits, and when Ruru is calm. */
+/** The arithmetic of the noise dial: its angles, the gap at the bottom, and where the picture sits. */
 class NightDialTest {
     @Test
     fun `the dial runs clockwise from the lower left to the lower right`() {
@@ -35,14 +35,5 @@ class NightDialTest {
             assertTrue(room.centre.x - room.ring >= 0f && room.centre.x + room.ring <= size.width, "the ring's sides in $size")
             assertTrue(room.centre.y - room.ring >= 0f && room.top + room.height * 0.79f <= size.height, "the ring's top and the knob in $size")
         }
-    }
-
-    @Test
-    fun `Ruru is calm in a quiet mode or at the top of the dial`() {
-        assertTrue(dialCalm(OwlMood.Quiet, 3))
-        assertTrue(dialCalm(OwlMood.Awake, 9))
-        assertTrue(!dialCalm(OwlMood.Awake, 8))
-        assertTrue(!dialCalm(OwlMood.Awake, null))
-        assertTrue(!dialCalm(OwlMood.Aware, 10))
     }
 }

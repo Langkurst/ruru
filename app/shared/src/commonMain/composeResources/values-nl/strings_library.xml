@@ -4,10 +4,8 @@
     <string name="library_share">Delen</string>
     <string name="library_search_hint">Zoek op naam of koptelefoon</string>
     <string name="library_all_headphones">Alle koptelefoons</string>
-    <string name="library_showing_for">Geluidsinstellingen voor %1$s</string>
     <string name="library_loading">Geluidsinstellingen laden</string>
     <string name="library_offline">Ruru kan de bibliotheek nu niet bereiken. Controleer je verbinding en probeer het opnieuw.</string>
-    <string name="library_empty_for">Er zijn nog geen geluidsinstellingen voor deze koptelefoon. Zet Alle koptelefoons aan om de rest te zien.</string>
     <string name="library_empty_search">Geen geluidsinstellingen gevonden voor deze zoekopdracht.</string>
     <string name="library_show_more">Meer tonen</string>
     <string name="library_add">Toevoegen</string>
