@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_call_voices">Przepuszczaj głosy podczas rozmów</string>
+    <string name="desktop_call_voices_hint">Słuchawki przechodzą w tryb Aware, gdy aplikacja do rozmów, na przykład Teams, Zoom lub Discord, używa mikrofonu, a po rozmowie wracają do poprzedniego trybu. Ruru nie słucha rozmowy. To wersja próbna, domyślnie wyłączona.</string>
+</resources>

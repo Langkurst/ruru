@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_call_voices">Lascia passare le voci durante le chiamate</string>
+    <string name="desktop_call_voices_hint">Le cuffie passano ad Aware quando un'app per chiamate come Teams, Zoom o Discord usa un microfono, e tornano alla modalità di prima dopo la chiamata. Ruru non ascolta la chiamata. È una prova, disattivata per impostazione predefinita.</string>
+</resources>

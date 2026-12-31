@@ -103,6 +103,9 @@ jobs:
           $answer = & $helper.FullName version
           if ($answer -ne 'ruru-media-win 1') { Write-Error "The media helper answered '$answer'"; exit 1 }
           Write-Host ("{0} ({1:N0} KB): {2}" -f $helper.FullName, ($helper.Length / 1KB), $answer)
+      # Who is using a microphone, read from Windows itself: the only check of those calls on a real Windows. No microphone is opened.
+      - name: Check Windows answers whether a call is on
+        run: ./gradlew :app:desktop:callCheck --console=plain
       # The setup program (Inno Setup is on GitHub's Windows images; installed here only if it is missing).
       - name: Build the setup program
         shell: pwsh

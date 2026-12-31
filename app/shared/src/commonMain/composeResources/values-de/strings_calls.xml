@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_call_voices">Stimmen bei Anrufen durchlassen</string>
+    <string name="desktop_call_voices_hint">Dein Kopfhörer wechselt zu Aware, wenn eine Anruf-App wie Teams, Zoom oder Discord ein Mikrofon benutzt, und nach dem Anruf wieder zurück. Ruru hört den Anruf nicht mit. Das ist ein Versuch und standardmäßig aus.</string>
+</resources>
