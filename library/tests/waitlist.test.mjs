@@ -18,9 +18,10 @@ const T = Date.UTC(2026, 11, 29);
 
 function setup(over = {}) {
   const DB = fakeD1();
-  const env = { DB, LIBRARY_SECRET: 'waitlist-secret-0123456789-0123456789', ...over };
+  const { fetch: _f, ...vars } = over;
+  const env = { DB, LIBRARY_SECRET: 'waitlist-secret-0123456789-0123456789', ...vars };
   const post = (body, { ip = '203.0.113.7', headers = {}, now = T, path = '/api/waitlist' } = {}) => route(new Request('https://ruru.test' + path, {
-    method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://ruru.test', 'cf-connecting-ip': ip, ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) }), env, { now: () => now });
+    method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://ruru.test', 'cf-connecting-ip': ip, ...headers }, body: typeof body === 'string' ? body : JSON.stringify(body) }), env, { now: () => now, ...(over.fetch ? { fetch: over.fetch } : {}) });
   return { DB, post, rows: () => DB.raw.prepare('SELECT * FROM sealed_list').all() };
 }
 
@@ -115,4 +116,73 @@ test('with a short secret or no database the list is closed, not open', async ()
   const ok = await seal(pub, 'ruru', good);
   assert.equal((await setup({ LIBRARY_SECRET: 'short-secret-0123' }).post(ok)).status, 423);
   assert.equal((await setup({ DB: undefined }).post(ok)).status, 423);
+});
+
+// ---- the check that a person is joining (Cloudflare Turnstile), asked for but not demanded
+const REAL = 'a-real-turnstile-secret';
+/** Cloudflare's answer, faked: the token 'good' passes for this site, 'elsewhere' was solved on another site, anything else fails. */
+function checker(log = []) {
+  return async (url, init) => {
+    const sent = new URLSearchParams(init.body);
+    log.push({ url, secret: sent.get('secret'), response: sent.get('response'), keys: [...sent.keys()] });
+    const t = sent.get('response');
+    return new Response(JSON.stringify(t === 'good' ? { success: true, hostname: 'ruru.test' } : t === 'elsewhere' ? { success: true, hostname: 'evil.example' } : { success: false }));
+  };
+}
+const person = (i) => seal(pub, 'ruru', { ...good, email: `p${i}@b.co` });
+
+test('a sign-up that passed the check is saved, and Cloudflare is sent the answer and nothing about the person', async () => {
+  const log = [], s = setup({ TURNSTILE_SECRET: REAL, fetch: checker(log) });
+  assert.equal((await s.post({ ...(await person(1)), turnstile: 'good' })).status, 200);
+  assert.equal(s.rows().length, 1);
+  assert.deepEqual(log, [{ url: 'https://challenges.cloudflare.com/turnstile/v0/siteverify', secret: REAL, response: 'good', keys: ['secret', 'response'] }]);
+  assert.equal(s.DB.raw.prepare('SELECT COUNT(*) AS n FROM sealed_hits').get().n, 1, 'only the connection counter, no allowance used');
+});
+
+test('without a passed check only a few sign-ups a day get in, and checked ones still do after that', async () => {
+  const s = setup({ TURNSTILE_SECRET: REAL, fetch: checker() });
+  const kinds = [undefined, '', 'wrong', 'elsewhere', 7, 'x'.repeat(3000)];
+  for (let i = 0; i < LIMITS.uncheckedSiteDay; i++) assert.equal((await s.post({ ...(await person(i)), turnstile: kinds[i % kinds.length] }, { ip: `198.51.100.${i + 1}` })).status, 200, 'unchecked ' + i);
+  assert.equal(s.rows().length, LIMITS.uncheckedSiteDay);
+  for (const t of kinds) {
+    const r = await s.post({ ...(await person(900)), turnstile: t }, { ip: '203.0.113.200' });
+    assert.deepEqual([r.status, await r.json()], [400, { error: 'check' }]);
+  }
+  assert.equal(s.rows().length, LIMITS.uncheckedSiteDay, 'nothing more saved');
+  assert.equal((await s.post({ ...(await person(901)), turnstile: 'good' }, { ip: '203.0.113.201' })).status, 200);
+  assert.equal(s.rows().length, LIMITS.uncheckedSiteDay + 1);
+  assert.ok(LIMITS.uncheckedSiteDay * 10 <= LIMITS.perSiteDay);
+});
+
+test('the allowance is each list’s own, starts again the next day, and holds when many arrive at once', async () => {
+  const s = setup({ TURNSTILE_SECRET: REAL, fetch: checker() });
+  const all = await Promise.all(Array.from({ length: LIMITS.uncheckedSiteDay + 15 }, async (_, i) => (await s.post(await person(i), { ip: `198.51.100.${i + 1}` })).status));
+  assert.equal(all.filter((c) => c === 200).length, LIMITS.uncheckedSiteDay);
+  assert.equal(all.filter((c) => c === 400).length, 15);
+  assert.equal(s.rows().length, LIMITS.uncheckedSiteDay);
+  assert.equal((await s.post(await seal(pub, 'ruru-packages', { email: 'p1@b.co', pick: 'Silver' }), { ip: '192.0.2.1', path: '/api/packages' })).status, 200, 'the package list has its own');
+  assert.equal((await s.post(await person(500), { ip: '192.0.2.2', now: T + 86400000 })).status, 200, 'and tomorrow starts again');
+});
+
+test('Cloudflare being unreachable, or a test secret on the real site, counts as no check and not as a pass', async () => {
+  const down = setup({ TURNSTILE_SECRET: REAL, fetch: async () => { throw new Error('down'); } });
+  assert.equal((await down.post({ ...(await person(1)), turnstile: 'good' })).status, 200);
+  assert.equal(down.DB.raw.prepare('SELECT COUNT(*) AS n FROM sealed_hits').get().n, 2, 'it used the allowance');
+  let asked = 0;
+  const test = setup({ TURNSTILE_SECRET: '1x0000000000000000000000000000000AA', fetch: async () => { asked++; return new Response(JSON.stringify({ success: true, hostname: 'example.com' })); } });
+  assert.equal((await test.post({ ...(await person(2)), turnstile: 'anything' })).status, 200);
+  assert.equal(test.DB.raw.prepare('SELECT COUNT(*) AS n FROM sealed_hits').get().n, 2, 'a test secret passes nobody');
+  assert.equal(asked, 0);
+});
+
+test('the allowance counter holds nothing about anyone, and a site with no check set up works as before', async () => {
+  const s = setup({ TURNSTILE_SECRET: REAL, fetch: checker() });
+  await s.post(await person(1));
+  const hits = s.DB.raw.prepare('SELECT * FROM sealed_hits').all();
+  assert.equal(hits.length, 2);
+  assert.ok(hits.every((h) => /^[0-9a-f]{64}$/.test(h.who) && h.day === T / 86400000 && h.count === 1));
+  let asked = 0;
+  const plain = setup({ fetch: async () => { asked++; return new Response('{}'); } });
+  for (let i = 0; i < LIMITS.uncheckedSiteDay + 5; i++) assert.equal((await plain.post({ ...(await person(i)), turnstile: 'good' }, { ip: `198.51.100.${i + 1}` })).status, 200);
+  assert.equal(asked, 0);
 });

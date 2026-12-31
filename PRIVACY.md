@@ -62,3 +62,6 @@ The waiting list is a form on [the website](https://ruru-app.pages.dev/waitlist/
 - A scrambled code made from your IP address caps how many times one connection can try in a day. It stays until the
   first sign-up of the next day.
 - Sign-ups are deleted after about 18 months. To be taken off sooner, email uvostudio+ruru@protonmail.com.
+- When you start on the form, the page runs Cloudflare Turnstile, a quick check that you are a person. It comes from
+  Cloudflare, which already hosts the website, and it is not loaded if you only read the page. If your browser
+  blocks it, you can still join.
