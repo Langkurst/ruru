@@ -121,8 +121,8 @@ Read the [Code signing policy](https://ruru-app.pages.dev/code-signing.html).
 ## Stopping and removing Ruru
 
 Closing the window leaves Ruru running in the tray (the menu bar on a Mac), with the battery level
-and a mode switch. To stop it, choose **Quit** from its menu there. Windows 11 may tuck the owl
-under the **^** arrow; drag it onto the taskbar to keep it in sight. On Linux desktops without a
+and a mode switch. To stop it, choose **Quit** from its menu there. Windows 11 may tuck Ruru
+under the **^** arrow; drag its icon onto the taskbar to keep it in sight. On Linux desktops without a
 tray, closing the window quits Ruru.
 
 To remove it, turn off **Start with Windows** first if you turned it on, then uninstall Ruru from

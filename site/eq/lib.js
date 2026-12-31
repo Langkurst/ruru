@@ -22,20 +22,15 @@ export function h(tag, attrs, ...kids) {
 
 const SVG = 'http://www.w3.org/2000/svg';
 /**
- * The goose for the upvote button: head and neck, two bead eyes, a beak and its headphones. Drawn with currentColor so it takes the
- * site's colours; filled when the profile is upvoted, an outline when not. Decoration only: the button keeps its own label.
+ * The up arrow for the upvote button, the same shape as in the app. Filled when the profile is upvoted, an outline when not.
+ * Decoration only: the button keeps its own label.
  */
-export function gooseIcon(filled) {
+export function upIcon(filled) {
   const svg = document.createElementNS(SVG, 'svg');
-  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: '16', height: '16', 'aria-hidden': 'true', focusable: 'false', class: 'goose' })) svg.setAttribute(k, v);
-  const add = (tag, attrs) => { const el = document.createElementNS(SVG, tag); for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); svg.append(el); return el; };
-  const line = { stroke: 'currentColor', 'stroke-width': '1.6', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' };
-  add('path', { d: 'M7.2 21.6 8 8.6c0-2.6 1.7-4 4-4s4 1.4 4 4l.8 13Z', fill: filled ? 'currentColor' : 'none', ...line });
-  add('path', { d: 'M5.4 8.9a6.6 7 0 0 1 13.2 0', fill: 'none', ...line });
-  for (const x of ['4', '17.4']) add('rect', { x, y: '7.6', width: '2.6', height: '5.4', rx: '1.3', fill: 'currentColor' });
-  const face = filled ? 'var(--bg, #fff)' : 'currentColor';
-  for (const cx of ['10.4', '13.6']) add('circle', { cx, cy: '8.4', r: '1', fill: face });
-  add('path', { d: 'M10 11.2q2-1.3 4 0-.3 4-2 4.4-1.7-.4-2-4.4Z', fill: face });
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: '16', height: '16', 'aria-hidden': 'true', focusable: 'false' })) svg.setAttribute(k, v);
+  const path = document.createElementNS(SVG, 'path');
+  for (const [k, v] of Object.entries({ d: 'M12 4.2 19.6 12.4H15.2V19.8H8.8V12.4H4.4Z', fill: filled ? 'currentColor' : 'none', stroke: 'currentColor', 'stroke-width': '1.8', 'stroke-linecap': 'round', 'stroke-linejoin': 'round' })) path.setAttribute(k, v);
+  svg.append(path);
   return svg;
 }
 
@@ -67,7 +62,7 @@ export function forgetVote(id) {
 
 /** The words people can tag a profile with (the server holds the same list). */
 export const SOUND_TAGS = Object.freeze(['bass', 'neutral', 'warm', 'bright', 'vocals', 'gaming', 'films', 'podcasts']);
-/** The kinds of music the goose has a dance for. Their names are the same in every language. */
+/** The kinds of music a setting can be tagged with. Their names are the same in every language. */
 export const MUSIC = Object.freeze({ disco: 'Disco', hardstyle: 'Hardstyle', pop: 'Pop', metal: 'Metal', hiphop: 'Hip hop', house: 'House', lofi: 'Lo-fi', dnb: 'Drum and bass' });
 export const MUSIC_TAGS = Object.freeze([...Object.keys(MUSIC), 'other']);
 export const TAGS = Object.freeze([...SOUND_TAGS, ...MUSIC_TAGS]);

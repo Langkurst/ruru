@@ -1,8 +1,7 @@
-# Night watch hero: the goose on a big volume knob, inside a ring of ten lights. python night.py <level 0..10> <out> [w] [spp] [--room]
-# --room leaves the goose out, for the page's live goose to stand in.
+# Night watch hero: a ring of ten lights over a big volume knob. python night.py <level 0..10> <out> [w] [spp]
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from scene3d import *
-ROOM='--room' in sys.argv;a=[x for x in sys.argv[1:] if x!='--room'];LV=float(a[0]);OUT=a[1];W=int(a[2]) if len(a)>2 else 1152;SPP=int(a[3]) if len(a)>3 else 24
+a=sys.argv[1:];LV=float(a[0]);OUT=a[1];W=int(a[2]) if len(a)>2 else 1152;SPP=int(a[3]) if len(a)>3 else 24
 H=int(W*.5278);s=reset(W,H,SPP);s.cycles.max_bounces=6;s.cycles.adaptive_threshold=.03;s.cycles.seed=3
 world('#0a0a0c',.25)
 def P(m):return next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')
@@ -26,13 +25,7 @@ ringseg(2.27,.07,225,225-270*.72,yon,.02,60);ringseg(2.27,.07,225-270*.72-3.5,-4
 N=60
 for i in range(N+1):
     q=math.radians(225-270*i/N);lit=i/N*10<=LV+1e-6 and LV>0;bpy.ops.mesh.primitive_uv_sphere_add(segments=12,ring_count=8,radius=1,location=(2.0*math.cos(q),.24,CZ+2.0*math.sin(q)),rotation=(0,-q,0));b=bpy.context.object;b.scale=(.075,.026,.026);smooth(b);add(b,won if lit else off)
-# the goose: its clay model from art/goose, standing on the knob. It never moves and its face never changes; only the lights do
-sys.path.insert(0,os.path.join(os.path.dirname(os.path.abspath(__file__)),'../goose'))
-import goose as G,shoot as S
-E=bpy.data.objects.new('goose',None);bpy.context.collection.objects.link(E);before=set(bpy.data.objects);ROOM or S.add(G.goose(),0,.014 if W>1000 else .026)
-for o in set(bpy.data.objects)-before:o.parent=E
-E.location=(0,-.05,-1.205);E.scale=(.96,)*3
-# the knob it stands on
+# the knob
 mt=mat('knob','#1a191a',.34,metal=.9);tp=mat('ktop','#161516',.28,metal=.85,coat=.3)
 cyl(1.86,.40,(0,0,-1.42),mt,.05);cyl(1.62,.03,(0,0,-1.215),tp,.012)
 for i in range(150):
@@ -44,9 +37,6 @@ t=fl.node_tree;nz=t.nodes.new('ShaderNodeTexNoise');nz.inputs['Scale'].default_v
 wl=mat('wall','#171516',.75);bpy.ops.mesh.primitive_plane_add(size=1,location=(0,2.6,0),rotation=(math.pi/2,0,0));w=bpy.context.object;w.scale=(60,30,1);add(w,wl)
 # light: soft key from above front, warm rims from both sides
 k=area((-2.6,-6.5,5.2),(0,0,0),2.6,95,'#ffeedd');look(k,(0,0,.2));k.visible_glossy=False
-OC=bpy.data.collections.new('ol');[OC.objects.link(o) for o in E.children_recursive if o.type in('MESH','CURVE')]
-for loc,e,col in(() if ROOM else (((4.4,1.2,2.4),250,'#ffb48c'),((-4.4,1.2,2.4),150,'#ffd9c9'),((-2.6,-6,2.6),120,'#ffe9d6'))):
-    k=area(loc,(0,0,0),1.4,e,col,3);look(k,(0,0,.2));k.light_linking.receiver_collection=OC;k.visible_glossy=False
 k=area((0,-1.5,6.5),(0,0,0),1.5,70,'#ffffff');look(k,(0,0,-1));k.visible_glossy=False
 KC=bpy.data.collections.new('kl');[KC.objects.link(o) for o in bpy.data.objects if o.type=='MESH' and o.data.materials and o.data.materials[0].name in('knob','ktop')]
 k=area((-2.5,-7,1.2),(0,0,0),1.2,420,'#ffe9dc',4);look(k,(0,-1,-1.4));k.light_linking.receiver_collection=KC
