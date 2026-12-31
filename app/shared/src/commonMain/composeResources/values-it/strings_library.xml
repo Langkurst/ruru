@@ -4,10 +4,8 @@
     <string name="library_share">Condividi</string>
     <string name="library_search_hint">Cerca per nome o cuffie</string>
     <string name="library_all_headphones">Tutte le cuffie</string>
-    <string name="library_showing_for">Impostazioni audio per %1$s</string>
     <string name="library_loading">Caricamento delle impostazioni audio</string>
     <string name="library_offline">Ruru non riesce a raggiungere la libreria. Controlla la connessione e riprova.</string>
-    <string name="library_empty_for">Non ci sono ancora impostazioni audio per queste cuffie. Attiva Tutte le cuffie per vedere le altre.</string>
     <string name="library_empty_search">Nessuna impostazione audio corrisponde alla ricerca.</string>
     <string name="library_show_more">Mostra altro</string>
     <string name="library_add">Aggiungi</string>

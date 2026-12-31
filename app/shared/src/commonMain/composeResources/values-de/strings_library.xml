@@ -4,10 +4,8 @@
     <string name="library_share">Teilen</string>
     <string name="library_search_hint">Nach Name oder Kopfhörer suchen</string>
     <string name="library_all_headphones">Alle Kopfhörer</string>
-    <string name="library_showing_for">Klangeinstellungen für %1$s</string>
     <string name="library_loading">Klangeinstellungen werden geladen</string>
     <string name="library_offline">Ruru erreicht die Bibliothek gerade nicht. Prüfe deine Verbindung und versuche es erneut.</string>
-    <string name="library_empty_for">Für diese Kopfhörer gibt es noch keine Klangeinstellungen. Schalte „Alle Kopfhörer“ ein, um den Rest zu sehen.</string>
     <string name="library_empty_search">Keine Klangeinstellung passt zu dieser Suche.</string>
     <string name="library_show_more">Mehr anzeigen</string>
     <string name="library_add">Hinzufügen</string>

@@ -23,7 +23,7 @@
 - Every sound setting in the Library has a play button. One press plays it on what you're listening to for 30 seconds, then your own sound comes back. Keep it
   saves it with one press, and Put mine back ends it early. Leaving the page also puts your own sound back.
 - In a wide window, a card beside the list draws the setting you're hearing against your own sound, over bass, mid and treble. In a narrow window and on a phone,
-  a bar above the list has the seconds left and the same two buttons.
+  a bar under the list has the seconds left and the same two buttons.
 - Without the full equaliser, Ruru plays a setting through your headphones' own bass, mid and treble. It says when that is only a close match, and draws the exact
   setting next to it. If the headphones disconnect part way, they get their old values back the next time you open the Library with them connected.
 - That close match is closer than before, for all nine sound settings in the Library today. Gentle bass boost and Big bass used to come out much too weak.
@@ -33,6 +33,8 @@
 - The five sound settings the Library started with now say "Starter from the app's maker".
 - "Try for 30 seconds" has gone from the menu at the end of each row, because the play button does the same thing.
 - The upvote button has an up arrow instead of the owl, and the owl has gone from the Library page.
+- On a phone the list starts much higher up the screen: Back is an arrow beside the title, and the sixteen tags are in two menus, Sound and Music.
+- If nothing made for your headphones matches your search or tag, one button now looks through the settings made on every other pair.
 
 ### Equaliser
 
@@ -44,7 +46,8 @@
   different measurement.
 - On the Library page a setting made from a measurement now says who measured it, such as "AutoEq, measured by
   Kuulokenurkka". The line used to be cut off part way through a web address.
-- A setting added from the Library keeps the name it has in the Library. It used to take a name from inside the file.
+- A setting added from the Library keeps the name it has in the Library. It used to take a name from inside the file. If the name is too long to save, it
+  loses the maker's name instead of the end of the model's.
 - General settings that suit any headphones no longer say "Any All headphones", and adding one no longer warns that it
   was made on other headphones.
 - The note at the top of the Equaliser page no longer has an empty gap above it.

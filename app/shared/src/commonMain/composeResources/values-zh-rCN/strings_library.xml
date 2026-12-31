@@ -4,10 +4,8 @@
     <string name="library_share">分享</string>
     <string name="library_search_hint">按名称或耳机搜索</string>
     <string name="library_all_headphones">所有耳机</string>
-    <string name="library_showing_for">%1$s 的声音设置</string>
     <string name="library_loading">正在加载声音设置</string>
     <string name="library_offline">Ruru 现在连不上资料库。请检查网络后重试。</string>
-    <string name="library_empty_for">这款耳机还没有声音设置。打开“所有耳机”可查看其他的。</string>
     <string name="library_empty_search">没有符合搜索的声音设置。</string>
     <string name="library_show_more">显示更多</string>
     <string name="library_add">添加</string>

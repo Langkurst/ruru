@@ -4,10 +4,8 @@
     <string name="library_share">공유</string>
     <string name="library_search_hint">이름이나 헤드폰으로 검색</string>
     <string name="library_all_headphones">모든 헤드폰</string>
-    <string name="library_showing_for">%1$s 사운드 설정</string>
     <string name="library_loading">사운드 설정 불러오는 중</string>
     <string name="library_offline">지금은 Ruru가 라이브러리에 연결할 수 없습니다. 연결을 확인하고 다시 시도하세요.</string>
-    <string name="library_empty_for">이 헤드폰용 사운드 설정이 아직 없습니다. 모든 헤드폰을 켜면 나머지를 볼 수 있습니다.</string>
     <string name="library_empty_search">검색과 맞는 사운드 설정이 없습니다.</string>
     <string name="library_show_more">더 보기</string>
     <string name="library_add">추가</string>
