@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -55,6 +56,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -432,7 +434,7 @@ internal fun ModesCard(
         }
         if (adding) Column(editor.padding(start = 6.dp, end = 6.dp, top = 12.dp)) { NewModeEditor(onSave = onSaveNew, onCancel = onCancelAdd) }
         // The line keeps its place, so nothing moves when the headphones confirm a change.
-        Box(Modifier.fillMaxWidth().height(26.dp).padding(horizontal = 6.dp), contentAlignment = Alignment.CenterStart) { change.confirmed?.let { ConfirmedLine(it) } }
+        Box(Modifier.fillMaxWidth().heightIn(min = 26.dp).padding(horizontal = 6.dp), contentAlignment = Alignment.CenterStart) { change.confirmed?.let { ConfirmedLine(it) } }
     }
 }
 
@@ -445,8 +447,10 @@ private fun ModeTile(mode: ListeningMode, current: Int?, change: ModeChange, con
     val hovered by interaction.collectIsHoveredAsState()
     val fill = animateColorAsState(if (selected) c.lamp else if (hovered) c.frame else c.bark, hoverSpec())
     val name = modeName(mode)
-    val ink = if (selected) c.onLamp else c.ink
-    val quiet = if (selected) c.onLamp.copy(alpha = 0.72f) else c.ink3
+    // The words go by the fill as it is now, not as it will be, so they can be read all through the change.
+    val onLight by remember(fill) { derivedStateOf { fill.value.luminance() > 0.3f } }
+    val ink = if (onLight) c.onLamp else c.ink
+    val quiet = if (onLight) c.onLamp.copy(alpha = 0.72f) else c.ink3
     Box(
         modifier
             .pressSpring(interaction, pressed = ROW_PRESS_SCALE)
