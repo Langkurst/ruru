@@ -4,10 +4,8 @@
     <string name="library_share">Share</string>
     <string name="library_search_hint">Search by name or headphones</string>
     <string name="library_all_headphones">All headphones</string>
-    <string name="library_showing_for">Showing sound settings for %1$s</string>
     <string name="library_loading">Loading sound settings</string>
     <string name="library_offline">Ruru can't reach the library right now. Check your connection, then try again.</string>
-    <string name="library_empty_for">There are no sound settings for these headphones yet. Turn on All headphones to see the rest.</string>
     <string name="library_empty_search">No sound settings match that search.</string>
     <string name="library_show_more">Show more</string>
     <string name="library_add">Add</string>

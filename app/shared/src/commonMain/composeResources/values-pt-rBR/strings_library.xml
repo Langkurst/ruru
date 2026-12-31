@@ -4,10 +4,8 @@
     <string name="library_share">Compartilhar</string>
     <string name="library_search_hint">Buscar por nome ou fone</string>
     <string name="library_all_headphones">Todos os fones</string>
-    <string name="library_showing_for">Ajustes de som para %1$s</string>
     <string name="library_loading">Carregando ajustes de som</string>
     <string name="library_offline">O Ruru não consegue acessar a biblioteca agora. Confira sua conexão e tente de novo.</string>
-    <string name="library_empty_for">Ainda não há ajustes de som para este fone. Ative Todos os fones para ver o resto.</string>
     <string name="library_empty_search">Nenhum ajuste de som corresponde à busca.</string>
     <string name="library_show_more">Mostrar mais</string>
     <string name="library_add">Adicionar</string>

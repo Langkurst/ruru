@@ -33,6 +33,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -191,6 +192,18 @@ internal fun rememberHearing(state: AppState, controller: HeadsetController, pro
             delay(KEPT_NOTE_MS)
             kept = null
         }
+    }
+
+    // Add (the card) set the headphones' own bass, mid and treble: it is the person's sound now, so a trial still running must not put the
+    // old one back over it, and the page says where it went. With the full equaliser, Add leaves for the Equaliser page instead.
+    val added by prompter.added.collectAsState()
+    var seen by remember { mutableIntStateOf(added) }
+    LaunchedEffect(added) {
+        if (added != seen && proEq == null) {
+            device.keep()
+            kept = Kept.HEADPHONES
+        }
+        seen = added
     }
 
     val d = deviceUi
@@ -545,7 +558,8 @@ private fun BoothPlot(heard: List<ParametricBand>?, full: List<ParametricBand>?,
 
 /**
  * What is playing, on a phone or a narrow window: its title and the seconds left, Keep it and Put mine back, and the close-match
- * note. It also says, for a few seconds, that a kept profile was saved. Nothing is drawn when there is nothing to say.
+ * note. It also says, for a few seconds, that a kept profile was saved. It sits under the list, so the row that was pressed stays under
+ * the thumb. Nothing is drawn when there is nothing to say.
  */
 @Composable
 internal fun HearingBar(hearing: Hearing, modifier: Modifier = Modifier) {
@@ -554,14 +568,14 @@ internal fun HearingBar(hearing: Hearing, modifier: Modifier = Modifier) {
     if (now == null && note == null) return
     val c = Ruru.colors
     val shape = Shapes.Panel
-    // In a flat pane section the bar has no box: a hairline under it and the pane's own side padding.
+    // In a flat pane section the bar has no box: a hairline above it and the pane's own side padding.
     val flat = LocalPanelStyle.current == PanelStyle.Section
     val soft = c.lineSoft
     Column(
         modifier
             .fillMaxWidth()
             .then(
-                if (flat) Modifier.drawBehind { drawRect(soft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }.padding(horizontal = if (LocalDesk.current) 20.dp else 16.dp, vertical = 10.dp)
+                if (flat) Modifier.drawBehind { drawRect(soft, Offset.Zero, Size(size.width, 1.dp.toPx())) }.padding(horizontal = if (LocalDesk.current) 20.dp else 16.dp, vertical = 10.dp)
                 else Modifier.clip(shape).background(c.bough).border(1.dp, c.line, shape).padding(horizontal = 14.dp, vertical = 10.dp),
             ),
         verticalArrangement = Arrangement.spacedBy(6.dp),

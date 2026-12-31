@@ -4,10 +4,8 @@
     <string name="library_share">Compartir</string>
     <string name="library_search_hint">Buscar por nombre o auriculares</string>
     <string name="library_all_headphones">Todos los auriculares</string>
-    <string name="library_showing_for">Ajustes de sonido para %1$s</string>
     <string name="library_loading">Cargando ajustes de sonido</string>
     <string name="library_offline">Ruru no puede acceder a la biblioteca ahora. Revisa tu conexión e inténtalo de nuevo.</string>
-    <string name="library_empty_for">Todavía no hay ajustes de sonido para estos auriculares. Activa Todos los auriculares para ver el resto.</string>
     <string name="library_empty_search">Ningún ajuste de sonido coincide con la búsqueda.</string>
     <string name="library_show_more">Mostrar más</string>
     <string name="library_add">Agregar</string>

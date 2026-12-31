@@ -4,10 +4,8 @@
     <string name="library_share">Udostępnij</string>
     <string name="library_search_hint">Szukaj po nazwie lub słuchawkach</string>
     <string name="library_all_headphones">Wszystkie słuchawki</string>
-    <string name="library_showing_for">Ustawienia dźwięku dla: %1$s</string>
     <string name="library_loading">Wczytywanie ustawień dźwięku</string>
     <string name="library_offline">Ruru nie może teraz połączyć się z biblioteką. Sprawdź połączenie i spróbuj ponownie.</string>
-    <string name="library_empty_for">Nie ma jeszcze ustawień dźwięku dla tych słuchawek. Włącz Wszystkie słuchawki, żeby zobaczyć resztę.</string>
     <string name="library_empty_search">Żadne ustawienie dźwięku nie pasuje do wyszukiwania.</string>
     <string name="library_show_more">Pokaż więcej</string>
     <string name="library_add">Dodaj</string>

@@ -327,11 +327,10 @@ On screen the word is "sound setting", or "setting" once that is clear. Code, fi
   right after Equaliser in the top bar (where the equaliser exists), and on a phone a flat row at the top of the Sound tab ("Shared
   library", one line, a chevron) that opens the page one step in, with Back. A fifth bottom tab was rejected: five tabs leave
   72dp each at 360dp, tight for the longer tab names in other languages. The page asks the library only when it is opened and lets go
-  of it when it is left. On a computer the header holds the small Ruru and a search box; under it one slim row has the All headphones switch (off, with
-  "Showing sound settings for <maker model>", while headphones are connected) and the sort and filter chips, then one flat two-line row per
+  of it when it is left. On a computer the header holds a search box; under it one slim row has the sort tabs and the filters, then one flat two-line row per
   profile with hairlines between them: title, then "headphones, credit" (AutoEq or the person who shared it) in ink-3, and at the end a
-  112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and Add as small outlined pills. On a phone it keeps the title,
-  one sentence and a flat two-line row per profile with a hairline under it. Upvote
+  112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and Add as small outlined pills. On a phone the header has a Back arrow and
+  the title, then the search box, the sort tabs and the filters take a row each, so the first group starts within 300dp of the top. Upvote
   answers at once (outlined with an up arrow, then filled and "Upvoted", the count one higher) and is taken back with a short
   plain sentence if the library does not answer. Offline, an empty list or an empty search is one plain sentence and one action
   (Try again, Show all headphones, Clear search), with no picture.
@@ -339,11 +338,12 @@ On screen the word is "sound setting", or "setting" once that is clear. Code, fi
   ring that runs down over 30 seconds, and the row keeps the hover tint. From a page width of 960dp the list shares the page with the booth, 1.28 to 1, and the page may be
   1400dp wide. The booth is one card: what is playing and the seconds left, the profile's name in the head size, where it was made and who by, the ember panel, then Keep it
   (the one filled button), Put mine back and the upvote. The top and the foot keep one height, so the panel doesn't move when a profile starts. Narrower than 960dp, and on a
-  phone, the booth is a bar above the list with the name, the seconds left and the two buttons.
+  phone, the booth is a bar under the list with the name, the seconds left and the two buttons, so the row that was pressed doesn't move.
 - The ember panel runs from 20 Hz to 20 kHz, so bass, mid and treble are a third each, and 12 dB up and down. Amber is no change, the dark line is the person's own sound, the
   white line over slanted lines is what plays. When the headphones' own bass, mid and treble stand in for a profile, the white line is still what plays, the profile's own
   curve is dashed, and a line under the buttons says it is a close match. A new curve eases in from the last one over 300 ms, or at once with reduced motion.
-- Beside the booth the filter row has the sort tabs, one menu for the sound tags, one for the music tags, and Saved. While the list is narrowed to the connected headphones it
+- The filters are the same at every width: one menu for the sound tags, one for the music tags, and Saved, with a chip to take off for one uploader or All
+  headphones while the list is set to it. A search or tag that matches nothing made for the connected headphones offers Show all headphones and stays on. While the list is narrowed to the connected headphones it
   has three groups: made for them, for any headphones, and a last row that opens the rest. When no owner has shared one for them, a hatched tile says so and offers Share mine
   (and Test my headphones, where the page is given a test to open). A list with no groups (All headphones, one uploader, Saved) is one run of rows.
 - Press feedback: every button and row dips to 0.96 (rows 0.985) on a press and springs back in about 150 ms with a little overshoot,

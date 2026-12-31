@@ -4,10 +4,8 @@
     <string name="library_share">共有</string>
     <string name="library_search_hint">名前やヘッドホンで検索</string>
     <string name="library_all_headphones">すべてのヘッドホン</string>
-    <string name="library_showing_for">%1$s のサウンド設定</string>
     <string name="library_loading">サウンド設定を読み込み中</string>
     <string name="library_offline">Ruru はいまライブラリに接続できません。接続を確認して、もう一度お試しください。</string>
-    <string name="library_empty_for">このヘッドホン用のサウンド設定はまだありません。「すべてのヘッドホン」をオンにすると他のものが見られます。</string>
     <string name="library_empty_search">検索に合うサウンド設定はありません。</string>
     <string name="library_show_more">もっと見る</string>
     <string name="library_add">追加</string>
