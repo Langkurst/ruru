@@ -2,7 +2,7 @@
 <resources>
     <!-- Room for saved equaliser profiles (at most 50). %1$d and %2$d are numbers and %2$s is a profile name, filled in by the app: keep them. -->
     <string name="eq_storage_count">%1$d van %2$d</string>
-    <string name="eq_storage_count_desc">%1$d van %2$d profielen opgeslagen</string>
-    <string name="eq_storage_full">Er zijn %1$d profielen opgeslagen, het maximum. „%2$s” vervangen, het profiel dat het langst geleden is gebruikt?</string>
+    <string name="eq_storage_count_desc">%1$d van %2$d geluidsinstellingen opgeslagen</string>
+    <string name="eq_storage_full">Er zijn %1$d geluidsinstellingen opgeslagen, het maximum. „%2$s” vervangen, de instelling die het langst geleden is gebruikt?</string>
     <string name="eq_storage_replace">Vervangen</string>
 </resources>

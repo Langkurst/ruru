@@ -174,7 +174,7 @@ fun RuruScreen(
     backup: BackupModel? = null,
     /** The profile library, on a system that can fetch it (a computer). Left out, Browse opens the library page in the browser. */
     library: LibraryModel? = null,
-    /** Where profiles arrive from outside (files, links, drops, the library) to be shown on the "Add this profile?" card. */
+    /** Where profiles arrive from outside (files, links, drops, the library) to be shown on the "Add this sound setting?" card. */
     profiles: ProfilePrompter = ProfilePrompter.shared,
     /** What is being dragged over the window, on a computer. */
     drops: FileDropState? = null,

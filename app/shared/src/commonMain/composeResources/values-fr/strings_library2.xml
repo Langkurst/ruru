@@ -32,7 +32,6 @@
     <string name="library_hide_earlier">Masquer les versions précédentes</string>
     <string name="library_versions_loading">Chargement des versions précédentes</string>
     <string name="library_versions_failed">Ruru n'a pas pu charger les versions précédentes.</string>
-    <string name="library_try">Essayer 30 secondes</string>
     <string name="library_try_short">Essayer</string>
     <string name="library_menu">Plus d'options</string>
     <string name="library_manage">Gérer</string>
@@ -56,9 +55,9 @@
     <string name="library_undo">Annuler</string>
     <string name="library_show_hidden">Afficher les masqués (%1$d)</string>
     <string name="library_hide_hidden">Les masquer de nouveau</string>
-    <string name="library_empty_saved">Rien d'enregistré pour l'instant. Ouvrez le menu d'un profil et choisissez Enregistrer.</string>
+    <string name="library_empty_saved">Rien d'enregistré pour l'instant. Ouvrez le menu d'un réglage de son et choisissez Enregistrer.</string>
     <string name="library_leave_saved">Retour à la bibliothèque</string>
-    <string name="library_empty_filter">Aucun profil ici pour l'instant.</string>
+    <string name="library_empty_filter">Aucun réglage de son ici pour l'instant.</string>
     <string name="library_clear_filters">Effacer les filtres</string>
     <string name="library_credit_someone">Partagé par quelqu’un</string>
 </resources>

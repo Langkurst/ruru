@@ -35,7 +35,7 @@ object ProfileText {
     }
 }
 
-/** What the "Add this profile?" card is asking about, or why there is nothing to ask. */
+/** What the "Add this sound setting?" card is asking about, or why there is nothing to ask. */
 sealed interface ProfilePrompt {
     val id: Long
 
@@ -48,7 +48,7 @@ sealed interface ProfilePrompt {
 
 /**
  * The one place every way of adding a profile meets: opening a file, a code, a drop on the window, a link, a file or text from
- * another app, the library. Each calls a `propose` function; the person sees the curve (and any adjustment) in "Add this profile?"
+ * another app, the library. Each calls a `propose` function; the person sees the curve (and any adjustment) in "Add this sound setting?"
  * and nothing changes until they press Add. One of these is shared by the whole app ([shared]), so a file opened before the
  * window exists is waiting for it.
  */
@@ -77,7 +77,7 @@ class ProfilePrompter {
         if (EqProfileCodec.looksLikeProfile(text)) {
             when (val r = EqProfileCodec.parse(text)) {
                 is EqProfileParse.Refused -> unreadable(refusalKey(r.error))
-                is EqProfileParse.Ok -> show(title?.let(::nameFrom)?.let { r.profile.copy(name = it) } ?: r.profile, false, source ?: fileLabel(fileName))
+                is EqProfileParse.Ok -> show(title?.let { nameFrom(it, r.profile.maker) }?.let { r.profile.copy(name = it) } ?: r.profile, false, source ?: fileLabel(fileName))
             }
             return
         }
@@ -85,6 +85,22 @@ class ProfilePrompter {
         val read = ProfileText.fromAutoEq(text, name)
         if (read == null) unreadable("eq_import_failed") else show(read.profile, read.gainsOutOfRange, source ?: fileLabel(fileName))
     }
+
+    /**
+     * A library profile the person heard in the Library and kept. It is read like any other code and named after its row, but no card
+     * is shown: the page it was kept from had already drawn its curve and played it. Returns the profile to add, or null when the code
+     * cannot be read or the safety rule cannot hold it at 0 dB. Counts as an added profile ([added]).
+     */
+    fun kept(code: String, title: String?): EqProfile? {
+        val read = (EqProfileCodec.parse(code) as? EqProfileParse.Ok)?.profile ?: return null
+        val profile = title?.let { nameFrom(it, read.maker) }?.let { read.copy(name = it) } ?: read
+        if (EqSafety.check(profile, false).refused) return null
+        addedCount.update { it + 1 }
+        return profile
+    }
+
+    /** A profile kept in the headphones' own bass, mid and treble, where there was nothing to read: it counts as added too. */
+    fun keptOnHeadphones() = addedCount.update { it + 1 }
 
     /** An already-read profile. */
     fun propose(profile: EqProfile, source: String? = null) = show(profile, false, source)
@@ -116,9 +132,14 @@ class ProfilePrompter {
         current.value = ProfilePrompt.Unreadable(++count, Words(key))
     }
 
-    /** A row's title as a preset name: whole words, within the name's length ("Neutral sound for Bose QuietComfort Ultra" loses "Ultra", not half of it). */
-    internal fun nameFrom(title: String): String? {
-        val t = title.trim().replace(Regex("""\s+"""), " ")
+    /**
+     * A row's title as a preset name, within the name's length. A longer one loses the headphones' [maker] first, because the model is what tells
+     * two names apart ("Neutral sound for Bose QuietComfort Ultra" keeps "Ultra"), and then its last words, never half a word.
+     */
+    internal fun nameFrom(title: String, maker: String? = null): String? {
+        val spaces = Regex("""\s+""")
+        var t = title.trim().replace(spaces, " ")
+        if (t.length > PresetStore.MAX_NAME_LENGTH && !maker.isNullOrBlank()) t = " $t ".replace(" ${maker.trim()} ", " ", ignoreCase = true).trim().ifEmpty { t }
         if (t.length <= PresetStore.MAX_NAME_LENGTH) return t.takeIf { it.isNotEmpty() }
         val cut = t.take(PresetStore.MAX_NAME_LENGTH + 1).substringBeforeLast(' ', "").trim()
         return cut.ifEmpty { t.take(PresetStore.MAX_NAME_LENGTH) }

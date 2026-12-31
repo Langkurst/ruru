@@ -31,7 +31,6 @@
     <string name="library_hide_earlier">以前のバージョンを隠す</string>
     <string name="library_versions_loading">以前のバージョンを読み込み中</string>
     <string name="library_versions_failed">以前のバージョンを読み込めませんでした。</string>
-    <string name="library_try">30秒だけ試す</string>
     <string name="library_try_short">試す</string>
     <string name="library_menu">その他の操作</string>
     <string name="library_manage">管理</string>
@@ -55,9 +54,9 @@
     <string name="library_undo">元に戻す</string>
     <string name="library_show_hidden">非表示を表示 (%1$d)</string>
     <string name="library_hide_hidden">もう一度隠す</string>
-    <string name="library_empty_saved">まだ何も保存していません。プロファイルのメニューから保存を選んでください。</string>
+    <string name="library_empty_saved">まだ何も保存していません。サウンド設定のメニューから保存を選んでください。</string>
     <string name="library_leave_saved">ライブラリに戻る</string>
-    <string name="library_empty_filter">ここにはまだプロファイルがありません。</string>
+    <string name="library_empty_filter">ここにはまだサウンド設定がありません。</string>
     <string name="library_clear_filters">絞り込みをクリア</string>
     <string name="library_credit_someone">だれかが共有</string>
 </resources>

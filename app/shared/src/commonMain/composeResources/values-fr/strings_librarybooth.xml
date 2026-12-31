@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_group_yours">Faits pour votre %1$s</string>
+    <string name="library_group_any">Pour tous les casques</string>
+    <string name="library_group_other">Pour d'autres casques</string>
+    <string name="library_group_other_hint">Réglages de son créés avec d'autres casques</string>
+    <string name="library_slot_title">Personne n'a encore partagé de réglage de son créé avec %1$s.</string>
+    <string name="library_slot_body">Le vôtre serait le premier, avec votre nom dessus.</string>
+    <string name="library_share_mine">Partager le mien</string>
+    <string name="library_test_mine">Tester mon casque</string>
+    <string name="library_credit_starter">Réglage de départ du créateur de l'app</string>
+    <string name="library_hear">Écouter %1$s</string>
+    <string name="library_hear_stop">Arrêter %1$s et remettre mon son</string>
+    <string name="library_tag_sound">Son</string>
+    <string name="library_tag_any">Tous</string>
+    <string name="booth_idle_label">Rien de la bibliothèque n'est en lecture</string>
+    <string name="booth_idle_title">Appuyez sur lecture pour écouter un réglage</string>
+    <string name="booth_idle_body">Il joue pendant 30 secondes sur ce que vous écoutez. Ensuite votre son revient, sauf si vous le gardez.</string>
+    <string name="booth_none_title">Rien ne peut encore jouer un réglage de son</string>
+    <string name="booth_none_body">Connectez un casque qui a ses propres graves, médiums et aigus et un bouton de lecture apparaît sur chaque ligne. Vous pouvez quand même ajouter n'importe quel réglage de son.</string>
+    <string name="booth_hearing">En écoute</string>
+    <string name="booth_hearing_on">En écoute, sur %1$s</string>
+    <string name="booth_returns">Votre son revient dans %1$d s</string>
+    <string name="booth_keep">Garder</string>
+    <string name="booth_put_back">Remettre le mien</string>
+    <string name="booth_legend_this">Ce réglage</string>
+    <string name="booth_legend_heard">Ce que vous entendez</string>
+    <string name="booth_legend_exact">Le réglage exact</string>
+    <string name="booth_legend_yours">Votre son actuel</string>
+    <string name="booth_zero">0 dB, aucun changement</string>
+    <string name="booth_close_match">Une approximation : elle utilise les graves, médiums et aigus de votre casque.</string>
+    <string name="booth_close_match_apo">Pour le son exact, installez Equalizer APO dans l'Égaliseur.</string>
+    <string name="booth_measured_on">Mesuré sur %1$s</string>
+    <string name="booth_kept">Gardé. Il est enregistré dans votre Égaliseur et joue maintenant.</string>
+    <string name="booth_kept_device">Gardé. Votre casque utilise maintenant ces graves, médiums et aigus.</string>
+    <string name="booth_curve">%1$s comparé à votre propre son</string>
+</resources>

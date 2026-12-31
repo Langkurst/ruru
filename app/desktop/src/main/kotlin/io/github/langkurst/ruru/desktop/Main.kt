@@ -157,7 +157,7 @@ fun main(args: Array<String>) {
     val show = AtomicReference<() -> Unit> {}
     // A profile the system opened Ruru with (a .ruru-eq file or a ruru:// link) is the words of the command line that are not switches.
     val opened = args.filterNot { it.startsWith("--") }
-    // A later launch hands what it was opened with to this copy, which shows "Add this profile?" and brings its window forward.
+    // A later launch hands what it was opened with to this copy, which shows "Add this sound setting?" and brings its window forward.
     val onlyCopy = runCatching { single.claimWithArguments { forwarded -> OpenedProfiles.handle(forwarded); show.get()() } }.getOrDefault(true)
     if (!onlyCopy) {
         if ("--hidden" !in args || opened.isNotEmpty()) runCatching { single.askToShow(opened) }
@@ -266,7 +266,7 @@ fun main(args: Array<String>) {
 private fun macAppHooks(open: () -> Unit) {
     runCatching {
         val desktop = Desktop.getDesktop()
-        // A .ruru-eq file opened with Ruru, or a ruru:// link, shows "Add this profile?" in the window.
+        // A .ruru-eq file opened with Ruru, or a ruru:// link, shows "Add this sound setting?" in the window.
         if (desktop.isSupported(Desktop.Action.APP_OPEN_FILE)) {
             desktop.setOpenFileHandler { e ->
                 OpenedProfiles.handle(e.files.map { it.path })
@@ -427,7 +427,7 @@ private class WindowHost(
                     }
                     window.addComponentListener(track)
                     screenHz = refreshRate(window)
-                    // A .ruru-eq or AutoEq file dropped anywhere on the window goes to "Add this profile?"; dragging one over lights the drop zone.
+                    // A .ruru-eq or AutoEq file dropped anywhere on the window goes to "Add this sound setting?"; dragging one over lights the drop zone.
                     val dropper = WindowFileDrop(drops)
                     dropper.attach(window.contentPane)
                     fun drawOwnTitleBar() {

@@ -14,7 +14,7 @@ import javax.swing.Timer
 
 /**
  * Drag and drop for the whole window: a file dragged over it lights the Equaliser page's drop zone ([state]), and dropping a
- * `.ruru-eq` or AutoEq text file hands it to [prompter] (the "Add this profile?" card). A file of another kind makes the zone say
+ * `.ruru-eq` or AutoEq text file hands it to [prompter] (the "Add this sound setting?" card). A file of another kind makes the zone say
  * what Ruru can add, for a moment, and changes nothing. Dropped text that holds a code or a `ruru://` link is taken too.
  *
  * This is AWT's own DropTarget on the window's content, so it needs nothing from the Compose layer and nothing is loaded until the

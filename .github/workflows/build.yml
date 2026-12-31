@@ -115,7 +115,7 @@ jobs:
           Get-ChildItem app/desktop/build/compose/binaries/main-release/setup
       - name: Size budget (the installers can shrink, not quietly grow)
         shell: bash
-        run: bash .github/size-budget.sh 112700000 app/desktop/build/compose/binaries/main-release/msi/*.msi app/desktop/build/compose/binaries/main-release/setup/*.exe # raised by 0.5 MB for Gorbert's finer model and his 1536 px picture, about 0.23 MB in each installer, not measured yet; 112.04 MB with Gorbert, his five moves and his picture in place of the old goose; 111.62 MB measured with both: the spoken battery level added 0.08 MB (110.94 MB on main); Night watch: about 0.4 MB of 3D dial pictures in each installer; taskbar buttons: 110.64 MB; player bar, tray menu, mini player: 110.34 MB; 0.3.8: 109.9 MB with Mona Sans and the redesign; 0.3.4: 108.3 MB with the Now Playing helper (245 KB in each installer) and the new features
+        run: bash .github/size-budget.sh 113000000 app/desktop/build/compose/binaries/main-release/msi/*.msi app/desktop/build/compose/binaries/main-release/setup/*.exe # raised by 0.3 MB: with the Library's play buttons, two builds of the same code came to 112.27 and 112.77 MB, because the class archive packed in the setup holds whatever classes that build's own first start loaded (40.3 and 43.2 MB before packing); 112.51 MB with Gorbert's finer model and his 1536 px picture, which the limit was raised by 0.5 MB for; 112.04 MB with Gorbert, his five moves and his picture in place of the old goose; 111.62 MB measured with both: the spoken battery level added 0.08 MB (110.94 MB on main); Night watch: about 0.4 MB of 3D dial pictures in each installer; taskbar buttons: 110.64 MB; player bar, tray menu, mini player: 110.34 MB; 0.3.8: 109.9 MB with Mona Sans and the redesign; 0.3.4: 108.3 MB with the Now Playing helper (245 KB in each installer) and the new features
       - name: Check the app starts (demo mode)
         shell: pwsh
         run: |
@@ -194,7 +194,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y rpm xvfb
       - run: ./gradlew :app:desktop:packageReleaseDeb :app:desktop:packageReleaseRpm :app:desktop:createReleaseDistributable --console=plain
       - name: Size budget (the installers can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 115900000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm # raised by 0.5 MB for Gorbert's finer model and his 1536 px picture, about 0.23 MB in each package, not measured yet; 115.25 MB with Gorbert and his five moves; Night watch: 114.76 MB before the spoken battery level, which added 0.16 MB on main; with the 3D dial pictures (0.5 MB in each package); 0.3.5: 113.4 MB with the shared library and drag and drop
+        run: bash .github/size-budget.sh 116200000 app/desktop/build/compose/binaries/main-release/deb/*.deb app/desktop/build/compose/binaries/main-release/rpm/*.rpm # raised by 0.3 MB for the Library's play buttons and the card beside the list: 116.01 MB measured, 0.14 MB more in each package, all of it code and words in 11 languages; 115.74 MB with Gorbert's finer model and his 1536 px picture; 115.25 MB with Gorbert and his five moves; Night watch: 114.76 MB before the spoken battery level, which added 0.16 MB on main; with the 3D dial pictures (0.5 MB in each package); 0.3.5: 113.4 MB with the shared library and drag and drop
       - name: Library budget (at most 68 libraries ship; 58 on 11 November 2026, 0.3 B4 adds 5 jars for dbus-java and junixsocket)
         run: |
           n=$(find app/desktop/build/compose/binaries/main-release/app/Ruru/lib/app -maxdepth 1 -name '*.jar' | wc -l)
@@ -279,7 +279,7 @@ jobs:
           if [[ "$GITHUB_REF" == refs/tags/* ]]; then name="ruru-$version.apk"; else name="ruru-$version-test.apk"; fi
           cp app/android/build/outputs/apk/release/*.apk "out/$name"
       - name: Size budget (the APK can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 8650000 out/*.apk # raised by 0.25 MB for Gorbert's finer model and his 1536 px picture (about 0.23 MB), not measured yet; 8.31 MB with Gorbert and his five moves; Night watch: 8.26 MB with the 3D dial pictures; player bar: 7.86 MB (the bar and its strings in 11 languages); 0.3.8 owl: 7.82 MB with the animated owl and the new icons; 0.3.7: 7.62 MB with library v2 (sorts, tags, versions, own uploads, Try); 0.3.5: 7.41 MB with the shared library, Now Playing and scrubbing
+        run: bash .github/size-budget.sh 8650000 out/*.apk # 8.62 MB with the Library's play buttons; 8.54 MB with Gorbert's finer model and his 1536 px picture, which the limit was raised by 0.25 MB for; 8.31 MB with Gorbert and his five moves; Night watch: 8.26 MB with the 3D dial pictures; player bar: 7.86 MB (the bar and its strings in 11 languages); 0.3.8 owl: 7.82 MB with the animated owl and the new icons; 0.3.7: 7.62 MB with library v2 (sorts, tags, versions, own uploads, Try); 0.3.5: 7.41 MB with the shared library, Now Playing and scrubbing
       - name: Remove the signing key (the emulator check below doesn't need it, and runs other people's code)
         run: rm -f release.jks keystore.properties
       - name: Let the emulator use hardware acceleration
@@ -433,7 +433,7 @@ jobs:
           cp -R "$app" Payload/
           zip -qr "out/Ruru-$version.ipa" Payload
       - name: Size budget (the IPA can shrink, not quietly grow)
-        run: bash .github/size-budget.sh 19750000 iosApp/out/*.ipa # raised by 0.25 MB for Gorbert's finer model and his 1536 px picture (about 0.23 MB), not measured yet; 19.37 MB with Gorbert and his five moves; 18.77 MB with the live goose, because the internal names are left out; 0.3.9: 20.8 MB; 0.3.8: 20.61 MB with Mona Sans and the redesign; 0.3.7: 20.25 MB with library v2; 0.3.5: 19.79 MB with the shared library; 0.3.1: 18.8 MB (other brands, sleep recordings 2.7 MB, IMA4 alarm 0.2 MB); 0.2 was 13.3 MB
+        run: bash .github/size-budget.sh 19900000 iosApp/out/*.ipa # raised by 0.15 MB for the Library's play buttons: 19.74 MB measured, 0.14 MB more; 19.60 MB with Gorbert's finer model and his 1536 px picture; 19.37 MB with Gorbert and his five moves; 18.77 MB with the live goose, because the internal names are left out; 0.3.9: 20.8 MB; 0.3.8: 20.61 MB with Mona Sans and the redesign; 0.3.7: 20.25 MB with library v2; 0.3.5: 19.79 MB with the shared library; 0.3.1: 18.8 MB (other brands, sleep recordings 2.7 MB, IMA4 alarm 0.2 MB); 0.2 was 13.3 MB
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with: { name: ios, path: iosApp/out/*.ipa }
 

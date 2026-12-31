@@ -32,9 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.Path
@@ -56,20 +54,18 @@ import androidx.compose.ui.platform.LocalDensity
 import io.github.langkurst.ruru.ui.res.Res
 import io.github.langkurst.ruru.ui.res.library_vote_label
 import io.github.langkurst.ruru.ui.res.library_vote_remove
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val PillShape = RoundedCornerShape(50)
 
 /**
- * The vote control: a small goose in a pill with the count. Not voted it is an outline goose and a quiet border; voted it is the
- * filled accent with a dark goose. Tapping it votes, tapping it again takes the vote back ([onClick] is the same either way).
- * On a vote the goose blinks and stretches its neck once and the number rolls to its new value; taking the vote back does the same
- * more gently the other way (a slow blink, the neck tucking in). All of it is drawn in the draw step from animated values read
- * inside the canvas and graphics layers, so no frame is composed or measured, nothing runs while it is idle, and with reduced
- * motion it just changes. The label a screen reader gets stays plain: "Upvote, 12 people" or "Remove your upvote".
+ * The vote control: an up arrow in a pill with the count. Not voted it is an outline arrow and a quiet border; voted it is the filled
+ * accent with a dark, solid arrow. Tapping it votes, tapping it again takes the vote back ([onClick] is the same either way).
+ * On a vote the arrow rises and lands once and the number rolls to its new value; taking the vote back does the same more gently the
+ * other way. All of it is drawn in the draw step from animated values read inside the canvas and graphics layers, so no frame is composed
+ * or measured, nothing runs while it is idle, and with reduced motion it just changes. The label a screen reader gets stays plain:
+ * "Upvote, 12 people" or "Remove your upvote".
  */
 @Composable
 fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, touchTarget: Boolean = false) {
@@ -112,7 +108,7 @@ fun VotePill(votes: Int, voted: Boolean, onClick: () -> Unit, modifier: Modifier
             .padding(start = 8.dp, end = 10.dp, top = 2.dp, bottom = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        VoteGoose(voted, Modifier.size(18.dp))
+        VoteArrow(voted, ink, Modifier.size(16.dp))
         Spacer(Modifier.width(6.dp))
         RollingCount(votes, ink)
     }
@@ -173,90 +169,55 @@ internal fun compactCount(n: Int): String {
 }
 
 /**
- * The goose for the vote pill: a one-colour glyph (head and neck, two bead eyes, a beak and the headphones) that turns from an
- * outline into a filled goose when [voted]. Blinks and neck stretches run when [voted] changes, never when the goose first appears.
+ * The arrow for the vote pill: an outline that fills in when [voted]. It rises and lands when [voted] turns on, and dips a little when it
+ * turns off; it stands still when it first appears.
  */
 @Composable
-fun VoteGoose(voted: Boolean, modifier: Modifier = Modifier) {
-    val c = Ruru.colors
+private fun VoteArrow(voted: Boolean, colour: Color, modifier: Modifier = Modifier) {
     val reduce = LocalReduceMotion.current
-    val blink = remember { Animatable(0f) }
-    val neck = remember { Animatable(0f) }
-    val first = remember { voted }
+    val rise = remember { Animatable(0f) }
+    var last by remember { mutableStateOf(voted) }
     LaunchedEffect(voted) {
-        if (voted == first || reduce) return@LaunchedEffect
-        if (voted) coroutineScope {
-            launch {
-                blink.animateTo(1f, tween(95))
-                blink.animateTo(0f, tween(110))
-            }
-            launch {
-                neck.animateTo(1f, tween(170, easing = FastOutSlowInEasing))
-                neck.animateTo(0f, spring(dampingRatio = 0.45f, stiffness = Spring.StiffnessMediumLow))
-            }
-        } else coroutineScope {
-            launch {
-                blink.animateTo(1f, tween(170))
-                blink.animateTo(0f, tween(190))
-            }
-            launch {
-                neck.animateTo(-0.3f, tween(220))
-                neck.animateTo(0f, tween(300))
-            }
+        if (voted == last) return@LaunchedEffect
+        last = voted
+        if (reduce) return@LaunchedEffect
+        if (voted) {
+            rise.animateTo(1f, tween(150, easing = FastOutSlowInEasing))
+            rise.animateTo(0f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMedium))
+        } else {
+            rise.animateTo(-0.5f, tween(140))
+            rise.animateTo(0f, tween(220, easing = FastOutSlowInEasing))
         }
     }
-    val body = if (voted) c.onEye else c.ink
-    val detail = if (voted) c.eye else c.ink
-    Canvas(modifier) { drawVoteGoose(voted, body, detail, blink.value, neck.value) }
+    Canvas(modifier) { drawVoteArrow(voted, colour, rise.value) }
 }
 
-/** Everything is drawn on a 24 by 24 grid and scaled, so the shapes are built once. */
+/** The arrow is drawn on a 24 by 24 grid and scaled, so its shape is built once. */
 private const val GRID = 24f
-private const val STROKE = 1.6f
-private const val EYE = 1.0f
+private const val STROKE = 1.8f
+private const val RISE = 2.6f
 
-/** Head and neck: one plain tube that widens a little towards the bottom. */
-private val headPath: Path by lazy {
+private val arrowPath: Path by lazy {
     Path().apply {
-        moveTo(7.2f, 21.6f)
-        lineTo(8.0f, 8.6f)
-        cubicTo(8.0f, 6.0f, 9.7f, 4.6f, 12.0f, 4.6f)
-        cubicTo(14.3f, 4.6f, 16.0f, 6.0f, 16.0f, 8.6f)
-        lineTo(16.8f, 21.6f)
+        moveTo(12f, 4.2f)
+        lineTo(19.6f, 12.4f)
+        lineTo(15.2f, 12.4f)
+        lineTo(15.2f, 19.8f)
+        lineTo(8.8f, 19.8f)
+        lineTo(8.8f, 12.4f)
+        lineTo(4.4f, 12.4f)
         close()
     }
 }
 
-private val beakPath: Path by lazy {
-    Path().apply {
-        moveTo(10.0f, 11.2f)
-        quadraticTo(12.0f, 9.9f, 14.0f, 11.2f)
-        quadraticTo(13.7f, 15.2f, 12.0f, 15.6f)
-        quadraticTo(10.3f, 15.2f, 10.0f, 11.2f)
-        close()
-    }
-}
-
-/**
- * The goose glyph: its head and neck, with the headphones on. [blink] (0 open, 1 shut) squashes the eyes, [lift] stretches the neck up (1) or
- * tucks it in (negative). An outline when not [filled]; when filled the head is [body] and the face is [detail] (the pill's own colour).
- */
-internal fun DrawScope.drawVoteGoose(filled: Boolean, body: Color, detail: Color, blink: Float, lift: Float) {
+/** The arrow: an outline, or solid when [filled]. [rise] moves it up (1) or down (negative). */
+private fun DrawScope.drawVoteArrow(filled: Boolean, colour: Color, rise: Float) {
     val k = size.minDimension / GRID
-    val ox = (size.width - size.minDimension) / 2f
-    val oy = (size.height - size.minDimension) / 2f
     scale(k, k, pivot = Offset.Zero) {
-        // The grid is drawn with its own origin moved to the centred square; the neck stretches from the bottom.
-        translate(ox / k, oy / k) {
-            scale(1f, 1f + 0.1f * lift, pivot = Offset(GRID / 2f, 21.6f)) {
-                if (filled) drawPath(headPath, body) else drawPath(headPath, body, style = Stroke(STROKE, cap = StrokeCap.Round, join = StrokeJoin.Round))
-                // The headphones: a band over the head and a cup each side.
-                drawArc(body, 180f, 180f, false, Offset(5.4f, 1.9f), Size(13.2f, 14f), style = Stroke(STROKE, cap = StrokeCap.Round))
-                for (x in listOf(4.0f, 17.4f)) drawRoundRect(body, Offset(x, 7.6f), Size(2.6f, 5.4f), CornerRadius(1.3f))
-                val open = (1f - blink).coerceIn(0.12f, 1f)
-                for (cx in listOf(10.4f, 13.6f)) drawOval(detail, Offset(cx - EYE, 8.4f - EYE * open), Size(2 * EYE, 2 * EYE * open))
-                drawPath(beakPath, detail)
-            }
+        translate((size.width / k - GRID) / 2f, (size.height / k - GRID) / 2f - RISE * rise) {
+            if (filled) drawPath(arrowPath, colour)
+            // The outline is drawn on the solid arrow too, so both have the same rounded corners and size.
+            drawPath(arrowPath, colour, style = Stroke(STROKE, cap = StrokeCap.Round, join = StrokeJoin.Round))
         }
     }
 }

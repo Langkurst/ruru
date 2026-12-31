@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_group_yours">Hechos para tus %1$s</string>
+    <string name="library_group_any">Para cualquier auricular</string>
+    <string name="library_group_other">Para otros auriculares</string>
+    <string name="library_group_other_hint">Ajustes de sonido creados con otros auriculares</string>
+    <string name="library_slot_title">Nadie ha compartido todavía un ajuste de sonido creado con %1$s.</string>
+    <string name="library_slot_body">El tuyo sería el primero, con tu nombre.</string>
+    <string name="library_share_mine">Compartir el mío</string>
+    <string name="library_test_mine">Probar mis auriculares</string>
+    <string name="library_credit_starter">Ajuste inicial del creador de la app</string>
+    <string name="library_hear">Escuchar %1$s</string>
+    <string name="library_hear_stop">Parar %1$s y recuperar mi sonido</string>
+    <string name="library_tag_sound">Sonido</string>
+    <string name="library_tag_any">Cualquiera</string>
+    <string name="booth_idle_label">No suena nada de la biblioteca</string>
+    <string name="booth_idle_title">Pulsa reproducir para escuchar un ajuste</string>
+    <string name="booth_idle_body">Suena durante 30 segundos sobre lo que estás escuchando. Después vuelve tu propio sonido, salvo que lo conserves.</string>
+    <string name="booth_none_title">Todavía nada puede reproducir un ajuste de sonido</string>
+    <string name="booth_none_body">Conecta unos auriculares con sus propios graves, medios y agudos y aparecerá un botón de reproducir en cada fila. Puedes agregar cualquier ajuste de sonido igualmente.</string>
+    <string name="booth_hearing">Sonando ahora</string>
+    <string name="booth_hearing_on">Sonando ahora, en %1$s</string>
+    <string name="booth_returns">Tu sonido vuelve en %1$d s</string>
+    <string name="booth_keep">Conservar</string>
+    <string name="booth_put_back">Recuperar el mío</string>
+    <string name="booth_legend_this">Este ajuste</string>
+    <string name="booth_legend_heard">Lo que escuchas</string>
+    <string name="booth_legend_exact">El ajuste exacto</string>
+    <string name="booth_legend_yours">Tu sonido ahora</string>
+    <string name="booth_zero">0 dB, sin cambios</string>
+    <string name="booth_close_match">Una aproximación: usa los graves, medios y agudos propios de tus auriculares.</string>
+    <string name="booth_close_match_apo">Para el sonido exacto, configura Equalizer APO en el Ecualizador.</string>
+    <string name="booth_measured_on">Medido en %1$s</string>
+    <string name="booth_kept">Conservado. Está guardado en tu Ecualizador y suena ahora.</string>
+    <string name="booth_kept_device">Conservado. Tus auriculares usan ahora estos graves, medios y agudos.</string>
+    <string name="booth_curve">%1$s frente a tu propio sonido</string>
+</resources>

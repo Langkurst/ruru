@@ -50,7 +50,8 @@ test('nothing readable is sent, or left in any table', async () => {
   await s.post(sent);
   const tables = s.DB.raw.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((t) => t.name);
   const dump = JSON.stringify([sent, ...tables.map((t) => s.DB.raw.prepare(`SELECT * FROM "${t}"`).all())]).toLowerCase();
-  for (const t of ['someone', 'example.com', 'bose', 'private', 'not sure', '203.0.113.7', btoa('someone')]) assert.ok(!dump.includes(t.toLowerCase()), t);
+  // Every word here is too long, or has a space or a dot in it, to turn up by chance in the letters of a locked box ("bose" alone did, about once in 160 runs).
+  for (const t of ['someone', 'example.com', 'bose qc ultra', 'private', 'not sure', '203.0.113.7', btoa('someone')]) assert.ok(!dump.includes(t.toLowerCase()), t);
   assert.ok(!JSON.stringify(s.rows()).includes(sent.tag), 'the code is scrambled again before saving');
 });
 

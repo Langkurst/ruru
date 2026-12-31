@@ -96,7 +96,7 @@ Name: "{autoprograms}\Ruru"; Filename: "{app}\Ruru.exe"
 Name: "{autodesktop}\Ruru"; Filename: "{app}\Ruru.exe"; Check: DesktopIconRequested
 
 [Registry]
-; Opening a .ruru-eq file (double-click) or a ruru:// link (from the library on the website) starts Ruru on "Add this profile?", or
+; Opening a .ruru-eq file (double-click) or a ruru:// link (from the library on the website) starts Ruru on "Add this sound setting?", or
 ; shows it in the copy that is already running. Per person (HKCU, like the rest of the setup), and taken out again by the uninstaller.
 Root: HKCU; Subkey: "Software\Classes\.ruru-eq"; ValueType: string; ValueName: ""; ValueData: "Ruru.EqProfile"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\.ruru-eq"; ValueType: string; ValueName: "Content Type"; ValueData: "application/x-ruru-eq"

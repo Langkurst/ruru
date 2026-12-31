@@ -95,7 +95,7 @@ compose.desktop {
                 dirChooser = true
                 upgradeUuid = "6f1d1c0e-5a8b-4b8e-9d55-2f4b7a3c9e21"
                 iconFile.set(rootProject.file("art/ruru.ico"))
-                // Double-clicking a .ruru-eq file opens Ruru on "Add this profile?" (the MSI registers this; the setup program
+                // Double-clicking a .ruru-eq file opens Ruru on "Add this sound setting?" (the MSI registers this; the setup program
                 // from packaging/windows registers the same file type and the ruru:// links for the person who installs it).
                 fileAssociation("application/x-ruru-eq", "ruru-eq", "Ruru equaliser profile", rootProject.file("art/ruru.ico"))
             }
@@ -240,9 +240,11 @@ tasks.register<JavaExec>("snapshot") {
             providers.gradleProperty("pairing").orNull?.let { if (it.isBlank() || it == "true") "--pairing" else "--pairing=$it" },
             providers.gradleProperty("sleep").orNull?.let { "--sleep=$it" },
             // -Plibrary=fake gives the Library page (-Ppage=library, or -Ptab=library on a phone) a made-up library (-Plibrary=offline its one plain sentence), -Pdrop=profile|other
-            // the drop zone over the curve, -Pprompt=1 the "Add this profile?" card for a made-up profile that needs adjusting.
+            // the drop zone over the curve, -Pprompt=1 the "Add this sound setting?" card for a made-up profile that needs adjusting.
             providers.gradleProperty("library").orNull?.let { "--library=$it" },
             providers.gradleProperty("libraryView").orNull?.let { "--library-view=$it" },
+            // -Ppress="Hear Gentle bass boost" presses that button before the picture is taken; several are separated by |.
+            providers.gradleProperty("press").orNull?.let { "--press=$it" },
             providers.gradleProperty("drop").orNull?.let { "--drop=$it" },
             providers.gradleProperty("prompt").orNull?.let { "--prompt=$it" },
             // -Ptray draws the tray menu's window (the one that opens from the tray icon on Windows) instead of the app.

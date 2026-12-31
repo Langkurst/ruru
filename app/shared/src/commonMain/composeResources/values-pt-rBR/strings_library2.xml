@@ -32,7 +32,6 @@
     <string name="library_hide_earlier">Ocultar versões anteriores</string>
     <string name="library_versions_loading">Carregando versões anteriores</string>
     <string name="library_versions_failed">O Ruru não conseguiu carregar as versões anteriores.</string>
-    <string name="library_try">Testar por 30 segundos</string>
     <string name="library_try_short">Testar</string>
     <string name="library_menu">Mais opções</string>
     <string name="library_manage">Gerenciar</string>
@@ -56,9 +55,9 @@
     <string name="library_undo">Desfazer</string>
     <string name="library_show_hidden">Mostrar ocultos (%1$d)</string>
     <string name="library_hide_hidden">Ocultar de novo</string>
-    <string name="library_empty_saved">Nada salvo ainda. Abra o menu de um perfil e escolha Salvar.</string>
+    <string name="library_empty_saved">Nada salvo ainda. Abra o menu de um ajuste de som e escolha Salvar.</string>
     <string name="library_leave_saved">Voltar à biblioteca</string>
-    <string name="library_empty_filter">Ainda não há perfis aqui.</string>
+    <string name="library_empty_filter">Ainda não há ajustes de som aqui.</string>
     <string name="library_clear_filters">Limpar filtros</string>
     <string name="library_credit_someone">Compartilhado por alguém</string>
 </resources>

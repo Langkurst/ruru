@@ -129,7 +129,7 @@ class MainActivity : ComponentActivity() {
         )
         // Android's "Remove animations" (animator duration scale 0) turns Ruru's motion off too.
         val reduceMotion = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-        // A profile that another app or the website handed to Ruru is shown on "Add this profile?" (not again after the phone is turned).
+        // A profile that another app or the website handed to Ruru is shown on "Add this sound setting?" (not again after the phone is turned).
         if (savedInstanceState == null) IncomingProfiles.handle(intent, contentResolver)
         // System Back on the Library page goes back to the tab it was opened from instead of leaving the app.
         val libraryBack = object : androidx.activity.OnBackPressedCallback(false) {

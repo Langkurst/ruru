@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_group_yours">お使いの %1$s 向け</string>
+    <string name="library_group_any">すべてのヘッドホン向け</string>
+    <string name="library_group_other">ほかのヘッドホン向け</string>
+    <string name="library_group_other_hint">ほかのヘッドホンで作られたサウンド設定</string>
+    <string name="library_slot_title">%1$s で作ったサウンド設定を共有した人はまだいません。</string>
+    <string name="library_slot_body">あなたのものが最初になり、あなたの名前が付きます。</string>
+    <string name="library_share_mine">自分のものを共有</string>
+    <string name="library_test_mine">ヘッドホンをテスト</string>
+    <string name="library_credit_starter">アプリの作者によるスターター設定</string>
+    <string name="library_hear">%1$s を聴く</string>
+    <string name="library_hear_stop">%1$s を止めて自分の音に戻す</string>
+    <string name="library_tag_sound">サウンド</string>
+    <string name="library_tag_any">すべて</string>
+    <string name="booth_idle_label">ライブラリの音は再生していません</string>
+    <string name="booth_idle_title">再生を押してサウンド設定を聴く</string>
+    <string name="booth_idle_body">いま聴いている曲に30秒間かかります。保持しなければ、そのあと自分の音に戻ります。</string>
+    <string name="booth_none_title">まだサウンド設定を再生できません</string>
+    <string name="booth_none_body">低音、中音、高音を調整できるヘッドホンを接続すると、各行に再生ボタンが出ます。サウンド設定の追加はいつでもできます。</string>
+    <string name="booth_hearing">試聴中</string>
+    <string name="booth_hearing_on">%1$s で試聴中</string>
+    <string name="booth_returns">あと %1$d 秒で自分の音に戻ります</string>
+    <string name="booth_keep">保持</string>
+    <string name="booth_put_back">自分の音に戻す</string>
+    <string name="booth_legend_this">この設定</string>
+    <string name="booth_legend_heard">聞こえている音</string>
+    <string name="booth_legend_exact">正確な設定</string>
+    <string name="booth_legend_yours">いまの自分の音</string>
+    <string name="booth_zero">0 dB、変化なし</string>
+    <string name="booth_close_match">近い音です。ヘッドホン本体の低音、中音、高音を使っています。</string>
+    <string name="booth_close_match_apo">正確な音には、イコライザーで Equalizer APO を設定してください。</string>
+    <string name="booth_measured_on">測定機器: %1$s</string>
+    <string name="booth_kept">保持しました。イコライザーに保存され、いま再生中です。</string>
+    <string name="booth_kept_device">保持しました。ヘッドホンはこの低音、中音、高音を使います。</string>
+    <string name="booth_curve">%1$s と自分の音の比較</string>
+</resources>
