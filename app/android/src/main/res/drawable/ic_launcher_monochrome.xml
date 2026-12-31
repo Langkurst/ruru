@@ -1,12 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The goose's portrait. Written by art/goose/icons.py; edit that, not this file. -->
+<!-- The app's mark. Written by art/mark/icons.py; edit that, not this file. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
     android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <group android:scaleX="0.22" android:scaleY="0.22" android:translateX="10" android:translateY="15.5">
-        <path android:strokeColor="#FF000000" android:strokeWidth="20" android:pathData="M99,165 C99,106 144,58 200,58 C256,58 301,106 301,165"/>
-        <path android:fillColor="#FF000000" android:fillType="evenOdd" android:pathData="M118,170 C118,108 152,76 200,76 C248,76 282,108 282,170 C282,250 284,300 312,420 L325,480 L75,480 L88,420 C116,300 118,250 118,170 Z M160,140 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 Z M212,140 a14,14 0 1,0 28,0 a14,14 0 1,0 -28,0 Z M200,156 C227,156 245,176 243,200 C241,228 220,270 200,270 C180,270 159,228 157,200 C155,176 173,156 200,156 Z"/>
-        <path android:fillColor="#73000000" android:pathData="M200,156 C227,156 245,176 243,200 C241,228 220,270 200,270 C180,270 159,228 157,200 C155,176 173,156 200,156 Z"/>
-        <path android:fillColor="#FF000000" android:pathData="M97,126 h4 a18,18 0 0,1 18,18 v64 a18,18 0 0,1 -18,18 h-4 a18,18 0 0,1 -18,-18 v-64 a18,18 0 0,1 18,-18 Z"/>
-        <path android:fillColor="#FF000000" android:pathData="M299,126 h4 a18,18 0 0,1 18,18 v64 a18,18 0 0,1 -18,18 h-4 a18,18 0 0,1 -18,-18 v-64 a18,18 0 0,1 18,-18 Z"/>
+    <group android:scaleX="0.2" android:scaleY="0.2" android:translateX="14" android:translateY="12.8">
+        <path android:strokeWidth="54" android:strokeLineCap="round" android:strokeColor="#4D000000" android:pathData="M120.80,295.20 A112,112 0 1 1 279.20,295.20"/>
+        <path android:strokeWidth="54" android:strokeLineCap="round" android:pathData="M120.80,295.20 A112,112 0 1 1 290.61,150.17" android:strokeColor="#FF000000"/>
+        <path android:fillColor="#FF000000" android:pathData="M248.61,150.17 a42,42 0 1,0 84,0 a42,42 0 1,0 -84,0 Z"/>
     </group>
 </vector>

@@ -28,7 +28,7 @@ import io.github.langkurst.ruru.ui.res.*
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * What the Check for updates button is doing, as a small inset card under its row: the small owl,
+ * What the Check for updates button is doing, as a small inset card under its row: the app's mark,
  * one line saying where it has got to, and the button the person is expected to press.
  * Draws nothing when there is nothing to say.
  */
@@ -48,7 +48,7 @@ fun UpdateCard(state: UpdateState, updates: Updates, modifier: Modifier = Modifi
             .semantics { if (state !is UpdateState.Downloading) liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.Top,
     ) {
-        OwlMark(32.dp)
+        AppMark(32.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when (state) {

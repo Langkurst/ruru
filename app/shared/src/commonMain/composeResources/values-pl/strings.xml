@@ -242,7 +242,7 @@
     <string name="page_sound">Dźwięk</string>
     <string name="page_about_title">O Ruru</string>
     <string name="footer_about">O aplikacji</string>
-    <string name="about_licence">Ruru jest darmowe, a jego kod jest otwarty, na licencji MIT. Gęś 3D, jej tańce i stroje mają osobną licencję.</string>
+    <string name="about_licence">Ruru jest darmowe i otwartoźródłowe, na licencji MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Strony</string>
     <string name="page_night">Noc</string>

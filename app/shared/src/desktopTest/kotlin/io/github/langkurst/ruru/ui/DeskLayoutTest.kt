@@ -136,7 +136,7 @@ class DeskLayoutTest {
             scene.sendKeyEvent(ctrl(Key.Two))
             assertEquals(DeskPage.Sound, model.page.value, "the single column has no pages to switch")
         }
-        // Skipped renders give zero for both; real ones differ, as the wide layout puts the owl and rows in the first 264dp.
+        // Skipped renders give zero for both; real ones differ, as the wide layout puts the mark and rows in the first 264dp.
         assertTrue(wide == 0L && narrow == 0L || wide != narrow, "wide and narrow looked the same")
         assertNotEquals(DeskPage.Status, DeskPage.Sound)
     }

@@ -140,7 +140,7 @@ internal fun SoundPanes(state: AppState, controller: HeadsetController, onOpenEq
     val extras: (@Composable (Modifier) -> Unit)? = noise?.takeIf { hasNoiseExtras(h, headerSaysIt) }?.let { n -> { m -> NoiseCard(h, n, controller, headerSaysIt, m) } }
 
     Column(modifier.fillMaxSize().background(Ruru.colors.night)) {
-        StatusStrip(state, pendingMode?.let { modeName(it) })
+        StatusStrip(state)
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val room = DpSize(maxWidth, maxHeight)
             Column(
@@ -279,22 +279,19 @@ internal fun rememberFocusBack(asking: Boolean): androidx.compose.ui.focus.Focus
     return back
 }
 
-/** "Quiet confirmed by the headphones" and how long it took, pinned to the bottom of the detail pane over a hairline. */
+/** "Quiet confirmed by the headphones" and how long it took, at the foot of the modes card. It fits the 26dp kept for it there. */
 @Composable
 internal fun ConfirmedLine(confirmed: ConfirmedMode) {
     val c = Ruru.colors
     val text = stringResource(Res.string.mode_confirmed, confirmed.name)
     val figure = stringResource(Res.string.seconds_short, secondsText(confirmed.millis, stringResource(Res.string.transfer_decimal)))
-    Column(Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
-        Box(Modifier.fillMaxWidth().height(1.dp).background(c.lineSoft))
-        Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(6.dp).clip(CircleShape).background(c.calm))
-            Spacer(Modifier.width(8.dp))
-            val style = Ruru.type.monoSmall.copy(fontSize = 11.5.sp)
-            Txt(text, style, c.ink3, Modifier.weight(1f), maxLines = 1)
-            Spacer(Modifier.width(8.dp))
-            Txt(figure, style, c.ink3, maxLines = 1)
-        }
+    Row(Modifier.fillMaxWidth().padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }, verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(6.dp).clip(CircleShape).background(c.calm))
+        Spacer(Modifier.width(8.dp))
+        val style = Ruru.type.monoSmall.copy(fontSize = 11.5.sp)
+        Txt(text, style, c.ink3, Modifier.weight(1f), maxLines = 1)
+        Spacer(Modifier.width(8.dp))
+        Txt(figure, style, c.ink3, maxLines = 1)
     }
 }
 

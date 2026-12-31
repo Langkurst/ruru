@@ -216,8 +216,7 @@ fun RuruScreen(
     }
     // The Library page is a row in the sidebar (or a card on the phone's Sound tab); the Equaliser page's link goes to it too.
     val openLibrary: (() -> Unit)? = if (library == null) null else model::openLibrary
-    val owlReactions = remember { OwlReactions() }
-    CompositionLocalProvider(LocalOwlReactions provides owlReactions, LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
+    CompositionLocalProvider(LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night).then(modifier)) {
         if (maxWidth >= DeskMinWidth) {
             // A computer window: sidebar and pages, as in docs/DESIGN.md.
@@ -245,9 +244,8 @@ fun RuruScreen(
                             when (tab) {
                                 PhoneTab.Headphones -> {
                                     val change = remember { ModeChange() }
-                                    val waiting = change.pending?.let { i -> state.headset.modes.firstOrNull { it.index == i } }?.let { modeName(it) }
                                     // The header under it already says "Connected", so the strip leaves the connected tick out here and says it once.
-                                    StatusStrip(state, waiting, connectedTick = false)
+                                    StatusStrip(state, connectedTick = false)
                                     Header(state, copyReport)
                                     state.message?.let { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) } }
                                     if (state.phase == Phase.Connected) Connected(state, controller, change) else NotConnected(state, controller, model)
@@ -334,7 +332,7 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
     val name = headphoneName(state)
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            DeviceOwl(36.dp, state)
+            DeviceMark(36.dp, state)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 // As short as it reads well ("Bose QC Ultra"); the accessible name is the full one.

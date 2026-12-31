@@ -276,7 +276,7 @@ private fun TopBar(model: AppModel, state: AppState, navPages: List<DeskPage>, s
         Column {
             Row(Modifier.fillMaxWidth().height(TopBarHeight).padding(start = DeskMargin, end = DeskMargin), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    DeviceOwl(34.dp, state)
+                    DeviceMark(34.dp, state)
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f, fill = false)) {
                         // As short as it reads well ("Bose QC Ultra"); the full name is the accessible name and is in Settings.
@@ -373,7 +373,7 @@ private fun ReadyCard(state: UpdateState.Ready, updates: Updates) {
             .semantics { liveRegion = LiveRegionMode.Polite },
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            OwlMark(32.dp)
+            AppMark(32.dp)
             Spacer(Modifier.width(10.dp))
             Column {
                 Txt(stringResource(Res.string.update_ready_title, state.version), Ruru.type.section, c.ink)
@@ -486,7 +486,7 @@ private fun AboutPage(model: AppModel, state: AppState, appVersion: String, upda
     }
 }
 
-/** No headphones to control (looking, not paired, Bluetooth off, an error): the owl and what to do, in the middle. */
+/** No headphones to control (looking, not paired, Bluetooth off, an error): the dial and what to do, in the middle. */
 @Composable
 private fun StatusPage(state: AppState, controller: HeadsetController, model: AppModel) {
     val c = Ruru.colors
@@ -497,7 +497,7 @@ private fun StatusPage(state: AppState, controller: HeadsetController, model: Ap
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
             Column(Modifier.widthIn(max = 440.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                DeviceOwl(96.dp, state)
+                DeviceMark(96.dp, state)
                 Spacer(Modifier.height(20.dp))
                 // In sans like every other title now: 20sp SemiBold.
                 Txt(title, Ruru.type.title.copy(fontSize = 20.sp, lineHeight = 26.sp), c.ink, Modifier.semantics { heading() }, align = TextAlign.Center)

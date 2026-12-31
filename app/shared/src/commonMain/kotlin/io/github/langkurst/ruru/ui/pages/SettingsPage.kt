@@ -22,7 +22,6 @@ import io.github.langkurst.ruru.ui.ShortcutPanel
 import io.github.langkurst.ruru.ui.hasHeadphoneSettings
 import io.github.langkurst.ruru.ui.brandControls
 import io.github.langkurst.ruru.ui.hasShortcutChoices
-import io.github.langkurst.ruru.ui.dance.GoosePanel
 import io.github.langkurst.ruru.ui.res.*
 import org.jetbrains.compose.resources.stringResource
 
@@ -40,7 +39,6 @@ internal fun SettingsPage(state: AppState, controller: HeadsetController, extras
         if (right && connected) ShortcutPanel(h, controller)
         if (connected) BrandControlsPanel(h, ControlCategory.CONTROLS, controller)
         if (extras.isNotEmpty()) Panel(stringResource(Res.string.panel_computer)) { ExtraSwitches(extras) }
-        GoosePanel()
         BackupPanel()
     }
 }

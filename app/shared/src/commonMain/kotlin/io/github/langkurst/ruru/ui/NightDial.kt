@@ -43,18 +43,16 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.core.NoiseSettings
-import io.github.langkurst.ruru.core.PlaybackState
-import io.github.langkurst.ruru.media.NowPlayingHub
-import io.github.langkurst.ruru.ui.dance.GooseButton
-import io.github.langkurst.ruru.ui.dance.LiveGoose
 import io.github.langkurst.ruru.ui.res.*
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -72,7 +70,7 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /*
- * Ruru on the noise dial: the same scene as the website's (art/night). The room is eleven pictures, one for each noise level, and two neighbours are
+ * The noise dial: the same scene as the website's (art/night). The room is eleven pictures, one for each noise level, and two neighbours are
  * blended while the dial turns, so the light on the floor follows it. The amber ring is the volume and is drawn here, because it moves on its own.
  */
 
@@ -139,9 +137,6 @@ private object DialPictures {
     }
 }
 
-/** Ruru shuts their eyes and smiles in a quiet mode or at the top of the dial. */
-internal fun dialCalm(mood: OwlMood, level: Int?): Boolean = mood == OwlMood.Quiet || (mood == OwlMood.Awake && level != null && level >= 9)
-
 /**
  * The card at the top of the Sound page: the noise cancelling is the ring of ten lights, turned by dragging it, with the arrow keys, or by a press on the
  * ring; the volume is the amber ring inside it. The scene is a night one in both themes.
@@ -171,10 +166,6 @@ internal fun DialCard(state: AppState, noise: NoiseSettings?, controller: Headse
             DialPictures.room((at + 1).coerceAtMost(10))
         }
     }
-    val mood = owlMoodFor(state)
-    val source = if (controller.demo) NowPlayingHub.demoSource ?: remember { demoNowPlaying() } else NowPlayingHub.source
-    LaunchedEffect(source) { source?.start() }
-    val song = source?.info?.collectAsState()?.value
     CompositionLocalProvider(LocalColors provides DarkColors) {
         val c = Ruru.colors
         val label = stringResource(Res.string.noise_cancelling_level)
@@ -191,33 +182,38 @@ internal fun DialCard(state: AppState, noise: NoiseSettings?, controller: Headse
                 drawVolume(room, volumeAt.value, c)
                 if (noise != null) drawBead(room, f, editable, drag.scrub.grabbed.value, focused, c)
             }
-            LiveGoose(
-                playing = song?.playing ?: (h.playback?.state == PlaybackState.PLAYING),
-                song = song?.trackKey.orEmpty(),
-                genre = song?.genre.orEmpty(),
-                asleep = mood == OwlMood.Sleeping,
-                calm = dialCalm(mood, if (off) null else shown),
-                aware = mood == OwlMood.Aware,
-                Modifier.fillMaxSize().clipToBounds(),
-            )
+            Box(Modifier.matchParentSize().dialCentre()) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (noise != null) Txt(shown.toString(), Ruru.type.big.copy(fontSize = 84.sp, lineHeight = 88.sp, letterSpacing = (-2.5).sp), if (off) c.ink3 else c.ink, maxLines = 1)
+                    active?.let { Txt(modeName(it), Ruru.type.section, c.ink2, maxLines = 1) }
+                }
+            }
             Row(Modifier.fillMaxWidth().padding(20.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                if (noise != null) DialFigure(stringResource(Res.string.panel_noise), shown.toString(), c.eye, Alignment.Start) else Spacer(Modifier.size(1.dp))
+                if (noise != null) DialFigure(stringResource(Res.string.panel_noise), null, c.eye, Alignment.Start) else Spacer(Modifier.size(1.dp))
                 if (hasVolume(h)) DialFigure(stringResource(Res.string.volume_label), volume.toString(), c.amber, Alignment.End, stringResource(Res.string.volume_of, volume, max))
             }
-            GooseButton(Modifier.align(Alignment.BottomEnd).padding(10.dp))
         }
     }
 }
 
+/** Puts what it holds in the middle of the ring, a little high, because the knob stands in the lower part of it. */
+private fun Modifier.dialCentre(): Modifier = layout { measurable, constraints ->
+    // Asked for its height before the card has one: only what it holds counts.
+    if (!constraints.hasBoundedHeight || !constraints.hasBoundedWidth) return@layout measurable.measure(constraints).let { layout(it.width, it.height) { it.place(0, 0) } }
+    val room = DialRoom(Size(constraints.maxWidth.toFloat(), constraints.maxHeight.toFloat()))
+    val placed = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0))
+    layout(constraints.maxWidth, constraints.maxHeight) { placed.place((room.centre.x - placed.width / 2f).roundToInt(), (room.centre.y - room.ring * 0.08f - placed.height / 2f).roundToInt()) }
+}
+
 @Composable
-private fun DialFigure(name: String, figure: String, colour: Color, side: Alignment.Horizontal, spoken: String = figure) {
+private fun DialFigure(name: String, figure: String?, colour: Color, side: Alignment.Horizontal, spoken: String? = figure) {
     val c = Ruru.colors
     Column(Modifier.semantics(mergeDescendants = true) { }, horizontalAlignment = side) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(colour))
             Txt(name, Ruru.type.group, c.ink2, maxLines = 1)
         }
-        Txt(figure, Ruru.type.big, c.ink, Modifier.padding(top = 2.dp).semantics { if (spoken != figure) stateDescription = spoken }, maxLines = 1)
+        if (figure != null) Txt(figure, Ruru.type.big, c.ink, Modifier.padding(top = 2.dp).semantics { if (spoken != null && spoken != figure) stateDescription = spoken }, maxLines = 1)
     }
 }
 
@@ -284,7 +280,7 @@ private fun DrawScope.drawBead(room: DialRoom, fraction: Float, enabled: Boolean
  * Lets a pointer turn the dial: a press on the ring moves the bead there, and a drag follows the turn of the hand, so going through the gap at the bottom
  * stops at the end instead of jumping to the other one. A finger must start on the bead, because a finger on the ring may be scrolling the page.
  */
-private fun Modifier.dialInput(scrub: Scrub, scope: CoroutineScope, enabled: Boolean, label: String): Modifier = if (!enabled) this else pointerInput(Unit) {
+internal fun Modifier.dialInput(scrub: Scrub, scope: CoroutineScope, enabled: Boolean, label: String): Modifier = if (!enabled) this else pointerInput(Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         val room = DialRoom(Size(size.width.toFloat(), size.height.toFloat()))
@@ -304,9 +300,11 @@ private fun Modifier.dialInput(scrub: Scrub, scope: CoroutineScope, enabled: Boo
         try {
             while (true) {
                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                // Asked before consume(): a consumed change says it hasn't moved.
+                val moved = change.positionChanged()
                 change.consume()
                 if (!change.pressed) { done = true; break }
-                if (change.positionChanged()) {
+                if (moved) {
                     val to = angle(change.position)
                     turned += dialTurn(from, to) / DIAL_SWEEP
                     from = to

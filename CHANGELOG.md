@@ -4,27 +4,14 @@
 
 ### A new icon
 
-- The app has a new icon: Gorbert the goose, with his white face, black neck and headphones.
+- The app has a new icon: a noise dial, turned to 7. It replaces the owl on every system, in the window, the tray and the Windows setup.
 
-### The goose
+### The dial
 
-- Work in progress, not ready to release: the goose is getting a new look. He is Gorbert, a black and white goose in a green disco suit. With no music
-  he stands and looks about, with music he listens and dances the disco, and when the noise cancelling is at 9 or 10 with nothing playing he nods off and sleeps until music starts or you press him. The lines below
-  describe the old white goose until his other dances are made.
-- His edges are smoother where one part of him lies over another, such as his neck over his collar, and his feathers no longer sparkle when
-  he is drawn small. A device that can't keep up gives up the smoother edges first.
-- He has a finer model and a sharper picture, with fur, feathers and the shine on his belt and collar taken from his film. On a computer he is drawn at
-  twice the size and shown at half, which smooths every edge. A computer that can't keep up, or one in low hardware mode, draws him at the size on show.
-  Each installer is about 0.23 MB bigger for it.
-- A white goose with headphones now stands on the Sound page, drawn live in 3D. While a song plays it listens, and now and then it dances. Its face has
-  nothing to do with it.
-- Eight dances: drum and bass, hardstyle, house, hip hop, metal, disco, lo-fi and pop. When your music player says the genre, the dance fits it. For any
-  other music the goose just listens. Press it to make it dance, and again for the next dance.
-- The button in the corner of the dial sets how much it does: Auto, Full dance, Chill or Off. Off takes it off the dial. The same choice is in Settings (More
-  on a phone).
-- It stands still with reduced motion on, stops while the window is hidden or minimised, and uses fewer frames when the device can't keep up.
-- It doesn't listen to the sound and looks nothing up online.
-- The goose replaces the owl in the app. It has its own licence, LICENSE-GOOSE.md. The code stays under the MIT licence.
+- The Sound page opens on a noise dial. Drag the white bead, press the ring or use the arrow keys, and the noise cancelling follows. The level stands in the
+  middle in large figures, with the listening mode under it. The amber ring shows the volume.
+- The small dial beside the headphones' name stands where the noise cancelling stands. A light goes round it while Ruru looks for your headphones, and it is
+  dark when there are none.
 
 ### Safer updates
 
@@ -83,7 +70,7 @@
 
 ### Music visuals
 
-- Settings has a new switch, Music visuals (Windows, macOS and Linux, off by default). On, slow lines drift behind the player bar and the owl sways gently while a song plays. They don't listen to the sound, stop when nothing is playing or when reduced motion is on, and cost nothing when the switch is off.
+- Settings has a new switch, Music visuals (Windows, macOS and Linux, off by default). On, slow lines drift behind the player bar while a song plays. They don't listen to the sound, stop when nothing is playing or when reduced motion is on, and cost nothing when the switch is off.
 
 ### Player bar
 

@@ -1,7 +1,7 @@
 // The library page: filters, search, sort tabs, tag filter, the cards, and one profile on its own (#p=<id>).
 import { parse, toFileText } from './eqcore.js';
 import { sourceParts } from './cardtext.js';
-import { t, h, gooseIcon, api, installId, votedIds, rememberVote, forgetVote, TAGS, SOUND_TAGS, MUSIC_TAGS, tagName, shareUrl, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
+import { t, h, upIcon, api, installId, votedIds, rememberVote, forgetVote, TAGS, SOUND_TAGS, MUSIC_TAGS, tagName, shareUrl, curveSvg, copyText, fileName, download, initLanguageMenu } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
 const grid = $('eq-grid'), statusEl = $('eq-status'), moreBtn = $('eq-more');
@@ -58,13 +58,13 @@ function card(p) {
   const made = [p.maker, p.model, p.generation].filter(Boolean).join(' ');
   const countEl = h('span', { class: 'count' }, String(p.votes));
   const label = h('span', {}, voted.has(p.id) ? t('js.eq.upvoted') : t('js.eq.upvote'));
-  const up = h('button', { type: 'button', class: 'file up', 'aria-pressed': voted.has(p.id) }, gooseIcon(voted.has(p.id)), label, countEl);
+  const up = h('button', { type: 'button', class: 'file up', 'aria-pressed': voted.has(p.id) }, upIcon(voted.has(p.id)), label, countEl);
   up.setAttribute('aria-label', t('js.eq.votes', { n: p.votes }));
   const showVote = (on, n) => {
     countEl.textContent = String(n);
     label.textContent = on ? t('js.eq.upvoted') : t('js.eq.upvote');
     up.setAttribute('aria-pressed', String(on));
-    up.firstChild.replaceWith(gooseIcon(on));
+    up.firstChild.replaceWith(upIcon(on));
     up.setAttribute('aria-label', on ? t('js.eq.takeBack') + ' (' + t('js.eq.votes', { n }) + ')' : t('js.eq.votes', { n }));
   };
   if (voted.has(p.id)) showVote(true, p.votes);

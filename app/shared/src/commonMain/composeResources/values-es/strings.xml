@@ -240,7 +240,7 @@
     <string name="page_sound">Sonido</string>
     <string name="page_about_title">Acerca de Ruru</string>
     <string name="footer_about">Acerca de</string>
-    <string name="about_licence">Ruru es gratis y su código es abierto, con licencia MIT. El ganso 3D, sus bailes y sus trajes tienen su propia licencia.</string>
+    <string name="about_licence">Ruru es gratis y de código abierto, con licencia MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Páginas</string>
     <string name="page_night">Noche</string>

@@ -240,7 +240,7 @@
     <string name="page_sound">Son</string>
     <string name="page_about_title">À propos de Ruru</string>
     <string name="footer_about">À propos</string>
-    <string name="about_licence">Ruru est gratuit et son code est open source, sous licence MIT. L'oie 3D, ses danses et ses tenues ont leur propre licence.</string>
+    <string name="about_licence">Ruru est gratuit et open source, sous licence MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pages</string>
     <string name="page_night">Nuit</string>

@@ -470,7 +470,7 @@ private fun PresetSection(ui: ProEqUi, model: ProEqModel, withLabel: Boolean = t
                 }
             }
         }
-        // One reserved slot: the "Imported" message (with the owl) shows here for two seconds and nothing moves.
+        // One reserved slot: the "Imported" message (with the mark) shows here for two seconds and nothing moves.
         val toast = ui.toast?.let { importedToast(it.name, it.madeOn) } ?: rememberCopiedToast(copied)
         ToastSlot(toast, ui.headphone?.let { stringResource(Res.string.eq_preset_remembered, it) }, c.ink3)
     }
