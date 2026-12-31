@@ -33,6 +33,12 @@
   The other six built-in presets haven't changed.
 - The shared library has a profile for the same headphones, "Neutral sound for Bose QuietComfort Ultra", made from a
   different measurement.
+- On the Library page a profile made from a measurement now says who measured it, such as "AutoEq, measured by
+  Kuulokenurkka". The line used to be cut off part way through a web address.
+- A profile added from the Library keeps the name it has in the Library. It used to take a name from inside the file.
+- General profiles that suit any headphones no longer say "Any All headphones", and adding one no longer warns that it
+  was made on other headphones.
+- The note at the top of the Equaliser page no longer has an empty gap above it.
 
 ### Taskbar buttons
 

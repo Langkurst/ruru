@@ -124,6 +124,19 @@ class ProfilePrompterTest {
     }
 
     @Test
+    fun `a library row is added under its own title, cut at a whole word`() {
+        val p = ProfilePrompter()
+        p.proposeText(loud.toCode(), source = "AutoEq, measured by Someone", title = "Neutral sound for Bose QuietComfort Ultra")
+        assertEquals("Neutral sound for Bose QuietComfort", ready(p).original.name)
+        assertEquals("Neutral sound for Bose QuietComfort", ready(p).safe.profile.name)
+        p.proposeText(loud.toCode(), source = "Shared by Sam", title = "  Warm   evening ")
+        assertEquals("Warm evening", ready(p).original.name)
+        // Without a title (a pasted code, a file) the profile keeps the name it came with.
+        p.proposeText(loud.toCode())
+        assertEquals(loud.name, ready(p).original.name)
+    }
+
+    @Test
     fun `nothing changes in the equaliser until Add, and then it is safe whichever way it came`() {
         val eq = ProEqModel(MemorySettingsStore(), scope, FakeEqBackend(), demoBackend = { FakeEqBackend() }, debounceMs = 0, saveMs = 0)
         val before = eq.ui.value.eq

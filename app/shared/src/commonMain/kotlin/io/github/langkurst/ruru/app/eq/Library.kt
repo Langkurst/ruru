@@ -144,6 +144,19 @@ interface LibraryApi {
     suspend fun makers(): String = throw LibraryException("This library has no list of makers")
 }
 
+/** A credit such as "AutoEq by Someone (https://...)" without its web addresses, which filled half a card. The website shows them as links. */
+internal fun withoutAddresses(credit: String): String = credit.replace(Regex(""" \(https://\S+?\)(?=[,\s]|$)"""), "")
+
+/**
+ * Who measured the headphones for an AutoEq profile, from its credit ("AutoEq by Someone, measurement by Kuulokenurkka" gives
+ * "Kuulokenurkka"; a credit that is only a name is that name). Null when the credit names nobody but AutoEq.
+ */
+fun measuredBy(credit: String): String? {
+    val plain = withoutAddresses(credit).trim()
+    Regex("""measure(?:ment|d) by (.+)$""", RegexOption.IGNORE_CASE).find(plain)?.let { return it.groupValues[1].trim().takeIf { n -> n.isNotEmpty() } }
+    return plain.takeIf { it.isNotEmpty() && !it.startsWith("AutoEq", ignoreCase = true) }
+}
+
 class LibraryException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
 /** The addresses and the reading of what comes back. Pure, so the same on every system and easy to test. */
@@ -221,7 +234,8 @@ object LibraryClient {
                 note = clean(o["note"], 280),
                 votes = votes(o["votes"]),
                 source = source,
-                credit = clean(o["credit"], 80),
+                // The web addresses go before the cut: cut first, half an address was left in the credit ("AutoEq by Someone (h…").
+                credit = clean(o["credit"], 600)?.let(::withoutAddresses)?.take(80)?.trim()?.takeIf { it.isNotEmpty() },
                 code = code,
                 createdAt = clean(o["createdAt"], 40),
                 name = clean(o["name"], 32),

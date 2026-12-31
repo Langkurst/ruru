@@ -68,13 +68,16 @@ class ProfilePrompter {
 
     private var count = 0L
 
-    /** A profile file's text or a code (or, failing that, an AutoEq file named [fileName]). */
-    fun proposeText(text: String, fileName: String? = null, source: String? = null) {
+    /**
+     * A profile file's text or a code (or, failing that, an AutoEq file named [fileName]). A library row gives its [title], and the
+     * profile is added under it: the card and the saved preset then say what the row said (an AutoEq row's code carries another name).
+     */
+    fun proposeText(text: String, fileName: String? = null, source: String? = null, title: String? = null) {
         if (text.isBlank()) return unreadable("eq_profile_clipboard_none")
         if (EqProfileCodec.looksLikeProfile(text)) {
             when (val r = EqProfileCodec.parse(text)) {
                 is EqProfileParse.Refused -> unreadable(refusalKey(r.error))
-                is EqProfileParse.Ok -> show(r.profile, false, source ?: fileLabel(fileName))
+                is EqProfileParse.Ok -> show(title?.let(::nameFrom)?.let { r.profile.copy(name = it) } ?: r.profile, false, source ?: fileLabel(fileName))
             }
             return
         }
@@ -111,6 +114,14 @@ class ProfilePrompter {
 
     private fun unreadable(key: String) {
         current.value = ProfilePrompt.Unreadable(++count, Words(key))
+    }
+
+    /** A row's title as a preset name: whole words, within the name's length ("Neutral sound for Bose QuietComfort Ultra" loses "Ultra", not half of it). */
+    internal fun nameFrom(title: String): String? {
+        val t = title.trim().replace(Regex("""\s+"""), " ")
+        if (t.length <= PresetStore.MAX_NAME_LENGTH) return t.takeIf { it.isNotEmpty() }
+        val cut = t.take(PresetStore.MAX_NAME_LENGTH + 1).substringBeforeLast(' ', "").trim()
+        return cut.ifEmpty { t.take(PresetStore.MAX_NAME_LENGTH) }
     }
 
     private fun fileLabel(name: String?): String? = name?.trim()?.takeIf { it.isNotEmpty() }

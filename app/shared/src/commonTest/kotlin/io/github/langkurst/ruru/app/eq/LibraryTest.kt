@@ -68,6 +68,17 @@ class LibraryTest {
     }
 
     @Test
+    fun `a long credit loses its web addresses before it is cut, and says who measured`() {
+        // The real library's credit for the Bose QuietComfort Ultra: cut at 80 characters first, it ended in half an address.
+        val real = "AutoEq by Jaakko Pasanen (https://github.com/jaakkopasanen/AutoEq/tree/7ae0f56d53074872b028649617a22bbb4232feb7/results/Kuulokenurkka/over-ear/Bose%20QuietComfort%20Ultra%20(ANC%20on)), measurement by Kuulokenurkka (https://kuulokenurkka.squig.link/)"
+        val p = LibraryClient.parsePage(json("""{"id":"p1","title":"Neutral","source":"autoeq","credit":"$real","code":"${code("Neutral")}"}"""))!!.profiles.single()
+        assertEquals("AutoEq by Jaakko Pasanen, measurement by Kuulokenurkka", p.credit)
+        assertEquals("Kuulokenurkka", measuredBy(p.credit!!))
+        assertEquals("oratory1990", measuredBy("oratory1990"))
+        assertNull(measuredBy("AutoEq by Jaakko Pasanen (https://github.com/jaakkopasanen/AutoEq)"))
+    }
+
+    @Test
     fun `entries that are not usable are skipped and the rest still show`() {
         val page = LibraryClient.parsePage(
             json(
