@@ -200,6 +200,7 @@ internal fun gooseFeet(room: DialRoom) = room.top + room.height * 0.625f
 
 /** How long the goose dances for a press when no music plays, or in Chill. */
 private const val SHOW_OFF_MS = 8_000L
+private const val DROWSY_MS = 8_000L  // how long it stays quiet before he nods off
 
 /**
  * The goose on the dial, drawn live. While music plays it listens, and makes a move that fits the [genre] now and then; in Full, or after a press, it
@@ -223,7 +224,12 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
     val full = showing || (music && (picked != null || mode == GooseMode.Full))
     // With no genre to go by it only listens, unless someone wants to see a dance.
     val dance = picked ?: fits ?: if (full) danceForSong(song) else null
-    val act by rememberUpdatedState(Act(music || showing, dance, full, asleep && !music && !showing, calm, aware))
+    // With the noise cancelling at 9 or 10 and nothing playing, the room is quiet enough to sleep in: after a little while he nods off.
+    // Music or a press wakes him. (With no headphones the dial isn't on the screen at all, so [asleep] alone is never seen there.)
+    var drowsy by remember { mutableStateOf(false) }
+    val quiet = calm && !music && !showing
+    LaunchedEffect(quiet) { drowsy = false; if (quiet) { delay(DROWSY_MS); drowsy = true } }
+    val act by rememberUpdatedState(Act(music || showing, dance, full, (asleep || drowsy) && !music && !showing, calm, aware))
     val moving by rememberUpdatedState(!still)
 
     var card by remember { mutableStateOf(IntSize.Zero) }
