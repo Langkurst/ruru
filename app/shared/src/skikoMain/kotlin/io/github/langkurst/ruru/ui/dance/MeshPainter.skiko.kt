@@ -17,6 +17,8 @@ import org.jetbrains.skia.Rect
 import org.jetbrains.skia.SamplingMode
 import org.jetbrains.skia.MipmapMode
 import org.jetbrains.skia.VertexMode
+import org.jetbrains.skiko.OS
+import org.jetbrains.skiko.hostOs
 
 /** Computers and iPhones: Skia, which copies the lists when they are drawn, so they are always handed over whole (see [Mesh.filled]). */
 internal actual fun meshPainter(pixels: IntArray, width: Int, height: Int): MeshPainter {
@@ -33,7 +35,8 @@ internal actual fun meshPainter(pixels: IntArray, width: Int, height: Int): Mesh
     val image = Image.makeRaster(ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.PREMUL), bytes, width * 4)
     val paint = Paint().apply { shader = image.makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, FilterMipmap(FilterMode.LINEAR, MipmapMode.LINEAR)) }
     return object : MeshPainter {
-        override val doubles get() = true
+        // Only on computers. A phone's screen has finer dots, so its edges need it less, and it has not been timed there.
+        override val doubles = hostOs == OS.Windows || hostOs == OS.Linux || hostOs == OS.MacOS
         private var layer: Paint? = null
         private var layerShrink = 0f
 
