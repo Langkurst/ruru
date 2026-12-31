@@ -12,7 +12,7 @@
 //   _htmlLang   the lang attribute of its page (default: the file name)
 //   _status     "pending" keeps the language out of the build until it is removed
 // Keys starting with "js." are also written into the page as <script type="application/json" id="strings">
-// for app.js and demo.js (without the "js." prefix). A text may hold {name} values and one <a>...</a> link.
+// for app.js (without the "js." prefix). A text may hold {name} values and one <a>...</a> link.
 //
 // Pages: template.html is the home page; the others are listed in PAGES (templates in site-src/pages/).
 // {{>name}} includes site-src/pages/_name.html. library/src/eqcore.mjs is copied to site/eq/eqcore.js.

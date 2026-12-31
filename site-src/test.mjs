@@ -91,7 +91,7 @@ for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
   check(`${rel}: 2 feature panels with 22 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 22, `ticks ${ticks}`);
-  check(`${rel}: the goose and the story picture have a size, and the goose has words for people who can't see it`, /<img src="\/?img\/night\/l7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && /night\/asleep\.webp" width="1000" height="860" loading="lazy"/.test(html));
+  check(`${rel}: the dial and the pictures of the app have a size and words for people who can't see them`, /<img src="\/?img\/night\/r7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && ['sound-1280', 'phone-402', 'library-1280'].every((n) => new RegExp(`<img src="\\/?img\\/app\\/${n}\\.webp"[^>]*width="\\d+" height="\\d+"[^>]*alt="[^"]+"`).test(html)));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }
 // ---- the waiting list page is what gets posted, so its link needs a preview, and its replies must be seen on a phone
@@ -99,12 +99,12 @@ for (const rel of pages) {
   const page = fs.readFileSync(new URL('../site/waitlist/index.html', import.meta.url), 'utf8');
   const js = fs.readFileSync(new URL('../site/waitlist/waitlist.js', import.meta.url), 'utf8');
   // a JPEG's size sits in its "start of frame" part (FFC0 or FFC2)
-  const jpg = fs.readFileSync(new URL('../site/img/night-card.jpg', import.meta.url));
+  const jpg = fs.readFileSync(new URL('../site/img/noise-card.jpg', import.meta.url));
   let at = 2; while (jpg[at + 1] !== 0xc0 && jpg[at + 1] !== 0xc2) at += 2 + jpg.readUInt16BE(at + 2);
   check('waiting list: someone past the daily limit is told to come back tomorrow, not in a few minutes', /throw r\.status/.test(js) && /e===429\?'[^']*tomorrow/.test(js));
   const share = fs.readFileSync(new URL('../site/eq/share.js', import.meta.url), 'utf8');
   check('share a profile: a blocked check says so and can be asked for again', /s\.onerror = \(\) => \{[^}]*scriptAsked = false;[^}]*say\(/.test(share));
-  check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/night-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
+  check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/noise-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
   check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Change your noise cancelling from your computer, and share your sound settings with other owners</.test(page));
   check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Ruru, and I won’t share it\./.test(page));
   const person = fs.readFileSync(new URL('../site/waitlist/person.js', import.meta.url), 'utf8');
@@ -171,7 +171,7 @@ for (const rel of pages) {
   check('library tests pass (node --test library/tests)', ok, detail);
 }
 
-// ---- the goose's noise dial (site/night.js, site/night.css, site/img/night): the sums, a pretend page, the pictures and the budget
+// ---- the noise dial (site/night.js, site/night.css, site/img/night): the sums, a pretend page, the pictures and the budget
 {
   const require = createRequire(import.meta.url);
   const nt = require(path.join(site, 'night.js'));
@@ -188,7 +188,7 @@ for (const rel of pages) {
     getAttribute: (k) => e.attrs[k], setAttribute: (k, v) => { e.attrs[k] = String(v); }, addEventListener: (n, f) => { e.h[n] = f; }, querySelector: (q) => (e.kids[q] = e.kids[q] || el()), focus() {}, getContext: () => ({ drawImage() {} }),
     getBoundingClientRect: () => ({ left: 0, top: 0, width: 450, height: 450 }), setPointerCapture() {}, get textContent() { return e.text; }, set textContent(v) { e.text = String(v); } }; return e; };
   function dial(reduced) {
-    const parts = { '.scene': el(), '.scene-art': el(), '.ring': el(), '.bead': el(), '.desk output': el(), '.snd': el({ 'data-words': 'Play|Stop' }) };
+    const parts = { '.scene': el(), '.scene-art': el(), '.ring': el(), '.bead': el(), '.read output': el(), '.snd': el({ 'data-words': 'Play|Stop' }) };
     let rafs = [], now = 0;
     const document = { querySelector: (q) => parts[q] || null, querySelectorAll: () => [], addEventListener() {}, hidden: false };
     const window = { matchMedia: (q) => ({ matches: /reduce/.test(q) ? reduced : false }), location: { search: '' }, performance: { now: () => now }, setTimeout() {}, addEventListener() {}, requestAnimationFrame: (f) => rafs.push(f), AudioContext: function () {} };
@@ -198,43 +198,23 @@ for (const rel of pages) {
   const dl = dial(true);
   dl.key('ArrowRight'); const eight = dl.level(); dl.key('End'); dl.key('ArrowUp'); const top = dl.level(); dl.key('Home'); dl.key('ArrowLeft'); const low = dl.level(); dl.key('PageUp');
   check('dial: arrows move one step, Home and End go to the ends, Page Up three, and it never leaves 0 to 10', eight === '8' && top === '10' && low === '0' && dl.level() === '3', [eight, top, low, dl.level()].join(' '));
-  check('dial: with reduced motion it lands at once, with no frame loop', dl.pending() === 0 && dl.parts['.desk output'].text === '3');
+  check('dial: with reduced motion it lands at once, with no frame loop', dl.pending() === 0 && dl.parts['.read output'].text === '3');
   dl.parts['.ring'].h.pointerdown({ button: 0, target: dl.parts['.ring'], pointerType: 'mouse', clientX: 225, clientY: 25, pointerId: 1, preventDefault() {} });
   check('dial: pressing the top of the ring sets the middle level', dl.level() === '5', dl.level());
 
   // the pictures: every level in both sizes and both formats
   const pics = fs.readdirSync(path.join(site, 'img', 'night'));
-  const need = []; for (const e of ['avif', 'webp']) for (const m of ['', '-m']) for (let n = 0; n <= 10; n++) need.push(`l${n}${m}.${e}`);
+  const need = []; for (const e of ['avif', 'webp']) for (const m of ['', '-m']) for (let n = 0; n <= 10; n++) need.push(`r${n}${m}.${e}`);
   check('dial: all the pictures are there', need.every((f) => pics.includes(f)), need.filter((f) => !pics.includes(f)).join(', '));
   const weight = (re) => pics.filter((f) => re.test(f)).reduce((a, f) => a + fs.statSync(path.join(site, 'img', 'night', f)).size, 0);
-  check('dial: a browser downloads at most 450 KB of pictures for it (AVIF, one size)', weight(/^l\d+\.avif$/) <= 450e3 && weight(/^l\d+-m\.avif$/) <= 450e3, weight(/^l\d+\.avif$/) + ' ' + weight(/^l\d+-m\.avif$/));
-  const rooms = []; for (const e of ['avif', 'webp']) for (const m of ['', '-m']) for (let n = 0; n <= 10; n++) rooms.push(`r${n}${m}.${e}`);
-  check('goose: the empty room is there at every level, with the model and its light', [...rooms, 'goose.bin', 'goose.webp'].every((f) => pics.includes(f)), rooms.filter((f) => !pics.includes(f)).join(', '));
-  check('goose: the room and the goose together are at most 400 KB (AVIF, one size)', [/^(r\d+\.avif|goose\..*)$/, /^(r\d+-m\.avif|goose\..*)$/].every((re) => weight(re) <= 400e3), weight(/^(r\d+\.avif|goose\..*)$/) + '');
-  const gj = require(path.join(site, 'goose.js')), bin = fs.readFileSync(path.join(site, 'img', 'night', 'goose.bin'));
-  const model = gj.read(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.length)), bend = gj.bender(model), q = new Float32Array(20), at = (id, s) => { gj.pose(id, s, q); return bend(q); };
-  check('goose: eight dances, and the model has fewer than 4,000 triangles', gj.ORDER.length === 8 && gj.ORDER.every((d) => gj.DANCES[d]) && model.tri.length / 3 < 4000);
-  const face = model.kind.map((k, i) => (k === 5 ? i : -1)).filter((i) => i >= 0), spot = [...at('still', 0)];
-  check('goose: whatever the body does, the head and face never move', gj.ORDER.every((d) => [...Array(60).keys()].every((n) => { const o = at(d, n / 7); return face.every((i) => o[i * 5] === spot[i * 5] && o[i * 5 + 1] === spot[i * 5 + 1]); })));
-  check('goose: no dance leaves the box it is drawn in', gj.ORDER.every((d) => [...Array(200).keys()].every((n) => { const o = at(d, n / 9); for (let i = 0; i < o.length; i += 5) if (!(Math.abs(o[i]) < 2.28 && o[i + 1] > -0.53 && o[i + 1] < 3.4)) return false; return true; })));
-  check('goose: every dance starts where it ends, so the loop has no jump', gj.ORDER.every((d) => { const len = 16 * 60 / gj.DANCES[d][0]; gj.pose(d, 0, q); const a = [...q]; gj.pose(d, len - 1e-4, q); return a.every((v, i) => Math.abs(v - q[i]) < 0.02); }));
-  { const said = [], g = gj.dancer((id) => said.push(id)); for (let n = 0; n < 60 * 60; n++) g.step(1 / 60, 7); check('goose: left alone it goes from one dance to the next with a rest between', said.length > 5 && said[0] === 'listen' && said[1] === 'disco' && said[2] === 'listen' && said[3] === 'hardstyle', said.join(' '));
-    g.pick('metal'); for (let n = 0; n < 3000; n++) g.step(1 / 60, 7); const kept = g.name(); g.set(false); for (let n = 0; n < 60; n++) g.step(1 / 60, 7); check('goose: a dance somebody picks stays, and the stop button really stops it', kept === 'metal' && g.settled() && g.name() === 'still'); }
-  check('goose: goose.js is at most 9 KB gzipped, and pages with reduced motion never ask for it', zlib.gzipSync(fs.readFileSync(path.join(site, 'goose.js'))).length <= 9216 && /if \(still\(\)/.test(src) && !/goose\.js/.test(fs.readFileSync(path.join(site, 'index.html'), 'utf8')));
-  { const fj = require(path.join(site, 'film.js')), text = fs.readFileSync(path.join(site, 'film.js'), 'utf8'), heads = fs.readFileSync(path.join(site, '_headers'), 'utf8');
-    check('film: a slow line or data saver waits for the play button, and a browser that says nothing gets the film', fj.thrifty({ saveData: true }) && fj.thrifty({ effectiveType: '3g' }) && !fj.thrifty({ effectiveType: '4g', saveData: false }) && !fj.thrifty(undefined));
-    check('film: film.js is at most 4 KB gzipped, and every page may play it', zlib.gzipSync(text).length <= 4096 && heads.split('\n').filter((l) => /default-src/.test(l)).every((l) => /media-src blob:/.test(l)), zlib.gzipSync(text).length + ' bytes');
-    for (const rel of ['index.html', 'waitlist/index.html']) for (const name of (/data-film="([^"]+)"/.exec(fs.readFileSync(path.join(site, rel), 'utf8')) || ['', ''])[1].split(/\s+/).filter(Boolean)) {
-      const size = (end) => { const f = path.join(site, 'img', 'night', name + end); return fs.existsSync(f) ? fs.statSync(f).size : Infinity; };
-      check(`film: ${name} on ${rel} has all four files, at most 2 MB, or 900 KB on a phone`, size('.mp4') <= 2e6 && size('-m.mp4') <= 9e5 && size('.webp') <= 12e4 && size('-m.webp') <= 6e4, [size('.mp4'), size('-m.mp4')].join(' '));
-    } }
+  check('dial: a browser downloads at most 350 KB of pictures for it (AVIF, one size)', weight(/^r\d+\.avif$/) <= 350e3 && weight(/^r\d+-m\.avif$/) <= 350e3, weight(/^r\d+\.avif$/) + ' ' + weight(/^r\d+-m\.avif$/));
   const gz = zlib.gzipSync(src).length + zlib.gzipSync(ncss).length;
   check('dial: night.js and night.css are at most 10 KB gzipped together', gz <= 10240, gz + ' bytes');
   check('dial: the bead never scrolls the page while it is dragged, and the ring leaves scrolling alone', /\.bead \{[^}]*touch-action: none/.test(ncss) && !/\.ring \{[^}]*touch-action/.test(ncss));
-  check('dial: with no script the still goose shows and the controls do not', /@media \(scripting: none\) \{ \.ring, \.desk \{ display: none; \}/.test(ncss) && /html\.js \.scene:not\(\.on\):not\(\.late\) \.scene-art img \{ opacity: 0; animation: owl-late 600ms 3s forwards; \}/.test(ncss));
+  check('dial: with no script the still picture shows and the controls do not', /@media \(scripting: none\) \{ \.ring, \.read, \.desk \{ display: none; \}/.test(ncss) && /html\.js \.scene:not\(\.on\):not\(\.late\) \.scene-art img \{ opacity: 0; animation: art-late 600ms 3s forwards; \}/.test(ncss));
   for (const rel of ['index.html', 'waitlist/index.html']) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
-    check(`dial: ${rel} has it, with night.css, night.js deferred, and the still picture asked for first`, /class="scene"/.test(html) && /night\.css"/.test(html) && /night\.js" defer/.test(html) && /night\/l7\.webp" width="1920" height="1013" fetchpriority="high"/.test(html));
+    check(`dial: ${rel} has it, with night.css, night.js deferred, and the still picture asked for first`, /class="scene"/.test(html) && /night\.css"/.test(html) && /night\.js" defer/.test(html) && /night\/r7\.webp" width="1920" height="1013" fetchpriority="high"/.test(html));
   }
 }
 
@@ -248,7 +228,7 @@ for (const rel of pages) {
   const wc = fs.readFileSync(path.join(site, 'waitlist', 'waitlist.css'), 'utf8');
   check('menu links glide to their section, and jump at once with reduced motion', /prefers-reduced-motion: no-preference\) \{ html \{ scroll-behavior: smooth/.test(fs.readFileSync(path.join(site, 'styles.css'), 'utf8')) && /scroll-behavior:smooth/.test(wc) && /prefers-reduced-motion:reduce\)\{html\{scroll-behavior:auto\}/.test(wc));
 }
-// ---- the app icon's vector pictures (the owl's until the app's goose branch is merged)
+// ---- the app icon's vector pictures (the owl's until the app's new icon is merged)
 {
   // the vector files are what the generator gives (needs Python; skipped where there is none)
   try {
@@ -393,7 +373,7 @@ const hides = css.match(/[^{}]*\.sr[^{}]*\{[^}]*opacity:\s*0[^}]*\}/g) || [];
 check('the reveal hides things only under html.js and no-preference motion', hides.length > 0 && hides.every((r) => /html\.js /.test(r)) && /@media \(prefers-reduced-motion: no-preference\) \{[^@]*html\.js \.sr \{ opacity: 0/.test(css));
 
 const rmBlock = css.slice(css.lastIndexOf('@media (prefers-reduced-motion: reduce)'));
-check('buttons: 8px corners, not pills, and the app picture keeps the app\'s own', /\.pill, \.button, \.file \{[^}]*border-radius: 8px/.test(css) && /\.appwin \.pill \{ border-radius: 999px/.test(css));
+check('buttons: 8px corners, not pills', /\.pill, \.button, \.file \{[^}]*border-radius: 8px/.test(css));
 check('reduced motion: animations end on their last frame instead of being removed, and loops stop', !/animation:\s*none/.test(rmBlock) && /animation-duration: \.01ms !important/.test(rmBlock) && /animation-iteration-count: 1 !important/.test(rmBlock));
 check('reduced motion: fades stay (under 120 ms) and presses do not scale', /transition-duration: 100ms !important/.test(rmBlock) && /:active[^{]*\{ transform: none !important/.test(rmBlock));
 // A start state with opacity 0 must sit under html.js (only set when motion is allowed) or be a hover, pseudo-element or control state that shows its finished look.

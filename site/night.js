@@ -1,6 +1,6 @@
-// The goose's noise dial, on the home page and the waiting list page. Turning it from 0 to 10 lights the ring
+// The noise dial, on the home page and the waiting list page. Turning it from 0 to 10 lights the ring
 // and quietens a made-up engine noise, if the visitor has pressed the button that plays it. It is a demo: it never touches
-// anyone's headphones. On the home page the cards beside the goose join in: a mode sets the dial, and the equaliser and Wind Block
+// anyone's headphones. On the home page the cards beside the dial join in: a mode sets the dial, and the equaliser and Wind Block
 // change the noise.
 // The page is complete without this script (a still picture). Reduced motion keeps the dial working, without anything gliding.
 (function () {
@@ -27,37 +27,27 @@
   var scene = $(".scene");
   if (!scene) return;
   var art = $(".scene-art"), img = art.querySelector("img"), cv = art.querySelector("canvas"), g = cv.getContext("2d");
-  var ring = $(".ring"), bead = $(".bead"), out = $(".desk output"), snd = $(".snd");
+  var ring = $(".ring"), bead = $(".bead"), out = $(".read output"), snd = $(".snd");
   var words = snd.getAttribute("data-words").split("|");
   var calm = win.matchMedia("(prefers-reduced-motion: reduce)");
   function still() { return calm.matches || /[?&]static\b/.test(win.location.search); }
   var REST = 7, want = REST, now = REST, frame = 0, last = 0, seen = true, touched = false, ready = false;
-  var frames = [], setKey = "", listeners = [], goose = null, kind = "l";
+  var frames = [], setKey = "", listeners = [];
 
   // ---- pictures. The set (wide or phone, AVIF or WebP) is the one the browser picked for the still picture.
   function load(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { (i.decode ? i.decode() : Promise.resolve()).then(function () { ok(i); }, function () { ok(i); }); }; i.onerror = no; i.src = src; }); }
   function fetchSet() {
-    var m = /^(.*\/)l7(-m)?\.(avif|webp)$/.exec(img.currentSrc || "");
+    var m = /^(.*\/)r7(-m)?\.(avif|webp)$/.exec(img.currentSrc || "");
     if (!m) return Promise.reject();
-    var key = kind + m[0], at = function (k, n) { return m[1] + k + n + (m[2] || "") + "." + m[3]; };
+    var key = m[0], at = function (n) { return m[1] + "r" + n + (m[2] || "") + "." + m[3]; };
     if (key === setKey) return Promise.resolve();
-    var all = []; for (var n = 0; n <= MAX; n++) all.push(load(at(kind, n)));
+    var all = []; for (var n = 0; n <= MAX; n++) all.push(load(at(n)));
     return Promise.all(all).then(function (got) {
       frames = got; setKey = key;
       cv.width = got[0].naturalWidth; cv.height = got[0].naturalHeight;
     });
   }
-  // The moving goose: film (film.js) when the scene names one in data-film, otherwise drawn live (goose.js). Then the pictures are of the empty room.
-  // Without it, or with reduced motion, the goose is in the pictures and stands still.
-  function live() {
-    var film = scene.getAttribute("data-film"), m = /^(.*\/)l7(-m)?\.\w+$/.exec(img.currentSrc || ""), me = d.querySelector('script[src$="night.js"]');
-    if (still() || !m || !me || !win.WebGLRenderingContext || !win.fetch) return Promise.resolve();
-    return new Promise(function (ok, no) { var s = d.createElement("script"); s.src = me.src.replace(/night\.js$/, film ? "film.js" : "goose.js"); s.onload = ok; s.onerror = no; d.head.appendChild(s); }).then(function () {
-      return win.Goose.mount({ base: m[1], films: film, box: art, level: function () { return now; }, awake: function () { return seen && !d.hidden; }, lost: function () { goose = null; kind = "l"; scene.classList.remove("live"); fetchSet().then(draw); } });
-    }).then(function (g) { goose = g; kind = "r"; scene.classList.add("live"); if (calm.addEventListener) calm.addEventListener("change", function () { if (goose && calm.matches) goose.calm(); }); }).catch(function () {});
-  }
   function draw() {
-    if (goose) goose.light();
     if (!frames.length) return;
     var k = blend(now);
     g.globalAlpha = 1; g.drawImage(frames[k.a], 0, 0);
@@ -83,7 +73,7 @@
     if (now !== want) go();
   }
   function go() { if (!frame && seen && !d.hidden) { frame = win.requestAnimationFrame(tick); } }
-  function wake() { last = win.performance.now(); go(); if (goose) goose.wake(); }
+  function wake() { last = win.performance.now(); go(); }
   function set(v, by) {
     want = Math.max(0, Math.min(MAX, v));
     if (by) touched = true;
@@ -152,7 +142,7 @@
     d.addEventListener("visibilitychange", function () { if (d.hidden && au && au.on) snd.click(); });
   }
 
-  // ---- the cards beside the goose (home page only)
+  // ---- the cards beside the dial (home page only)
   var modes = [].slice.call(d.querySelectorAll(".c-mode"));
   modes.forEach(function (b, i) {
     b.addEventListener("click", function () { pick(b); set(+b.getAttribute("data-n"), true); });
@@ -204,7 +194,7 @@
     paintEq(); win.addEventListener("resize", paintEq);
   }
 
-  // ---- life: the room leans a little toward the pointer. It stops off screen and with reduced motion. The goose keeps still on purpose.
+  // ---- life: the room leans a little toward the pointer. It stops off screen and with reduced motion.
   var tx = 0, ty = 0, px = 0, py = 0, lean = 0, floats = [].slice.call(d.querySelectorAll(".float"));
   function leaning() {
     lean = 0; px += (tx - px) * 0.08; py += (ty - py) * 0.08;
@@ -221,7 +211,7 @@
 
   // ---- arrival
   function start() {
-    (ready || goose ? Promise.resolve() : live()).then(fetchSet).then(function () {
+    fetchSet().then(function () {
       if (ready) { draw(); return; }
       ready = true;
       if (!still() && !touched && !late) { now = 0; want = 0; show(); scene.classList.add("on"); win.setTimeout(function () { if (!touched) set(REST); }, 450); }
