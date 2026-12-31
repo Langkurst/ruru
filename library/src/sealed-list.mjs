@@ -7,8 +7,10 @@
 // env.DB            the D1 database with the tables in schema.sql
 // env.LIST_SECRET   32 or more random characters (or pass opts.secret)
 // opts.turnstile    true makes Cloudflare Turnstile required; needs env.TURNSTILE_SECRET
+//                   'prefer' asks for it but still lets in a few sign-ups a day without it (LIMITS.uncheckedSiteDay for each list),
+//                   so a person whose browser can't load the check can still join; with no TURNSTILE_SECRET it asks for nothing
 // Every refusal is safe to show, and joining twice gives the same answer as joining once.
-export const LIMITS = Object.freeze({ perVisitorDay: 5, perSiteDay: 500, keepDays: 550, maxBody: 24000 });
+export const LIMITS = Object.freeze({ perVisitorDay: 5, perSiteDay: 500, uncheckedSiteDay: 20, keepDays: 550, maxBody: 24000 });
 const DAY = 86400000, enc = new TextEncoder();
 const HEAD = 'age-encryption.org/v1\n';
 const B64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
@@ -31,19 +33,25 @@ export function connection(ip) {
   return all.slice(0, 4).map((h) => h.replace(/^0+(?=.)/, '')).join(':');
 }
 
+/** Cloudflare's published test secrets pass or fail every answer, so they only count on a local test server. */
+const TEST_SECRET = /^[0-9]x0{20,}AA$/;
+const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$|\.localhost$/;
+
 async function isPerson(request, env, token, doFetch) {
   if (typeof token !== 'string' || !token || token.length > 2048) return false;
+  if (TEST_SECRET.test(env.TURNSTILE_SECRET) && !LOCAL.test(new URL(request.url).hostname)) return false;
   try {
     const r = await doFetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: new URLSearchParams({ secret: env.TURNSTILE_SECRET, response: token }) });
     const out = await r.json();
-    return out.success === true && out.hostname === new URL(request.url).hostname;
+    return out.success === true && (out.hostname === new URL(request.url).hostname || TEST_SECRET.test(env.TURNSTILE_SECRET));
   } catch { return false; }
 }
 
 export async function joinSealed(request, env, opts) {
   const now = opts.now ?? Date.now(), secret = opts.secret ?? env.LIST_SECRET, db = env.DB, list = opts.list;
   if (request.headers.get('origin') !== new URL(request.url).origin) return reply(403, { error: 'origin' });
-  if (!db || typeof secret !== 'string' || secret.length < 32 || (opts.turnstile && !env.TURNSTILE_SECRET)) return reply(423, { error: 'closed' });
+  const ask = opts.turnstile === 'prefer' ? (env.TURNSTILE_SECRET ? 'prefer' : '') : opts.turnstile ? 'must' : '';
+  if (!db || typeof secret !== 'string' || secret.length < 32 || (ask === 'must' && !env.TURNSTILE_SECRET)) return reply(423, { error: 'closed' });
   if (!(request.headers.get('content-type') || '').startsWith('application/json')) return reply(415, { error: 'json' });
   if (Number(request.headers.get('content-length') || 0) > LIMITS.maxBody) return reply(413, { error: 'too_big' });
   const raw = await request.text();
@@ -61,10 +69,15 @@ export async function joinSealed(request, env, opts) {
   if (seen && seen.count >= LIMITS.perVisitorDay) return reply(429, { error: 'too_many' });
   const { n } = await db.prepare('SELECT COUNT(*) AS n FROM sealed_list WHERE list = ?1 AND day = ?2').bind(list, day).first();
   if (n >= LIMITS.perSiteDay) return reply(503, { error: 'busy' });
-  if (opts.turnstile && !(await isPerson(request, env, b.turnstile, opts.fetch ?? fetch))) return reply(400, { error: 'check' });
+  const passed = ask ? await isPerson(request, env, b.turnstile, opts.fetch ?? fetch) : true;
+  if (ask === 'must' && !passed) return reply(400, { error: 'check' });
+  // Sign-ups that did not pass the check share a small daily allowance, kept as one more counter row for the list.
+  const open = passed ? '' : await scramble(secret, 'unchecked', `${list}|${day}`);
+  if (open && ((await db.prepare('SELECT count FROM sealed_hits WHERE who = ?1').bind(open).first())?.count ?? 0) >= LIMITS.uncheckedSiteDay) return reply(400, { error: 'check' });
 
   const hit = await db.prepare('INSERT INTO sealed_hits (who, day, count) VALUES (?1, ?2, 1) ON CONFLICT (who) DO UPDATE SET count = count + 1 RETURNING count').bind(who, day).first();
   if (hit.count > LIMITS.perVisitorDay) return reply(429, { error: 'too_many' }); // two at once
+  if (open && (await db.prepare('INSERT INTO sealed_hits (who, day, count) VALUES (?1, ?2, 1) ON CONFLICT (who) DO UPDATE SET count = count + 1 RETURNING count').bind(open, day).first()).count > LIMITS.uncheckedSiteDay) return reply(400, { error: 'check' });
   await db.batch([
     db.prepare('DELETE FROM sealed_hits WHERE day < ?1').bind(day),
     db.prepare('DELETE FROM sealed_list WHERE day < ?1').bind(day - LIMITS.keepDays),

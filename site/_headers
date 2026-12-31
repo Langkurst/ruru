@@ -7,11 +7,15 @@
   Cache-Control: public, max-age=2592000
 /img/*
   Cache-Control: public, max-age=2592000
-# The share page is the only page that loads anything from another site: Cloudflare Turnstile, the check that a person is sharing.
+# The share page and the waiting list are the only pages that load anything from another site: Cloudflare Turnstile, the check that a person is there.
 /eq/share/
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; media-src blob:; connect-src 'self'; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 /:lang/eq/share/
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; media-src blob:; connect-src 'self'; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+# The waiting list runs the same check when someone starts on the form.
+/waitlist/
   ! Content-Security-Policy
   Content-Security-Policy: default-src 'none'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self'; font-src 'self'; media-src blob:; connect-src 'self'; frame-src https://challenges.cloudflare.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 # The owner's page: never indexed, never cached.

@@ -107,6 +107,9 @@ for (const rel of pages) {
   check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/night-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
   check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Change your noise cancelling from your computer, and share your sound settings with other owners</.test(page));
   check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Ruru, and I won’t share it\./.test(page));
+  const person = fs.readFileSync(new URL('../site/waitlist/person.js', import.meta.url), 'utf8');
+  check('waiting list: the check that a person is joining waits for the form, shows only when a tick is needed, and a sign-up goes without it when it cannot load', /addEventListener\('focusin',\(\)=>\{locker\(\)\.catch\(\(\)=>\{\}\);person\(\)\},\{once:true\}\)/.test(js) && !/challenges\.cloudflare\.com/.test(page + js) && /appearance: 'interaction-only'/.test(person) && /s\.onerror = stop;/.test(person) && /\.catch\(\(\)=>\(\{answer:async\(\)=>''\}\)\)/.test(js) && (js.match(/turnstile:await \(await person\(\)\)\.answer\(/g) || []).length === 2);
+  check('waiting list: the page says the check runs', /starting the form also runs Cloudflare Turnstile/i.test(page));
   check('waiting list: a missed question and the thank-you are scrolled into view', /show\(gap\[0\]/.test(js) && /show\(f,'center'\)/.test(js));
 }
 
@@ -129,9 +132,9 @@ for (const rel of pages) {
   const blocks = headers.split(/^(?=\S)/m);
   const general = cspOf(blocks.find((b) => b.startsWith('/*')))[0];
   check('the site CSP still allows scripts and styles from the site only, plus fetches to itself and GitHub', /script-src 'self';/.test(general) && /style-src 'self';/.test(general) && /connect-src 'self' https:\/\/api\.github\.com;/.test(general));
-  const shareBlocks = ['/eq/share/', '/:lang/eq/share/'].map((p) => blocks.find((b) => b.startsWith(p + '\n')));
-  check('only the share pages let Cloudflare Turnstile in, and replace the general CSP rather than add to it', shareBlocks.every((b) => b && /! Content-Security-Policy/.test(b) && /script-src 'self' https:\/\/challenges\.cloudflare\.com;/.test(b) && /frame-src https:\/\/challenges\.cloudflare\.com;/.test(b) && !/unsafe/.test(b)));
-  check('no other rule loosens the CSP', !/unsafe-/.test(headers) && (headers.match(/challenges\.cloudflare\.com/g) || []).length === 4);
+  const shareBlocks = ['/eq/share/', '/:lang/eq/share/', '/waitlist/'].map((p) => blocks.find((b) => b.startsWith(p + '\n')));
+  check('only the share pages and the waiting list let Cloudflare Turnstile in, and replace the general CSP rather than add to it', shareBlocks.every((b) => b && /! Content-Security-Policy/.test(b) && /script-src 'self' https:\/\/challenges\.cloudflare\.com;/.test(b) && /frame-src https:\/\/challenges\.cloudflare\.com;/.test(b) && !/unsafe/.test(b)));
+  check('no other rule loosens the CSP', !/unsafe-/.test(headers) && (headers.match(/challenges\.cloudflare\.com/g) || []).length === 6);
 
   for (const rel of ['eq/index.html', 'eq/share/index.html', ...BUILT.flatMap((c) => [`${c}/eq/index.html`, `${c}/eq/share/index.html`])]) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
