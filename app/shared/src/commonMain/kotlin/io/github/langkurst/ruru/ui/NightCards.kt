@@ -434,7 +434,7 @@ internal fun ModesCard(
         }
         if (adding) Column(editor.padding(start = 6.dp, end = 6.dp, top = 12.dp)) { NewModeEditor(onSave = onSaveNew, onCancel = onCancelAdd) }
         // The line keeps its place, so nothing moves when the headphones confirm a change.
-        Box(Modifier.fillMaxWidth().height(26.dp).padding(horizontal = 6.dp), contentAlignment = Alignment.CenterStart) { change.confirmed?.let { ConfirmedLine(it) } }
+        Box(Modifier.fillMaxWidth().heightIn(min = 26.dp).padding(horizontal = 6.dp), contentAlignment = Alignment.CenterStart) { change.confirmed?.let { ConfirmedLine(it) } }
     }
 }
 

@@ -180,6 +180,8 @@ class SoundPanesTest {
         assertEquals(before, onUi { top() }, "while it switches")
         report(1)
         assertEquals(before, onUi { top() }, "once they have answered")
+        val line = onUi { boundsOf(scene) { it.startsWith("Aware confirmed") } }
+        assertTrue(line != null && line.height >= 13f, "the line under the modes shows whole letters: $line")
     }
 
     @Test
