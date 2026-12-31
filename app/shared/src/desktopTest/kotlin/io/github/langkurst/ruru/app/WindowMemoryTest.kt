@@ -42,7 +42,7 @@ class WindowMemoryTest {
     @Test
     fun `a normal window is kept and read back`() {
         val memory = WindowMemory(node)
-        memory.save(Rectangle(100, 100, 1100, 720), maximised = true, userResized = false)
+        memory.save(Rectangle(100, 100, 1240, 800), maximised = true, userResized = false)
         assertTrue(node.getBoolean("saved", false))
         assertTrue(WindowMemory.worthKeeping(Rectangle(100, 100, 1500, 900), userResized = false))
     }
@@ -77,9 +77,9 @@ class WindowMemoryTest {
     }
 
     @Test
-    fun `the first window is 1100 by 720 on a big screen, centred`() {
+    fun `the first window is 1240 by 800 on a big screen, centred`() {
         val b = WindowMemory.defaultBounds(Rectangle(0, 0, 1920, 1040))
-        assertEquals(Rectangle(410, 160, 1100, 720), b)
+        assertEquals(Rectangle(340, 120, 1240, 800), b)
     }
 
     @Test

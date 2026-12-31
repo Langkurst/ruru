@@ -20,6 +20,8 @@
     <string name="library_tag_gaming">게임</string>
     <string name="library_tag_films">영화</string>
     <string name="library_tag_podcasts">팟캐스트</string>
+    <string name="library_tag_other">기타</string>
+    <string name="library_music">음악</string>
     <string name="library_more_from">%1$s 님의 다른 프로필</string>
     <string name="library_more_from_hint">%1$s. 이 사람의 다른 프로필 보기</string>
     <string name="library_filter_remove">필터 해제</string>

@@ -181,6 +181,7 @@ class AndroidNowPlaying(private val context: Context) : NowPlayingSource {
                 displayTitle = it.getString(MediaMetadata.METADATA_KEY_DISPLAY_TITLE),
                 displaySubtitle = it.getString(MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE),
                 durationMs = if (it.containsKey(MediaMetadata.METADATA_KEY_DURATION)) it.getLong(MediaMetadata.METADATA_KEY_DURATION) else -1L,
+                genre = it.getString(MediaMetadata.METADATA_KEY_GENRE),
             )
         }
         val playback = pb?.let { PlaybackFields(it.state, it.position, it.playbackSpeed, it.lastPositionUpdateTime, it.actions) }

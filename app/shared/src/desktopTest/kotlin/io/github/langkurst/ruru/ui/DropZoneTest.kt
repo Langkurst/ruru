@@ -70,7 +70,7 @@ class DropZoneTest {
         var t = 0L
         fun frames(n: Int): Image {
             var last: Image? = null
-            repeat(n) { last = scene.render(t); t += 40_000_000L }
+            repeat(n) { last?.close(); last = scene.render(t); t += 40_000_000L }
             return last!!
         }
     }

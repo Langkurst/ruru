@@ -8,6 +8,9 @@ import io.github.langkurst.ruru.ui.Segmented
 import io.github.langkurst.ruru.ui.PaneHeader
 import io.github.langkurst.ruru.ui.PanelStyle
 import io.github.langkurst.ruru.ui.Panel
+import io.github.langkurst.ruru.ui.CardGap
+import io.github.langkurst.ruru.ui.DeskMargin
+import io.github.langkurst.ruru.ui.deskCard
 import io.github.langkurst.ruru.ui.sectionSide
 import io.github.langkurst.ruru.ui.LocalPanelStyle
 import io.github.langkurst.ruru.ui.LocalPaneWidth
@@ -19,6 +22,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
@@ -238,14 +242,17 @@ private fun DeskLibrary(
     cards: @Composable () -> Unit,
 ) {
     val c = Ruru.colors
-    BoxWithConstraints(Modifier.fillMaxSize().background(c.night)) {
+    Box(Modifier.fillMaxSize().background(c.night), contentAlignment = Alignment.TopCenter) {
+      BoxWithConstraints(Modifier.widthIn(max = PageMaxWidth).fillMaxSize().padding(start = DeskMargin, end = DeskMargin, top = 18.dp, bottom = CardGap)) {
         CompositionLocalProvider(LocalPaneWidth provides maxWidth, LocalPanelStyle provides PanelStyle.Section) {
             Column(Modifier.fillMaxSize()) {
-                PaneHeader(stringResource(Res.string.page_library), startPad = 20.dp) {
-                    Box(Modifier.widthIn(max = 280.dp).weight(1f, fill = false)) { SearchField(ui.search, model::setSearch, compact = true) }
+                Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 4.dp, end = 4.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Txt(stringResource(Res.string.page_library), Ruru.type.big, c.ink, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
+                    Box(Modifier.width(280.dp)) { SearchField(ui.search, model::setSearch, compact = true) }
                     Spacer(Modifier.width(12.dp))
                     RuruOwl(26.dp, hop = hops)
                 }
+                Column(Modifier.weight(1f).fillMaxWidth().deskCard(c)) {
                 state.message?.let {
                     Box(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) }
                 }
@@ -256,8 +263,10 @@ private fun DeskLibrary(
                 }
                 // The notice has its own strip under the list, so it never moves a row and never sits over one (the strip is there, empty, when there is no notice).
                 Box(Modifier.fillMaxWidth().heightIn(min = 40.dp)) { ui.notice?.let { NoticeBar(it, onUndo = model::undoHide) } }
+                }
             }
         }
+      }
     }
 }
 
@@ -417,9 +426,12 @@ private fun Controls(ui: LibraryUi, model: LibraryModel) {
                 FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
             }
             FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
-            for (tag in LibraryTags.ALL) {
-                FilterChip(tagLabel(tag), ui.tag == tag, { model.setTag(if (ui.tag == tag) null else tag) })
-            }
+            for (tag in LibraryTags.SOUND) TagChip(tag, ui, model)
+        }
+        // The kinds of music are one row that slides, so the list still starts on the first screen of a phone.
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Txt(stringResource(Res.string.library_music), Ruru.type.small, c.ink3)
+            for (tag in LibraryTags.ALL_MUSIC) TagChip(tag, ui, model)
         }
         val narrowing = !ui.showSaved && ui.owner == null
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -484,11 +496,15 @@ private fun DeskControls(ui: LibraryUi, model: LibraryModel) {
             FilterChip(text, selected = true, onClick = model::clearFilters, removable = true, hint = stringResource(Res.string.library_filter_remove))
         }
         FilterChip(stringResource(Res.string.library_chip_saved), ui.showSaved, { model.setShowSaved(!ui.showSaved) })
-        for (tag in LibraryTags.ALL) {
-            FilterChip(tagLabel(tag), ui.tag == tag, { model.setTag(if (ui.tag == tag) null else tag) })
-        }
+        for (tag in LibraryTags.SOUND) TagChip(tag, ui, model)
+        Txt(stringResource(Res.string.library_music), Ruru.type.small, c.ink3, Modifier.padding(start = 6.dp))
+        for (tag in LibraryTags.ALL_MUSIC) TagChip(tag, ui, model)
     }
 }
+
+@Composable
+private fun TagChip(tag: String, ui: LibraryUi, model: LibraryModel) =
+    FilterChip(tagLabel(tag), ui.tag == tag, { model.setTag(if (ui.tag == tag) null else tag) })
 
 @Composable
 internal fun tagLabel(tag: String): String = when (tag) {
@@ -500,7 +516,8 @@ internal fun tagLabel(tag: String): String = when (tag) {
     "gaming" -> stringResource(Res.string.library_tag_gaming)
     "films" -> stringResource(Res.string.library_tag_films)
     "podcasts" -> stringResource(Res.string.library_tag_podcasts)
-    else -> tag
+    LibraryTags.OTHER_MUSIC -> stringResource(Res.string.library_tag_other)
+    else -> LibraryTags.MUSIC[tag] ?: tag
 }
 
 /**
@@ -577,7 +594,7 @@ private fun SortTab(label: String, chosen: Boolean, enabled: Boolean, maxLines: 
 
 /** A filter chip: pill, 30 dp tall. Chosen is the ink fill (like the main button); [removable] adds a small cross. */
 @Composable
-private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, removable: Boolean = false, hint: String? = null) {
+internal fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit, removable: Boolean = false, hint: String? = null) {
     val c = Ruru.colors
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
@@ -666,10 +683,13 @@ private fun EmptyState(text: String, action: String, onAction: () -> Unit) {
     }
 }
 
+/** A credit such as "AutoEq by Someone (https://...)" without its web addresses, which filled half a card. The website shows them as links. */
+internal fun withoutAddresses(credit: String): String = credit.replace(Regex(""" \(https://\S+?\)(?=[,\s]|$)"""), "")
+
 /** "AutoEq, measured by oratory1990" or "Shared by Sam": the line under a profile's title. */
 @Composable
 internal fun creditText(p: LibraryProfile): String = when {
-    p.source == "autoeq" && p.credit != null -> stringResource(Res.string.library_credit_autoeq_by, p.credit)
+    p.source == "autoeq" && p.credit != null -> stringResource(Res.string.library_credit_autoeq_by, withoutAddresses(p.credit))
     p.source == "autoeq" -> stringResource(Res.string.library_credit_autoeq)
     p.sharedBy != null -> stringResource(Res.string.library_credit_community, p.sharedBy!!)
     p.owner != null -> stringResource(Res.string.library_credit_someone)

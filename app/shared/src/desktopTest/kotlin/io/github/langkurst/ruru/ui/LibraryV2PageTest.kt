@@ -72,7 +72,7 @@ class LibraryV2PageTest {
 
     private class Rig(val scene: ImageComposeScene, val api: FakeLibraryApi, val library: LibraryModel) {
         var t = 1_000_000_000L
-        fun frames(n: Int) = repeat(n) { scene.render(t); t += 50_000_000L }
+        fun frames(n: Int) = repeat(n) { scene.render(t).close(); t += 50_000_000L }
 
         /** Every node of every window (the page and any open menu), words merged the way a screen reader gets them. */
         fun nodes(): List<SemanticsNode> {
@@ -250,6 +250,10 @@ class LibraryV2PageTest {
         assertTrue(r.has("Bass, but tidy") && !r.has("Warm evening"))
         r.click("Bass")
         r.until("tag lifted") { r.api.asked.last().tag == null && !r.library.ui.value.loading }
+        r.click("Metal")
+        r.until("music asked") { r.api.asked.last().tag == "metal" && !r.library.ui.value.loading }
+        r.click("Metal")
+        r.until("music lifted") { r.api.asked.last().tag == null && !r.library.ui.value.loading }
         r.click("Shared by Aroha. Show more from this person")
         r.until("owner asked") { r.api.asked.last().owner == ownerA && !r.library.ui.value.loading }
         assertTrue(r.has("More from Aroha. Remove filter"))
@@ -293,7 +297,7 @@ class LibraryV2PageTest {
         r.click("Report")
         r.until("reasons") { r.has("Rude or offensive name") && r.has("Sounds wrong") && r.has("Spam") }
         r.click("Spam")
-        r.until("reported") { r.api.reportsSent.size == 1 && r.has("Thanks. We'll take a look.") }
+        r.until("reported") { r.api.reportsSent.size == 1 && r.has("Thanks. I'll take a look.") }
         assertEquals("b1", r.api.reportsSent.single().first)
         assertEquals(LibraryReason.SPAM, r.api.reportsSent.single().third)
         // The same row cannot be reported twice: the menu says it was.

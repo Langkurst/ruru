@@ -1,62 +1,46 @@
 # DESIGN.md: Ruru
 
-Feel: a quiet, exact control panel for headphones that reads like a well-made desktop tool. Since 0.3.8 the
-look follows Cursor (cursor.com, picked from designtaste.wtf in December 2026): a warm near-black, panels a
-step lighter with hairline borders, pill buttons, small uppercase group labels with counts, two-line rows
-with a status glyph, and mono for figures and status lines. Dark by default, light
-follows the system.
+Feel: Ruru on a glowing dial in a dark room. The look is called Night watch (picked by the maker on 30 December 2026) and
+the app and the website share it: near-black, one ember orange, one amber, big calm figures, and a 3D goose that is the
+control, not a decoration. Dark by default, light follows the system; the dial's card is dark in both.
 
-Reference: Cursor's website and the app windows it shows (`designtaste.wtf/sites/cursor`). Take the look,
-never its brand: no Cursor names, logos, artwork, fonts or orange. Borrowed detail kept from before: Apple's
-alpha text ramp (secondary text is the ink colour at lower alpha, not a separate grey).
+Reference: Outcrowd's audio app concept (Dribbble 27937629) for the cards, tiles and hatched fills. Take the look, never
+its artwork, wording or brand.
 
 ## Type
 
-- **Mona Sans** (GitHub, SIL OFL 1.1), Regular 400, Medium 500, SemiBold 600: every label, sentence and button.
-- **Ruru Mono** (Monaspace Neon Frozen by GitHub, SIL OFL 1.1, cut down and renamed because "Monaspace" is a
-  reserved name; `tools/fonts/subset-accent-fonts.py`): figures that change (levels, dB, volume "8/31",
-  battery "72%", times), the status line under the device name, counts in group labels, keyboard hints
-  ("Ctrl 1"), the version, the activity line, the connection report and the Lab box. 12.5sp, never bold.
-- **No serif in the app.** EB Garamond is gone from the app's code and resources. The website no longer loads it either.
-- Sizes (sp): page title 14 / 600 sans in the pane header (17 / 600 on a phone); device name 14 / 600 (sidebar) or 17 / 600 (phone header); panel title
-  14 / 500 in ink; group label 11 / 500 uppercase, letter spacing 0.08em, ink-3 (it is a heading, so it must pass contrast), with its count in mono;
-  body 14 / 400, line height 20, tracking +0.2sp; small 12 / 400 in ink-3; mono 12.5 / 400.
-- Figures sit in fixed-width, end-aligned slots, so nothing jumps as they change.
-- Uppercase only for group labels. No italics.
+- **Ruru Gothic** (TeX Gyre Adventor by GUST, cut down and renamed as its licence asks; `tools/fonts/make-app-fonts.py`),
+  Regular only: page titles, the big figures and mode names, mode tiles, the short name in the top bar.
+- **Figtree** (SIL OFL 1.1), Regular 400, Medium 500, SemiBold 600: every label, sentence, button and figure in a row.
+  Figures that change use tabular numbers, so nothing jumps.
+- **Ruru Mono** only for the connection report and the Lab box, where columns must line up.
+- Sizes are in `RuruType` (`ui/Theme.kt`): `big` 34 for the figures, `page` 30 (24 on a phone), `head` 26, `title` 20, `tile` 15,
+  `body` 14, `group` 13, `small` 12.5.
+- Sentence case everywhere, group labels too. No capitals for effect, no italics.
 
 ## Colour
 
-Named after the ruru (morepork): its night bush, its bark-brown feathers and its yellow eyes. The darks are
-warm (brown-black), never blue-black.
-
 | Name | Dark | Light | Use |
 |---|---|---|---|
-| night (page) | `#13120D` | `#F7F6F1` | window background, sidebar, the page area, the Sound page's detail pane, bottom bar |
-| bough (panel) | `#1A1914` | `#FFFFFF` | panels, the Sound page's list pane |
-| bark (raised) | `#25241E` | `#ECEBE4` | selected row, selected segment, secondary pill fill |
-| hover | `#201F19` | `#F1F0EA` | hover and press tint on rows |
-| frame | `#2A2923` | `#E6E4DC` | the recessed frame round app windows on the website |
-| ink | `#EDECE6` | `#1A1914` | main text; never `#000` or `#FFF` |
-| ink-2 / ink-3 / ink-4 | ink at 72% / 52% / 30% | ink at 74% / 62% / 36% | ink-2 secondary text; ink-3 hints and group labels (at least 4.5:1, checked by ThemeContrastTest); ink-4 only for decoration that is not needed to read the page: shortcut hints, slider ticks, idle rings |
-| line | white 8% | black 9% | 1px panel borders |
-| line-soft | white 5% | black 5% | dividers inside a panel |
-| eye (accent) | `#E8C547` | `#D9AE12` | the active listening mode's dot, the active device's dot, the links in the Sound page's panes, links on the website, the owl's eyes |
-| alarm | `#FF6B5E` | `#C23B3B` | battery at 15% or less, errors |
+| night (page) | `#080808` | `#F1EFF0` | window background, top bar, page area |
+| bough (card) | `#131112` | `#FFFFFF` | cards, the player bar |
+| bark (raised) | `#2A2829` | `#E6E3E4` | mode tiles, selected segment, secondary buttons |
+| hover | `#1F1D1E` | `#F0EEEF` | hover and press tint on rows |
+| ink | `#FFFFFF` | `#131112` | main text |
+| ink-2 / ink-3 | `#C9C6C7` / `#9C9899` | `#4A4748` / `#625E5F` | secondary text; hints and labels (at least 4.5:1, checked by ThemeContrastTest) |
+| eye (ember) | `#FD4A22` | `#FD4A22` | the noise ring, the equaliser's field, switches that are on, the song's progress, links |
+| amber | `#FFC51F` | `#FFC51F` | the volume ring, the equaliser's zero line, a favourite's star |
+| lamp | `#FFFFFF` | `#131112` | the open page's tab, the mode that is on, play and pause |
+| alarm | `#FF7D93` | `#B3123A` | battery at 15% or less, errors |
 | calm | `#5BD08E` | `#1E8A5A` | the connected dot, a confirmed change |
 
-The accent appears in at most two places on a screen (on the wide Sound page: the active mode's dot and its links). Switches, sliders and the primary pill are ink.
+Ember means noise, sound and "on"; amber means volume. Keep the two apart.
 
 ## Shape and surfaces
 
-- Radius: **8** for panels, **6** for rows and inputs, **10** for app windows (and the phone frame on the
-  website), **4** for the website's section panels and frames, a full pill for every button, chip, segmented
-  control and switch. The exception is the wide Sound page's flat panes, where the small buttons, the segmented
-  control and the card's buttons are 6dp squares and the chips 5dp, as in a code editor's side panes. The website's own
-  buttons have 8px corners, and the main one fills with eye from the middle on hover.
-- Borders: 1px at the line alpha. No shadows anywhere. No glass, no blur. The only gradient is the moving
-  highlight of the shimmer (see Motion).
-- Buttons: primary is an ink pill with night text (the one action a card expects); secondary is a bark pill
-  with a 1px line; small pills are 26dp high, others 32dp (44 on the website's hero).
+- Cards: 20 to 24dp corners and one hairline that is brighter at the top left. No shadows, no glass, no blur.
+- Buttons and segmented controls on a computer: 8dp corners. Round buttons only for an icon alone. Tiles 12dp.
+- Hatching (diagonal lines) marks what is filled or free: under the equaliser's curve, the song's progress, the "Add a mode" tile.
 
 ## Status glyphs and rows
 
@@ -66,12 +50,11 @@ The accent appears in at most two places on a screen (on the wide Sound page: th
   the active one; a spinner (eight short bars fading round, one turn a second) while a change is on its way;
   a ring with a tick when something finished.
 - The selected row sits on bark. Hover and press use the hover tint.
-- In the wide Sound page's list pane a row sits 6dp in from the pane's edges and reads: the glyph level with the
+- On a phone's list of modes a row sits 6dp in from the edges and reads: the glyph level with the
   name (14sp Medium), a second line in ink-3 ("Built in" for a built-in mode, the summary such as "Noise 7, Wind
   Block" for the person's own) and, at the end level with the name, the favourite star or, while the headphones
   are asked, "Switching" shimmering in mono.
-- Group labels above rows: "CONNECTED 2", "NOT CONNECTED 3", "MODES 5" (the word comes from the strings, the
-  uppercase from the style).
+- Group labels above rows, in sentence case with a count: "Connected 2", "Not connected 3", "Modes 5".
 
 ## Motion
 
@@ -99,7 +82,7 @@ Still outside `Motion`, as they were before it existed (they move to it when the
 - `Status.kt`: the spinner turns once a second (`tween(1000)`), the shimmer sweeps once every 1.6s, and a page's panels
   rise in 250ms (`tween(250)`).
 - `DropZone.kt` and `VotePill.kt`: the drop zone's spring and the vote pill's roll and wings, each with its own
-  durations. The owl's timings are in `OwlPose.kt` (see Ruru the owl, below).
+  durations. The owl's timings are in `OwlPose.kt` (see The goose's portrait, below).
 
 The rules that keep it smooth:
 
@@ -114,13 +97,11 @@ The rules that keep it smooth:
   still fills because it is the progress itself.
 - Nothing runs while the app is idle. Battery and changes the headphones push update in place without animation.
 
-### Ruru the owl
+### The goose's portrait
 
-The owl is the one in `art/owl/owl.py` (the design source, which also draws the icons and the website owl), drawn in a 400 by 400 cell scaled to the
-size it is given: a round brown body lit from the top left, a cream chest with chevrons, wings with spots, big yellow eyes on a dark mask,
-pale brows, a small beak, cheeks, and slim black headphones with a yellow dot on each cup. At 40dp and under (and in every icon of 32px or
-less) the small owl is drawn: no crown speckles, chest chevrons, wing spots, second glint or band highlight, and the eye lines and brows are
-1.5 times thicker so they survive. `OwlMark` and `OwlPainter` draw the still Awake pose.
+`OwlMark.kt` draws its head and neck in front of a dark disc, in a 400 by 400 cell scaled to the size asked for. At 40dp or less the face is a little larger
+and has no fine highlight. `OwlMark` and `OwlPainter` draw it still. The names are from when it was an owl. Its face never changes: no blinks, no
+smile. Where the pose says the eyes shut, the head goes down a little instead.
 
 `OwlPose.kt` is the pure model: a mood, a reaction and `owlPose(mood, timeMs, reaction, reactionTimeMs, reducedMotion)`, which gives the
 numbers for one frame. `RuruOwl` runs it with one frame clock and reads the time only in the draw step, so a moving owl composes nothing
@@ -137,7 +118,7 @@ there is no clock: the owl is its mood's still pose and ignores reactions.
 | Searching | looking for or connecting to headphones | eyes sweep left and right over 1.6s with a 5 degree tilt |
 | Asleep | headphones connected but in standby or off the head | as Sleeping with the headphones on; not wired yet, the app does not know this state |
 
-A change of mood crosses the eyes over in 180ms. The owl by the headphones' name (sidebar 34dp, phone header 36dp, and 96dp on the
+A change of mood crosses the eyes over in 180ms. The owl by the headphones' name (top bar 34dp, phone header 36dp, and 96dp on the
 no-headphones page) follows the phase and the current listening mode. Reactions play on top of the mood and end by themselves:
 **hop** (an upvote goes in, a profile is added: a 90ms rise, a springy landing, a squash of 0.92 by 1.05 for 120ms), **squint** (a
 favourite is saved: happy eyes and stronger cheeks for 600ms) and **nod** (the headphones confirm a change: a 0, 6, 0, 4, 0 degree
@@ -151,7 +132,7 @@ What the person sees:
   nothing else changes. A mode change then draws a tick at the end of the row (250ms, the stroke grows along its
   path) and shows one mono activity line: "Quiet confirmed by the headphones" and the time it took ("0.4 s"). The
   tick belongs to the headphones' answer, never to the press.
-- **Status strip**: one flat row at the top of the phone Headphones tab and of the computer's detail pane. It says
+- **Status strip**: one flat row at the top of the phone Headphones tab. It says
   one thing at a time, and only what the app already knows: connecting (spinner), a mode change waiting (spinner,
   "Switching to Quiet"), a battery under 15% and not charging, or "Connected" with a tick for 3s after the
   connection comes up. Its height is kept for as long as it shows, so nothing below it moves while it fades; inside
@@ -159,7 +140,7 @@ What the person sees:
   appears and steps back up once when it has gone; it does not move in between. The phone header already says "Connected", so there the strip
   leaves the tick out and it is said once. The status of asleep or off the head is not shown, because the app does
   not know it.
-- **STATUS**: the phone header and the Devices page show the word STATUS (small uppercase, ink-3) over its value.
+- **Status**: the phone header and the Devices page show the word Status (small, ink-3) over its value.
   A LAST SEEN beside it is left out until Ruru records when the headphones were last connected.
 - **Number chip**: while a Volume or Noise cancelling slider is held, its figure sits above the thumb in an ink chip
   that fades in (fast) and out (160ms). It stays inside the track at both ends.
@@ -203,106 +184,74 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
 
 - Under 880dp (phones, narrow windows): the same flat look as the computer, in one column per tab, edge to edge
   with 16dp side padding, and a bottom bar (see "Pages"). Every tab is a stack of `PanelStyle.Section` sections
-  with full-width hairlines between them and an uppercase group label as each heading; no cards, no serif. Rows
+  with full-width hairlines between them and a group label as each heading; no cards. Rows
   are 48dp minimum (touch). A control row's label column is 104dp under 480dp so the control keeps room. The page
   header is 48dp: the page name in 17 / 600 sans, the same end slot as on a computer. The headphones header is the
   owl (36dp), the short name in 17 / 600 sans (two lines at most), the status line with the chips under it, then
-  the battery line. Headphones tab: now playing (the buttons sit under the progress row), volume, LISTENING MODE with
+  the battery line. Headphones tab: now playing (the buttons sit under the progress row), volume, the listening modes with
   the "Built in" and "Your modes" groups and two-line rows as on a computer, an outlined "Add a mode" pill under
-  them, then NOISE and EQUALISER as control rows. Sound tab: the Pro EQ page, with the shared library as one flat
+  them, then noise and the equaliser as control rows. Sound tab: the Pro EQ page, with the shared library as one flat
   row with a chevron at its top. Sleep tab: timer, sounds and alarms as sections. More tab: shortcut button,
   settings, about the headphones, then the switches for this system, version, updates, report and support. Each
   tab opens at its top.
-- From a window about 1280dp wide the whole interface (title bar, sidebar, pages) is drawn larger by
+- From a window about 1280dp wide the whole interface (title bar, top bar, pages) is drawn larger by
   clamp(1 + (width - 1280) / 1280 * 0.35, 1, 1.35), so a big screen does not look tiny. The 880dp switch below
   is checked before this scale, which is 1 under 1280dp.
-- From 880dp (a computer window, the default is 1100 x 720): three flat areas edge to edge with 1px hairlines
-  between them and no cards round the page: the title bar, a 232dp sidebar on night, and the page area on night
-  beside it (no raised surface, no rounded corner). Every page is one flat pane: a 42dp header (the page name in
-  14 / 600 sans, an end slot for a switch or search, a `lineSoft` line under it), then a scrolling body of sections
-  (`PanelStyle.Section`: 16 / 20dp padding, a hairline above, an uppercase group label as the heading). Content
-  inside a section stops at 720dp. A message from the app sits under the header. No page title in a serif, no
-  sentence under it, no bordered cards.
-  - Rows are flat and two lines where they have a second thing to say (name, then status in ink-3), with hairlines
-    between them. A setting's hint is its second line, 12sp ink-3. A control row's label may take two lines; its
-    column is 150dp, or 180dp when the pane is wider than 640dp. A segmented control shrinks its padding before it
-    cuts a word (checked in German at 900dp).
-  - The sidebar shows the short name ("Bose QC Ultra", two lines at most). Only a name that starts with a maker Ruru
-    knows is shortened, and a later generation keeps its marker ("Bose QC Ultra (2nd Gen)"). The full name is in
-    Settings ("Your headphones support") and is the accessible name.
-  - Title bar: 40dp, the word "Ruru" centred in ink-3 at 12sp (no owl), the three caption buttons at the right,
-    and a 1px line along its bottom edge across the whole window.
-  - Sidebar, top to bottom: owl 34dp beside the device name 14 / 600, and under it the status line in small sans
-    ink-3 (calm dot, "Connected") followed by the support chip; then "Battery" with the figure in mono at the right
-    and a 3dp bar; then the nav in two groups with uppercase labels: HEADPHONES (Sound, Equaliser, Library,
-    Devices) and THIS COMPUTER (Settings, Tools, Night), each listed only when it has content. Nav rows are
-    32dp, 6dp radius, 16dp line icons, the selected row on bark; the keyboard hint ("Ctrl 1") shows at the end
-    in mono ink-4 only while the row is hovered or has the keyboard focus (the keys work all the time). A 1px
-    line runs down its right edge. At the bottom: the update card (only while an update is checking,
-    downloading, ready or failed), then one line with "Ruru <version>" in mono ink-4 at the left and a "Check for
-    updates" link at the right (shown while nothing is being checked), then About, Support Ruru and Suggestions
-    and bugs as small links. About opens a page with the version, licence, demo switch, connection report and support.
-  - Only what the headphones report is drawn. The sidebar's battery gets a second line, "about 14 h left", when
-    the headphones give a time left (the QC Ultra 1st Gen does not). A small "Mic muted" chip (pill, 1px
-    line, bark fill, ink-2 text) sits after the connected status only while the mic is muted. The phone header
-    shows the same two, on one line. Next to them a support chip of the same look says "Tested", "Experimental" or "Battery only"
-    (from `SupportTier.of(state, platform)`: Tested only for the QC Ultra Headphones (1st Gen) on Windows). Pressing it opens a
-    card (8dp corners) under the name with one plain sentence; for Experimental headphones a link-style "Send a report" button
-    copies the connection report and opens GitHub's new-issue page in the browser (the person pastes it; nothing is sent by Ruru).
-  - Sound: two panes inside the page area, as in a code editor. Both start with a 42dp header (the title
-    14 / 600 in ink, a `line-soft` hairline under it).
-    - The list pane is 300dp wide on bough with a 1px line on its right. Its header says "Sound" and, when the
-      headphones can save a mode and a slot is free, has a small outlined "+ Add a mode" pill at the end, which opens
-      the new-mode editor at the bottom of the list (the list scrolls it into view). Under it, group labels with counts ("BUILT IN 3", "YOUR MODES 2";
-      a group with no modes is left out) and the modes as two-line rows (see "Status glyphs and rows"). With no
-      listening modes there is no list pane.
-    - The detail pane fills the rest, on night. Its header is the current mode's name and, for a built-in mode, an
-      outlined "Built in" chip; at the end a built-in mode says "Can't be changed." with a "Make your own mode"
-      link (when a slot is free), and one of the person's own modes has a small "Remove" pill. The name and chip keep
-      their width in any language; the end of the header gives way first. Remove opens its question right under the
-      header, in one line with Remove and Cancel after it (and closes the editor if that was open). Under that the
-      pane scrolls: flat sections with 20dp side and 16dp top and bottom padding and a `line-soft` hairline between
-      them, each headed by a group label. In order: NOW PLAYING (since the player bar, see below, this section is not drawn on a computer; the card below is the phone's and the old Sound page's: a 44dp cover with 6dp corners, the title 14 / 500,
-      "artist · album" in small ink-3, previous, play or pause and next as 28dp squares with a 1px line, and under
-      them one mono 11sp row: the time, a 2dp bar filled in ink-2, the time left; it can be dragged where the
-      playing app allows it); the volume as one control row; NOISE (Noise cancelling, Wind Block, Immersive Audio);
-      EQUALISER (Bass, Mid, Treble, with "Reset to flat" and an accent "Open the equaliser" link at the end of its
-      heading); then the maker's own sound controls. A section's hairline runs the full width; what is drawn in it stops
-      at 720dp. When the noise controls are off and the header has not said why, a small ink-3 sentence under the rows does. There is no response curve on this page; it is on the Equaliser page.
-    - A control row is 34dp high: the label in 14sp ink-2 in a 150dp column, the control, and the figure in mono
-      12.5sp ink-2, end-aligned in a 64dp slot (so every slider ends in the same place). A switch or a segmented
-      control sits at the end and leaves the figure slot empty. Sliders have a 2dp hairline track, the filled part
-      and the 12dp thumb in ink; a band that crosses zero fills from zero; there is no tick and no ring round the
-      thumb. The switch is 28 x 16dp here.
-    - The activity line (see Motion) is pinned to the bottom of the detail pane, outside the scroll.
-    - Links in these panes use the accent colour at full strength (the owl yellow; in light mode it is pulled towards
-      ink so it reads at 4.5 : 1 on both night and bough, which a test checks) and turn ink on hover. The arrow after
-      a link is drawn but not read out.
-    On a phone the same things stack as sections: the card, Listening mode, Noise and the Equaliser (see Layout).
-  - No headphones (looking, not paired, Bluetooth off, an error): the owl, a 20 / 600 sans title, the
-    sentence and the buttons, centred in the content area; the sidebar keeps the owl and the status.
-  - Pages change with a cross-fade: the old page fades out in 150ms, the new one fades in over 250ms
-    starting 80ms later and rises 8dp, ease-out-quint, and its panels stream in (see Motion). Reduced motion
-    changes pages instantly.
-  - Keyboard: Ctrl+1 to 7 (Command on a Mac) open the pages in the sidebar, top to bottom, whichever are
-    listed; Tab goes through the sidebar first, then the page. The chosen page is kept while the app runs, also when the window is closed.
+- From 880dp (a computer window, the default is 1240 x 800): the title bar, a 60dp top bar, the page, and the player bar in
+  a card along the bottom. Pages are cards on night with 12dp between them.
+  - Title bar: 40dp, the word "Ruru" centred in ink-3, the three caption buttons at the right.
+  - Top bar, left: the owl, the short name ("Bose QC Ultra"; only a name that starts with a maker Ruru knows is shortened, and
+    a later generation keeps its marker), the status line, the support chip and "Mic muted" while the mic is muted. The full
+    name is in Settings and is the accessible name.
+  - Top bar, middle: the pages (Sound, Equaliser, Library, Devices, Settings, Tools, Night), each only when it has content.
+    The open page is a lamp tab. Under 1080dp only the open page keeps its name; the others are icons with a tooltip.
+  - Top bar, right: the battery with "about 14 h left" when the headphones say so, a round Suggestions and bugs button, and a
+    round button for About (version, licence, updates, demo switch, connection report, support).
+  - The update card sits in the bottom right corner, only while an update is checking, downloading, ready or failed.
+  - The support chip comes from `SupportTier.of(state, platform)`: Tested only for the QC Ultra Headphones (1st Gen) on
+    Windows. Pressing it opens a card with one plain sentence; for Experimental headphones a "Send a report" button copies the
+    connection report and opens GitHub's new-issue page (the person pastes it; nothing is sent by Ruru).
+  - Sound: the dial, the modes, the noise extras and the equaliser. Three columns from 1120dp (dial | modes over noise |
+    equaliser), two from 760dp with the equaliser under them, else one.
+    - The dial (`ui/NightDial.kt`) is the noise control. A picture of the room for each level from 0 to 10, the ember ring
+      lit up to the level, and a bead to drag; pressing the ring, or the arrow keys, does the same. The amber ring inside it
+      shows the volume, which is set in the player bar. A built-in mode's level can't be changed on some headphones: then
+      the bead is a small dot and the dial is read-only.
+    - The goose is drawn live (`ui/dance/`), as one list of about 3,800 triangles a frame, made off the UI thread (about 0.2 ms on a computer). The head
+      never moves while it dances: that is the joke, and a test holds it. Auto (the default) listens, with one move that fits the genre for 8 of every
+      48 seconds; Full dance dances whenever music plays; Chill only idles; Off takes it off the dial. A genre none of the eight dances fits is only
+      listened to. A press dances until the next song, and each press after that is the next dance. It idles at 30 frames a second and dances at the
+      screen's own rate. Asleep, its eyes stay open and the neck slowly gives way. Aware makes the neck longer, Quiet a little shorter.
+    - Wings, legs and ear pads are painted before the body, so where they meet it the edge is the body's own. Everything else goes far to near.
+    - The shape, the light and the scripts are in `art/goose`.
+    - On a phone the same card sits at the top of the Headphones tab, 330dp high.
+    - The modes card names the mode that is on, says "Can't be changed." with a "Make your own mode" link for a built-in one,
+      and has Remove for the person's own, which asks in the same card. Modes are tiles; the one that is on is a lamp tile.
+      The editor opens in this card. The line after a confirmed change sits under it.
+    - The equaliser card shows the largest change as its title and a curve over three handles, with "Reset to flat".
+  - Every other page: a 30sp title, then cards up to 940dp wide in the middle of the window. A setting's hint is its second line.
+  - No headphones (looking, not paired, Bluetooth off, an error): the owl, a title, one sentence and the buttons, centred.
+  - Pages change with a cross-fade: the old page fades out in 150ms, the new one fades in over 250ms starting 80ms later and
+    rises 8dp, ease-out-quint. Reduced motion changes pages instantly.
+  - Keyboard: Ctrl+1 to 7 (Command on a Mac) open the pages in the order of the top bar; Tab goes through the top bar first,
+    then the page. The chosen page is kept while the app runs, also when the window is closed.
 - No rows of equal cards, no stat tiles, no hero.
-- The first window is 1100 x 720, or 92% of the screen's work area (the screen without the taskbar or
+- The first window is 1240 x 800, or 92% of the screen's work area (the screen without the taskbar or
   menu bar) when that is smaller, centred. A remembered window is also kept inside the work area.
 
 ### Player bar
 
-The player is the hero of a music app, so it is on every page and not only on Sound. On a computer it is one bar along the bottom of the
-window, under the sidebar and the page, 84dp high, with a hairline on top and the bough colour behind it. It shows while the headphones are
+The player is the hero of a music app, so it is on every page and not only on Sound. On a computer it is one card along the bottom of the
+window, 84dp high. It shows while the headphones are
 connected and there is a song, or the headphones list transport buttons or a volume.
 
 - Left, a third of the width: the cover (52dp, 6dp corners, fades in 180ms when the song changes) and the title (14 / 500, scrolls only when too long) over
   "artist, album" (12 / 400 ink-3). With nothing playing it says "Nothing playing" in ink-3 and keeps the cover's note.
-- Middle, half of the width: previous, play or pause and next, centred, then the time track under them (the same ticks, scrubbing and
+- Middle, half of the width: previous, play or pause and next, centred, then the time track under them (an ember hatched bar, with scrubbing and
   "2 min left" as the Now playing card, up to 520dp wide). Play or pause is the one ink pill (36dp, night glyph); previous and next are
   30dp outlined circles. Every button has a 40dp tap area, 48dp on a phone. This is the order and place that Spotify, Apple Music and
   YouTube Music use, so nobody has to learn it.
-- Right, a third: a small speaker, the volume slider and "22 of 31" in mono. It steps aside under 720dp.
+- Right, a third: a small speaker, the volume slider and "22 of 31". It steps aside under 720dp.
 - A button goes to the playing app first and to the headphones' own transport only when the app will not take it, as the card does. Nothing
   new is sent to the headphones.
 - On a phone (under 560dp) the bar is one slim 64dp row: cover (40dp), the words, and the three buttons, above the bottom tabs on every tab
@@ -318,7 +267,7 @@ its own page file and adds its page to `PageAvailability.ShippedPages`.
 
 | Page | Holds | Where |
 |---|---|---|
-| Sound | listening modes (list pane), now playing, volume, noise, the headphones' own 3-band equaliser (detail pane) | when the headphones have any |
+| Sound | the noise dial, listening modes, Wind Block and Immersive Audio, the headphones' own 3-band equaliser | when the headphones have any |
 | Equaliser | the Pro EQ | Windows, Linux, Android |
 | Night | the night schedule | every system |
 | Devices | paired devices and "Switch to this" | when the headphones report paired devices |
@@ -329,7 +278,7 @@ its own page file and adds its page to `PageAvailability.ShippedPages`.
 
 - A page appears only when it has content. Until its feature is built, a page file holds a plain
   placeholder (title, one sentence of what will be there, "This page isn't ready yet.") and the page is
-  left out of the sidebar and the bar. Nothing is drawn that does not work.
+  left out of the top bar and the bottom bar. Nothing is drawn that does not work.
 - Devices lists each paired device (name, then "Playing now", "Connected" or "Not connected", and "this device"
   for the one running Ruru). A connected device that is not playing has one quiet button, "Switch to this". There
   is no remove, forget or clear anywhere in Ruru, and the page says so and points to the system's Bluetooth
@@ -347,7 +296,7 @@ its own page file and adds its page to `PageAvailability.ShippedPages`.
   same data the README and the site are generated from). A phone shows only its own system.
 - A pairing question (Skullcandy Crusher) covers the window: a title, one sentence, the six-digit code in 20sp with wide
   letter spacing (when there is one), then Not now and Pair. Nothing pairs until Pair is pressed.
-- About stays at the foot of the sidebar, next to the version.
+- About opens from the round button at the end of the top bar.
 - Bottom bar (phones and windows under 880dp): up to four tabs, in this order: Headphones, Sound (the
   Pro EQ, only where the Equaliser page exists), Sleep (phones), More. A tab appears only if it has
   content, so today the bar is Headphones and More, and it is hidden if only one tab is left. 56dp
@@ -373,7 +322,7 @@ sentence under the headphones' own 3-band equaliser says why.
 ### Shared profiles: Browse, Share, Add this profile, the drop zone
 
 - The preset panel's buttons start with "Browse the shared library" and end with Share. Browse goes to the Library page: a row
-  right under Equaliser in the sidebar (where the equaliser exists), and on a phone a flat row at the top of the Sound tab ("Shared
+  right after Equaliser in the top bar (where the equaliser exists), and on a phone a flat row at the top of the Sound tab ("Shared
   library", one line, a chevron) that opens the page one step in, with Back. A fifth bottom tab was rejected: five tabs leave
   72dp each at 360dp, tight for the longer tab names in other languages. The page asks the library only when it is opened and lets go
   of it when it is left. On a computer the header holds the small Ruru and a search box; under it one slim row has the All headphones switch (off, with
@@ -445,8 +394,8 @@ explaining. NZ English. No slogans, no exclamation marks, no em dashes, no middl
 ## Never
 
 Inter, Geist, Instrument Serif, Space Grotesk, Fraunces or Newsreader; Cursor's name, logo, fonts or orange;
-`#000` text; framework default easing; shadows on cards; blue-black or cream pages; italics; uppercase
-anywhere but group labels; serif in buttons, rows or sentences; 01 / 02 / 03 markers; animation on load
+`#000` text; framework default easing; shadows on cards; blue-black or cream pages; italics; capitals
+for effect; serif in buttons, rows or sentences; 01 / 02 / 03 markers; animation on load
 outside the page stream-in and the website's demo; purple to blue gradients; emoji icons; Bose's logo,
 artwork or product photos.
 

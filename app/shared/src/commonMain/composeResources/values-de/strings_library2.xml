@@ -21,6 +21,8 @@
     <string name="library_tag_gaming">Gaming</string>
     <string name="library_tag_films">Filme</string>
     <string name="library_tag_podcasts">Podcasts</string>
+    <string name="library_tag_other">Andere</string>
+    <string name="library_music">Musik</string>
     <string name="library_more_from">Mehr von %1$s</string>
     <string name="library_more_from_hint">%1$s. Mehr von dieser Person anzeigen</string>
     <string name="library_filter_remove">Filter entfernen</string>

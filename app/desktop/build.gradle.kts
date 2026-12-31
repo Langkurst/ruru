@@ -47,8 +47,7 @@ compose.desktop {
             // Java2D's Direct3D pipeline costs ~80 MB just to draw the tray icon; the window draws with
             // Compose's own renderer, so the old pipeline is switched off.
             "-Dsun.java2d.d3d=false", "-Dsun.java2d.noddraw=true",
-            // The software renderer for the window is chosen in Main.kt, on every system but macOS:
-            // macOS has no SOFTWARE_FAST, and the window failed to open there when it was set here.
+            // What draws the window is settled in Main.kt, not here.
             "-Dfile.encoding=UTF-8",
         )
         // Class data sharing: the build writes ruru.jsa next to the jars (see the task at the bottom), a list
@@ -78,9 +77,9 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Ruru"
             packageVersion = ruruVersion
-            description = "Open-source app for your headphones"
+            description = "Ruru"
             vendor = "Langkurst"
-            copyright = "Copyright (c) 2026 Langkurst and Earshot contributors. MIT licence."
+            copyright = "Copyright (c) 2026 Langkurst and Earshot contributors. Code under the MIT licence, 3D goose under LICENSE-GOOSE.md."
             licenseFile.set(rootProject.file("LICENSE"))
             // jdk.unsupported for JNA; java.xml and jdk.security.auth for dbus-java (Linux Bluetooth: its D-Bus introspection and the user id for D-Bus login).
             // java.net.http for Check for updates and the Equalizer APO download: without it the packaged app throws
@@ -358,3 +357,6 @@ tasks.register<JavaExec>("handoverCheck") {
     mainClass.set("io.github.langkurst.ruru.desktop.HandoverCheckKt")
     classpath = sourceSets["main"].runtimeClasspath
 }
+
+// The 3D owl's licence goes inside every installed copy.
+tasks.matching { it.name == "prepareAppResources" }.configureEach { (this as Sync).from(rootProject.file("LICENSE-GOOSE.md")) }

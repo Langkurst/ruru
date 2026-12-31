@@ -20,6 +20,8 @@
     <string name="library_tag_gaming">游戏</string>
     <string name="library_tag_films">电影</string>
     <string name="library_tag_podcasts">播客</string>
+    <string name="library_tag_other">其他</string>
+    <string name="library_music">音乐</string>
     <string name="library_more_from">%1$s 的更多</string>
     <string name="library_more_from_hint">%1$s。查看此人的更多内容</string>
     <string name="library_filter_remove">移除筛选</string>

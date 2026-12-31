@@ -152,7 +152,7 @@ internal fun pressCardButton(action: MediaAction, source: NowPlayingSource?, con
  * headphones' own panel (volume, and buttons when there is no card).
  */
 @Composable
-internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier, playerBar: Boolean = false) {
+internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController, modifier: Modifier = Modifier, playerBar: Boolean = false, volume: Boolean = true) {
     val system = LocalSystemKind.current
     val demo = controller.demo
     val source: NowPlayingSource? = if (demo) NowPlayingHub.demoSource ?: remember { demoNowPlaying() } else NowPlayingHub.source
@@ -178,7 +178,8 @@ internal fun NowPlayingSection(h: HeadphoneState, controller: HeadsetController,
             if (LocalPanelStyle.current == PanelStyle.Section) modifier.padding(horizontal = sectionSide(), vertical = 12.dp) else modifier.padding(horizontal = 4.dp),
         )
     }
-    CompositionLocalProvider(LocalNowPlayingCardShown provides (info != null || playerBar)) { NowPlayingPanel(h, controller) }
+    // [volume] is off where the player bar has the volume and the page shows it on the dial.
+    if (volume) CompositionLocalProvider(LocalNowPlayingCardShown provides (info != null || playerBar)) { NowPlayingPanel(h, controller) }
 }
 
 /** The track demo mode shows (and the snapshots): a made-up song, playing, 1:14 in. */
@@ -473,12 +474,14 @@ internal fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
                 // Read in the draw step only: the bar moves without the card being composed again.
                 .drawBehind {
                     if (flat) {
-                        // A time track of evenly spaced ticks: the ones played in ink-2, the rest in the rest tick colour (3:1 on night).
+                        // A phone's time track is evenly spaced ticks: the ones played in ink-2, the rest in the rest tick colour (3:1 on night).
                         val inset = if (seekable) thumbR else 1.dp.toPx()
                         val left = inset
                         val right = size.width - inset
                         val f = if (seekable && (scrub.grabbed.value || holding)) scrub.fraction.floatValue else NowPlayingMath.progressAt(info, now.value) ?: 0f
-                        val count = ((right - left) / TICK_PITCH_DP.dp.toPx()).toInt().coerceAtLeast(2) + 1
+                        // On a computer the played part is an ember bar with slanted light lines, as on the website.
+                        if (desk) drawPlayed(c, left, right, left + (right - left) * f, 8.dp.toPx())
+                        val count = if (desk) 0 else ((right - left) / TICK_PITCH_DP.dp.toPx()).toInt().coerceAtLeast(2) + 1
                         val tickH = 8.dp.toPx()
                         val y = size.height / 2f
                         val stroke = 1.5.dp.toPx()
@@ -490,7 +493,7 @@ internal fun Progress(info: NowPlayingInfo, onSeek: ((Long) -> Boolean)?) {
                         if (seekable) {
                             val px = left + (right - left) * f
                             val a = thumbAlpha.value
-                            if (a > 0f) drawCircle(c.ink.copy(alpha = c.ink.alpha * a), thumbR * (0.6f + 0.4f * a), Offset(px, y))
+                            if (a > 0f) drawCircle(c.ink.copy(alpha = c.ink.alpha * a), thumbR * (0.6f + 0.4f * a) * (if (desk) 1.2f else 1f), Offset(px, y))
                             // The time under the pointer, in a small ink chip above the ticks (a computer only).
                             val hx = hoverX.floatValue
                             if (desk && hx >= 0f && !scrub.grabbed.value) {

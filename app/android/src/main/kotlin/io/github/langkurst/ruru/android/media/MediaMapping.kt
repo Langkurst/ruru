@@ -12,6 +12,7 @@ internal class MetaFields(
     val displayTitle: String?,
     val displaySubtitle: String?,
     val durationMs: Long,
+    val genre: String? = null,
 )
 
 /** The parts of Android's PlaybackState the card uses. [updatedAtElapsedMs] is on the SystemClock.elapsedRealtime clock. */
@@ -95,6 +96,7 @@ internal object MediaMapping {
             title = title.ifEmpty { artist },
             artist = if (title.isEmpty()) "" else artist,
             album = meta.album.orEmpty().trim(),
+            genre = meta.genre.orEmpty().trim().take(120),
             art = art,
             artKey = artKey,
             status = status,

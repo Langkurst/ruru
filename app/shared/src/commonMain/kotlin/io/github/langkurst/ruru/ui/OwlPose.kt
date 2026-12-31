@@ -10,8 +10,8 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
- * What the owl is doing all the time (docs/DESIGN.md, "Ruru the owl"). The mood sets the eyes, the headphones and the loop it moves in.
- * The numbers come from docs/DESIGN.md ("Ruru the owl"), and the shapes from the design source (art/owl/owl.py).
+ * What the owl is doing all the time (docs/DESIGN.md, "The goose's portrait"). The mood sets the eyes, the headphones and the loop it moves in.
+ * The names are from when it was an owl; `OwlMark.kt` says how a goose shows them.
  */
 enum class OwlMood {
     /** Open eyes, blinks now and then. The default. */
@@ -230,6 +230,28 @@ internal fun blinkPulse(sinceMs: Long): Float = when {
     sinceMs < BLINK_CLOSE_MS -> sinceMs.toFloat() / BLINK_CLOSE_MS
     sinceMs < BLINK_CLOSE_MS + BLINK_OPEN_MS -> 1f - (sinceMs - BLINK_CLOSE_MS).toFloat() / BLINK_OPEN_MS
     else -> 0f
+}
+
+/** How long until the next blink starts, 0 during one. */
+internal fun untilBlinkMs(t: Long): Long {
+    val within = t % blinkCycleMs
+    val blinking = BLINK_CLOSE_MS + BLINK_OPEN_MS
+    // The last blink of a cycle is seen at the start of the next one.
+    if (t >= blinkCycleMs && within < blinking) return 0L
+    var start = 0L
+    for (i in 0 until BLINKS_IN_CYCLE) {
+        start += blinkGapMs(i)
+        if (within in start until start + blinking) return 0L
+        if (start > within) return start - within
+    }
+    return 0L
+}
+
+/** How long the owl in [mood] draws exactly the same picture from [t] on: until its next blink or glance, or 0 for a mood that never holds still. */
+internal fun moodStillForMs(mood: OwlMood, t: Long): Long = when (mood) {
+    OwlMood.Awake -> untilBlinkMs(t)
+    OwlMood.Aware -> minOf(untilBlinkMs(t), max(0L, AWARE_HOLD_MS - t % (AWARE_HOLD_MS + AWARE_MOVE_MS)))
+    else -> 0L
 }
 
 // ---------------------------------------------------------------- reactions

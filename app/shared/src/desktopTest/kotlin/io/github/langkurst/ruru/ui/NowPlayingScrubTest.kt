@@ -67,7 +67,7 @@ class NowPlayingScrubTest {
             return null
         }
         try {
-            repeat(4) { scene.render(clock); clock += 4_166_667L }
+            repeat(4) { scene.render(clock).close(); clock += 4_166_667L }
             return block(scene)
         } finally {
             scene.close()

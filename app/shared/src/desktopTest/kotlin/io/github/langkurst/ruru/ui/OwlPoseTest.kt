@@ -177,6 +177,23 @@ class OwlPoseTest {
         near(0f, moodCrossing(0)); near(1f, moodCrossing(180)); near(1f, moodCrossing(400)); near(0.5f, moodCrossing(90))
     }
 
+    @Test
+    fun `an owl that says it holds still draws one picture until the time it gave`() {
+        for (mood in OwlMood.entries) {
+            var t = 0L
+            var rested = 0L
+            while (t < 60_000) {
+                val still = moodStillForMs(mood, t)
+                if (still <= 0L) { t += 7; continue }
+                val now = owlPose(mood, t)
+                for (later in longArrayOf(1, still / 2, still - 1)) if (later in 1 until still) assertEquals(now, owlPose(mood, t + later), "$mood at $t, $later ms on")
+                rested += still
+                t += still
+            }
+            if (mood == OwlMood.Awake) assertTrue(rested > 55_000, "a plain owl rested only $rested of 60000 ms")
+        }
+    }
+
     // ---- which mood the app shows
 
     private fun mode(i: Int, name: String, preset: Boolean = true) = ListeningMode(i, name, preset, isEditable = !preset, isConfigured = true)
@@ -194,5 +211,20 @@ class OwlPoseTest {
         assertEquals(OwlMood.Awake, owlMoodFor(Phase.Connected, modes, 3), "any other mode is the plain owl")
         assertEquals(OwlMood.Awake, owlMoodFor(Phase.Connected, modes, 4), "a custom mode called Quiet is not Quiet")
         assertEquals(OwlMood.Awake, owlMoodFor(Phase.Connected, modes, null))
+    }
+
+    @Test
+    fun quietRestsBetweenStepsOfItsBreath() {
+        val clock = OwlClock(OwlMood.Quiet)
+        clock.time = 5_000
+        assertEquals(BREATH_STEP_MS, clock.restMs())
+        // At the size by the headphones' name (34 dp, drawn at up to twice that) no step may show: well under a pixel.
+        for (t in 0L..12_000L step 40) {
+            val a = owlPose(OwlMood.Quiet, t).squashY
+            val b = owlPose(OwlMood.Quiet, t + BREATH_STEP_MS).squashY
+            assertTrue(kotlin.math.abs(a - b) * 68f < .15f, "step at $t")
+        }
+        clock.start(OwlReaction.Hop)
+        assertEquals(0L, clock.restMs())
     }
 }

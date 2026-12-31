@@ -7,4 +7,22 @@
     <string name="desktop_music_visuals_hint">Unas líneas lentas cruzan el reproductor mientras suena una canción. No escucha el sonido. Desactivado por defecto.</string>
     <string name="desktop_mini_player">Minirreproductor al minimizar</string>
     <string name="desktop_mini_player_hint">Un reproductor pequeño aparece en la esquina de la pantalla mientras Ruru está minimizado. Nunca toma el foco del teclado.</string>
+    <string name="goose">Ganso</string>
+    <string name="goose_auto">Auto</string>
+    <string name="goose_auto_hint">Escucha y baila de vez en cuando.</string>
+    <string name="goose_full">Baile completo</string>
+    <string name="goose_full_hint">Baila siempre que suena música.</string>
+    <string name="goose_chill">Tranquilo</string>
+    <string name="goose_chill_hint">Se queda por ahí. Sin bailar.</string>
+    <string name="goose_off">No</string>
+    <string name="goose_off_hint">Sin ganso.</string>
+    <string name="goose_about">Si el reproductor indica el género, el baile va a juego. Pulsa el ganso para cambiarlo. No escucha el sonido.</string>
+    <string name="goose_music">Si el reproductor no indica el género, bailar:</string>
+    <string name="goose_press">Hacer bailar al ganso</string>
+    <string name="low_title">Modo para equipos modestos</string>
+    <string name="low_on">Sí</string>
+    <string name="low_auto_hint">Se activa solo cuando este dispositivo no da abasto.</string>
+    <string name="low_auto_now">Activado ahora, porque este dispositivo no daba abasto.</string>
+    <string name="low_on_hint">El ganso se mueve con menos fotogramas y da menos trabajo a este dispositivo.</string>
+    <string name="low_off_hint">El ganso se mueve con toda la fluidez que permite la pantalla, aunque a este dispositivo le cueste.</string>
 </resources>

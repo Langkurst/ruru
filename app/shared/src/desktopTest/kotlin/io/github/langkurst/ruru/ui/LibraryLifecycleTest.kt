@@ -57,7 +57,7 @@ class LibraryLifecycleTest {
             } catch (e: UnsatisfiedLinkError) { println("PROBE skipped no skia"); return }
             try {
                 var t = 0L
-                val frames = { n: Int -> repeat(n) { scene.render(t); t += 50_000_000L } }
+                val frames = { n: Int -> repeat(n) { scene.render(t).close(); t += 50_000_000L } }
                 frames(11)
                 block(model, api, library, scene, frames)
             } finally { scene.close() }

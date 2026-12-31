@@ -5,6 +5,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -82,6 +84,7 @@ import io.github.langkurst.ruru.ui.LightColors
 import io.github.langkurst.ruru.ui.OwlPainter
 import io.github.langkurst.ruru.ui.RuruScreen
 import io.github.langkurst.ruru.ui.RuruTheme
+import io.github.langkurst.ruru.ui.dance.LocalScreenHz
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -127,10 +130,11 @@ fun main(args: Array<String>) {
     // The build's warm-up run only has to draw one frame. It must not read or write any setting, or the
     // window size and "still running" notice it leaves behind would be the owner's first start.
     if ("--warm-up" in args) PrefsRoot.disabled = true
-    // A small settings window draws fine in software: measured on Windows, 125 MB with the window
-    // open against 198 MB on DirectX and 374 MB on OpenGL, and less CPU. Not on macOS: it has no
-    // SOFTWARE_FAST, and the window failed to open there when this was set for every system.
-    if (!os.startsWith("Mac") && System.getProperty("skiko.renderApi") == null) {
+    // The graphics card draws the window (Skiko picks Direct3D, OpenGL or Metal, and falls back to software by itself where
+    // none works). Software was the choice while the window hardly moved; with the dial it is the lag: measured on Windows at
+    // 2560x1440, 240 Hz, 40 frames a second in software against 240 on Direct3D, for about 130 MB more memory. The build's
+    // warm-up run stays in software, as build machines have no graphics card. SKIKO_RENDER_API still overrides this.
+    if ("--warm-up" in args && !os.startsWith("Mac") && System.getProperty("skiko.renderApi") == null) {
         System.setProperty("skiko.renderApi", "SOFTWARE_FAST")
     }
     // A crash on any thread goes into the connection report's log (and stderr, as before), so a bug report shows it.
@@ -371,14 +375,19 @@ private class WindowHost(
         // A different kind of title bar needs a different window, so the window is keyed on it.
         key(kind) {
             val chrome = remember { WindowChromeState(kind, requestClose) }
-            // The remembered window, or the first one: 1100 x 720 or 92% of the screen's work area, centred.
-            val start = resume[0] ?: WindowMemory.defaultBounds(WindowMemory.primaryWorkArea())
+            var screenHz by remember { mutableIntStateOf(Int.MAX_VALUE) }
+            // The remembered window, or the first one: 1240 x 800 or 92% of the screen's work area, centred.
+            val start = resume[0] ?: TEST_PLACE ?: WindowMemory.defaultBounds(WindowMemory.primaryWorkArea())
             val state = rememberWindowState(
                 width = start.width.dp,
                 height = start.height.dp,
                 position = WindowPosition(start.x.dp, start.y.dp),
             )
+            // A test window is shown only once it is told not to take the keyboard. Making it unfocusable instead would cost it its taskbar button,
+            // and Windows then leaves a small strip on the main screen when it is minimised.
+            var ready by remember { mutableStateOf(TEST_PLACE == null) }
             Window(
+                visible = ready,
                 onCloseRequest = requestClose,
                 title = "Ruru",
                 icon = OwlPainter(),
@@ -387,20 +396,28 @@ private class WindowHost(
             ) {
                 window.minimumSize = Dimension(WindowMemory.MIN_WIDTH, WindowMemory.MIN_HEIGHT)
                 DisposableEffect(Unit) {
+                    window.isAutoRequestFocus = TEST_PLACE == null
+                    ready = true
                     frame = window
                     chrome.awt = window
                     val page = (if (darkNow) DarkColors else LightColors).night
                     window.background = java.awt.Color(page.red, page.green, page.blue)
                     if (kind == ChromeKind.Mac) macTitleBar(window)
                     // Last position and size when not maximised, kept for the next start.
-                    var normal = window.bounds
+                    // Before it is on screen the window still says it is at the corner of the main one, so go by where it is about to open.
+                    var normal = if (window.isShowing) window.bounds else java.awt.Rectangle(start.x, start.y, start.width, start.height)
+                    lastPlace = normal
                     // The size the window opened at; a different size afterwards means the person resized it.
                     var openedSize: Dimension? = null
                     var userResized = false
                     val track = object : ComponentAdapter() {
-                        private fun note() {
+                        fun note() {
+                            screenHz = refreshRate(window)
+                            // Some set-ups shrink a minimised window to a small strip and say so before they say it is minimised.
+                            if (window.width < WindowMemory.MIN_WIDTH || window.height < WindowMemory.MIN_HEIGHT) return
                             if (window.isShowing && !chrome.isMaximised && window.extendedState and Frame.ICONIFIED == 0) {
                                 normal = window.bounds
+                                if (screenIndex(normal, java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.map { it.defaultConfiguration.bounds }) != null) lastPlace = normal
                                 val first = openedSize
                                 if (first != null && window.size != first) userResized = true
                             }
@@ -409,6 +426,7 @@ private class WindowHost(
                         override fun componentMoved(e: ComponentEvent) = note()
                     }
                     window.addComponentListener(track)
+                    screenHz = refreshRate(window)
                     // A .ruru-eq or AutoEq file dropped anywhere on the window goes to "Add this profile?"; dragging one over lights the drop zone.
                     val dropper = WindowFileDrop(drops)
                     dropper.attach(window.contentPane)
@@ -434,6 +452,7 @@ private class WindowHost(
                             StartTiming.mark("window shown")
                             drawOwnTitleBar()
                             openedSize = window.size
+                            track.note()
                             bringToFront()
                         }
                     }
@@ -492,13 +511,17 @@ private class WindowHost(
                     // its class archive. Nothing else asks for this.
                     if (exitAfterFirstFrame) onQuit()
                 }
-                RuruTheme(dark = dark, reduceMotion = reduceMotion) {
-                    RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) }
+                // Minimised, nobody sees the window, so nothing in it may move: a scrolling song title alone would keep the whole window drawing.
+                RuruTheme(dark = dark, reduceMotion = reduceMotion || state.isMinimized) {
+                    CompositionLocalProvider(LocalScreenHz provides screenHz) { RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) } }
                 }
             }
-            if (state.isMinimized && MiniPlayerSetting.on) MiniPlayerWindow(model)
+            if (state.isMinimized && MiniPlayerSetting.on) MiniPlayerWindow(model, lastPlace)
         }
     }
+
+    /** Where the window was before it was minimised or maximised, so the mini player opens on the same screen. */
+    private var lastPlace: java.awt.Rectangle? = null
 
     private fun taskbarTips() = kotlinx.coroutines.runBlocking {
         WinTaskbarButtons.Tips(
@@ -510,6 +533,7 @@ private class WindowHost(
     }
 
     private fun bringToFront() = SwingUtilities.invokeLater {
+        if (TEST_PLACE != null) return@invokeLater
         val shown = frame ?: return@invokeLater
         if (shown.extendedState and Frame.ICONIFIED != 0) shown.extendedState = shown.extendedState and Frame.ICONIFIED.inv()
         // Windows only lets a program lift its own window over another program's by making it
@@ -527,6 +551,17 @@ private class WindowHost(
         const val RAISE_HOLD_MS = 400
     }
 }
+
+/** How often the screen the window is on shows a new picture. Not every system says; then the app doesn't hold back. */
+private fun refreshRate(window: java.awt.Window): Int =
+    runCatching { window.graphicsConfiguration.device.displayMode.refreshRate }.getOrDefault(0).takeIf { it >= 30 } ?: Int.MAX_VALUE
+
+/**
+ * For measuring a build on a computer someone is using: RURU_TEST_WINDOW=x,y,width,height opens the window there, and it never takes the
+ * keyboard or comes to the front.
+ */
+private val TEST_PLACE = System.getenv("RURU_TEST_WINDOW")?.split(',')?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.size == 4 }
+    ?.let { (x, y, width, height) -> java.awt.Rectangle(x, y, width, height) }
 
 private val WINDOW_GEOMETRY = WinWindowChrome.Geometry(
     titleBarDp = TitleBarHeight.value.toInt(),

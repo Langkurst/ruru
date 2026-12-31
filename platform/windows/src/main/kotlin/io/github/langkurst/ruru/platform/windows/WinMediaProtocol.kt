@@ -38,6 +38,8 @@ object WinMediaProtocol {
             val durationMs: Long?,
             /** The app takes a new position ("canSeek"); a helper that does not say is taken as one that cannot. */
             val canSeek: Boolean = false,
+            /** The kind of music, when the app says; a helper that does not send it is taken as an app that does not say. */
+            val genre: String = "",
         ) : Line
 
         data class Failure(val message: String) : Line
@@ -82,6 +84,7 @@ object WinMediaProtocol {
                     positionMs = obj.long("pos")?.takeIf { it >= 0 },
                     durationMs = obj.long("dur")?.takeIf { it > 0 },
                     canSeek = obj.bool("canSeek") ?: false,
+                    genre = obj.string("genre").orEmpty().trim().take(120),
                 )
             }
             else -> Line.Unknown
@@ -116,6 +119,7 @@ object WinMediaProtocol {
         canNext = track.canNext,
         canPrevious = track.canPrevious,
         canSeek = track.canSeek && track.durationMs != null && track.positionMs != null,
+        genre = track.genre,
     )
 
     private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.takeIf { it !is JsonNull }?.contentOrNull

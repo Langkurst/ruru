@@ -23,6 +23,8 @@
     <string name="library_tag_gaming">Gry</string>
     <string name="library_tag_films">Filmy</string>
     <string name="library_tag_podcasts">Podcasty</string>
+    <string name="library_tag_other">Inna</string>
+    <string name="library_music">Muzyka</string>
     <string name="library_more_from">Więcej od %1$s</string>
     <string name="library_more_from_hint">%1$s. Pokaż więcej od tej osoby</string>
     <string name="library_filter_remove">Usuń filtr</string>

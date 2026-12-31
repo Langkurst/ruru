@@ -7,4 +7,22 @@
     <string name="desktop_music_visuals_hint">Linhas lentas passam pelo player enquanto uma música toca. Ele não escuta o som. Desativado por padrão.</string>
     <string name="desktop_mini_player">Mini player ao minimizar</string>
     <string name="desktop_mini_player_hint">Um player pequeno fica no canto da tela enquanto o Ruru está minimizado. Ele nunca toma o foco do teclado.</string>
+    <string name="goose">Ganso</string>
+    <string name="goose_auto">Auto</string>
+    <string name="goose_auto_hint">Escuta e dança de vez em quando.</string>
+    <string name="goose_full">Dança completa</string>
+    <string name="goose_full_hint">Dança sempre que toca música.</string>
+    <string name="goose_chill">Tranquilo</string>
+    <string name="goose_chill_hint">Fica por ali. Não dança.</string>
+    <string name="goose_off">Não</string>
+    <string name="goose_off_hint">Sem ganso.</string>
+    <string name="goose_about">Quando o player informa o gênero, a dança combina. Clique no ganso para trocar. Ele não escuta o som.</string>
+    <string name="goose_music">Se o player não informar o gênero, dançar:</string>
+    <string name="goose_press">Fazer o ganso dançar</string>
+    <string name="low_title">Modo para aparelhos modestos</string>
+    <string name="low_on">Ligado</string>
+    <string name="low_auto_hint">Liga sozinho quando este aparelho não dá conta.</string>
+    <string name="low_auto_now">Ligado agora, porque este aparelho não deu conta.</string>
+    <string name="low_on_hint">O ganso se move com menos quadros, o que dá menos trabalho a este aparelho.</string>
+    <string name="low_off_hint">O ganso se move com toda a fluidez que a tela permite, mesmo que este aparelho sofra.</string>
 </resources>

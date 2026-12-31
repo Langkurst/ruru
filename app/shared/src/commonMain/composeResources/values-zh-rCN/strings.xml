@@ -40,12 +40,12 @@
     <string name="volume_of">%1$d / %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">正在查找你的耳机</string>
+    <string name="starting_title">Ruru 正在查找你的耳机</string>
     <string name="starting_body_iphone">Ruru 正在查找这台 iPhone 当前播放声音所用的 Bose 耳机。</string>
     <string name="starting_body_phone">Ruru 会检查与这部手机配对的蓝牙设备。</string>
     <string name="starting_body_computer">Ruru 会检查与这台电脑配对的蓝牙设备。</string>
     <string name="blocked_title">Ruru 暂时看不到你的耳机</string>
-    <string name="none_found_title">没有找到 Bose 耳机</string>
+    <string name="none_found_title">Ruru 找不到你的耳机</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">请先关闭 Bose 应用，再打开耳机</string>
     <string name="firstrun_sub">Ruru 一看到耳机就会自动连接。</string>
@@ -236,8 +236,7 @@
     <string name="page_sound">声音</string>
     <string name="page_about_title">关于 Ruru</string>
     <string name="footer_about">关于</string>
-    <string name="side_version">Ruru %1$s</string>
-    <string name="about_licence">Ruru 免费且开源，采用 MIT 许可证。</string>
+    <string name="about_licence">Ruru 免费，代码以 MIT 许可证开源。3D 大鹅、它的舞蹈和服装另有许可证。</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">页面</string>
     <string name="page_night">夜间</string>
@@ -276,7 +275,7 @@
     <string name="tray_tip_battery_charging">电量 %1$d%，充电中</string>
     <string name="tray_tip_connecting">Ruru：正在连接 %1$s</string>
     <string name="tray_tip_failed">Ruru：无法连接</string>
-    <string name="tray_tip_none">Ruru：没有已连接的耳机</string>
+    <string name="tray_tip_none">Ruru 睡着了：没有已连接的耳机</string>
     <string name="tray_status_none">没有已连接的耳机</string>
     <string name="tray_status_unsupported">此系统暂不支持</string>
     <string name="notice_charged_title">已充满</string>

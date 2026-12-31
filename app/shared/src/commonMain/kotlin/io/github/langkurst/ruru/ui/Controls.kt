@@ -188,7 +188,7 @@ fun Panel(
     val c = Ruru.colors
     val desk = LocalDesk.current
     if (LocalPanelStyle.current == PanelStyle.Section) {
-        // A flat section of a pane: no box, a hairline above it, the title as a small uppercase label (docs/DESIGN.md, "The Sound page").
+        // A flat section of a pane: no box, a hairline above it, the title as a small label (docs/DESIGN.md, "The Sound page").
         Column(
             modifier
                 .fillMaxWidth()
@@ -211,12 +211,12 @@ fun Panel(
         return
     }
     Column(
-        modifier
+        (if (desk) modifier.fillMaxWidth().deskCard(c).padding(20.dp) else modifier
             .fillMaxWidth()
             .clip(Shapes.Panel)
             .background(c.bough)
             .border(1.dp, c.line, Shapes.Panel)
-            .padding(horizontal = 16.dp, vertical = if (desk) 16.dp else 14.dp),
+            .padding(horizontal = 16.dp, vertical = 14.dp)),
     ) {
         if (title != null) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -240,8 +240,8 @@ internal val SectionContentMaxWidth = 720.dp
 @Composable
 internal fun panelGap(): Dp = if (LocalPanelStyle.current == PanelStyle.Section) 0.dp else 16.dp
 
-/** A cap on the width of a card; a flat section is as wide as its pane (its content stops at [SectionContentMaxWidth] by itself). */
-internal fun Modifier.cardMaxWidth(max: Dp): Modifier = composed { if (LocalPanelStyle.current == PanelStyle.Section) this else widthIn(max = max) }
+/** A cap on the width of a card. The cards of a computer page are all as wide as the page, and a flat section is as wide as its pane (its content stops at [SectionContentMaxWidth] by itself). */
+internal fun Modifier.cardMaxWidth(max: Dp): Modifier = composed { if (LocalPanelStyle.current == PanelStyle.Section || LocalDesk.current) this else widthIn(max = max) }
 
 /** A hint is a sentence to read, so its lines stop at a comfortable length however wide the panel is. */
 internal val HintMaxWidth = 460.dp
@@ -277,9 +277,9 @@ fun Toggle(checked: Boolean, onChange: (Boolean) -> Unit, label: String, enabled
     val interaction = remember { MutableInteractionSource() }
     // Both are read while drawing (the thumb through a graphics layer), so a flip repaints the switch and composes nothing.
     val slide = animateFloatAsState(if (checked) 1f else 0f, moveSpec())
-    val track = animateColorAsState(if (checked) c.ink else c.bark, hoverSpec())
+    val track = animateColorAsState(if (checked) c.eye else c.bark, hoverSpec())
     val edge = animateColorAsState(if (checked) Color.Transparent else c.line, hoverSpec())
-    val thumb = animateColorAsState(if (checked) c.night else c.ink3, hoverSpec())
+    val thumb = animateColorAsState(if (checked) c.onEye else c.ink3, hoverSpec())
     // While pressed the thumb widens by a fifth, towards the middle of the track, and settles as it travels (the snap spring does not pass full size).
     val pressedNow by interaction.collectIsPressedAsState()
     val stretch = animateFloatAsState(if (pressedNow && enabled && !LocalReduceMotion.current) 1.2f else 1f, Motion.snap())
@@ -529,8 +529,8 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
     val index = options.indexOfFirst { it.first == selected }
     // In a flat pane section the control is only as wide as its words, with small corners, as in the Cursor-style mock-up.
     val flat = LocalPanelStyle.current == PanelStyle.Section
-    val outer = if (flat) RoundedCornerShape(6.dp) else Shapes.Pill
-    val inner = if (flat) RoundedCornerShape(4.dp) else Shapes.Pill
+    val outer = if (flat) RoundedCornerShape(6.dp) else if (LocalDesk.current) RoundedCornerShape(11.dp) else Shapes.Pill
+    val inner = if (flat) RoundedCornerShape(4.dp) else if (LocalDesk.current) Shapes.Button else Shapes.Pill
     Box(
         Modifier
             .then(if (flat) Modifier.width(IntrinsicSize.Max) else Modifier.fillMaxWidth())
@@ -568,9 +568,10 @@ fun <T> Segmented(options: List<Pair<T, String>>, selected: T?, onSelect: (T) ->
         }
         val fill = c.bark
         val edge = c.line
+        val desk = LocalDesk.current
         Box(
             Modifier.fillMaxSize().drawBehind {
-                val corner = CornerRadius(if (flat) 4.dp.toPx() else size.height / 2f)
+                val corner = CornerRadius(if (flat) 4.dp.toPx() else if (desk) 8.dp.toPx() else size.height / 2f)
                 fun block(left: Float, right: Float, alpha: Float) {
                     if (alpha <= 0f) return
                     drawRoundRect(fill.copy(alpha = fill.alpha * alpha), Offset(left, 0f), Size(right - left, size.height), corner)
@@ -744,7 +745,7 @@ fun QuietButton(
     val hold = rememberHold()
     // In a flat pane section the button is the outlined one of the Sound page: no fill, a 1px line, 6dp corners, small ink-3 text that turns ink on hover.
     val flat = LocalPanelStyle.current == PanelStyle.Section
-    val shape = if (flat) RoundedCornerShape(6.dp) else Shapes.Pill
+    val shape = if (flat) RoundedCornerShape(6.dp) else if (LocalDesk.current) Shapes.Button else Shapes.Pill
     val tinted = c.ink.copy(alpha = 0.06f).compositeOver(c.bark)
     val bg = animateColorAsState(
         if (flat) (if ((hovered || pressed) && enabled) c.hover else Color.Transparent) else if ((hovered || pressed) && enabled) tinted else c.bark,
@@ -793,7 +794,7 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     val interaction = remember { MutableInteractionSource() }
     val hovered by interaction.collectIsHoveredAsState()
     val pressed by interaction.collectIsPressedAsState()
-    val shape = if (LocalPanelStyle.current == PanelStyle.Section) RoundedCornerShape(6.dp) else Shapes.Pill
+    val shape = if (LocalPanelStyle.current == PanelStyle.Section) RoundedCornerShape(6.dp) else if (LocalDesk.current) Shapes.Button else Shapes.Pill
     val fill = animateColorAsState(
         if (!enabled) c.ink4 else if (pressed) c.ink.copy(alpha = 0.78f) else if (hovered) c.ink.copy(alpha = 0.88f) else c.ink,
         hoverSpec(),

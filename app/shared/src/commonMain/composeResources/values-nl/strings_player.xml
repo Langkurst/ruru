@@ -7,4 +7,22 @@
     <string name="desktop_music_visuals_hint">Langzame lijnen glijden over de speler terwijl een nummer speelt. Er wordt niet naar het geluid geluisterd. Standaard uit.</string>
     <string name="desktop_mini_player">Minispeler bij minimaliseren</string>
     <string name="desktop_mini_player_hint">Een kleine speler staat in de hoek van het scherm zolang Ruru geminimaliseerd is. Hij neemt nooit de toetsenbordfocus over.</string>
+    <string name="goose">Gans</string>
+    <string name="goose_auto">Auto</string>
+    <string name="goose_auto_hint">Luistert mee en danst af en toe.</string>
+    <string name="goose_full">Volop dansen</string>
+    <string name="goose_full_hint">Danst zolang er muziek speelt.</string>
+    <string name="goose_chill">Rustig</string>
+    <string name="goose_chill_hint">Staat er maar wat. Danst niet.</string>
+    <string name="goose_off">Uit</string>
+    <string name="goose_off_hint">Geen gans.</string>
+    <string name="goose_about">Als de speler het genre doorgeeft, past de dans erbij. Klik op de gans voor een andere. Er wordt niet naar het geluid geluisterd.</string>
+    <string name="goose_music">Als de speler het genre niet doorgeeft, dansen op:</string>
+    <string name="goose_press">De gans laten dansen</string>
+    <string name="low_title">Modus voor trage apparaten</string>
+    <string name="low_on">Aan</string>
+    <string name="low_auto_hint">Gaat vanzelf aan als dit apparaat het niet bijhoudt.</string>
+    <string name="low_auto_now">Nu aan, omdat dit apparaat het niet bijhield.</string>
+    <string name="low_on_hint">De gans beweegt met minder beelden, dat is minder werk voor dit apparaat.</string>
+    <string name="low_off_hint">De gans beweegt zo vloeiend als het scherm toelaat, ook als dit apparaat moeite heeft.</string>
 </resources>

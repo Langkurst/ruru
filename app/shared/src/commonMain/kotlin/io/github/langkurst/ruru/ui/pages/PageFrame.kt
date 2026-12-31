@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -21,6 +22,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -33,6 +35,8 @@ import io.github.langkurst.ruru.ui.LocalPaneWidth
 import io.github.langkurst.ruru.ui.LocalPanelStyle
 import io.github.langkurst.ruru.ui.MessageBar
 import io.github.langkurst.ruru.ui.Panel
+import io.github.langkurst.ruru.ui.CardGap
+import io.github.langkurst.ruru.ui.DeskMargin
 import io.github.langkurst.ruru.ui.PaneHeader
 import io.github.langkurst.ruru.ui.cardMaxWidth
 import io.github.langkurst.ruru.ui.PanelStyle
@@ -43,10 +47,13 @@ import io.github.langkurst.ruru.ui.text
 import io.github.langkurst.ruru.ui.res.*
 import org.jetbrains.compose.resources.stringResource
 
+/** The widest the cards of a computer page get. */
+internal val PageMaxWidth = 940.dp
+
 /**
- * A page: one flat pane. A [PaneHeader] with the page's title (and [headerEnd] at its end), then a body in which every [Panel] is a flat section with a hairline
- * above it (the [PanelStyle.Section] look). On a computer the body scrolls in the page; on a phone the tab's own column scrolls it, and the header is 48dp
- * with a 17sp title. There is no page title in the body and no lead sentence.
+ * A page. On a computer: its title in big letters (and [headerEnd] at its end), then every [Panel] as a card, all scrolling together. On a phone: one flat
+ * pane, a 48dp [PaneHeader] with a 17sp title and every [Panel] a flat section with a hairline above it (the [PanelStyle.Section] look); the tab's own
+ * column scrolls it. There is no lead sentence.
  */
 @Composable
 internal fun PageFrame(
@@ -58,23 +65,21 @@ internal fun PageFrame(
 ) {
     val c = Ruru.colors
     if (LocalDesk.current) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(c.night)) {
-          CompositionLocalProvider(LocalPaneWidth provides maxWidth) {
-            Column(Modifier.fillMaxSize()) {
-            PaneHeader(title, startPad = 20.dp, end = headerEnd ?: {})
-            Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-                val message = state.message
-                if (message != null) {
-                    Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 16.dp)) { MessageBar(message.text(), controller::dismissMessage) }
-                }
-                CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section) {
-                    // Each section draws a hairline above itself; the first one is moved up under the header's own hairline so the two are one line.
-                    // The sections rise in together when the page opens (the content is one block here, so it streams as index 0).
-                    Column(Modifier.fillMaxWidth().offset(y = if (message == null) (-1).dp else 0.dp).streamIn(0)) { content() }
+        // The page's name in big letters, then its panels as cards. On a wide window they keep a width that reads well, in the middle.
+        Column(Modifier.fillMaxSize().background(c.night).verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            BoxWithConstraints(Modifier.widthIn(max = PageMaxWidth).fillMaxWidth().padding(horizontal = DeskMargin)) {
+                CompositionLocalProvider(LocalPaneWidth provides maxWidth) {
+                    Column(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = DeskMargin)) {
+                        Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 4.dp, end = 4.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Txt(title, Ruru.type.big, c.ink, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
+                            headerEnd?.invoke(this)
+                        }
+                        state.message?.let { Box(Modifier.fillMaxWidth().padding(bottom = CardGap)) { MessageBar(it.text(), controller::dismissMessage) } }
+                        // The cards rise in together when the page opens (the content is one block here, so it streams as index 0).
+                        Column(Modifier.fillMaxWidth().streamIn(0), verticalArrangement = Arrangement.spacedBy(CardGap)) { content() }
+                    }
                 }
             }
-            }
-          }
         }
     } else {
         // A phone: the same flat pane. The tab's column (see RuruScreen) scrolls and provides the section style and the pane's width.

@@ -7,4 +7,22 @@
     <string name="desktop_music_visuals_hint">곡이 재생되는 동안 플레이어 위로 느린 선이 흐릅니다. 소리를 듣지는 않습니다. 기본값은 꺼짐입니다.</string>
     <string name="desktop_mini_player">최소화 시 미니 플레이어</string>
     <string name="desktop_mini_player_hint">Ruru를 최소화하면 화면 구석에 작은 플레이어가 나타납니다. 키보드 포커스를 가져가지 않습니다.</string>
+    <string name="goose">거위</string>
+    <string name="goose_auto">자동</string>
+    <string name="goose_auto_hint">음악을 듣다가 가끔 춤을 춥니다.</string>
+    <string name="goose_full">계속 춤추기</string>
+    <string name="goose_full_hint">음악이 나오는 동안 계속 춤춥니다.</string>
+    <string name="goose_chill">느긋하게</string>
+    <string name="goose_chill_hint">그냥 서 있습니다. 춤추지 않습니다.</string>
+    <string name="goose_off">끔</string>
+    <string name="goose_off_hint">거위 없음.</string>
+    <string name="goose_about">플레이어가 장르를 알려 주면 어울리는 춤을 춥니다. 거위를 누르면 춤이 바뀝니다. 소리를 듣지는 않습니다.</string>
+    <string name="goose_music">플레이어가 장르를 알려 주지 않으면 이 음악에 맞춰 춤추기:</string>
+    <string name="goose_press">거위 춤추게 하기</string>
+    <string name="low_title">저사양 모드</string>
+    <string name="low_on">켜기</string>
+    <string name="low_auto_hint">이 기기가 따라가지 못하면 저절로 켜집니다.</string>
+    <string name="low_auto_now">이 기기가 따라가지 못해 지금 켜져 있습니다.</string>
+    <string name="low_on_hint">거위가 더 적은 프레임으로 움직여 이 기기의 부담을 줄입니다.</string>
+    <string name="low_off_hint">이 기기에 부담이 되더라도 화면이 허용하는 만큼 부드럽게 움직입니다.</string>
 </resources>

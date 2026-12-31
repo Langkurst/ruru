@@ -76,6 +76,7 @@ internal object MprisMapping {
             title = title.ifEmpty { artists.first() },
             artist = if (title.isEmpty()) "" else artists.joinToString(", "),
             album = text(meta["xesam:album"]).trim(),
+            genre = strings(meta["xesam:genre"]).joinToString(", ") { it.trim() }.take(120),
             art = art,
             artKey = artKey,
             status = status,

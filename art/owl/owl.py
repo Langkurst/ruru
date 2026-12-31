@@ -17,7 +17,7 @@ Usage:  python art/owl/owl.py            write everything except the AniCraft do
 
 The small owl (drawn at 40 px or less) leaves out the crown speckles, chest chevrons, wing spots, the second glint
 and the band highlight, and draws eye lines and brows 1.5 times as thick.
-Raster icons (png, ico, icns, iOS, Windows setup picture, website pngs) are made from these SVGs by art/owl/icons.py.
+The app's icons are the goose now: art/goose/icons.py.
 """
 import json
 import math
@@ -564,14 +564,11 @@ def write_anicraft(target):
 # ---------------------------------------------------------------- run
 
 def outputs():
-    big, small = static_svg("awake", False), static_svg("awake", True)
+    """The website's owl only: the app's icons are the goose now (art/goose/icons.py)."""
+    small = static_svg("awake", True)
     return {
-        ROOT / "art/ruru.svg": big,
-        ROOT / "art/ruru-small.svg": small,
         ROOT / "art/web/favicon.svg": small,
         ROOT / "site/img/favicon.svg": small,
-        ROOT / "app/android/src/main/res/drawable/ic_launcher_foreground.xml": android_foreground(),
-        ROOT / "app/android/src/main/res/drawable/ic_launcher_monochrome.xml": android_monochrome(),
     }
 
 

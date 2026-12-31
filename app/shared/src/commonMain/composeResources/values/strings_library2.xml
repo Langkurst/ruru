@@ -21,6 +21,8 @@
     <string name="library_tag_gaming">Gaming</string>
     <string name="library_tag_films">Films</string>
     <string name="library_tag_podcasts">Podcasts</string>
+    <string name="library_tag_other">Other</string>
+    <string name="library_music">Music</string>
     <string name="library_more_from">More from %1$s</string>
     <string name="library_more_from_hint">%1$s. Show more from this person</string>
     <string name="library_filter_remove">Remove filter</string>
@@ -48,7 +50,7 @@
     <string name="library_reason_spam">Spam</string>
     <string name="library_notice_link">Link copied</string>
     <string name="library_notice_code">Code copied</string>
-    <string name="library_notice_reported">Thanks. We'll take a look.</string>
+    <string name="library_notice_reported">Thanks. I'll take a look.</string>
     <string name="library_notice_report_failed">That report didn't go through. Try again.</string>
     <string name="library_notice_hidden">Hidden for you</string>
     <string name="library_undo">Undo</string>

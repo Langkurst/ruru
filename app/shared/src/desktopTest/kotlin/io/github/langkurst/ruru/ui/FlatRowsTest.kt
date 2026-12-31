@@ -43,7 +43,7 @@ class FlatRowsTest {
             return null
         }
         try {
-            scene.render(0L)
+            scene.render(0L).close()
         } finally {
             scene.close()
         }
@@ -98,7 +98,7 @@ class FlatRowsTest {
             return null
         }
         try {
-            scene.render(0L)
+            scene.render(0L).close()
         } finally {
             scene.close()
         }
@@ -128,7 +128,7 @@ class FlatRowsTest {
             return null
         }
         try {
-            scene.render(0L)
+            scene.render(0L).close()
         } finally {
             scene.close()
         }

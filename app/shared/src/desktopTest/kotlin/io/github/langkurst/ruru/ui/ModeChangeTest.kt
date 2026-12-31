@@ -158,7 +158,7 @@ class ModeChangeTest {
                         RuruTheme(dark = true, reduceMotion = true) {
                             CompositionLocalProvider(LocalDesk provides true) { ModesPanel(headset, controller, change = change) }
                         }
-                    }.also { for (i in 0..4) it.render(i * 50_000_000L) }
+                    }.also { for (i in 0..4) it.render(i * 50_000_000L).close() }
                 } catch (e: UnsatisfiedLinkError) {
                     println("skipped: no native Skia here (${e.message})")
                     null
@@ -175,7 +175,7 @@ class ModeChangeTest {
     @Test
     fun `a chosen mode shows Switching until the headphones report it, then the activity line appears`() = withList { scene, onUi, report ->
         var t = 300_000_000L
-        fun frames(n: Int = 3) = onUi { repeat(n) { scene.render(t); t += 50_000_000L } }
+        fun frames(n: Int = 3) = onUi { repeat(n) { scene.render(t).close(); t += 50_000_000L } }
         fun tap(label: String) = onUi { press(scene, label) }
         fun shown() = onUi { texts(scene) }
         frames()
@@ -201,7 +201,7 @@ class ModeChangeTest {
     @Test
     fun `with no answer the row goes back by itself and nothing is said`() = withList(timeoutMs = 250L) { scene, onUi, _ ->
         var t = 300_000_000L
-        fun frames(n: Int = 3) = onUi { repeat(n) { scene.render(t); t += 50_000_000L } }
+        fun frames(n: Int = 3) = onUi { repeat(n) { scene.render(t).close(); t += 50_000_000L } }
         fun tap(label: String) = onUi { press(scene, label) }
         fun shown() = onUi { texts(scene) }
         tap("Immersion")

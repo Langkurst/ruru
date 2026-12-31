@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -53,6 +54,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.langkurst.ruru.app.AppState
@@ -65,14 +67,16 @@ import io.github.langkurst.ruru.ui.res.*
 import org.jetbrains.compose.resources.stringResource
 
 /*
- * The wide Sound page (docs/DESIGN.md, "The Sound page"): two flat panes side by side. A list pane (300dp, on bough) holds the listening
- * modes; the detail pane fills the rest and holds what the headphones are doing now: the song, the volume, the noise settings, the
- * equaliser and the maker's own sound controls, as flat sections with a hairline between them. Nothing here sends anything itself:
- * it calls the same controller functions the single column's panels call, and it keeps [ModeChange] working as it does there.
+ * The wide Sound page (docs/DESIGN.md, "The Sound page"): cards on the night. Ruru on the noise dial and the listening modes at the top, then the
+ * equaliser beside Wind Block and Immersive Audio, then the maker's own sound controls. Nothing here sends anything itself: it calls the same
+ * controller functions the single column's panels call, and it keeps [ModeChange] working as it does there.
  */
 
-/** The width of the list pane, hairline included. */
-private val ListPaneWidth = 300.dp
+/** From this width the cards stand two to a row. */
+private val TwoColumns = 760.dp
+
+/** From this width there are three: the dial, the modes over the noise extras, and the equaliser. */
+private val ThreeColumns = 1120.dp
 
 /** The height of both panes' headers, hairline included. */
 internal val PaneHeaderHeight = 42.dp
@@ -85,73 +89,19 @@ internal fun SoundPanes(state: AppState, controller: HeadsetController, onOpenEq
     val h = state.headset
     val caps = h.capabilities
     val hasModes = caps.listeningModes && h.modes.isNotEmpty()
-    val shown = h.modes.filter { !it.isEmptySlot() || it.index == h.currentModeIndex }
+    val tiles = h.modes.filter { !it.isEmptySlot() || it.index == h.currentModeIndex }.sortedBy { !it.isPreset }
     val freeSlot = h.modes.firstOrNull { it.isEditable && it.isEmptySlot() }
     val current = h.modes.firstOrNull { it.index == h.currentModeIndex }
     val change = remember { ModeChange() }
-    // Both panes use these: the list pane shows the editor and the confirm, the detail header opens them.
     var adding by remember { mutableStateOf(false) }
     var confirmRemove by remember(h.currentModeIndex) { mutableStateOf(false) }
     val pendingMode = change.pending?.let { i -> h.modes.firstOrNull { it.index == i } }
     change.Watch(h.currentModeIndex, pendingMode?.let { modeName(it) })
     val canAdd = caps.editableModes && freeSlot != null
     val canRemove = caps.editableModes && current != null && !current.isPreset && current.isEditable
-    Row(modifier.fillMaxSize()) {
-        if (hasModes) {
-            ModesPane(
-                shown,
-                h.currentModeIndex,
-                change,
-                controller,
-                stars = caps.favoriteModes,
-                canAdd = canAdd,
-                adding = adding && freeSlot != null,
-                onAdd = { adding = true; confirmRemove = false },
-                onSaveNew = { name ->
-                    if (freeSlot != null) controller.saveMode(freeSlot.index, name, h.noise ?: NoiseSettings())
-                    adding = false
-                },
-                onCancelAdd = { adding = false },
-            )
-        }
-        DetailPane(
-            state,
-            controller,
-            Modifier.weight(1f),
-            title = if (hasModes && current != null) modeName(current) else stringResource(Res.string.page_sound),
-            preset = hasModes && current?.isPreset == true,
-            canMake = hasModes && canAdd,
-            canRemove = hasModes && canRemove,
-            onMake = { adding = true; confirmRemove = false },
-            onRemove = { confirmRemove = true; adding = false },
-            onRemoveNow = { current?.let { controller.removeMode(it.index); confirmRemove = false } },
-            confirmRemove = if (confirmRemove && current != null) current else null,
-            onConfirmRemove = { m -> controller.removeMode(m.index); confirmRemove = false },
-            onCancelRemove = { confirmRemove = false },
-            confirmed = change.confirmed,
-            switchingTo = pendingMode?.let { modeName(it) },
-            onOpenEqualiser = onOpenEqualiser,
-        )
-    }
-}
-
-// ---------------------------------------------------------------- list pane
-
-@Composable
-private fun ModesPane(
-    modes: List<ListeningMode>,
-    currentIndex: Int?,
-    change: ModeChange,
-    controller: HeadsetController,
-    stars: Boolean,
-    canAdd: Boolean,
-    adding: Boolean,
-    onAdd: () -> Unit,
-    onSaveNew: (String) -> Unit,
-    onCancelAdd: () -> Unit,
-) {
-    val c = Ruru.colors
-    // The editor opens below the list; when the list is taller than the pane, it is scrolled into view.
+    val noise = h.noise?.takeIf { caps.noiseCancelling }
+    val headerSaysIt = hasModes && current?.isPreset == true
+    // The editor opens at the foot of the modes card; when the window is too low for it, it is scrolled into view.
     val editorInView = remember { BringIntoViewRequester() }
     LaunchedEffect(adding) {
         if (adding) {
@@ -159,33 +109,78 @@ private fun ModesPane(
             editorInView.bringIntoView()
         }
     }
-    Column(
-        Modifier
-            .width(ListPaneWidth)
-            .fillMaxHeight()
-            .background(c.bough)
-            .drawBehind { drawRect(c.line, Offset(size.width - 1.dp.toPx(), 0f), Size(1.dp.toPx(), size.height)) },
-    ) {
-        PaneHeader(stringResource(Res.string.page_sound), startPad = 14.dp) {
-            if (canAdd && !adding) OutlinePill("+ " + stringResource(Res.string.sound_add_mode_short), onAdd)
-        }
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 12.dp)) {
-            val builtIn = modes.filter { it.isPreset }
-            val yours = modes.filter { !it.isPreset }
-            if (builtIn.isNotEmpty()) {
-                GroupLabel(stringResource(Res.string.sound_group_built_in), builtIn.size, Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp))
-                ModeRows(builtIn, currentIndex, change, controller, stars)
-            }
-            if (yours.isNotEmpty()) {
-                GroupLabel(stringResource(Res.string.sound_group_yours), yours.size, Modifier.padding(start = 16.dp, top = 12.dp, bottom = 6.dp))
-                ModeRows(yours, currentIndex, change, controller, stars)
-            }
-            if (adding) {
-                Column(Modifier.bringIntoViewRequester(editorInView).padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-                    NewModeEditor(onSave = onSaveNew, onCancel = onCancelAdd)
+
+    val dial: (@Composable (Modifier) -> Unit)? = if (noise == null && !hasVolume(h)) null else { m -> DialCard(state, noise, controller, m) }
+    val modes: (@Composable (Modifier, Boolean, Int) -> Unit)? = if (!hasModes) null else { m, fill, columns ->
+        ModesCard(
+            tiles, current, change, controller,
+            stars = caps.favoriteModes,
+            canAdd = canAdd,
+            canRemove = canRemove,
+            adding = adding && freeSlot != null,
+            onAdd = { adding = true; confirmRemove = false },
+            onSaveNew = { name ->
+                if (freeSlot != null) controller.saveMode(freeSlot.index, name, h.noise ?: NoiseSettings())
+                adding = false
+            },
+            onCancelAdd = { adding = false },
+            onRemove = { confirmRemove = true; adding = false },
+            // Holding Remove removes the mode without the question.
+            onRemoveNow = { current?.let { controller.removeMode(it.index); confirmRemove = false } },
+            editor = Modifier.bringIntoViewRequester(editorInView),
+            modifier = m,
+            fill = fill,
+            columns = columns,
+            confirm = if (!confirmRemove || current == null) null else {
+                { RemoveConfirm(current, { controller.removeMode(it.index); confirmRemove = false }, { confirmRemove = false }) }
+            },
+        )
+    }
+    val equaliser: (@Composable (Modifier) -> Unit)? = h.eq?.let { eq -> { m -> EqCard(h, eq, h.eqRange ?: -10..10, controller, onOpenEqualiser, m) } }
+    val extras: (@Composable (Modifier) -> Unit)? = noise?.takeIf { hasNoiseExtras(h, headerSaysIt) }?.let { n -> { m -> NoiseCard(h, n, controller, headerSaysIt, m) } }
+
+    Column(modifier.fillMaxSize().background(Ruru.colors.night)) {
+        StatusStrip(state, pendingMode?.let { modeName(it) })
+        BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
+            val room = DpSize(maxWidth, maxHeight)
+            Column(
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = DeskMargin, vertical = CardGap),
+                verticalArrangement = Arrangement.spacedBy(CardGap),
+            ) {
+                state.message?.let { MessageBar(it.text(), controller::dismissMessage) }
+                NowPlayingSection(h, controller, playerBar = true, volume = false)
+                if (room.width >= ThreeColumns && dial != null && modes != null && equaliser != null) {
+                    Row(Modifier.fillMaxWidth().heightIn(min = (room.height - CardGap * 2).coerceIn(460.dp, 760.dp)).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
+                        dial(Modifier.weight(1.22f).fillMaxHeight())
+                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(CardGap)) {
+                            modes(Modifier.fillMaxWidth().weight(1f), true, 2)
+                            extras?.invoke(Modifier.fillMaxWidth())
+                        }
+                        equaliser(Modifier.weight(0.86f).fillMaxHeight())
+                    }
+                } else {
+                    val two = room.width >= TwoColumns
+                    val low = (room.height * 0.58f).coerceIn(360.dp, 560.dp)
+                    Cards(dial, modes?.let { card -> { m -> card(m, two && dial != null, 3) } }, two, low, 1.08f)
+                    Cards(equaliser, extras, two, 330.dp, 1.08f)
                 }
+                BrandControlsPanel(h, ControlCategory.SOUND, controller)
             }
         }
+    }
+}
+
+/** Two cards side by side, both as high as the taller one and at least [low]; under each other in a narrow window. A card that is missing leaves its room to the other. */
+@Composable
+private fun Cards(first: (@Composable (Modifier) -> Unit)?, second: (@Composable (Modifier) -> Unit)?, two: Boolean, low: Dp, share: Float) {
+    if (two && first != null && second != null) {
+        Row(Modifier.fillMaxWidth().heightIn(min = low).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(CardGap)) {
+            first(Modifier.weight(share).fillMaxHeight())
+            second(Modifier.weight(1f).fillMaxHeight())
+        }
+    } else {
+        first?.invoke(Modifier.fillMaxWidth().height(maxOf(low, 360.dp)))
+        second?.invoke(Modifier.fillMaxWidth())
     }
 }
 
@@ -233,80 +228,14 @@ internal fun ModeRows(
     }
 }
 
-// ---------------------------------------------------------------- detail pane
-
-@Composable
-private fun DetailPane(
-    state: AppState,
-    controller: HeadsetController,
-    modifier: Modifier,
-    title: String,
-    preset: Boolean,
-    canMake: Boolean,
-    canRemove: Boolean,
-    onMake: () -> Unit,
-    onRemove: () -> Unit,
-    /** Holding Remove removes the mode without the question. */
-    onRemoveNow: () -> Unit,
-    confirmRemove: ListeningMode?,
-    onConfirmRemove: (ListeningMode) -> Unit,
-    onCancelRemove: () -> Unit,
-    confirmed: ConfirmedMode?,
-    /** The name of the mode the person chose and the headphones have not said they are in yet, or null. */
-    switchingTo: String?,
-    onOpenEqualiser: (() -> Unit)?,
-) {
-    val c = Ruru.colors
-    val h = state.headset
-    val caps = h.capabilities
-    val noise = h.noise?.takeIf { caps.noiseCancelling }
-    BoxWithConstraints(modifier.fillMaxHeight().background(c.night)) {
-      CompositionLocalProvider(LocalPaneWidth provides maxWidth) {
-    Column(Modifier.fillMaxSize()) {
-        StatusStrip(state, switchingTo)
-        PaneHeader(title, startPad = 20.dp, chip = if (preset) stringResource(Res.string.sound_group_built_in) else null) {
-            if (preset) {
-                // The sentence gives way first (it is cut short, then gone); the link to make an own mode keeps its width.
-                Txt(stringResource(Res.string.sound_cant_change), Ruru.type.small, c.ink3, Modifier.weight(1f, fill = false), maxLines = 1)
-                if (canMake) {
-                    Spacer(Modifier.width(6.dp))
-                    AccentLink(stringResource(Res.string.sound_make_own), onMake)
-                }
-            } else if (canRemove) {
-                OutlinePill(stringResource(Res.string.action_remove), onRemove, onHold = onRemoveNow)
-            }
-        }
-        // Right under the button that asked: one line, then Remove and Cancel.
-        if (confirmRemove != null) CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section) { RemoveConfirm(confirmRemove, onConfirmRemove, onCancelRemove) }
-        Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) {
-            state.message?.let {
-                Box(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 16.dp)) { MessageBar(it.text(), controller::dismissMessage) }
-            }
-            CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section) {
-                // Each section draws a hairline above itself; the first one is moved up under the header's own hairline so the two are one line.
-                Column(Modifier.fillMaxWidth().offset(y = (-1).dp)) {
-                    NowPlayingSection(h, controller, playerBar = true)
-                    if (noise != null) NoisePanel(h, noise, controller)
-                    h.eq?.let { EqPanel(it, h.eqRange ?: -10..10, controller, identity = profileIdentity(h), onOpenEqualiser = onOpenEqualiser) }
-                    BrandControlsPanel(h, ControlCategory.SOUND, controller)
-                }
-            }
-        }
-        if (confirmed != null) ConfirmedLine(confirmed)
-    }
-      }
-    }
-}
-
-/** The question under the detail header before an own mode is removed; it has its own hairline under it, which the first section's line sits on. */
+/** The question in the modes card before one of the person's own modes is removed. */
 @Composable
 private fun RemoveConfirm(mode: ListeningMode, onRemove: (ListeningMode) -> Unit, onCancel: () -> Unit) {
     val c = Ruru.colors
     Row(
         Modifier
             .fillMaxWidth()
-            .drawBehind { drawRect(c.lineSoft, Offset(0f, size.height - 1.dp.toPx()), Size(size.width, 1.dp.toPx())) }
-            .padding(horizontal = 20.dp, vertical = 8.dp)
+            .padding(horizontal = 6.dp, vertical = 8.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -352,7 +281,7 @@ internal fun rememberFocusBack(asking: Boolean): androidx.compose.ui.focus.Focus
 
 /** "Quiet confirmed by the headphones" and how long it took, pinned to the bottom of the detail pane over a hairline. */
 @Composable
-private fun ConfirmedLine(confirmed: ConfirmedMode) {
+internal fun ConfirmedLine(confirmed: ConfirmedMode) {
     val c = Ruru.colors
     val text = stringResource(Res.string.mode_confirmed, confirmed.name)
     val figure = stringResource(Res.string.seconds_short, secondsText(confirmed.millis, stringResource(Res.string.transfer_decimal)))

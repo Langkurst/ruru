@@ -250,7 +250,7 @@ fun RuruScreen(
                                     StatusStrip(state, waiting, connectedTick = false)
                                     Header(state, copyReport)
                                     state.message?.let { Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { MessageBar(it.text(), controller::dismissMessage) } }
-                                    if (state.phase == Phase.Connected) Connected(state.headset, controller, change) else NotConnected(state, controller, model)
+                                    if (state.phase == Phase.Connected) Connected(state, controller, change) else NotConnected(state, controller, model)
                                 }
                                 PhoneTab.Sound -> {
                                     EqualiserPage(state, controller, top = if (library != null && available.shows(DeskPage.Library)) ({ LibraryLinkCard(model::openLibrary) }) else null)
@@ -460,8 +460,12 @@ private fun NotConnected(state: AppState, controller: HeadsetController, model: 
 }
 
 @Composable
-private fun Connected(h: HeadphoneState, controller: HeadsetController, change: ModeChange) {
+private fun Connected(state: AppState, controller: HeadsetController, change: ModeChange) {
+    val h = state.headset
     val caps = h.capabilities
+    // Ruru on the dial, as on a computer's Sound page. Low enough that the player under it still shows on a small phone.
+    val noise = h.noise?.takeIf { caps.noiseCancelling }
+    if (noise != null || hasVolume(h)) DialCard(state, noise, controller, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp).height(330.dp))
     NowPlayingSection(h, controller)
     if (caps.listeningModes && h.modes.isNotEmpty()) ModesPanel(h, controller, change = change)
     if (caps.noiseCancelling && h.noise != null) NoisePanel(h, h.noise!!, controller)
@@ -836,12 +840,6 @@ private fun EqBands(eq: HeadphoneEq, range: IntRange, controller: HeadsetControl
             Txt(signed(shown), Ruru.type.figure, c.ink, Modifier.width(40.dp), maxLines = 1, align = TextAlign.End)
         }
     }
-}
-
-private fun signed(v: Int) = when {
-    v > 0 -> "+$v"
-    v < 0 -> "−${-v}"
-    else -> "0"
 }
 
 /** Whether the headphones have any of the settings the Settings panel shows. */

@@ -43,6 +43,8 @@ class NowPlayingInfo(
     val canPrevious: Boolean = true,
     /** True when the app takes a new position ([NowPlayingSource.seek]); the bar can then be dragged. Off unless the source says so. */
     val canSeek: Boolean = false,
+    /** The kind of music in the app's own words ("Drum & Bass"), when it says; Ruru picks a dance by it. Many apps leave it out. */
+    val genre: String = "",
 ) {
     /** Same for the same song, whatever else changes (the position, play or pause, the picture arriving late). */
     val trackKey: String get() = "$app|$title|$artist|$album"
@@ -55,13 +57,13 @@ class NowPlayingInfo(
         stampedAtMs: Long = this.stampedAtMs,
         art: ByteArray? = this.art,
         artKey: String? = this.artKey,
-    ) = NowPlayingInfo(title, artist, album, art, artKey, status, positionMs, durationMs, rate, stampedAtMs, app, canPlayPause, canNext, canPrevious, canSeek)
+    ) = NowPlayingInfo(title, artist, album, art, artKey, status, positionMs, durationMs, rate, stampedAtMs, app, canPlayPause, canNext, canPrevious, canSeek, genre)
 
     /** True when the card would look the same: the same words, picture, state and buttons (the position is not looked at). */
     fun sameCard(other: NowPlayingInfo?): Boolean = other != null &&
         title == other.title && artist == other.artist && album == other.album && artKey == other.artKey &&
         status == other.status && durationMs == other.durationMs && rate == other.rate && app == other.app &&
-        canPlayPause == other.canPlayPause && canNext == other.canNext && canPrevious == other.canPrevious && canSeek == other.canSeek
+        canPlayPause == other.canPlayPause && canNext == other.canNext && canPrevious == other.canPrevious && canSeek == other.canSeek && genre == other.genre
 }
 
 /** Whether a source can show anything on this system, for the line the card shows when it cannot. */

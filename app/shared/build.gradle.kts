@@ -40,7 +40,11 @@ kotlin {
             implementation(libs.kotlinx.serialization.json)
         }
         // Reads pw-dump's JSON for the Linux equaliser (a library the app already ships).
+        // Computers and iPhones draw with the same library (Skia), so they share that code.
+        val skiko = "src/skikoMain/kotlin"
+        iosMain { kotlin.srcDir(skiko) }
         val desktopMain by getting {
+            kotlin.srcDir(skiko)
             dependencies {
                 implementation(libs.kotlinx.serialization.json)
                 implementation(libs.jna) // the administrator prompt for the Equalizer APO installer (ShellExecuteEx)

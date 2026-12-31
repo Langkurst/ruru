@@ -98,7 +98,7 @@ internal fun RollingFigure(text: String, style: TextStyle, colour: Color, modifi
     // Each character where plain text would put it (a wide one is as wide as it is); the line is as tall as the tallest of them.
     val layouts = remember(text, style) { text.map { measurer.measure(it.toString(), style) } }
     val whole = remember(text, style) { measurer.measure(text, style) }
-    val starts = remember(text, style) { text.indices.map { measurer.measure(text.substring(0, it), style).size.width } }
+    val starts = remember(text, style) { text.indices.map { whole.getHorizontalPosition(it, true) } }
     val lineHeight = maxOf(whole.size.height, layouts.maxOfOrNull { it.size.height } ?: 0)
     val width = whole.size.width
     Box(
@@ -117,7 +117,7 @@ internal fun RollingFigure(text: String, style: TextStyle, colour: Color, modifi
                 val now = history[last]
                 clipRect {
                     now.forEachIndexed { k, _ ->
-                        val x = (starts.getOrNull(k) ?: 0).toFloat()
+                        val x = starts.getOrNull(k) ?: 0f
                         val before = from.getOrNull(from.length - now.length + k)
                         val after = to.getOrNull(to.length - now.length + k)
                         fun glyph(ch: Char, alpha: Float, dy: Float) {

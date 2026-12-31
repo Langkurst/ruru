@@ -40,12 +40,12 @@
     <string name="volume_of">%1$d van %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">Zoeken naar je koptelefoon</string>
+    <string name="starting_title">Ruru zoekt je koptelefoon</string>
     <string name="starting_body_iphone">Ruru zoekt de Bose-koptelefoon waarmee deze iPhone nu geluid afspeelt.</string>
     <string name="starting_body_phone">Ruru kijkt naar de Bluetooth-apparaten die met deze telefoon zijn gekoppeld.</string>
     <string name="starting_body_computer">Ruru kijkt naar de Bluetooth-apparaten die met deze computer zijn gekoppeld.</string>
     <string name="blocked_title">Ruru kan je koptelefoon nog niet zien</string>
-    <string name="none_found_title">Geen Bose-koptelefoon gevonden</string>
+    <string name="none_found_title">Ruru kan je koptelefoon niet vinden</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
     <string name="firstrun_title">Sluit de Bose-app en zet dan je koptelefoon aan</string>
     <string name="firstrun_sub">Ruru verbindt zelf zodra het hem ziet.</string>
@@ -238,8 +238,7 @@
     <string name="page_sound">Geluid</string>
     <string name="page_about_title">Over Ruru</string>
     <string name="footer_about">Over</string>
-    <string name="side_version">Ruru %1$s</string>
-    <string name="about_licence">Ruru is gratis en open source, onder de MIT-licentie.</string>
+    <string name="about_licence">Ruru is gratis en de code is open source, onder de MIT-licentie. De 3D-gans, de dansjes en de outfits hebben een eigen licentie.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pagina's</string>
     <string name="page_night">Nacht</string>
@@ -278,7 +277,7 @@
     <string name="tray_tip_battery_charging">batterij %1$d%, wordt opgeladen</string>
     <string name="tray_tip_connecting">Ruru: verbinden met %1$s</string>
     <string name="tray_tip_failed">Ruru: kan niet verbinden</string>
-    <string name="tray_tip_none">Ruru: geen koptelefoon verbonden</string>
+    <string name="tray_tip_none">Ruru slaapt: geen koptelefoon verbonden</string>
     <string name="tray_status_none">Geen koptelefoon verbonden</string>
     <string name="tray_status_unsupported">Niet beschikbaar op dit systeem</string>
     <string name="notice_charged_title">Opgeladen</string>

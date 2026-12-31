@@ -85,7 +85,7 @@ class EqualiserPageTest {
                         null
                     }
                     try {
-                        scene?.let { for (i in 0..10) it.render(i * 50_000_000L) }
+                        scene?.let { for (i in 0..10) it.render(i * 50_000_000L).close() }
                         block(model, eq, scene)
                     } catch (t: Throwable) {
                         t.printStackTrace() // keep the whole stack in the CI log; the test report cuts it to one line
@@ -115,16 +115,16 @@ class EqualiserPageTest {
         var now = 600_000_000L
         fun frame() = scene.render(now).also { now += 50_000_000L }
         // The page's own start-up effects (demo mode, the connected headphones) run during these frames; the edits below come after them.
-        repeat(4) { frame() }
+        repeat(4) { frame().close() }
         val graphic = frame().hashCode()
         eq.setEnabled(true)
         eq.setMode(io.github.langkurst.ruru.dsp.ProEqMode.PARAMETRIC)
         eq.addBand()
-        repeat(4) { frame() }
+        repeat(4) { frame().close() }
         val parametric = frame()
         assertNotEquals(graphic, parametric.hashCode(), "switching the editor changed nothing on screen")
         eq.applyPreset(io.github.langkurst.ruru.dsp.BuiltInPresets.PODCAST_ID)
-        repeat(4) { frame() }
+        repeat(4) { frame().close() }
         // The backend answers on its own thread; wait for that answer instead of reading the status at once.
         runBlocking { withTimeout(5_000) { eq.settle(); eq.ui.first { it.status == EqBackendStatus.On } } }
         assertEquals(EqBackendStatus.On, eq.ui.value.status)
@@ -135,14 +135,14 @@ class EqualiserPageTest {
         withScene(1100, FakeEqBackend(EqStatuses.apoNotInstalled())) { model, eq, scene ->
             scene ?: return@withScene
             model.page.value = DeskPage.Equaliser
-            for (i in 11..16) scene.render(i * 50_000_000L)
+            for (i in 11..16) scene.render(i * 50_000_000L).close()
             assertTrue(eq.ui.value.status is EqBackendStatus.NeedsSetup)
             assertTrue(!eq.ui.value.status.switchable)
         }
         withScene(400) { model, _, scene ->
             scene ?: return@withScene
             model.tab.value = PhoneTab.Sound
-            for (i in 11..16) scene.render(i * 50_000_000L)
+            for (i in 11..16) scene.render(i * 50_000_000L).close()
         }
     }
 
