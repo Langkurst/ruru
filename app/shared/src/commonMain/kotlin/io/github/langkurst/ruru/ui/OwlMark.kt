@@ -23,19 +23,25 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.min
 
 /**
- * The goose's portrait: head and neck in front of a dark disc, in a 400 x 400 cell that is scaled to the canvas. `art/goose/icons.py` draws the same
+ * Gorbert's portrait: his white face, black neck and headphones in front of a dark disc, in a 400 x 400 cell that is scaled to the canvas. `art/goose/icons.py` draws the same
  * shapes for the icons. [OwlPose] says what it is doing (the names are from when it was an owl); [RuruOwl] moves it, and [OwlMark] and [OwlPainter] draw
  * it still. The face never changes: it does not blink, smile or frown, and it sleeps with its eyes open. It only turns, sinks and hops.
  */
 internal object GooseColours {
     val Disc = Color(0xFF17110E)
-    val DiscLight = Color(0xFF3A1A10)
+    val DiscLight = Color(0xFF5A2414)
+    val Feather = Color(0xFF2C2624)
+    val FeatherLit = Color(0xFF3D3532)
+    val FeatherMid = Color(0xFF241F1D)
+    val FeatherShade = Color(0xFF151110)
+    val FeatherDark = Color(0xFF0C0908)
     val Lit = Color(0xFFFDF8EC)
     val Clay = Color(0xFFE9E2D6)
     val Shade = Color(0xFFB98A70)
     val Dark = Color(0xFF6B4434)
-    val Bill = Color(0xFFF49A22)
-    val BillDark = Color(0xFFB9610F)
+    val BillLit = Color(0xFFF6A765)
+    val Bill = Color(0xFFF29550)
+    val BillDark = Color(0xFFC4622C)
     val Phones = Color(0xFFFD4A22)
     val PhonesDark = Color(0xFFB52A0E)
     val Bead = Color(0xFF0E0B0A)
@@ -49,6 +55,12 @@ internal const val OWL_CELL = 400f
 internal val SMALL_OWL_AT_MOST = 40.dp
 
 private const val CX = 200f
+
+/** The outline of the white face, as x and y in turn. `art/goose/icons.py` has the same points. */
+private val FACE = floatArrayOf(
+    100f, 104f, 135f, 100f, 150f, 108f, 170f, 101f, 186f, 110f, 200f, 103f, 214f, 110f, 230f, 101f, 250f, 108f, 265f, 100f, 300f, 104f, 300f, 278f,
+    282f, 292f, 262f, 276f, 244f, 296f, 222f, 280f, 200f, 300f, 178f, 280f, 156f, 296f, 138f, 276f, 118f, 292f, 100f, 278f,
+)
 
 /** Draws the goose in [pose], centred in the canvas and as big as fits. With [small] the head is larger, so the eyes hold up at 40 dp and less. */
 fun DrawScope.drawOwl(pose: OwlPose, small: Boolean) {
@@ -82,19 +94,29 @@ private fun DrawScope.drawHead(p: OwlPose, small: Boolean) {
     val on = p.headphones
     // The band goes behind the head.
     if (on > 0.01f) drawArc(g.Phones.w(on), 180f, 180f, false, Offset(CX - 101f, 58f), Size(202f, 214f), style = Stroke(20f, cap = StrokeCap.Butt))
-    // One plain tube, a little wider at the foot. The light comes from the left.
-    drawPath(
-        path {
-            moveTo(CX - 82f, 170f)
-            cubicTo(CX - 82f, 108f, CX - 48f, 76f, CX, 76f)
-            cubicTo(CX + 48f, 76f, CX + 82f, 108f, CX + 82f, 170f)
-            cubicTo(CX + 82f, 250f, CX + 84f, 300f, CX + 112f, 420f)
-            lineTo(CX - 112f, 420f)
-            cubicTo(CX - 84f, 300f, CX - 82f, 250f, CX - 82f, 170f)
-            close()
-        },
-        Brush.linearGradient(0f to g.Clay, .22f to g.Lit, .55f to g.Clay, .84f to g.Shade, 1f to g.Dark, start = Offset(CX - 92f, 0f), end = Offset(CX + 96f, 26f)),
-    )
+    // One plain tube, a little wider at the foot, in black feathers. The light comes from the left.
+    val tube = path {
+        moveTo(CX - 82f, 170f)
+        cubicTo(CX - 82f, 108f, CX - 48f, 76f, CX, 76f)
+        cubicTo(CX + 48f, 76f, CX + 82f, 108f, CX + 82f, 170f)
+        cubicTo(CX + 82f, 250f, CX + 84f, 300f, CX + 112f, 420f)
+        lineTo(CX - 112f, 420f)
+        cubicTo(CX - 84f, 300f, CX - 82f, 250f, CX - 82f, 170f)
+        close()
+    }
+    val from = Offset(CX - 92f, 0f); val to = Offset(CX + 96f, 26f)
+    drawPath(tube, Brush.linearGradient(0f to g.Feather, .22f to g.FeatherLit, .55f to g.FeatherMid, .84f to g.FeatherShade, 1f to g.FeatherDark, start = from, end = to))
+    // His white face: a ragged edge under the black cap, and feather tips below the bill.
+    clipPath(tube) {
+        drawPath(
+            path {
+                moveTo(FACE[0], FACE[1])
+                for (i in 2 until FACE.size step 2) lineTo(FACE[i], FACE[i + 1])
+                close()
+            },
+            Brush.linearGradient(0f to g.Clay, .22f to g.Lit, .55f to g.Clay, .84f to g.Shade, 1f to g.Dark, start = from, end = to),
+        )
+    }
     if (on > 0.01f) for (s in listOf(-1f, 1f)) {
         drawRoundRect(
             Brush.linearGradient(0f to g.Phones.w(on), 1f to g.PhonesDark.w(on), start = Offset(0f, 130f), end = Offset(0f, 226f)),
@@ -119,7 +141,7 @@ private fun DrawScope.drawHead(p: OwlPose, small: Boolean) {
             cubicTo(x - 45f, 176f, x - 27f, 156f, x, 156f)
             close()
         },
-        Brush.linearGradient(0f to g.Bill, .5f to g.Bill, 1f to g.BillDark, start = Offset(x - 30f, 170f), end = Offset(x + 38f, 250f)),
+        Brush.linearGradient(0f to g.BillLit, .5f to g.Bill, 1f to g.BillDark, start = Offset(x - 30f, 170f), end = Offset(x + 38f, 250f)),
     )
     if (!small) drawOval(Color(0x55FFFFFF), Offset(x - 24f, 174f), Size(18f, 24f))
 }

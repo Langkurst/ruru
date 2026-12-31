@@ -4,7 +4,7 @@
 
 ### A new icon
 
-- The app has a new icon: the goose.
+- The app has a new icon: Gorbert the goose, with his white face, black neck and headphones.
 
 ### The goose
 
