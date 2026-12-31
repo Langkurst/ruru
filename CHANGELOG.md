@@ -59,7 +59,8 @@
   different measurement.
 - On the Library page a setting made from a measurement now says who measured it, such as "AutoEq, measured by
   Kuulokenurkka". The line used to be cut off part way through a web address.
-- A setting added from the Library keeps the name it has in the Library. It used to take a name from inside the file.
+- A setting added from the Library keeps the name it has in the Library. It used to take a name from inside the file. If the name is too long to save, it
+  loses the maker's name instead of the end of the model's.
 - General settings that suit any headphones no longer say "Any All headphones", and adding one no longer warns that it
   was made on other headphones.
 - The note at the top of the Equaliser page no longer has an empty gap above it.

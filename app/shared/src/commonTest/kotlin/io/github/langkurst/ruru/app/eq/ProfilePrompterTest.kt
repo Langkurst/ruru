@@ -138,11 +138,17 @@ class ProfilePrompterTest {
     }
 
     @Test
-    fun `a library row is added under its own title, cut at a whole word`() {
+    fun `a library row is added under its own title, and a long one keeps the model`() {
         val p = ProfilePrompter()
-        p.proposeText(loud.toCode(), source = "AutoEq, measured by Someone", title = "Neutral sound for Bose QuietComfort Ultra")
-        assertEquals("Neutral sound for Bose QuietComfort", ready(p).original.name)
-        assertEquals("Neutral sound for Bose QuietComfort", ready(p).safe.profile.name)
+        val bose = loud.copy(maker = "Bose", model = "QuietComfort Ultra Headphones").toCode()
+        p.proposeText(bose, source = "AutoEq, measured by Someone", title = "Neutral sound for Bose QuietComfort Ultra")
+        assertEquals("Neutral sound for QuietComfort Ultra", ready(p).original.name)
+        assertEquals("Neutral sound for QuietComfort Ultra", ready(p).safe.profile.name)
+        p.proposeText(bose, title = "Neutral sound for Bose QuietComfort 45 and SE")
+        assertEquals("Neutral sound for QuietComfort 45 and SE", ready(p).original.name)
+        // Still too long, or nothing to say whose they are: whole words only.
+        assertEquals("One two three four five six seven eight", p.nameFrom("One two three four five six seven eight nine ten"))
+        assertEquals("Neutral sound for Bose QuietComfort", p.nameFrom("Neutral sound for Bose QuietComfort Ultra"))
         p.proposeText(loud.toCode(), source = "Shared by Sam", title = "  Warm   evening ")
         assertEquals("Warm evening", ready(p).original.name)
         // Without a title (a pasted code, a file) the profile keeps the name it came with.

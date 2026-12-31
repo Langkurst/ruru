@@ -400,7 +400,7 @@ internal fun LibraryPageHost(
 /**
  * The list. While it is narrowed to the connected headphones it is drawn in groups: the profiles made for them (with a slot that says
  * so when no owner has shared one yet), the ones made for any headphones, and a row that opens the rest. Every other list (All
- * headphones, one uploader, Saved) is one flat run of rows, as before. [booth] is true when the booth stands beside the list.
+ * headphones, one uploader, Saved) is one flat run of rows, as before.
  */
 @Composable
 private fun PageBody(
