@@ -5,7 +5,7 @@
     <string name="library_group_any">For any headphones</string>
     <string name="library_group_other">For other headphones</string>
     <string name="library_group_other_hint">Sound settings made on other headphones</string>
-    <string name="library_slot_title">No owner has shared a sound setting made on %1$s yet.</string>
+    <string name="library_slot_title">No owner has shared a sound setting made on %1$s.</string>
     <string name="library_slot_body">Yours would be the first, with your name on it.</string>
     <string name="library_share_mine">Share mine</string>
     <string name="library_test_mine">Test my headphones</string>

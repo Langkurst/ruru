@@ -356,7 +356,7 @@ class LibraryV2PageTest {
     fun `the list is grouped by headphones, credits the starters, and offers the empty place to the owner`() = withBooth { r, _ ->
         assertTrue(r.has("Made for your Bose QuietComfort Ultra Headphones") && r.has("For any headphones") && r.has("For other headphones"))
         assertTrue(r.top("Made for your Bose QuietComfort Ultra Headphones") < r.top("Harman target") && r.top("Harman target") < r.top("For any headphones") && r.top("For any headphones") < r.top("Gentle bass boost"))
-        assertTrue(r.has("No owner has shared a sound setting made on Bose QuietComfort Ultra Headphones yet.") && r.has("Share mine"), "an AutoEq row is not an owner's")
+        assertTrue(r.has("No owner has shared a sound setting made on Bose QuietComfort Ultra Headphones.") && r.has("Share mine"), "an AutoEq row is not an owner's")
         assertTrue(r.has("Starter from the app's maker"))
         assertFalse(r.has("Test my headphones"), "only where a test is offered")
         r.click("For other headphones")
