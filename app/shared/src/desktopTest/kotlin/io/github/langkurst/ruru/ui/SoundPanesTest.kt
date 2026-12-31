@@ -164,11 +164,24 @@ class SoundPanesTest {
         frames()
         assertTrue(onUi { texts(scene) }.any { it.contains("Aware") && it.contains("Switching") }, "the row says Switching until the headphones answer")
         report(1)
-        // The strip over the pane lets go of its words with a short fade, so give it the frames.
         frames(8)
         val done = onUi { texts(scene) }
         assertTrue(done.none { it.contains("Switching") }, "Switching goes once the headphones report the mode: $done")
         assertTrue(done.any { it.startsWith("Aware confirmed by the headphones") }, "the activity line names the mode: $done")
+    }
+
+    @Test
+    fun `nothing on the page moves when a mode is pressed or when the headphones answer`() = withPage { scene, onUi, report ->
+        var t = 300_000_000L
+        fun top(): Float? { repeat(8) { scene.render(t).close(); t += 50_000_000L }; return boundsOf(scene) { it.contains("Commute") }?.top }
+        val before = onUi { top() }
+        assertNotNull(before)
+        onUi { press(scene, "Aware") }
+        assertEquals(before, onUi { top() }, "while it switches")
+        report(1)
+        assertEquals(before, onUi { top() }, "once they have answered")
+        val line = onUi { boundsOf(scene) { it.startsWith("Aware confirmed") } }
+        assertTrue(line != null && line.height >= 13f, "the line under the modes shows whole letters: $line")
     }
 
     @Test

@@ -16,7 +16,6 @@ import io.github.langkurst.ruru.ui.res.header_connected
 import io.github.langkurst.ruru.ui.res.header_connecting
 import io.github.langkurst.ruru.ui.res.status_label
 import io.github.langkurst.ruru.ui.res.status_strip_battery_low
-import io.github.langkurst.ruru.ui.res.status_strip_switching
 import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -32,16 +31,15 @@ class MotionStatusTest {
     @Test
     fun `the strip says only what the controller already knows, most important first`() {
         val connecting = Phase.Connecting("QC")
-        assertEquals(StripKind.Connecting, stripKind(connecting, 10, false, "Quiet", true))
-        assertEquals(StripKind.Switching("Quiet"), stripKind(Phase.Connected, 10, false, "Quiet", true), "a mode change waiting beats a low battery")
-        assertEquals(StripKind.LowBattery(14), stripKind(Phase.Connected, 14, false, null, true), "under 15 per cent beats the connected tick")
-        assertEquals(StripKind.LowBattery(0), stripKind(Phase.Connected, 0, null, null, false))
-        assertEquals(StripKind.Connected, stripKind(Phase.Connected, 15, false, null, true), "15 is not low")
-        assertNull(stripKind(Phase.Connected, 80, false, null, false), "nothing to say: no strip")
-        assertNull(stripKind(Phase.Connected, 5, true, null, false), "charging is not a low battery")
-        assertNull(stripKind(Phase.NoHeadset(null), 5, false, null, true), "no headphones, no strip (the page says so itself)")
-        assertEquals(StripKind.SaveFailed, stripKind(Phase.NoHeadset(null), 5, false, null, true, saveFailed = true), "a failed save is said whatever else is going on")
-        assertNull(stripKind(Phase.Starting, null, null, null, true))
+        assertEquals(StripKind.Connecting, stripKind(connecting, 10, false, true))
+        assertEquals(StripKind.LowBattery(14), stripKind(Phase.Connected, 14, false, true), "under 15 per cent beats the connected tick")
+        assertEquals(StripKind.LowBattery(0), stripKind(Phase.Connected, 0, null, false))
+        assertEquals(StripKind.Connected, stripKind(Phase.Connected, 15, false, true), "15 is not low")
+        assertNull(stripKind(Phase.Connected, 80, false, false), "nothing to say: no strip")
+        assertNull(stripKind(Phase.Connected, 5, true, false), "charging is not a low battery")
+        assertNull(stripKind(Phase.NoHeadset(null), 5, false, true), "no headphones, no strip (the page says so itself)")
+        assertEquals(StripKind.SaveFailed, stripKind(Phase.NoHeadset(null), 5, false, true, saveFailed = true), "a failed save is said whatever else is going on")
+        assertNull(stripKind(Phase.Starting, null, null, true))
     }
 
     /** Pixels that are not the night background. */
@@ -67,7 +65,7 @@ class MotionStatusTest {
         val h = MotionHarness.open(320, 90) {
             // Reading the words once up front loads them, so the strip's own first frame has its text.
             stringResource(Res.string.header_connected); stringResource(Res.string.header_connecting)
-            Column { StatusStrip(app, null, connectedMs = 1_500) }
+            Column { StatusStrip(app, connectedMs = 1_500) }
         } ?: return
         try {
             warm(h)
@@ -94,12 +92,11 @@ class MotionStatusTest {
 
     @Test
     fun `nothing below the strip moves while it fades in and out`() {
-        var waiting by mutableStateOf<String?>(null)
-        val app = state(Phase.Connected, battery = 80)
+        var app by mutableStateOf(state(Phase.Connected, battery = 80))
         val h = MotionHarness.open(320, 120) {
-            stringResource(Res.string.status_strip_switching, "Quiet")
+            stringResource(Res.string.status_strip_battery_low, 9)
             Column {
-                StatusStrip(app, waiting, connectedMs = 100)
+                StatusStrip(app, connectedMs = 100)
                 androidx.compose.foundation.layout.Box(
                     androidx.compose.ui.Modifier.fillMaxWidth().height(10.dp).background(androidx.compose.ui.graphics.Color.White),
                 )
@@ -114,12 +111,12 @@ class MotionStatusTest {
                 return (0 until 120).firstOrNull { y -> ((p[y * 320 + 300] shr 16) and 0xFF) > 200 } ?: -1
             }
             val before = markerTop(h.advance(20))
-            waiting = "Quiet"
+            app = state(Phase.Connected, battery = 9)
             // The room for the strip is there from the first frame; while it fades in the marker stays where it is.
             val during = listOf(8, 24, 60, 120, 300).map { markerTop(h.advance(it)) }
             assertEquals(1, during.toSet().size, "the content below does not move while the strip fades in: $during")
             assertTrue(during.first() > before, "it made room once: $before then $during")
-            waiting = null
+            app = state(Phase.Connected, battery = 80)
             val leaving = listOf(8, 40, 100).map { markerTop(h.advance(it)) }
             assertEquals(listOf(during.first()), leaving.distinct(), "nor while it fades out: $leaving")
             assertEquals(before, markerTop(h.advance(400)), "and the room is given back once it has gone")
@@ -133,7 +130,7 @@ class MotionStatusTest {
         var app by mutableStateOf(state(Phase.Starting))
         val h = MotionHarness.open(320, 90) {
             stringResource(Res.string.header_connected)
-            Column { StatusStrip(app, null, connectedMs = 100, connectedTick = false) }
+            Column { StatusStrip(app, connectedMs = 100, connectedTick = false) }
         } ?: return
         try {
             warm(h)
@@ -151,7 +148,7 @@ class MotionStatusTest {
         val app = state(Phase.Connecting("QC"), battery = 80)
         val h = MotionHarness.open(320, 90) {
             stringResource(Res.string.header_connecting)
-            Column { StatusStrip(app, null, connectedMs = 100) }
+            Column { StatusStrip(app, connectedMs = 100) }
         } ?: return
         try {
             warm(h)
@@ -169,7 +166,7 @@ class MotionStatusTest {
         var app by mutableStateOf(state(Phase.Connected, battery = 9, charging = false))
         val h = MotionHarness.open(320, 90) {
             stringResource(Res.string.status_strip_battery_low, 9)
-            Column { StatusStrip(app, null, connectedMs = 100) }
+            Column { StatusStrip(app, connectedMs = 100) }
         } ?: return
         try {
             warm(h)
@@ -187,35 +184,11 @@ class MotionStatusTest {
     }
 
     @Test
-    fun `a mode change waiting shows its name until the headphones answer`() {
-        var waiting by mutableStateOf<String?>(null)
-        val app = state(Phase.Connected, battery = 80)
-        val h = MotionHarness.open(320, 90) {
-            stringResource(Res.string.status_strip_switching, "Quiet")
-            Column { StatusStrip(app, waiting, connectedMs = 100) }
-        } ?: return
-        try {
-            warm(h)
-            Thread.sleep(300)
-            h.advance(600)
-            assertEquals(0, ink(h, h.advance(300)), "nothing to say yet")
-            waiting = "Quiet"
-            val shown = h.advance(500)
-            h.capture("strip-switching", shown)
-            assertTrue(ink(h, shown) > 100)
-            waiting = null
-            assertEquals(0, ink(h, h.advance(600)))
-        } finally {
-            h.close()
-        }
-    }
-
-    @Test
     fun `with reduced motion the strip only fades, and is whole within a tenth of a second`() {
         var app by mutableStateOf(state(Phase.Starting))
         val h = MotionHarness.open(320, 90, reduceMotion = true) {
             stringResource(Res.string.header_connected)
-            Column { StatusStrip(app, null, connectedMs = 60_000) }
+            Column { StatusStrip(app, connectedMs = 60_000) }
         } ?: return
         try {
             warm(h)

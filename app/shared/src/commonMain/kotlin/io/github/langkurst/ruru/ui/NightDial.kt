@@ -280,7 +280,7 @@ private fun DrawScope.drawBead(room: DialRoom, fraction: Float, enabled: Boolean
  * Lets a pointer turn the dial: a press on the ring moves the bead there, and a drag follows the turn of the hand, so going through the gap at the bottom
  * stops at the end instead of jumping to the other one. A finger must start on the bead, because a finger on the ring may be scrolling the page.
  */
-private fun Modifier.dialInput(scrub: Scrub, scope: CoroutineScope, enabled: Boolean, label: String): Modifier = if (!enabled) this else pointerInput(Unit) {
+internal fun Modifier.dialInput(scrub: Scrub, scope: CoroutineScope, enabled: Boolean, label: String): Modifier = if (!enabled) this else pointerInput(Unit) {
     awaitEachGesture {
         val down = awaitFirstDown(requireUnconsumed = false)
         val room = DialRoom(Size(size.width.toFloat(), size.height.toFloat()))
@@ -300,9 +300,11 @@ private fun Modifier.dialInput(scrub: Scrub, scope: CoroutineScope, enabled: Boo
         try {
             while (true) {
                 val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                // Asked before consume(): a consumed change says it hasn't moved.
+                val moved = change.positionChanged()
                 change.consume()
                 if (!change.pressed) { done = true; break }
-                if (change.positionChanged()) {
+                if (moved) {
                     val to = angle(change.position)
                     turned += dialTurn(from, to) / DIAL_SWEEP
                     from = to

@@ -46,9 +46,6 @@ internal sealed interface StripKind {
     /** The app is reaching for the headphones (or reconnecting after they dropped). */
     data object Connecting : StripKind
 
-    /** A mode was chosen and the headphones have not said they are in it yet. */
-    data class Switching(val name: String) : StripKind
-
     /** The battery is under [LOW_BATTERY_PERCENT] and not charging. */
     data class LowBattery(val percent: Int) : StripKind
 
@@ -66,14 +63,14 @@ internal const val LOW_BATTERY_PERCENT = 15
 internal const val CONNECTED_TICK_MS = 3_000L
 
 /**
- * The one thing the strip says now, or null for an empty strip. Only what the controller already knows: the connection phase, the battery, and the mode
- * change this screen is waiting on. The order is the order of what matters most: connecting, a mode change waiting, a low battery, then the connected tick.
+ * The one thing the strip says now, or null for an empty strip. Only what the controller already knows: the connection phase and the
+ * battery. The order is the order of what matters most: connecting, a low battery, then the connected tick. A mode change waiting isn't said here: the
+ * mode's own tile or row says "Switching", and a strip that came and went with every press would move the whole page.
  */
-internal fun stripKind(phase: Phase, battery: Int?, charging: Boolean?, switchingTo: String?, justConnected: Boolean, saveFailed: Boolean = false): StripKind? = when {
+internal fun stripKind(phase: Phase, battery: Int?, charging: Boolean?, justConnected: Boolean, saveFailed: Boolean = false): StripKind? = when {
     saveFailed -> StripKind.SaveFailed
     phase is Phase.Connecting -> StripKind.Connecting
     phase != Phase.Connected -> null
-    switchingTo != null -> StripKind.Switching(switchingTo)
     battery != null && battery < LOW_BATTERY_PERCENT && charging != true -> StripKind.LowBattery(battery)
     justConnected -> StripKind.Connected
     else -> null
@@ -88,7 +85,6 @@ internal fun stripKind(phase: Phase, battery: Int?, charging: Boolean?, switchin
 @Composable
 internal fun StatusStrip(
     state: AppState,
-    switchingTo: String?,
     modifier: Modifier = Modifier,
     connectedMs: Long = CONNECTED_TICK_MS,
     connectedTick: Boolean = true,
@@ -108,7 +104,7 @@ internal fun StatusStrip(
         wasConnected = connected
     }
     val saveFailed by SettingsChanges.saveFailed.collectAsState()
-    val kind = stripKind(state.phase, state.headset.batteryPercent, state.headset.isCharging, switchingTo, justConnected, saveFailed)
+    val kind = stripKind(state.phase, state.headset.batteryPercent, state.headset.isCharging, justConnected, saveFailed)
     // The last thing said stays on show while the strip fades out.
     var shown by remember { mutableStateOf(kind) }
     if (kind != null) shown = kind
@@ -142,7 +138,7 @@ internal fun StatusStrip(
         ) {
             Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
                 when (what) {
-                    StripKind.Connecting, is StripKind.Switching -> Spinner(size = 14.dp, colour = c.ink3)
+                    StripKind.Connecting -> Spinner(size = 14.dp, colour = c.ink3)
                     is StripKind.LowBattery, StripKind.SaveFailed -> Box(Modifier.size(7.dp).clip(CircleShape).background(c.alarm))
                     StripKind.Connected -> DrawnTick(c.calm, size = 14.dp)
                 }
@@ -150,7 +146,6 @@ internal fun StatusStrip(
             Spacer(Modifier.width(10.dp))
             val text = when (what) {
                 StripKind.Connecting -> stringResource(Res.string.header_connecting)
-                is StripKind.Switching -> stringResource(Res.string.status_strip_switching, what.name)
                 is StripKind.LowBattery -> stringResource(Res.string.status_strip_battery_low, what.percent)
                 StripKind.SaveFailed -> stringResource(Res.string.status_strip_save_failed)
                 StripKind.Connected -> stringResource(Res.string.header_connected)
