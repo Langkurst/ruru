@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_call_voices">통화 중에 주변 목소리 들리게 하기</string>
+    <string name="desktop_call_voices_hint">Teams, Zoom, Discord 같은 통화 앱이 마이크를 사용하면 헤드폰이 Aware로 바뀌고, 통화가 끝나면 원래대로 돌아갑니다. Ruru는 통화를 듣지 않습니다. 시험 중인 기능이며 기본값은 꺼짐입니다.</string>
+</resources>

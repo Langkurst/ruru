@@ -283,6 +283,15 @@ tasks.register<JavaExec>("voiceCheck") {
     classpath = sourceSets["main"].runtimeClasspath
 }
 
+// Prints whether Windows says a calling program is using a microphone (-Pseconds=30 to keep looking). Touches no headphones.
+tasks.register<JavaExec>("callCheck") {
+    group = "ruru"
+    description = "Print whether a call is on, as the app sees it"
+    mainClass.set("io.github.langkurst.ruru.desktop.CallCheckKt")
+    classpath = sourceSets["main"].runtimeClasspath
+    args(providers.gradleProperty("seconds").getOrElse("1"))
+}
+
 // Class data sharing needs two archives, both made here once the app folder exists (Windows builds only).
 // jpackage's runtime has none (jlink strips java.exe and writes none), so:
 //   1. start Ruru in "dump" mode: the JVM writes a base archive for exactly this runtime and exits. Ruru.cfg

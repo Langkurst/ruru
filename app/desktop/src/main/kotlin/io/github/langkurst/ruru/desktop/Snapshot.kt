@@ -177,6 +177,8 @@ fun main(args: Array<String>) {
     val extras = if (widthDp >= 880) listOf(
         PlatformSwitch(Res.string.desktop_start_with_windows, Res.string.desktop_start_with_windows_hint, { false }, {}, id = PlatformSwitch.START_AT_SIGN_IN),
         PlatformSwitch(Res.string.desktop_keep_in_tray, Res.string.desktop_keep_in_tray_hint, { true }, {}),
+        PlatformSwitch(Res.string.desktop_spoken_battery, Res.string.desktop_spoken_battery_hint, { false }, {}),
+        PlatformSwitch(Res.string.desktop_call_voices, Res.string.desktop_call_voices_hint, { false }, {}),
     ) else emptyList()
     val chrome = WindowChromeState(if (frame) ChromeKind.Windows else ChromeKind.None) {}
     // The Equaliser page runs on a stand-in backend and in-memory settings, so a snapshot never touches the real system.

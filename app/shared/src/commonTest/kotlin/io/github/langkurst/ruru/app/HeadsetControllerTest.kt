@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.app
 
+import io.github.langkurst.ruru.app.night.NightHeadset
 import io.github.langkurst.ruru.core.HeadphoneCommandException
 import io.github.langkurst.ruru.core.HeadphoneEq
 import io.github.langkurst.ruru.core.NoiseSettings
@@ -27,7 +28,10 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestCoroutineScheduler
 import kotlinx.coroutines.test.TestScope
@@ -36,6 +40,7 @@ import kotlinx.coroutines.withTimeout
 import kotlin.test.AfterTest
 import io.github.langkurst.ruru.vendors.AdvertVendor
 import io.github.langkurst.ruru.vendors.DeviceFamily
+import io.github.langkurst.ruru.vendors.HeadsetCommand
 import io.github.langkurst.ruru.vendors.VendorRegistry
 import io.github.langkurst.ruru.vendors.jbl.VirtualJbl
 import io.github.langkurst.ruru.vendors.jbl.VirtualJblTransport
@@ -185,6 +190,24 @@ class HeadsetControllerTest {
         assertFalse(s.headset.capabilities.liveNoiseControl)
         assertEquals(listOf("Quiet", "Aware", "Immersion", "Commute", "Focus"), s.headset.modes.filter { it.isPreset || it.isConfigured }.map { it.name })
         assertNotNull(s.headset.batteryPercent)
+        c.stop()
+    }
+
+    @Test
+    fun `a call changes the 1st Gen to Aware and back to the person's own mode`() = virtualTime {
+        val c = controller(DemoPlatform(clock = { scheduler.currentTime }))
+        c.await { it.phase == Phase.Connected }
+        c.setMode(3) // Commute
+        c.await { it.headset.currentModeIndex == 3 }
+        val headset = object : NightHeadset {
+            override val headset = c.state.map { it.headset }
+            override suspend fun send(command: HeadsetCommand) = c.send(command)
+        }
+        val call = MutableStateFlow(true)
+        scope.launch { CallVoices(headset).run(call) }
+        assertEquals("Aware", c.await { it.headset.currentModeIndex != 3 }.headset.let { h -> h.modes.first { it.index == h.currentModeIndex }.name })
+        call.value = false
+        assertEquals(null, c.await { it.headset.currentModeIndex == 3 }.message)
         c.stop()
     }
 

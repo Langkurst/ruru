@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_call_voices">通話中は周囲の声を聞こえるようにする</string>
+    <string name="desktop_call_voices_hint">Teams、Zoom、Discord などの通話アプリがマイクを使うと、ヘッドホンが Aware に切り替わり、通話が終わると元に戻ります。Ruru が通話を聞くことはありません。これは試験中の機能で、初期設定ではオフです。</string>
+</resources>

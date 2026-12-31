@@ -65,6 +65,15 @@
 
 - On Windows 10 and 11, resting the pointer on Ruru's taskbar button shows previous, play or pause, and next under its thumbnail. They use the same path as the player bar, and the middle one shows pause while a song plays. If Windows refuses them, Ruru carries on without them.
 
+### Voices during calls
+
+- Settings has a new switch on Windows, Let voices in during calls. It's a trial, off by default. On, your headphones change to Aware
+  when a calling program (Teams, Zoom, Discord, Slack, a browser and others) uses a microphone, and back to the mode and noise level they
+  had about six seconds after the call ends. If you pick another mode during the call, Ruru leaves it alone.
+- Ruru asks Windows which programs are using a microphone. It doesn't open one itself, and it hears nothing of the call. A browser doesn't say
+  which page is recording, so any page that uses the microphone counts as a call.
+- Not tried in a real call yet. If you quit Ruru during a call, the headphones stay in Aware.
+
 ### Battery level out loud
 
 - Settings has a new switch, Say the battery level out loud (Windows, macOS and Linux, off by default). On, a voice says how much

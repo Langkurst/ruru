@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_call_voices">Stemmen doorlaten tijdens gesprekken</string>
+    <string name="desktop_call_voices_hint">Je koptelefoon gaat naar Aware als een belapp zoals Teams, Zoom of Discord een microfoon gebruikt, en na het gesprek weer terug. Ruru luistert niet mee. Dit is een proef en staat standaard uit.</string>
+</resources>

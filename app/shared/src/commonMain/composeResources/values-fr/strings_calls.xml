@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_call_voices">Laisser passer les voix pendant les appels</string>
+    <string name="desktop_call_voices_hint">Le casque passe en mode Aware quand une application d'appel comme Teams, Zoom ou Discord utilise un micro, puis revient au mode d'avant après l'appel. Ruru n'écoute pas l'appel. C'est un essai, désactivé par défaut.</string>
+</resources>
