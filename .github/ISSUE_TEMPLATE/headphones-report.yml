@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        A report from real headphones is how a model moves up the README's list. It takes a few minutes.
+        A report from real headphones is how a model moves up the README's list. It takes a few minutes. The quicker way is Test my headphones, on the Tools page in Ruru.
   - type: dropdown
     id: model
     attributes:
@@ -53,5 +53,5 @@ body:
     id: report
     attributes:
       label: Connection report
-      description: In Ruru, open Tools (More on a phone), press Run scan, then Review and send. Ruru shows you the whole report, copies it and opens this form. Paste it here. Bluetooth addresses and serial numbers are taken out, and so are the names of your other devices.
+      description: In Ruru, open Tools (More on a phone), press Run scan, then Copy report, and paste it here. Bluetooth addresses and serial numbers are taken out, and so are the names of your other devices.
       render: text

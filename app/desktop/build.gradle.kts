@@ -237,6 +237,8 @@ tasks.register<JavaExec>("snapshot") {
             providers.gradleProperty("eqImport").orNull?.let { "--eq-import=$it" },
             providers.gradleProperty("night").orNull?.let { "--night=$it" },
             if (providers.gradleProperty("lab").isPresent) "--lab" else null,
+            // -Ptest=found|asking|sent draws Test my headphones at that point, with a made-up answer from the list (nothing goes online).
+            providers.gradleProperty("test").orNull?.let { "--test=$it" },
             providers.gradleProperty("pairing").orNull?.let { if (it.isBlank() || it == "true") "--pairing" else "--pairing=$it" },
             providers.gradleProperty("sleep").orNull?.let { "--sleep=$it" },
             // -Plibrary=fake gives the Library page (-Ppage=library, or -Ptab=library on a phone) a made-up library (-Plibrary=offline its one plain sentence), -Pdrop=profile|other
@@ -271,6 +273,14 @@ tasks.register<JavaExec>("hardwareCheck") {
     classpath = sourceSets["main"].runtimeClasspath
     // The check notes here what it is about to change, so the next run can undo a run that was cut short.
     args(layout.buildDirectory.file("hardware-check-pending.txt").get().asFile.path)
+}
+
+// Runs both parts of Test my headphones on real headphones, reads each change back, and checks that everything ends as it began. Sends nothing online.
+tasks.register<JavaExec>("headphoneTestCheck") {
+    group = "ruru"
+    description = "Run Test my headphones on connected headphones and check that every setting is put back"
+    mainClass.set("io.github.langkurst.ruru.desktop.HeadphoneTestCheckKt")
+    classpath = sourceSets["main"].runtimeClasspath
 }
 
 // Says the battery level of connected headphones once, and prints how it went. Changes no setting.

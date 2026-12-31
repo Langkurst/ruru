@@ -23,7 +23,7 @@ Bose protocol code; see CREDITS.md.
   app's controller, confirms each on a new connection, then puts both back. The headphones must
   be worn while it runs (they switch off when taken off); if a run is cut short, the next run
   starts by undoing what it changed. `gradlew :tools:probe:run` reads every setting and changes
-  nothing. `gradlew :app:desktop:voiceCheck` says the battery level out loud once and changes nothing
+  nothing. `gradlew :app:desktop:headphoneTestCheck` runs Test my headphones, both parts, and reads each change back (Bose only). `gradlew :app:desktop:voiceCheck` says the battery level out loud once and changes nothing
 - Windows setup (Inno Setup 6, `winget install JRSoftware.InnoSetup`): `gradlew :app:desktop:createReleaseDistributable`, then
   `iscc /DAppVersion=<v> packaging/windows/ruru.iss` from a short path (ISCC fails past 260 characters; `subst R: <repo>`).
   Never run the setup on a PC with the MSI install without `/DRYRUNMSI`: it removes the MSI copy

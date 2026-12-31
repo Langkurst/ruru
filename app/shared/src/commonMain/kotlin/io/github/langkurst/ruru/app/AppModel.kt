@@ -58,6 +58,12 @@ class AppModel(
         tab.value = PhoneTab.Library
     }
 
+    /** Goes to the tools: a page on a computer, part of More on a phone. */
+    fun openTools() {
+        page.value = DeskPage.Tools
+        tab.value = PhoneTab.More
+    }
+
     /** The window changed layout: the page (wide) and the tab (narrow) both say whether the Library is showing, so make the new one agree with the old. */
     fun carryLibraryTo(wide: Boolean) {
         if (wide) {

@@ -120,11 +120,15 @@ import io.github.langkurst.ruru.ui.pages.LocalLibrary
 import io.github.langkurst.ruru.ui.pages.LocalProfilePrompter
 import io.github.langkurst.ruru.ui.pages.LibraryLinkCard
 import io.github.langkurst.ruru.ui.pages.LibraryPageHost
+import io.github.langkurst.ruru.ui.pages.LocalHeadphoneTest
 import io.github.langkurst.ruru.ui.pages.LocalOpenLibrary
+import io.github.langkurst.ruru.ui.pages.LocalOpenTest
+import io.github.langkurst.ruru.ui.pages.hasTest
 import io.github.langkurst.ruru.ui.pages.ProfilePromptOverlay
 import io.github.langkurst.ruru.ui.pages.profileIdentity
 import io.github.langkurst.ruru.app.eq.FileDropState
 import io.github.langkurst.ruru.app.eq.LibraryModel
+import io.github.langkurst.ruru.app.eq.createHeadphoneTest
 import io.github.langkurst.ruru.app.eq.ProfilePrompt
 import io.github.langkurst.ruru.app.eq.ProfilePrompter
 import io.github.langkurst.ruru.ui.pages.LocalSystemKind
@@ -217,7 +221,17 @@ fun RuruScreen(
     // The Library page is a row in the sidebar (or a card on the phone's Sound tab); the Equaliser page's link goes to it too.
     val openLibrary: (() -> Unit)? = if (library == null) null else model::openLibrary
     val owlReactions = remember { OwlReactions() }
-    CompositionLocalProvider(LocalOwlReactions provides owlReactions, LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
+    // Test my headphones. It follows the connection so a test that was cut short is undone, and it sends nothing until Send is pressed.
+    val givenTest = LocalHeadphoneTest.current
+    val test = givenTest ?: remember(controller, appVersion) { createHeadphoneTest(controller, appVersion) }
+    DisposableEffect(test) {
+        test.watch()
+        onDispose { if (givenTest == null) test.close() }
+    }
+    // A press of Test my headphones on another page is the test's first press: it goes to the panel and the look starts there.
+    val goToTest = remember(model, test) { { model.openTools(); test.open() } }
+    val openTest: (() -> Unit)? = if (available.shows(DeskPage.Tools) && state.phase == Phase.Connected && hasTest(state.headset)) goToTest else null
+    CompositionLocalProvider(LocalHeadphoneTest provides test, LocalOpenTest provides openTest, LocalOwlReactions provides owlReactions, LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night).then(modifier)) {
         if (maxWidth >= DeskMinWidth) {
             // A computer window: sidebar and pages, as in docs/DESIGN.md.

@@ -9,9 +9,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
 /**
- * Ruru reaches the internet only when the person presses one of three buttons: Check for updates (computers), on the
- * Equaliser page on Windows, Download and install Equalizer APO, and Browse (the shared profile library, everywhere) with its
- * Upvote. These checks keep it that way: the network code lives in one file (UpdateHttp.kt, which all of them use, so
+ * Ruru reaches the internet only when the person presses one of these buttons: Check for updates (computers), on the
+ * Equaliser page on Windows, Download and install Equalizer APO, Browse (the shared profile library, everywhere) with its
+ * Upvote, and Send or Take it back under a result of Test my headphones (everywhere). These checks keep it that way: the network code lives in one file (UpdateHttp.kt, which all of them use, so
  * a new button adds no second place that can open a connection and the file keeps refusing anything that is not
  * https), the apps never call any of them at start-up, and the library is asked for at its six addresses only and
  * only from its sheet. Phones get one network file each (Android HttpsURLConnection, iPhone NSURLSession) for that library
@@ -22,7 +22,7 @@ class NetworkGuardTest {
         .first { File(it, "settings.gradle.kts").isFile }
 
     private fun sources(): List<File> = root.walkTopDown()
-        .onEnter { it.name !in setOf("build", ".git", ".gradle", ".kotlin", ".claude", ".cheapag", ".wrangler", "_private", "node_modules", "third_party", "spikes", "tools") }
+        .onEnter { it.name !in setOf("build", ".git", ".gradle", ".kotlin", ".claude", ".cheapag", ".wrangler", "_private", "node_modules", "third_party", "spikes") && it != File(root, "tools") }
         .filter { it.isFile && it.extension in setOf("kt", "swift", "java") && "${File.separator}src${File.separator}" in it.path }
         .filterNot { "${File.separator}test${File.separator}" in it.path || "Test${File.separator}" in it.path.substringAfter("src${File.separator}") }
         .toList()
@@ -153,7 +153,7 @@ class NetworkGuardTest {
         val posters = sources().filter { Regex("""\.postJson\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("LibraryTransport.desktop.kt"), posters)
         val transportCallers = sources().filter { Regex("""\btransport\.(get|post)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
-        assertEquals(listOf("LibraryOwner.kt", "LibraryTransport.kt"), transportCallers, "only TransportLibraryApi and the owner requests call a transport")
+        assertEquals(listOf("HeadphoneTestSender.kt", "LibraryOwner.kt", "LibraryTransport.kt"), transportCallers, "only TransportLibraryApi, the owner requests and the headphone test call a transport")
         // The owner requests (edit, new version, delete) are made only by the manage sheet's model, after a button press.
         val ownerCallers = sources().filter { Regex("""\bapi\.(edit|newVersion|delete)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
         assertEquals(listOf("LibraryManage.kt"), ownerCallers, "only the manage sheet's model sends an owner request")
@@ -180,6 +180,34 @@ class NetworkGuardTest {
         val model = sources().single { it.name == "Library.kt" }.readText()
         val initBlock = model.substringAfter("class LibraryModel(").substringBefore("fun setHeadphones")
         assertTrue("scope.launch" !in initBlock && "api.list" !in initBlock, "making the model starts nothing")
+    }
+
+    @Test
+    fun `a test result is sent only by the Send button under it`() {
+        assertEquals("https://ruru-app.pages.dev/api/test", io.github.langkurst.ruru.app.tools.TestWire.TEST_URL)
+        assertEquals("https://ruru-app.pages.dev/api/test/remove", io.github.langkurst.ruru.app.tools.TestWire.REMOVE_URL)
+        // One class makes the requests, one model asks it to, and one panel presses the model.
+        val senders = sources().filter { Regex("""\bsender\.(send|remove)\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("HeadphoneTest.kt"), senders)
+        val pressers = sources().filter { Regex("""\btest(\.|::)(send|takeBack|look|tryChanges)\b""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        // Two developer tools press them too, the picture tool and the check on real headphones, but over senders of their own: neither has a way online.
+        val tools = listOf("HeadphoneTestCheck.kt", "SnapshotHeadphoneTest.kt")
+        assertEquals((tools + "TestPanel.kt").sorted(), pressers, "only the panel's buttons start a test or send one, and the two tools")
+        for (tool in tools) {
+            val text = sources().single { it.name == tool }.readText()
+            assertTrue(!Regex("""TransportTestSender|LibraryTransport|createHeadphoneTest""").containsMatchIn(text), "$tool never sends")
+        }
+        val model = sources().single { it.name == "HeadphoneTest.kt" }.readText()
+        // A Test my headphones button on another page starts the first test. The screen wires it, and it reads and sends nothing.
+        val openers = sources().filter { Regex("""\btest(\.|::)open\b""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("RuruScreen.kt"), openers)
+        val open = model.substringAfter("fun open()").substringBefore("fun look()")
+        assertTrue(listOf("sender.", "send(", "tryChanges", "takeBack").none { it in open }, "a press on another page only looks")
+        // Following the connection (which starts by itself) never sends anything to the list.
+        assertTrue("sender." !in model.substringAfter("fun watch()").substringBefore("fun look()"))
+        // The model is made by the screen, over the one transport.
+        val makers = sources().filter { Regex("""\bcreateHeadphoneTest\(""").containsMatchIn(it.readText()) }.map { it.name }.sorted()
+        assertEquals(listOf("LibraryTransport.kt", "RuruScreen.kt"), makers)
     }
 
     @Test

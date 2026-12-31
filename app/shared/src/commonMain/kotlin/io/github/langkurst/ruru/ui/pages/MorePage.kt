@@ -45,7 +45,7 @@ internal fun MorePage(
             AboutPanel(state.headset)
         }
         if (showNight) LocalNight.current?.let { NightPanels(it, state, emptyList()) }
-        if (hasTools(LocalAudioTools.current, state.phase == Phase.Connected, hasLab(state.headset))) ToolPanels(state, controller, appVersion)
+        if (hasTools(LocalAudioTools.current, state.phase == Phase.Connected, hasTest(state.headset))) ToolPanels(state, controller, appVersion)
         GoosePanel()
         BackupPanel()
         SupportTablePanel()

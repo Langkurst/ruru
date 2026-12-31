@@ -39,6 +39,7 @@ import io.github.langkurst.ruru.app.ISSUES_URL
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.SupportTier
+import io.github.langkurst.ruru.ui.pages.LocalOpenTest
 import io.github.langkurst.ruru.ui.pages.LocalSystemKind
 import io.github.langkurst.ruru.ui.pages.SystemKind
 import io.github.langkurst.ruru.ui.res.*
@@ -113,7 +114,7 @@ internal fun SupportChip(tier: SupportTier, open: Boolean, onClick: () -> Unit, 
 }
 
 /**
- * What the chip means, in one plain sentence. For Experimental headphones a link-style button copies
+ * What the chip means, in one plain sentence, and the way to Test my headphones. For Experimental headphones a link-style button copies
  * the connection report and opens GitHub's new-issue page in the browser: the person goes online
  * themselves and pastes it; Ruru sends nothing.
  */
@@ -125,8 +126,12 @@ internal fun SupportNote(tier: SupportTier, onCopyReport: () -> Unit, modifier: 
     val shape = Shapes.Panel
     Column(modifier.fillMaxWidth().clip(shape).background(c.bough).border(1.dp, c.line, shape).padding(horizontal = 12.dp, vertical = 10.dp)) {
         Txt(stringResource(explainSentence(tier)), Ruru.type.small, c.ink2)
-        if (tier == SupportTier.EXPERIMENTAL) {
+        LocalOpenTest.current?.let {
             Spacer(Modifier.height(6.dp))
+            LinkButton(stringResource(Res.string.ht_title), it)
+        }
+        if (tier == SupportTier.EXPERIMENTAL) {
+            Spacer(Modifier.height(if (LocalOpenTest.current == null) 6.dp else 0.dp))
             LinkButton(stringResource(if (sent) Res.string.support_report_copied else Res.string.support_send_report)) {
                 onCopyReport()
                 runCatching { browser.openUri(ISSUES_URL) }

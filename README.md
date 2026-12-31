@@ -100,9 +100,10 @@ Expected to work, from Earshot's research and bosectl's captures: QC Ultra Headp
 QC Ultra Earbuds (1st and 2nd Gen), QC Headphones (1st and 2nd Gen), QC SC, QC45, QC SE,
 QC Earbuds II, QC Earbuds (2020), Ultra Open Earbuds and Noise Cancelling Headphones 700.
 
-If you have any of these, or headphones from another maker in the table, a report helps a lot:
-open Tools in Ruru (More on a phone), run the scan and press **Review and send**. You see the whole report
-before anything is copied, and Ruru opens the **Headphones report** form for you to paste it into.
+If you have any of these, or headphones from another maker in the table, a test helps a lot: open Tools in
+Ruru (More on a phone) and press **Test my headphones**. It only looks, it changes nothing, and you see
+everything it found before you decide to send it. When five people's results for a model match and I've looked
+them over, the [headphones list](https://ruru-app.pages.dev/headphones/) says so.
 
 ## Install
 
@@ -140,14 +141,15 @@ real iPhone yet. If you try it, a Headphones report helps a lot. Of the other ma
 
 ## Privacy
 
-Ruru talks to your headphones. It uses the internet only when you press one of three buttons (the first two
+Ruru talks to your headphones. It uses the internet only when you press one of these buttons (the first two
 on a computer only). Check for updates asks GitHub for the newest version, downloads it and checks it before
 offering to install it. On 64-bit Windows, Download and install Equalizer APO on the Equaliser page
 fetches one pinned version of that program from SourceForge and checks its SHA-256 before it runs.
 Browse profiles asks this website for the shared equaliser profiles (and Upvote sends a vote with a
-random number that is not tied to you).
+random number that is not tied to you). Send, under a result of Test my headphones, gives the website the
+result you see on the screen and a different random number, and Take it back deletes it.
 Nothing else is ever sent: no account, no analytics, no crash reporting, no background
-update checks. On Android and iPhone only Browse profiles and Upvote go online (the Android app asks for
+update checks. On Android and iPhone only Browse profiles, Upvote, and Send and Take it back go online (the Android app asks for
 the internet permission and nothing else network related), and Check for updates opens this website instead. The connection report is text you copy yourself; it masks Bluetooth addresses
 and leaves out the names of your other devices. The waiting list is a form on the website, separate from the app. See [PRIVACY.md](PRIVACY.md).
 
