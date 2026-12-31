@@ -12,6 +12,8 @@ import kotlin.math.floor
 
 internal actual fun meshPainter(pixels: IntArray, width: Int, height: Int): MeshPainter {
     val picture = Bitmap.createBitmap(pixels, width, height, Bitmap.Config.ARGB_8888)
+    // Smaller copies of the picture, so he does not sparkle when he is drawn smaller than it.
+    picture.setHasMipMap(true)
     val paint = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
     return object : MeshPainter {
         private var page: Bitmap? = null

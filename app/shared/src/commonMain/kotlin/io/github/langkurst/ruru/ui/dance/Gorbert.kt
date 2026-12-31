@@ -117,6 +117,7 @@ internal class GorbertModel(private val look: GorbertLook, private val pictureWi
     private val light = IntArray(look.corners)
     private val shelf = IntArray(SHELVES)
     private val next = IntArray(look.triangles)
+    private val where = IntArray(look.triangles)
     private val low = (0 until look.corners).filter { look.rest[it * 3 + 2] < LOW }.toIntArray()
     private val faces = BooleanArray(look.triangles)
 
@@ -151,8 +152,11 @@ internal class GorbertModel(private val look: GorbertLook, private val pictureWi
     /** Room for every point, and for a soft edge on every side of every triangle, which is more than a frame can need. */
     fun mesh() = Mesh(look.points + look.triangles * 6, look.triangles * 3 * 7)
 
-    /** Lists him with his [bones] moved (twelve numbers each, from [GorbertDance.pose]), [unit] pixels to one unit, feet round the point 0, 0, into [out]. */
-    fun draw(bones: FloatArray, unit: Float, out: Mesh) {
+    /**
+     * Lists him with his [bones] moved (twelve numbers each, from [GorbertDance.pose]), [unit] pixels to one unit, feet round the point 0, 0, into [out].
+     * [fine] also softens the edges inside his outline, where one part of him lies over another, for about twice the triangles.
+     */
+    fun draw(bones: FloatArray, unit: Float, out: Mesh, fine: Boolean = true) {
         place(bones)
         queue()
         shade()
@@ -164,7 +168,7 @@ internal class GorbertModel(private val look: GorbertLook, private val pictureWi
             out.uv[p * 2 + 1] = look.uv[p * 2 + 1] * pictureHeight
             out.color[p] = if (look.flat[p]) FLAT else light[c]
         }
-        list(out)
+        list(out, fine)
         var x = 0f; var floor = Float.MAX_VALUE
         for (c in low) { x += at[c * 3]; floor = min(floor, at[c * 3 + 2]) }
         lean = if (low.isEmpty()) 0f else x / low.size
@@ -210,15 +214,17 @@ internal class GorbertModel(private val look: GorbertLook, private val pictureWi
             if (!faces[k]) continue
             val depth = (at[a * 3 + 1] + at[b * 3 + 1] + at[c * 3 + 1]) / 3 - look.step[k]
             val h = ((depth + 2) / 4 * SHELVES).toInt().coerceIn(0, SHELVES - 1)
+            where[k] = h
             next[k] = shelf[h]; shelf[h] = k
         }
     }
 
     /**
      * The triangles from the farthest to the nearest. Where he ends, a strip about a pixel wide fades out straight after the triangle it belongs
-     * to: a triangle's own edge is a staircase.
+     * to: a triangle's own edge is a staircase. With [fine] the same strip follows every side whose neighbour is farther away, because another
+     * part of him (his neck over his collar, a hand over a trouser leg) may have been painted between the two, and then that side shows too.
      */
-    private fun list(out: Mesh) {
+    private fun list(out: Mesh, fine: Boolean) {
         val tri = look.tri
         var vertex = look.points; var m = 0
         for (h in SHELVES - 1 downTo 0) {
@@ -227,7 +233,7 @@ internal class GorbertModel(private val look: GorbertLook, private val pictureWi
                 out.index[m++] = tri[k * 3]; out.index[m++] = tri[k * 3 + 1]; out.index[m++] = tri[k * 3 + 2]
                 for (i in 0..2) {
                     val other = across[k * 3 + i]
-                    if (other == MANY || (other >= 0 && faces[other])) continue
+                    if (other == MANY || (other >= 0 && faces[other] && (!fine || where[other] <= where[k]))) continue
                     val a = tri[k * 3 + i].toInt() and 0xFFFF; val b = tri[k * 3 + (i + 1) % 3].toInt() and 0xFFFF; val c = tri[k * 3 + (i + 2) % 3].toInt() and 0xFFFF
                     val ax = out.pos[a * 2]; val ay = out.pos[a * 2 + 1]; val bx = out.pos[b * 2]; val by = out.pos[b * 2 + 1]
                     var ox = by - ay; var oy = ax - bx

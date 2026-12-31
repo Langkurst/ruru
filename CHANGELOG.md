@@ -11,6 +11,8 @@
 - Work in progress, not ready to release: the goose is getting a new look. He is Gorbert, a black and white goose in a green disco suit. With no music
   he stands and looks about, with music he listens and dances the disco, and when the noise cancelling is at 9 or 10 with nothing playing he nods off and sleeps until music starts or you press him. The lines below
   describe the old white goose until his other dances are made.
+- His edges are smoother where one part of him lies over another, such as his neck over his collar, and his feathers no longer sparkle when
+  he is drawn small. A device that can't keep up gives up the smoother edges first.
 - A white goose with headphones now stands on the Sound page, drawn live in 3D. While a song plays it listens, and now and then it dances. Its face has
   nothing to do with it.
 - Eight dances: drum and bass, hardstyle, house, hip hop, metal, disco, lo-fi and pop. When your music player says the genre, the dance fits it. For any

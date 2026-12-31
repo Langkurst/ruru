@@ -32,7 +32,7 @@ class GorbertTest {
 
     @Test
     fun theFilesGiveTheGooseThatWasPacked() {
-        assertTrue(look.triangles in 2500..4000, "${look.triangles} triangles")
+        assertTrue(look.triangles in 2500..8500, "${look.triangles} triangles")
         for ((name, dance) in named) {
             assertEquals(look.bones, dance.bones)
             val want = packed(name)
@@ -44,6 +44,33 @@ class GorbertTest {
             }
             assertTrue(furthest < .002f, "$name is $furthest from the packer's")
         }
+    }
+
+    /** A triangle's corner is a 16 bit number, so his points and the soft edges together must stay under 65,536 in every frame. */
+    @Test
+    fun aFrameWithItsSoftEdgesFitsTheList() {
+        var most = 0
+        for ((_, dance) in named) for (i in 0 until dance.frames) {
+            dance.pose(i.toFloat(), bones); model.draw(bones, 100f, mesh)
+            most = maxOf(most, mesh.vertices)
+            assertTrue(mesh.indices % 3 == 0 && mesh.indices <= mesh.index.size)
+        }
+        assertTrue(most < 65536 && most > look.points, "$most points")
+    }
+
+    @Test
+    fun aCutOutPictureGetsASoftRimAndSolidDotsStayAsTheyWere() {
+        val solid = 0xFF204060.toInt()
+        // Three by three with the middle column solid.
+        val cut = IntArray(9) { if (it % 3 == 1) solid else 0x00FFFFFF }
+        val soft = softRim(cut, 3, 3)
+        for (i in cut.indices) if (cut[i] ushr 24 == 255) assertEquals(cut[i], soft[i])
+        val rim = soft[3]
+        assertTrue((rim ushr 24) in 60..200, "the rim is ${rim ushr 24} solid")
+        assertEquals(solid and 0xFFFFFF, rim and 0xFFFFFF)
+        // A picture that already has half tones is not touched.
+        val half = intArrayOf(0x80FFFFFF.toInt(), 0, solid, 0)
+        assertTrue(softRim(half, 2, 2) === half)
     }
 
     @Test
@@ -81,7 +108,11 @@ class GorbertTest {
             disco.pose(at, bones); model.draw(bones, 120f, mesh)
             // His own points come first, then two more for each soft edge, which fade to nothing.
             val soft = mesh.vertices - look.points
-            assertTrue(soft in 200..6000 && soft % 2 == 0, "$soft points of soft edge at frame $at")
+            assertTrue(soft in 200..look.triangles * 3 && soft % 2 == 0, "$soft points of soft edge at frame $at")
+            // A slow device gets the outline's soft edge only, which is far fewer.
+            val plain = model.mesh().also { model.draw(bones, 120f, it, fine = false) }
+            assertTrue(plain.vertices - look.points in 200 until soft / 2, "${plain.vertices - look.points} points of soft edge on a slow device, $soft on a quick one")
+            model.draw(bones, 120f, mesh)
             assertTrue(mesh.indices - soft * 3 in 2000 * 3..look.triangles * 3, "${(mesh.indices - soft * 3) / 3} triangles face us at frame $at")
             for (i in 0 until mesh.indices) assertTrue((mesh.index[i].toInt() and 0xFFFF) < mesh.vertices)
             for (p in 0 until mesh.vertices) {

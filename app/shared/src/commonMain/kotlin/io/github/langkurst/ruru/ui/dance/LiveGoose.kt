@@ -147,7 +147,7 @@ private object GooseKit {
             picture.readPixels(pixels)
             Stage(
                 GorbertModel(GorbertLook(Res.readBytes("files/night/gorbert-disco.look")), picture.width, picture.height),
-                meshPainter(pixels, picture.width, picture.height),
+                meshPainter(softRim(pixels, picture.width, picture.height), picture.width, picture.height),
                 GorbertMoves(dance("standing"), dance("listening"), dance("disco"), dance("nod-off"), dance("sleeping")),
             )
         }.getOrNull()
@@ -180,7 +180,7 @@ private class Stage(private val model: GorbertModel, private val painter: MeshPa
         private set
 
     /** One at a time: a page that is closing may still be at its last frame when the next one starts. */
-    suspend fun fill(pose: FloatArray, unit: Float) = turn.withLock { model.draw(pose, unit, back); backUnit = unit; backLean = model.lean; backLift = model.lift }
+    suspend fun fill(pose: FloatArray, unit: Float, fine: Boolean) = turn.withLock { model.draw(pose, unit, back, fine); backUnit = unit; backLean = model.lean; backLift = model.lift }
 
     /** On the UI thread only: shows what was filled last, unless another page is filling right now. */
     fun swap() {
@@ -248,7 +248,8 @@ internal fun LiveGoose(playing: Boolean, song: String, genre: String, asleep: Bo
                 val now = act; val size = unit; val live = moving
                 withContext(Dispatchers.Default) {
                     if (live) dancer.step(seconds, now) else dancer.still(now)
-                    on.fill(dancer.pose, size)
+                    // The soft edges inside his outline are the first thing a slow device gives up.
+                    on.fill(dancer.pose, size, keeper.pace == Pace.Best)
                 }
             }
             fun show() { on.swap(); stage = on; frame.intValue++ }
