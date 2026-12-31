@@ -68,14 +68,15 @@ internal fun deviceRows(h: HeadphoneState): List<DeviceRow> = h.pairedDevices.ma
 internal fun hasDevices(h: HeadphoneState) = h.pairedDevices.isNotEmpty()
 
 /**
- * Devices: what the headphones are paired with, and a button to move the sound to another connected
- * device. Nothing here removes or forgets a device: Ruru has no such command.
+ * Devices: what the headphones are paired with, a button to move the sound to another connected
+ * device, and the record of this pair. Nothing here removes or forgets a device: Ruru has no such command.
  */
 @Composable
 internal fun DevicesPage(state: AppState, controller: HeadsetController) {
     PageFrame(stringResource(Res.string.page_devices), state, controller) {
         Panel(null) { StatusStamp(state) }
         if (state.phase == Phase.Connected && hasDevices(state.headset)) DevicesPanel(state.headset, controller)
+        if (state.phase == Phase.Connected) RecordPanel(state)
     }
 }
 

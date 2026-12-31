@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">这副耳机</string>
+    <string name="record_keep">为这副耳机保留记录</string>
+    <string name="record_keep_hint">Ruru 会记下电池能用多久，以及固件更新改变了什么。记录只保存在这台电脑上，关闭后即删除。</string>
+    <string name="record_battery">充满电可用</string>
+    <string name="record_battery_hours">约 %1$d 小时</string>
+    <string name="record_battery_hint">根据在这台电脑上的 %1$d 小时测得。音量大、降噪强时会更短。</string>
+    <string name="record_battery_earlier">版本 %1$s 时约为 %2$d 小时。</string>
+    <string name="record_battery_wait">尚不清楚</string>
+    <string name="record_battery_wait_hint">需要几次较长时间的使用，因为很多耳机只按 10% 一档报告电量。</string>
+    <string name="record_update">已从 %1$s 更新到 %2$s</string>
+    <string name="record_update_day">首次发现于 %1$s。</string>
+    <string name="record_changed_lost">此后不再有：%1$s。</string>
+    <string name="record_changed_gained">此后新增：%1$s。</string>
+    <string name="record_changed_set">此后设置不同：%1$s。</string>
+    <string name="record_changed_none">Ruru 没有发现其他变化。</string>
+</resources>

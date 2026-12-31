@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">Te słuchawki</string>
+    <string name="record_keep">Prowadź zapis dla tych słuchawek</string>
+    <string name="record_keep_hint">Ruru zapisuje, jak długo działa bateria i co zmienia aktualizacja oprogramowania. Zapis zostaje na tym komputerze. Wyłączenie go usuwa.</string>
+    <string name="record_battery">Pełna bateria wystarcza</string>
+    <string name="record_battery_hours">na około %1$d godz.</string>
+    <string name="record_battery_hint">Zmierzono w ciągu %1$d godz. na tym komputerze. Głośny dźwięk i silniejsza redukcja hałasu skracają ten czas.</string>
+    <string name="record_battery_earlier">W wersji %1$s było to około %2$d godz.</string>
+    <string name="record_battery_wait">Jeszcze nie wiadomo</string>
+    <string name="record_battery_wait_hint">Potrzeba kilku długich sesji słuchania, bo wiele słuchawek podaje stan baterii tylko co 10%.</string>
+    <string name="record_update">Zaktualizowano z %1$s do %2$s</string>
+    <string name="record_update_day">Pierwszy raz widziano %1$s.</string>
+    <string name="record_changed_lost">Od tego czasu brak: %1$s.</string>
+    <string name="record_changed_gained">Od tego czasu nowe: %1$s.</string>
+    <string name="record_changed_set">Od tego czasu ustawione inaczej: %1$s.</string>
+    <string name="record_changed_none">Ruru nie widzi innych zmian.</string>
+</resources>

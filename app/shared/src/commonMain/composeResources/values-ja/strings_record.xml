@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">このヘッドホン</string>
+    <string name="record_keep">このヘッドホンの記録をつける</string>
+    <string name="record_keep_hint">バッテリーの持ち時間と、ファームウェア更新で変わったことを Ruru が記録します。記録はこのコンピューターにだけ残ります。オフにすると削除されます。</string>
+    <string name="record_battery">満充電での持ち時間</string>
+    <string name="record_battery_hours">約 %1$d 時間</string>
+    <string name="record_battery_hint">このコンピューターで %1$d 時間分を測定しました。音量が大きいほど、ノイズキャンセリングが強いほど短くなります。</string>
+    <string name="record_battery_earlier">バージョン %1$s では約 %2$d 時間でした。</string>
+    <string name="record_battery_wait">まだわかりません</string>
+    <string name="record_battery_wait_hint">多くのヘッドホンはバッテリーを 10% 刻みでしか知らせないため、長めに何度か使う必要があります。</string>
+    <string name="record_update">%1$s から %2$s に更新</string>
+    <string name="record_update_day">初めて確認した日：%1$s。</string>
+    <string name="record_changed_lost">更新後になくなったもの：%1$s。</string>
+    <string name="record_changed_gained">更新後に増えたもの：%1$s。</string>
+    <string name="record_changed_set">更新後に設定が変わったもの：%1$s。</string>
+    <string name="record_changed_none">ほかに変わったところは見つかりません。</string>
+</resources>

@@ -41,6 +41,7 @@ internal fun MorePage(
             SettingsPanel(state.headset, controller)
             BrandControlsPanel(state.headset, ControlCategory.CONTROLS, controller)
             if (hasDevices(state.headset)) DevicesPanel(state.headset, controller)
+            RecordPanel(state)
             AboutPanel(state.headset)
         }
         if (showNight) LocalNight.current?.let { NightPanels(it, state, emptyList()) }

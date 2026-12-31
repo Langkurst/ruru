@@ -13,6 +13,13 @@
 - The small dial beside the headphones' name stands where the noise cancelling stands. A light goes round it while Ruru looks for your headphones, and it is
   dark when there are none.
 
+### A record of your own pair
+
+- New on the Devices page of the Windows, macOS and Linux app: This pair. Turn it on, and Ruru notes how long a full battery lasts on your headphones and, after a
+  firmware update, what is gone, what is new and what is set differently. It is off until you turn it on, stays on your computer, and turning it off deletes it.
+- The battery figure comes from timing the battery number while you listen, so it takes a few long sessions before there is one. Earbuds don't get one yet.
+- It hasn't been tried on real headphones yet.
+
 ### Safer updates
 
 - Ruru checks the downloaded file once more right before it installs it.

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The record of the connected pair, on the Devices page. %1$s in record_changed_* is a list of features, such as "Self voice, Auto off". -->
+    <string name="record_title">This pair</string>
+    <string name="record_keep">Keep a record of these headphones</string>
+    <string name="record_keep_hint">Ruru notes how long the battery lasts and what a firmware update changes. It stays on this computer. Turning it off deletes it.</string>
+    <string name="record_battery">A full battery lasts</string>
+    <string name="record_battery_hours">about %1$d hours</string>
+    <string name="record_battery_hint">Measured over %1$d hours on this computer. Loud volume and stronger noise cancelling make it shorter.</string>
+    <string name="record_battery_earlier">Version %1$s lasted about %2$d hours.</string>
+    <string name="record_battery_wait">Not known yet</string>
+    <string name="record_battery_wait_hint">This takes a few long listening sessions, because many headphones only report their battery in steps of 10%.</string>
+    <string name="record_update">Updated from %1$s to %2$s</string>
+    <string name="record_update_day">First seen on %1$s.</string>
+    <string name="record_changed_lost">Not there since: %1$s.</string>
+    <string name="record_changed_gained">New since: %1$s.</string>
+    <string name="record_changed_set">Set differently since: %1$s.</string>
+    <string name="record_changed_none">Ruru sees no other change.</string>
+</resources>

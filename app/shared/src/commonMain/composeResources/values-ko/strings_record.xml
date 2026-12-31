@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">이 헤드폰</string>
+    <string name="record_keep">이 헤드폰의 기록 남기기</string>
+    <string name="record_keep_hint">Ruru가 배터리 사용 시간과 펌웨어 업데이트로 바뀐 점을 기록합니다. 기록은 이 컴퓨터에만 남습니다. 끄면 삭제됩니다.</string>
+    <string name="record_battery">완전 충전 시 사용 시간</string>
+    <string name="record_battery_hours">약 %1$d시간</string>
+    <string name="record_battery_hint">이 컴퓨터에서 %1$d시간 동안 측정했습니다. 볼륨이 크거나 노이즈 캔슬링이 강하면 더 짧아집니다.</string>
+    <string name="record_battery_earlier">버전 %1$s에서는 약 %2$d시간이었습니다.</string>
+    <string name="record_battery_wait">아직 알 수 없음</string>
+    <string name="record_battery_wait_hint">많은 헤드폰이 배터리를 10% 단위로만 알려 주기 때문에 길게 몇 번 사용해야 합니다.</string>
+    <string name="record_update">%1$s에서 %2$s(으)로 업데이트됨</string>
+    <string name="record_update_day">처음 확인한 날: %1$s.</string>
+    <string name="record_changed_lost">이후 없어진 항목: %1$s.</string>
+    <string name="record_changed_gained">이후 새로 생긴 항목: %1$s.</string>
+    <string name="record_changed_set">이후 설정이 달라진 항목: %1$s.</string>
+    <string name="record_changed_none">그 밖에 바뀐 점은 보이지 않습니다.</string>
+</resources>

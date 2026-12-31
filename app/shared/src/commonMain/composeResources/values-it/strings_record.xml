@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">Queste cuffie</string>
+    <string name="record_keep">Tieni un registro di queste cuffie</string>
+    <string name="record_keep_hint">Ruru annota quanto dura la batteria e che cosa cambia un aggiornamento del firmware. Resta su questo computer. Se lo disattivi, viene cancellato.</string>
+    <string name="record_battery">Una batteria carica dura</string>
+    <string name="record_battery_hours">circa %1$d ore</string>
+    <string name="record_battery_hint">Misurato in %1$d ore su questo computer. Il volume alto e una cancellazione del rumore più forte la accorciano.</string>
+    <string name="record_battery_earlier">Con la versione %1$s durava circa %2$d ore.</string>
+    <string name="record_battery_wait">Non ancora noto</string>
+    <string name="record_battery_wait_hint">Servono alcune sessioni di ascolto lunghe, perché molte cuffie indicano la batteria solo a passi del 10%.</string>
+    <string name="record_update">Aggiornate da %1$s a %2$s</string>
+    <string name="record_update_day">Visto per la prima volta il %1$s.</string>
+    <string name="record_changed_lost">Da allora non c'è più: %1$s.</string>
+    <string name="record_changed_gained">Nuovo da allora: %1$s.</string>
+    <string name="record_changed_set">Impostato diversamente da allora: %1$s.</string>
+    <string name="record_changed_none">Ruru non vede altri cambiamenti.</string>
+</resources>
