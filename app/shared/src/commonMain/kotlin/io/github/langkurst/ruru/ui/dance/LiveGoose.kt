@@ -138,6 +138,8 @@ private object GooseKit {
     var stage: Stage? = null
         private set
 
+    private suspend fun dance(name: String) = GorbertDance(Res.readBytes("files/night/$name.dance"))
+
     suspend fun open(): Stage? = stage ?: withContext(Dispatchers.Default) {
         runCatching {
             val picture = Res.readBytes("files/night/gorbert.webp").decodeToImageBitmap()
@@ -146,7 +148,7 @@ private object GooseKit {
             Stage(
                 GorbertModel(GorbertLook(Res.readBytes("files/night/gorbert-disco.look")), picture.width, picture.height),
                 meshPainter(pixels, picture.width, picture.height),
-                GorbertDance(Res.readBytes("files/night/disco.dance")), GorbertDance(Res.readBytes("files/night/nod-off.dance")),
+                GorbertMoves(dance("standing"), dance("listening"), dance("disco"), dance("nod-off"), dance("sleeping")),
             )
         }.getOrNull()
     }?.also { stage = it }
@@ -156,7 +158,7 @@ private object GooseKit {
 internal val gooseSlowed: Boolean get() = GooseKit.keeper.slowed
 
 /** Gorbert with his picture and dances, and two lists: one is filled off the UI thread while the other is on show. */
-private class Stage(private val model: GorbertModel, private val painter: MeshPainter, private val disco: GorbertDance, private val nodOff: GorbertDance) {
+private class Stage(private val model: GorbertModel, private val painter: MeshPainter, private val moves: GorbertMoves) {
     private var back = model.mesh()
     private var front = model.mesh()
     private var backUnit = 0f
@@ -165,7 +167,7 @@ private class Stage(private val model: GorbertModel, private val painter: MeshPa
     private val turn = Mutex()
 
     /** A page's own dancer: two pages may show him at different moments. */
-    fun dancer() = GorbertDancer(disco, nodOff)
+    fun dancer() = GorbertDancer(moves)
 
     /** The size of the frame on show, to stretch it for the moment it takes to draw one for a card that changed size. */
     var shownUnit = 0f

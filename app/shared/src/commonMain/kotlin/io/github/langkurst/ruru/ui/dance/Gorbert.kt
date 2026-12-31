@@ -282,44 +282,48 @@ internal class GorbertModel(private val look: GorbertLook, private val pictureWi
 /** What the goose is doing. [dance] is the dance that fits the song, [full] whether to dance all of it instead of a move now and then. Asleep wins. */
 internal data class Act(val music: Boolean = false, val dance: String? = null, val full: Boolean = false, val asleep: Boolean = false, val calm: Boolean = false, val aware: Boolean = false)
 
+/** Gorbert's moves. [standing], [listening], [disco] and [sleeping] loop; [nodOff] plays once, from standing to asleep. */
+internal class GorbertMoves(val standing: GorbertDance, val listening: GorbertDance, val disco: GorbertDance, val nodOff: GorbertDance, val sleeping: GorbertDance)
+
 /**
- * Chooses what Gorbert does and how far through it he is, one move melting into the next, and leaves his bones in [pose]. So far he has one dance
- * and one way of nodding off. He stands still where the old goose swayed or listened, until those are made.
+ * Chooses what Gorbert does and how far through it he is, and leaves his bones in [pose]. With no music he stands. With music he listens, and dances
+ * the disco when the song has a dance, in stretches or all the time. Away, he nods off once and then sleeps. Changing from one move to the next, he
+ * goes from the pose he was in to the new move over [MELT] seconds, which is also what shuts and opens his eyes.
  */
-internal class GorbertDancer(private val disco: GorbertDance, private val nodOff: GorbertDance) {
-    val pose = FloatArray(disco.bones * 12).also { nodOff.pose(0f, it) }
-    private val other = FloatArray(pose.size)
+internal class GorbertDancer(private val moves: GorbertMoves) {
+    val pose = FloatArray(moves.disco.bones * 12).also { moves.standing.pose(0f, it) }
+    private val held = FloatArray(pose.size)
     private var now = STAND
-    private var from = STAND
     private var clock = 0f
-    private var fromClock = 0f
     private var since = MELT
     private var song = 0f
     private var started = false
 
-    /** What he is doing, for tests. */
-    val move get() = now
+    /** What he is doing, for tests. Nodding off and sleeping are both [ASLEEP]. */
+    val move get() = if (now == NOD) ASLEEP else now
 
     /** Moves on by [seconds]. */
     fun step(seconds: Float, act: Act) {
         song = if (act.music) song + seconds else 0f
         val beats = beatsASecond(act)
         val want = when {
-            act.asleep -> ASLEEP
-            !act.music || act.dance == null -> STAND
+            // The nod-off plays once, then he sleeps.
+            act.asleep -> if (now == ASLEEP || now == NOD && clock >= moves.nodOff.frames / moves.nodOff.fps) ASLEEP else NOD
+            !act.music -> STAND
+            act.dance == null -> LISTEN
             act.full -> DANCE
-            // Mostly he stands and listens. One stretch of dancing after a while, then not again for some time.
+            // Mostly he listens. One stretch of dancing after a while, then not again for some time.
             (song * beats).mod(BETWEEN) in FIRST..<FIRST + MOVE -> DANCE
-            else -> STAND
+            else -> LISTEN
         }
-        if (!started) { started = true; now = want; since = MELT; if (want == ASLEEP) clock = nodOff.frames / nodOff.fps }
-        if (want != now) { from = now; fromClock = clock; now = want; since = 0f; clock = 0f }
-        clock += seconds; fromClock += seconds; since += seconds
+        // Opened on someone already away: asleep at once, not nodding off again.
+        if (!started) { started = true; now = if (want == NOD) ASLEEP else want; since = MELT; clock = 0f }
+        else if (want != now) { pose.copyInto(held); now = want; since = 0f; clock = 0f }
+        clock += seconds; since += seconds
         write(now, clock, beats, pose)
         if (since < MELT) {
-            write(from, fromClock, beats, other)
             val t = since / MELT; val e = t * t * (3 - 2 * t)
-            for (i in pose.indices) pose[i] = other[i] + (pose[i] - other[i]) * e
+            for (i in pose.indices) pose[i] = held[i] + (pose[i] - held[i]) * e
         }
     }
 
@@ -330,20 +334,26 @@ internal class GorbertDancer(private val disco: GorbertDance, private val nodOff
         started = false
     }
 
-    /** The dance was made at 120 beats a minute, twelve frames a beat, and follows the beat of the dance that fits the song. */
-    private fun beatsASecond(act: Act) = (act.dance?.let { TEMPO[it]?.toFloat() } ?: disco.bpm).let { if (it > 145) it / 2 else it } / 60
+    /** The beat he keeps: that of the dance that fits the song, or the one his moves were made at. A fast one is halved, so he never has to rush. */
+    private fun beatsASecond(act: Act) = (act.dance?.let { TEMPO[it]?.toFloat() } ?: moves.listening.bpm).let { if (it > 145) it / 2 else it } / 60
 
     private fun write(id: String, seconds: Float, beats: Float, out: FloatArray) = when (id) {
-        DANCE -> disco.pose(seconds * beats * disco.fps * 60 / disco.bpm, out)
-        ASLEEP -> nodOff.pose(min(seconds * nodOff.fps, nodOff.frames - 1f), out)
-        else -> nodOff.pose(0f, out)
+        // Made to a beat, twelve frames to each, so they follow any tempo.
+        DANCE -> moves.disco.let { it.pose(seconds * beats * it.fps * 60 / it.bpm, out) }
+        LISTEN -> moves.listening.let { it.pose(seconds * beats * it.fps * 60 / it.bpm, out) }
+        // These go by the clock, whatever the music.
+        NOD -> moves.nodOff.pose(seconds * moves.nodOff.fps, out)
+        ASLEEP -> moves.sleeping.pose(seconds * moves.sleeping.fps, out)
+        else -> moves.standing.pose(seconds * moves.standing.fps, out)
     }
 
     companion object {
         const val STAND = "stand"
+        const val LISTEN = "listen"
         const val DANCE = "dance"
         const val ASLEEP = "asleep"
-        private const val MELT = .35f
+        private const val NOD = "nod"
+        const val MELT = .45f
         private const val BETWEEN = 48f
         private const val FIRST = 16f
         private const val MOVE = 8f

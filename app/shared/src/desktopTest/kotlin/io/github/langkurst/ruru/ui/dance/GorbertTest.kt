@@ -15,6 +15,11 @@ class GorbertTest {
     private val look = GorbertLook(file("gorbert-disco.look"))
     private val disco = GorbertDance(file("disco.dance"))
     private val nodOff = GorbertDance(file("nod-off.dance"))
+    private val standing = GorbertDance(file("standing.dance"))
+    private val listening = GorbertDance(file("listening.dance"))
+    private val sleeping = GorbertDance(file("sleeping.dance"))
+    private val moves = GorbertMoves(standing, listening, disco, nodOff, sleeping)
+    private val named = listOf("disco" to disco, "nod-off" to nodOff, "standing" to standing, "listening" to listening, "sleeping" to sleeping)
     private val model = GorbertModel(look, 768, 768)
     private val mesh = model.mesh()
     private val bones = FloatArray(look.bones * 12)
@@ -28,7 +33,7 @@ class GorbertTest {
     @Test
     fun theFilesGiveTheGooseThatWasPacked() {
         assertTrue(look.triangles in 2500..4000, "${look.triangles} triangles")
-        for ((name, dance) in listOf("disco" to disco, "nod-off" to nodOff)) {
+        for ((name, dance) in named) {
             assertEquals(look.bones, dance.bones)
             val want = packed(name)
             assertEquals(look.corners * 3 * 2, want.size)
@@ -42,16 +47,32 @@ class GorbertTest {
     }
 
     @Test
-    fun theDanceJoinsAndNothingJumpsBetweenFrames() {
-        assertTrue(disco.loops && !nodOff.loops)
+    fun everyLoopJoinsAndNothingJumpsBetweenFrames() {
+        assertTrue(!nodOff.loops)
         val before = FloatArray(look.corners * 3)
-        var step = 0f; var join = 0f
-        for (i in 0..disco.frames * 4) {
-            disco.pose(i / 4f, bones); model.draw(bones, 100f, mesh)
-            if (i > 0) for (c in before.indices) { val d = abs(model.placeOf(c) - before[c]); if (i > disco.frames * 4 - 4) join = maxOf(join, d) else step = maxOf(step, d) }
-            for (c in before.indices) { val v = model.placeOf(c); assertTrue(v.isFinite() && abs(v) < 4.2f, "corner out of reach at frame ${i / 4f}"); before[c] = v }
+        for ((name, dance) in named) {
+            var step = 0f; var join = 0f
+            for (i in 0..dance.frames * 4) {
+                dance.pose(i / 4f, bones); model.draw(bones, 100f, mesh)
+                if (i > 0) for (c in before.indices) { val d = abs(model.placeOf(c) - before[c]); if (i > dance.frames * 4 - 4) join = maxOf(join, d) else step = maxOf(step, d) }
+                for (c in before.indices) { val v = model.placeOf(c); assertTrue(v.isFinite() && abs(v) < 4.2f, "$name: corner out of reach at frame ${i / 4f}"); before[c] = v }
+            }
+            if (dance.loops) assertTrue(join <= step * 1.05f, "$name: the join moves $join, the rest at most $step") else assertTrue(dance === nodOff)
         }
-        assertTrue(join <= step * 1.05f, "the join moves $join, the rest at most $step")
+        // Standing, nodding off, then sleeping: he gets from each to the next without any part of him moving faster than it does in the nod itself.
+        fun furthest(seconds: Float, next: (Float) -> Unit): Float {
+            var most = 0f
+            repeat((seconds * 60).toInt()) { frame ->
+                next(frame / 60f); model.draw(bones, 100f, mesh)
+                for (c in before.indices) { val v = model.placeOf(c); if (frame > 0) most = maxOf(most, abs(v - before[c])); before[c] = v }
+            }
+            return most
+        }
+        val off = nodOff.frames / nodOff.fps
+        val nod = furthest(off) { nodOff.pose(it * nodOff.fps, bones) }
+        val dancer = GorbertDancer(moves); dancer.step(1f, Act())
+        val whole = furthest(off + 3f) { dancer.step(1 / 60f, Act(asleep = true)); dancer.pose.copyInto(bones) }
+        assertTrue(whole <= nod * 1.25f, "going to sleep a corner moves $whole in one frame, in the nod itself $nod")
     }
 
     @Test
@@ -70,7 +91,7 @@ class GorbertTest {
             }
         }
         // He stands on the floor, about 3.2 units tall, and the top of his head is above the dial's middle.
-        nodOff.pose(0f, bones); model.draw(bones, 100f, mesh)
+        standing.pose(0f, bones); model.draw(bones, 100f, mesh)
         var top = 0f; var bottom = 0f
         for (p in 0 until look.points) { top = minOf(top, mesh.pos[p * 2 + 1]); bottom = maxOf(bottom, mesh.pos[p * 2 + 1]) }
         assertTrue(top in -360f..-280f, "top of the head at $top")
@@ -79,11 +100,11 @@ class GorbertTest {
     }
 
     @Test
-    fun inAutoHeMostlyStandsAndDancesNowAndThen() {
+    fun inAutoHeMostlyListensAndDancesNowAndThen() {
         val before = FloatArray(look.corners * 3)
         /** The furthest any corner moves in a sixtieth of a second over [seconds], and how many of those frames he danced. */
         fun watch(seconds: Int, act: Act): Pair<Float, Int> {
-            val dancer = GorbertDancer(disco, nodOff); var furthest = 0f; var dancing = 0
+            val dancer = GorbertDancer(moves); var furthest = 0f; var dancing = 0
             repeat(60 * seconds) { frame ->
                 dancer.step(1 / 60f, act)
                 if (dancer.move == GorbertDancer.DANCE) dancing++
@@ -95,30 +116,36 @@ class GorbertTest {
         val (whole, _) = watch(20, Act(music = true, dance = "disco", full = true))
         val (auto, dancing) = watch(60, Act(music = true, dance = "disco"))
         assertTrue(dancing > 0 && dancing < 60 * 60 / 4, "$dancing of ${60 * 60}")
-        // Starting and stopping melt into standing: nothing moves further in one frame than it does in the dance itself.
+        // Starting and stopping melt into listening: nothing moves further in one frame than it does in the dance itself.
         assertTrue(auto <= whole * 1.1f, "a corner moves $auto in one frame, in the dance itself $whole")
         // A fast dance is done at half its beat, so he never has to rush.
         assertTrue(TEMPO.keys == DANCES.toSet() && TEMPO.values.all { it in 60..200 })
     }
 
     @Test
-    fun heStandsDancesToMusicAndNodsOffOnce() {
-        val dancer = GorbertDancer(disco, nodOff)
-        val standing = FloatArray(look.bones * 12).also { nodOff.pose(0f, it) }
-        fun run(seconds: Float, act: Act) { var t = 0f; while (t < seconds) { dancer.step(1 / 60f, act); t += 1 / 60f } }
+    fun heStandsListensDancesAndNodsOffOnce() {
+        val dancer = GorbertDancer(moves)
+        fun run(seconds: Float, act: Act) { repeat((seconds * 60).toInt()) { dancer.step(1 / 60f, act) } }
         fun far(from: FloatArray) = dancer.pose.indices.maxOf { abs(dancer.pose[it] - from[it]) }
-        run(2f, Act()); assertEquals(GorbertDancer.STAND, dancer.move); assertTrue(far(standing) < 1e-4f)
-        // Music with no dance to go by: he stands, as the old goose listened.
-        run(2f, Act(music = true)); assertEquals(GorbertDancer.STAND, dancer.move)
-        run(3f, Act(music = true, dance = DANCES.first(), full = true)); assertEquals(GorbertDancer.DANCE, dancer.move); assertTrue(far(standing) > .05f)
-        // Asleep: the nod-off plays once and he stays as its last frame.
-        val last = FloatArray(look.bones * 12).also { nodOff.pose(nodOff.frames - 1f, it) }
-        run(nodOff.frames / nodOff.fps + 1f, Act(asleep = true)); assertEquals(GorbertDancer.ASLEEP, dancer.move); assertTrue(far(last) < 1e-4f)
-        run(5f, Act(asleep = true)); assertTrue(far(last) < 1e-4f)
-        // One move melts into the next: no bone jumps from one frame to the next.
+        fun at(dance: GorbertDance, frame: Float) = FloatArray(look.bones * 12).also { dance.pose(frame, it) }
+        // No music: the standing loop, by the clock.
+        run(2f, Act()); assertEquals(GorbertDancer.STAND, dancer.move); assertTrue(far(at(standing, 2f * standing.fps)) < .01f)
+        // Music with no dance to go by: he listens, as the old goose did.
+        run(2f, Act(music = true)); assertEquals(GorbertDancer.LISTEN, dancer.move); assertTrue(far(at(listening, 2f * 2 * 12)) < .01f)
+        run(3f, Act(music = true, dance = DANCES.first(), full = true)); assertEquals(GorbertDancer.DANCE, dancer.move)
+        // Away: the nod-off plays once, then he sleeps, and goes on sleeping.
+        val off = nodOff.frames / nodOff.fps
+        run(1f, Act(asleep = true)); assertEquals(GorbertDancer.ASLEEP, dancer.move); assertTrue(far(at(nodOff, 1f * nodOff.fps)) < .02f, "a second in, he is a second into the nod")
+        run(off - 1f + 2f, Act(asleep = true)); assertEquals(GorbertDancer.ASLEEP, dancer.move); assertTrue(far(at(sleeping, 2f * sleeping.fps)) < .02f)
+        run(sleeping.frames / sleeping.fps, Act(asleep = true)); assertTrue(far(at(sleeping, 2f * sleeping.fps)) < .02f, "a whole loop later he is where he was")
+        // One move melts into the next: he starts from the pose he was in.
         val before = dancer.pose.copyOf()
-        dancer.step(1 / 60f, Act()); assertTrue(far(before) < .2f, "waking jumps ${far(before)}")
-        // Opened on someone already asleep, or with reduced motion: asleep at once, not nodding off again.
-        val late = GorbertDancer(disco, nodOff); late.still(Act(asleep = true))
-        assertTrue(late.pose.indices.maxOf { abs(late.pose[it] - last[it]) } < 1e-4f)
-    }}
+        dancer.step(1 / 60f, Act()); assertEquals(GorbertDancer.STAND, dancer.move); assertTrue(far(before) < .05f, "waking jumps ${far(before)}")
+        run(GorbertDancer.MELT, Act()); assertTrue(far(at(standing, (GorbertDancer.MELT + 1 / 60f) * standing.fps)) < .02f, "the change is over after ${GorbertDancer.MELT} s")
+        // Opened on someone already away, or with reduced motion: asleep at once, not nodding off again. Otherwise standing still.
+        val late = GorbertDancer(moves); late.still(Act(asleep = true))
+        assertTrue(late.pose.indices.maxOf { abs(late.pose[it] - at(sleeping, 0f)[it]) } < 1e-4f)
+        late.still(Act(music = true, dance = "disco", full = true))
+        assertTrue(late.pose.indices.maxOf { abs(late.pose[it] - at(standing, 0f)[it]) } < 1e-4f)
+    }
+}

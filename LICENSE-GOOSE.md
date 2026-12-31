@@ -13,7 +13,7 @@ The files are:
 
 - `art/goose/`: the first goose's model, its first dance and the scripts that draw them
 - `app/shared/src/commonMain/composeResources/files/night/gorbert-disco.look` and `gorbert.webp`: the goose's shape, clothes and colours in the app
-- `app/shared/src/commonMain/composeResources/files/night/disco.dance` and `nod-off.dance`: its movements in the app
+- the `.dance` files in `app/shared/src/commonMain/composeResources/files/night/`: its movements in the app
 - `app/shared/src/desktopTest/resources/gorbert/`: its shape again, for the tests
 
 The MIT licence does not cover these files.
