@@ -239,7 +239,7 @@
     <string name="page_sound">Sound</string>
     <string name="page_about_title">About Ruru</string>
     <string name="footer_about">About</string>
-    <string name="about_licence">Ruru is free, and its code is open source under the MIT licence. The 3D goose, its dances and its outfits have their own licence.</string>
+    <string name="about_licence">Ruru is free and open source, under the MIT licence.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pages</string>
     <string name="page_night">Night</string>

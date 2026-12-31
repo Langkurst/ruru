@@ -48,7 +48,7 @@ fun UpdateCard(state: UpdateState, updates: Updates, modifier: Modifier = Modifi
             .semantics { if (state !is UpdateState.Downloading) liveRegion = LiveRegionMode.Polite },
         verticalAlignment = Alignment.Top,
     ) {
-        OwlMark(32.dp)
+        AppMark(32.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             when (state) {

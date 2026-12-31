@@ -238,7 +238,7 @@
     <string name="page_sound">Geluid</string>
     <string name="page_about_title">Over Ruru</string>
     <string name="footer_about">Over</string>
-    <string name="about_licence">Ruru is gratis en de code is open source, onder de MIT-licentie. De 3D-gans, de dansjes en de outfits hebben een eigen licentie.</string>
+    <string name="about_licence">Ruru is gratis en open source, onder de MIT-licentie.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pagina's</string>
     <string name="page_night">Nacht</string>

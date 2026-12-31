@@ -7,7 +7,7 @@
 ; Installs for the current user only (no admin prompt) into %LOCALAPPDATA%\Programs\Ruru, adds a Start menu
 ; shortcut and a Settings > Apps entry, and removes an older per-user MSI copy of Ruru first so nobody
 ; ends up with two. The window is drawn by the script below to match docs/DESIGN.md: a borderless dark
-; window with the goose, a smooth bar and a percentage. Silent use (the updater, CI):
+; window with the mark, a smooth bar and a percentage. Silent use (the updater, CI):
 ;
 ;   Ruru-<version>-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART [/RELAUNCH]
 ;
@@ -75,9 +75,9 @@ SetupLogging=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-; Only the setup window uses these three: the goose and the two Figtree weights. They come first so
+; Only the setup window uses these three: the mark and the two Figtree weights. They come first so
 ; the solid archive hands them over at once, before the window shows.
-Source: "goose.bmp"; Flags: dontcopy
+Source: "mark.bmp"; Flags: dontcopy
 Source: "{#FontDir}\figtree_regular.ttf"; Flags: dontcopy
 Source: "{#FontDir}\figtree_semibold.ttf"; Flags: dontcopy
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
@@ -164,7 +164,7 @@ function MsiEnumRelatedProducts(Code: String; Reserved: DWORD; Index: DWORD; Pro
 
 var
   Plain: Boolean;            { true when the window is not drawn by us (silent runs) }
-  Backdrop, OwlPic, BarPic, ClosePic, OpenPic: TBitmapImage;
+  Backdrop, MarkPic, BarPic, ClosePic, OpenPic: TBitmapImage;
   TitleText, SubText, NoteText, PercentText: TLabel;
   TimerId: LongWord;
   Shown: Integer;            { thousandths shown by the bar; glides toward the real progress, never back }
@@ -488,7 +488,7 @@ begin
   FontRegular := 'Segoe UI';
   ExtractTemporaryFile('figtree_regular.ttf');
   ExtractTemporaryFile('figtree_semibold.ttf');
-  ExtractTemporaryFile('goose.bmp');
+  ExtractTemporaryFile('mark.bmp');
   Tmp := ExpandConstant('{tmp}');
   if AddFontResourceEx(Tmp + '\figtree_regular.ttf', FR_PRIVATE, 0) > 0 then FontRegular := 'Figtree';
   if AddFontResourceEx(Tmp + '\figtree_semibold.ttf', FR_PRIVATE, 0) > 0 then FontBold := 'Figtree SemiBold';
@@ -520,12 +520,12 @@ begin
   end;
   Backdrop.Enabled := False;   { clicks fall through to the window, which drags }
 
-  OwlPic := TBitmapImage.Create(WizardForm);
-  OwlPic.Parent := WizardForm;
-  OwlPic.Stretch := True;
-  OwlPic.SetBounds((WizardForm.ClientWidth - ScaleX(132)) div 2, ScaleY(32), ScaleX(132), ScaleY(132));
-  OwlPic.Bitmap.LoadFromFile(Tmp + '\goose.bmp');
-  OwlPic.Enabled := False;   { clicks fall through to the window, which drags }
+  MarkPic := TBitmapImage.Create(WizardForm);
+  MarkPic.Parent := WizardForm;
+  MarkPic.Stretch := True;
+  MarkPic.SetBounds((WizardForm.ClientWidth - ScaleX(132)) div 2, ScaleY(32), ScaleX(132), ScaleY(132));
+  MarkPic.Bitmap.LoadFromFile(Tmp + '\mark.bmp');
+  MarkPic.Enabled := False;   { clicks fall through to the window, which drags }
 
   TitleText := TLabel.Create(WizardForm);
   StyleLabel(TitleText, FontBold, 17, clInk, 175, 0, 460, 24, taCenter);

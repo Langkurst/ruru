@@ -240,7 +240,7 @@
     <string name="page_sound">Audio</string>
     <string name="page_about_title">Informazioni su Ruru</string>
     <string name="footer_about">Info</string>
-    <string name="about_licence">Ruru è gratuito e il suo codice è open source, con licenza MIT. L'oca 3D, i suoi balli e i suoi costumi hanno una licenza propria.</string>
+    <string name="about_licence">Ruru è gratuito e open source, con licenza MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pagine</string>
     <string name="page_night">Notte</string>

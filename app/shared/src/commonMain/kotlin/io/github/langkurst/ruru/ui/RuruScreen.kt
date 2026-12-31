@@ -334,7 +334,7 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
     val name = headphoneName(state)
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 16.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            DeviceOwl(36.dp, state)
+            DeviceMark(36.dp, state)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 // As short as it reads well ("Bose QC Ultra"); the accessible name is the full one.

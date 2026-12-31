@@ -121,7 +121,7 @@ Read the [Code signing policy](https://ruru-app.pages.dev/code-signing.html).
 ## Stopping and removing Ruru
 
 Closing the window leaves Ruru running in the tray (the menu bar on a Mac), with the battery level
-and a mode switch. To stop it, choose **Quit** from its menu there. Windows 11 may tuck the goose
+and a mode switch. To stop it, choose **Quit** from its menu there. Windows 11 may tuck the icon
 under the **^** arrow; drag it onto the taskbar to keep it in sight. On Linux desktops without a
 tray, closing the window quits Ruru.
 
@@ -193,5 +193,5 @@ their owners. Ruru uses the names only to say which headphones it works with.
 
 ## Licence
 
-Ruru's code is under the MIT licence: see [LICENSE](LICENSE). The 3D goose, its dances and its outfits are not. They have
-their own licence: see [LICENSE-GOOSE.md](LICENSE-GOOSE.md).
+Ruru's code is under the MIT licence: see [LICENSE](LICENSE). A 3D goose in earlier versions of this
+repository is not. It has its own licence: see [LICENSE-GOOSE.md](LICENSE-GOOSE.md).
