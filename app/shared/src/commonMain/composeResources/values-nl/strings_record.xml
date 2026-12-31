@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">Deze koptelefoon</string>
+    <string name="record_keep">Gegevens van deze koptelefoon bijhouden</string>
+    <string name="record_keep_hint">Ruru noteert hoelang de batterij meegaat en wat een firmware-update verandert. Het blijft op deze computer. Als je dit uitzet, wordt het gewist.</string>
+    <string name="record_battery">Een volle batterij gaat</string>
+    <string name="record_battery_hours">ongeveer %1$d uur mee</string>
+    <string name="record_battery_hint">Gemeten over %1$d uur op deze computer. Hard geluid en sterkere ruisonderdrukking maken het korter.</string>
+    <string name="record_battery_earlier">Met versie %1$s was dat ongeveer %2$d uur.</string>
+    <string name="record_battery_wait">Nog niet bekend</string>
+    <string name="record_battery_wait_hint">Hiervoor zijn een paar lange luistersessies nodig, omdat veel koptelefoons hun batterij alleen in stappen van 10% doorgeven.</string>
+    <string name="record_update">Bijgewerkt van %1$s naar %2$s</string>
+    <string name="record_update_day">Voor het eerst gezien op %1$s.</string>
+    <string name="record_changed_lost">Sindsdien weg: %1$s.</string>
+    <string name="record_changed_gained">Sindsdien nieuw: %1$s.</string>
+    <string name="record_changed_set">Sindsdien anders ingesteld: %1$s.</string>
+    <string name="record_changed_none">Ruru ziet verder geen verandering.</string>
+</resources>

@@ -10,6 +10,14 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
+import io.github.langkurst.ruru.app.record.BatteryUse
+import io.github.langkurst.ruru.app.record.FirmwareChange
+import io.github.langkurst.ruru.app.record.MonthOfUse
+import io.github.langkurst.ruru.app.record.PairLook
+import io.github.langkurst.ruru.app.record.PairRecord
+import io.github.langkurst.ruru.app.record.PairRecords
+import io.github.langkurst.ruru.ui.pages.LocalPairRecords
+import io.github.langkurst.ruru.app.Feature
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.DemoHeadsets
 import io.github.langkurst.ruru.media.FakeNowPlaying
@@ -180,6 +188,12 @@ fun main(args: Array<String>) {
         PlatformSwitch(Res.string.desktop_spoken_battery, Res.string.desktop_spoken_battery_hint, { false }, {}),
         PlatformSwitch(Res.string.desktop_call_voices, Res.string.desktop_call_voices_hint, { false }, {}),
     ) else emptyList()
+    // --record shows the Devices page with a made-up record of the demo headphones; --record=new one that has only been turned on, --record=off one that is off. Nothing is read from this computer.
+    val records = args.firstOrNull { it == "--record" || it.startsWith("--record=") }?.let { arg ->
+        val names = PairRecords.inMemory(emptyMap())
+        val key = names.keyOf(model.controller.value.state.value) ?: return@let null
+        PairRecords.inMemory(if (arg == "--record") mapOf(key to sampleRecord()) else emptyMap()).also { if (arg.endsWith("=off")) it.turn(false) }
+    }
     val chrome = WindowChromeState(if (frame) ChromeKind.Windows else ChromeKind.None) {}
     // The Equaliser page runs on a stand-in backend and in-memory settings, so a snapshot never touches the real system.
     // --eq=notinstalled|off|on (default on) picks its state, --eq-view=graphic|parametric (default graphic) its editor.
@@ -341,7 +355,7 @@ fun main(args: Array<String>) {
             ) { io.github.langkurst.ruru.ui.TrayPopup(model, onOpen = {}, onQuit = {}, onClose = {}) }
         } else RuruTheme(dark = dark) {
             RuruWindowFrame(chrome) {
-                CompositionLocalProvider(LocalLabAutoStart provides ("--lab" in args)) {
+                CompositionLocalProvider(LocalLabAutoStart provides ("--lab" in args), LocalPairRecords provides records) {
                     RuruScreen(model, RURU_VERSION, extras = extras, updates = update?.let(::StillUpdates), pages = pages, proEq = proEq, night = night, sleep = sleep, backup = backup, library = library, profiles = prompter, drops = drops)
                 }
             }
@@ -461,3 +475,14 @@ private fun demoCover(): ByteArray {
     g.dispose()
     return ByteArrayOutputStream().also { ImageIO.write(image, "png", it) }.toByteArray()
 }
+
+/** A made-up record for a picture: a battery that lasts less since an update that took two things away. */
+private fun sampleRecord() = PairRecord(
+    since = "2026-10-04",
+    look = PairLook("10.12.3", setOf(Feature.BATTERY, Feature.MODES, Feature.NOISE), emptyMap()),
+    months = listOf(
+        MonthOfUse("8.2.20", "2026-10", BatteryUse(140, 1_760)),
+        MonthOfUse("10.12.3", "2026-12", BatteryUse(120, 1_220)),
+    ),
+    changes = listOf(FirmwareChange("2026-12-02", "8.2.20", "10.12.3", lost = setOf(Feature.VOICE_PROMPTS), gained = emptySet(), changed = setOf(Feature.AUTO_OFF, Feature.SELF_VOICE))),
+)

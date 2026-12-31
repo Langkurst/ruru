@@ -1,5 +1,6 @@
 package io.github.langkurst.ruru.desktop
 
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.LaunchedEffect
@@ -62,6 +63,8 @@ import io.github.langkurst.ruru.app.eq.ProfilePrompter
 import io.github.langkurst.ruru.app.eq.WindowFileDrop
 import io.github.langkurst.ruru.app.settings.SettingsStore
 import io.github.langkurst.ruru.app.night.NightRunner
+import io.github.langkurst.ruru.app.record.PairRecorder
+import io.github.langkurst.ruru.app.record.PairRecords
 import io.github.langkurst.ruru.app.settings.BackupModel
 import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.link.HeadsetPlatform
@@ -82,9 +85,13 @@ import io.github.langkurst.ruru.ui.LightColors
 import io.github.langkurst.ruru.ui.AppMarkPainter
 import io.github.langkurst.ruru.ui.RuruScreen
 import io.github.langkurst.ruru.ui.RuruTheme
+import io.github.langkurst.ruru.ui.pages.LocalPairRecords
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.launch
 import java.awt.Desktop
 import java.awt.Dimension
 import java.awt.Frame
@@ -117,6 +124,7 @@ private fun scrubbed(text: String): String {
  * does) never loads the UI toolkit; the window is created when opened and fully released when
  * closed. The headphone connection lives in [AppModel] the whole time.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 fun main(args: Array<String>) {
     StartTiming.mark("main entered")
     // RURU_FRAME_LOG=1: every slider drag logs its frame times (median, p95, max, dropped) to the log ring and to this console.
@@ -227,12 +235,15 @@ fun main(args: Array<String>) {
     val voice = BatteryVoice(model, scope).also { it.start() }
     // A trial, off by default: changes the headphones to Aware while a calling program uses a microphone.
     val calls = CallSwitch(model, scope).also { it.start() }
+    // The record of each pair (battery life, what an update changed), once the person has turned it on. It only looks at what was read anyway.
+    val records = PairRecords(settings)
+    scope.launch { PairRecorder(records).run(model.controller.flatMapLatest { it.state }) }
     var trayMenu: TrayMenu? = null
     // The profile library: asked for only when the person presses Browse (and an upvote sent only when they press Upvote), through the
     // updater's one HTTP file. Making these opens no connection.
     val library = createLibraryModel(scope)
     val drops = FileDropState()
-    val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, library, drops, voice, calls, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
+    val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, library, drops, voice, calls, records, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
     show.set(window::open)
     // A test aid for timing the close (see HandoverCheck): RURU_QUIT_AFTER=<milliseconds>:<file> quits like the tray's Quit
     // after that long and first writes the moment it began to the file. Not set in normal use.
@@ -300,6 +311,7 @@ private class WindowHost(
     private val drops: FileDropState,
     private val voice: BatteryVoice,
     private val calls: CallSwitch,
+    private val records: PairRecords,
     private val onQuit: () -> Unit,
     private val onFirstTrayClose: () -> Unit,
     private val exitAfterFirstFrame: Boolean = false,
@@ -510,7 +522,9 @@ private class WindowHost(
                 }
                 // Minimised, nobody sees the window, so nothing in it may move: a scrolling song title alone would keep the whole window drawing.
                 RuruTheme(dark = dark, reduceMotion = reduceMotion || state.isMinimized) {
-                    RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) }
+                    CompositionLocalProvider(LocalPairRecords provides records) {
+                        RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) }
+                    }
                 }
             }
             if (state.isMinimized && MiniPlayerSetting.on) MiniPlayerWindow(model, lastPlace)

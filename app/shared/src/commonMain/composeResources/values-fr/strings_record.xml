@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">Ce casque</string>
+    <string name="record_keep">Tenir un suivi de ce casque</string>
+    <string name="record_keep_hint">Ruru note combien de temps dure la batterie et ce que change une mise à jour du micrologiciel. Tout reste sur cet ordinateur. Le désactiver efface le suivi.</string>
+    <string name="record_battery">Une batterie pleine dure</string>
+    <string name="record_battery_hours">environ %1$d heures</string>
+    <string name="record_battery_hint">Mesuré sur %1$d heures avec cet ordinateur. Un volume élevé et une réduction de bruit plus forte la raccourcissent.</string>
+    <string name="record_battery_earlier">Avec la version %1$s, c'était environ %2$d heures.</string>
+    <string name="record_battery_wait">Pas encore connu</string>
+    <string name="record_battery_wait_hint">Il faut quelques longues sessions d'écoute, car beaucoup de casques n'indiquent leur batterie que par paliers de 10 %.</string>
+    <string name="record_update">Mis à jour de %1$s à %2$s</string>
+    <string name="record_update_day">Vu pour la première fois le %1$s.</string>
+    <string name="record_changed_lost">Absent depuis : %1$s.</string>
+    <string name="record_changed_gained">Nouveau depuis : %1$s.</string>
+    <string name="record_changed_set">Réglé autrement depuis : %1$s.</string>
+    <string name="record_changed_none">Ruru ne voit aucun autre changement.</string>
+</resources>

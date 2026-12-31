@@ -43,6 +43,10 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
 - Let voices in during calls (Windows, a trial, off by default) asks Windows once a second which programs are using a
   microphone, the same list its volume mixer shows. Ruru opens no microphone for it, hears nothing of the call, and
   neither keeps nor sends the list.
+- Keep a record of these headphones (Windows, macOS and Linux, off by default) notes how fast the battery goes down, the firmware
+  version, and which settings the headphones have and how they are set. It is kept under the headphones' name, with no Bluetooth address
+  and no serial number, and nothing about what you listen to. It stays on your computer, is not sent anywhere and is left out of the
+  settings backup. Turning it off deletes it.
 - Headphone settings live on the headphones themselves. Ruru keeps its own settings, your equaliser profiles
   and the random upvote number on your device.
 - The Support Ruru button opens the Ko-fi page in your web browser. Ruru itself never connects

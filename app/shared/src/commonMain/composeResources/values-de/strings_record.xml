@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">Dieser Kopfhörer</string>
+    <string name="record_keep">Aufzeichnung für diesen Kopfhörer führen</string>
+    <string name="record_keep_hint">Ruru notiert, wie lange der Akku hält und was ein Firmware-Update ändert. Das bleibt auf diesem Computer. Beim Ausschalten wird es gelöscht.</string>
+    <string name="record_battery">Ein voller Akku hält</string>
+    <string name="record_battery_hours">etwa %1$d Stunden</string>
+    <string name="record_battery_hint">Über %1$d Stunden an diesem Computer gemessen. Hohe Lautstärke und stärkere Geräuschunterdrückung verkürzen die Zeit.</string>
+    <string name="record_battery_earlier">Mit Version %1$s waren es etwa %2$d Stunden.</string>
+    <string name="record_battery_wait">Noch nicht bekannt</string>
+    <string name="record_battery_wait_hint">Dafür braucht es ein paar lange Hörzeiten, denn viele Kopfhörer melden ihren Akku nur in Schritten von 10 %.</string>
+    <string name="record_update">Aktualisiert von %1$s auf %2$s</string>
+    <string name="record_update_day">Zuerst gesehen am %1$s.</string>
+    <string name="record_changed_lost">Seitdem nicht mehr da: %1$s.</string>
+    <string name="record_changed_gained">Seitdem neu: %1$s.</string>
+    <string name="record_changed_set">Seitdem anders eingestellt: %1$s.</string>
+    <string name="record_changed_none">Ruru sieht keine weitere Änderung.</string>
+</resources>

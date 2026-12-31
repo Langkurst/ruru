@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="record_title">Estes fones</string>
+    <string name="record_keep">Manter um registro destes fones</string>
+    <string name="record_keep_hint">O Ruru anota quanto dura a bateria e o que uma atualização de firmware muda. Fica neste computador. Ao desativar, o registro é apagado.</string>
+    <string name="record_battery">Uma bateria cheia dura</string>
+    <string name="record_battery_hours">cerca de %1$d horas</string>
+    <string name="record_battery_hint">Medido ao longo de %1$d horas neste computador. Volume alto e cancelamento de ruído mais forte diminuem esse tempo.</string>
+    <string name="record_battery_earlier">Na versão %1$s, durava cerca de %2$d horas.</string>
+    <string name="record_battery_wait">Ainda não se sabe</string>
+    <string name="record_battery_wait_hint">São necessárias algumas sessões longas, porque muitos fones só informam a bateria em passos de 10%.</string>
+    <string name="record_update">Atualizado de %1$s para %2$s</string>
+    <string name="record_update_day">Visto pela primeira vez em %1$s.</string>
+    <string name="record_changed_lost">Não aparece mais desde então: %1$s.</string>
+    <string name="record_changed_gained">Novo desde então: %1$s.</string>
+    <string name="record_changed_set">Com outro ajuste desde então: %1$s.</string>
+    <string name="record_changed_none">O Ruru não vê outra mudança.</string>
+</resources>
