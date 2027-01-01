@@ -250,6 +250,7 @@ internal fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifie
             chosen = null
         }
     }
+    // Only the level is shown, not "of 31": the QC Ultra says 31 in one answer and 32 in the next, so a total would keep changing.
     val shown = (chosen ?: reported).coerceIn(0, max)
     val label = stringResource(Res.string.volume_label)
     if (inline) {
@@ -271,13 +272,13 @@ internal fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifie
                     chip = true,
                 )
             }
-            FigureSlot(stringResource(Res.string.volume_of, max, max), stringResource(Res.string.volume_of, shown, max), c.ink2)
+            FigureSlot(max.toString(), shown.toString(), c.ink2)
         }
         return
     }
     if (LocalPanelStyle.current == PanelStyle.Section) {
-        // A flat pane section: one control row, the figure ("22 of 31") in its slot at the end.
-        ControlRow(label, modifier, figure = { ControlFigure(stringResource(Res.string.volume_of, shown, max)) }) {
+        // A flat pane section: one control row, the figure in its slot at the end.
+        ControlRow(label, modifier, figure = { ControlFigure(shown.toString()) }) {
             LevelSlider(
                 value = shown,
                 range = 0..max,
@@ -311,9 +312,8 @@ internal fun VolumeRow(h: HeadphoneState, controller: HeadsetController, modifie
                 chip = true,
             )
         }
-        // A fixed-width slot, end-aligned, so the slider does not move as the figure changes. It is as wide as the longest wording
-        // ("100 von 100") in the person's language at this font size, so the figure is never cut off.
-        FigureSlot(stringResource(Res.string.volume_of, max, max), stringResource(Res.string.volume_of, shown, max), c.ink, Modifier.padding(start = 12.dp))
+        // A fixed-width slot, end-aligned, so the slider does not move as the figure changes.
+        FigureSlot(max.toString(), shown.toString(), c.ink, Modifier.padding(start = 12.dp))
     }
 }
 
