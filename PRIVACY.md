@@ -20,14 +20,15 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
   expects (`7403be74...055afa`) before it asks Windows to run it, and a file that does not match is
   deleted and never run. Windows shows its own administrator prompt, and Ruru does not install
   anything itself. Equalizer APO is not part of Ruru and is not bundled with it.
-- Browse profiles asks the Ruru website (`ruru-app.pages.dev`) for the shared equaliser profiles, narrowed
+- The Library page, when you open it, asks the Ruru website (`ruru-app.pages.dev`) for the shared equaliser profiles, narrowed
   to your headphones' maker and model if you leave that on, and your search words. Upvote sends the
   profile's id and a random number made once on this device, only so one install cannot vote twice. The
   number is not tied to you and is not sent anywhere else. Share opens the website in your browser with the
   profile after a `#` in the address, which your browser does not send until you press Submit there. The
-  page's bot check (Cloudflare Turnstile) also loads only when you press Submit. Adding
+  page's bot check (Cloudflare Turnstile) also loads only when you press Submit. Other people see the day you shared it, not the
+  time, and nothing in the library says which settings came from the same person unless they use the same nickname. Adding
   a profile (from a file, a code, a link or a drop) never connects to anything.
-- On Android and iPhone the only things that connect are Browse profiles and Upvote. Check for updates
+- On Android and iPhone the only things that connect are the Library page and its upvotes. Check for updates
   still just opens the Ruru website in your browser. The Android app asks for the internet permission and
   nothing else network related (no network or Wi-Fi state), and only one file of code makes the connection.
   It asks for `ruru-app.pages.dev/api/library` and sends upvotes to `ruru-app.pages.dev/api/vote`, over https

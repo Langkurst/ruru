@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -64,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
+import io.github.langkurst.ruru.app.eq.EqBackendStatus
 import io.github.langkurst.ruru.app.eq.LibraryHearing
 import io.github.langkurst.ruru.app.eq.LibraryProfile
 import io.github.langkurst.ruru.app.eq.ProEqModel
@@ -137,8 +139,10 @@ internal class Hearing(
     val own: List<ParametricBand>?,
     /** The connected headphones' own bass, mid and treble as the person set them (not a trial's), or null when there are none. */
     val ownValues: HeadphoneEq?,
-    /** True where the full equaliser exists and is not set up, so the close-match note can say how to get the exact sound. */
+    /** True where the full equaliser exists and only waits to be set up, so the page can say how to get the exact sound, or any sound at all. */
     val canSetUpFull: Boolean,
+    /** Whether headphones are connected. Ones with their own bass, mid and treble may only be waiting for that. */
+    val connected: Boolean,
     val kept: Kept?,
     val play: (LibraryProfile) -> Unit,
     val keep: () -> Unit,
@@ -258,7 +262,8 @@ internal fun rememberHearing(state: AppState, controller: HeadsetController, pro
         exact = full,
         own = own,
         ownValues = if (ownEq == null) null else d?.before ?: ownEq,
-        canSetUpFull = proEq != null && !full && LocalSystemKind.current == SystemKind.Windows,
+        canSetUpFull = proUi?.status is EqBackendStatus.NeedsSetup && LocalSystemKind.current == SystemKind.Windows,
+        connected = state.phase == Phase.Connected,
         kept = kept,
         play = play,
         keep = keep,
@@ -346,11 +351,12 @@ private const val BOOTH_REACH_DB = 12f
 /**
  * The card beside the list: what is playing from the library, drawn against the person's own sound on the ember panel, with Keep it and
  * Put mine back under it. With nothing playing it shows the person's own sound and says what a press on a row's play button does.
- * [row] is the playing profile when the list holds it (for its headphones, its credit and its upvote).
+ * [row] is the playing profile when the list holds it (for its headphones, its credit and its upvote). Where nothing can play yet the card
+ * says what to do about that, and the panel draws the settings in the list ([listed]) instead of a sound of the person's own.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun BoothCard(hearing: Hearing, track: String?, row: LibraryProfile?, voted: Boolean, onVote: () -> Unit, modifier: Modifier = Modifier) {
+internal fun BoothCard(hearing: Hearing, track: String?, row: LibraryProfile?, voted: Boolean, onVote: () -> Unit, listed: List<LibraryProfile> = emptyList(), modifier: Modifier = Modifier) {
     val c = Ruru.colors
     val now = hearing.now
     Column(modifier.deskCard(c).padding(8.dp)) {
@@ -371,6 +377,7 @@ internal fun BoothCard(hearing: Hearing, track: String?, row: LibraryProfile?, v
             val title = when {
                 now != null -> now.title
                 hearing.possible -> stringResource(Res.string.booth_idle_title)
+                hearing.canSetUpFull -> stringResource(Res.string.booth_apo_title)
                 else -> stringResource(Res.string.booth_none_title)
             }
             Txt(title, Ruru.type.head, c.ink, Modifier.semantics { heading() }, maxLines = 2)
@@ -398,8 +405,9 @@ internal fun BoothCard(hearing: Hearing, track: String?, row: LibraryProfile?, v
                 if (hearing.own != null) LegendPill(stringResource(Res.string.booth_legend_yours), LegendLook.OWN)
                 if (now?.full != null) LegendPill(stringResource(Res.string.booth_legend_exact), LegendLook.EXACT)
             }
-            val description = now?.let { stringResource(Res.string.booth_curve, it.title) } ?: stringResource(Res.string.booth_legend_yours)
-            BoothPlot(now?.heard, now?.full, hearing.own, description, Modifier.fillMaxWidth().weight(1f))
+            val description = now?.let { stringResource(Res.string.booth_curve, it.title) } ?: if (hearing.own != null) stringResource(Res.string.booth_legend_yours) else null
+            val lines = remember(listed) { listed.mapNotNull { bandsOf(it.code) } }
+            BoothPlot(now?.heard, now?.full, hearing.own, lines, description, Modifier.fillMaxWidth().weight(1f))
             Box(Modifier.fillMaxWidth().height(1.dp).background(c.onEye.copy(alpha = 0.25f)))
             Row(Modifier.fillMaxWidth().padding(vertical = 12.dp)) {
                 for (name in listOf(Res.string.eq_bass, Res.string.eq_mid, Res.string.eq_treble)) {
@@ -417,17 +425,33 @@ internal fun BoothCard(hearing: Hearing, track: String?, row: LibraryProfile?, v
                 }
             }
             val note = hearingNote(hearing)
-            val words = note ?: if (now != null) null else stringResource(if (hearing.possible) Res.string.booth_idle_body else Res.string.booth_none_body)
+            val setUp = now == null && !hearing.possible && hearing.canSetUpFull
+            val words = note ?: when {
+                now != null -> null
+                hearing.possible -> stringResource(Res.string.booth_idle_body)
+                hearing.canSetUpFull -> setUpFullWords(hearing)
+                else -> stringResource(Res.string.booth_none_body)
+            }
             if (words != null) {
                 Txt(
                     words, if (now == null) Ruru.type.body else Ruru.type.small, if (now == null) c.ink2 else c.ink3,
                     Modifier.widthIn(max = 460.dp).padding(horizontal = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
-                    maxLines = 4,
+                    maxLines = if (setUp) 8 else 4,
                 )
             }
+            val open = LocalOpenEqualiser.current
+            if (setUp && open != null) PrimaryButton(stringResource(Res.string.sound_open_eq), open, Modifier.padding(start = 8.dp, bottom = 8.dp))
         }
     }
 }
+
+/**
+ * What to do where nothing can play yet and Equalizer APO would make any headphones play: how to get it and, with no headphones
+ * connected, that some don't need it.
+ */
+@Composable
+internal fun setUpFullWords(hearing: Hearing): String =
+    stringResource(Res.string.booth_apo_body) + if (hearing.connected) "" else " " + stringResource(Res.string.booth_apo_own)
 
 /** The one line under the buttons: that a kept profile was saved, or that what is playing is a close match and how to get the exact sound. */
 @Composable
@@ -475,9 +499,11 @@ private fun LegendPill(text: String, look: LegendLook) {
  * The plot on the ember panel, 20 Hz to 20 kHz across (so Bass, Mid and Treble under it are a third each) and 12 dB up and down:
  * the amber line is no change, the dark line the person's own sound, the white line over slanted lines what is playing, and the
  * dashed white line the profile's own curve when a close match plays in its place. A new profile eases in from the one before.
+ * [listed] are thin white lines for the settings in the list, where there is no sound to draw; the plot then says nothing to a screen
+ * reader ([description] is null), because the list does.
  */
 @Composable
-private fun BoothPlot(heard: List<ParametricBand>?, full: List<ParametricBand>?, own: List<ParametricBand>?, description: String, modifier: Modifier) {
+private fun BoothPlot(heard: List<ParametricBand>?, full: List<ParametricBand>?, own: List<ParametricBand>?, listed: List<List<ParametricBand>>, description: String?, modifier: Modifier) {
     val c = Ruru.colors
     val measurer = rememberTextMeasurer()
     val zeroLabel = stringResource(Res.string.booth_zero)
@@ -487,6 +513,7 @@ private fun BoothPlot(heard: List<ParametricBand>?, full: List<ParametricBand>?,
     val heardTo = remember(heard) { gains(heard) }
     val fullG = remember(full) { gains(full) }
     val ownG = remember(own) { gains(own) }
+    val listedG = remember(listed) { listed.mapNotNull { gains(it) } }
     // What plays eases from the curve before it (from flat, the first time) to the new one.
     val reduce = LocalReduceMotion.current
     var from by remember { mutableStateOf<FloatArray?>(null) }
@@ -501,7 +528,7 @@ private fun BoothPlot(heard: List<ParametricBand>?, full: List<ParametricBand>?,
             t.animateTo(1f, tween(Motion.PANEL_IN_MS, easing = Motion.EaseOut))
         }
     }
-    Canvas(modifier.semantics { contentDescription = description }) {
+    Canvas(if (description == null) modifier.clearAndSetSemantics { } else modifier.semantics { contentDescription = description }) {
         val pad = 10.dp.toPx()
         val reach = (size.height / 2f - pad).coerceAtLeast(1f)
         val zero = size.height / 2f
@@ -531,7 +558,7 @@ private fun BoothPlot(heard: List<ParametricBand>?, full: List<ParametricBand>?,
         // The words for the amber line go where no curve runs through them: right or left, above the line or below it.
         val text = measurer.measure(zeroLabel, labelStyle, maxLines = 1)
         val side = 12.dp.toPx()
-        val drawn = listOfNotNull(b, ownG, fullG)
+        val drawn = listOfNotNull(b, ownG, fullG) + listedG
         fun free(x: Float, top: Float): Boolean {
             val first = ((x - side) / size.width * (BOOTH_POINTS - 1)).toInt().coerceAtLeast(0)
             val last = ((x + text.size.width + side) / size.width * (BOOTH_POINTS - 1)).toInt().coerceAtMost(BOOTH_POINTS - 1)
@@ -548,6 +575,7 @@ private fun BoothPlot(heard: List<ParametricBand>?, full: List<ParametricBand>?,
             listOf(Offset(right, above), Offset(right, below), Offset(side, above), Offset(side, below)).firstOrNull { free(it.x, it.y) }?.let { drawText(text, topLeft = it) }
         }
         val round = Stroke(2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round)
+        for (g in listedG) drawPath(line { g[it] }, Color.White.copy(alpha = 0.75f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
         ownG?.let { g -> drawPath(line { g[it] }, BoothInk, style = round) }
         fullG?.let { g -> drawPath(line { g[it] }, Color.White.copy(alpha = 0.9f), style = Stroke(1.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx())))) }
         if (heardLine != null) drawPath(heardLine, Color.White, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))

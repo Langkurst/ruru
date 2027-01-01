@@ -4,7 +4,12 @@ import io.github.langkurst.ruru.app.settings.MemorySettingsStore
 import io.github.langkurst.ruru.core.HeadphoneEq
 import io.github.langkurst.ruru.dsp.EqProfile
 import io.github.langkurst.ruru.dsp.EqProfileCurve
+import io.github.langkurst.ruru.dsp.EqProfileCodec
+import io.github.langkurst.ruru.dsp.EqProfileParse
 import io.github.langkurst.ruru.dsp.EqProfiles
+import io.github.langkurst.ruru.dsp.EqSafety
+import io.github.langkurst.ruru.ui.pages.ProfileIdentity
+import io.github.langkurst.ruru.ui.pages.codeToShare
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
@@ -14,6 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** Hearing a library profile on the headphones' own bass, mid and treble: whatever happens, the person's own values come back unless they keep the new ones. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -130,5 +136,33 @@ class LibraryHearingTest {
         val narrow = assertNotNull(LibraryHearing.closestOwn(code, -6..6))
         assertEquals(6 to -6, narrow.bass to narrow.treble)
         assertNull(LibraryHearing.closestOwn("not a code", -10..10))
+    }
+
+    private val bose = ProfileIdentity("Bose", "QuietComfort Ultra Headphones")
+    private fun read(code: String?): EqProfile = (EqProfileCodec.parse(assertNotNull(code)) as EqProfileParse.Ok).profile
+
+    @Test
+    fun `sharing sends the sound the person hears`() {
+        val bass = HeadphoneEq(8, 0, 0)
+        assertEquals("full", codeToShare("full", fullOn = true, own = bass, identity = bose), "the full equaliser is on")
+        assertEquals("full", codeToShare("full", fullOn = false, own = HeadphoneEq(0, 0, 0), identity = bose), "nothing set on the headphones")
+        assertEquals("full", codeToShare("full", fullOn = false, own = null, identity = null), "no headphones of that kind")
+        assertNull(codeToShare(null, fullOn = false, own = null, identity = null))
+        // With the full equaliser off, or none at all (a Mac), it is the headphones' own three.
+        for (full in listOf("full", null)) assertEquals(Triple(8, 0, 0), read(codeToShare(full, fullOn = false, own = bass, identity = bose)).deviceValues())
+    }
+
+    @Test
+    fun `bass, mid and treble go out as bands the library takes, and come back the same`() {
+        for (own in listOf(HeadphoneEq(8, 0, 0), HeadphoneEq(10, 10, 10), HeadphoneEq(-4, 2, 5), HeadphoneEq(0, -10, 0))) {
+            val code = codeToShare(null, fullOn = false, own = own, identity = bose)
+            val shared = read(code)
+            assertTrue(shared.curve is EqProfileCurve.Parametric, "the library keeps only bands")
+            assertEquals("Bose", shared.maker)
+            val safe = EqSafety.check(shared)
+            assertTrue(!safe.preampLowered && !safe.gainsLimited, "already inside the library's volume check: $own")
+            assertEquals(own, LibraryHearing.closestOwn(code!!, -10..10))
+        }
+        assertTrue(read(codeToShare(null, fullOn = false, own = HeadphoneEq(0, 0, 0), identity = bose)).curve is EqProfileCurve.Device, "three zeros are nothing to share")
     }
 }

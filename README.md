@@ -140,14 +140,14 @@ real iPhone yet. If you try it, a Headphones report helps a lot. Of the other ma
 
 ## Privacy
 
-Ruru talks to your headphones. It uses the internet only when you press one of three buttons (the first two
+Ruru talks to your headphones. It uses the internet for three things, and only when you ask for them (the first two
 on a computer only). Check for updates asks GitHub for the newest version, downloads it and checks it before
 offering to install it. On 64-bit Windows, Download and install Equalizer APO on the Equaliser page
 fetches one pinned version of that program from SourceForge and checks its SHA-256 before it runs.
-Browse profiles asks this website for the shared equaliser profiles (and Upvote sends a vote with a
+The Library page, when you open it, asks this website for the shared sound settings (and an upvote is sent with a
 random number that is not tied to you).
 Nothing else is ever sent: no account, no analytics, no crash reporting, no background
-update checks. On Android and iPhone only Browse profiles and Upvote go online (the Android app asks for
+update checks. On Android and iPhone only the Library page goes online (the Android app asks for
 the internet permission and nothing else network related), and Check for updates opens this website instead. The connection report is text you copy yourself; it masks Bluetooth addresses
 and leaves out the names of your other devices. The waiting list is a form on the website, separate from the app. See [PRIVACY.md](PRIVACY.md).
 
