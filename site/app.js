@@ -218,7 +218,7 @@
     markSystem(system);
     markBusy();
     showStars();
-    // Nothing to fill in while the downloads are closed, so GitHub isn't asked for the newest version.
+    // Only the download page has anything to fill in.
     if (!document.querySelector(".file[data-asset]")) return;
     loadRelease().then(function (release) {
       apply(release, system);

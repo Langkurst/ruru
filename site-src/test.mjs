@@ -90,7 +90,7 @@ const pages = ['index.html', ...BUILT.map((c) => `${c}/index.html`)];
 for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
-  check(`${rel}: 2 feature panels with 22 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 22, `ticks ${ticks}`);
+  check(`${rel}: 2 feature panels with 23 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 23, `ticks ${ticks}`);
   check(`${rel}: the dial and the pictures of the app have a size and words for people who can't see them`, /<img src="\/?img\/night\/r7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && ['sound-1280', 'phone-402', 'library-1280'].every((n) => new RegExp(`<img src="\\/?img\\/app\\/${n}\\.webp"[^>]*width="\\d+" height="\\d+"[^>]*alt="[^"]+"`).test(html)));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }
@@ -145,9 +145,10 @@ for (const rel of pages) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
     const home = rel === 'index.html' ? '/' : '/' + rel.replace('index.html', '');
     check(`${rel}: links to its own language's library, in the nav, the phone menu, the library section and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 4);
-    check(`${rel}: the waiting list is the main button and nothing links to a download`, /<div class="cta">\s*<a class="go-btn" href="\/waitlist\/">/.test(html) && !/data-asset=/.test(html) && !html.includes('download/"'));
+    check(`${rel}: Download is the main button, the waiting list is the second, and the files are on their own page`, new RegExp('<div class="cta">\\s*<a class="go-btn" href="' + home + 'download/">[^<]+</a>\\s*<a class="pill big" href="/waitlist/">').test(html) && !/data-asset=/.test(html));
     const dl = fs.readFileSync(path.join(site, rel.replace('index.html', 'download/index.html')), 'utf8');
-    check(`${rel}: the download page says it is closed and has no way to an old version`, /<h1/.test(dl) && !/data-asset=|github\.com\/[^"]*releases/.test(dl));
+    check(`${rel}: the download page has all seven files, the big button, the version line, and the unsigned warning before the set-up`, (dl.match(/data-asset=/g) || []).length === 7 && /id="hero-button"/.test(dl) && /id="version"/.test(dl) && /<h1/.test(dl) && dl.indexOf('id="first"') > 0 && dl.indexOf('id="first"') < dl.indexOf('id="how"'));
+    check(`${rel}: no page still says there is nothing to download`, ![html, dl, fs.readFileSync(path.join(site, 'waitlist/index.html'), 'utf8')].some((x) => /nothing to download|can’t download|isn.t (available|out yet)/.test(x)));
     check(`${rel}: the privacy section lists what is stored and what is not`, /class="inv-head"/.test(html) && (html.match(/<li>/g) || []).length > 0 && html.split('class="inv-head"').length === 3);
   }
   const share = fs.readFileSync(path.join(site, 'eq/share/index.html'), 'utf8');

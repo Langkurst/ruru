@@ -424,14 +424,15 @@ website's tokens, type and dial are in `site/night.css`; its sections are in `si
   for each level from 0 to 10, blended on a canvas by `site/night.js`. Drag the bead, press the ring or use the arrow keys. "Play the
   noise" plays made-up engine noise that the dial quietens. It never touches anyone's headphones, and the page says it is a demo.
 - **The app is shown as it is.** Pictures of the real app in demo mode (`site/img/app/`) on a hatched ember panel, cut off at the
-  bottom so the words stay large enough to read. The caption says the version isn't out yet. No mascot.
+  bottom so the words stay large enough to read. The caption says it's demo mode. No mascot.
 - **Shape:** buttons 8 px corners, 48 px high, 24 px at the sides, and a second colour fills from the middle on hover (600 ms). Cards
   27 px corners (22 on a phone). A hatched ember panel marks the one loud thing in a group.
 - **Motion:** house curve `cubic-bezier(.116, .418, .13, .98)`, 850 ms on arrival. The lights come on and the
   dial turns up to 7. Menu links glide to their section. Reduced motion lands on the finished page at once, and without JavaScript
   the still picture shows.
 - **The headline says what it does** ("Change your noise cancelling from your computer, and share your sound settings with other
-  owners."), and joining the waiting list is the one main button. Downloads have their own page.
+  owners."), and Download is the one main button. It opens the download page, where the warnings about opening an unsigned app
+  come before the set-up steps. The waiting list is the second button, for news.
 - **The waiting list page** shares the dial. Its Discord invite stays hidden until the server is open (`CHAT` in
   `site/waitlist/waitlist.js`, and the comment in both footers).
 

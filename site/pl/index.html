@@ -81,7 +81,7 @@
  "share.peak": "Najgłośniejszy punkt po przedwzmacniaczu: {peak} dB",
  "share.errCode": "To nie jest prawidłowy kod profilu Ruru.",
  "share.errPeak": "Ta krzywa po przedwzmacniaczu jest głośniejsza niż 0 dB. Zmniejsz przedwzmocnienie w Ruru i spróbuj ponownie.",
- "share.errDevice": "Tutaj można udostępniać tylko profile Pro EQ, a nie własne ustawienia basów, środka i wysokich tonów słuchawek.",
+ "share.errDevice": "Tutaj można udostępniać tylko profile ze strony Korektor w Ruru, a nie własne ustawienia basów, środka i wysokich tonów słuchawek.",
  "share.errEmpty": "W tym profilu nie jest włączone żadne pasmo.",
  "share.errFields": "Wpisz tytuł, producenta słuchawek i model.",
  "share.errTurnstile": "Najpierw dokończ kontrolę.",
@@ -139,7 +139,7 @@
       </nav>
     </details>
     <!-- Ko-fi button hidden until the right Ko-fi address is confirmed: <a class="pill optional" href="https://ko-fi.com/keaclip" rel="noopener">Wesprzyj na Ko-fi</a> -->
-    <a class="pill primary join" href="/waitlist/">Zapisz się na listę</a>
+    <a class="pill primary join" href="/pl/download/">Pobierz</a>
   </div>
 </header>
 
@@ -147,10 +147,12 @@
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
     <h1>Zmieniaj redukcję szumów na komputerze i udostępniaj swoje ustawienia dźwięku innym.</h1>
-    <p class="hero-sub">Ruru pozwala zmieniać redukcję szumów i dźwięk bez sięgania po telefon. W bibliotece można szukać ustawień equalizera według marki i modelu, głosować na te, które się podobają, i dodawać własne. Na 2027 rok planuję, żeby słuchawki same się przełączały, gdy zaczyna się rozmowa.</p>
+    <p class="hero-sub">Ruru pozwala zmieniać redukcję szumów i dźwięk bez sięgania po telefon. W bibliotece można szukać ustawień equalizera według marki i modelu, głosować na te, które się podobają, i dodawać własne. Ruru jest za darmo i na razie przetestowano je z jednymi słuchawkami, Bose QC Ultra Headphones (1st Gen) w systemie Windows.</p>
     <div class="cta">
-      <a class="go-btn" href="/waitlist/">Zapisz się na listę</a>
+      <a class="go-btn" href="/pl/download/">Pobierz</a>
+      <a class="pill big" href="/waitlist/">Zapisz się na listę</a>
     </div>
+    <p class="small hero-news">Do pobrania Ruru lista oczekujących nie jest potrzebna. Służy do wiadomości o tym, co dodam później.</p>
 
     <div class="scene" role="group" aria-label="Redukcja szumów">
       <div class="scene-art">
@@ -197,7 +199,7 @@
     <div class="win"><picture><source type="image/avif" srcset="/img/app/sound-1280.avif 1280w, /img/app/sound-2560.avif 2560w" sizes="(max-width: 719px) 190vw, 1000px"><img src="/img/app/sound-1280.webp" srcset="/img/app/sound-1280.webp 1280w, /img/app/sound-2560.webp 2560w" sizes="(max-width: 719px) 190vw, 1000px" width="1280" height="800" loading="lazy" decoding="async" alt="Strona Dźwięk w Ruru: pokrętło na 7, pięć trybów słuchania, equalizer i odtwarzany utwór"></picture></div>
     <div class="ph"><picture><source type="image/avif" srcset="/img/app/phone-402.avif 402w, /img/app/phone-804.avif 804w" sizes="(max-width: 719px) 70vw, 260px"><img src="/img/app/phone-402.webp" srcset="/img/app/phone-402.webp 402w, /img/app/phone-804.webp 804w" sizes="(max-width: 719px) 70vw, 260px" width="402" height="860" loading="lazy" decoding="async" alt="Ta sama strona na telefonie"></picture></div>
   </div>
-  <p class="small d-cap">Strona Dźwięk w nowej wersji Ruru, na komputerze i na telefonie. Ta wersja jeszcze się nie ukazała. To tryb demonstracyjny z udawanymi słuchawkami.</p>
+  <p class="small d-cap">Strona Dźwięk w Ruru, na komputerze i na telefonie. To tryb demonstracyjny z udawanymi słuchawkami.</p>
   </section>
 
 <section id="supported" class="sec sr">
@@ -280,13 +282,14 @@
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Poziom baterii przy zegarze na komputerze</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Pełny equalizer w systemach Windows, Linux i Android, z maksymalnie 50 zapisanymi profilami i wspólną biblioteką profili dźwięku do przeszukiwania, głosowania i uzupełniania</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Dźwięki do snu, minutnik i budziki na Androidzie i iPhonie</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Przejście w tryb Aware, gdy w systemie Windows zaczyna się rozmowa, i powrót po niej (wersja próbna, domyślnie wyłączona)</span></li>
         </ul>
         <details class="more"><summary>Więcej funkcji</summary>
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Plan nocny, który zmienia tryb słuchania wieczorem i rano</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Znajdowanie słuchawek i test mikrofonu</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Etykieta na twoich słuchawkach: Przetestowane, Eksperymentalne lub Tylko bateria</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>W Windows otwiera się w około sekundę</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Aktualizacje jednym kliknięciem, które pobierają i sprawdzają nową wersję, a przed instalacją pytają o zgodę (Windows i Mac)</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>11 języków</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Bez konta i bez śledzenia</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Za darmo, z otwartym kodem na licencji MIT</span></li>
@@ -318,10 +321,10 @@
     <div class="sec-head"><h2>Dokąd zmierza Ruru<span class="dim">Pierwsze dwa wiersze są gotowe. Reszta to mój plan i nic z tego jeszcze nie istnieje.</span></h2></div>
     <div class="sec-body">
       <dl class="road">
-        <div class="built"><dt>Gotowe</dt><dd><b>Sterowanie słuchawkami i biblioteka</b> Redukcję szumów, tryby i equalizer zmienia się na komputerze. Ruru pokazuje odtwarzany utwór, z odtwarzaniem, pauzą i pomijaniem, w systemach Windows, Linux i Android. W bibliotece można udostępniać swoje ustawienia equalizera, szukać według marki i modelu, używać ustawień na własnych słuchawkach i na nie głosować.</dd></div>
-        <div class="built"><dt>W następnej wersji</dt><dd><b>Poziom baterii na głos</b> Ruru mówi, ile baterii zostało, gdy słuchawki się połączą. To jest gotowe i czeka na następną wersję. Jest wyłączone, dopóki się tego nie włączy, i jest przeznaczone dla systemów Windows, Mac i Linux.</dd></div>
+        <div class="built"><dt>Gotowe</dt><dd><b>Sterowanie słuchawkami i biblioteka</b> Redukcję szumów, tryby i equalizer zmienia się na komputerze. Ruru pokazuje odtwarzany utwór, z odtwarzaniem, pauzą i pomijaniem, w systemach Windows, Linux i Android. W bibliotece można udostępniać swoje ustawienia equalizera, szukać według marki i modelu, używać ustawień na własnych słuchawkach i na nie głosować. W systemach Windows, Mac i Linux Ruru może mówić, ile baterii zostało, gdy słuchawki się połączą, jeśli się to włączy.</dd></div>
+        <div class="built"><dt>Wersja próbna</dt><dd><b>Przepuszczanie głosów podczas rozmów</b> W systemie Windows słuchawki przechodzą w tryb Aware, gdy Teams, Zoom, Discord lub przeglądarka używa mikrofonu, a po rozmowie wracają do poprzedniego trybu. Ruru nie słucha rozmowy. Jest to wyłączone, dopóki nie włączy się tego w ustawieniach.</dd></div>
         <div><dt>Następnie</dt><dd><b>Test własnych słuchawek</b> Test uruchamia się w aplikacji, a ta strona może potem podać, które słuchawki działają, zamiast nazywać je eksperymentalnymi.</dd></div>
-        <div><dt>Na 2027 rok</dt><dd><b>Słuchawki, które przełączają się same</b> Przełączają się, gdy zaczyna się rozmowa, i wracają, gdy się kończy. Można ustawić własne reguły do pracy, muzyki i gier, a ustawienie dźwięku może się zmieniać z gatunkiem muzyki, jeśli odtwarzacz go podaje.</dd></div>
+        <div><dt>Na 2027 rok</dt><dd><b>Słuchawki, które przełączają się same</b> Można ustawić własne reguły do pracy, muzyki i gier, a ustawienie dźwięku może się zmieniać z gatunkiem muzyki, jeśli odtwarzacz go podaje.</dd></div>
         <div><dt>Jeśli lista oczekujących o to poprosi</dt><dd><b>Konta, profile i miejsce do rozmów</b> Strona profilu pokazywałaby nazwę i udostępnione ustawienia, żeby inni mogli znaleźć więcej ustawień tej samej osoby. Komentarze byłyby pod każdym ustawieniem. Rozmowy odbywałyby się na Discordzie.</dd></div>
       </dl>
       <p class="small">Ruru to nazwa robocza, więc do tego czasu aplikacja może się nazywać inaczej.</p>
@@ -337,7 +340,7 @@
       <div class="stage">
         <div class="win"><picture><source type="image/avif" srcset="/img/app/library-1280.avif 1280w, /img/app/library-2560.avif 2560w" sizes="(max-width: 719px) 190vw, 1000px"><img src="/img/app/library-1280.webp" srcset="/img/app/library-1280.webp 1280w, /img/app/library-2560.webp 2560w" sizes="(max-width: 719px) 190vw, 1000px" width="1280" height="800" loading="lazy" decoding="async" alt="Biblioteka w Ruru: lista ustawień dźwięku z przyciskami odtwarzania, głosowania i dodawania, obok krzywa obecnego dźwięku"></picture></div>
       </div>
-      <p class="small d-cap">Biblioteka w nowej wersji, która jeszcze się nie ukazała. Ustawienia dźwięku na obrazku pochodzą z prawdziwej biblioteki.</p>
+      <p class="small d-cap">Biblioteka w Ruru. Ustawienia dźwięku na obrazku pochodzą z prawdziwej biblioteki.</p>
     </div>
   </section>
 
@@ -365,7 +368,7 @@
           <tr><th scope="row">Działa na</th><td>Windows, Mac, Linux, Android i iPhone</td><td>iPhone i Android</td></tr>
           <tr><th scope="row">Konto</th><td>Niepotrzebne</td><td>Opcjonalne</td></tr>
           <tr><th scope="row">Internet</th><td>Tylko na prośbę: aktualizacje, Equalizer APO, udostępnione profile</td><td>Używany</td></tr>
-          <tr><th scope="row">Rozmiar na iPhonie</th><td>67 MB</td><td>1.15 GB</td></tr>
+          <tr><th scope="row">Rozmiar na iPhonie</th><td>52 MB</td><td>1.15 GB</td></tr>
           <tr><th scope="row">Aktualizacje firmware</th><td>Nie</td><td>Tak</td></tr>
           <tr><th scope="row">Przetestowane słuchawki</th><td>QC Ultra Headphones (1st Gen)</td><td>Wszystkie słuchawki Bose</td></tr>
           <tr><th scope="row">Cena</th><td>Za darmo, kod jest otwarty</td><td>Za darmo</td></tr>
@@ -395,7 +398,7 @@
     <div class="sec-body">
       <p>Ruru komunikuje się z twoimi słuchawkami. Z internetu korzysta tylko po naciśnięciu przycisku. Sprawdź aktualizacje pyta GitHub o najnowszą wersję i ją pobiera. W Windows Pobierz i zainstaluj Equalizer APO pobiera z SourceForge tylko ten jeden program i sprawdza go przed otwarciem.</p>
       <p>Gdy sprawdzasz aktualizacje, Ruru porównuje pobrany plik z kodem opublikowanym przy tym wydaniu na GitHubie. Jeśli się nie zgadzają, usuwa plik. Nie ma konta, śledzenia ani raportów o awariach. Ruru łączy się z internetem także wtedy, gdy przeglądasz udostępnione profile equalizera lub na nie głosujesz. Na Androidzie i iPhonie to jedyny taki przypadek.</p>
-      <p>Ta strona nie używa plików cookie ani śledzenia. Pyta GitHub, ile gwiazdek ma Ruru.</p>
+      <p>Ta strona nie używa plików cookie ani śledzenia. Pyta GitHub, która wersja Ruru jest najnowsza i ile Ruru ma gwiazdek.</p>
       <h3>Biblioteka equalizera</h3>
       <p>Biblioteka i <a href="/waitlist/">lista oczekujących</a> to jedyne części tej strony, które cokolwiek przechowują. Oto wszystko, co zachowuje biblioteka.</p>
       <p class="inv-head">Co jest przechowywane</p>
