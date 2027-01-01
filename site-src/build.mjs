@@ -77,6 +77,9 @@ for (const c of built) {
   }
 }
 
+const CHAT = (/const CHAT='([^']*)'/.exec(read(path.join(here, '..', 'site', 'waitlist', 'waitlist.js'))) || [])[1];
+if (CHAT === undefined || !/^(https:\/\/discord\.gg\/\w+)?$/.test(CHAT)) fail("CHAT in site/waitlist/waitlist.js must be '' or a https://discord.gg/ link");
+
 // ---- text slots
 function renderText(S, key, params) {
   const value = S[key];
@@ -132,7 +135,11 @@ function renderPage(code, page, template, used) {
     langmenu,
   };
   const included = template.replace(/\{\{>([a-z-]+)\}\}/g, (m, n) => read(path.join(here, 'pages', `_${n}.html`)));
-  return included.replace(/\{\{([^{}]*)\}\}/g, (m, inner) => {
+  // The Discord invite lives in one place, CHAT in site/waitlist/waitlist.js. While it is empty, everything between
+  // <!--chat--> and <!--/chat--> is left out.
+  const ready = included.replace(/[ \t]*<!--chat-->([\s\S]*?)<!--\/chat-->\n/g, (m, part) => (CHAT ? part.replaceAll('{{@chat}}', CHAT) + '\n' : ''));
+  used.add('help.chat');
+  return ready.replace(/\{\{([^{}]*)\}\}/g, (m, inner) => {
     const parts = inner.trim().split('|');
     const name = parts[0].trim();
     if (name.startsWith('@')) {

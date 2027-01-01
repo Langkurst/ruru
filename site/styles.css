@@ -402,6 +402,7 @@ tbody td:nth-child(2) { color: var(--ink); }
 #night { contain-intrinsic-size: auto 513px; }
 #why { contain-intrinsic-size: auto 540px; }
 #soon { contain-intrinsic-size: auto 760px; }
+#feedback { contain-intrinsic-size: auto 336px; }
 /* Where Ruru is heading. The bar beside each row is filled for what is built and hatched for what is only planned,
    the same way the equaliser and the song's progress show filled and free. */
 .road { margin: 0 0 24px; max-width: 62rem; border-top: 1px solid var(--line); }
@@ -428,6 +429,7 @@ tbody td:nth-child(2) { color: var(--ink); }
   #night { contain-intrinsic-size: auto 442px; }
   #why { contain-intrinsic-size: auto 847px; }
   #soon { contain-intrinsic-size: auto 900px; }
+  #feedback { contain-intrinsic-size: auto 437px; }
   #compare { contain-intrinsic-size: auto 761px; }
   #supported { contain-intrinsic-size: auto 1295px; }
   #headphones { contain-intrinsic-size: auto 758px; }
