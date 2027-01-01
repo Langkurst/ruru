@@ -345,7 +345,7 @@ private fun Header(state: AppState, onCopyReport: () -> Unit) {
                     Modifier.semantics { contentDescription = name; heading() },
                     maxLines = 2,
                 )
-                // STATUS over its value; the chips follow the value on the same line and wrap under it when the line is long. (A LAST SEEN beside it waits until Ruru records the time.)
+                // The status; the chips follow it on the same line and wrap under it when the line is long. (A LAST SEEN beside it waits until Ruru records the time.)
                 StatusStamp(state, Modifier.padding(top = 4.dp)) {
                     if (state.phase == Phase.Connected && showMicChip(h)) MicChip()
                     if (tier != null) SupportChip(tier, supportOpen, { supportOpen = !supportOpen })

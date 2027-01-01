@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">イコライザーをリセットしました</string>
     <string name="eq_undo">元に戻す</string>
     <string name="eq_apo_install">Equalizer APO をダウンロードしてインストール</string>
-    <string name="eq_apo_install_note">Ruru がインターネットに接続するのは、このボタンを押したときだけです。ファイルは開く前に確認され、インストールの前に Windows が許可を求めます。このボタンを押すと、Equalizer APO の準備ができたあとで Ruru がイコライザーを自動でオンにすることにも同意したことになります。Ruru は ruru.txt を保存し、config.txt に Include: ruru.txt の行を追加し、Equalizer APO のサンプル行 Preamp: -6 dB と Include: example.txt をコメントにして、カーブに重ならないようにします。オフにすると Ruru の行とファイルを取り除き、サンプル行はオフのままです。</string>
+    <string name="eq_apo_install_note">ボタンを押すと Ruru がファイルをダウンロードし、開く前に確認します。インストールの前に Windows が許可を求めます。そのあと Ruru は Equalizer APO の config.txt に1行を追加し、中にある2行のサンプルをオフにします。イコライザーをオフにすると、Ruru の行は取り除かれます。</string>
     <string name="eq_apo_guide_1">通常のオプションでインストールします。</string>
     <string name="eq_apo_guide_2">Device Selector が開いたら、Playback devices の下で %1$s にチェックを入れます。ほかのチェックはそのままにします。</string>
     <string name="eq_apo_guide_2_generic">Device Selector が開いたら、Playback devices の下で、ヘッドホンが使う出力にチェックを入れます。ほかのチェックはそのままにします。</string>

@@ -1,13 +1,13 @@
 # Privacy
 
 Ruru talks to your headphones, over Bluetooth or USB, on your own device. It uses the internet only
-when you press one of these buttons: Check for updates in the Windows, macOS or Linux app, on 64-bit
-Windows, Download and install Equalizer APO on the Equaliser page, and, in every app including Android and
-iPhone, Browse profiles and Upvote (and Share, which opens the website in your browser).
+for these: Check for updates in the Windows, macOS or Linux app, Download and install Equalizer APO on the
+Equaliser page on 64-bit Windows, and, in every app including Android and iPhone, the Library page, its upvotes
+and Share, which opens the website in your browser.
 
 - No account, no sign-in.
 - No analytics, crash reporting or advertising. No update checks in the background: Ruru never
-  connects to anything until you press one of those buttons.
+  connects to anything until you open the Library or press one of those buttons.
 - Check for updates asks GitHub (`api.github.com`, then the release file from `github.com`) for the
   newest Ruru version, and downloads the installer if there is one. It sends a plain request with
   the user agent `Ruru/<version>`, no account and no identifier. GitHub sees your IP address, as
@@ -46,8 +46,6 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
   neither keeps nor sends the list.
 - Headphone settings live on the headphones themselves. Ruru keeps its own settings, your equaliser profiles
   and the random upvote number on your device.
-- The Support Ruru button opens the Ko-fi page in your web browser. Ruru itself never connects
-  to it.
 - The connection report is text you copy yourself. It holds the headphone model, firmware and
   recent connection log lines, with Bluetooth addresses masked and the names of your other
   devices left out. It goes nowhere unless you paste it somewhere.

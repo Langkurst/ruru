@@ -96,9 +96,14 @@ class LibraryPageTest {
         runBlocking { delay(300) }
         r.frames(6)
         assertEquals(0, r.api.asked.size, "nothing is asked at start")
-        // Sound, Equaliser and the pages below the Library: none of them asks either.
-        for (key in listOf(Key.Two, Key.Four, Key.Five, Key.One)) {
+        // The other four tabs, and the two pages that open from Settings: none of them asks either.
+        for (key in listOf(Key.Three, Key.Four, Key.Five, Key.One)) {
             r.scene.sendKeyEvent(ctrl(key))
+            r.frames(12)
+            runBlocking { delay(100) }
+        }
+        for (page in listOf(DeskPage.Night, DeskPage.Tools)) {
+            r.model.page.value = page
             r.frames(12)
             runBlocking { delay(100) }
         }
@@ -107,10 +112,10 @@ class LibraryPageTest {
     }
 
     @Test
-    fun `the Library row is third, under the Equaliser, and opening it asks the library once`() = withApp(1100, everything) { r ->
-        r.scene.sendKeyEvent(ctrl(Key.Three))
+    fun `the Library is the second tab, and opening it asks the library once`() = withApp(1100, everything) { r ->
+        r.scene.sendKeyEvent(ctrl(Key.Two))
         r.frames(2)
-        assertEquals(DeskPage.Library, r.model.page.value, "Ctrl+3 is the third row")
+        assertEquals(DeskPage.Library, r.model.page.value, "Ctrl+2 is the second tab")
         r.until("asked") { r.api.asked.size == 2 && r.library.ui.value.answered }
         assertEquals(listOf("a", "b"), r.library.ui.value.profiles.map { it.id })
         r.frames(10)
@@ -118,7 +123,7 @@ class LibraryPageTest {
         // Leaving the page lets go of the library; coming back asks again, because the person opened it again.
         r.scene.sendKeyEvent(ctrl(Key.One))
         r.until("closed") { !r.library.ui.value.open }
-        r.scene.sendKeyEvent(ctrl(Key.Three))
+        r.scene.sendKeyEvent(ctrl(Key.Two))
         r.until("asked again") { r.api.asked.size == 4 }
     }
 
@@ -137,9 +142,9 @@ class LibraryPageTest {
             }
             try {
                 for (i in 0..10) scene.render(i * 50_000_000L).close()
-                scene.sendKeyEvent(ctrl(Key.Three))
+                scene.sendKeyEvent(ctrl(Key.Two))
                 for (i in 11..14) scene.render(i * 50_000_000L).close()
-                assertTrue(model.page.value != DeskPage.Library, "Ctrl+3 is the Night page when there is no library")
+                assertEquals(DeskPage.Equaliser, model.page.value, "Ctrl+2 is the Equaliser when there is no library")
             } finally {
                 scene.close()
             }

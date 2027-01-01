@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">Equalizador redefinido</string>
     <string name="eq_undo">Desfazer</string>
     <string name="eq_apo_install">Baixar e instalar o Equalizer APO</string>
-    <string name="eq_apo_install_note">O Ruru só se conecta à internet quando você aperta o botão. Ele confere o arquivo antes de abri-lo, e o Windows pede sua permissão antes de instalar qualquer coisa. Ao apertar o botão, você também permite que o Ruru ligue o equalizador quando o Equalizer APO estiver pronto: ele salva o ruru.txt, adiciona a linha Include: ruru.txt ao config.txt e transforma em comentários as duas linhas de exemplo do Equalizer APO, Preamp: -6 dB e Include: example.txt, para que não se somem à sua curva. Ao desligar, o Ruru tira a linha e o arquivo dele; as linhas de exemplo continuam desligadas.</string>
+    <string name="eq_apo_install_note">O Ruru baixa o arquivo quando você aperta o botão e confere antes de abrir. O Windows pede sua permissão antes de instalar qualquer coisa. Depois o Ruru adiciona uma linha ao config.txt do Equalizer APO e desliga as duas linhas de exemplo que vêm nele. Ao desligar o equalizador, o Ruru tira a linha dele.</string>
     <string name="eq_apo_guide_1">Instale com as opções normais.</string>
     <string name="eq_apo_guide_2">Quando o Device Selector abrir, em Playback devices marque %1$s. Deixe as outras marcas como estão.</string>
     <string name="eq_apo_guide_2_generic">Quando o Device Selector abrir, em Playback devices marque a saída que seus fones usam. Deixe as outras marcas como estão.</string>

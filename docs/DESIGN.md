@@ -122,8 +122,8 @@ What the person sees:
   mode's own tile or row, not here, so pressing a mode never moves the page. The phone header already says "Connected", so there the strip
   leaves the tick out and it is said once. The status of asleep or off the head is not shown, because the app does
   not know it.
-- **Status**: the phone header and the Devices page show the word Status (small, ink-3) over its value.
-  A LAST SEEN beside it is left out until Ruru records when the headphones were last connected.
+- **Status**: a coloured dot and one word or two in the top bar and the phone header, with no label over it and no second place that
+  says it. A LAST SEEN is left out until Ruru records when the headphones were last connected.
 - **Number chip**: while a Volume or Noise cancelling slider is held, its figure sits above the thumb in an ink chip
   that fades in (fast) and out (160ms). It stays inside the track at both ends.
 - **Rolling figures**: a figure rolls (old digit up and out, new digit up from below, base) only when the person
@@ -160,7 +160,7 @@ What the person sees:
 
 Each touch has a test that runs the animation on a manual clock and saves frames to `shots/motion-*.png` (not
 committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, press), `MotionHoldTest` (tick, hold),
-`MotionStatusTest` (strip, STATUS) and `MotionTrackTest` (time track).
+`MotionStatusTest` (strip) and `MotionTrackTest` (time track).
 
 ## Layout
 
@@ -185,10 +185,12 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
   - Top bar, left: the small dial, the short name ("Bose QC Ultra"; only a name that starts with a maker Ruru knows is shortened, and
     a later generation keeps its marker), the status line, the support chip and "Mic muted" while the mic is muted. The full
     name is in Settings and is the accessible name.
-  - Top bar, middle: the pages (Sound, Equaliser, Library, Devices, Settings, Tools, Night), each only when it has content.
-    The open page is a lamp tab. Under 1080dp only the open page keeps its name; the others are icons with a tooltip.
+  - Top bar, middle: five pages (Sound, Library, Equaliser, Devices, Settings), each only when it has content. Night schedule and
+    Tools are rows on Settings that open their page with a Back arrow beside the title; Settings stays lit, and Escape goes back.
+    Seven tabs were cut to five on 1 January 2027, because a new person had to read all seven to find the sound. The open page is a lamp tab. Under 1080dp only the open page keeps its name; the others are icons with a tooltip.
   - Top bar, right: the battery with "about 14 h left" when the headphones say so, a round Suggestions and bugs button, and a
-    round button for About (version, licence, updates, demo switch, connection report, support).
+    round button for About (version, licence, updates, demo switch, connection report). The Support buttons that open Ko-fi are hidden
+    (`SHOW_SUPPORT_LINK` in `app/Links.kt`) until one test tip has gone through.
   - The update card sits in the bottom right corner, only while an update is checking, downloading, ready or failed.
   - The support chip comes from `SupportTier.of(state, platform)`: Tested only for the QC Ultra Headphones (1st Gen) on
     Windows. Pressing it opens a card with one plain sentence; for Experimental headphones a "Send a report" button copies the
@@ -201,15 +203,17 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
       the bead is a small dot and the dial is read-only.
     - The level stands in the middle of the ring in 84sp figures, with the listening mode's name under it. Noise and Volume are named in the top corners.
     - On a phone the same card sits at the top of the Headphones tab, 330dp high.
-    - The modes card names the mode that is on, says "Can't be changed." with a "Make your own mode" link for a built-in one,
+    - The modes card names the mode that is on, says "Its settings are fixed." with a "Make your own mode" link for a built-in one (only on headphones that keep their own modes),
       and has Remove for the person's own, which asks in the same card. Modes are tiles; the one that is on is a lamp tile.
       The editor opens in this card. The line after a confirmed change sits under it.
     - The equaliser card shows the largest change as its title and a curve over three handles, with "Reset to flat".
   - Every other page: a 30sp title, then cards up to 940dp wide in the middle of the window. A setting's hint is its second line.
-  - No headphones (looking, not paired, Bluetooth off, an error): the small dial, a title, one sentence and the buttons, centred.
+  - No headphones (looking, not paired, Bluetooth off, an error): the small dial, a title, one sentence, the things to check and the
+    buttons, centred. Nothing on it names a maker except as an example. Under the buttons, on Windows and Android, "Any other headphones"
+    has a button to the Library, because its settings work with any pair there.
   - Pages change with a cross-fade: the old page fades out in 150ms, the new one fades in over 250ms starting 80ms later and
     rises 8dp, ease-out-quint. Reduced motion changes pages instantly.
-  - Keyboard: Ctrl+1 to 7 (Command on a Mac) open the pages in the order of the top bar; Tab goes through the top bar first,
+  - Keyboard: Ctrl+1 to 5 (Command on a Mac) open the pages in the order of the top bar; Tab goes through the top bar first,
     then the page. The chosen page is kept while the app runs, also when the window is closed.
 - No rows of equal cards, no stat tiles, no hero.
 - The first window is 1240 x 800, or 92% of the screen's work area (the screen without the taskbar or
@@ -268,7 +272,7 @@ its own page file and adds its page to `PageAvailability.ShippedPages`.
   session for; not AirPods or Beats) runs the session's read-only scan, GET only through the write guards, and lists what it
   read in a scrolling box (addresses masked); Copy report puts the list on the clipboard. Review and send shows the whole
   report in a second scrolling box with a note; only Send copies it and opens the Headphones report form (Back closes the box).
-- About has a "What works where" table beside the version panel: every maker against every system, from `SupportMatrix` (the
+- About has one card for the connected headphones (model, firmware, support, what works) and a "What works where" table: every maker against every system, from `SupportMatrix` (the
   same data the README and the site are generated from). A phone shows only its own system.
 - A pairing question (Skullcandy Crusher) covers the window: a title, one sentence, the six-digit code in 20sp with wide
   letter spacing (when there is one), then Not now and Pair. Nothing pairs until Pair is pressed.
@@ -299,8 +303,8 @@ sentence under the headphones' own 3-band equaliser says why.
 
 On screen the word is "sound setting", or "setting" once that is clear. Code, file names and the .ruru-eq format still say profile, and so do the notes below.
 
-- The preset panel's buttons start with "Browse the shared library" and end with Share. Browse goes to the Library page: a row
-  right after Equaliser in the top bar (where the equaliser exists), and on a phone a flat row at the top of the Sound tab ("Shared
+- The preset panel's buttons end with Share. The Library page is the second tab in the top bar, so "Browse the shared library" shows only
+  where there is no such tab; on a phone it is a flat row at the top of the Sound tab ("Shared
   library", one line, a chevron) that opens the page one step in, with Back. A fifth bottom tab was rejected: five tabs leave
   72dp each at 360dp, tight for the longer tab names in other languages. The page asks the library only when it is opened and lets go
   of it when it is left. On a computer the header holds a search box; under it one slim row has the sort tabs and the filters, then one flat two-line row per
@@ -394,10 +398,6 @@ for effect; serif in buttons, rows or sentences; 01 / 02 / 03 markers; animation
 outside the page stream-in and the website's demo; purple to blue gradients; emoji icons; Bose's logo,
 artwork or product photos.
 
-### Music visuals
-
-Three 1dp lines in the quiet text colour (11, 8 and 5% opacity, low enough to stay behind the words) drift behind the player bar over 14s, fading in and out over 180ms. Off by default, a desktop-only switch in Settings (`MusicVisuals.enabled`). The phase is read while drawing; nothing is composed when off, paused or on reduced motion. They never follow the audio: reading what plays needs the person's yes first.
-
 ### Mini player
 
-The phone player bar in a 340dp panel (bough fill, hairline border, no shadow), 16dp in from the bottom right of the work area. Its window is on top, cannot be focused or resized, and exists only while the main window is minimised and the Settings switch is on.
+The phone player bar in a 340dp panel (bough fill, hairline border, no shadow), 16dp in from the bottom right of the work area. Its window is on top, cannot be focused or resized, and exists only while the main window is minimised and the Settings switch is on. Off by default, so a window never appears that nobody asked for.

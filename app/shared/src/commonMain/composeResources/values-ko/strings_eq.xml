@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">이퀄라이저를 초기화했습니다</string>
     <string name="eq_undo">실행 취소</string>
     <string name="eq_apo_install">Equalizer APO 내려받고 설치</string>
-    <string name="eq_apo_install_note">Ruru는 이 버튼을 누를 때만 인터넷에 연결합니다. 파일을 열기 전에 확인하며, 설치하기 전에 Windows가 허락을 묻습니다. 버튼을 누르면 Equalizer APO가 준비된 뒤 Ruru가 이퀄라이저를 자동으로 켜는 것에도 동의하는 것입니다. Ruru는 ruru.txt를 저장하고, config.txt에 Include: ruru.txt 줄을 추가하고, Equalizer APO의 예시 줄 Preamp: -6 dB와 Include: example.txt를 주석으로 바꿔 곡선에 겹치지 않게 합니다. 끄면 Ruru의 줄과 파일을 지우고, 예시 줄은 꺼진 채로 둡니다.</string>
+    <string name="eq_apo_install_note">버튼을 누르면 Ruru가 파일을 내려받고, 열기 전에 확인합니다. 설치하기 전에 Windows가 허락을 묻습니다. 그다음 Ruru가 Equalizer APO의 config.txt에 한 줄을 추가하고, 그 안의 예시 두 줄을 끕니다. 이퀄라이저를 끄면 Ruru의 줄은 다시 지워집니다.</string>
     <string name="eq_apo_guide_1">기본 옵션으로 설치하세요.</string>
     <string name="eq_apo_guide_2">Device Selector가 열리면 Playback devices에서 %1$s 항목을 체크하세요. 다른 체크는 그대로 두세요.</string>
     <string name="eq_apo_guide_2_generic">Device Selector가 열리면 Playback devices에서 헤드폰이 쓰는 출력을 체크하세요. 다른 체크는 그대로 두세요.</string>

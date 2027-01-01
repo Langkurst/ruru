@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">均衡器已重置</string>
     <string name="eq_undo">撤销</string>
     <string name="eq_apo_install">下载并安装 Equalizer APO</string>
-    <string name="eq_apo_install_note">只有在你按下按钮时，Ruru 才会联网。它会先检查文件再打开，安装前 Windows 也会征求你的许可。按下按钮也表示你允许 Ruru 在 Equalizer APO 就绪后自动开启均衡器：Ruru 会保存 ruru.txt，在 config.txt 中添加 Include: ruru.txt 一行，并把 Equalizer APO 自带的两行示例 Preamp: -6 dB 和 Include: example.txt 改成注释，避免叠加在你的曲线上。关闭时，Ruru 会删除自己的那一行和文件，示例行保持关闭。</string>
+    <string name="eq_apo_install_note">按下按钮后，Ruru 会下载文件，并在打开前进行检查。安装前 Windows 会征求你的许可。之后 Ruru 会在 Equalizer APO 的 config.txt 中添加一行，并关闭其中的两行示例。关闭均衡器时，Ruru 会删除自己的那一行。</string>
     <string name="eq_apo_guide_1">使用常规选项安装。</string>
     <string name="eq_apo_guide_2">Device Selector 打开后，在 Playback devices 下勾选 %1$s。其他勾选项保持不变。</string>
     <string name="eq_apo_guide_2_generic">Device Selector 打开后，在 Playback devices 下勾选你的耳机所使用的输出。其他勾选项保持不变。</string>
