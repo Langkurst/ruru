@@ -32,18 +32,20 @@ class PageAvailabilityTest {
             listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Settings),
             windows.deskPages(sound = true, settings = true, devices = false, tools = false),
         )
-        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Tools), windows.deskPages(sound = false, settings = false, devices = false, tools = true))
+        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Settings, DeskPage.Tools), windows.deskPages(sound = false, settings = false, devices = false, tools = true))
     }
 
     @Test
-    fun `Sound and Settings follow what the headphones give`() {
+    fun `Sound follows what the headphones give, and Settings is there whenever Night or Tools is`() {
         val none = PageAvailability(system = SystemKind.Windows)
-        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Tools), none.deskPages(sound = false, settings = false))
+        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools), none.deskPages(sound = false, settings = false))
+        // Nothing to set, no schedule and no tool: no Settings.
+        assertEquals(emptyList(), PageAvailability(emptySet(), SystemKind.Windows).deskPages(sound = false, settings = false))
         assertEquals(listOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools), none.deskPages(sound = false, settings = true))
     }
 
     @Test
-    fun `with every feature ready the sidebar has seven pages in order, the Library right under the Equaliser`() {
+    fun `with every feature ready a computer window has seven pages`() {
         val all = PageAvailability(everything, SystemKind.Windows)
         assertEquals(
             listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools),

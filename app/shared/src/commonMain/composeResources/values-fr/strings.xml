@@ -40,25 +40,28 @@
     <string name="volume_of">%1$d sur %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">Recherche de votre casque</string>
+    <string name="starting_title">Ruru cherche votre casque</string>
     <string name="starting_body_iphone">Ruru recherche le casque Bose sur lequel cet iPhone diffuse le son.</string>
     <string name="starting_body_phone">Ruru vérifie les appareils Bluetooth associés à ce téléphone.</string>
     <string name="starting_body_computer">Ruru vérifie les appareils Bluetooth associés à cet ordinateur.</string>
     <string name="blocked_title">Ruru ne voit pas encore votre casque</string>
-    <string name="none_found_title">Aucun casque Bose trouvé</string>
+    <string name="none_found_title">Ruru ne trouve pas votre casque</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
-    <string name="firstrun_title">Fermez l'appli Bose, puis allumez votre casque</string>
+    <string name="firstrun_title">Allumez votre casque</string>
     <string name="firstrun_sub">Ruru se connecte tout seul dès qu'il le voit.</string>
     <string name="firstrun_group">À vérifier</string>
-    <string name="firstrun_app_title">L'appli Bose est fermée</string>
-    <string name="firstrun_app_hint">Une seule appli à la fois peut contrôler le casque.</string>
+    <string name="firstrun_app_title">L'appli du fabricant est fermée</string>
+    <string name="firstrun_app_hint">Par exemple l'appli Bose. Une seule appli à la fois peut contrôler le casque.</string>
     <string name="firstrun_paired_title">Associé dans les réglages Bluetooth</string>
-    <string name="firstrun_paired_hint_computer">Associez-le dans les réglages Bluetooth de cet ordinateur. Ruru cherche Bose dans le nom.</string>
-    <string name="firstrun_paired_hint_phone">Associez-le dans les réglages Bluetooth de ce téléphone. Ruru cherche Bose dans le nom.</string>
+    <string name="firstrun_paired_hint_computer">Associez-le dans les réglages Bluetooth de cet ordinateur.</string>
+    <string name="firstrun_paired_hint_phone">Associez-le dans les réglages Bluetooth de ce téléphone.</string>
     <string name="firstrun_paired_found">Trouvé : %1$s</string>
     <string name="firstrun_awake_title">Le casque est allumé et réveillé</string>
     <string name="firstrun_awake_hint_computer">Allumez-le, ou mettez-le sur la tête s'il s'est endormi.</string>
     <string name="firstrun_awake_hint_phone">Allumez-le, ou mettez-le sur la tête s'il s'est endormi.</string>
+    <string name="firstrun_any_title">Tous les autres casques</string>
+    <string name="firstrun_any_body">La Bibliothèque a des réglages de son pour tous les casques, même filaires.</string>
+    <string name="firstrun_any_open">Ouvrir la Bibliothèque</string>
     <string name="none_found_body_iphone">Ruru se connecte au casque Bose sur lequel cet iPhone diffuse le son. Connectez-le dans Réglages &gt; Bluetooth. Si l'iPhone demande de le jumeler avec Ruru, choisissez Jumeler. Après une utilisation avec l'app Bose, il peut mettre quelques minutes à apparaître. Si vous l'avez renommé dans les Réglages de l'iPhone, remettez son nom d'origine. Ruru se connecte tout seul.</string>
     <string name="connecting_title">Connexion à %1$s</string>
     <string name="connecting_body_iphone">Si l'iPhone demande de le jumeler avec Ruru, choisissez Jumeler.</string>
@@ -203,7 +206,6 @@
     <string name="panel_about">À propos de ce casque</string>
     <string name="about_model">Modèle</string>
     <string name="about_firmware">Firmware</string>
-    <string name="about_protocol">Protocole de contrôle</string>
     <string name="about_untested">Ruru n'a pas encore été testé sur ce modèle. Si quelque chose semble anormal, un rapport de connexion peut aider.</string>
     <string name="about_note_older_app">Ce casque utilise l'ancienne app de Bose (Bose Connect). Ruru n'affiche que sa batterie.</string>
     <string name="about_note_earbuds_app">Ces écouteurs utilisent l'app distincte Bose QC Earbuds. Ruru ne peut pas les contrôler.</string>
@@ -240,11 +242,9 @@
     <string name="page_sound">Son</string>
     <string name="page_about_title">À propos de Ruru</string>
     <string name="footer_about">À propos</string>
-    <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruru est gratuit et open source, sous licence MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pages</string>
-    <string name="page_night">Nuit</string>
     <string name="page_devices">Appareils</string>
     <string name="page_tools">Outils</string>
     <string name="page_sleep">Sommeil</string>
@@ -280,7 +280,7 @@
     <string name="tray_tip_battery_charging">batterie %1$d%, en charge</string>
     <string name="tray_tip_connecting">Ruru : connexion à %1$s</string>
     <string name="tray_tip_failed">Ruru : connexion impossible</string>
-    <string name="tray_tip_none">Ruru : aucun casque connecté</string>
+    <string name="tray_tip_none">Ruru dort : aucun casque connecté</string>
     <string name="tray_status_none">Aucun casque connecté</string>
     <string name="tray_status_unsupported">Indisponible sur ce système</string>
     <string name="notice_charged_title">Charge terminée</string>

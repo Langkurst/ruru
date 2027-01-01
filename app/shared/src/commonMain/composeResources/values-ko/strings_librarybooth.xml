@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_group_yours">내 %1$s용</string>
+    <string name="library_group_any">모든 헤드폰용</string>
+    <string name="library_group_other">다른 헤드폰용</string>
+    <string name="library_group_other_hint">다른 헤드폰으로 만든 사운드 설정</string>
+    <string name="library_slot_title">%1$s 기기로 만든 사운드 설정을 공유한 사람이 아직 없습니다.</string>
+    <string name="library_slot_body">내 설정이 첫 번째가 되고, 내 이름이 붙습니다.</string>
+    <string name="library_share_mine">내 것 공유</string>
+    <string name="library_test_mine">내 헤드폰 테스트</string>
+    <string name="library_credit_starter">앱 제작자가 만든 기본 설정</string>
+    <string name="library_hear">%1$s 듣기</string>
+    <string name="library_hear_stop">%1$s 멈추고 내 소리로 되돌리기</string>
+    <string name="library_add_unheard">듣지 않고 추가</string>
+    <string name="library_tag_sound">사운드</string>
+    <string name="library_tag_any">전체</string>
+    <string name="booth_idle_label">지금은 내 소리로 듣고 있습니다</string>
+    <string name="booth_idle_title">재생을 눌러 사운드 설정을 들어 보세요</string>
+    <string name="booth_idle_body">듣고 있는 곡은 그대로 재생되고 소리만 30초 동안 바뀝니다. 새 소리를 유지하지 않으면 그 뒤에 내 소리로 돌아갑니다.</string>
+    <string name="booth_none_title">아직 사운드 설정을 재생할 수 없습니다</string>
+    <string name="booth_none_body">저음, 중음, 고음을 조절할 수 있는 헤드폰을 연결하면 각 줄에 재생 버튼이 나타납니다.</string>
+    <string name="booth_apo_title">어떤 헤드폰으로도 들을 수 있습니다</string>
+    <string name="booth_apo_body">Windows용 무료 프로그램인 Equalizer APO가 필요합니다. 유선 헤드폰에서도 작동합니다. 이퀄라이저 페이지에서 한 번 설정하면 각 줄에 재생 버튼이 나타납니다.</string>
+    <string name="booth_apo_own">저음, 중음, 고음을 조절할 수 있는 헤드폰은 연결만 하면 되고 이 프로그램이 필요 없습니다.</string>
+    <string name="booth_hearing">듣는 중</string>
+    <string name="booth_hearing_on">듣는 중: %1$s</string>
+    <string name="booth_returns">%1$d초 뒤 내 소리로 돌아갑니다</string>
+    <string name="booth_keep">유지</string>
+    <string name="booth_put_back">내 소리로 되돌리기</string>
+    <string name="booth_legend_this">이 설정</string>
+    <string name="booth_legend_heard">지금 들리는 소리</string>
+    <string name="booth_legend_exact">정확한 설정</string>
+    <string name="booth_legend_yours">지금 내 소리</string>
+    <string name="booth_zero">0 dB, 변화 없음</string>
+    <string name="booth_close_match">비슷하게 맞춘 소리입니다. 헤드폰 자체의 저음, 중음, 고음을 사용합니다.</string>
+    <string name="booth_close_match_apo">정확한 소리를 들으려면 이퀄라이저에서 Equalizer APO를 설정하세요.</string>
+    <string name="booth_measured_on">측정 기기: %1$s</string>
+    <string name="booth_kept">유지했습니다. 이퀄라이저에 저장되어 지금 재생 중입니다.</string>
+    <string name="booth_kept_device">유지했습니다. 헤드폰이 이제 이 저음, 중음, 고음을 사용합니다.</string>
+    <string name="booth_curve">%1$s 및 내 소리 비교</string>
+</resources>

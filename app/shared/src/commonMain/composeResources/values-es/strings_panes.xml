@@ -3,14 +3,13 @@
     <string name="sound_group_built_in">De fábrica</string>
     <string name="sound_group_yours">Tus modos</string>
     <string name="sound_np_heading">Reproduciendo ahora</string>
-    <string name="sound_cant_change">No se puede cambiar.</string>
+    <string name="sound_cant_change">Sus ajustes son fijos.</string>
     <string name="sound_make_own">Crea tu propio modo</string>
+    <string name="sound_own_eq">Ecualizador de los auriculares</string>
     <string name="sound_open_eq">Abrir el ecualizador</string>
     <string name="sound_add_mode_short">Agregar un modo</string>
     <string name="status_strip_battery_low">Batería baja, %1$d%</string>
     <string name="status_strip_save_failed">No se pudieron guardar los ajustes</string>
-    <string name="status_strip_switching">Cambiando a %1$s</string>
-    <string name="status_label">Estado</string>
     <string name="noise_wind_explain">Reduce el ruido del viento en los micrófonos.</string>
     <string name="noise_immersive_explain">Hace que el sonido parezca venir de todo tu alrededor.</string>
     <string name="eq_reset_ask">¿Restablecer el ecualizador a plano?</string>

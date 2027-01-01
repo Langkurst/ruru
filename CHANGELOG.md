@@ -2,56 +2,67 @@
 
 ## Unreleased
 
-### Safer updates
+### A new look
 
-- Ruru checks the downloaded file once more right before it installs it.
+- The Sound page opens on a noise dial. Drag the white bead, press the ring or use the arrow keys, and the noise cancelling follows. The amber ring shows
+  the volume.
+- The pages are along the top of the window: Sound, Library, Equaliser, Devices and Settings. The night schedule and the tools open from Settings. Ctrl and
+  a number, 1 to 5, opens a page.
+- The player is on every page. A bar along the bottom has the song, its cover, previous, play or pause, next, the time and the volume. On a phone it sits
+  above the tabs.
+- A small dial beside the headphones' name shows the noise cancelling, and a light goes round it while Ruru looks for your headphones.
+- The app has a new icon, a noise dial, on every system.
+
+### Library
+
+- The Library has sound settings made for headphones. Each one has a play button: it plays on what you're listening to for 30 seconds, then your own sound
+  comes back. Keep it saves it, and Put mine back ends it early. Leaving the page also puts your own sound back.
+- A picture beside the list compares the setting you're hearing with your own sound.
+- The list starts with the settings made for your headphones, then the ones made for any headphones.
+- Headphones with their own bass, mid and treble can play a setting without the full equaliser. Ruru says when that is only a close match.
+- On Windows, any headphones can play them through Equalizer APO, a free program, wired ones too. The page says so, and a button opens the Equaliser page,
+  where you set it up.
+- You can upvote a setting and share your own. Share mine sends what you're hearing, which is the full equaliser or your headphones' own bass, mid and
+  treble. When nobody has shared one for your headphones yet, the list says so.
+- The library gives the day a setting was shared, not the exact time. It doesn't say which settings came from the same person unless they use the same
+  nickname. Yours are marked Yours.
+- A setting made from a measurement says who measured it.
+- The app says "sound setting" where it used to say "profile". Saved ones, .ruru-eq files and codes work as before.
+
+### First start
+
+- With no headphones found, Ruru lists three things to check, for any make: the maker's own app is closed, the headphones are paired, and they're on. It
+  ticks "Paired" when it can see them in your Bluetooth list.
+- On Windows and Android, the same screen has a button to the Library for any other headphones.
+
+### Calls
+
+- Settings has a new switch on Windows, Let voices in during calls. It's a trial, off by default. Your headphones change to Aware when a calling program
+  such as Teams, Zoom, Discord or a browser uses a microphone, and change back about three seconds after the call ends. If you pick another mode during the
+  call, Ruru leaves it alone.
+- A small notice in the corner of the screen says when that happens, such as "Call in Discord. Aware is on until it ends." Its button goes back to the mode
+  you had and leaves the rest of that call alone.
+- Ruru asks Windows which programs are using a microphone. It doesn't open one itself, and it hears nothing of the call. A browser doesn't say which page
+  is recording, so any page that uses the microphone counts as a call. If you quit Ruru during a call, the headphones stay in Aware.
+
+### Everyday
+
+- Resting the pointer on Ruru's taskbar button on Windows shows previous, play or pause, and next.
+- Settings has a switch for a voice that says how much battery is left, and which devices your headphones are connected to, each time they connect
+  (Windows, macOS and Linux, off by default). It's your computer's own voice, and nothing goes online. Linux needs Speech Dispatcher (`spd-say`).
+- Settings has a switch for a small player in the corner of the screen while the window is minimised (Windows, macOS and Linux, off by default).
 
 ### Equaliser
 
-- The built-in preset "Tuned for QC Ultra" has been taken out. It was worked out from a measurement published by Rtings,
-  whose terms of use allow personal, non-commercial use only.
-- If it was playing, the sound stays as it is. The Equaliser now calls it Custom, and Save as profile keeps it under a name.
-  The other six built-in presets haven't changed.
-- The shared library has a profile for the same headphones, "Neutral sound for Bose QuietComfort Ultra", made from a
-  different measurement.
+- The built-in preset "Tuned for QC Ultra" has been taken out. It was worked out from a measurement published by Rtings, whose terms of use allow
+  personal, non-commercial use only. If it was playing, the sound stays as it is, and the Equaliser calls it Custom. The Library has a sound setting for
+  the same headphones, made from a different measurement.
 
-### Taskbar buttons
+### Safer updates and settings
 
-- On Windows 10 and 11, resting the pointer on Ruru's taskbar button shows previous, play or pause, and next under its thumbnail. They use the same path as the player bar, and the middle one shows pause while a song plays. If Windows refuses them, Ruru carries on without them.
-
-### Battery level out loud
-
-- Settings has a new switch, Say the battery level out loud (Windows, macOS and Linux, off by default). On, a voice says how much
-  battery is left and which devices your headphones are connected to each time they connect. The menu by the clock gets Say battery
-  level, for when you want to hear it again.
-- It's your computer's own voice, so it works with any headphones Ruru can read the battery of, while Ruru is running. Nothing goes
-  online. On Linux it needs Speech Dispatcher (`spd-say`), and the switch isn't there without it.
-
-### Mini player
-
-- While the window is minimised, a small player (cover, song, previous, play or pause, next) sits in the bottom right corner of the screen. It never takes the keyboard focus. Settings has a switch, Mini player when minimised (Windows, macOS and Linux, on by default).
-
-### Music visuals
-
-- Settings has a new switch, Music visuals (Windows, macOS and Linux, off by default). On, slow lines drift behind the player bar and the owl sways gently while a song plays. They don't listen to the sound, stop when nothing is playing or when reduced motion is on, and cost nothing when the switch is off.
-
-### Player bar
-
-- The player is now on every page. A bar along the bottom of the window shows the song, its cover, previous, play or pause and next,
-  the time track and the volume, so you can stop the music without going back to the Sound page.
-- On a phone, a slim player sits above the tabs on every tab except Headphones, which already opens with the full player.
-- With nothing playing the bar says "Nothing playing" and keeps the buttons your headphones have.
-- The buttons work the same way as before: they go to the app that is playing, and to the headphones only when that app won't take them.
-
-- When your computer refuses to save Ruru's settings, a line at the top says "Couldn't save your settings", in all 11 languages, until a save works again.
-- On a Mac, an update keeps the old Ruru until the new one is in place, and puts it back if the swap fails.
-
-### First-run help
-
-- When Ruru can't find your headphones, it now says "Close the Bose app, then turn your headphones on" and lists
-  the three usual causes: the Bose app is still open, the headphones aren't paired, or they're asleep. It ticks
-  "Paired" when it can see them in your Bluetooth list. It can't tell whether the Bose app is open, so that one is
-  advice. Translated into all 11 languages.
+- Ruru checks a downloaded update once more right before it installs it. On a Mac, an update keeps the old Ruru until the new one is in place, and puts
+  it back if the swap fails.
+- When your computer refuses to save Ruru's settings, a line at the top says so until a save works again.
 
 
 ## 0.3.9 (9 December 2026)

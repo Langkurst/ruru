@@ -1,65 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="30 60 340 340" width="1024" height="1024">
-  <!-- Ruru: the owl with headphones. Written by art/owl/owl.py; edit that, not this file. -->
-  <defs>
-    <radialGradient id="g0" gradientUnits="userSpaceOnUse" cx="174" cy="178" r="162.5" fx="100.875" fy="178"><stop offset="0" stop-color="#bc8150"/><stop offset="0.55" stop-color="#8a5532"/><stop offset="1" stop-color="#5e361d"/></radialGradient>
-    <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="200" y1="213" x2="200" y2="377"><stop offset="0" stop-color="#f5e3c0"/><stop offset="1" stop-color="#ddbf90"/></linearGradient>
-    <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="84" y1="251" x2="84" y2="299"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#4e2c17"/></linearGradient>
-    <linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="316" y1="251" x2="316" y2="299"><stop offset="0" stop-color="#7a4a2a"/><stop offset="1" stop-color="#4e2c17"/></linearGradient>
-    <radialGradient id="g4" gradientUnits="userSpaceOnUse" cx="154" cy="198" r="40" fx="142" fy="198"><stop offset="0" stop-color="#ffe98f"/><stop offset="0.6" stop-color="#f6c03e"/><stop offset="1" stop-color="#dc8e1e"/></radialGradient>
-    <radialGradient id="g5" gradientUnits="userSpaceOnUse" cx="246" cy="198" r="40" fx="234" fy="198"><stop offset="0" stop-color="#ffe98f"/><stop offset="0.6" stop-color="#f6c03e"/><stop offset="1" stop-color="#dc8e1e"/></radialGradient>
-    <linearGradient id="g6" gradientUnits="userSpaceOnUse" x1="200" y1="210.5" x2="200" y2="228.5"><stop offset="0" stop-color="#f4be52"/><stop offset="1" stop-color="#cc852c"/></linearGradient>
-    <linearGradient id="g7" gradientUnits="userSpaceOnUse" x1="72" y1="187" x2="72" y2="243"><stop offset="0" stop-color="#3c3c43"/><stop offset="1" stop-color="#18181b"/></linearGradient>
-    <linearGradient id="g8" gradientUnits="userSpaceOnUse" x1="328" y1="187" x2="328" y2="243"><stop offset="0" stop-color="#3c3c43"/><stop offset="1" stop-color="#18181b"/></linearGradient>
-  </defs>
-  <ellipse cx="200" cy="366" rx="98" ry="10" fill="#000000" fill-opacity="0.302"/>
-  <path d="M 200,94 C 288,94 322,156 322,232 C 322,306 280,354 200,354 C 120,354 78,306 78,232 C 78,156 112,94 200,94 Z" fill="url(#g0)"/>
-  <circle cx="144" cy="128" r="4" fill="#d7ae7e" fill-opacity="0.6"/>
-  <circle cx="172" cy="112" r="3.5" fill="#d7ae7e" fill-opacity="0.6"/>
-  <circle cx="200" cy="106" r="3.5" fill="#d7ae7e" fill-opacity="0.6"/>
-  <circle cx="228" cy="112" r="3.5" fill="#d7ae7e" fill-opacity="0.6"/>
-  <circle cx="256" cy="128" r="4" fill="#d7ae7e" fill-opacity="0.6"/>
-  <circle cx="118" cy="156" r="3.5" fill="#d7ae7e" fill-opacity="0.6"/>
-  <circle cx="282" cy="156" r="3.5" fill="#d7ae7e" fill-opacity="0.6"/>
-  <path d="M 200,240 C 258,240 282,280 278,312 C 272,344 240,350 200,350 C 160,350 128,344 122,312 C 118,280 142,240 200,240 Z" fill="url(#g1)"/>
-  <path d="M 171,277 L 178,283 L 185,277" fill="none" stroke="#be8b5a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M 215,277 L 222,283 L 229,277" fill="none" stroke="#be8b5a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M 151,303 L 158,309 L 165,303" fill="none" stroke="#be8b5a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M 193,303 L 200,309 L 207,303" fill="none" stroke="#be8b5a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M 235,303 L 242,309 L 249,303" fill="none" stroke="#be8b5a" stroke-width="4" stroke-linecap="round"/>
-  <path d="M 84,214 C 60,256 72,312 108,336 C 96,296 94,254 84,214 Z" fill="url(#g2)"/>
-  <ellipse cx="80" cy="256" rx="3.5" ry="4" fill="#d8b588"/>
-  <ellipse cx="84" cy="286" rx="3.5" ry="4" fill="#d8b588"/>
-  <path d="M 316,214 C 340,256 328,312 292,336 C 304,296 306,254 316,214 Z" fill="url(#g3)"/>
-  <ellipse cx="320" cy="256" rx="3.5" ry="4" fill="#d8b588"/>
-  <ellipse cx="316" cy="286" rx="3.5" ry="4" fill="#d8b588"/>
-  <ellipse cx="158" cy="354" rx="7" ry="6.5" fill="#e8ae40"/>
-  <ellipse cx="168" cy="354" rx="7" ry="6.5" fill="#e8ae40"/>
-  <ellipse cx="178" cy="354" rx="7" ry="6.5" fill="#e8ae40"/>
-  <ellipse cx="222" cy="354" rx="7" ry="6.5" fill="#e8ae40"/>
-  <ellipse cx="232" cy="354" rx="7" ry="6.5" fill="#e8ae40"/>
-  <ellipse cx="242" cy="354" rx="7" ry="6.5" fill="#e8ae40"/>
-  <ellipse cx="154" cy="198" rx="54" ry="52" fill="#62402a"/>
-  <ellipse cx="246" cy="198" rx="54" ry="52" fill="#62402a"/>
-  <circle cx="154" cy="198" r="40" fill="url(#g4)"/>
-  <circle cx="154" cy="201" r="27" fill="#17100b"/>
-  <circle cx="144" cy="189" r="9" fill="#ffffff"/>
-  <circle cx="165" cy="210" r="3.5" fill="#ffffff" fill-opacity="0.816"/>
-  <circle cx="246" cy="198" r="40" fill="url(#g5)"/>
-  <circle cx="246" cy="201" r="27" fill="#17100b"/>
-  <circle cx="236" cy="189" r="9" fill="#ffffff"/>
-  <circle cx="257" cy="210" r="3.5" fill="#ffffff" fill-opacity="0.816"/>
-  <path d="M 100,154 Q 140,120 190,146 Q 142,132 100,154 Z" fill="#f4e4c6"/>
-  <path d="M 300,154 Q 260,120 210,146 Q 258,132 300,154 Z" fill="#f4e4c6"/>
-  <path d="M 193,158 Q 200,153 207,158 L 203,206 L 197,206 Z" fill="#f4e4c6"/>
-  <path d="M 191,212 Q 200,207 209,212 Q 205,225 200,232 Q 195,225 191,212 Z" fill="url(#g6)"/>
-  <ellipse cx="120" cy="250" rx="15" ry="7" fill="#ff9a8a" fill-opacity="0.333"/>
-  <ellipse cx="280" cy="250" rx="15" ry="7" fill="#ff9a8a" fill-opacity="0.333"/>
-  <path d="M 74,214 C 70,52 330,52 326,214" fill="none" stroke="#26262a" stroke-width="18" stroke-linecap="round"/>
-  <path d="M 88,156 C 96,74 304,74 312,156" fill="none" stroke="#4a4a52" stroke-width="3" stroke-linecap="round"/>
-  <rect x="44" y="168" width="56" height="94" rx="28" fill="url(#g7)"/>
-  <rect x="51" y="180" width="36" height="70" rx="18" fill="#2f2f35"/>
-  <circle cx="66" cy="215" r="6" fill="#f2b33d"/>
-  <rect x="300" y="168" width="56" height="94" rx="28" fill="url(#g8)"/>
-  <rect x="313" y="180" width="36" height="70" rx="18" fill="#2f2f35"/>
-  <circle cx="334" cy="215" r="6" fill="#f2b33d"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 400 400">
+  <!-- The app's mark. Written by art/mark/icons.py; edit that, not this file. -->
+  <defs><radialGradient id="d" gradientUnits="userSpaceOnUse" cx="200" cy="400" r="330"><stop offset="0" stop-color="#4A1D10"/><stop offset="1" stop-color="#120D0B"/></radialGradient><linearGradient id="e" gradientUnits="userSpaceOnUse" x1="60" y1="60" x2="300" y2="340"><stop offset="0" stop-color="#FF7A4A"/><stop offset="1" stop-color="#F03A12"/></linearGradient></defs>
+  <rect width="400" height="400" rx="88" fill="url(#d)"/>
+  <path d="M120.80,295.20 A112,112 0 1 1 279.20,295.20" stroke="#5A4239" fill="none" stroke-width="54" stroke-linecap="round"/>
+  <path d="M120.80,295.20 A112,112 0 1 1 290.61,150.17" stroke="url(#e)" fill="none" stroke-width="54" stroke-linecap="round"/>
+  <circle cx="290.61" cy="150.17" r="42" fill="#fff"/>
 </svg>

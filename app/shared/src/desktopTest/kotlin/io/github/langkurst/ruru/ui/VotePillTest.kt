@@ -22,13 +22,13 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The vote pill (the owl and the count): what a screen reader is told, that a tap calls back, that it is quiet when idle, and that reduced
+ * The vote pill (the arrow and the count): what a screen reader is told, that a tap calls back, that it is quiet when idle, and that reduced
  * motion stops all of its movement. (Needs the native Skia library; without it the checks are skipped.)
  */
 class VotePillTest {
     private class Rig(val scene: ImageComposeScene) {
         var t = 1_000_000_000L
-        fun frames(n: Int, stepMs: Long = 16) = repeat(n) { scene.render(t); t += stepMs * 1_000_000L }
+        fun frames(n: Int, stepMs: Long = 16) = repeat(n) { scene.render(t).close(); t += stepMs * 1_000_000L }
 
         fun pill(): SemanticsNode? {
             var found: SemanticsNode? = null
@@ -102,13 +102,13 @@ class VotePillTest {
     }
 
     @Test
-    fun `nothing moves while it is idle, the owl and the number move for a vote, then it is quiet again`() = withPill { r, s ->
+    fun `nothing moves while it is idle, the arrow and the number move for a vote, then it is quiet again`() = withPill { r, s ->
         r.frames(5)
         assertFalse(r.scene.hasInvalidations(), "an idle pill must not keep drawing")
         s.voted = true
         s.votes = 13
         r.frames(3)
-        assertTrue(r.scene.hasInvalidations(), "the blink, the wings and the number are moving")
+        assertTrue(r.scene.hasInvalidations(), "the arrow and the number are moving")
         r.frames(80)
         assertFalse(r.scene.hasInvalidations(), "and it settles")
         s.voted = false

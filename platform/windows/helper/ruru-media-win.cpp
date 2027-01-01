@@ -15,7 +15,7 @@
 // One JSON object per line on stdout, always with "v":1 and "state":
 //   {"v":1,"state":"none"}                                   nothing is playing or paused
 //   {"v":1,"state":"playing"|"paused"|"stopped","app":"Spotify.exe","title":"..","artist":"..",
-//    "album":"..","art":"C:\\...\\ruru-media-art-1-2.img" | null,"rate":1.0,
+//    "album":"..","genre":"..","art":"C:\\...\\ruru-media-art-1-2.img" | null,"rate":1.0,
 //    "canPlayPause":true,"canNext":true,"canPrev":true,"canSeek":true,"pos":12345,"dur":210000}
 //   {"v":1,"state":"error","message":".."}
 // "pos" and "dur" are milliseconds (null when the app does not say); "pos" is the position at the moment
@@ -161,7 +161,7 @@ Cmd parseCommand(const std::string& line, int64_t* arg = nullptr) {
 
 struct State {
     bool present = false;
-    std::string app, title, artist, album, art;
+    std::string app, title, artist, album, genre, art;
     int64_t posMs = -1, durMs = -1;
     double rate = 1.0;
     std::string status = "stopped";
@@ -287,6 +287,13 @@ State readState(GlobalSystemMediaTransportControlsSessionManager const& mgr, boo
     st.title = to_string(props.Title());
     st.artist = to_string(props.Artist());
     st.album = to_string(props.AlbumTitle());
+    if (auto genres = props.Genres()) {
+        for (auto const& g : genres) {
+            if (st.genre.size() > 100) break;
+            if (!st.genre.empty()) st.genre += ", ";
+            st.genre += to_string(g);
+        }
+    }
     if (st.title.empty() && st.artist.empty()) return st; // a session with no track (an idle player)
     st.present = true;
 
@@ -328,7 +335,7 @@ std::string bodyJson(const State& st) {
     std::string head = "{\"v\":" + std::to_string(kProtocolVersion);
     if (!st.present) return head + ",\"state\":\"none\"";
     std::string o = head + ",\"state\":" + quoted(st.status);
-    o += ",\"app\":" + quoted(st.app) + ",\"title\":" + quoted(st.title) + ",\"artist\":" + quoted(st.artist) + ",\"album\":" + quoted(st.album);
+    o += ",\"app\":" + quoted(st.app) + ",\"title\":" + quoted(st.title) + ",\"artist\":" + quoted(st.artist) + ",\"album\":" + quoted(st.album) + ",\"genre\":" + quoted(st.genre);
     o += ",\"art\":" + (st.art.empty() ? std::string("null") : quoted(st.art));
     char buf[64];
     snprintf(buf, sizeof buf, ",\"rate\":%.3f", st.rate);

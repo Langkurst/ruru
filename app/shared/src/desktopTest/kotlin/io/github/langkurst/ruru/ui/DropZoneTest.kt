@@ -24,7 +24,7 @@ import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 /**
- * The drop zone drawn off screen in each of its states: nothing before a drag, "Drop to add this profile" with its ring while a profile
+ * The drop zone drawn off screen in each of its states: nothing before a drag, "Drop to add this sound setting" with its ring while a profile
  * file is over the window, the quiet "Ruru can add .ruru-eq and AutoEq files" for anything else, the spring that eases it in and out
  * on the frame clock, and reduced motion. (The drawing needs the native Skia library; without it these checks are skipped.)
  */
@@ -70,7 +70,7 @@ class DropZoneTest {
         var t = 0L
         fun frames(n: Int): Image {
             var last: Image? = null
-            repeat(n) { last = scene.render(t); t += 40_000_000L }
+            repeat(n) { last?.close(); last = scene.render(t); t += 40_000_000L }
             return last!!
         }
     }

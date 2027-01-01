@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">Equaliser reset</string>
     <string name="eq_undo">Undo</string>
     <string name="eq_apo_install">Download and install Equalizer APO</string>
-    <string name="eq_apo_install_note">Ruru goes online only when you press the button. It checks the file before it opens it, and Windows asks your permission before anything is installed. Pressing the button also lets Ruru switch the equaliser on once Equalizer APO is ready: it saves ruru.txt, adds the line Include: ruru.txt to config.txt and turns Equalizer APO's two sample lines, Preamp: -6 dB and Include: example.txt, into comments so they don't pile on your curve. Switching off takes Ruru's line and file out; the sample lines stay off.</string>
+    <string name="eq_apo_install_note">Ruru downloads the file when you press the button and checks it before opening it. Windows asks your permission before anything is installed. Ruru then adds one line to Equalizer APO's config.txt and turns off the two sample lines in it. Switching the equaliser off takes Ruru's line out again.</string>
     <string name="eq_apo_guide_1">Install with the normal options.</string>
     <string name="eq_apo_guide_2">When Device Selector opens, under Playback devices tick %1$s. Leave other ticks as they are.</string>
     <string name="eq_apo_guide_2_generic">When Device Selector opens, under Playback devices tick the output your headphones use. Leave other ticks as they are.</string>

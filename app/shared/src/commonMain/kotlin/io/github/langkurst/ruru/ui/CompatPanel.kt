@@ -43,6 +43,8 @@ import io.github.langkurst.ruru.app.HeadphoneNames
 import io.github.langkurst.ruru.app.Missing
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.app.SupportSummary
+import io.github.langkurst.ruru.app.supportNoteKey
+import io.github.langkurst.ruru.link.Words
 import io.github.langkurst.ruru.app.Why
 import io.github.langkurst.ruru.core.SupportTier
 import io.github.langkurst.ruru.ui.pages.LocalSystemKind
@@ -67,7 +69,7 @@ internal fun headphoneName(state: AppState): String {
 
 /**
  * The headphones' short name for the sidebar ("Bose QC Ultra"): [io.github.langkurst.ruru.app.HeadphoneNaming.short] of the automatic name.
- * A name the person gave the headphones in Ruru is shown as they typed it. The full name stays in Settings ("Your headphones support") and in the accessible name.
+ * A name the person gave the headphones in Ruru is shown as they typed it. The full name stays in Settings and in the accessible name.
  */
 @Composable
 internal fun headphoneShortName(state: AppState): String {
@@ -76,23 +78,17 @@ internal fun headphoneShortName(state: AppState): String {
     return if (names.renameOf(names.keyOf(state)) != null) full else io.github.langkurst.ruru.app.HeadphoneNaming.short(full)
 }
 
-/**
- * "Your headphones support": what the connected headphones are called (with a way to rename them), the maker, the
- * model and the support tier, then what works on them, and what a maker or model is known to have that these
- * headphones don't, greyed out with a one-line reason. It reads [SupportSummary], so every system draws the same facts.
- */
+/** What the connected headphones are called, with a way to rename them in Ruru. */
 @Composable
-internal fun CompatPanel(state: AppState, modifier: Modifier = Modifier) {
+internal fun NamePanel(state: AppState, modifier: Modifier = Modifier) {
     if (state.phase != Phase.Connected) return
     val c = Ruru.colors
     val names = LocalHeadphoneNames.current
     names.changes.collectAsState().value
-    val platform = LocalSystemKind.current.platformName.ifEmpty { state.platformName }
-    val summary = SupportSummary.of(state, platform)
     val key = names.keyOf(state)
     val renamed = names.renameOf(key)
     var editing by remember { mutableStateOf(false) }
-    Panel(stringResource(Res.string.compat_title), modifier) {
+    Panel(null, modifier) {
         if (editing && key != null) {
             NameField(
                 initial = renamed ?: names.displayName(state),
@@ -109,9 +105,25 @@ internal fun CompatPanel(state: AppState, modifier: Modifier = Modifier) {
                 if (key != null) QuietButton(stringResource(Res.string.compat_rename), { editing = true }, small = true)
             }
         }
-        Spacer(Modifier.height(6.dp))
-        summary.maker?.let { InfoLine(stringResource(Res.string.compat_maker), it) }
+    }
+}
+
+/**
+ * "About these headphones", on About and the phone's More tab: the model, the firmware and the support tier, what works on the connected
+ * headphones, and what a maker or model is known to have that these headphones don't, greyed out with a one-line reason. It reads
+ * [SupportSummary], so every system draws the same facts.
+ */
+@Composable
+internal fun AboutHeadphonesPanel(state: AppState, modifier: Modifier = Modifier) {
+    if (state.phase != Phase.Connected) return
+    val c = Ruru.colors
+    val h = state.headset
+    val platform = LocalSystemKind.current.platformName.ifEmpty { state.platformName }
+    val summary = SupportSummary.of(state, platform)
+    Panel(stringResource(Res.string.panel_about), modifier) {
         summary.model?.let { InfoLine(stringResource(Res.string.about_model), it) }
+        // Firmware reads like "1.6.7+g6ebabd2"; the part after + is a build tag, kept for the report.
+        h.info?.firmwareVersion?.substringBefore('+')?.takeIf { it.isNotBlank() }?.let { InfoLine(stringResource(Res.string.about_firmware), it) }
         summary.tier?.let { InfoLine(stringResource(Res.string.compat_support), stringResource(tierWord(it))) }
         if (summary.works.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
@@ -127,6 +139,16 @@ internal fun CompatPanel(state: AppState, modifier: Modifier = Modifier) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 summary.missing.forEach { MissingRow(it) }
             }
+        }
+        // "Tested" means the code has run on this model's real hardware; "verified" only that its
+        // layout matches captures, which is not the same promise.
+        h.capabilities.supportNote?.let {
+            Spacer(Modifier.height(10.dp))
+            Txt(supportNoteKey(it)?.let { key -> Words(key).text() } ?: it, Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
+        }
+        if (!h.capabilities.tested) {
+            Spacer(Modifier.height(10.dp))
+            Txt(stringResource(Res.string.about_untested), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
         }
     }
 }

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The Library's booth: the grouped list, one press to hear a profile, and the card that shows what is playing. -->
+    <string name="library_group_yours">Made for your %1$s</string>
+    <string name="library_group_any">For any headphones</string>
+    <string name="library_group_other">For other headphones</string>
+    <string name="library_group_other_hint">Sound settings made on other headphones</string>
+    <string name="library_slot_title">No owner has shared a sound setting made on %1$s.</string>
+    <string name="library_slot_body">Yours would be the first, with your name on it.</string>
+    <string name="library_share_mine">Share mine</string>
+    <string name="library_test_mine">Test my headphones</string>
+    <string name="library_credit_starter">Starter from the app's maker</string>
+    <string name="library_hear">Hear %1$s</string>
+    <string name="library_hear_stop">Stop %1$s and put my sound back</string>
+    <string name="library_add_unheard">Add without playing it</string>
+    <string name="library_tag_sound">Sound</string>
+    <string name="library_tag_any">Any</string>
+    <string name="booth_idle_label">You're hearing your own sound</string>
+    <string name="booth_idle_title">Press play to hear a setting</string>
+    <string name="booth_idle_body">What you are listening to keeps playing, and its sound changes for 30 seconds. Then your own sound comes back, unless you keep the new one.</string>
+    <string name="booth_none_title">Nothing can play a sound setting yet</string>
+    <string name="booth_none_body">Connect headphones that have their own bass, mid and treble, and a play button appears on every row.</string>
+    <string name="booth_apo_title">Any headphones can play these</string>
+    <string name="booth_apo_body">You need Equalizer APO, a free program for Windows. It works with wired headphones too. Set it up once on the Equaliser page, and every row here gets a play button.</string>
+    <string name="booth_apo_own">Headphones with their own bass, mid and treble don't need it once they are connected.</string>
+    <string name="booth_hearing">Hearing now</string>
+    <string name="booth_hearing_on">Hearing now, on %1$s</string>
+    <string name="booth_returns">Your own sound returns in %1$d s</string>
+    <string name="booth_keep">Keep it</string>
+    <string name="booth_put_back">Put mine back</string>
+    <string name="booth_legend_this">This setting</string>
+    <string name="booth_legend_heard">What you hear</string>
+    <string name="booth_legend_exact">The exact setting</string>
+    <string name="booth_legend_yours">Your sound now</string>
+    <string name="booth_zero">0 dB, no change</string>
+    <string name="booth_close_match">A close match: this uses your headphones' own bass, mid and treble.</string>
+    <string name="booth_close_match_apo">For the exact sound, set up Equalizer APO in the Equaliser.</string>
+    <string name="booth_measured_on">Measured on %1$s</string>
+    <string name="booth_kept">Kept. It is saved in your Equaliser and playing now.</string>
+    <string name="booth_kept_device">Kept. Your headphones now use this bass, mid and treble.</string>
+    <string name="booth_curve">%1$s against your own sound</string>
+</resources>

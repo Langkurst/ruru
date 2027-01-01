@@ -16,7 +16,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** What the "Your headphones support" summary says, from the capabilities and what the headset reported. */
+/** What "About these headphones" says, from the capabilities and what the headset reported. */
 class SupportSummaryTest {
     private fun bose(caps: HeadphoneCapabilities = HeadphoneCapabilities(tested = true), edit: (HeadphoneState) -> HeadphoneState = { it }) = AppState(
         phase = Phase.Connected,

@@ -227,7 +227,7 @@ class SliderFluidityTest {
             return
         }
         try {
-            scene.render(clock)
+            scene.render(clock).close()
             scene.sendPointerEvent(PointerEventType.Press, Offset(50f, 10f))
             scene.sendPointerEvent(PointerEventType.Move, Offset(50f, 100f))
             scene.sendPointerEvent(PointerEventType.Move, Offset(50f, 400f))

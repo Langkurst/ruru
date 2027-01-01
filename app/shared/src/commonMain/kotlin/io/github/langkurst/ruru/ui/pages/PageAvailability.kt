@@ -67,18 +67,20 @@ class PageAvailability(
     fun shows(page: DeskPage): Boolean = page in ready && existsOn(page)
 
     /**
-     * The sidebar's pages, top to bottom (Ctrl+1 is the first). [sound] and [settings] say whether the
+     * The pages of a computer window: the top bar's (see deskNavOrder) and the two that open from Settings. [sound] and [settings] say whether the
      * headphones give those pages anything; the rest wait for their feature. [devices] is whether the
      * headphones report paired devices and [tools] whether this system has a tool to show; both pages
-     * need their feature shipped as well. The Library page sits under Equaliser, where the equaliser exists, and only when this build
+     * need their feature shipped as well. The Library page is listed where the equaliser exists, and only when this build
      * has a [library] to ask.
      */
     fun deskPages(sound: Boolean, settings: Boolean, devices: Boolean = true, tools: Boolean = true, library: Boolean = true): List<DeskPage> = buildList {
         if (sound) add(DeskPage.Sound)
         for (page in listOf(DeskPage.Equaliser, DeskPage.Library, DeskPage.Night)) if (shows(page) && (library || page != DeskPage.Library)) add(page)
         if (devices && shows(DeskPage.Devices)) add(DeskPage.Devices)
-        if (settings) add(DeskPage.Settings)
-        if (tools && shows(DeskPage.Tools)) add(DeskPage.Tools)
+        // Night and Tools open from rows in Settings, so Settings is there whenever one of them is.
+        val hasTools = tools && shows(DeskPage.Tools)
+        if (settings || shows(DeskPage.Night) || hasTools) add(DeskPage.Settings)
+        if (hasTools) add(DeskPage.Tools)
     }
 
     /**

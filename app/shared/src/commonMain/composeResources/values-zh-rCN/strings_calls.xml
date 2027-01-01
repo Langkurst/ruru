@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_call_voices">通话时让人声进来</string>
+    <string name="desktop_call_voices_hint">当 Teams、Zoom、Discord 等通话应用使用麦克风时，耳机会切换到 Aware，通话结束后恢复原来的模式。Ruru 不会听取通话内容。这是试用功能，默认关闭。</string>
+    <string name="call_notice_in">%1$s 通话中</string>
+    <string name="call_notice_on">通话已开始</string>
+    <string name="call_notice_until">通话结束前保持 %1$s 模式。</string>
+    <string name="call_notice_back">恢复 %1$s</string>
+    <string name="call_notice_over">通话已结束</string>
+    <string name="call_notice_now">已恢复 %1$s 模式。</string>
+</resources>

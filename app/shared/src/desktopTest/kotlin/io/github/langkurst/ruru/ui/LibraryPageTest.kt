@@ -49,7 +49,7 @@ class LibraryPageTest {
     private class Rig(val model: AppModel, val api: FakeLibraryApi, val library: LibraryModel, val scene: ImageComposeScene) {
         var t = 0L
 
-        fun frames(n: Int) = repeat(n) { scene.render(t); t += 50_000_000L }
+        fun frames(n: Int) = repeat(n) { scene.render(t).close(); t += 50_000_000L }
 
         /** Draws frames until [check] holds (the library answers on another thread). */
         fun until(what: String, check: () -> Boolean) {
@@ -96,9 +96,14 @@ class LibraryPageTest {
         runBlocking { delay(300) }
         r.frames(6)
         assertEquals(0, r.api.asked.size, "nothing is asked at start")
-        // Sound, Equaliser and the pages below the Library: none of them asks either.
-        for (key in listOf(Key.Two, Key.Four, Key.Five, Key.One)) {
+        // The other four tabs, and the two pages that open from Settings: none of them asks either.
+        for (key in listOf(Key.Three, Key.Four, Key.Five, Key.One)) {
             r.scene.sendKeyEvent(ctrl(key))
+            r.frames(12)
+            runBlocking { delay(100) }
+        }
+        for (page in listOf(DeskPage.Night, DeskPage.Tools)) {
+            r.model.page.value = page
             r.frames(12)
             runBlocking { delay(100) }
         }
@@ -107,19 +112,19 @@ class LibraryPageTest {
     }
 
     @Test
-    fun `the Library row is third, under the Equaliser, and opening it asks the library once`() = withApp(1100, everything) { r ->
-        r.scene.sendKeyEvent(ctrl(Key.Three))
+    fun `the Library is the second tab, and opening it asks the library once`() = withApp(1100, everything) { r ->
+        r.scene.sendKeyEvent(ctrl(Key.Two))
         r.frames(2)
-        assertEquals(DeskPage.Library, r.model.page.value, "Ctrl+3 is the third row")
-        r.until("asked") { r.api.asked.size == 1 && r.library.ui.value.answered }
+        assertEquals(DeskPage.Library, r.model.page.value, "Ctrl+2 is the second tab")
+        r.until("asked") { r.api.asked.size == 2 && r.library.ui.value.answered }
         assertEquals(listOf("a", "b"), r.library.ui.value.profiles.map { it.id })
         r.frames(10)
-        assertEquals(1, r.api.asked.size, "once, not on every frame")
+        assertEquals(2, r.api.asked.size, "once for each group, not on every frame")
         // Leaving the page lets go of the library; coming back asks again, because the person opened it again.
         r.scene.sendKeyEvent(ctrl(Key.One))
         r.until("closed") { !r.library.ui.value.open }
-        r.scene.sendKeyEvent(ctrl(Key.Three))
-        r.until("asked again") { r.api.asked.size == 2 }
+        r.scene.sendKeyEvent(ctrl(Key.Two))
+        r.until("asked again") { r.api.asked.size == 4 }
     }
 
     @Test
@@ -136,10 +141,10 @@ class LibraryPageTest {
                 return
             }
             try {
-                for (i in 0..10) scene.render(i * 50_000_000L)
-                scene.sendKeyEvent(ctrl(Key.Three))
-                for (i in 11..14) scene.render(i * 50_000_000L)
-                assertTrue(model.page.value != DeskPage.Library, "Ctrl+3 is the Night page when there is no library")
+                for (i in 0..10) scene.render(i * 50_000_000L).close()
+                scene.sendKeyEvent(ctrl(Key.Two))
+                for (i in 11..14) scene.render(i * 50_000_000L).close()
+                assertEquals(DeskPage.Equaliser, model.page.value, "Ctrl+2 is the Equaliser when there is no library")
             } finally {
                 scene.close()
             }
@@ -156,7 +161,7 @@ class LibraryPageTest {
         runBlocking { delay(200) }
         assertEquals(0, r.api.asked.size, "the card that leads to the page asks nothing")
         r.model.tab.value = PhoneTab.Library
-        r.until("asked") { r.api.asked.size == 1 && r.library.ui.value.answered }
+        r.until("asked") { r.api.asked.size == 2 && r.library.ui.value.answered }
         r.model.tab.value = PhoneTab.Sound
         r.until("closed") { !r.library.ui.value.open }
     }

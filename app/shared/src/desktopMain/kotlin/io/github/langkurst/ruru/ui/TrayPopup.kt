@@ -54,10 +54,10 @@ fun TrayPopup(model: AppModel, onOpen: () -> Unit, onQuit: () -> Unit, onClose: 
     val c = Ruru.colors
     val h = state.headset
     val connected = state.phase == Phase.Connected
-    CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section, LocalDesk provides true, LocalOwlReactions provides remember { OwlReactions() }) {
+    CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section, LocalDesk provides true) {
         Column(Modifier.width(TrayPopupWidth).clip(Shapes.Panel).background(c.bough).border(1.dp, c.line, Shapes.Panel).testTag("tray-popup")) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-                DeviceOwl(30.dp, state)
+                DeviceMark(30.dp, state)
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Txt(headphoneShortName(state), Ruru.type.bodyMedium, c.ink, maxLines = 1)

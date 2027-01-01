@@ -9,13 +9,13 @@ Sennheiser, Soundcore, JBL, Skullcandy and Logitech are Experimental, which mean
 real hardware yet. AirPods and Beats show their battery only. The [table below](#is-my-headphone-supported) has
 the details.
 
-**[Website](https://ruru-app.pages.dev)** · **[Waiting list for the 2027 version](https://ruru-app.pages.dev/waitlist/)**
+**[Website](https://ruru-app.pages.dev)** · **[Download](https://ruru-app.pages.dev/download/)** · **[Waiting list for news](https://ruru-app.pages.dev/waitlist/)**
 
-There is no account and no analytics. Ruru goes online only when you press a button that needs it, such as
-Check for updates. [Privacy](#privacy) lists each one.
+There is no account and no analytics. Ruru goes online only when you open the Library or press a button that needs
+it, such as Check for updates. [Privacy](#privacy) lists each one.
 
 <p align="center">
-  <img src="docs/screenshots/ruru-dark.png" width="760" height="497" alt="Ruru in demo mode, dark theme: the menu on the left, listening modes in the middle, and what is playing, volume, noise and the equaliser on the right">
+  <img src="docs/screenshots/ruru-dark.png" width="760" height="497" alt="Ruru in demo mode, dark theme: the noise dial, the listening modes beside it, and the player along the bottom">
 </p>
 <p align="center">
   <img src="docs/screenshots/ruru-light.png" width="760" height="497" alt="The same page of Ruru in the light theme">
@@ -45,16 +45,21 @@ without headphones.
   receiver or USB cable, the battery and sidetone, and only what the headset itself reports. A model
   Ruru doesn't know yet is read and never changed. On Linux a normal user needs a udev rule for the
   receiver (see `packaging/linux/70-ruru-logitech.rules`).
+- Library: sound settings made for headphones. Play one for 30 seconds on what you're listening to, then keep it or
+  go back to your own. You can upvote them and share yours. On Windows, any headphones can play them through Equalizer
+  APO, a free program, wired ones too.
 - Equaliser: a full equaliser (graphic or parametric, up to 20 bands, presets, AutoEq files) on
   Windows through Equalizer APO, on Linux through PipeWire and on Android through Android's own
   sound effect. A Mac and an iPhone do not let an app change other apps' sound, so they keep the
   headphones' own three bands.
 - Sleep: on Android and iPhone, a timer with up to three sounds, saved mixes and alarms. On a
-  computer, a Night page that changes the listening mode at bedtime and in the morning. On an
+  computer, a night schedule that changes the listening mode at bedtime and in the morning. On an
   iPhone the night schedule runs only while Ruru is open, and sends a reminder when it is closed.
+- Calls: on Windows, a trial that changes your headphones to Aware while a calling program uses a microphone, and
+  changes them back afterwards. It's off until you switch it on.
 - Everyday: favourite modes, the time left on the battery, a Mic muted chip, what is playing with a
   volume slider, a touch controls switch (on headphones that report it), a Devices page to move the
-  sound between paired devices, Find my headphones, a mic check, and a read-only Lab.
+  sound between paired devices, Find my headphones, a mic check, and a headphones report that only reads.
 - The Support chip shows Tested, Experimental or Battery only for the headphones you have connected.
   There is no account, no analytics and no firmware updating.
 
@@ -101,14 +106,17 @@ QC Ultra Earbuds (1st and 2nd Gen), QC Headphones (1st and 2nd Gen), QC SC, QC45
 QC Earbuds II, QC Earbuds (2020), Ultra Open Earbuds and Noise Cancelling Headphones 700.
 
 If you have any of these, or headphones from another maker in the table, a report helps a lot:
-open Tools in Ruru (More on a phone), run the scan and press **Review and send**. You see the whole report
+open Settings, then Tools in Ruru (More on a phone), run the scan and press **Review and send**. You see the whole report
 before anything is copied, and Ruru opens the **Headphones report** form for you to paste it into.
 
 ## Install
 
-Ruru isn't available to download right now. I'm rebuilding the app, so the old versions are down. If you already
-have Ruru, it keeps working, but Check for updates won't find anything until the new version is out. You can still
-build it yourself from the code, as described further down.
+Get it from the [download page](https://ruru-app.pages.dev/download/), which picks the newest file for your computer or
+phone, or from [Releases](../../releases/latest). You can also build it yourself from the code, as described further down.
+
+Windows and Mac may warn you the first time, because Ruru isn't signed by Microsoft or Apple yet. On Windows, choose
+**More info**, then **Run anyway**. On a Mac, open **System Settings > Privacy & Security** and choose **Open Anyway**. If Windows
+says Smart App Control blocked Ruru, it can't run on that computer.
 
 Close the Bose app on the same device first: only one app can control the headphones at a time.
 Ruru doesn't install firmware updates; use the Bose app for those.
@@ -121,8 +129,8 @@ Read the [Code signing policy](https://ruru-app.pages.dev/code-signing.html).
 ## Stopping and removing Ruru
 
 Closing the window leaves Ruru running in the tray (the menu bar on a Mac), with the battery level
-and a mode switch. To stop it, choose **Quit** from its menu there. Windows 11 may tuck Ruru
-under the **^** arrow; drag its icon onto the taskbar to keep it in sight. On Linux desktops without a
+and a mode switch. To stop it, choose **Quit** from its menu there. Windows 11 may tuck the icon
+under the **^** arrow; drag it onto the taskbar to keep it in sight. On Linux desktops without a
 tray, closing the window quits Ruru.
 
 To remove it, turn off **Start with Windows** first if you turned it on, then uninstall Ruru from
@@ -140,14 +148,14 @@ real iPhone yet. If you try it, a Headphones report helps a lot. Of the other ma
 
 ## Privacy
 
-Ruru talks to your headphones. It uses the internet only when you press one of three buttons (the first two
+Ruru talks to your headphones. It uses the internet for three things, and only when you ask for them (the first two
 on a computer only). Check for updates asks GitHub for the newest version, downloads it and checks it before
 offering to install it. On 64-bit Windows, Download and install Equalizer APO on the Equaliser page
 fetches one pinned version of that program from SourceForge and checks its SHA-256 before it runs.
-Browse profiles asks this website for the shared equaliser profiles (and Upvote sends a vote with a
+The Library page, when you open it, asks this website for the shared sound settings (and an upvote is sent with a
 random number that is not tied to you).
 Nothing else is ever sent: no account, no analytics, no crash reporting, no background
-update checks. On Android and iPhone only Browse profiles and Upvote go online (the Android app asks for
+update checks. On Android and iPhone only the Library page goes online (the Android app asks for
 the internet permission and nothing else network related), and Check for updates opens this website instead. The connection report is text you copy yourself; it masks Bluetooth addresses
 and leaves out the names of your other devices. The waiting list is a form on the website, separate from the app. See [PRIVACY.md](PRIVACY.md).
 
@@ -155,8 +163,8 @@ and leaves out the names of your other devices. The waiting list is a form on th
 
 Everything in Ruru today is free and will stay free. New extras may cost money later.
 
-In 2027 I plan to launch a bigger version of Ruru, tested on more makes of headphones. If you'd like to hear when
-it's ready, join the [waiting list](https://ruru-app.pages.dev/waitlist/).
+If you'd like to hear about what I add next, join the [waiting list](https://ruru-app.pages.dev/waitlist/). You don't need
+it to download Ruru.
 
 Bugs and suggestions go in [Issues](../../issues/new/choose).
 
@@ -193,6 +201,5 @@ their owners. Ruru uses the names only to say which headphones it works with.
 
 ## Licence
 
-The code is MIT. See [LICENSE](LICENSE).
-
-Gorbert the goose is separate. His model, dances and pictures are covered by [LICENSE-GOOSE.md](LICENSE-GOOSE.md) and can't be reused in other projects.
+Ruru's code is under the MIT licence: see [LICENSE](LICENSE). A 3D goose in earlier versions of this
+repository is not. It has its own licence: see [LICENSE-GOOSE.md](LICENSE-GOOSE.md).

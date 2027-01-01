@@ -18,8 +18,8 @@ import kotlin.io.encoding.Base64
 /**
  * Which uploads are this install's own. The owner key is 32 random bytes made once (base64url, 43 characters), kept in the
  * settings and in Backup, and sent only with a first upload (inside the share link's # part) and with the three "mine" requests.
- * The library stores only [tag], the first 32 hex characters of SHA-256("ruru-owner-v1:" + key), so the list (a public, cached
- * answer) can be matched to this install locally.
+ * The library stores only [tag], the first 32 hex characters of SHA-256("ruru-owner-v1:" + key), and shows it to nobody: the list (a
+ * public, cached answer) has a mark on each profile instead, which this install works out for itself ([OwnerKeys.markFor]).
  */
 class OwnerIdentity(private val settings: SettingsStore) {
     /** The owner key, made from the system's secure random source the first time it is needed. */
@@ -30,7 +30,7 @@ class OwnerIdentity(private val settings: SettingsStore) {
         return made
     }
 
-    /** The public tag of [key]: what the library stores and what the app compares with each row's owner. */
+    /** The tag of [key]: what the library stores, and what this install works its marks out from. */
     fun tag(): String = OwnerKeys.tagFor(key())
 
     /** The nickname last used on an upload, to fill the field next time ("" when none). */
@@ -49,6 +49,7 @@ class OwnerIdentity(private val settings: SettingsStore) {
 
 object OwnerKeys {
     const val PREFIX = "ruru-owner-v1:"
+    const val MARK_PREFIX = "ruru-mark-v1:"
     const val MAX_NAME = 32
     const val MAX_TAGS = 3
 
@@ -62,6 +63,12 @@ object OwnerKeys {
 
     /** The first 32 lower-case hex characters of SHA-256 of "ruru-owner-v1:" + [key]. */
     fun tagFor(key: String): String = Sha256.hex(PREFIX + key).take(32)
+
+    /**
+     * The mark the library puts on the profile [id] when the install with [tag] shared it: the first 32 hex characters of SHA-256 of
+     * "ruru-mark-v1:" + tag + ":" + id. It takes the tag to work one out, so nobody else can tell that two profiles have one owner.
+     */
+    fun markFor(tag: String, id: String): String = Sha256.hex("$MARK_PREFIX$tag:$id").take(32)
 }
 
 /** What the person changed on one of their profiles. A null field is left as it is. */

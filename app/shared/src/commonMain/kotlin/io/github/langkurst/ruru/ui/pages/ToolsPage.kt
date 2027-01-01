@@ -76,10 +76,22 @@ internal fun hasTools(tools: AudioTools, connected: Boolean, lab: Boolean = fals
  */
 internal fun hasLab(h: HeadphoneState): Boolean = h.capabilities.ownSettings && !h.capabilities.batteryOnly
 
+/** The names of the tools this system has for these headphones, as their panels call them. */
+@Composable
+internal fun toolNames(state: AppState): List<String> {
+    val tools = LocalAudioTools.current
+    val connected = state.phase == Phase.Connected
+    return buildList {
+        if (connected && tools.find != null) add(stringResource(Res.string.tools_find_title))
+        if (tools.mic != null) add(stringResource(Res.string.tools_mic_title))
+        if (connected && hasLab(state.headset)) add(stringResource(Res.string.tools_lab_title))
+    }
+}
+
 /** Tools: Find my headphones, the mic check and the Lab. */
 @Composable
-internal fun ToolsPage(state: AppState, controller: HeadsetController, appVersion: String = RURU_VERSION) {
-    PageFrame(stringResource(Res.string.page_tools), state, controller) {
+internal fun ToolsPage(state: AppState, controller: HeadsetController, appVersion: String = RURU_VERSION, onBack: (() -> Unit)? = null) {
+    PageFrame(stringResource(Res.string.page_tools), state, controller, onBack = onBack) {
         ToolPanels(state, controller, appVersion)
     }
 }
@@ -97,11 +109,11 @@ internal fun ToolPanels(state: AppState, controller: HeadsetController, appVersi
 }
 
 /** What the Lab's report buttons last did. */
-private enum class LabDone { Copied, Bug, BugNoBrowser, Report, ReportNoBrowser }
+private enum class LabDone { Copied, Report, ReportNoBrowser }
 
 /**
  * The Lab: a scan that only reads. It asks the open session to read what the headphones report (GET only,
- * through the session's write guards) and lists the answers; Copy report puts the whole report on the clipboard (the headset facts, the support tier, the list and the recent log, with addresses, serial numbers and user names removed), and Report a bug does that and opens the bug form.
+ * through the session's write guards) and lists the answers; Copy report puts the whole report on the clipboard (the headset facts, the support tier, the list and the recent log, with addresses, serial numbers and user names removed). Review and send shows that text first, then copies it and opens the headphones report form.
  */
 @Composable
 private fun LabPanel(state: AppState, controller: HeadsetController, appVersion: String) {
@@ -115,7 +127,7 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
     @Suppress("DEPRECATION")
     val clipboard = LocalClipboardManager.current
     val browser = LocalUriHandler.current
-    // What the last press of Copy report or Report a bug did, so the line under the buttons can say so.
+    // What the last press of Copy report or Send did, so the line under the buttons can say so.
     var done by remember(phase) { mutableStateOf<LabDone?>(null) }
     // The full report: the headset facts, the support tier, the Lab's list once it has run, and the recent log, with the private text taken out.
     fun report(): String = ConnectionReport.build(state, appVersion, lab = (phase as? LabState.Done)?.lines)
@@ -133,12 +145,6 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
                 clipboard.setText(AnnotatedString(report()))
                 done = LabDone.Copied
             })
-            QuietButton(stringResource(Res.string.tools_lab_report_bug), {
-                // The report is too long for an address, so it goes on the clipboard and the form opens with a few short fields filled in.
-                clipboard.setText(AnnotatedString(report()))
-                val opened = runCatching { browser.openUri(BugReportLink.url(state, appVersion)) }.isSuccess
-                done = if (opened) LabDone.Bug else LabDone.BugNoBrowser
-            })
         }
         reviewing?.let { text ->
             Spacer(Modifier.height(12.dp))
@@ -149,11 +155,12 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
                 Modifier.fillMaxWidth().clip(Shapes.Row).background(c.bough).border(1.dp, c.line, Shapes.Row)
                     .heightIn(max = 360.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
-                Txt(text, Ruru.type.mono, c.ink2)
+                Txt(text, Ruru.type.report, c.ink2)
             }
             Spacer(Modifier.height(8.dp))
             ButtonRow {
                 QuietButton(stringResource(Res.string.tools_lab_send), {
+                    // The report is too long for an address, so it goes on the clipboard and the form opens with a few short fields filled in.
                     clipboard.setText(AnnotatedString(text))
                     val opened = runCatching { browser.openUri(BugReportLink.headphonesReport(state, appVersion)) }.isSuccess
                     done = if (opened) LabDone.Report else LabDone.ReportNoBrowser
@@ -170,14 +177,6 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
             LabDone.ReportNoBrowser -> {
                 Spacer(Modifier.height(8.dp))
                 Txt(stringResource(Res.string.tools_lab_report_no_browser), Ruru.type.small, c.ink2, Modifier.widthIn(max = HintMaxWidth))
-            }
-            LabDone.Bug -> {
-                Spacer(Modifier.height(8.dp))
-                Txt(stringResource(Res.string.tools_lab_bug_copied), Ruru.type.small, c.ink2, Modifier.widthIn(max = HintMaxWidth))
-            }
-            LabDone.BugNoBrowser -> {
-                Spacer(Modifier.height(8.dp))
-                Txt(stringResource(Res.string.tools_lab_bug_no_browser), Ruru.type.small, c.ink2, Modifier.widthIn(max = HintMaxWidth))
             }
             else -> Unit
         }
@@ -201,7 +200,7 @@ private fun LabPanel(state: AppState, controller: HeadsetController, appVersion:
                         .heightIn(max = 320.dp).verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalArrangement = Arrangement.spacedBy(3.dp),
                 ) {
-                    phase.lines.forEach { Txt(it, Ruru.type.mono, c.ink2) }
+                    phase.lines.forEach { Txt(it, Ruru.type.report, c.ink2) }
                 }
             }
         }

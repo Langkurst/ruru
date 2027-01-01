@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_group_yours">Gemaakt voor jouw %1$s</string>
+    <string name="library_group_any">Voor elke koptelefoon</string>
+    <string name="library_group_other">Voor andere koptelefoons</string>
+    <string name="library_group_other_hint">Geluidsinstellingen die op andere koptelefoons zijn gemaakt</string>
+    <string name="library_slot_title">Nog niemand heeft een geluidsinstelling gedeeld die op %1$s is gemaakt.</string>
+    <string name="library_slot_body">Die van jou zou de eerste zijn, met jouw naam erop.</string>
+    <string name="library_share_mine">Het mijne delen</string>
+    <string name="library_test_mine">Mijn koptelefoon testen</string>
+    <string name="library_credit_starter">Startprofiel van de maker van de app</string>
+    <string name="library_hear">%1$s beluisteren</string>
+    <string name="library_hear_stop">%1$s stoppen en mijn geluid terugzetten</string>
+    <string name="library_add_unheard">Toevoegen zonder te luisteren</string>
+    <string name="library_tag_sound">Geluid</string>
+    <string name="library_tag_any">Alle</string>
+    <string name="booth_idle_label">Je hoort nu je eigen geluid</string>
+    <string name="booth_idle_title">Druk op afspelen om een instelling te horen</string>
+    <string name="booth_idle_body">Wat je luistert speelt gewoon door, en het geluid verandert 30 seconden. Daarna komt je eigen geluid terug, tenzij je het nieuwe houdt.</string>
+    <string name="booth_none_title">Nog niets kan een geluidsinstelling afspelen</string>
+    <string name="booth_none_body">Verbind een koptelefoon met eigen bas, midden en hoge tonen en er verschijnt een afspeelknop op elke rij.</string>
+    <string name="booth_apo_title">Elke koptelefoon kan ze afspelen</string>
+    <string name="booth_apo_body">Je hebt Equalizer APO nodig, een gratis programma voor Windows. Het werkt ook met bedrade koptelefoons. Stel het één keer in op de pagina Equalizer, dan krijgt elke rij een afspeelknop.</string>
+    <string name="booth_apo_own">Koptelefoons met eigen bas, midden en hoge tonen hebben het niet nodig zodra ze verbonden zijn.</string>
+    <string name="booth_hearing">Nu te horen</string>
+    <string name="booth_hearing_on">Nu te horen, op %1$s</string>
+    <string name="booth_returns">Je eigen geluid komt terug over %1$d s</string>
+    <string name="booth_keep">Houden</string>
+    <string name="booth_put_back">Het mijne terugzetten</string>
+    <string name="booth_legend_this">Deze instelling</string>
+    <string name="booth_legend_heard">Wat je hoort</string>
+    <string name="booth_legend_exact">De exacte instelling</string>
+    <string name="booth_legend_yours">Jouw geluid nu</string>
+    <string name="booth_zero">0 dB, geen verandering</string>
+    <string name="booth_close_match">Een benadering: dit gebruikt de eigen bas, midden en hoge tonen van je koptelefoon.</string>
+    <string name="booth_close_match_apo">Stel voor het exacte geluid Equalizer APO in bij de Equalizer.</string>
+    <string name="booth_measured_on">Gemeten op %1$s</string>
+    <string name="booth_kept">Gehouden. De instelling staat in je Equalizer en speelt nu.</string>
+    <string name="booth_kept_device">Gehouden. Je koptelefoon gebruikt nu deze bas, midden en hoge tonen.</string>
+    <string name="booth_curve">%1$s vergeleken met je eigen geluid</string>
+</resources>

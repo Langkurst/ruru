@@ -161,7 +161,7 @@ class MotionFigureTest {
             val rows = times.map { t -> val img = h.advance(t - (times.takeWhile { it < t }.lastOrNull() ?: 0)); places.map { red(img, it) } }
             h.capture("pill-reduced-1-mid", h.advance(1))
             val night = 19
-            val bark = 37
+            val bark = 42
             val middle = rows.map { it[1] }
             assertTrue(middle.all { it <= night + 2 }, "no block passes through the middle place: $middle")
             val newPlace = rows.map { it[2] }

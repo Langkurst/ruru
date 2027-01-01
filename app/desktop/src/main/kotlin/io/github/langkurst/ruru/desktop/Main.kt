@@ -37,7 +37,6 @@ import io.github.langkurst.ruru.app.SingleInstance
 import io.github.langkurst.ruru.app.UnsupportedPlatform
 import io.github.langkurst.ruru.app.CloseAction
 import io.github.langkurst.ruru.app.PrefsRoot
-import io.github.langkurst.ruru.app.MusicVisualsPreference
 import io.github.langkurst.ruru.app.TrayPreference
 import io.github.langkurst.ruru.app.WindowMemory
 import io.github.langkurst.ruru.desktop.chrome.CaptionButtonWidth
@@ -79,7 +78,7 @@ import io.github.langkurst.ruru.platform.windows.WinWindowChrome
 import io.github.langkurst.ruru.platform.windows.WindowsHeadsetPlatform
 import io.github.langkurst.ruru.ui.DarkColors
 import io.github.langkurst.ruru.ui.LightColors
-import io.github.langkurst.ruru.ui.OwlPainter
+import io.github.langkurst.ruru.ui.AppMarkPainter
 import io.github.langkurst.ruru.ui.RuruScreen
 import io.github.langkurst.ruru.ui.RuruTheme
 import kotlinx.coroutines.CoroutineScope
@@ -127,10 +126,11 @@ fun main(args: Array<String>) {
     // The build's warm-up run only has to draw one frame. It must not read or write any setting, or the
     // window size and "still running" notice it leaves behind would be the owner's first start.
     if ("--warm-up" in args) PrefsRoot.disabled = true
-    // A small settings window draws fine in software: measured on Windows, 125 MB with the window
-    // open against 198 MB on DirectX and 374 MB on OpenGL, and less CPU. Not on macOS: it has no
-    // SOFTWARE_FAST, and the window failed to open there when this was set for every system.
-    if (!os.startsWith("Mac") && System.getProperty("skiko.renderApi") == null) {
+    // The graphics card draws the window (Skiko picks Direct3D, OpenGL or Metal, and falls back to software by itself where
+    // none works). Software was the choice while the window hardly moved; with the dial it is the lag: measured on Windows at
+    // 2560x1440, 240 Hz, 40 frames a second in software against 240 on Direct3D, for about 130 MB more memory. The build's
+    // warm-up run stays in software, as build machines have no graphics card. SKIKO_RENDER_API still overrides this.
+    if ("--warm-up" in args && !os.startsWith("Mac") && System.getProperty("skiko.renderApi") == null) {
         System.setProperty("skiko.renderApi", "SOFTWARE_FAST")
     }
     // A crash on any thread goes into the connection report's log (and stderr, as before), so a bug report shows it.
@@ -153,7 +153,7 @@ fun main(args: Array<String>) {
     val show = AtomicReference<() -> Unit> {}
     // A profile the system opened Ruru with (a .ruru-eq file or a ruru:// link) is the words of the command line that are not switches.
     val opened = args.filterNot { it.startsWith("--") }
-    // A later launch hands what it was opened with to this copy, which shows "Add this profile?" and brings its window forward.
+    // A later launch hands what it was opened with to this copy, which shows "Add this sound setting?" and brings its window forward.
     val onlyCopy = runCatching { single.claimWithArguments { forwarded -> OpenedProfiles.handle(forwarded); show.get()() } }.getOrDefault(true)
     if (!onlyCopy) {
         if ("--hidden" !in args || opened.isNotEmpty()) runCatching { single.askToShow(opened) }
@@ -224,12 +224,14 @@ fun main(args: Array<String>) {
     val backup = BackupModel(createSettingsStore(), DesktopEqFiles(), scope, reload = { if (proEq.isInitialized()) proEq.value?.reloadFromStore() })
     // Says the battery level when the headphones connect, once the person has turned that on.
     val voice = BatteryVoice(model, scope).also { it.start() }
+    // A trial, off by default: changes the headphones to Aware while a calling program uses a microphone.
+    val calls = CallSwitch(model, scope).also { it.start() }
     var trayMenu: TrayMenu? = null
     // The profile library: asked for only when the person presses Browse (and an upvote sent only when they press Upvote), through the
     // updater's one HTTP file. Making these opens no connection.
     val library = createLibraryModel(scope)
     val drops = FileDropState()
-    val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, library, drops, voice, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
+    val window = WindowHost(model, updates, proEq, night, backup, TrayPreference(), hasTray, library, drops, voice, calls, onQuit = quit, onFirstTrayClose = { trayMenu?.notifyStillRunning() }, exitAfterFirstFrame = "--warm-up" in args)
     show.set(window::open)
     // A test aid for timing the close (see HandoverCheck): RURU_QUIT_AFTER=<milliseconds>:<file> quits like the tray's Quit
     // after that long and first writes the moment it began to the file. Not set in normal use.
@@ -262,7 +264,7 @@ fun main(args: Array<String>) {
 private fun macAppHooks(open: () -> Unit) {
     runCatching {
         val desktop = Desktop.getDesktop()
-        // A .ruru-eq file opened with Ruru, or a ruru:// link, shows "Add this profile?" in the window.
+        // A .ruru-eq file opened with Ruru, or a ruru:// link, shows "Add this sound setting?" in the window.
         if (desktop.isSupported(Desktop.Action.APP_OPEN_FILE)) {
             desktop.setOpenFileHandler { e ->
                 OpenedProfiles.handle(e.files.map { it.path })
@@ -296,6 +298,7 @@ private class WindowHost(
     private val library: io.github.langkurst.ruru.app.eq.LibraryModel,
     private val drops: FileDropState,
     private val voice: BatteryVoice,
+    private val calls: CallSwitch,
     private val onQuit: () -> Unit,
     private val onFirstTrayClose: () -> Unit,
     private val exitAfterFirstFrame: Boolean = false,
@@ -305,7 +308,7 @@ private class WindowHost(
     @Volatile private var taskbarSink: WinTaskbarButtons? = null
     private val memory = WindowMemory()
     private val reduceMotion = os.startsWith("Windows") && !WinSystem.animationsEnabled()
-    private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray), voice.switchOrNull(), musicVisualsSwitch(MusicVisualsPreference()), MiniPlayerSetting.switch)
+    private val extras = listOfNotNull(StartWithWindows.switchOrNull(), StartAtSignIn.switchOrNull(), keepInTraySwitch(closing, hasTray), voice.switchOrNull(), calls.switchOrNull(), MiniPlayerSetting.switch)
 
     @Volatile
     private var frame: Frame? = null
@@ -371,36 +374,47 @@ private class WindowHost(
         // A different kind of title bar needs a different window, so the window is keyed on it.
         key(kind) {
             val chrome = remember { WindowChromeState(kind, requestClose) }
-            // The remembered window, or the first one: 1100 x 720 or 92% of the screen's work area, centred.
-            val start = resume[0] ?: WindowMemory.defaultBounds(WindowMemory.primaryWorkArea())
+            // The remembered window, or the first one: 1240 x 800 or 92% of the screen's work area, centred.
+            val start = resume[0] ?: TEST_PLACE ?: WindowMemory.defaultBounds(WindowMemory.primaryWorkArea())
             val state = rememberWindowState(
                 width = start.width.dp,
                 height = start.height.dp,
                 position = WindowPosition(start.x.dp, start.y.dp),
             )
+            // A test window is shown only once it is told not to take the keyboard. Making it unfocusable instead would cost it its taskbar button,
+            // and Windows then leaves a small strip on the main screen when it is minimised.
+            var ready by remember { mutableStateOf(TEST_PLACE == null) }
             Window(
+                visible = ready,
                 onCloseRequest = requestClose,
                 title = "Ruru",
-                icon = OwlPainter(),
+                icon = AppMarkPainter(),
                 state = state,
                 undecorated = kind == ChromeKind.Windows,
             ) {
                 window.minimumSize = Dimension(WindowMemory.MIN_WIDTH, WindowMemory.MIN_HEIGHT)
                 DisposableEffect(Unit) {
+                    window.isAutoRequestFocus = TEST_PLACE == null
+                    ready = true
                     frame = window
                     chrome.awt = window
                     val page = (if (darkNow) DarkColors else LightColors).night
                     window.background = java.awt.Color(page.red, page.green, page.blue)
                     if (kind == ChromeKind.Mac) macTitleBar(window)
                     // Last position and size when not maximised, kept for the next start.
-                    var normal = window.bounds
+                    // Before it is on screen the window still says it is at the corner of the main one, so go by where it is about to open.
+                    var normal = if (window.isShowing) window.bounds else java.awt.Rectangle(start.x, start.y, start.width, start.height)
+                    lastPlace = normal
                     // The size the window opened at; a different size afterwards means the person resized it.
                     var openedSize: Dimension? = null
                     var userResized = false
                     val track = object : ComponentAdapter() {
-                        private fun note() {
+                        fun note() {
+                            // Some set-ups shrink a minimised window to a small strip and say so before they say it is minimised.
+                            if (window.width < WindowMemory.MIN_WIDTH || window.height < WindowMemory.MIN_HEIGHT) return
                             if (window.isShowing && !chrome.isMaximised && window.extendedState and Frame.ICONIFIED == 0) {
                                 normal = window.bounds
+                                if (screenIndex(normal, java.awt.GraphicsEnvironment.getLocalGraphicsEnvironment().screenDevices.map { it.defaultConfiguration.bounds }) != null) lastPlace = normal
                                 val first = openedSize
                                 if (first != null && window.size != first) userResized = true
                             }
@@ -409,7 +423,7 @@ private class WindowHost(
                         override fun componentMoved(e: ComponentEvent) = note()
                     }
                     window.addComponentListener(track)
-                    // A .ruru-eq or AutoEq file dropped anywhere on the window goes to "Add this profile?"; dragging one over lights the drop zone.
+                    // A .ruru-eq or AutoEq file dropped anywhere on the window goes to "Add this sound setting?"; dragging one over lights the drop zone.
                     val dropper = WindowFileDrop(drops)
                     dropper.attach(window.contentPane)
                     fun drawOwnTitleBar() {
@@ -434,6 +448,7 @@ private class WindowHost(
                             StartTiming.mark("window shown")
                             drawOwnTitleBar()
                             openedSize = window.size
+                            track.note()
                             bringToFront()
                         }
                     }
@@ -492,13 +507,17 @@ private class WindowHost(
                     // its class archive. Nothing else asks for this.
                     if (exitAfterFirstFrame) onQuit()
                 }
-                RuruTheme(dark = dark, reduceMotion = reduceMotion) {
+                // Minimised, nobody sees the window, so nothing in it may move: a scrolling song title alone would keep the whole window drawing.
+                RuruTheme(dark = dark, reduceMotion = reduceMotion || state.isMinimized) {
                     RuruWindowFrame(chrome) { RuruScreen(model, RURU_VERSION, extras = extras, updates = updates, proEq = proEq.value, night = night, backup = backup, library = library, drops = drops) }
                 }
             }
-            if (state.isMinimized && MiniPlayerSetting.on) MiniPlayerWindow(model)
+            if (state.isMinimized && MiniPlayerSetting.on) MiniPlayerWindow(model, lastPlace)
         }
     }
+
+    /** Where the window was before it was minimised or maximised, so the mini player opens on the same screen. */
+    private var lastPlace: java.awt.Rectangle? = null
 
     private fun taskbarTips() = kotlinx.coroutines.runBlocking {
         WinTaskbarButtons.Tips(
@@ -510,6 +529,7 @@ private class WindowHost(
     }
 
     private fun bringToFront() = SwingUtilities.invokeLater {
+        if (TEST_PLACE != null) return@invokeLater
         val shown = frame ?: return@invokeLater
         if (shown.extendedState and Frame.ICONIFIED != 0) shown.extendedState = shown.extendedState and Frame.ICONIFIED.inv()
         // Windows only lets a program lift its own window over another program's by making it
@@ -527,6 +547,13 @@ private class WindowHost(
         const val RAISE_HOLD_MS = 400
     }
 }
+
+/**
+ * For measuring a build on a computer someone is using: RURU_TEST_WINDOW=x,y,width,height opens the window there, and it never takes the
+ * keyboard or comes to the front.
+ */
+private val TEST_PLACE = System.getenv("RURU_TEST_WINDOW")?.split(',')?.mapNotNull { it.trim().toIntOrNull() }?.takeIf { it.size == 4 }
+    ?.let { (x, y, width, height) -> java.awt.Rectangle(x, y, width, height) }
 
 private val WINDOW_GEOMETRY = WinWindowChrome.Geometry(
     titleBarDp = TitleBarHeight.value.toInt(),

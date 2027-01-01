@@ -40,25 +40,28 @@
     <string name="volume_of">%1$d / %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">正在查找你的耳机</string>
+    <string name="starting_title">Ruru 正在查找你的耳机</string>
     <string name="starting_body_iphone">Ruru 正在查找这台 iPhone 当前播放声音所用的 Bose 耳机。</string>
     <string name="starting_body_phone">Ruru 会检查与这部手机配对的蓝牙设备。</string>
     <string name="starting_body_computer">Ruru 会检查与这台电脑配对的蓝牙设备。</string>
     <string name="blocked_title">Ruru 暂时看不到你的耳机</string>
-    <string name="none_found_title">没有找到 Bose 耳机</string>
+    <string name="none_found_title">Ruru 找不到你的耳机</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
-    <string name="firstrun_title">请先关闭 Bose 应用，再打开耳机</string>
+    <string name="firstrun_title">请打开耳机</string>
     <string name="firstrun_sub">Ruru 一看到耳机就会自动连接。</string>
     <string name="firstrun_group">请检查</string>
-    <string name="firstrun_app_title">Bose 应用已关闭</string>
-    <string name="firstrun_app_hint">同一时间只有一个应用能控制耳机。</string>
+    <string name="firstrun_app_title">厂商的应用已关闭</string>
+    <string name="firstrun_app_hint">例如 Bose 应用。同一时间只有一个应用能控制耳机。</string>
     <string name="firstrun_paired_title">已在蓝牙设置中配对</string>
-    <string name="firstrun_paired_hint_computer">请在这台电脑的蓝牙设置中配对。Ruru 会查找名称含 Bose 的设备。</string>
-    <string name="firstrun_paired_hint_phone">请在这部手机的蓝牙设置中配对。Ruru 会查找名称含 Bose 的设备。</string>
+    <string name="firstrun_paired_hint_computer">请在这台电脑的蓝牙设置中配对。</string>
+    <string name="firstrun_paired_hint_phone">请在这部手机的蓝牙设置中配对。</string>
     <string name="firstrun_paired_found">已找到：%1$s</string>
     <string name="firstrun_awake_title">耳机已开机且未休眠</string>
     <string name="firstrun_awake_hint_computer">请打开耳机；如果它已休眠，戴上即可唤醒。</string>
     <string name="firstrun_awake_hint_phone">请打开耳机；如果它已休眠，戴上即可唤醒。</string>
+    <string name="firstrun_any_title">其他任何耳机</string>
+    <string name="firstrun_any_body">资料库里有适用于任何耳机的声音设置，有线耳机也可以用。</string>
+    <string name="firstrun_any_open">打开资料库</string>
     <string name="none_found_body_iphone">Ruru 会连接这台 iPhone 当前播放声音所用的 Bose 耳机。请在“设置”&gt;“蓝牙”中连接耳机。如果 iPhone 询问是否与 Ruru 配对，请选择“配对”。Bose 应用用过耳机之后，可能要过几分钟才会显示出来。如果你在 iPhone 设置中改过耳机的名称，请改回原来的名称。Ruru 会自动连接。</string>
     <string name="connecting_title">正在连接 %1$s</string>
     <string name="connecting_body_iphone">如果 iPhone 询问是否与 Ruru 配对，请选择“配对”。</string>
@@ -199,7 +202,6 @@
     <string name="panel_about">关于这副耳机</string>
     <string name="about_model">型号</string>
     <string name="about_firmware">固件</string>
-    <string name="about_protocol">控制协议</string>
     <string name="about_untested">Ruru 还没有在这个型号上测试过。如果有哪里不对，连接报告会有帮助。</string>
     <string name="about_note_older_app">这副耳机使用 Bose 较早的应用（Bose Connect）。Ruru 只能显示它们的电量。</string>
     <string name="about_note_earbuds_app">这副耳塞使用单独的 Bose QC Earbuds 应用。Ruru 无法控制它们。</string>
@@ -236,11 +238,9 @@
     <string name="page_sound">声音</string>
     <string name="page_about_title">关于 Ruru</string>
     <string name="footer_about">关于</string>
-    <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">Ruru 免费且开源，采用 MIT 许可证。</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">页面</string>
-    <string name="page_night">夜间</string>
     <string name="page_devices">设备</string>
     <string name="page_tools">工具</string>
     <string name="page_sleep">睡眠</string>
@@ -276,7 +276,7 @@
     <string name="tray_tip_battery_charging">电量 %1$d%，充电中</string>
     <string name="tray_tip_connecting">Ruru：正在连接 %1$s</string>
     <string name="tray_tip_failed">Ruru：无法连接</string>
-    <string name="tray_tip_none">Ruru：没有已连接的耳机</string>
+    <string name="tray_tip_none">Ruru 睡着了：没有已连接的耳机</string>
     <string name="tray_status_none">没有已连接的耳机</string>
     <string name="tray_status_unsupported">此系统暂不支持</string>
     <string name="notice_charged_title">已充满</string>

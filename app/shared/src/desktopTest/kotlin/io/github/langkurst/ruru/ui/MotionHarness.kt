@@ -27,14 +27,16 @@ internal class MotionHarness private constructor(private val scene: ImageCompose
     private var clock = 1_000_000_000L
     private var last: Image = scene.render(clock)
 
-    /** Moves the clock on by [ms] in 240 Hz frames and returns the last frame. */
+    /** Moves the clock on by [ms] in 240 Hz frames and returns the last frame. The frames in between are freed at once: they are large, and the whole suite makes thousands. */
     fun advance(ms: Int): Image {
         var left = ms * 1_000_000L
+        var between: Image? = null
         while (left > 0) {
             val step = minOf(left, 4_166_667L)
             clock += step
             left -= step
-            last = scene.render(clock)
+            between?.close()
+            last = scene.render(clock).also { between = it }
         }
         return last
     }
@@ -150,7 +152,9 @@ internal class MotionHarness private constructor(private val scene: ImageCompose
             RecomposeProbe.enabled = false
             val scene = ImageComposeScene(width = width, height = height, density = Density(1f), coroutineContext = Dispatchers.Unconfined) {
                 RuruTheme(dark = dark, reduceMotion = reduceMotion) {
-                    Box(Modifier.size(width.dp, height.dp).background(Ruru.colors.night)) { content() }
+                    Box(Modifier.size(width.dp, height.dp).background(Ruru.colors.night)) {
+                        content()
+                    }
                 }
             }
             MotionHarness(scene, width, height, dark)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- "Let voices in during calls", a trial on Windows. Aware is the name of the headphones' own mode and stays as it is. -->
+    <string name="desktop_call_voices">Let voices in during calls</string>
+    <string name="desktop_call_voices_hint">Your headphones change to Aware when a calling app such as Teams, Zoom or Discord uses a microphone, and change back after the call. Ruru doesn't listen to the call. This is a trial, off by default.</string>
+    <string name="call_notice_in">Call in %1$s</string>
+    <string name="call_notice_on">Call started</string>
+    <string name="call_notice_until">%1$s is on until it ends.</string>
+    <string name="call_notice_back">Back to %1$s</string>
+    <string name="call_notice_over">Call over</string>
+    <string name="call_notice_now">%1$s is back on.</string>
+</resources>

@@ -35,7 +35,7 @@ import kotlin.test.assertTrue
 class DevicesPendingTest {
     private class Rig(val scene: ImageComposeScene) {
         var t = 1_000_000_000L
-        fun frames(n: Int, stepMs: Long = 16) = repeat(n) { scene.render(t); t += stepMs * 1_000_000L }
+        fun frames(n: Int, stepMs: Long = 16) = repeat(n) { scene.render(t).close(); t += stepMs * 1_000_000L }
 
         fun nodes(): List<SemanticsNode> {
             val all = ArrayList<SemanticsNode>()
@@ -98,8 +98,8 @@ class DevicesPendingTest {
     @Test
     fun `the connected and the not connected devices have their own labelled groups`() = withPanel { r, _ ->
         val texts = r.texts()
-        assertTrue("CONNECTED" in texts, "the Connected label is there: $texts")
-        assertTrue("NOT CONNECTED" in texts, "the Not connected label is there: $texts")
+        assertTrue("Connected" in texts, "the Connected label is there: $texts")
+        assertTrue("Not connected" in texts, "the Not connected label is there: $texts")
         assertEquals(1, texts.count { it == "Switch to this" }, "only the connected device that is not playing offers a switch")
         assertFalse("Switching" in texts, "nothing is switching before a press")
     }

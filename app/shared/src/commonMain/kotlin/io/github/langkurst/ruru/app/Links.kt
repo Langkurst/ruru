@@ -7,6 +7,9 @@ package io.github.langkurst.ruru.app
  */
 const val SUPPORT_URL = "https://ko-fi.com/keaclip"
 
+/** Whether the app shows the Support button. Off until a test tip has gone through and come back. */
+const val SHOW_SUPPORT_LINK = false
+
 /** The download page. Ruru never connects to it; the Check for updates button opens it in the browser. */
 const val WEBSITE_URL = "https://ruru-app.pages.dev"
 

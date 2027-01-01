@@ -42,7 +42,7 @@ internal val LocalFileDrop = staticCompositionLocalOf<FileDropState?> { null }
  * changes no layout: only its opacity, its scale and a few dp of lift move, on a spring that runs on the frame clock (so a test or a
  * snapshot can step it). With reduced motion it appears and goes at once.
  *
- *  - [DropHover.Profile]: "Drop to add this profile", with a soft ring around it.
+ *  - [DropHover.Profile]: "Drop to add this sound setting", with a soft ring around it.
  *  - [DropHover.Other]: a quiet "Ruru can add .ruru-eq and AutoEq files", no ring.
  */
 @Composable

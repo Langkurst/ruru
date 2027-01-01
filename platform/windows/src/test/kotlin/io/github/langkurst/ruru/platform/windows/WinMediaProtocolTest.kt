@@ -103,9 +103,11 @@ class WinMediaProtocolTest {
 
     @Test
     fun `an app that says it can seek, and has a length and a position, can be scrubbed`() {
-        val seekable = track("""{"v":1,"state":"playing","app":"Spotify.exe","title":"T","artist":"A","album":"","art":null,"rate":1.0,"canPlayPause":true,"canNext":true,"canPrev":true,"canSeek":true,"pos":1000,"dur":200000}""")
+        val seekable = track("""{"v":1,"state":"playing","app":"Spotify.exe","title":"T","artist":"A","album":"","genre":"Drum & Bass","art":null,"rate":1.0,"canPlayPause":true,"canNext":true,"canPrev":true,"canSeek":true,"pos":1000,"dur":200000}""")
         assertTrue(seekable.canSeek)
         assertTrue(WinMediaProtocol.toInfo(seekable, null, 0).canSeek)
+        assertEquals("Drum & Bass", WinMediaProtocol.toInfo(seekable, null, 0).genre)
+        assertEquals("", track(spotifyPaused).genre, "an older helper, or an app that does not say")
         // An older helper says nothing, and a live stream has no length: both cannot be scrubbed.
         assertFalse(track(spotifyPaused).canSeek)
         assertFalse(WinMediaProtocol.toInfo(track(spotifyPaused), null, 0).canSeek)

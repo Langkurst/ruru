@@ -31,7 +31,7 @@ class MotionRecompositionTest {
 
     private fun frames(scene: ImageComposeScene, n: Int) = repeat(n) {
         clock += 4_166_667L // 240 Hz
-        scene.render(clock)
+        scene.render(clock).close()
     }
 
     private fun scene(content: @androidx.compose.runtime.Composable () -> Unit): ImageComposeScene? = try {
@@ -163,7 +163,7 @@ class MotionRecompositionTest {
             headset = io.github.langkurst.ruru.core.HeadphoneState(batteryPercent = battery, isCharging = charging),
         )
         var state by mutableStateOf(app(io.github.langkurst.ruru.app.Phase.Starting, 80))
-        val s = scene { StatusStrip(state, null, connectedMs = 100_000) } ?: return
+        val s = scene { StatusStrip(state, connectedMs = 100_000) } ?: return
         probing(s) {
             state = app(io.github.langkurst.ruru.app.Phase.Connected, 9, false) // the low battery shows: it fades in and lifts
             frames(s, 100)

@@ -64,4 +64,19 @@ class ThemeContrastTest {
 
     @Test
     fun `light ink ramp is readable on night and bough`() = check("light", LightColors)
+
+    /** The words on a mode's tile, at rest, under the pointer and chosen. They were white on light grey in the light theme until 1 January 2027. */
+    private fun checkTiles(name: String, colours: RuruColors) {
+        for ((state, fill) in listOf("rest" to colours.bark, "pointer" to colours.frame, "chosen" to colours.lamp)) {
+            val words = contrast(if (colours.isLamp(fill)) colours.onLamp else colours.ink, fill)
+            println("contrast $name mode tile, $state: %.2f".format(words))
+            assertTrue(words >= 7.0, "$name mode name on a tile ($state) is $words")
+        }
+    }
+
+    @Test
+    fun `dark mode tiles are readable`() = checkTiles("dark", DarkColors)
+
+    @Test
+    fun `light mode tiles are readable`() = checkTiles("light", LightColors)
 }

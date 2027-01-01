@@ -40,25 +40,28 @@
     <string name="volume_of">%1$d de %2$d</string>
 
     <!-- Screen shown while there are no headphones -->
-    <string name="starting_title">Procurando seus fones de ouvido</string>
+    <string name="starting_title">O Ruru está procurando seus fones de ouvido</string>
     <string name="starting_body_iphone">Ruru está procurando os fones de ouvido Bose pelos quais este iPhone está reproduzindo o som.</string>
     <string name="starting_body_phone">Ruru verifica os dispositivos Bluetooth pareados com este celular.</string>
     <string name="starting_body_computer">Ruru verifica os dispositivos Bluetooth pareados com este computador.</string>
     <string name="blocked_title">Ruru ainda não consegue ver seus fones de ouvido</string>
-    <string name="none_found_title">Nenhum fone de ouvido Bose encontrado</string>
+    <string name="none_found_title">O Ruru não encontrou seus fones de ouvido</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
-    <string name="firstrun_title">Feche o app da Bose e depois ligue seus fones</string>
+    <string name="firstrun_title">Ligue seus fones</string>
     <string name="firstrun_sub">O Ruru conecta sozinho assim que os vir.</string>
     <string name="firstrun_group">O que conferir</string>
-    <string name="firstrun_app_title">O app da Bose está fechado</string>
-    <string name="firstrun_app_hint">Só um app por vez pode controlar os fones.</string>
+    <string name="firstrun_app_title">O app do fabricante está fechado</string>
+    <string name="firstrun_app_hint">Por exemplo, o app da Bose. Só um app por vez pode controlar os fones.</string>
     <string name="firstrun_paired_title">Pareados nas configurações de Bluetooth</string>
-    <string name="firstrun_paired_hint_computer">Pareie-os nas configurações de Bluetooth deste computador. O Ruru procura Bose no nome.</string>
-    <string name="firstrun_paired_hint_phone">Pareie-os nas configurações de Bluetooth deste telefone. O Ruru procura Bose no nome.</string>
+    <string name="firstrun_paired_hint_computer">Pareie-os nas configurações de Bluetooth deste computador.</string>
+    <string name="firstrun_paired_hint_phone">Pareie-os nas configurações de Bluetooth deste telefone.</string>
     <string name="firstrun_paired_found">Encontrados: %1$s</string>
     <string name="firstrun_awake_title">Os fones estão ligados e ativos</string>
     <string name="firstrun_awake_hint_computer">Ligue-os ou coloque-os, se tiverem entrado em repouso.</string>
     <string name="firstrun_awake_hint_phone">Ligue-os ou coloque-os, se tiverem entrado em repouso.</string>
+    <string name="firstrun_any_title">Qualquer outro fone</string>
+    <string name="firstrun_any_body">A Biblioteca tem ajustes de som para todos os fones, inclusive com fio.</string>
+    <string name="firstrun_any_open">Abrir a Biblioteca</string>
     <string name="none_found_body_iphone">Ruru se conecta aos fones de ouvido Bose pelos quais este iPhone está reproduzindo o som. Conecte-os em Ajustes &gt; Bluetooth. Se o iPhone pedir para emparelhá-los com o Ruru, escolha Emparelhar. Depois de usados pelo app da Bose, eles podem levar alguns minutos para aparecer. Se você mudou o nome deles nos Ajustes do iPhone, volte ao nome original. Ruru se conecta sozinho.</string>
     <string name="connecting_title">Conectando a %1$s</string>
     <string name="connecting_body_iphone">Se o iPhone pedir para emparelhá-los com o Ruru, escolha Emparelhar.</string>
@@ -203,7 +206,6 @@
     <string name="panel_about">Sobre estes fones de ouvido</string>
     <string name="about_model">Modelo</string>
     <string name="about_firmware">Firmware</string>
-    <string name="about_protocol">Protocolo de controle</string>
     <string name="about_untested">Ruru ainda não foi testado neste modelo. Se algo parecer errado, um relatório de conexão ajuda.</string>
     <string name="about_note_older_app">Estes fones de ouvido usam o app mais antigo da Bose (Bose Connect). Ruru mostra apenas a bateria deles.</string>
     <string name="about_note_earbuds_app">Estes fones intra-auriculares usam o app separado Bose QC Earbuds. Ruru não consegue controlá-los.</string>
@@ -240,11 +242,9 @@
     <string name="page_sound">Som</string>
     <string name="page_about_title">Sobre o Ruru</string>
     <string name="footer_about">Sobre</string>
-    <string name="side_version">Ruru %1$s</string>
     <string name="about_licence">O Ruru é gratuito e de código aberto, com licença MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Páginas</string>
-    <string name="page_night">Noite</string>
     <string name="page_devices">Dispositivos</string>
     <string name="page_tools">Ferramentas</string>
     <string name="page_sleep">Sono</string>
@@ -280,7 +280,7 @@
     <string name="tray_tip_battery_charging">bateria %1$d%, carregando</string>
     <string name="tray_tip_connecting">Ruru: conectando a %1$s</string>
     <string name="tray_tip_failed">Ruru: não foi possível conectar</string>
-    <string name="tray_tip_none">Ruru: nenhum fone de ouvido conectado</string>
+    <string name="tray_tip_none">O Ruru está dormindo: nenhum fone de ouvido conectado</string>
     <string name="tray_status_none">Nenhum fone de ouvido conectado</string>
     <string name="tray_status_unsupported">Indisponível neste sistema</string>
     <string name="notice_charged_title">Carga completa</string>

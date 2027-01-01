@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_group_yours">为你的 %1$s 制作</string>
+    <string name="library_group_any">适用于所有耳机</string>
+    <string name="library_group_other">适用于其他耳机</string>
+    <string name="library_group_other_hint">在其他耳机上制作的声音设置</string>
+    <string name="library_slot_title">还没有人分享在 %1$s 上制作的声音设置。</string>
+    <string name="library_slot_body">你的会是第一个，并带有你的名字。</string>
+    <string name="library_share_mine">分享我的</string>
+    <string name="library_test_mine">测试我的耳机</string>
+    <string name="library_credit_starter">应用作者提供的入门设置</string>
+    <string name="library_hear">试听 %1$s</string>
+    <string name="library_hear_stop">停止 %1$s 并恢复我的声音</string>
+    <string name="library_add_unheard">不试听，直接添加</string>
+    <string name="library_tag_sound">音色</string>
+    <string name="library_tag_any">全部</string>
+    <string name="booth_idle_label">你现在听到的是自己的声音</string>
+    <string name="booth_idle_title">按播放键试听声音设置</string>
+    <string name="booth_idle_body">你正在听的内容会继续播放，声音会改变 30 秒。之后会恢复你自己的声音，除非你保留新的。</string>
+    <string name="booth_none_title">暂时无法播放声音设置</string>
+    <string name="booth_none_body">连接带有自身低音、中音和高音调节的耳机后，每一行都会出现播放键。</string>
+    <string name="booth_apo_title">任何耳机都能播放这些设置</string>
+    <string name="booth_apo_body">你需要 Equalizer APO，这是一款免费的 Windows 程序，有线耳机也能用。在“均衡器”页面设置一次，每一行就会出现播放键。</string>
+    <string name="booth_apo_own">带有自身低音、中音和高音调节的耳机，连接后就不需要它。</string>
+    <string name="booth_hearing">正在试听</string>
+    <string name="booth_hearing_on">正在试听，曲目：%1$s</string>
+    <string name="booth_returns">%1$d 秒后恢复你自己的声音</string>
+    <string name="booth_keep">保留</string>
+    <string name="booth_put_back">恢复我的</string>
+    <string name="booth_legend_this">此设置</string>
+    <string name="booth_legend_heard">你听到的</string>
+    <string name="booth_legend_exact">精确的设置</string>
+    <string name="booth_legend_yours">你现在的声音</string>
+    <string name="booth_zero">0 dB，无变化</string>
+    <string name="booth_close_match">这是近似效果：使用耳机自身的低音、中音和高音。</string>
+    <string name="booth_close_match_apo">要听到精确的声音，请在均衡器中设置 Equalizer APO。</string>
+    <string name="booth_measured_on">测量于 %1$s</string>
+    <string name="booth_kept">已保留。它已保存到你的均衡器并正在播放。</string>
+    <string name="booth_kept_device">已保留。你的耳机现在使用这组低音、中音和高音。</string>
+    <string name="booth_curve">%1$s 与你自己的声音对比</string>
+</resources>

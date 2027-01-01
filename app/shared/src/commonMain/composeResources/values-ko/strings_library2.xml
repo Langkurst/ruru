@@ -20,16 +20,17 @@
     <string name="library_tag_gaming">게임</string>
     <string name="library_tag_films">영화</string>
     <string name="library_tag_podcasts">팟캐스트</string>
-    <string name="library_more_from">%1$s 님의 다른 프로필</string>
-    <string name="library_more_from_hint">%1$s. 이 사람의 다른 프로필 보기</string>
+    <string name="library_tag_other">기타</string>
+    <string name="library_music">음악</string>
+    <string name="library_more_from">%1$s 님의 다른 설정</string>
+    <string name="library_more_from_hint">%1$s. 이 사람의 다른 설정 보기</string>
     <string name="library_filter_remove">필터 해제</string>
-    <string name="library_yours">내 프로필</string>
+    <string name="library_yours">내 설정</string>
     <string name="library_version">버전 %1$d</string>
     <string name="library_earlier_versions">이전 버전 (%1$d)</string>
     <string name="library_hide_earlier">이전 버전 숨기기</string>
     <string name="library_versions_loading">이전 버전을 불러오는 중</string>
     <string name="library_versions_failed">이전 버전을 불러오지 못했습니다.</string>
-    <string name="library_try">30초 동안 써 보기</string>
     <string name="library_try_short">써 보기</string>
     <string name="library_menu">옵션 더 보기</string>
     <string name="library_manage">관리</string>
@@ -53,9 +54,9 @@
     <string name="library_undo">실행 취소</string>
     <string name="library_show_hidden">숨긴 항목 보기 (%1$d)</string>
     <string name="library_hide_hidden">다시 숨기기</string>
-    <string name="library_empty_saved">아직 저장한 것이 없습니다. 프로필 메뉴에서 저장을 선택하세요.</string>
+    <string name="library_empty_saved">아직 저장한 것이 없습니다. 사운드 설정 메뉴에서 저장을 선택하세요.</string>
     <string name="library_leave_saved">라이브러리로 돌아가기</string>
-    <string name="library_empty_filter">여기에는 아직 프로필이 없습니다.</string>
+    <string name="library_empty_filter">여기에는 아직 사운드 설정이 없습니다.</string>
     <string name="library_clear_filters">필터 지우기</string>
     <string name="library_credit_someone">누군가 공유함</string>
 </resources>

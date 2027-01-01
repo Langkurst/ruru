@@ -23,16 +23,17 @@
     <string name="library_tag_gaming">Gry</string>
     <string name="library_tag_films">Filmy</string>
     <string name="library_tag_podcasts">Podcasty</string>
+    <string name="library_tag_other">Inna</string>
+    <string name="library_music">Muzyka</string>
     <string name="library_more_from">Więcej od %1$s</string>
     <string name="library_more_from_hint">%1$s. Pokaż więcej od tej osoby</string>
     <string name="library_filter_remove">Usuń filtr</string>
-    <string name="library_yours">Twój</string>
+    <string name="library_yours">Twoje</string>
     <string name="library_version">Wersja %1$d</string>
     <string name="library_earlier_versions">Wcześniejsze wersje (%1$d)</string>
     <string name="library_hide_earlier">Ukryj wcześniejsze wersje</string>
     <string name="library_versions_loading">Wczytywanie wcześniejszych wersji</string>
     <string name="library_versions_failed">Ruru nie mógł wczytać wcześniejszych wersji.</string>
-    <string name="library_try">Wypróbuj na 30 sekund</string>
     <string name="library_try_short">Wypróbuj</string>
     <string name="library_menu">Więcej opcji</string>
     <string name="library_manage">Zarządzaj</string>
@@ -56,9 +57,9 @@
     <string name="library_undo">Cofnij</string>
     <string name="library_show_hidden">Pokaż ukryte (%1$d)</string>
     <string name="library_hide_hidden">Ukryj ponownie</string>
-    <string name="library_empty_saved">Nic jeszcze nie zapisano. Otwórz menu profilu i wybierz Zapisz.</string>
+    <string name="library_empty_saved">Nic jeszcze nie zapisano. Otwórz menu ustawienia dźwięku i wybierz Zapisz.</string>
     <string name="library_leave_saved">Wróć do biblioteki</string>
-    <string name="library_empty_filter">Nie ma tu jeszcze profili.</string>
+    <string name="library_empty_filter">Nie ma tu jeszcze ustawień dźwięku.</string>
     <string name="library_clear_filters">Wyczyść filtry</string>
     <string name="library_credit_someone">Udostępnione przez kogoś</string>
 </resources>

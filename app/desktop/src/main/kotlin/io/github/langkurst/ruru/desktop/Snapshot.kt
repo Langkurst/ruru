@@ -5,6 +5,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.DemoHeadsets
@@ -93,9 +97,18 @@ import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.system.exitProcess
 
+/** A system Ruru works on with no headphones paired: what a new person meets. Looks for nothing and opens nothing. */
+private class NothingPaired(override val name: String) : io.github.langkurst.ruru.link.HeadsetPlatform {
+    override val supported: Boolean = true
+    override val routes: Set<io.github.langkurst.ruru.link.RouteKind> = emptySet()
+    override suspend fun headsets(): List<io.github.langkurst.ruru.link.HeadsetCandidate> = emptyList()
+    override suspend fun open(candidate: io.github.langkurst.ruru.link.HeadsetCandidate, route: io.github.langkurst.ruru.link.LinkRoute): io.github.langkurst.ruru.link.ByteTransport =
+        throw UnsupportedOperationException("nothing to open")
+}
+
 /**
  * Renders the real app off-screen to a PNG, for checking the design and for README screenshots.
- * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--library-view=<steps>] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
+ * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none[=looking]] [--lab] [--library=fake|all|offline] [--library-view=<steps>] [--press=<words>] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
  * headphones like the app does and waits for them.
  */
 fun main(args: Array<String>) {
@@ -154,9 +167,16 @@ fun main(args: Array<String>) {
             ),
         )
     }
-    // --none shows the screen for a system with no headphones to control, without touching real Bluetooth.
-    val none = "--none" in args
-    val model = AppModel(if (none) UnsupportedPlatform("this system") else WindowsHeadsetPlatform(), scope, startInDemo = demo, demoFamily = demoFamily)
+    // --none shows the screen for a system with no headphones to control, without touching real Bluetooth; --none=looking the one a new person
+    // gets on a system Ruru does work on, with no headphones found.
+    val noneArg = args.firstOrNull { it == "--none" || it.startsWith("--none=") }
+    val none = noneArg != null
+    val platform = when {
+        noneArg == "--none=looking" -> NothingPaired(system?.platformName ?: "Windows")
+        none -> UnsupportedPlatform("this system")
+        else -> WindowsHeadsetPlatform()
+    }
+    val model = AppModel(platform, scope, startInDemo = demo, demoFamily = demoFamily)
     model.page.value = page
     model.tab.value = tab
     model.start()
@@ -173,6 +193,8 @@ fun main(args: Array<String>) {
     val extras = if (widthDp >= 880) listOf(
         PlatformSwitch(Res.string.desktop_start_with_windows, Res.string.desktop_start_with_windows_hint, { false }, {}, id = PlatformSwitch.START_AT_SIGN_IN),
         PlatformSwitch(Res.string.desktop_keep_in_tray, Res.string.desktop_keep_in_tray_hint, { true }, {}),
+        PlatformSwitch(Res.string.desktop_spoken_battery, Res.string.desktop_spoken_battery_hint, { false }, {}),
+        PlatformSwitch(Res.string.desktop_call_voices, Res.string.desktop_call_voices_hint, { false }, {}),
     ) else emptyList()
     val chrome = WindowChromeState(if (frame) ChromeKind.Windows else ChromeKind.None) {}
     // The Equaliser page runs on a stand-in backend and in-memory settings, so a snapshot never touches the real system.
@@ -272,11 +294,14 @@ fun main(args: Array<String>) {
         override suspend fun saveText(title: String, suggestedName: String, text: String) = false
     }, scope, reload = {})
     // --library=fake gives the Library page a made-up library to show (open it with --page=library, or --tab=library on a phone; all drops the "narrowed to your headphones" start, offline makes the library
-    // unreachable), --drop=profile|other draws the drop zone over the curve, --prompt=1 the "Add this profile?" card for a made-up profile
+    // unreachable), --drop=profile|other draws the drop zone over the curve, --prompt=1 the "Add this sound setting?" card for a made-up profile
     // that has to be adjusted. All of them run on stand-ins, so nothing goes online and nothing is added.
+    val prompter = ProfilePrompter()
     val libraryArg = args.firstOrNull { it.startsWith("--library=") }?.substringAfter('=')
     val library = libraryArg?.let {
-        val api = FakeLibraryApi(sampleLibrary(), failWith = if (it == "offline") LibraryException("offline") else null, weekFrom = "2026-11-26", versionsOf = sampleVersions())
+        // --library=live:<file> draws the page from a saved copy of the real library's answer (curl https://ruru-app.pages.dev/api/library?all=1), so the page can be checked with what people really see.
+        val rows = if (it.startsWith("live:")) io.github.langkurst.ruru.app.eq.LibraryClient.parsePage(java.io.File(it.substringAfter(':')).readText())?.profiles.orEmpty() else sampleLibrary()
+        val api = FakeLibraryApi(rows, failWith = if (it == "offline") LibraryException("offline") else null, weekFrom = "2026-11-26", versionsOf = sampleVersions())
         // This install has already upvoted Warm evening and saved Podcast clear, and hid one row for itself: the page shows all three.
         val settings = MemorySettingsStore().also { s ->
             s.putString(LibraryModel.VOTED_KEY, "b2")
@@ -287,7 +312,7 @@ fun main(args: Array<String>) {
             m.setHeadphones("Bose", "QuietComfort Ultra Headphones")
             // The page asks the library itself when it opens; "all" then lifts the narrowing a moment later.
             if (it == "all" && args.none { a -> a.startsWith("--library-view=") }) scope.launch { kotlinx.coroutines.delay(400); m.setAllHeadphones(true) }
-            // --library-view=<steps>: what the person does a moment after the page opens, separated by commas (versions, saved, hidden, sort=trending, tag=bass, owner).
+            // --library-view=<steps>: what the person does a moment after the page opens, separated by commas (versions, saved, hidden, sort=trending, tag=bass, search=text, all, add, owner).
             args.firstOrNull { a -> a.startsWith("--library-view=") }?.substringAfter('=')?.split(',')?.let { steps ->
                 scope.launch {
                     kotlinx.coroutines.delay(1200) // after the page has opened (opening resets the filters)
@@ -298,7 +323,11 @@ fun main(args: Array<String>) {
                         step == "hidden" -> m.setShowHidden(true)
                         step.startsWith("sort=") -> m.setSort(io.github.langkurst.ruru.app.eq.LibrarySort.entries.first { s -> s.wire == step.substringAfter('=') })
                         step.startsWith("tag=") -> m.setTag(step.substringAfter('='))
-                        step == "owner" -> m.setOwner(OWNER_SAM, "Sam")
+                        step.startsWith("search=") -> m.setSearch(step.substringAfter('='))
+                        step == "all" -> m.setAllHeadphones(true)
+                        // add: the "Add this sound setting?" card for the first row, as pressing its Add gives it (the credit line is written out here).
+                        step == "add" -> rows.firstOrNull()?.let { r -> prompter.proposeText(r.code, source = r.credit?.let { c -> io.github.langkurst.ruru.app.eq.measuredBy(c) }?.let { by -> "AutoEq, measured by $by" } ?: r.sharedBy?.let { by -> "Shared by $by" }, title = r.title) }
+                        step == "owner" -> m.setFrom("b4", "Sam")
                     }
                 }
             }
@@ -307,7 +336,6 @@ fun main(args: Array<String>) {
     val drops = args.firstOrNull { it.startsWith("--drop=") }?.substringAfter('=')?.let {
         FileDropState().also { d -> d.set(if (it == "other") DropHover.Other else DropHover.Profile) }
     }
-    val prompter = ProfilePrompter()
     if ("--prompt=1" in args) {
         prompter.propose(
             EqProfile(
@@ -319,7 +347,6 @@ fun main(args: Array<String>) {
     }
     val scene = ImageComposeScene(width = (widthDp * scale).toInt(), height = (heightDp * scale).toInt(), density = Density(scale)) {
         // --tray draws the tray menu's window (as it opens on Windows) on a plain desktop colour, instead of the app.
-        if ("--visuals" in args) io.github.langkurst.ruru.ui.MusicVisuals.enabled = true
         if ("--tray" in args) RuruTheme(dark = dark) {
             androidx.compose.foundation.layout.Box(
                 androidx.compose.ui.Modifier
@@ -342,6 +369,18 @@ fun main(args: Array<String>) {
         Thread.sleep(80)
         image = scene.render(i * 80_000_000L)
     }
+    // --press=<words>: presses the button a screen reader calls that ("Hear Gentle bass boost"), then lets two seconds pass. Several are separated by |.
+    args.firstOrNull { it.startsWith("--press=") }?.substringAfter('=')?.split('|')?.let { presses ->
+        var t = 41 * 80_000_000L
+        for (words in presses) {
+            scene.press(words)
+            repeat(25) {
+                Thread.sleep(80)
+                t += 80_000_000L
+                image = scene.render(t)
+            }
+        }
+    }
     if (eqImport != null) {
         // The import happens now; the frame clock is driven by hand so the picture is taken at a known moment of the ease.
         var t = 13 * 80_000_000L
@@ -361,9 +400,21 @@ fun main(args: Array<String>) {
     exitProcess(0)
 }
 
-/** Made-up uploaders: their public owner tags (32 hex characters each), as the library sends them. */
-private const val OWNER_AROHA = "3f9a1c0d7b2e4a65c8d1e0f3a4b5c6d7"
-private const val OWNER_SAM = "9c4e2b7a1d5f08364ae9c1b2d3e4f5a6"
+/** Presses the first thing on the page (or in an open menu) whose text or description is [words]. */
+private fun ImageComposeScene.press(words: String) {
+    fun find(n: SemanticsNode): SemanticsNode? {
+        val said = n.config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + n.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty()
+        if (words in said && n.config.getOrNull(SemanticsActions.OnClick) != null) return n
+        return n.children.firstNotNullOfOrNull(::find)
+    }
+    val node = semanticsOwners.firstNotNullOfOrNull { find(it.rootSemanticsNode) } ?: error("nothing to press says \"$words\"")
+    node.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke()
+}
+
+/** Made-up marks (32 hex characters each), as the library sends them: every profile has its own, even two from one person. */
+private const val MARK_AROHA = "3f9a1c0d7b2e4a65c8d1e0f3a4b5c6d7"
+private const val MARK_SAM = "9c4e2b7a1d5f08364ae9c1b2d3e4f5a6"
+private const val MARK_SAM_2 = "51d07be8a2c94f36b0e7d41c8f2a6935"
 
 /**
  * A made-up library: a few profiles for the Bose headphones the demo shows and a few for others, with nicknames, tags, a profile that
@@ -374,24 +425,24 @@ private fun sampleLibrary(): List<LibraryProfile> {
         EqProfile(name, RURU_VERSION, maker, model, EqProfileCurve.Parametric(preamp, bands.toList())).toCode()
     fun profile(
         id: String, title: String, maker: String, model: String, votes: Int, source: String, credit: String?, note: String?, code: String,
-        name: String? = null, tags: List<String> = emptyList(), version: Int = 1, versions: Int = 1, owner: String? = null, created: String = "2026-11-12",
-    ) = LibraryProfile(id, title, maker, model, null, note, votes, source, credit, code, created, name, tags, version, versions, created, owner)
+        name: String? = null, tags: List<String> = emptyList(), version: Int = 1, versions: Int = 1, mark: String? = null, created: String = "2026-11-12",
+    ) = LibraryProfile(id, title, maker, model, null, note, votes, source, credit, code, created, name, tags, version, versions, created, mark)
     return listOf(
         profile("b1", "Harman target", "Bose", "QuietComfort Ultra Headphones", 482, "autoeq", "oratory1990", "Closest to the Harman 2018 target.",
             code("Harman target", "Bose", "QuietComfort Ultra Headphones", -4.5, ParametricBand(80.0, 4.5, 0.7, FilterType.LOW_SHELF), ParametricBand(2800.0, 2.5, 1.5), ParametricBand(8000.0, -3.0, 2.0)),
             tags = listOf("neutral")),
         profile("b2", "Warm evening", "Bose", "QuietComfort Ultra Headphones", 213, "community", null, "Softer treble for late listening.",
             code("Warm evening", "Bose", "QuietComfort Ultra Headphones", -3.0, ParametricBand(100.0, 3.0, 0.8, FilterType.LOW_SHELF), ParametricBand(6000.0, -4.0, 1.2), ParametricBand(12000.0, -2.5, 0.7, FilterType.HIGH_SHELF)),
-            name = "Aroha", tags = listOf("warm", "vocals"), version = 3, versions = 3, owner = OWNER_AROHA, created = "2026-11-30"),
+            name = "Aroha", tags = listOf("warm", "vocals"), version = 3, versions = 3, mark = MARK_AROHA, created = "2026-11-30"),
         profile("b3", "Podcast clear", "Bose", "QuietComfort Ultra Headphones", 96, "community", null, null,
             code("Podcast clear", "Bose", "QuietComfort Ultra Headphones", -2.0, ParametricBand(150.0, -3.0, 0.9, FilterType.LOW_SHELF), ParametricBand(2500.0, 2.0, 1.1)),
             tags = listOf("podcasts")),
         profile("b4", "Bass, but tidy", "Bose", "QuietComfort Ultra Headphones", 58, "community", null, "Weight in the low end without the boom.",
             code("Bass, but tidy", "Bose", "QuietComfort Ultra Headphones", -4.0, ParametricBand(70.0, 5.0, 0.8, FilterType.LOW_SHELF), ParametricBand(250.0, -2.0, 1.0)),
-            name = "Sam", tags = listOf("bass", "gaming"), owner = OWNER_SAM, created = "2026-12-01"),
+            name = "Sam", tags = listOf("bass", "gaming"), mark = MARK_SAM, created = "2026-12-01"),
         profile("b5", "Far too much bass", "Bose", "QuietComfort Ultra Headphones", 4, "community", null, null,
             code("Far too much bass", "Bose", "QuietComfort Ultra Headphones", -8.0, ParametricBand(60.0, 9.0, 0.7, FilterType.LOW_SHELF)),
-            name = "Sam", tags = listOf("bass"), owner = OWNER_SAM, created = "2026-11-20"),
+            name = "Sam", tags = listOf("bass"), mark = MARK_SAM_2, created = "2026-11-20"),
         profile("s1", "Neutral", "Sony", "WH-1000XM5", 640, "autoeq", "oratory1990", null,
             code("Neutral", "Sony", "WH-1000XM5", -5.5, ParametricBand(60.0, 5.0, 0.7, FilterType.LOW_SHELF), ParametricBand(3500.0, 3.5, 1.6), ParametricBand(10000.0, -2.0, 0.7, FilterType.HIGH_SHELF)),
             tags = listOf("neutral")),

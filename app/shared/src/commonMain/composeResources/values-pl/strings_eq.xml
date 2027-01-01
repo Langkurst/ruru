@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">Equalizer zresetowany</string>
     <string name="eq_undo">Cofnij</string>
     <string name="eq_apo_install">Pobierz i zainstaluj Equalizer APO</string>
-    <string name="eq_apo_install_note">Ruru łączy się z internetem tylko wtedy, gdy naciśniesz przycisk. Sprawdza plik, zanim go otworzy, a Windows prosi o zgodę przed instalacją. Naciskając przycisk, zgadzasz się też, by Ruru sam włączył equalizer, gdy Equalizer APO będzie gotowy: zapisze ruru.txt, doda do config.txt linię Include: ruru.txt i zamieni dwie przykładowe linie Equalizer APO, Preamp: -6 dB i Include: example.txt, w komentarze, żeby nie nakładały się na twoją krzywą. Po wyłączeniu Ruru usuwa swoją linię i plik, a linie przykładowe zostają wyłączone.</string>
+    <string name="eq_apo_install_note">Ruru pobiera plik, gdy naciśniesz przycisk, i sprawdza go przed otwarciem. Windows prosi o zgodę przed instalacją. Potem Ruru dodaje jedną linię do pliku config.txt programu Equalizer APO i wyłącza w nim dwie przykładowe linie. Po wyłączeniu equalizera Ruru usuwa swoją linię.</string>
     <string name="eq_apo_guide_1">Zainstaluj z normalnymi opcjami.</string>
     <string name="eq_apo_guide_2">Gdy otworzy się Device Selector, w sekcji Playback devices zaznacz %1$s. Pozostałe zaznaczenia zostaw bez zmian.</string>
     <string name="eq_apo_guide_2_generic">Gdy otworzy się Device Selector, w sekcji Playback devices zaznacz wyjście, którego używają twoje słuchawki. Pozostałe zaznaczenia zostaw bez zmian.</string>

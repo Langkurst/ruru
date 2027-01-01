@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_call_voices">Dejar pasar las voces en las llamadas</string>
+    <string name="desktop_call_voices_hint">Los auriculares cambian a Aware cuando una aplicación de llamadas como Teams, Zoom o Discord usa un micrófono, y vuelven al modo anterior después de la llamada. Ruru no escucha la llamada. Es una prueba, desactivada por defecto.</string>
+    <string name="call_notice_in">Llamada en %1$s</string>
+    <string name="call_notice_on">Llamada iniciada</string>
+    <string name="call_notice_until">%1$s sigue activo hasta que termine.</string>
+    <string name="call_notice_back">Volver a %1$s</string>
+    <string name="call_notice_over">Llamada terminada</string>
+    <string name="call_notice_now">%1$s vuelve a estar activo.</string>
+</resources>

@@ -39,7 +39,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * "Your headphones support" on the Settings page and the phone's More tab, the Lab's two report buttons, and a
+ * "About these headphones" on the About page and the phone's More tab, the Lab's report buttons, and a
  * headset's own name on screen, all over the demo headsets. (The drawing needs the native Skia library; without
  * it these checks are skipped.)
  */
@@ -102,7 +102,7 @@ class CompatPanelTest {
                     null
                 }
                 try {
-                    scene?.let { for (i in 0..10) it.render(i * 50_000_000L) }
+                    scene?.let { for (i in 0..10) it.render(i * 50_000_000L).close() }
                     block(Run(model, scene, names, clipboard, browser))
                 } finally {
                     scene?.close()
@@ -123,18 +123,17 @@ class CompatPanelTest {
     private val makers = listOf(DeviceFamily.BOSE, DeviceFamily.SONY, DeviceFamily.SENNHEISER, DeviceFamily.SOUNDCORE, DeviceFamily.JBL, DeviceFamily.BRAGI, DeviceFamily.APPLE_ADVERT)
 
     @Test
-    fun `every maker's headphones get the support panel on the phone's More tab and the wide Settings page`() {
+    fun `every maker's headphones get the support panel on the phone's More tab and the wide About page`() {
         for (family in makers) {
-            // A battery only headset has no Settings page on a wide window (nothing to set), so only the phone layout shows it there.
-            for (wide in listOf(false, true).filter { !it || family != DeviceFamily.APPLE_ADVERT }) {
+            for (wide in listOf(false, true)) {
                 withApp(family, if (wide) 1100 else 400) { run ->
                     val scene = run.scene ?: return@withApp
-                    if (wide) run.model.page.value = DeskPage.Settings else run.model.tab.value = PhoneTab.More
+                    if (wide) run.model.page.value = DeskPage.About else run.model.tab.value = PhoneTab.More
                     scene.frames()
                     val shown = read(scene)
                     val where = "$family ${if (wide) "wide" else "narrow"}"
-                    // A flat section (the wide Settings page) writes its title in capitals, so compare without case.
-                    assertTrue(shown.texts.any { it.equals("Your headphones support", ignoreCase = true) }, "$where: no support panel in ${shown.texts.take(12)}")
+                    // A flat section writes its title in capitals, so compare without case.
+                    assertTrue(shown.texts.any { it.equals("About these headphones", ignoreCase = true) }, "$where: no support panel in ${shown.texts.take(12)}")
                     val tier = run.model.controller.value.state.value.let { io.github.langkurst.ruru.core.SupportTier.of(it.headset, it.platformName) }
                     val word = when (tier) {
                         io.github.langkurst.ruru.core.SupportTier.TESTED -> "Tested"
@@ -182,29 +181,19 @@ class CompatPanelTest {
     }
 
     @Test
-    fun `the Lab has Copy report and Report a bug, and both put the full report on the clipboard`() {
+    fun `the Lab has Copy report, which puts the full report on the clipboard and opens nothing`() {
         withApp(DeviceFamily.BOSE, 1100) { run ->
             val scene = run.scene ?: return@withApp
             run.model.page.value = DeskPage.Tools
             scene.frames()
             val shown = read(scene)
             assertTrue("Copy report" in shown.texts, "no Copy report in ${shown.texts}")
-            assertTrue("Report a bug" in shown.texts, "no Report a bug in ${shown.texts}")
 
             buttonWith("Copy report", scene)!!.config.getOrNull(SemanticsActions.OnClick)!!.action!!()
             val copied = run.clipboard.text ?: error("nothing on the clipboard after Copy report")
             assertTrue(copied.startsWith("Ruru 0.0.0 on "), copied.take(60))
             assertTrue("Recent log:" in copied && "Lab: not run" in copied)
             assertTrue(run.browser.opened.isEmpty(), "Copy report must not open the browser")
-
-            run.clipboard.text = null
-            buttonWith("Report a bug", scene)!!.config.getOrNull(SemanticsActions.OnClick)!!.action!!()
-            assertTrue((run.clipboard.text ?: "").startsWith("Ruru 0.0.0 on "), "Report a bug did not copy the report")
-            val page = run.browser.opened.single()
-            assertTrue(page.startsWith(BugReportLink.BASE + "?template=bug-report.yml"), page)
-            assertTrue(page.length <= BugReportLink.MAX_LENGTH)
-            scene.frames()
-            assertTrue(read(scene).texts.any { it.startsWith("The full report is on your clipboard") }, "the screen does not say where the report is")
         }
     }
 
@@ -240,7 +229,7 @@ class CompatPanelTest {
             run.model.tab.value = PhoneTab.More
             scene.frames()
             val texts = read(scene).texts
-            assertTrue("Copy report" in texts && "Report a bug" in texts, texts.toString())
+            assertTrue("Copy report" in texts && "Review and send" in texts, texts.toString())
         }
     }
 

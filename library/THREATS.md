@@ -28,7 +28,7 @@ owner's admin token, visitors' privacy (no IPs, user agents or install ids kept)
 
 | | Threat | Control today | Left |
 |---|---|---|---|
-| S/T | A hostile page links a loud curve; the person presses Add | "Add this profile?" card, EqSafety | **A1** (the link carries any code, not just library ones) |
+| S/T | A hostile page links a loud curve; the person presses Add | "Add this sound setting?" card, EqSafety | **A1** (the link carries any code, not just library ones) |
 | T | Other paths, encodings, `javascript:`, `file:`, extra values, very long links | `EqLinks.parseImportLink`: exact prefix, code characters only, 22,064-character cap; `%3A` the only escape | none (existing EqLinksTest plus fuzz) |
 | E | Argument injection on Windows (`"%1"`) turning a link into `--switches` or a UNC path | Browsers escape quotes and spaces; an argument starting `ruru:` is only ever parsed as a link | low; not reproducible here |
 | D | Many links at once | One card, replaced by the next | none |

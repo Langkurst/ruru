@@ -3,14 +3,13 @@
     <string name="sound_group_built_in">Built in</string>
     <string name="sound_group_yours">Your modes</string>
     <string name="sound_np_heading">Now playing</string>
-    <string name="sound_cant_change">Can't be changed.</string>
+    <string name="sound_cant_change">Its settings are fixed.</string>
     <string name="sound_make_own">Make your own mode</string>
+    <string name="sound_own_eq">Equaliser in the headphones</string>
     <string name="sound_open_eq">Open the equaliser</string>
     <string name="sound_add_mode_short">Add a mode</string>
     <string name="status_strip_battery_low">Battery low, %1$d%</string>
     <string name="status_strip_save_failed">Couldn't save your settings</string>
-    <string name="status_strip_switching">Switching to %1$s</string>
-    <string name="status_label">Status</string>
     <string name="noise_wind_explain">Cuts the rush of wind across the microphones.</string>
     <string name="noise_immersive_explain">Makes the sound seem to come from around you.</string>
     <string name="eq_reset_ask">Reset the equaliser to flat?</string>

@@ -4,22 +4,27 @@ import io.github.langkurst.ruru.app.DeskPage
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-/** The sidebar's two groups and the numbering of Ctrl+1... that follows them. */
+/** The pages of the top bar, the two that open from Settings, and the numbering of Ctrl+1... that follows the bar. */
 class DeskNavTest {
     @Test
-    fun `Night moves to This computer and the numbering follows the groups`() {
+    fun `the bar has the five pages in order and Night and Tools are rows in Settings`() {
         val listed = listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Library, DeskPage.Night, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools)
-        val (headphones, computer) = deskNavGroups(listed)
-        assertEquals(listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Library, DeskPage.Devices), headphones)
-        assertEquals(listOf(DeskPage.Settings, DeskPage.Tools, DeskPage.Night), computer)
-        assertEquals(headphones + computer, deskNavOrder(listed))
+        assertEquals(listOf(DeskPage.Sound, DeskPage.Library, DeskPage.Equaliser, DeskPage.Devices, DeskPage.Settings), deskNavOrder(listed))
+        assertEquals(listOf(DeskPage.Night, DeskPage.Tools), settingsRows(listed))
     }
 
     @Test
-    fun `a group with no pages is empty and an unknown page goes in the first group`() {
-        assertEquals(emptyList(), deskNavGroups(listOf(DeskPage.Sound)).second)
-        assertEquals(emptyList(), deskNavGroups(listOf(DeskPage.Night)).first)
-        assertEquals(listOf(DeskPage.Sleep, DeskPage.Sound), deskNavGroups(listOf(DeskPage.Sleep, DeskPage.Sound, DeskPage.Tools)).first)
+    fun `a page that is not listed is in neither place`() {
+        assertEquals(listOf(DeskPage.Equaliser, DeskPage.Settings), deskNavOrder(listOf(DeskPage.Equaliser, DeskPage.Settings, DeskPage.Tools)))
+        assertEquals(listOf(DeskPage.Tools), settingsRows(listOf(DeskPage.Equaliser, DeskPage.Settings, DeskPage.Tools)))
+        assertEquals(emptyList(), settingsRows(listOf(DeskPage.Sound)))
+    }
+
+    @Test
+    fun `Settings stays lit while a page it opened is shown`() {
+        assertEquals(DeskPage.Settings, litInBar(DeskPage.Night))
+        assertEquals(DeskPage.Settings, litInBar(DeskPage.Tools))
+        for (page in DeskPage.entries - DeskPage.Night - DeskPage.Tools) assertEquals(page, litInBar(page))
     }
 
     @Test

@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">Equalizer teruggezet</string>
     <string name="eq_undo">Ongedaan maken</string>
     <string name="eq_apo_install">Equalizer APO downloaden en installeren</string>
-    <string name="eq_apo_install_note">Ruru gaat alleen online als je op de knop drukt. Het controleert het bestand voordat het wordt geopend, en Windows vraagt om toestemming voordat er iets wordt geïnstalleerd. Met een druk op de knop geef je Ruru ook toestemming om de equalizer aan te zetten zodra Equalizer APO klaar is: Ruru slaat ruru.txt op, voegt de regel Include: ruru.txt toe aan config.txt en maakt de twee voorbeeldregels van Equalizer APO, Preamp: -6 dB en Include: example.txt, tot commentaar, zodat ze niet over je curve heen komen. Bij uitzetten haalt Ruru zijn regel en bestand weg; de voorbeeldregels blijven uit.</string>
+    <string name="eq_apo_install_note">Ruru downloadt het bestand als je op de knop drukt en controleert het voordat het wordt geopend. Windows vraagt om toestemming voordat er iets wordt geïnstalleerd. Daarna voegt Ruru één regel toe aan config.txt van Equalizer APO en zet de twee voorbeeldregels daarin uit. Zet je de equalizer uit, dan haalt Ruru zijn regel weer weg.</string>
     <string name="eq_apo_guide_1">Installeer met de normale opties.</string>
     <string name="eq_apo_guide_2">Als Device Selector opent, vink je onder Playback devices %1$s aan. Laat andere vinkjes zoals ze zijn.</string>
     <string name="eq_apo_guide_2_generic">Als Device Selector opent, vink je onder Playback devices de uitgang aan die je koptelefoon gebruikt. Laat andere vinkjes zoals ze zijn.</string>

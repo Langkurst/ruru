@@ -267,9 +267,20 @@ class EqProfileTest {
         assertEquals(5.0, bands[0].gainDb)
         assertEquals(FilterType.LOW_SHELF, bands[0].type)
         assertEquals(Triple(5, -3, 2), p.deviceValues())
-        // a Pro EQ curve built from those three bands reads back near the same three values
-        val est = EqProfile("y", null, null, null, EqProfileCurve.Parametric(0.0, bands)).deviceValues()
-        assertTrue(kotlin.math.abs(est.first - 5) <= 2 && kotlin.math.abs(est.second + 3) <= 2 && kotlin.math.abs(est.third - 2) <= 2, "estimate $est")
+        // a Pro EQ curve built from those three bands reads back as the same three values, and so does any other
+        for (own in listOf(Triple(5, -3, 2), Triple(3, 0, 0), Triple(1, 0, 0), Triple(-10, 10, -10), Triple(0, 0, -4))) {
+            val curve = EqProfileCurve.Parametric(0.0, EqProfiles.deviceBands(own.first, own.second, own.third))
+            assertEquals(own, EqProfile("y", null, null, null, curve).deviceValues())
+        }
+    }
+
+    /** A gentle low shelf below the headphones' own bass control must not come out as next to nothing. */
+    @Test
+    fun aGentleBassLiftIsStillHeardOnTheHeadphonesOwnControls() {
+        val gentle = EqProfileCurve.Parametric(-3.6, listOf(ParametricBand(100.0, 3.5, 0.7, FilterType.LOW_SHELF)))
+        val (bass, mid, treble) = EqProfile("Gentle bass boost", null, null, null, gentle).deviceValues()
+        assertTrue(bass in 2..4, "bass $bass")
+        assertTrue(mid in -1..0 && treble == 0, "mid $mid, treble $treble")
     }
 
     @Test
@@ -317,6 +328,9 @@ class EqProfileTest {
         val (_, p) = PresetStore().saveNew("Mine", ProEqState(), "Bose", "QuietComfort Ultra Headphones")
         assertEquals("Bose QuietComfort Ultra Headphones", p.madeOn)
         assertEquals("JBL Tune 770NC", EqProfile.madeOnText("JBL", "JBL Tune 770NC"))
+        // The library's general profiles were made on no headphones in particular.
+        assertEquals(null, EqProfile.madeOnText("Any", "All headphones"))
+        assertEquals("Any Model", EqProfile.madeOnText("Any", "Model"))
         assertNotEquals(null, p.maker)
     }
 

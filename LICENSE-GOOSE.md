@@ -11,9 +11,12 @@ Ruru's code is under the MIT licence in LICENSE. This file covers the artwork in
 
 The files are:
 
-- `art/goose/`: the model, its first dance and the scripts that draw them
-- `app/shared/src/commonMain/kotlin/io/github/langkurst/ruru/ui/dance/GooseModel.kt` and `GooseDances.kt`: the model and the dances in the app
-- `app/shared/src/commonMain/composeResources/files/night/goose.bin` and `goose.webp`: its shape and its light
+- `art/goose/`: the first goose's model, its first dance and the scripts that draw them
+- `app/shared/src/commonMain/composeResources/files/night/gorbert-disco.look` and `gorbert.webp`: the goose's shape, clothes and colours in the app
+- the `.dance` files in `app/shared/src/commonMain/composeResources/files/night/`: its movements in the app
+- `app/shared/src/desktopTest/resources/gorbert/`: its shape again, for the tests
+- `site/img/night/`: the film and pictures of the goose on the website, and the first goose's shape there
+- `packaging/windows/goose.bmp`: its picture in the Windows setup
 
 The MIT licence does not cover these files.
 

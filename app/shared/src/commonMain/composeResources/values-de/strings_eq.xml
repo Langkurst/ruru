@@ -64,7 +64,7 @@
     <string name="eq_pro_reset_done">Equalizer zurückgesetzt</string>
     <string name="eq_undo">Rückgängig</string>
     <string name="eq_apo_install">Equalizer APO herunterladen und installieren</string>
-    <string name="eq_apo_install_note">Ruru geht nur online, wenn du die Schaltfläche drückst. Es prüft die Datei, bevor es sie öffnet, und Windows fragt um Erlaubnis, bevor etwas installiert wird. Mit dem Druck auf die Schaltfläche erlaubst du Ruru auch, den Equalizer einzuschalten, sobald Equalizer APO bereit ist: Ruru speichert ruru.txt, fügt die Zeile Include: ruru.txt in config.txt ein und macht die zwei Beispielzeilen von Equalizer APO, Preamp: -6 dB und Include: example.txt, zu Kommentaren, damit sie sich nicht auf deine Kurve legen. Beim Ausschalten nimmt Ruru seine Zeile und Datei wieder heraus, die Beispielzeilen bleiben aus.</string>
+    <string name="eq_apo_install_note">Ruru lädt die Datei herunter, wenn du die Schaltfläche drückst, und prüft sie vor dem Öffnen. Windows fragt um Erlaubnis, bevor etwas installiert wird. Danach fügt Ruru eine Zeile in die config.txt von Equalizer APO ein und schaltet die zwei Beispielzeilen darin aus. Beim Ausschalten des Equalizers nimmt Ruru seine Zeile wieder heraus.</string>
     <string name="eq_apo_guide_1">Installiere mit den normalen Optionen.</string>
     <string name="eq_apo_guide_2">Wenn der Device Selector aufgeht, setze unter Playback devices ein Häkchen bei %1$s. Lass andere Häkchen, wie sie sind.</string>
     <string name="eq_apo_guide_2_generic">Wenn der Device Selector aufgeht, setze unter Playback devices ein Häkchen bei dem Ausgang, den deine Kopfhörer nutzen. Lass andere Häkchen, wie sie sind.</string>

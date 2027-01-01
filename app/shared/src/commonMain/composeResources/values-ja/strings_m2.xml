@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
-    <string name="compat_title">お使いのヘッドホンの対応状況</string>
-    <string name="compat_maker">メーカー</string>
     <string name="compat_support">対応</string>
     <string name="compat_rename">名前を変更</string>
     <string name="compat_rename_label">このヘッドホンの名前</string>
@@ -24,8 +22,5 @@
     <string name="compat_why_battery_only">Ruru はこのヘッドホンのバッテリーだけ読み取れます。</string>
     <string name="compat_why_no_link">Ruru はこのメーカーの操作にまだ届きません。</string>
     <string name="compat_why_turned_off">現在の設定では使えません。</string>
-    <string name="tools_lab_report_bug">不具合を報告</string>
-    <string name="tools_lab_bug_copied">完全なレポートはクリップボードにあります。ブラウザで開いたページに貼り付けてください。</string>
-    <string name="tools_lab_bug_no_browser">完全なレポートはクリップボードにあります。github.com/Langkurst/ruru/issues/new を開いて貼り付けてください。</string>
     <string name="vendor_sony_auto_ambient_sensitivity_off">先に自動の周囲音レベルをオンにしてください。</string>
 </resources>

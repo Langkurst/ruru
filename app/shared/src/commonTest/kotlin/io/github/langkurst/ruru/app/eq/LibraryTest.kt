@@ -68,6 +68,17 @@ class LibraryTest {
     }
 
     @Test
+    fun `a long credit loses its web addresses before it is cut, and says who measured`() {
+        // The real library's credit for the Bose QuietComfort Ultra: cut at 80 characters first, it ended in half an address.
+        val real = "AutoEq by Jaakko Pasanen (https://github.com/jaakkopasanen/AutoEq/tree/7ae0f56d53074872b028649617a22bbb4232feb7/results/Kuulokenurkka/over-ear/Bose%20QuietComfort%20Ultra%20(ANC%20on)), measurement by Kuulokenurkka (https://kuulokenurkka.squig.link/)"
+        val p = LibraryClient.parsePage(json("""{"id":"p1","title":"Neutral","source":"autoeq","credit":"$real","code":"${code("Neutral")}"}"""))!!.profiles.single()
+        assertEquals("AutoEq by Jaakko Pasanen, measurement by Kuulokenurkka", p.credit)
+        assertEquals("Kuulokenurkka", measuredBy(p.credit!!))
+        assertEquals("oratory1990", measuredBy("oratory1990"))
+        assertNull(measuredBy("AutoEq by Jaakko Pasanen (https://github.com/jaakkopasanen/AutoEq)"))
+    }
+
+    @Test
     fun `entries that are not usable are skipped and the rest still show`() {
         val page = LibraryClient.parsePage(
             json(
@@ -175,11 +186,49 @@ class LibraryTest {
         assertEquals(0, api.asked.size, "making the model, and telling it the headphones, asks nothing")
         assertFalse(m.ui.value.open)
         m.open()
-        until("asked once") { api.asked.size == 1 && m.ui.value.answered }
-        assertEquals("Sony", api.asked[0].maker)
-        assertEquals("WH-1000XM5", api.asked[0].model)
+        until("asked once for each group") { api.asked.size == 2 && m.ui.value.answered }
+        assertEquals("Any" to "All headphones", api.asked[0].maker to api.asked[0].model, "the ones made for any headphones")
+        assertEquals("Sony" to "WH-1000XM5", api.asked[1].maker to api.asked[1].model, "the ones made for these")
         assertEquals(listOf("a"), m.ui.value.profiles.map { it.id })
         assertEquals("Sony WH-1000XM5", m.ui.value.headphones)
+    }
+
+    @Test
+    fun `profiles made for any headphones are a group of their own, searched and voted on like the rest`() {
+        val api = FakeLibraryApi(
+            listOf(entry("own", votes = 2), entry("any-lo", "Softer highs", "Any", "All headphones", votes = 1), entry("any-hi", "Gentle bass boost", "Any", "All headphones", votes = 5), entry("other", maker = "Bose", model = "QC")),
+        )
+        val m = library(api)
+        m.setHeadphones("Sony", "Sony WH-1000XM5")
+        m.open()
+        until("both groups") { m.ui.value.answered && m.ui.value.general.size == 2 }
+        assertEquals(listOf("own"), m.ui.value.profiles.map { it.id })
+        assertEquals(listOf("any-hi", "any-lo"), m.ui.value.general.map { it.id })
+        m.toggleVote("any-lo")
+        until("the vote shows in its group") { m.ui.value.general.first { it.id == "any-lo" }.votes == 2 }
+        m.hide("any-hi")
+        until("hidden there too") { m.ui.value.general.map { it.id } == listOf("any-lo") && m.ui.value.hiddenCount == 1 }
+        m.setSearch("softer")
+        until("both asks carry the search") { m.ui.value.profiles.isEmpty() && !m.ui.value.loading && api.asked.takeLast(2).all { it.text == "softer" } }
+        assertEquals(listOf("any-lo"), m.ui.value.general.map { it.id })
+        // The whole library is one list and one ask: the general profiles are in it.
+        m.setSearch("")
+        m.setAllHeadphones(true)
+        until("one list") { m.ui.value.profiles.size == 3 && !m.ui.value.loading }
+        assertTrue(m.ui.value.general.isEmpty())
+        assertNull(api.asked.last().maker)
+    }
+
+    @Test
+    fun `the ask for general profiles goes only with a list narrowed to headphones`() {
+        val q = assertNotNull(BrowseFilter.generalQuery("Sony", "WH-1000XM5", allHeadphones = false, text = " bass ", sort = LibrarySort.NEW, tag = "bass"))
+        assertEquals("Any" to "All headphones", q.maker to q.model)
+        assertEquals("bass", q.text)
+        assertEquals(LibrarySort.NEW, q.sort)
+        assertEquals("bass", q.tag)
+        assertNull(BrowseFilter.generalQuery("Sony", "WH-1000XM5", allHeadphones = true, text = ""), "the whole library has them already")
+        assertNull(BrowseFilter.generalQuery("Sony", "WH-1000XM5", allHeadphones = false, text = "", from = "abc"), "one uploader's list is theirs alone")
+        assertNull(BrowseFilter.generalQuery(null, null, allHeadphones = false, text = ""), "with no headphones the list is not narrowed")
     }
 
     @Test

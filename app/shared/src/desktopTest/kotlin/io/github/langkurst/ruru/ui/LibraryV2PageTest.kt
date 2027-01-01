@@ -26,22 +26,36 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.unit.Density
 import io.github.langkurst.ruru.app.AppModel
 import io.github.langkurst.ruru.app.DemoPlatform
+import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
+import io.github.langkurst.ruru.app.eq.EqBackendStatus
+import io.github.langkurst.ruru.app.eq.EqSetupAction
+import io.github.langkurst.ruru.app.eq.EqSetupKind
+import io.github.langkurst.ruru.app.eq.FakeEqBackend
 import io.github.langkurst.ruru.app.eq.FakeLibraryApi
 import io.github.langkurst.ruru.app.eq.LibraryModel
 import io.github.langkurst.ruru.app.eq.LibraryProfile
 import io.github.langkurst.ruru.app.eq.LibraryReason
 import io.github.langkurst.ruru.app.eq.LibrarySort
 import io.github.langkurst.ruru.app.eq.LibraryVersion
+import io.github.langkurst.ruru.app.eq.OwnerKeys
+import io.github.langkurst.ruru.app.eq.ProEqModel
+import io.github.langkurst.ruru.app.eq.ProfilePrompt
 import io.github.langkurst.ruru.app.eq.ProfilePrompter
 import io.github.langkurst.ruru.app.settings.MemorySettingsStore
+import io.github.langkurst.ruru.core.HeadphoneEq
 import io.github.langkurst.ruru.dsp.EqProfile
 import io.github.langkurst.ruru.dsp.EqProfileCurve
 import io.github.langkurst.ruru.dsp.FilterType
 import io.github.langkurst.ruru.dsp.ParametricBand
+import io.github.langkurst.ruru.link.Words
 import io.github.langkurst.ruru.ui.pages.LibraryPageHost
 import io.github.langkurst.ruru.ui.pages.LocalLibrary
+import io.github.langkurst.ruru.ui.pages.LocalOpenEqualiser
+import io.github.langkurst.ruru.ui.pages.LocalProEq
 import io.github.langkurst.ruru.ui.pages.LocalProfilePrompter
+import io.github.langkurst.ruru.ui.pages.LocalSystemKind
+import io.github.langkurst.ruru.ui.pages.SystemKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -56,23 +70,23 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The Library page as a person sees it, off screen, with a made-up library: the sort tabs and chips, a row's name, tags and versions, the
+ * The Library page as a person sees it, off screen, with a made-up library: the sort tabs and filters, a row's name, tags and versions, the
  * vote pill, hidden rows, and the row menu (what it offers, reporting, hiding). Everything is found by the words a screen reader gets.
  * (Needs the native Skia library; without it the checks are skipped.)
  */
 class LibraryV2PageTest {
-    private val ownerA = "3f9a1c0d7b2e4a65c8d1e0f3a4b5c6d7"
-    private val ownerB = "9c4e2b7a1d5f08364ae9c1b2d3e4f5a6"
+    private val tagA = "3f9a1c0d7b2e4a65c8d1e0f3a4b5c6d7"
+    private val tagB = "9c4e2b7a1d5f08364ae9c1b2d3e4f5a6"
 
     private fun code(name: String) =
         EqProfile(name, "0.3.6", "Bose", "QuietComfort Ultra Headphones", EqProfileCurve.Parametric(-3.0, listOf(ParametricBand(100.0, 3.0, 0.7, FilterType.LOW_SHELF)))).toCode()
 
     private fun entry(id: String, title: String, votes: Int, name: String? = null, tags: List<String> = emptyList(), owner: String? = null, version: Int = 1, versions: Int = 1) =
-        LibraryProfile(id, title, "Bose", "QuietComfort Ultra Headphones", null, null, votes, "community", null, code(title), "2026-12-01", name, tags, version, versions, "2026-12-01", owner)
+        LibraryProfile(id, title, "Bose", "QuietComfort Ultra Headphones", null, null, votes, "community", null, code(title), "2026-12-01", name, tags, version, versions, "2026-12-01", owner?.let { OwnerKeys.markFor(it, id) })
 
     private class Rig(val scene: ImageComposeScene, val api: FakeLibraryApi, val library: LibraryModel) {
         var t = 1_000_000_000L
-        fun frames(n: Int) = repeat(n) { scene.render(t); t += 50_000_000L }
+        fun frames(n: Int) = repeat(n) { scene.render(t).close(); t += 50_000_000L }
 
         /** Every node of every window (the page and any open menu), words merged the way a screen reader gets them. */
         fun nodes(): List<SemanticsNode> {
@@ -116,9 +130,12 @@ class LibraryV2PageTest {
     }
 
     private class Taps {
-        val tried = ArrayList<String>()
         val managed = ArrayList<String>()
         var escapes = 0
+        var backs = 0
+        var equaliser = 0
+        val prompter = ProfilePrompter()
+        lateinit var controller: HeadsetController
     }
 
     private fun withPage(
@@ -135,6 +152,8 @@ class LibraryV2PageTest {
         shot: String? = null,
         desk: Boolean = false,
         saved: String? = null,
+        /** Windows with Equalizer APO not set up, and headphones with no bass, mid and treble of their own (or, when false, none connected). */
+        noneCanPlay: Boolean? = null,
         block: (Rig, Taps) -> Unit,
     ) {
         Locale.setDefault(locale)
@@ -147,9 +166,9 @@ class LibraryV2PageTest {
         val api = FakeLibraryApi(
             rows ?: listOf(
                 entry("b1", "Harman target", 482, tags = listOf("neutral")),
-                entry("b2", "Warm evening", 213, name = "Aroha", tags = listOf("warm", "vocals"), owner = ownerA, version = 3, versions = 3),
-                entry("b4", "Bass, but tidy", 58, name = "Sam", tags = listOf("bass"), owner = ownerB),
-                entry("b5", "Far too much bass", 4, name = "Sam", owner = ownerB),
+                entry("b2", "Warm evening", 213, name = "Aroha", tags = listOf("warm", "vocals"), owner = tagA, version = 3, versions = 3),
+                entry("b4", "Bass, but tidy", 58, name = "Sam", tags = listOf("bass"), owner = tagB),
+                entry("b5", "Far too much bass", 4, name = "Sam", owner = tagB),
             ),
             weekFrom = "2026-11-26",
             versionsOf = versions,
@@ -164,12 +183,22 @@ class LibraryV2PageTest {
         model.start()
         try {
             runBlocking { withTimeout(20_000) { model.controller.value.state.first { it.phase == Phase.Connected } } }
-            val controller = model.controller.value
-            val state = controller.state.value
+            val controller = model.controller.value.also { taps.controller = it }
+            val state = controller.state.value.let {
+                when (noneCanPlay) {
+                    null -> it
+                    true -> it.copy(headset = it.headset.copy(eq = null))
+                    false -> it.copy(phase = Phase.NoHeadset(null))
+                }
+            }
+            val needed = EqBackendStatus.NeedsSetup(EqSetupAction(EqSetupKind.INSTALL, Words("eq_apo_not_installed"), Words("eq_apo_install")))
+            val proEq = if (noneCanPlay == null) null else FakeEqBackend(initial = needed).let { b -> ProEqModel(MemorySettingsStore(), scope, real = b, demoBackend = { b }) }
             val scene = try {
                 ImageComposeScene(width = width, height = height, density = Density(1f, fontScale)) {
                     RuruTheme(dark = dark) {
-                        CompositionLocalProvider(LocalLibrary provides library, LocalProfilePrompter provides ProfilePrompter(), LocalDesk provides desk) {
+                        CompositionLocalProvider(LocalLibrary provides library, LocalProfilePrompter provides taps.prompter, LocalDesk provides desk, LocalProEq provides proEq,
+                            LocalSystemKind provides SystemKind.Windows, LocalOpenEqualiser provides { taps.equaliser++ },
+                        ) {
                             // Stands for the desktop's own handler, which goes back from the Library page on Escape: the test counts the Escapes that reach it.
                             val focus = remember { FocusRequester() }
                             LaunchedEffect(Unit) { focus.requestFocus() }
@@ -179,8 +208,7 @@ class LibraryV2PageTest {
                                 },
                             ) {
                             LibraryPageHost(
-                                state, controller, ownerTag = ownerTag,
-                                onTry = if (withHooks) ({ taps.tried += it.id }) else null,
+                                state, controller, onBack = if (desk) null else ({ taps.backs++ }), ownerTag = ownerTag,
                                 onManage = if (withHooks) ({ taps.managed += it.id }) else null,
                             )
 }
@@ -211,16 +239,21 @@ class LibraryV2PageTest {
     }
 
     @Test
-    fun `the tabs, the chips and a row show names, tags, versions and the vote in plain words`() = withPage { r, _ ->
-        for (word in listOf("Top", "Trending", "New", "This week", "Saved", "Bass", "Neutral", "Warm", "Bright", "Vocals", "Gaming", "Films", "Podcasts", "All headphones")) {
-            assertTrue(r.has(word), "missing \"$word\"")
-        }
+    fun `the tabs, the filters and a row show names, tags, versions and the vote in plain words`() = withPage { r, _ ->
+        for (word in listOf("Top", "New", "Sound", "Saved")) assertTrue(r.has(word), "missing \"$word\"")
+        for (word in listOf("Trending", "This week", "Music")) assertFalse(r.has(word), "\"$word\" has nothing to show here")
+        assertFalse(r.has("All headphones. Remove filter"), "the list starts on the connected headphones")
         assertTrue(r.has("Shared by Aroha"))
         assertTrue(r.all().any { it == "Shared by Aroha. Show more from this person" }, "the name is a button")
         assertTrue(r.has("Version 3") && r.has("Earlier versions (2)"))
         assertFalse(r.has("Version 1"), "a profile with one version shows no version line")
-        // Tags are quiet chips under the title; chip text and row text both exist ("Warm" is also a filter chip, so look for the second).
-        assertEquals(2, r.all().count { it == "Warm" })
+        // Tags are quiet chips under the title; the filter's own tags are in its menu.
+        assertEquals(1, r.all().count { it == "Warm" })
+        r.click("Sound")
+        r.until("the sound tags") { listOf("Any", "Bass", "Neutral", "Warm", "Vocals").all(r::has) }
+        for (word in listOf("Bright", "Gaming", "Films", "Podcasts")) assertFalse(r.has(word), "nothing in the list is tagged $word")
+        r.click("Any")
+        r.until("closed") { !r.has("Any") }
         // The vote: not yet voted says how many, this install's own vote offers to take it back.
         assertTrue(r.has("Upvote, 482 people"))
         assertTrue(r.has("Remove your upvote"))
@@ -242,29 +275,53 @@ class LibraryV2PageTest {
     }
 
     @Test
-    fun `a sort tab, a tag chip and an uploader each ask the library`() = withPage { r, _ ->
-        r.click("Trending")
-        r.until("trending asked") { r.api.asked.last().sort == LibrarySort.TRENDING && !r.library.ui.value.loading }
+    fun `a sort tab, a tag and an uploader each ask the library`() = withPage { r, _ ->
+        r.click("New")
+        r.until("newest asked") { r.api.asked.last().sort == LibrarySort.NEW && !r.library.ui.value.loading }
+        r.click("Sound")
+        r.until("the sound menu") { r.has("Vocals") }
         r.click("Bass")
         r.until("bass asked") { r.api.asked.last().tag == "bass" && !r.library.ui.value.loading }
         assertTrue(r.has("Bass, but tidy") && !r.has("Warm evening"))
-        r.click("Bass")
+        r.click("Sound: Bass")
+        r.until("the sound menu again") { r.has("Any") && r.has("Vocals") }
+        r.click("Any")
         r.until("tag lifted") { r.api.asked.last().tag == null && !r.library.ui.value.loading }
         r.click("Shared by Aroha. Show more from this person")
-        r.until("owner asked") { r.api.asked.last().owner == ownerA && !r.library.ui.value.loading }
+        r.until("one person asked") { r.api.asked.last().from == "b2" && !r.library.ui.value.loading }
         assertTrue(r.has("More from Aroha. Remove filter"))
         assertEquals(null, r.api.asked.last().maker, "an uploader's profiles are shown for every headphone")
         assertTrue(r.has("Warm evening") && !r.has("Harman target"))
         r.click("More from Aroha. Remove filter")
-        r.until("lifted") { r.library.ui.value.owner == null && r.has("Harman target") }
+        r.until("lifted") { r.library.ui.value.from == null && r.has("Harman target") }
     }
 
     @Test
-    fun `earlier versions open in place with their date and Add, and close again`() = withPage { r, _ ->
+    fun `a tag only other headphones have keeps its menu, and one button looks there`() = withPage(
+        rows = listOf(entry("b2", "Warm evening", 213, name = "Aroha", tags = listOf("warm")), entry("s1", "Loud and fast", 9, tags = listOf("metal")).copy(maker = "Sony", model = "WH-1000XM5")),
+        hide = null,
+    ) { r, _ ->
+        assertFalse(r.has("Music"), "no kind of music here")
+        r.library.setTag("metal")
+        // Nothing for these headphones carries that tag: the one way on is every other headphone, with the tag still on.
+        r.until("nothing here") { r.has("No sound settings here yet.") && r.has("Show all headphones") }
+        r.click("Show all headphones")
+        r.until("all asked, still metal") { r.library.ui.value.allHeadphones && r.api.asked.last().tag == "metal" && r.has("Loud and fast") }
+        r.click("Music: Metal")
+        r.until("the music menu") { r.has("Any") }
+        r.click("Any")
+        r.until("music lifted") { r.api.asked.last().tag == null && !r.library.ui.value.loading && r.has("Warm evening") }
+        r.click("All headphones. Remove filter")
+        r.until("narrowed again") { !r.library.ui.value.allHeadphones && !r.has("Loud and fast") && r.has("Warm evening") }
+    }
+
+    @Test
+    fun `earlier versions open in place with their date and Try, and close again`() = withPage { r, _ ->
         r.click("Earlier versions (2)")
         r.until("versions") { r.has("Version 2") && r.has("2026-11-21") && r.has("2026-11-12") }
         assertTrue(r.has("Hide earlier versions"))
-        assertFalse(r.has("Try"), "no Try buttons unless the page is given a way to try")
+        assertTrue(r.has("Try"), "an earlier version can be heard too")
+        assertFalse(r.has("Add"), "what can be heard is kept with Keep it")
         r.click("Hide earlier versions")
         r.until("closed") { !r.has("Version 2") }
         assertTrue(r.has("Earlier versions (2)"))
@@ -283,8 +340,7 @@ class LibraryV2PageTest {
         // Row order is Top: Harman target, Warm evening, Bass, but tidy. Open the menu of the first row.
         r.click("More options", nth = 0)
         r.until("menu") { r.has("Share link") }
-        for (item in listOf("Share link", "Copy code", "Save", "Report", "Hide for me")) assertTrue(r.has(item), "the menu should offer $item")
-        assertFalse(r.has("Try for 30 seconds"), "Try only appears when the page is given a way to try")
+        for (item in listOf("Add without playing it", "Share link", "Copy code", "Save", "Report", "Hide for me")) assertTrue(r.has(item), "the menu should offer $item")
         assertFalse(r.has("Manage"))
         r.click("Share link")
         r.until("copied") { r.has("Link copied") }
@@ -293,7 +349,7 @@ class LibraryV2PageTest {
         r.click("Report")
         r.until("reasons") { r.has("Rude or offensive name") && r.has("Sounds wrong") && r.has("Spam") }
         r.click("Spam")
-        r.until("reported") { r.api.reportsSent.size == 1 && r.has("Thanks. We'll take a look.") }
+        r.until("reported") { r.api.reportsSent.size == 1 && r.has("Thanks. I'll take a look.") }
         assertEquals("b1", r.api.reportsSent.single().first)
         assertEquals(LibraryReason.SPAM, r.api.reportsSent.single().third)
         // The same row cannot be reported twice: the menu says it was.
@@ -307,21 +363,84 @@ class LibraryV2PageTest {
     }
 
     @Test
-    fun `your own rows say Yours and offer Manage, Try is there when the page can try, and nothing to report or hide`() = withPage(ownerTag = ownerA, withHooks = true) { r, taps ->
+    fun `your own rows say Yours and offer Manage, and nothing to report or hide`() = withPage(ownerTag = tagA, withHooks = true) { r, taps ->
         assertTrue(r.has("Yours"))
         // Warm evening is the second row; its menu has no Report or Hide.
         r.click("More options", nth = 1)
         r.until("menu") { r.has("Manage") }
-        for (item in listOf("Try for 30 seconds", "Manage", "Share link", "Copy code", "Save")) assertTrue(r.has(item), "the menu should offer $item")
+        for (item in listOf("Manage", "Share link", "Copy code", "Save")) assertTrue(r.has(item), "the menu should offer $item")
         assertFalse(r.has("Report") || r.has("Hide for me"), "you do not report or hide your own profile")
         r.click("Manage")
         assertEquals(listOf("b2"), taps.managed)
-        // Someone else's row can be tried but not managed.
+        // Someone else's row can be heard, but not managed.
         r.click("More options", nth = 0)
-        r.until("menu 2") { r.has("Try for 30 seconds") }
+        r.until("menu 2") { r.has("Report") }
         assertFalse(r.has("Manage"))
-        r.click("Try for 30 seconds")
-        assertEquals(listOf("b1"), taps.tried)
+        assertTrue(r.has("Hear Harman target"))
+    }
+
+    private fun general(id: String, title: String) = entry(id, title, 0).copy(maker = "Any", model = "All headphones")
+
+    /** The wide page: the list on the left in its groups, the booth on the right. */
+    private fun withBooth(block: (Rig, Taps) -> Unit) =
+        withPage(rows = listOf(entry("b1", "Harman target", 482).copy(source = "autoeq", credit = "oratory1990"), general("ced05099598c", "Gentle bass boost"), general("g2", "Softer highs")), hide = null, width = 1280, waitFor = "Harman target", desk = true, block = block)
+
+    @Test
+    fun `on a wide window one press plays a profile, the booth says what is playing, and one press puts your sound back`() = withBooth { r, _ ->
+        assertTrue(r.has("Press play to hear a setting"))
+        assertTrue(r.has("You're hearing your own sound"), "said in a way that does not read as no music playing")
+        r.click("Hear Gentle bass boost")
+        r.until("playing") { r.has("Keep it") && r.has("Put mine back") && r.has("Stop Gentle bass boost and put my sound back") }
+        assertTrue(r.has("Your own sound returns in 30 s") || r.has("Your own sound returns in 29 s"))
+        assertTrue(r.has("What you hear") && r.has("The exact setting"), "with no full equaliser the plot says it is a close match")
+        // Another row takes over in one press, and only that row is marked.
+        r.click("Hear Harman target")
+        r.until("switched") { r.has("Stop Harman target and put my sound back") && r.has("Hear Gentle bass boost") }
+        r.click("Stop Harman target and put my sound back")
+        r.until("put back") { r.has("Press play to hear a setting") && !r.has("Keep it") }
+    }
+
+    @Test
+    fun `Keep it is one press and says where the sound went`() = withBooth { r, _ ->
+        r.click("Hear Gentle bass boost")
+        r.until("playing") { r.has("Keep it") }
+        r.click("Keep it")
+        r.until("kept") { !r.has("Keep it") && r.has("Kept. Your headphones now use this bass, mid and treble.") }
+    }
+
+    @Test
+    fun `the list is grouped by headphones, credits the starters, and offers the empty place to the owner`() = withBooth { r, _ ->
+        assertTrue(r.has("Made for your Bose QuietComfort Ultra Headphones") && r.has("For any headphones") && r.has("For other headphones"))
+        assertTrue(r.top("Made for your Bose QuietComfort Ultra Headphones") < r.top("Harman target") && r.top("Harman target") < r.top("For any headphones") && r.top("For any headphones") < r.top("Gentle bass boost"))
+        assertTrue(r.has("No owner has shared a sound setting made on Bose QuietComfort Ultra Headphones.") && r.has("Share mine"), "an AutoEq row is not an owner's")
+        assertTrue(r.has("Starter from the app's maker"))
+        assertFalse(r.has("Test my headphones"), "only where a test is offered")
+        r.click("For other headphones")
+        r.until("all") { r.library.ui.value.allHeadphones && r.has("All headphones. Remove filter") && !r.has("For any headphones") }
+        r.click("All headphones. Remove filter")
+        r.until("narrowed again") { r.has("For any headphones") }
+    }
+
+    @Test
+    fun `where nothing can play, the page says what free program makes any headphones play, with one button to it`() {
+        for ((width, connected) in listOf(1280 to true, 1280 to false, 900 to true)) {
+            withPage(hide = null, width = width, height = 900, desk = true, noneCanPlay = connected) { r, taps ->
+                assertTrue(r.has("Any headphones can play these"), "$width wide")
+                val words = r.all().single { it.startsWith("You need Equalizer APO, a free program for Windows.") }
+                assertEquals(!connected, "once they are connected" in words, "only with none connected is there anything to connect")
+                assertFalse(r.has("Hear Harman target"))
+                assertTrue(r.has("Add"), "with no play button, Add is the row's own button")
+                assertTrue(r.ellipsized().none { it.startsWith("You need") || it.startsWith("Any headphones") }, "cut short at $width: ${r.ellipsized()}")
+                r.click("Open the equaliser")
+                assertEquals(1, taps.equaliser)
+            }
+        }
+    }
+
+    @Test
+    fun `the empty place goes once an owner has shared for these headphones`() = withPage { r, _ ->
+        assertTrue(r.has("Made for your Bose QuietComfort Ultra Headphones"))
+        assertFalse(r.has("Share mine"))
     }
 
     // ---- First review round ----
@@ -332,7 +451,7 @@ class LibraryV2PageTest {
     fun `when every row loaded is hidden but there is more, the next page is asked for instead of saying nothing is there`() =
         withPage(rows = manyRows(), hide = (1..20).joinToString(",") { "r%02d".format(it) }, waitFor = "Row 21") { r, _ ->
             assertTrue(r.has("Row 25"))
-            assertFalse(r.has("There are no profiles for these headphones yet. Turn on All headphones to see the rest."), "there are rows, so nothing is said to be missing")
+            assertFalse(r.has("No sound settings here yet."), "there are rows, so nothing is said to be missing")
             assertTrue(r.has("Show hidden (20)"))
         }
 
@@ -353,7 +472,7 @@ class LibraryV2PageTest {
 
     @Test
     fun `the report reasons have a Back, and an AutoEq row has no Report at all`() {
-        val rows = listOf(entry("b1", "Harman target", 482).copy(source = "autoeq"), entry("b2", "Warm evening", 213, name = "Aroha", owner = ownerA))
+        val rows = listOf(entry("b1", "Harman target", 482).copy(source = "autoeq"), entry("b2", "Warm evening", 213, name = "Aroha", owner = tagA))
         withPage(rows = rows, hide = null) { r, _ ->
             r.click("More options", nth = 0)
             r.until("menu") { r.has("Share link") }
@@ -364,8 +483,9 @@ class LibraryV2PageTest {
             r.click("More options", nth = 0)
             r.until("menu 2") { r.has("Report") }
             r.click("Report")
-            r.until("reasons") { r.has("Spam") && r.has("Back") }
-            r.click("Back")
+            r.until("reasons") { r.has("Spam") && r.find("Back").size == 2 }
+            // The page's own Back is in the header; the menu's is the second one.
+            r.click("Back", nth = 1)
             r.until("menu again") { r.has("Share link") && r.has("Report") }
             assertFalse(r.has("Spam"))
         }
@@ -384,7 +504,7 @@ class LibraryV2PageTest {
 
     @Test
     fun `an uploader with no nickname is Shared by someone, and not a button`() {
-        val rows = listOf(entry("b1", "Harman target", 482, owner = ownerA), entry("b2", "Warm evening", 213, name = "Aroha", owner = ownerB))
+        val rows = listOf(entry("b1", "Harman target", 482, owner = tagA), entry("b2", "Warm evening", 213, name = "Aroha", owner = tagB))
         withPage(rows = rows, hide = null) { r, _ ->
             assertTrue(r.has("Shared by someone"))
             assertFalse(r.all().any { it.startsWith("Shared by someone.") }, "no nickname, nothing to filter by")
@@ -394,13 +514,13 @@ class LibraryV2PageTest {
 
     private fun phoneRows() = listOf(
         entry("b1", "Harman target with a rather long title for checking wrapping", 482, tags = listOf("neutral")),
-        entry("b2", "Warm evening", 213, name = "Aroha Whakamoemiti-Williams", tags = listOf("warm", "vocals", "podcasts"), owner = ownerA, version = 3, versions = 3),
-        entry("b4", "Bass, but tidy", 12345, name = "Sam", tags = listOf("bass"), owner = ownerB),
+        entry("b2", "Warm evening", 213, name = "Aroha Whakamoemiti-Williams", tags = listOf("warm", "vocals", "podcasts"), owner = tagA, version = 3, versions = 3),
+        entry("b4", "Bass, but tidy", 12345, name = "Sam", tags = listOf("bass"), owner = tagB),
     )
 
     @Test
     fun `on a 360 dp phone the sort tabs, the byline and Earlier versions are never cut short, in English and German at normal and double text`() {
-        for ((locale, tabs) in listOf(Locale.ENGLISH to listOf("Top", "Trending", "New", "This week"), Locale.GERMAN to listOf("Top", "Im Trend", "Neu", "Diese Woche"))) {
+        for ((locale, tabs) in listOf(Locale.ENGLISH to listOf("Top", "New"), Locale.GERMAN to listOf("Top", "Neu"))) {
             for (fs in listOf(1f, 2f)) {
                 withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, fontScale = fs, locale = locale) { r, _ ->
                     val cut = r.ellipsized()
@@ -442,10 +562,10 @@ class LibraryV2PageTest {
     private fun SemanticsNode.size() = boundsInRoot.width to boundsInRoot.height
 
     @Test
-    fun `on a phone the sort tabs, the vote pill, the row menu, the chips, Add and the All headphones switch are tappable at 48 dp each way`() {
+    fun `on a phone Back, the sort tabs, the play button, the vote pill, the row menu and the filters are tappable at 48 dp each way`() {
         for (fs in listOf(1f, 2f)) {
             withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, fontScale = fs) { r, _ ->
-                val wanted = listOf("Top", "Trending", "Saved", "Bass", "Upvote, 482 people", "More options", "Add", "All headphones")
+                val wanted = listOf("Back", "Top", "New", "Sound", "Saved", "Hear Bass, but tidy", "Upvote, 482 people", "More options")
                 for (name in wanted) {
                     val node = r.find(name).firstOrNull() ?: error("nothing to press says \"$name\"; there is: ${r.all().filter { it.isNotBlank() }.distinct()}")
                     val (w, h) = node.size()
@@ -456,8 +576,32 @@ class LibraryV2PageTest {
     }
 
     @Test
+    fun `a phone's list starts in the top half of the screen, and Back is in the header`() = withPage(rows = phoneRows(), hide = null, width = 360, height = 780, waitFor = "Bass, but tidy") { r, taps ->
+        val first = r.top("Made for your Bose QuietComfort Ultra Headphones")
+        assertTrue(first < 300f, "the first group starts at $first dp of 780")
+        assertTrue(r.top("Back") < 48f)
+        r.click("Back")
+        r.until("back") { taps.backs == 1 }
+    }
+
+    @Test
+    fun `Add while a setting is playing keeps what was added, and says so`() = withPage(rows = phoneRows(), hide = null, width = 360, height = 1700, waitFor = "Bass, but tidy") { r, taps ->
+        val before = r.top("Warm evening")
+        r.click("Hear Bass, but tidy")
+        r.until("playing") { r.has("Keep it") }
+        assertEquals(before, r.top("Warm evening"), "what is playing is said under the list, so no row moves")
+        // What the app does when Add is pressed on the card of another row: the headphones get its values, then the page is told.
+        val added = HeadphoneEq(-3, 1, 4)
+        taps.prompter.proposeText(code("other"), source = "Shared by Sam")
+        taps.controller.setEq(added)
+        taps.prompter.confirmed(taps.prompter.state.value as ProfilePrompt.Ready)
+        r.until("said") { !r.has("Keep it") && r.has("Kept. Your headphones now use this bass, mid and treble.") }
+        r.until("in the headphones") { taps.controller.state.value.headset.eq == added }
+    }
+
+    @Test
     fun `on the desktop layout the same controls keep their small size`() = withPage(rows = phoneRows(), hide = null, width = 700, height = 1700, desk = true) { r, _ ->
-        for (name in listOf("Saved", "Bass", "More options")) {
+        for (name in listOf("Saved", "Sound", "More options")) {
             val h = r.find(name).first().size().second
             assertTrue(h < 40f, "\"$name\" is $h dp tall on the desktop; it keeps its look there")
         }

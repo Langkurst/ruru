@@ -7,7 +7,7 @@
 ; Installs for the current user only (no admin prompt) into %LOCALAPPDATA%\Programs\Ruru, adds a Start menu
 ; shortcut and a Settings > Apps entry, and removes an older per-user MSI copy of Ruru first so nobody
 ; ends up with two. The window is drawn by the script below to match docs/DESIGN.md: a borderless dark
-; window with the owl, a smooth bar and a percentage. Silent use (the updater, CI):
+; window with the mark, a smooth bar and a percentage. Silent use (the updater, CI):
 ;
 ;   Ruru-<version>-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /NORESTART [/RELAUNCH]
 ;
@@ -75,11 +75,11 @@ SetupLogging=no
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Files]
-; Only the setup window uses these three: the owl and the two Mona Sans weights. They come first so
+; Only the setup window uses these three: the mark and the two Figtree weights. They come first so
 ; the solid archive hands them over at once, before the window shows.
-Source: "owl.bmp"; Flags: dontcopy
-Source: "{#FontDir}\monasans_regular.ttf"; Flags: dontcopy
-Source: "{#FontDir}\monasans_semibold.ttf"; Flags: dontcopy
+Source: "mark.bmp"; Flags: dontcopy
+Source: "{#FontDir}\figtree_regular.ttf"; Flags: dontcopy
+Source: "{#FontDir}\figtree_semibold.ttf"; Flags: dontcopy
 Source: "{#PayloadDir}\*"; DestDir: "{app}"; Flags: recursesubdirs createallsubdirs ignoreversion
 
 [InstallDelete]
@@ -96,7 +96,7 @@ Name: "{autoprograms}\Ruru"; Filename: "{app}\Ruru.exe"
 Name: "{autodesktop}\Ruru"; Filename: "{app}\Ruru.exe"; Check: DesktopIconRequested
 
 [Registry]
-; Opening a .ruru-eq file (double-click) or a ruru:// link (from the library on the website) starts Ruru on "Add this profile?", or
+; Opening a .ruru-eq file (double-click) or a ruru:// link (from the library on the website) starts Ruru on "Add this sound setting?", or
 ; shows it in the copy that is already running. Per person (HKCU, like the rest of the setup), and taken out again by the uninstaller.
 Root: HKCU; Subkey: "Software\Classes\.ruru-eq"; ValueType: string; ValueName: ""; ValueData: "Ruru.EqProfile"; Flags: uninsdeletekey
 Root: HKCU; Subkey: "Software\Classes\.ruru-eq"; ValueType: string; ValueName: "Content Type"; ValueData: "application/x-ruru-eq"
@@ -122,9 +122,9 @@ const
   clNight = $0A0C0B;
   clEdge  = $1E1F1E;   { white 8% over night }
   clTrack = $191B1A;   { white 6% over night }
-  clEye   = $47C5E8;   { #E8C547 }
-  clInk   = $EEF3F2;   { #F2F3EE }
-  clInk3  = $818483;   { ink at 52% over night }
+  clEye   = $224AFD;   { #FD4A22, the ember of the app }
+  clInk   = $FFFFFF;
+  clInk3  = $99989C;   { #9C9899 }
   clBtnHot = $D6DBDA;  { the button, a touch dimmer under the pointer }
   UpgradeCode = '{6f1d1c0e-5a8b-4b8e-9d55-2f4b7a3c9e21}';
   FR_PRIVATE = $10;
@@ -164,7 +164,7 @@ function MsiEnumRelatedProducts(Code: String; Reserved: DWORD; Index: DWORD; Pro
 
 var
   Plain: Boolean;            { true when the window is not drawn by us (silent runs) }
-  Backdrop, OwlPic, BarPic, ClosePic, OpenPic: TBitmapImage;
+  Backdrop, MarkPic, BarPic, ClosePic, OpenPic: TBitmapImage;
   TitleText, SubText, NoteText, PercentText: TLabel;
   TimerId: LongWord;
   Shown: Integer;            { thousandths shown by the bar; glides toward the real progress, never back }
@@ -483,15 +483,15 @@ var
 begin
   if Plain then Exit;
 
-  { Mona Sans for this window only (private to the setup process). Falls back to Segoe UI. }
+  { Figtree for this window only (private to the setup process). Falls back to Segoe UI. }
   FontBold := 'Segoe UI Semibold';
   FontRegular := 'Segoe UI';
-  ExtractTemporaryFile('monasans_regular.ttf');
-  ExtractTemporaryFile('monasans_semibold.ttf');
-  ExtractTemporaryFile('owl.bmp');
+  ExtractTemporaryFile('figtree_regular.ttf');
+  ExtractTemporaryFile('figtree_semibold.ttf');
+  ExtractTemporaryFile('mark.bmp');
   Tmp := ExpandConstant('{tmp}');
-  if AddFontResourceEx(Tmp + '\monasans_regular.ttf', FR_PRIVATE, 0) > 0 then FontRegular := 'Mona Sans';
-  if AddFontResourceEx(Tmp + '\monasans_semibold.ttf', FR_PRIVATE, 0) > 0 then FontBold := 'Mona Sans SemiBold';
+  if AddFontResourceEx(Tmp + '\figtree_regular.ttf', FR_PRIVATE, 0) > 0 then FontRegular := 'Figtree';
+  if AddFontResourceEx(Tmp + '\figtree_semibold.ttf', FR_PRIVATE, 0) > 0 then FontBold := 'Figtree SemiBold';
 
   WizardForm.BorderStyle := bsNone;
   WizardForm.ClientWidth := ScaleX(460);
@@ -520,12 +520,12 @@ begin
   end;
   Backdrop.Enabled := False;   { clicks fall through to the window, which drags }
 
-  OwlPic := TBitmapImage.Create(WizardForm);
-  OwlPic.Parent := WizardForm;
-  OwlPic.Stretch := True;
-  OwlPic.SetBounds((WizardForm.ClientWidth - ScaleX(132)) div 2, ScaleY(32), ScaleX(132), ScaleY(132));
-  OwlPic.Bitmap.LoadFromFile(Tmp + '\owl.bmp');
-  OwlPic.Enabled := False;   { clicks fall through to the window, which drags }
+  MarkPic := TBitmapImage.Create(WizardForm);
+  MarkPic.Parent := WizardForm;
+  MarkPic.Stretch := True;
+  MarkPic.SetBounds((WizardForm.ClientWidth - ScaleX(132)) div 2, ScaleY(32), ScaleX(132), ScaleY(132));
+  MarkPic.Bitmap.LoadFromFile(Tmp + '\mark.bmp');
+  MarkPic.Enabled := False;   { clicks fall through to the window, which drags }
 
   TitleText := TLabel.Create(WizardForm);
   StyleLabel(TitleText, FontBold, 17, clInk, 175, 0, 460, 24, taCenter);

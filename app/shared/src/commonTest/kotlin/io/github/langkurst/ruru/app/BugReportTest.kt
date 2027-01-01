@@ -24,7 +24,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
- * The bug report and the page it opens: what is in it, and that nothing private is. The scan over every demo
+ * The report and the page it opens: what is in it, and that nothing private is. The scan over every demo
  * maker feeds each report extra private text (an address in three forms, a serial, a user name in a path, the
  * name of a paired device and an owner's name) and reads the finished report back for all of it.
  */
@@ -143,7 +143,7 @@ class BugReportTest {
         assertEquals("on LE-WH-1000XM5", ReportMasking.forState(state("LE-WH-1000XM5", "WH-1000XM5")).apply("on LE-WH-1000XM5"))
     }
 
-    // ---- the page the bug button opens
+    // ---- the page Review and send opens
 
     private fun boseState(model: String = "QuietComfort Ultra Headphones (1st Gen)", platform: String = "Windows") = AppState(
         phase = Phase.Connected,
@@ -155,14 +155,13 @@ class BugReportTest {
     )
 
     @Test
-    fun `the bug page address names the form and fills a few short fields`() {
-        val url = BugReportLink.url(boseState(), "0.4.2")
-        assertTrue(url.startsWith("https://github.com/Langkurst/ruru/issues/new?template=bug-report.yml&"), url)
+    fun `the report page address names the form and fills a few short fields`() {
+        val url = BugReportLink.headphonesReport(boseState(), "0.4.2")
+        assertTrue(url.startsWith("https://github.com/Langkurst/ruru/issues/new?template=headphones-report.yml&"), url)
         assertTrue("version=0.4.2" in url)
         assertTrue("system=Windows" in url)
-        assertTrue("headphones=Bose%20QuietComfort%20Ultra%20Headphones%20%281st%20Gen%29" in url, url)
-        assertTrue(url.contains("title=Bug%3A%20Bose"), url)
-        assertTrue("happened=" in url)
+        assertTrue("title=Headphones%20report%3A%20Bose%20QuietComfort%20Ultra%20Headphones%20%281st%20Gen%29" in url, url)
+        assertTrue("report=" in url)
         assertTrue(url.length <= BugReportLink.MAX_LENGTH)
         // Nothing private: not the Bluetooth name, not the owner's name.
         assertFalse(url.contains("Alex"), url)
@@ -170,14 +169,14 @@ class BugReportTest {
     }
 
     @Test
-    fun `the bug page address stays short and valid for a huge or odd model name and an unlisted system`() {
-        val huge = BugReportLink.url(boseState(model = "\u00fc\uD83C\uDFA7 ".repeat(900)), "1.0.0")
+    fun `the report page address stays short and valid for a huge or odd model name and an unlisted system`() {
+        val huge = BugReportLink.headphonesReport(boseState(model = "\u00fc\uD83C\uDFA7 ".repeat(900)), "1.0.0")
         assertTrue(huge.length <= BugReportLink.MAX_LENGTH, "length ${huge.length}")
-        assertTrue(huge.startsWith("https://github.com/Langkurst/ruru/issues/new?template=bug-report.yml"))
+        assertTrue(huge.startsWith("https://github.com/Langkurst/ruru/issues/new?template=headphones-report.yml"))
         assertFalse(huge.any { it.code > 127 || it == ' ' }, "the address is plain ASCII with spaces encoded")
-        assertFalse("system=" in BugReportLink.url(boseState(platform = "Demo"), "1.0.0"), "a system the form does not list is left out")
+        assertFalse("system=" in BugReportLink.headphonesReport(boseState(platform = "Demo"), "1.0.0"), "a system the form does not list is left out")
         // The Lab does not need to have run: a state with no headphones still gives an address.
-        assertTrue(BugReportLink.url(AppState(), "1.0.0").startsWith(BugReportLink.BASE))
+        assertTrue(BugReportLink.headphonesReport(AppState(), "1.0.0").startsWith(BugReportLink.BASE))
     }
 
     @Test

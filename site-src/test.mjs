@@ -228,16 +228,16 @@ for (const rel of pages) {
   const wc = fs.readFileSync(path.join(site, 'waitlist', 'waitlist.css'), 'utf8');
   check('menu links glide to their section, and jump at once with reduced motion', /prefers-reduced-motion: no-preference\) \{ html \{ scroll-behavior: smooth/.test(fs.readFileSync(path.join(site, 'styles.css'), 'utf8')) && /scroll-behavior:smooth/.test(wc) && /prefers-reduced-motion:reduce\)\{html\{scroll-behavior:auto\}/.test(wc));
 }
-// ---- the app icon's vector pictures (the owl's until the app's new icon is merged)
+// ---- the app icon's vector pictures
 {
   // the vector files are what the generator gives (needs Python; skipped where there is none)
   try {
-    execFileSync('python', [path.join(here, '..', 'art', 'owl', 'owl.py'), '--check'], { stdio: 'pipe' });
-    check('owl: art/*.svg and the Android vectors are what art/owl/owl.py gives', true);
+    execFileSync('python', [path.join(here, '..', 'art', 'mark', 'icons.py'), '--check'], { stdio: 'pipe' });
+    check('icon: art/ruru.svg and the Android vectors are what art/mark/icons.py gives', true);
   } catch (e) {
     const msg = String(e.stdout || '') + String(e.stderr || e.message || e);
-    if (e.code === 'ENOENT') console.log('skip owl: python is not installed, so owl.py --check did not run');
-    else check('owl: art/*.svg and the Android vectors are what art/owl/owl.py gives', false, msg.slice(0, 300));
+    if (e.code === 'ENOENT') console.log('skip icon: python is not installed, so icons.py --check did not run');
+    else check('icon: art/ruru.svg and the Android vectors are what art/mark/icons.py gives', false, msg.slice(0, 300));
   }
 }
 // ---- panel.js: the night ruler and the card tilt (a pretend page; pure parts checked directly)

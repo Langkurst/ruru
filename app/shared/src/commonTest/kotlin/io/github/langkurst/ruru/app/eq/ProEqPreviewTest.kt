@@ -413,12 +413,11 @@ class ProEqPreviewTest {
     }
 
     @Test
-    fun `the Library's Try action exists only where a trial can run`() {
+    fun `a trial is offered only where it can run`() {
         val m = model()
-        assertTrue(io.github.langkurst.ruru.ui.pages.tryAction(m, m.ui.value) != null)
-        assertNull(io.github.langkurst.ruru.ui.pages.tryAction(null, m.ui.value))
+        assertTrue(m.ui.value.canPreview)
         val unavailable = ProEqModel(MemorySettingsStore(), scope, FakeEqBackend(initial = EqBackendStatus.Unavailable(Words("eq_unavailable_here"))))
-        assertNull(io.github.langkurst.ruru.ui.pages.tryAction(unavailable, unavailable.ui.value))
+        assertFalse(unavailable.ui.value.canPreview)
         m.close()
         unavailable.close()
     }

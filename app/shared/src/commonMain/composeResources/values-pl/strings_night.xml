@@ -3,7 +3,7 @@
     <!-- The Night page: the night schedule, and the start-at-sign-in switch for Mac and Linux. -->
     <string name="night_panel_title">Plan nocny</string>
     <string name="night_on">Używaj planu nocnego</string>
-    <string name="night_on_hint">Zmienia tryb słuchania przed snem i ponownie rano.</string>
+    <string name="night_on_hint">Ruru zmienia tryb słuchania przed snem i ponownie rano.</string>
     <string name="night_bedtime">Pora snu</string>
     <string name="night_wake">Pora pobudki</string>
     <string name="night_days">Noce</string>

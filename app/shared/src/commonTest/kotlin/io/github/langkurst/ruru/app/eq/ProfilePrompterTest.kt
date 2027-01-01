@@ -59,6 +59,20 @@ class ProfilePrompterTest {
     }
 
     @Test
+    fun `a profile kept after hearing it needs no card, takes its row's name and counts as added`() {
+        val p = ProfilePrompter()
+        val kept = p.kept(loud.toCode(), "Loud and clear")
+        assertEquals("Loud and clear", kept?.name)
+        assertEquals(loud.curve, kept?.curve)
+        assertNull(p.state.value, "it was heard and drawn already, so no second question")
+        assertEquals(1, p.added.value)
+        assertNull(p.kept("not a code", "Nothing"))
+        assertEquals(1, p.added.value, "what cannot be read adds nothing")
+        p.keptOnHeadphones()
+        assertEquals(2, p.added.value)
+    }
+
+    @Test
     fun `a file by name keeps its name as the source`() {
         val p = ProfilePrompter()
         p.proposeText(loud.toFileText(), "Warm.ruru-eq")
@@ -121,6 +135,25 @@ class ProfilePrompterTest {
         assertNotEquals(first, r.id)
         assertEquals("Second", r.original.name)
         assertEquals("the library", r.source)
+    }
+
+    @Test
+    fun `a library row is added under its own title, and a long one keeps the model`() {
+        val p = ProfilePrompter()
+        val bose = loud.copy(maker = "Bose", model = "QuietComfort Ultra Headphones").toCode()
+        p.proposeText(bose, source = "AutoEq, measured by Someone", title = "Neutral sound for Bose QuietComfort Ultra")
+        assertEquals("Neutral sound for QuietComfort Ultra", ready(p).original.name)
+        assertEquals("Neutral sound for QuietComfort Ultra", ready(p).safe.profile.name)
+        p.proposeText(bose, title = "Neutral sound for Bose QuietComfort 45 and SE")
+        assertEquals("Neutral sound for QuietComfort 45 and SE", ready(p).original.name)
+        // Still too long, or nothing to say whose they are: whole words only.
+        assertEquals("One two three four five six seven eight", p.nameFrom("One two three four five six seven eight nine ten"))
+        assertEquals("Neutral sound for Bose QuietComfort", p.nameFrom("Neutral sound for Bose QuietComfort Ultra"))
+        p.proposeText(loud.toCode(), source = "Shared by Sam", title = "  Warm   evening ")
+        assertEquals("Warm evening", ready(p).original.name)
+        // Without a title (a pasted code, a file) the profile keeps the name it came with.
+        p.proposeText(loud.toCode())
+        assertEquals(loud.name, ready(p).original.name)
     }
 
     @Test

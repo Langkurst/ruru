@@ -16,9 +16,9 @@ class MiniPlayerPreferenceTest {
     }
 
     @Test
-    fun `the mini player is on until the person turns it off, and stays off after a restart`() {
-        assertTrue(MiniPlayerPreference(node).on)
-        MiniPlayerPreference(node).on = false
+    fun `the mini player is off until the person turns it on, and stays on after a restart`() {
         assertFalse(MiniPlayerPreference(node).on)
+        MiniPlayerPreference(node).on = true
+        assertTrue(MiniPlayerPreference(node).on)
     }
 }

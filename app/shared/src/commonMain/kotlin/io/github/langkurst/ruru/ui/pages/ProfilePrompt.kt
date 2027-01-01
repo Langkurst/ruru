@@ -51,7 +51,7 @@ import io.github.langkurst.ruru.ui.text
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * "Add this profile?": drawn over the whole window whenever a profile arrives by any way (a file opened from the desktop, a code, a link,
+ * "Add this sound setting?": drawn over the whole window whenever a profile arrives by any way (a file opened from the desktop, a code, a link,
  * a drop, the library). It shows the curve exactly as it will be played, says in a few plain lines if it had to be adjusted, and
  * changes nothing until Add is pressed. [onAdd] gets the prompt that was shown; [canAdd] is false when there is nothing to add it to
  * (an iPhone or a Mac with no headphones connected), and [deviceOnly] says the headphones only have their own three settings.

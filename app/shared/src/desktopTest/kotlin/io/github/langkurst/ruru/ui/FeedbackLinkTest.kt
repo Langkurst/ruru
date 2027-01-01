@@ -3,6 +3,7 @@
 package io.github.langkurst.ruru.ui
 
 import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -61,7 +62,7 @@ class FeedbackLinkTest {
                 return
             }
             try {
-                for (i in 0..10) scene.render(i * 50_000_000L)
+                for (i in 0..10) scene.render(i * 50_000_000L).close()
                 block(model, scene)
             } finally {
                 scene.close()
@@ -72,16 +73,27 @@ class FeedbackLinkTest {
         }
     }
 
+    /** The names of what can be pressed and has no words of its own (the round buttons of the top bar). */
+    private fun buttons(scene: ImageComposeScene): List<String> {
+        val out = ArrayList<String>()
+        fun walk(n: SemanticsNode) {
+            if (n.config.getOrNull(SemanticsActions.OnClick) != null) n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString("")?.let { out += it }
+            n.children.forEach(::walk)
+        }
+        scene.semanticsOwners.forEach { walk(it.rootSemanticsNode) }
+        return out
+    }
+
     @Test
-    fun `the wide sidebar shows the Suggestions and bugs link`() = withScene(1100) { _, scene ->
-        assertTrue(label in texts(scene), "no \"$label\" on the wide sidebar: ${texts(scene)}")
+    fun `the top bar of a computer window has the Suggestions and bugs button`() = withScene(1100) { _, scene ->
+        assertTrue(label in buttons(scene), "no \"$label\" in the top bar: ${buttons(scene)}")
     }
 
     @Test
     fun `the More tab shows the Suggestions and bugs link`() = withScene(400) { model, scene ->
         scene.sendPointerEvent(PointerEventType.Press, Offset(300f, 700f))
         scene.sendPointerEvent(PointerEventType.Release, Offset(300f, 700f))
-        for (i in 11..30) scene.render(i * 50_000_000L)
+        for (i in 11..30) scene.render(i * 50_000_000L).close()
         assertEquals(PhoneTab.More, model.tab.value, "the More tab did not open")
         assertTrue(label in texts(scene), "no \"$label\" on the More tab: ${texts(scene)}")
     }

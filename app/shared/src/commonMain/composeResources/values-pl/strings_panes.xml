@@ -3,14 +3,13 @@
     <string name="sound_group_built_in">Wbudowany</string>
     <string name="sound_group_yours">Twoje tryby</string>
     <string name="sound_np_heading">Teraz odtwarzane</string>
-    <string name="sound_cant_change">Nie można tego zmienić.</string>
+    <string name="sound_cant_change">Jego ustawienia są stałe.</string>
     <string name="sound_make_own">Utwórz własny tryb</string>
+    <string name="sound_own_eq">Korektor w słuchawkach</string>
     <string name="sound_open_eq">Otwórz korektor</string>
     <string name="sound_add_mode_short">Dodaj tryb</string>
     <string name="status_strip_battery_low">Niski poziom baterii, %1$d%</string>
     <string name="status_strip_save_failed">Nie udało się zapisać ustawień</string>
-    <string name="status_strip_switching">Przełączanie na %1$s</string>
-    <string name="status_label">Stan</string>
     <string name="noise_wind_explain">Tłumi szum wiatru na mikrofonach.</string>
     <string name="noise_immersive_explain">Sprawia, że dźwięk wydaje się dochodzić ze wszystkich stron.</string>
     <string name="eq_reset_ask">Przywrócić płaski equalizer?</string>

@@ -47,8 +47,7 @@ compose.desktop {
             // Java2D's Direct3D pipeline costs ~80 MB just to draw the tray icon; the window draws with
             // Compose's own renderer, so the old pipeline is switched off.
             "-Dsun.java2d.d3d=false", "-Dsun.java2d.noddraw=true",
-            // The software renderer for the window is chosen in Main.kt, on every system but macOS:
-            // macOS has no SOFTWARE_FAST, and the window failed to open there when it was set here.
+            // What draws the window is settled in Main.kt, not here.
             "-Dfile.encoding=UTF-8",
         )
         // Class data sharing: the build writes ruru.jsa next to the jars (see the task at the bottom), a list
@@ -78,7 +77,7 @@ compose.desktop {
             targetFormats(TargetFormat.Msi, TargetFormat.Dmg, TargetFormat.Deb, TargetFormat.Rpm)
             packageName = "Ruru"
             packageVersion = ruruVersion
-            description = "Open-source app for your headphones"
+            description = "Ruru"
             vendor = "Langkurst"
             copyright = "Copyright (c) 2026 Langkurst and Earshot contributors. MIT licence."
             licenseFile.set(rootProject.file("LICENSE"))
@@ -96,7 +95,7 @@ compose.desktop {
                 dirChooser = true
                 upgradeUuid = "6f1d1c0e-5a8b-4b8e-9d55-2f4b7a3c9e21"
                 iconFile.set(rootProject.file("art/ruru.ico"))
-                // Double-clicking a .ruru-eq file opens Ruru on "Add this profile?" (the MSI registers this; the setup program
+                // Double-clicking a .ruru-eq file opens Ruru on "Add this sound setting?" (the MSI registers this; the setup program
                 // from packaging/windows registers the same file type and the ruru:// links for the person who installs it).
                 fileAssociation("application/x-ruru-eq", "ruru-eq", "Ruru equaliser profile", rootProject.file("art/ruru.ico"))
             }
@@ -241,9 +240,11 @@ tasks.register<JavaExec>("snapshot") {
             providers.gradleProperty("pairing").orNull?.let { if (it.isBlank() || it == "true") "--pairing" else "--pairing=$it" },
             providers.gradleProperty("sleep").orNull?.let { "--sleep=$it" },
             // -Plibrary=fake gives the Library page (-Ppage=library, or -Ptab=library on a phone) a made-up library (-Plibrary=offline its one plain sentence), -Pdrop=profile|other
-            // the drop zone over the curve, -Pprompt=1 the "Add this profile?" card for a made-up profile that needs adjusting.
+            // the drop zone over the curve, -Pprompt=1 the "Add this sound setting?" card for a made-up profile that needs adjusting.
             providers.gradleProperty("library").orNull?.let { "--library=$it" },
             providers.gradleProperty("libraryView").orNull?.let { "--library-view=$it" },
+            // -Ppress="Hear Gentle bass boost" presses that button before the picture is taken; several are separated by |.
+            providers.gradleProperty("press").orNull?.let { "--press=$it" },
             providers.gradleProperty("drop").orNull?.let { "--drop=$it" },
             providers.gradleProperty("prompt").orNull?.let { "--prompt=$it" },
             // -Ptray draws the tray menu's window (the one that opens from the tray icon on Windows) instead of the app.
@@ -280,6 +281,15 @@ tasks.register<JavaExec>("voiceCheck") {
     description = "Say the connected headphones' battery level out loud once"
     mainClass.set("io.github.langkurst.ruru.desktop.VoiceCheckKt")
     classpath = sourceSets["main"].runtimeClasspath
+}
+
+// Prints whether Windows says a calling program is using a microphone (-Pseconds=30 to keep looking). Touches no headphones.
+tasks.register<JavaExec>("callCheck") {
+    group = "ruru"
+    description = "Print whether a call is on, as the app sees it"
+    mainClass.set("io.github.langkurst.ruru.desktop.CallCheckKt")
+    classpath = sourceSets["main"].runtimeClasspath
+    args(providers.gradleProperty("seconds").getOrElse("1"))
 }
 
 // Class data sharing needs two archives, both made here once the app folder exists (Windows builds only).
@@ -358,3 +368,4 @@ tasks.register<JavaExec>("handoverCheck") {
     mainClass.set("io.github.langkurst.ruru.desktop.HandoverCheckKt")
     classpath = sourceSets["main"].runtimeClasspath
 }
+

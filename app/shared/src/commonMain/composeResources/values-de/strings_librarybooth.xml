@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="library_group_yours">Für deine %1$s gemacht</string>
+    <string name="library_group_any">Für alle Kopfhörer</string>
+    <string name="library_group_other">Für andere Kopfhörer</string>
+    <string name="library_group_other_hint">Klangeinstellungen, die mit anderen Kopfhörern erstellt wurden</string>
+    <string name="library_slot_title">Noch hat niemand eine Klangeinstellung geteilt, die mit %1$s erstellt wurde.</string>
+    <string name="library_slot_body">Deine wäre die erste, mit deinem Namen darauf.</string>
+    <string name="library_share_mine">Meins teilen</string>
+    <string name="library_test_mine">Meine Kopfhörer testen</string>
+    <string name="library_credit_starter">Startvorlage vom Entwickler der App</string>
+    <string name="library_hear">%1$s anhören</string>
+    <string name="library_hear_stop">%1$s stoppen und meinen Klang zurückholen</string>
+    <string name="library_add_unheard">Hinzufügen, ohne sie anzuhören</string>
+    <string name="library_tag_sound">Klang</string>
+    <string name="library_tag_any">Alle</string>
+    <string name="booth_idle_label">Du hörst gerade deinen eigenen Klang</string>
+    <string name="booth_idle_title">Drück auf Play, um eine Einstellung zu hören</string>
+    <string name="booth_idle_body">Was du gerade hörst, läuft weiter, und der Klang ändert sich für 30 Sekunden. Danach kommt dein eigener Klang zurück, außer du behältst den neuen.</string>
+    <string name="booth_none_title">Noch kann nichts eine Klangeinstellung abspielen</string>
+    <string name="booth_none_body">Verbinde Kopfhörer mit eigenen Bässen, Mitten und Höhen, dann erscheint in jeder Zeile eine Play-Taste.</string>
+    <string name="booth_apo_title">Alle Kopfhörer können sie abspielen</string>
+    <string name="booth_apo_body">Du brauchst Equalizer APO, ein kostenloses Programm für Windows. Es funktioniert auch mit kabelgebundenen Kopfhörern. Richte es einmal auf der Seite Equalizer ein, dann hat hier jede Zeile eine Play-Taste.</string>
+    <string name="booth_apo_own">Kopfhörer mit eigenen Bässen, Mitten und Höhen brauchen es nicht, sobald sie verbunden sind.</string>
+    <string name="booth_hearing">Läuft gerade</string>
+    <string name="booth_hearing_on">Läuft gerade, auf %1$s</string>
+    <string name="booth_returns">Dein eigener Klang kommt in %1$d s zurück</string>
+    <string name="booth_keep">Behalten</string>
+    <string name="booth_put_back">Meinen Klang zurück</string>
+    <string name="booth_legend_this">Diese Einstellung</string>
+    <string name="booth_legend_heard">Was du hörst</string>
+    <string name="booth_legend_exact">Die genaue Einstellung</string>
+    <string name="booth_legend_yours">Dein Klang jetzt</string>
+    <string name="booth_zero">0 dB, keine Änderung</string>
+    <string name="booth_close_match">Eine Annäherung: Hier werden die eigenen Bässe, Mitten und Höhen deiner Kopfhörer benutzt.</string>
+    <string name="booth_close_match_apo">Für den genauen Klang richte Equalizer APO im Equalizer ein.</string>
+    <string name="booth_measured_on">Gemessen an %1$s</string>
+    <string name="booth_kept">Behalten. Sie ist in deinem Equalizer gespeichert und läuft jetzt.</string>
+    <string name="booth_kept_device">Behalten. Deine Kopfhörer nutzen jetzt diese Bässe, Mitten und Höhen.</string>
+    <string name="booth_curve">%1$s im Vergleich zu deinem eigenen Klang</string>
+</resources>

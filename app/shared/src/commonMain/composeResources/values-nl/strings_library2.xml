@@ -21,6 +21,8 @@
     <string name="library_tag_gaming">Gaming</string>
     <string name="library_tag_films">Films</string>
     <string name="library_tag_podcasts">Podcasts</string>
+    <string name="library_tag_other">Anders</string>
+    <string name="library_music">Muziek</string>
     <string name="library_more_from">Meer van %1$s</string>
     <string name="library_more_from_hint">%1$s. Meer van deze persoon tonen</string>
     <string name="library_filter_remove">Filter verwijderen</string>
@@ -30,7 +32,6 @@
     <string name="library_hide_earlier">Eerdere versies verbergen</string>
     <string name="library_versions_loading">Eerdere versies laden</string>
     <string name="library_versions_failed">Ruru kon de eerdere versies niet laden.</string>
-    <string name="library_try">30 seconden proberen</string>
     <string name="library_try_short">Proberen</string>
     <string name="library_menu">Meer opties</string>
     <string name="library_manage">Beheren</string>
@@ -54,9 +55,9 @@
     <string name="library_undo">Ongedaan maken</string>
     <string name="library_show_hidden">Verborgen tonen (%1$d)</string>
     <string name="library_hide_hidden">Weer verbergen</string>
-    <string name="library_empty_saved">Nog niets bewaard. Open het menu van een profiel en kies Bewaren.</string>
+    <string name="library_empty_saved">Nog niets bewaard. Open het menu van een geluidsinstelling en kies Bewaren.</string>
     <string name="library_leave_saved">Terug naar de bibliotheek</string>
-    <string name="library_empty_filter">Hier zijn nog geen profielen.</string>
+    <string name="library_empty_filter">Hier zijn nog geen geluidsinstellingen.</string>
     <string name="library_clear_filters">Filters wissen</string>
     <string name="library_credit_someone">Gedeeld door iemand</string>
 </resources>

@@ -64,11 +64,16 @@ data class EqProfile(
     fun toCode(): String = EqProfileCodec.CODE_PREFIX + Base64.UrlSafe.withPadding(PaddingOption.ABSENT).encode(toJson().encodeToByteArray())
 
     companion object {
-        /** "Sony WH-1000XM5": the maker in front unless the model already starts with it. */
+        /**
+         * "Sony WH-1000XM5": the maker in front unless the model already starts with it. The library's general profiles are filed
+         * under maker "Any", model "All headphones": they were made on no headphones in particular, so they have no such line
+         * (it read "Any All headphones", and adding one warned that it was made on other headphones).
+         */
         fun madeOnText(maker: String?, model: String?): String? {
             val mk = maker?.trim()?.takeIf { it.isNotEmpty() }
             val md = model?.trim()?.takeIf { it.isNotEmpty() }
             return when {
+                mk.equals("Any", ignoreCase = true) && md.equals("All headphones", ignoreCase = true) -> null
                 mk == null -> md
                 md == null -> mk
                 md.startsWith(mk, ignoreCase = true) -> md
@@ -372,14 +377,42 @@ object EqProfiles {
         ParametricBand(DEVICE_TREBLE_HZ, treble.toDouble().coerceIn(-10.0, 10.0), 0.7, FilterType.HIGH_SHELF),
     )
 
-    /** The headphones' own three values that come closest to [bands]: the average level over the bass, mid and treble ranges, whole numbers within -10 to 10. */
+    // Where the fit below listens: evenly spaced in pitch from the lowest bass most headphones play to the top of what most people hear.
+    private val fitHz = EqResponse.logSpaced(48, 40.0, 14_000.0)
+
+    /** What each of the three controls does on its own at [fitHz], for every value from -10 to 10. Worked out once, the first time it is needed. */
+    private val fitShapes: List<List<DoubleArray>> by lazy {
+        (0..2).map { control ->
+            (-10..10).map { v ->
+                val r = EqResponse(deviceBands(if (control == 0) v else 0, if (control == 1) v else 0, if (control == 2) v else 0))
+                DoubleArray(fitHz.size) { r.bandsOnlyDb(fitHz[it]) }
+            }
+        }
+    }
+
+    /**
+     * The headphones' own three values that come closest to [bands], whole numbers within -10 to 10: every combination is compared with
+     * the curve and the one with the smallest squared difference wins. (Taking the average level over each range came out too weak: a
+     * control's own effect fades towards the edge of its range, so +3 of bass read back as +2 or less.)
+     */
     fun estimateDevice(bands: List<ParametricBand>): Triple<Int, Int, Int> {
         val r = EqResponse(bands.filter { it.enabled }.map { ProEq.clampBand(it) })
-        fun avg(lo: Double, hi: Double): Int {
-            val fs = EqResponse.logSpaced(24, lo, hi)
-            return (fs.sumOf { r.bandsOnlyDb(it) } / fs.size).roundToInt().coerceIn(-10, 10)
+        val target = DoubleArray(fitHz.size) { r.bandsOnlyDb(fitHz[it]) }
+        val (low, mid, high) = fitShapes
+        var best = Triple(0, 0, 0)
+        var least = Double.MAX_VALUE
+        for (b in 0..20) for (m in 0..20) for (t in 0..20) {
+            var sum = 0.0
+            for (i in target.indices) {
+                val d = target[i] - low[b][i] - mid[m][i] - high[t][i]
+                sum += d * d
+            }
+            if (sum < least) {
+                least = sum
+                best = Triple(b - 10, m - 10, t - 10)
+            }
         }
-        return Triple(avg(60.0, 250.0), avg(500.0, 2000.0), avg(4000.0, 12000.0))
+        return best
     }
 
     /** Whether [bands] are exactly the ten graphic sliders (so a profile made with sliders opens on sliders). */

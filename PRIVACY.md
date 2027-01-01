@@ -1,13 +1,13 @@
 # Privacy
 
 Ruru talks to your headphones, over Bluetooth or USB, on your own device. It uses the internet only
-when you press one of these buttons: Check for updates in the Windows, macOS or Linux app, on 64-bit
-Windows, Download and install Equalizer APO on the Equaliser page, and, in every app including Android and
-iPhone, Browse profiles and Upvote (and Share, which opens the website in your browser).
+for these: Check for updates in the Windows, macOS or Linux app, Download and install Equalizer APO on the
+Equaliser page on 64-bit Windows, and, in every app including Android and iPhone, the Library page, its upvotes
+and Share, which opens the website in your browser.
 
 - No account, no sign-in.
 - No analytics, crash reporting or advertising. No update checks in the background: Ruru never
-  connects to anything until you press one of those buttons.
+  connects to anything until you open the Library or press one of those buttons.
 - Check for updates asks GitHub (`api.github.com`, then the release file from `github.com`) for the
   newest Ruru version, and downloads the installer if there is one. It sends a plain request with
   the user agent `Ruru/<version>`, no account and no identifier. GitHub sees your IP address, as
@@ -20,14 +20,15 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
   expects (`7403be74...055afa`) before it asks Windows to run it, and a file that does not match is
   deleted and never run. Windows shows its own administrator prompt, and Ruru does not install
   anything itself. Equalizer APO is not part of Ruru and is not bundled with it.
-- Browse profiles asks the Ruru website (`ruru-app.pages.dev`) for the shared equaliser profiles, narrowed
+- The Library page, when you open it, asks the Ruru website (`ruru-app.pages.dev`) for the shared equaliser profiles, narrowed
   to your headphones' maker and model if you leave that on, and your search words. Upvote sends the
   profile's id and a random number made once on this device, only so one install cannot vote twice. The
   number is not tied to you and is not sent anywhere else. Share opens the website in your browser with the
   profile after a `#` in the address, which your browser does not send until you press Submit there. The
-  page's bot check (Cloudflare Turnstile) also loads only when you press Submit. Adding
+  page's bot check (Cloudflare Turnstile) also loads only when you press Submit. Other people see the day you shared it, not the
+  time, and nothing in the library says which settings came from the same person unless they use the same nickname. Adding
   a profile (from a file, a code, a link or a drop) never connects to anything.
-- On Android and iPhone the only things that connect are Browse profiles and Upvote. Check for updates
+- On Android and iPhone the only things that connect are the Library page and its upvotes. Check for updates
   still just opens the Ruru website in your browser. The Android app asks for the internet permission and
   nothing else network related (no network or Wi-Fi state), and only one file of code makes the connection.
   It asks for `ruru-app.pages.dev/api/library` and sends upvotes to `ruru-app.pages.dev/api/vote`, over https
@@ -40,10 +41,11 @@ iPhone, Browse profiles and Upvote (and Share, which opens the website in your b
   permission, so on those phones Ruru asks for it, and only when it needs to listen.
 - Mic check, in Tools, records five seconds from the microphone after you press it and plays them back. The
   recording is not saved or sent.
+- Let voices in during calls (Windows, a trial, off by default) asks Windows twice a second which programs are using a
+  microphone, the same list its volume mixer shows. Ruru opens no microphone for it, hears nothing of the call, and
+  neither keeps nor sends the list. A notice on your own screen names the calling program.
 - Headphone settings live on the headphones themselves. Ruru keeps its own settings, your equaliser profiles
   and the random upvote number on your device.
-- The Support Ruru button opens the Ko-fi page in your web browser. Ruru itself never connects
-  to it.
 - The connection report is text you copy yourself. It holds the headphone model, firmware and
   recent connection log lines, with Bluetooth addresses masked and the names of your other
   devices left out. It goes nowhere unless you paste it somewhere.

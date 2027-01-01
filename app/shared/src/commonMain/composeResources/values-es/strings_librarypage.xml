@@ -6,6 +6,6 @@
     <string name="library_show_all">Mostrar todos los auriculares</string>
     <string name="library_clear_search">Borrar búsqueda</string>
     <string name="library_link_title">Biblioteca compartida</string>
-    <string name="library_link_body">Perfiles que otras personas han compartido para tus auriculares, los más votados primero.</string>
+    <string name="library_link_body">Ajustes de sonido hechos para tus auriculares, los más votados primero.</string>
     <string name="library_browse_page">Explorar la biblioteca compartida</string>
 </resources>

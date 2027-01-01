@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="desktop_call_voices">Laisser passer les voix pendant les appels</string>
+    <string name="desktop_call_voices_hint">Le casque passe en mode Aware quand une application d'appel comme Teams, Zoom ou Discord utilise un micro, puis revient au mode d'avant après l'appel. Ruru n'écoute pas l'appel. C'est un essai, désactivé par défaut.</string>
+    <string name="call_notice_in">Appel dans %1$s</string>
+    <string name="call_notice_on">Appel en cours</string>
+    <string name="call_notice_until">%1$s reste actif jusqu'à la fin.</string>
+    <string name="call_notice_back">Revenir à %1$s</string>
+    <string name="call_notice_over">Appel terminé</string>
+    <string name="call_notice_now">%1$s est de nouveau actif.</string>
+</resources>

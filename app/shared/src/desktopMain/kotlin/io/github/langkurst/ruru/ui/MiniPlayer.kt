@@ -26,7 +26,7 @@ fun MiniPlayer(model: AppModel) {
     val state by controller.state.collectAsState()
     val c = Ruru.colors
     if (state.phase != Phase.Connected) return
-    CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section, LocalDesk provides true, LocalOwlReactions provides remember { OwlReactions() }) {
+    CompositionLocalProvider(LocalPanelStyle provides PanelStyle.Section, LocalDesk provides true) {
         Box(Modifier.width(MiniPlayerWidth).clip(Shapes.Panel).background(c.bough).border(1.dp, c.line, Shapes.Panel).testTag("mini-player")) {
             PlayerBar(state.headset, controller)
         }

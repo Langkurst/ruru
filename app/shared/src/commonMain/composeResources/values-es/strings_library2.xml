@@ -21,6 +21,8 @@
     <string name="library_tag_gaming">Juegos</string>
     <string name="library_tag_films">Películas</string>
     <string name="library_tag_podcasts">Pódcast</string>
+    <string name="library_tag_other">Otra</string>
+    <string name="library_music">Música</string>
     <string name="library_more_from">Más de %1$s</string>
     <string name="library_more_from_hint">%1$s. Ver más de esta persona</string>
     <string name="library_filter_remove">Quitar filtro</string>
@@ -30,7 +32,6 @@
     <string name="library_hide_earlier">Ocultar versiones anteriores</string>
     <string name="library_versions_loading">Cargando versiones anteriores</string>
     <string name="library_versions_failed">Ruru no pudo cargar las versiones anteriores.</string>
-    <string name="library_try">Probar 30 segundos</string>
     <string name="library_try_short">Probar</string>
     <string name="library_menu">Más opciones</string>
     <string name="library_manage">Administrar</string>
@@ -54,9 +55,9 @@
     <string name="library_undo">Deshacer</string>
     <string name="library_show_hidden">Mostrar ocultos (%1$d)</string>
     <string name="library_hide_hidden">Volver a ocultarlos</string>
-    <string name="library_empty_saved">Aún no hay nada guardado. Abre el menú de un perfil y elige Guardar.</string>
+    <string name="library_empty_saved">Aún no hay nada guardado. Abre el menú de un ajuste de sonido y elige Guardar.</string>
     <string name="library_leave_saved">Volver a la biblioteca</string>
-    <string name="library_empty_filter">Aún no hay perfiles aquí.</string>
+    <string name="library_empty_filter">Aún no hay ajustes de sonido aquí.</string>
     <string name="library_clear_filters">Borrar filtros</string>
     <string name="library_credit_someone">Compartido por alguien</string>
 </resources>

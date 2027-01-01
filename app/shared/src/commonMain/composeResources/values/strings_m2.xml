@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
-    <string name="compat_title">Your headphones support</string>
-    <string name="compat_maker">Maker</string>
     <string name="compat_support">Support</string>
     <string name="compat_rename">Rename</string>
     <string name="compat_rename_label">Name for these headphones</string>
@@ -24,8 +22,5 @@
     <string name="compat_why_battery_only">Ruru can only read the battery of these headphones.</string>
     <string name="compat_why_no_link">Ruru can't reach this maker's controls yet.</string>
     <string name="compat_why_turned_off">Not available with the current settings.</string>
-    <string name="tools_lab_report_bug">Report a bug</string>
-    <string name="tools_lab_bug_copied">The full report is on your clipboard. Paste it into the page that opened in your browser.</string>
-    <string name="tools_lab_bug_no_browser">The full report is on your clipboard. Open github.com/Langkurst/ruru/issues/new and paste it there.</string>
     <string name="vendor_sony_auto_ambient_sensitivity_off">Turn on Automatic ambient level first.</string>
 </resources>

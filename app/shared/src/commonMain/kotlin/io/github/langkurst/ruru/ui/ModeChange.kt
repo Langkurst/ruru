@@ -79,11 +79,7 @@ internal class ModeChange(private val timeoutMs: Long = MODE_PENDING_MS) {
     @Composable
     fun Watch(current: Int?, pendingName: String?) {
         val chosen = pending
-        val owl = LocalOwlReactions.current
         LaunchedEffect(current) { noteCurrent(current) }
-        // The headphones' own answer is the one thing that makes Ruru nod.
-        val seen = remember { confirmed }
-        LaunchedEffect(confirmed) { if (confirmed != null && confirmed !== seen) owl.nod() }
         LaunchedEffect(chosen, current, attempt) {
             if (chosen == null) return@LaunchedEffect
             if (current == chosen) {
