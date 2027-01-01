@@ -68,6 +68,39 @@ class LibraryHearingTest {
     }
 
     @Test
+    fun `a setting started before the headphones have answered still goes back to the person's own values`() = runTest {
+        val sent = ArrayList<HeadphoneEq>()
+        val hearing = hearing()
+        hearing.start("a", "First", first, mine) { sent += it }
+        hearing.putBack()
+        // The headphones were told to go back, but still report the first setting.
+        assertEquals(mine, LibraryHearing.own(first, hearing.ui.value, hearing.returning.value))
+        hearing.start("b", "Second", second, first) { sent += it }
+        assertEquals(mine, hearing.ui.value?.before)
+        hearing.putBack()
+        assertEquals(listOf(first, mine, second, mine), sent)
+    }
+
+    @Test
+    fun `once the headphones answer, or never do, what they report is the person's own sound`() = runTest {
+        val hearing = hearing()
+        hearing.start("a", "First", first, mine) { }
+        hearing.putBack()
+        assertEquals(second, LibraryHearing.own(second, hearing.ui.value, hearing.returning.value), "a change made since")
+        advanceTimeBy(LibraryHearing.ANSWER_MS + 1)
+        assertEquals(first, LibraryHearing.own(first, hearing.ui.value, hearing.returning.value), "the headphones refused to go back")
+    }
+
+    @Test
+    fun `back after a drop, a setting started before the headphones have answered keeps the person's own values`() = runTest {
+        val settings = MemorySettingsStore().also { it.putString(LibraryHearing.KEY, LibraryHearing.encode(mine, first)) }
+        val hearing = hearing(settings)
+        hearing.recover(first) { }
+        hearing.start("b", "Second", second, first) { }
+        assertEquals(mine, hearing.ui.value?.before)
+    }
+
+    @Test
     fun `keeping it sends nothing more, and leaving the page afterwards changes nothing`() = runTest {
         val settings = MemorySettingsStore()
         val h = Headphones(mine)

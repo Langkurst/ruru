@@ -171,6 +171,7 @@ internal fun rememberHearing(state: AppState, controller: HeadsetController, pro
     val scope = rememberCoroutineScope()
     val device = remember { LibraryHearing(createSettingsStore(), scope) }
     val deviceUi by device.ui.collectAsState()
+    val returning by device.returning.collectAsState()
     val ownEq = if (state.phase == Phase.Connected) state.headset.eq else null
     val range = state.headset.eqRange ?: -10..10
     val full = proEq != null && proUi?.canPreview == true
@@ -216,9 +217,10 @@ internal fun rememberHearing(state: AppState, controller: HeadsetController, pro
         d != null -> HearingNow(d.code, d.title, d.secondsLeft, false, EqProfiles.deviceBands(d.trial.bass, d.trial.mid, d.trial.treble), remember(d.code) { bandsOf(d.code) })
         else -> null
     }
+    val ownValues = ownEq?.let { LibraryHearing.own(it, d, returning) }
     val own = when {
         full -> fullBefore ?: if (preview == null) ownBands(proUi.eq) else null
-        ownEq != null -> (d?.before ?: ownEq).let { EqProfiles.deviceBands(it.bass, it.mid, it.treble) }
+        ownValues != null -> EqProfiles.deviceBands(ownValues.bass, ownValues.mid, ownValues.treble)
         else -> null
     }
     val putBack: () -> Unit = {
@@ -261,7 +263,7 @@ internal fun rememberHearing(state: AppState, controller: HeadsetController, pro
         possible = full || ownEq != null,
         exact = full,
         own = own,
-        ownValues = if (ownEq == null) null else d?.before ?: ownEq,
+        ownValues = ownValues,
         canSetUpFull = proUi?.status is EqBackendStatus.NeedsSetup && LocalSystemKind.current == SystemKind.Windows,
         connected = state.phase == Phase.Connected,
         kept = kept,

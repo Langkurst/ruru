@@ -22,6 +22,9 @@ data class DeviceHearingUi(
     val before: HeadphoneEq,
 )
 
+/** A setting that has just ended: the headphones were told to go back to [before], and report [trial] until they have answered. */
+data class HearingReturn(val before: HeadphoneEq, val trial: HeadphoneEq)
+
 /**
  * Hearing a library setting where the full equaliser cannot play it: the headphones' own bass, mid and treble are set to the closest
  * match for [ms] (30 seconds) and then put back. It sends only the equaliser command the Sound page's sliders send, changes that one
@@ -41,15 +44,19 @@ class LibraryHearing(
 ) {
     private val current = MutableStateFlow<DeviceHearingUi?>(null)
     val ui: StateFlow<DeviceHearingUi?> = current
+    private val ending = MutableStateFlow<HearingReturn?>(null)
+    val returning: StateFlow<HearingReturn?> = ending
     private var job: Job? = null
     private var send: ((HeadphoneEq) -> Unit)? = null
 
     /**
      * Play [trial] for the row with [code]. [now] is what the headphones are set to; a second setting started while one plays keeps the
-     * values from before the first, so Put mine back always returns the person's own sound. [send] writes to the headphones.
+     * values from before the first, so Put mine back always returns the person's own sound. So does one started just after another ended,
+     * while the headphones still report that one's values. [send] writes to the headphones.
      */
     fun start(code: String, title: String, trial: HeadphoneEq, now: HeadphoneEq, send: (HeadphoneEq) -> Unit) {
-        val before = current.value?.before ?: now
+        val before = own(now, current.value, ending.value)
+        ending.value = null
         job?.cancel()
         this.send = send
         settings.putString(KEY, encode(before, trial))
@@ -98,13 +105,27 @@ class LibraryHearing(
         if (current.value != null) return
         val (before, trial) = decode(settings.getString(KEY)) ?: return
         settings.remove(KEY)
-        if (now == trial && before != trial) send(before)
+        if (now == trial && before != trial) {
+            awaitAnswer(before, trial)
+            send(before)
+        }
+    }
+
+    /** Until the headphones answer, or [ANSWER_MS] pass: ones that refuse keep the trial values, and after this the page says so. */
+    private fun awaitAnswer(before: HeadphoneEq, trial: HeadphoneEq) {
+        val back = HearingReturn(before, trial)
+        ending.value = back
+        scope.launch {
+            delay(ANSWER_MS)
+            ending.compareAndSet(back, null)
+        }
     }
 
     private fun end(restore: Boolean): DeviceHearingUi? {
         val was = current.value ?: return null
         job?.cancel()
         job = null
+        if (restore && was.before != was.trial) awaitAnswer(was.before, was.trial)
         current.value = null
         settings.remove(KEY)
         if (restore && was.before != was.trial) send?.invoke(was.before)
@@ -118,6 +139,13 @@ class LibraryHearing(
         /** How long a setting plays before the person's own sound comes back. The same as the full equaliser's trial. */
         const val HEAR_MS = 30_000L
         internal const val KEY = "library.hearing"
+
+        /** How long the headphones get to answer that they are back on the person's own values. */
+        internal const val ANSWER_MS = 4_000L
+
+        /** The person's own values when the headphones report [now], while a setting plays and until the headphones have answered after it. */
+        fun own(now: HeadphoneEq, playing: DeviceHearingUi?, returning: HearingReturn?): HeadphoneEq =
+            playing?.before ?: returning?.takeIf { it.trial == now }?.before ?: now
 
         internal fun encode(before: HeadphoneEq, trial: HeadphoneEq): String =
             listOf(before.bass, before.mid, before.treble, trial.bass, trial.mid, trial.treble).joinToString(",")
