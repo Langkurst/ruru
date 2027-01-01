@@ -374,6 +374,19 @@ export function checkSafety(curve) {
 }
 
 /**
+ * A profile as the library takes it. The headphones' own bass, mid and treble become the three bands the app draws them as, with
+ * the preamp that keeps the loudest point at 0 dB, so they can be shared from a Mac or a phone, where there is no full equaliser.
+ * The app finds the same three values again from those bands (EqProfiles.estimateDevice). Anything else comes back as it is, and
+ * so do three zeros, which change nothing.
+ */
+export function asBands(profile) {
+  const c = profile.curve;
+  if (c.kind !== 'device' || !(c.bass || c.mid || c.treble)) return profile;
+  const s = safeCurve(activeBands(c), 0);
+  return { ...profile, curve: { kind: 'parametric', preamp: s.preamp, bands: s.bands } };
+}
+
+/**
  * What the library accepts from a code: it must parse, be a Pro EQ curve with at least one band switched on,
  * and pass the safety rule. Returns {ok:true, profile, peakDb} or {ok:false, error}.
  */

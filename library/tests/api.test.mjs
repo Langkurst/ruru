@@ -75,7 +75,7 @@ test('library lists approved profiles only, in the contract shape, with cache he
   assert.equal(j.next, null);
   assert.ok(!j.profiles.some((p) => p.title === 'Still waiting'));
   const p = j.profiles.find((x) => x.id === ids[0]);
-  assert.deepEqual(Object.keys(p).sort(), ['code', 'createdAt', 'credit', 'generation', 'id', 'maker', 'model', 'note', 'source', 'title', 'votes', 'name', 'tags', 'version', 'versions', 'updatedAt', 'owner'].sort());
+  assert.deepEqual(Object.keys(p).sort(), ['code', 'createdAt', 'credit', 'generation', 'id', 'maker', 'model', 'note', 'source', 'title', 'votes', 'name', 'tags', 'version', 'versions', 'updatedAt', 'mark'].sort());
   assert.equal(p.source, 'community');
   assert.ok(p.code.startsWith('RURU-EQ1:'));
   assert.equal(validateForLibrary(p.code).ok, true);

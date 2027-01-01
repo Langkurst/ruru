@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="nl">
 <head>
-<title>Deel een EQ-profiel | Ruru</title>
-<meta name="description" content="Deel een equalizerprofiel met andere Ruru-gebruikers. Het wordt gecontroleerd op een veilig volume en staat meteen in de bibliotheek.">
-<meta property="og:title" content="Deel een EQ-profiel | Ruru">
-<meta property="og:description" content="Deel een equalizerprofiel met andere Ruru-gebruikers. Het wordt gecontroleerd op een veilig volume en staat meteen in de bibliotheek.">
+<title>Deel een geluidsinstelling | Ruru</title>
+<meta name="description" content="Deel een geluidsinstelling met andere Ruru-gebruikers. Die wordt gecontroleerd op een veilig volume en staat meteen in de bibliotheek.">
+<meta property="og:title" content="Deel een geluidsinstelling | Ruru">
+<meta property="og:description" content="Deel een geluidsinstelling met andere Ruru-gebruikers. Die wordt gecontroleerd op een veilig volume en staat meteen in de bibliotheek.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/nl/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -51,10 +51,10 @@
  "eq.copied": "Gekopieerd",
  "eq.download": "Bestand downloaden",
  "eq.sourceAutoeq": "Van AutoEq",
- "eq.sourceCommunity": "Gedeeld door de gemeenschap",
+ "eq.sourceCommunity": "Zonder naam gedeeld",
  "eq.credit": "Bron: {credit}",
  "eq.votes": "Upvotes: {n}",
- "eq.empty": "Er zijn nog geen profielen die passen.",
+ "eq.empty": "Er zijn nog geen geluidsinstellingen die passen.",
  "eq.error": "De bibliotheek is niet bereikbaar. Probeer het later opnieuw.",
  "eq.curve": "Voorbeeld van de curve",
  "eq.voteError": "Je upvote kon niet worden geteld. Probeer het later opnieuw.",
@@ -63,8 +63,8 @@
  "eq.version": "Versie {n}",
  "eq.shareLink": "Link kopiëren",
  "eq.linkCopied": "Link gekopieerd",
- "eq.notFound": "Dat profiel staat niet meer in de bibliotheek.",
- "eq.showAll": "Alle profielen tonen",
+ "eq.notFound": "Die geluidsinstelling staat niet meer in de bibliotheek.",
+ "eq.showAll": "Alle geluidsinstellingen tonen",
  "eq.takeBack": "Je upvote intrekken",
  "tag.other": "Anders",
  "tags.sound": "Geluid",
@@ -78,10 +78,9 @@
  "tag.films": "Films",
  "tag.podcasts": "Podcasts",
  "share.peak": "Luidste punt na de voorversterker: {peak} dB",
- "share.errCode": "Dit is geen geldige Ruru-profielcode.",
+ "share.errCode": "Dit is geen geldige Ruru-code.",
  "share.errPeak": "Deze curve is na de voorversterker luider dan 0 dB. Verlaag de voorversterker in Ruru en probeer het opnieuw.",
- "share.errDevice": "Hier kunnen alleen Pro EQ-profielen worden gedeeld, niet de eigen bas-, midden- en hoogwaarden van de koptelefoon.",
- "share.errEmpty": "In dit profiel staat geen enkele band aan.",
+ "share.errEmpty": "Die geluidsinstelling verandert niets, dus er is niets om te delen.",
  "share.errFields": "Vul de titel, het merk van de koptelefoon en het model in.",
  "share.errTurnstile": "Rond eerst de controle af.",
  "share.errTurnstileFailed": "De controle is niet geslaagd. Probeer het opnieuw.",
@@ -89,7 +88,7 @@
  "share.errWords": "Houd het vriendelijk. Een deel van die woorden is niet toegestaan.",
  "share.errLinks": "Laat links en webadressen weg.",
  "share.errDup": "Deze curve staat al in de bibliotheek.",
- "share.errBusy": "Er wachten te veel profielen. Probeer het over een paar dagen opnieuw.",
+ "share.errBusy": "Er wachten te veel geluidsinstellingen. Probeer het over een paar dagen opnieuw.",
  "share.held": "Bedankt, het verschijnt zodra het is bekeken.",
  "share.errGeneric": "Dat is niet gelukt. Probeer het later opnieuw.",
  "share.sending": "Verzenden"
@@ -130,21 +129,21 @@
 
 <main id="top">
   <section class="eq-intro">
-    <h1>Deel een profiel</h1>
-    <p>Je profiel blijft in je browser tot je op Verzenden drukt. Daarna wordt het gecontroleerd en kunnen anderen het meteen zien als het erdoor komt.</p>
+    <h1>Deel een geluidsinstelling</h1>
+    <p>Je geluidsinstelling blijft in je browser tot je op Verzenden drukt. Daarna wordt die gecontroleerd en kunnen anderen die meteen zien als die erdoor komt.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
     <h2 id="share-thanks">Bedankt, het staat nu in de bibliotheek.</h2>
     <p>Je kunt het later in Ruru wijzigen of een nieuwe versie toevoegen. Als mensen het melden, wordt het verborgen tot het is bekeken.</p>
-    <div class="actions"><a class="button" id="share-view" href="/nl/eq/" hidden>Bekijk je profiel</a><a class="button" href="/nl/eq/">Terug naar de bibliotheek</a></div>
+    <div class="actions"><a class="button" id="share-view" href="/nl/eq/" hidden>Bekijk je geluidsinstelling</a><a class="button" href="/nl/eq/">Terug naar de bibliotheek</a></div>
   </section>
 
   <section id="share-form-wrap">
     <div id="share-paste" class="field wide" hidden>
-      <label for="s-code">Profielcode</label>
+      <label for="s-code">Code van de geluidsinstelling</label>
       <textarea id="s-code" rows="3" spellcheck="false" autocomplete="off" placeholder="RURU-EQ1:..."></textarea>
-      <p class="small">Kopieer in de Pro EQ van Ruru de code van een profiel en plak die hier.</p>
+      <p class="small">Druk op de pagina Equalizer van Ruru op ‘Code kopiëren’ en plak de code hier.</p>
     </div>
 
     <p id="share-problem" class="problem" role="alert" hidden></p>
@@ -158,11 +157,11 @@
       <div class="field"><label for="s-maker">Merk koptelefoon</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Model koptelefoon</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generatie (optioneel)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
-      <div class="field wide"><label for="s-name">Bijnaam (optioneel)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Wordt naast je profiel getoond. Laat leeg om zonder naam te delen.</p></div>
+      <div class="field wide"><label for="s-name">Bijnaam (optioneel)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Wordt naast je geluidsinstelling getoond. Laat leeg om zonder naam te delen.</p></div>
       <fieldset class="field wide tags"><legend>Tags (maximaal drie)</legend><div id="s-tags"></div></fieldset>
       <div class="field wide"><label for="s-note">Notitie (optioneel)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Gedeelde profielen zijn openbaar. Ze dragen je bijnaam als je er een typt, en niets anders over jou.</p>
+      <p class="small wide">Gedeelde geluidsinstellingen zijn openbaar. Ze dragen je bijnaam als je er een typt, en niets anders over jou.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Verzenden</button></div>
     </form>
   </section>

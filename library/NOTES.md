@@ -200,8 +200,8 @@ the 200-pending cap applies, and the admin approves by hand: that is the switch 
 
 **Endpoints added or changed** (all errors are `{error, message}`):
 
-- `GET /api/library`: `sort=top|trending|new|week` (`votes` is still accepted and means top, so old apps keep working), `tag=`, `owner=` (the 32-hex tag), `ids=a,b,c` (up to 50, approved only, any order).
-  Every profile now also carries `name, tags[], version, versions, updatedAt, owner`; the old fields are untouched.
+- `GET /api/library`: `sort=top|trending|new|week` (`votes` is still accepted and means top, so old apps keep working), `tag=`, `from=` (a profile's id: what the same person shared under the same nickname; nothing for a profile without one), `ids=a,b,c` (up to 50, approved only, any order).
+  Every profile now also carries `name, tags[], version, versions, updatedAt, mark`; the old fields are untouched. `createdAt` and `updatedAt`, here and in `/api/versions`, are 00:00 UTC of the day: the time is stored, to keep the order, and never sent out. A page marker (`next`) holds the day too.
 - `GET /api/versions?id=`: every version of an approved profile. AutoEq rows answer with themselves as version 1.
 - `POST /api/unvote {id, install}`: takes your vote back, and clears the once-a-day marks so the vote can be made again.
 - `POST /api/report {id, install, reason: name|sound|spam}`: always `{ok:true}` (it never says whether it counted). Three distinct reporters hide a community profile; after the owner restores it,
@@ -215,7 +215,7 @@ the 200-pending cap applies, and the admin approves by hand: that is the switch 
 
 **The owner key.** The app or browser makes 32 random bytes once and keeps them (the website in `localStorage` as `ruru-owner-key`; the app hands it over as `&k=<key>` after the code in the share page's `#`, which the page
 reads once and then clears with `history.replaceState`). The server stores only `owner = first 32 hex of SHA-256("ruru-owner-v1:" + key)` and compares with a constant-time check. The key itself is never stored or logged.
-Test vector: the key `A` repeated 43 times gives the owner tag `6312a15e4c9a121713378c308e766213`. The tag is public on the profile (so "all by this uploader" works) but cannot be turned back into the key.
+Test vector: the key `A` repeated 43 times gives the owner tag `6312a15e4c9a121713378c308e766213`. The tag is never sent out, because it is the same on everything one person shared. Each listed profile carries `mark = first 32 hex of SHA-256("ruru-mark-v1:" + tag + ":" + profile id)` instead: the app with the key makes the same mark and shows "Yours", and nobody else can tell that two marks are one person's. Test vector: that tag on the profile `0123456789ab` gives `84a5ad93c82de2386d71072c7558d2fa`.
 
 **Trending, kept cheap.** The free tier gives 10 ms of CPU a request and 5 million rows read and 100,000 written a day. Options: (a) count recent votes with a join on the `votes` table on every request: reads grow with every vote ever cast;
 (b) a hot score written back on every vote: an extra write per vote and a score that goes stale; (c) a small table `vote_days (profile_id, day, n)`: one upsert per counted vote, and a week is a sum over at most 8 rows per profile.
@@ -260,13 +260,13 @@ same batch from the count as it then stands. Proof: `round1.test.mjs` fires the 
 | Trending | 8,667 | 26 (27 for page 2) |
 | tag=bass (common) | 1,713 | 50 |
 | tag=podcasts (rare) | | 11 |
-| owner= (5 uploads) | 8,000 | 10 |
+| from= (5 uploads; measured as `owner=`) | 8,000 | 10 |
 | ids= (50) | | 100 |
 
 Design. `profiles.trend` holds the votes of the last seven days as of `profiles.trend_day`; a counted vote or unvote recomputes it for that profile from `vote_days`, so Trending is an index range (`profiles_by_trend`). Votes age out without anyone voting, so the first Trending read of each UTC day
 runs `rollTrend`: one batch that recomputes only the profiles with `trend > 0` that are older than today, guarded by a marker row in `rate_hits`. That read costs about 10,200 rows once a day (3 queries; about 0.2 percent of the 5 million daily reads), so the first Trending read of a day is above the
 ~300-row target; every other read is 26. This week uses a generated column `cday = created_at / 86400` and the index `profiles_by_cday`: one index range per day for seven days, each cut off after one page, merged in the Worker (152 rows, not the whole week). Tag lists read `profile_tags`,
-whose rows carry copies of `votes`, `trend` and `created_at` with their own indexes, so a page of one tag comes straight off an index. `owner=` uses the plain index `profiles_by_owner (owner, created_at DESC)` (the earlier partial index was not used by the planner; a test checks the plan with EXPLAIN QUERY PLAN).
+whose rows carry copies of `votes`, `trend` and `created_at` with their own indexes, so a page of one tag comes straight off an index. `from=` uses the plain index `profiles_by_owner (owner, created_at DESC)` (the earlier partial index was not used by the planner; a test checks the plan with EXPLAIN QUERY PLAN).
 `ids=` filters status with `+status` so the planner looks the ids up by key (without it, it walked the status index: 8,050 rows). Cursors are row-value comparisons, so the index is read from where the last page stopped. Still large and outside this round: the maker filter (1,255) and `/api/makers` (16,000, cached).
 
 **The price: writes.** A counted vote now writes more rows because the tag rows (and their indexes) and `profiles.trend` are kept in step. Measured on a local D1 with `probe-writes.mjs` (`meta.rows_written`): a counted vote on a profile with 3 tags writes 18 rows (9 with no tags), an unvote 19, a report 3, a repeat vote 0.
@@ -282,7 +282,7 @@ languages use Etiqueta, Étiquette, tag or a loan word that is not their word fo
 
 ## 11. What the v2 tests prove, and what they do not
 
-`community.test.mjs` (the owner-tag vector, auto-publish, HOLD, validation, rate limits, old-app compatibility, week and trending ordering and paging, query cost, vote_days pruning, tag, owner and ids filters, the cache, versions, mine/*, unvote, reports, restore, admin, privacy),
+`community.test.mjs` (the owner-tag vector, auto-publish, HOLD, validation, rate limits, old-app compatibility, week and trending ordering and paging, query cost, vote_days pruning, tag, from and ids filters, what is public about who and when, the cache, versions, mine/*, unvote, reports, restore, admin, privacy),
 `migration.test.mjs` (0002 on existing data), `wordfilter.test.mjs` (clean words must pass, evasions must be caught), `round1.test.mjs` (races, plans, trend, HOLD), `wordfilter2.test.mjs` (the reviewer's lists), `cards.test.mjs` (card lines, admin, German, owl). 148 library tests. The privacy test also searches every table for a raw owner key.
 Not covered: the real Cloudflare runtime, the real Turnstile, `caches.default` on `pages.dev`, and the Kotlin app side of the contract (another builder's job).
 
