@@ -227,6 +227,7 @@
     <string name="update_failed_check">Couldn't check for updates. Check your internet connection and try again.</string>
     <string name="update_failed_download">Couldn't download the update. Check your internet connection and try again.</string>
     <string name="update_failed_checksum">The download didn't match its checksum, so Ruru threw it away. Try again in a little while.</string>
+    <string name="update_failed_signature">Ruru couldn't confirm this update is genuine, so it didn't download it. Try again later.</string>
     <string name="update_failed_not_ready">A newer version is out, but its download isn't ready yet. Try again later.</string>
     <string name="update_failed_install">Couldn't start the installer. Download the new version from the website instead.</string>
     <string name="footer_report_hint">The report helps fix problems. It leaves out Bluetooth addresses.</string>

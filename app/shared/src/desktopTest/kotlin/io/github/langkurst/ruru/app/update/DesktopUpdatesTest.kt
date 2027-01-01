@@ -67,7 +67,8 @@ class DesktopUpdatesTest {
     /**
      * A copy of Ruru at [current], installed as [kind], with a fake GitHub whose newest release is [tag]
      * holding [names] and SHA256SUMS.txt. [content] is what each file really contains; [listed] is what
-     * the checksum list says for the file this copy needs.
+     * the checksum list says for the file this copy needs, [sums] replaces the whole list, and [signature] signs it
+     * (null: the release has no signature).
      */
     private inner class Rig(
         val kind: InstallKind,
@@ -80,6 +81,9 @@ class DesktopUpdatesTest {
         withSums: Boolean = true,
         apiFails: Boolean = false,
         launchFails: Throwable? = null,
+        signature: (String) -> String? = { signer.sign(it.toByteArray()) },
+        trusted: List<String> = listOf(signer.publicLine),
+        sums: String? = null,
     ) {
         val work: Path = Files.createTempDirectory("ruru-updater-test").also { cleanup.add(it) }
         val launched = mutableListOf<List<String>>()
@@ -91,11 +95,15 @@ class DesktopUpdatesTest {
 
         init {
             val texts = mutableMapOf<String, String>()
-            if (!apiFails) texts[DesktopUpdates.LATEST_URL] = releaseJson(tag, names + if (withSums) listOf("SHA256SUMS.txt") else emptyList())
+            if (!apiFails) texts[DesktopUpdates.LATEST_URL] = releaseJson(tag, names + if (withSums) listOf("SHA256SUMS.txt", "SHA256SUMS.txt.sig") else emptyList())
             val files = names.associate { url(tag, it) to content }.toMutableMap()
             if (withSums) {
                 val lines = names.filter { sumsLine || it != wanted }.joinToString("\n") { "${if (it == wanted) listed ?: sha(content) else sha(content)}  $it" }
-                texts[url(tag, "SHA256SUMS.txt")] = lines + "\n"
+                val list = sums ?: (lines + "\n")
+                texts[url(tag, "SHA256SUMS.txt")] = list
+                val signed = signature(list)
+                if (signed != null) texts[url(tag, "SHA256SUMS.txt.sig")] = signed
+                else if (!apiFails) texts[DesktopUpdates.LATEST_URL] = releaseJson(tag, names + "SHA256SUMS.txt")
             }
             http = FakeHttp(texts, files)
             updates = DesktopUpdates(
@@ -108,6 +116,7 @@ class DesktopUpdatesTest {
                 quit = { quits++ },
                 workDir = work,
                 io = Dispatchers.Unconfined, // the whole check runs inside check()
+                trustedKeys = trusted,
             )
         }
 
@@ -247,6 +256,34 @@ class DesktopUpdatesTest {
     }
 
     @Test
+    fun `an update that isn't signed with Ruru's key is refused before anything is downloaded`() {
+        val refused = mapOf(
+            "no signature" to Rig(inno, current = "0.1.3", signature = { null }),
+            "someone else's key" to Rig(inno, current = "0.1.3", signature = { TestSigner().sign(it.toByteArray()) }),
+            "the list changed after signing" to Rig(inno, current = "0.1.3", signature = { signer.sign("another list".toByteArray()) }),
+            "signed for something else" to Rig(inno, current = "0.1.3", signature = { signer.sign(it.toByteArray(), namespace = "file") }),
+            "not a signature" to Rig(inno, current = "0.1.3", signature = { "<html>not found</html>" }),
+            "no key built in" to Rig(inno, current = "0.1.3", trusted = emptyList()),
+        )
+        for ((why, r) in refused) {
+            r.updates.check()
+            assertEquals(UpdateState.Failed(Words("update_failed_signature")), r.state, why)
+            assertEquals(0, r.http.downloads, why)
+            r.updates.installAndRestart()
+            assertEquals(emptyList(), r.launched, why)
+        }
+    }
+
+    @Test
+    fun `an old signed list can't be passed off as a newer version`() {
+        val old = ALL_ASSETS.joinToString("") { "${sha("an old Ruru with a known hole".toByteArray())}  $it\n" }
+        val r = Rig(inno, current = "0.3.0", tag = "v9.9.9", names = listOf("Ruru-9.9.9-setup.exe"), sums = old)
+        r.updates.check()
+        assertEquals(UpdateState.Failed(Words("update_failed_checksum")), r.state)
+        assertEquals(0, r.http.downloads)
+    }
+
+    @Test
     fun `a missing checksum line, or a missing checksum list, refuses the download`() {
         val noLine = Rig(inno, current = "0.1.3", sumsLine = false)
         noLine.updates.check()
@@ -337,6 +374,7 @@ class DesktopUpdatesTest {
         val broken = DesktopUpdates(
             scope = CoroutineScope(Dispatchers.Unconfined), currentVersion = "0.1.3", kind = inno, http = { r.http },
             openWebsite = { true }, launch = { throw IOException("blocked") }, quit = { r.quits++ }, workDir = r.work, io = Dispatchers.Unconfined,
+            trustedKeys = listOf(signer.publicLine),
         )
         broken.check()
         broken.installAndRestart()
@@ -443,6 +481,7 @@ class DesktopUpdatesTest {
     }
 
     private companion object {
+        val signer = TestSigner()
         val ALL_ASSETS = listOf("Ruru-0.2.1-setup.exe", "Ruru-0.2.1.msi", "Ruru-0.2.1-macos-arm64.dmg", "ruru_0.2.1_amd64.deb")
     }
 }

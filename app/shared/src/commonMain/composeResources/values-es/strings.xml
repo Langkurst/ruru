@@ -228,6 +228,7 @@
     <string name="update_failed_check">No se pudo comprobar si hay actualizaciones. Revisa tu conexión a internet e inténtalo de nuevo.</string>
     <string name="update_failed_download">No se pudo descargar la actualización. Revisa tu conexión a internet e inténtalo de nuevo.</string>
     <string name="update_failed_checksum">La descarga no coincidía con su suma de comprobación, así que Ruru la descartó. Inténtalo de nuevo en un rato.</string>
+    <string name="update_failed_signature">Ruru no pudo confirmar que esta actualización sea auténtica, así que no la descargó. Inténtalo de nuevo más tarde.</string>
     <string name="update_failed_not_ready">Hay una versión más reciente, pero su descarga aún no está lista. Inténtalo más tarde.</string>
     <string name="update_failed_install">No se pudo iniciar el instalador. Descarga la nueva versión desde el sitio web.</string>
     <string name="footer_report_hint">El informe ayuda a corregir problemas. No incluye direcciones Bluetooth.</string>

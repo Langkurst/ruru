@@ -224,6 +224,7 @@
     <string name="update_failed_check">アップデートを確認できませんでした。インターネット接続を確認して、もう一度お試しください。</string>
     <string name="update_failed_download">アップデートをダウンロードできませんでした。インターネット接続を確認して、もう一度お試しください。</string>
     <string name="update_failed_checksum">ダウンロードしたファイルがチェックサムと一致しなかったため、Ruruは破棄しました。しばらくしてからもう一度お試しください。</string>
+    <string name="update_failed_signature">このアップデートが本物であることを確認できなかったため、Ruruはダウンロードしませんでした。しばらくしてからもう一度お試しください。</string>
     <string name="update_failed_not_ready">新しいバージョンが公開されていますが、ダウンロードの準備がまだできていません。あとでもう一度お試しください。</string>
     <string name="update_failed_install">インストーラーを起動できませんでした。代わりにウェブサイトから新しいバージョンをダウンロードしてください。</string>
     <string name="footer_report_hint">レポートは問題の修正に役立ちます。Bluetoothアドレスは含まれません。</string>

@@ -4,6 +4,8 @@
 
 ### Safer updates
 
+- On Windows and macOS, Ruru now installs an update only if it is signed with Ruru's own key, which is kept off GitHub. If the
+  signature is missing or wrong, Ruru says so and downloads nothing.
 - Ruru checks the downloaded file once more right before it installs it.
 
 ### Equaliser

@@ -54,6 +54,12 @@ jobs:
             echo "::error::iosApp/project.yml says MARKETING_VERSION $ios_version but gradle.properties says ruru.version=$version. Change both."
             exit 1
           fi
+          # A Ruru with no update keys refuses every update, so people on it would be stuck there.
+          keys=$(grep -cE '^ *"ssh-ed25519 [A-Za-z0-9+/=]+' app/shared/src/desktopMain/kotlin/io/github/langkurst/ruru/app/update/UpdateSignature.kt || true)
+          if [ "$keys" -lt 2 ]; then
+            echo "::error::UpdateSignature.kt has $keys update keys and needs two (the main one and the spare). See packaging/signing."
+            exit 1
+          fi
           node .github/release-notes.mjs "$version" > /dev/null || { echo "::error::CHANGELOG.md has no notes for $version"; exit 1; }
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with: { distribution: temurin, java-version: "21" }
@@ -67,6 +73,18 @@ jobs:
         run: |
           node site-src/test.mjs
           node site-src/build.mjs --check
+
+  # The tool that signs a release on the maker's PC, tried with throwaway keys in both PowerShells Windows can have.
+  signing-tool:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Windows PowerShell
+        shell: cmd
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File packaging\signing\ruru-signing.ps1 selftest
+      - name: PowerShell 7
+        shell: cmd
+        run: pwsh -NoProfile -File packaging\signing\ruru-signing.ps1 selftest
 
   windows:
     needs: [changes, test]
@@ -481,7 +499,7 @@ jobs:
     if: startsWith(github.ref, 'refs/tags/') || (github.event_name == 'workflow_dispatch' && inputs.apple)
     # Two stages so the iPhone build (the slowest) doesn't hold back everyone else: this job releases the
     # computer and Android files as soon as they pass, and release-ios adds the IPA once both iPhone jobs pass.
-    needs: [test, windows, linux, android, macos]
+    needs: [test, signing-tool, windows, linux, android, macos]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -543,3 +561,4 @@ jobs:
           mv SHA256SUMS.new SHA256SUMS.txt
           cat SHA256SUMS.txt
           gh release upload "$tag" -R "$GITHUB_REPOSITORY" "$name" SHA256SUMS.txt --clobber
+          echo "::notice::The draft is complete. Sign and publish it on the PC with 'packaging/signing/Sign a release.cmd'. Published unsigned, Ruru refuses the update."
