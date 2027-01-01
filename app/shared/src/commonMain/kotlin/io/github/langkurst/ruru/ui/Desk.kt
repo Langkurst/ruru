@@ -278,8 +278,10 @@ private fun TopBar(model: AppModel, state: AppState, navPages: List<DeskPage>, s
     val tier = supportTier(state)
     var supportOpen by remember { mutableStateOf(false) }
     val browser = LocalUriHandler.current
+    val tabs = deskNavOrder(navPages)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val names = maxWidth >= NavNamesMinWidth
+        // Three pages or fewer, as with no headphones, have room for their names at any width.
+        val names = maxWidth >= NavNamesMinWidth || tabs.size <= 3
         Column {
             Row(Modifier.fillMaxWidth().height(TopBarHeight).padding(start = DeskMargin, end = DeskMargin), verticalAlignment = Alignment.CenterVertically) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
@@ -310,7 +312,7 @@ private fun TopBar(model: AppModel, state: AppState, navPages: List<DeskPage>, s
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
                     val lit = litInBar(shown)
-                    deskNavOrder(navPages).forEach { page ->
+                    tabs.forEach { page ->
                         NavTab(pageTitle(page), pageIcon(page), selected = lit == page, named = names || lit == page) { model.page.value = page }
                     }
                 }

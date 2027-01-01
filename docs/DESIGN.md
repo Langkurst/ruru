@@ -187,7 +187,7 @@ committed): `MotionTouchesTest` (chip, rolling figures, pill, star, switch, pres
     name is in Settings and is the accessible name.
   - Top bar, middle: five pages (Sound, Library, Equaliser, Devices, Settings), each only when it has content. Night schedule and
     Tools are rows on Settings that open their page with a Back arrow beside the title; Settings stays lit, and Escape goes back.
-    Seven tabs were cut to five on 1 January 2027, because a new person had to read all seven to find the sound. The open page is a lamp tab. Under 1080dp only the open page keeps its name; the others are icons with a tooltip.
+    Seven tabs were cut to five on 1 January 2027, because a new person had to read all seven to find the sound. The open page is a lamp tab. Under 1080dp only the open page keeps its name; the others are icons with a tooltip. Three pages or fewer (no headphones) always keep their names.
   - Top bar, right: the battery with "about 14 h left" when the headphones say so, a round Suggestions and bugs button, and a
     round button for About (version, licence, updates, demo switch, connection report). The Support buttons that open Ko-fi are hidden
     (`SHOW_SUPPORT_LINK` in `app/Links.kt`) until one test tip has gone through.
