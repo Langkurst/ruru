@@ -22,17 +22,23 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.launch
 
 /**
- * "Let voices in during calls", a trial for Windows, off by default. While it is on, Ruru asks Windows once a second whether a calling
- * program is using a microphone. While it is off, it asks nothing. Demo mode never follows a real call.
+ * "Let voices in during calls", a trial for Windows, off by default. While it is on, Ruru asks Windows twice a second whether a calling
+ * program is using a microphone. While it is off, it asks nothing. Demo mode never follows a real call. [rules] also says what to tell the
+ * person ([CallNoticeHost] shows it).
  */
 internal class CallSwitch(private val model: AppModel, private val scope: CoroutineScope, private val preference: CallVoicesPreference = CallVoicesPreference()) {
     private val on = MutableStateFlow(preference.on)
+
+    /** The calling program seen last, for the notice. Shown on this screen only. */
+    @Volatile private var caller: String? = null
+    val rules = CallVoices(model.nightHeadset()) { caller }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start() {
         if (!available) return
         val calls = combine(on, model.controller) { on, controller -> on && !controller.demo }.flatMapLatest { if (it) watch() else flowOf(false) }
-        scope.launch { CallVoices(model.nightHeadset()).run(calls) }
+        scope.launch { rules.run(calls) }
+        CallNoticeHost(rules, scope).start()
     }
 
     /** The switch in Settings, or null on systems the trial isn't made for. */
@@ -49,13 +55,16 @@ internal class CallSwitch(private val model: AppModel, private val scope: Corout
     private fun watch(): Flow<Boolean> = flow {
         while (true) {
             // No answer says nothing about the call, so what was known stays.
-            WinCalls.inCall()?.let { emit(it) }
+            WinCalls.callers()?.let { users ->
+                if (users.isNotEmpty()) caller = users.firstNotNullOfOrNull(WinCalls::callName)
+                emit(users.isNotEmpty())
+            }
             delay(LOOK_MS)
         }
     }.flowOn(Dispatchers.IO)
 
     private companion object {
-        const val LOOK_MS = 1_000L
+        const val LOOK_MS = 500L
         val available = System.getProperty("os.name").orEmpty().startsWith("Windows")
     }
 }

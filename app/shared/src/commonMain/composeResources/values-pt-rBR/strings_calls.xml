@@ -2,4 +2,10 @@
 <resources>
     <string name="desktop_call_voices">Deixar as vozes passarem nas chamadas</string>
     <string name="desktop_call_voices_hint">Os fones mudam para Aware quando um app de chamadas como Teams, Zoom ou Discord usa um microfone e voltam ao modo anterior depois da chamada. O Ruru não ouve a chamada. É um teste, desativado por padrão.</string>
+    <string name="call_notice_in">Chamada no %1$s</string>
+    <string name="call_notice_on">Chamada iniciada</string>
+    <string name="call_notice_until">%1$s fica ativo até ela terminar.</string>
+    <string name="call_notice_back">Voltar para %1$s</string>
+    <string name="call_notice_over">Chamada encerrada</string>
+    <string name="call_notice_now">%1$s está ativo de novo.</string>
 </resources>

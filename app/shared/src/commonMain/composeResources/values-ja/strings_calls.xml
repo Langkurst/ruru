@@ -2,4 +2,10 @@
 <resources>
     <string name="desktop_call_voices">通話中は周囲の声を聞こえるようにする</string>
     <string name="desktop_call_voices_hint">Teams、Zoom、Discord などの通話アプリがマイクを使うと、ヘッドホンが Aware に切り替わり、通話が終わると元に戻ります。Ruru が通話を聞くことはありません。これは試験中の機能で、初期設定ではオフです。</string>
+    <string name="call_notice_in">%1$s で通話中</string>
+    <string name="call_notice_on">通話が始まりました</string>
+    <string name="call_notice_until">終わるまで %1$s になります。</string>
+    <string name="call_notice_back">%1$s に戻す</string>
+    <string name="call_notice_over">通話が終わりました</string>
+    <string name="call_notice_now">%1$s に戻りました。</string>
 </resources>

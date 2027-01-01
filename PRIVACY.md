@@ -41,9 +41,9 @@ and Share, which opens the website in your browser.
   permission, so on those phones Ruru asks for it, and only when it needs to listen.
 - Mic check, in Tools, records five seconds from the microphone after you press it and plays them back. The
   recording is not saved or sent.
-- Let voices in during calls (Windows, a trial, off by default) asks Windows once a second which programs are using a
+- Let voices in during calls (Windows, a trial, off by default) asks Windows twice a second which programs are using a
   microphone, the same list its volume mixer shows. Ruru opens no microphone for it, hears nothing of the call, and
-  neither keeps nor sends the list.
+  neither keeps nor sends the list. A notice on your own screen names the calling program.
 - Headphone settings live on the headphones themselves. Ruru keeps its own settings, your equaliser profiles
   and the random upvote number on your device.
 - The connection report is text you copy yourself. It holds the headphone model, firmware and

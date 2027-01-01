@@ -14,8 +14,8 @@ import io.github.langkurst.ruru.platform.windows.WinTaskbarButtons.Guid
  * nothing.
  */
 object WinCalls {
-    /** Whether a call is on, or null when Windows doesn't answer. Takes a few milliseconds; call it off the UI thread. */
-    fun inCall(): Boolean? = microphoneUsers()?.any(::isCallProgram)
+    /** The calling programs using a microphone now: none means no call is on, and null that Windows doesn't answer. Takes a few milliseconds; call it off the UI thread. */
+    fun callers(): List<String>? = microphoneUsers()?.filter(::isCallProgram)
 
     /** The file names of the programs using a microphone now, or null when Windows doesn't answer. */
     fun microphoneUsers(): Set<String>? = runCatching {
@@ -61,14 +61,22 @@ object WinCalls {
         return name in CALL_PROGRAMS || name in BROWSERS
     }
 
-    // Newer calling programs are partly web pages in Windows' own web view (msedgewebview2), so that counts as well.
-    private val CALL_PROGRAMS = setOf(
-        "ms-teams", "teams", "msedgewebview2", "zoom", "discord", "discordptb", "discordcanary", "slack", "skype", "webex", "ciscocollabhost", "webexmta", "atmgr",
-        "whatsapp", "whatsapp.root", "telegram", "signal", "viber", "facetime", "messenger", "phoneexperiencehost", "ringcentral", "g2mcomm", "gotomeeting", "element", "vesktop",
+    /** What people call the program in [file], or null when it isn't a calling program or its file doesn't say whose it is. */
+    fun callName(file: String): String? = file.lowercase().removeSuffix(".exe").let { CALL_PROGRAMS[it] ?: BROWSERS[it] }
+
+    // Newer calling programs are partly web pages in Windows' own web view (msedgewebview2), so that counts as well. Whose page it is isn't known.
+    private val CALL_PROGRAMS = mapOf(
+        "ms-teams" to "Teams", "teams" to "Teams", "msedgewebview2" to null, "zoom" to "Zoom", "discord" to "Discord", "discordptb" to "Discord", "discordcanary" to "Discord",
+        "vesktop" to "Discord", "slack" to "Slack", "skype" to "Skype", "webex" to "Webex", "ciscocollabhost" to "Webex", "webexmta" to "Webex", "atmgr" to "Webex",
+        "whatsapp" to "WhatsApp", "whatsapp.root" to "WhatsApp", "telegram" to "Telegram", "signal" to "Signal", "viber" to "Viber", "facetime" to "FaceTime", "messenger" to "Messenger",
+        "phoneexperiencehost" to "Phone Link", "ringcentral" to "RingCentral", "g2mcomm" to "GoTo Meeting", "gotomeeting" to "GoTo Meeting", "element" to "Element",
     )
 
     /** Google Meet and the web versions of the rest. A page that records something else counts too: a browser doesn't say which page it is. */
-    private val BROWSERS = setOf("chrome", "msedge", "firefox", "brave", "opera", "opera_gx", "vivaldi", "arc", "zen", "librewolf", "chromium")
+    private val BROWSERS = mapOf(
+        "chrome" to "Chrome", "msedge" to "Edge", "firefox" to "Firefox", "brave" to "Brave", "opera" to "Opera", "opera_gx" to "Opera GX", "vivaldi" to "Vivaldi", "arc" to "Arc",
+        "zen" to "Zen", "librewolf" to "LibreWolf", "chromium" to "Chromium",
+    )
 
     private fun create(): Pointer? = out { ole32.CoCreateInstance(Guid(CLSID_ENUMERATOR), null, CLSCTX_ALL, Guid(IID_ENUMERATOR), it) }
 

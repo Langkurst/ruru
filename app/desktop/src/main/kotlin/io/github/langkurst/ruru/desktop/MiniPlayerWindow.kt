@@ -2,6 +2,7 @@ package io.github.langkurst.ruru.desktop
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
@@ -27,12 +28,12 @@ internal fun MiniPlayerWindow(model: AppModel, mainWindow: Rectangle?) {
     val gc = screenOf(mainWindow)
     val i = Toolkit.getDefaultToolkit().getScreenInsets(gc)
     val area = gc.bounds
-    val density = gc.defaultTransform.scaleX.coerceAtLeast(1.0)
     val width = MiniPlayerWidth.value
     val height = 70f
     val margin = 16f
-    val x = ((area.x + area.width - i.right) / density).toFloat() - width - margin
-    val y = ((area.y + area.height - i.bottom) / density).toFloat() - height - margin
+    // AWT already gives the screen in the units a window is placed in, at any display scale.
+    val x = (area.x + area.width - i.right) - width - margin
+    val y = (area.y + area.height - i.bottom) - height - margin
     val state = rememberWindowState(size = DpSize(MiniPlayerWidth + 2.dp, height.dp), position = WindowPosition(x.dp, y.dp))
     val dark = themeOverride() ?: isSystemInDarkTheme()
     val reduceMotion = os.startsWith("Windows") && !WinSystem.animationsEnabled()
@@ -45,6 +46,10 @@ internal fun MiniPlayerWindow(model: AppModel, mainWindow: Rectangle?) {
         alwaysOnTop = true,
         focusable = false,
     ) {
+        DisposableEffect(Unit) {
+            MiniPlayerPlace.height = height.toInt()
+            onDispose { MiniPlayerPlace.height = 0 }
+        }
         RuruTheme(dark = dark, reduceMotion = reduceMotion) { MiniPlayer(model) }
     }
 }

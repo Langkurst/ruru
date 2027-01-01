@@ -38,8 +38,10 @@
 ### Calls
 
 - Settings has a new switch on Windows, Let voices in during calls. It's a trial, off by default. Your headphones change to Aware when a calling program
-  such as Teams, Zoom, Discord or a browser uses a microphone, and change back about six seconds after the call ends. If you pick another mode during the
+  such as Teams, Zoom, Discord or a browser uses a microphone, and change back about three seconds after the call ends. If you pick another mode during the
   call, Ruru leaves it alone.
+- A small notice in the corner of the screen says when that happens, such as "Call in Discord. Aware is on until it ends." Its button goes back to the mode
+  you had and leaves the rest of that call alone.
 - Ruru asks Windows which programs are using a microphone. It doesn't open one itself, and it hears nothing of the call. A browser doesn't say which page
   is recording, so any page that uses the microphone counts as a call. If you quit Ruru during a call, the headphones stay in Aware.
 

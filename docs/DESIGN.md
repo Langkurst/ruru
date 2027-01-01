@@ -401,3 +401,7 @@ artwork or product photos.
 ### Mini player
 
 The phone player bar in a 340dp panel (bough fill, hairline border, no shadow), 16dp in from the bottom right of the work area. Its window is on top, cannot be focused or resized, and exists only while the main window is minimised and the Settings switch is on. Off by default, so a window never appears that nobody asked for.
+
+### Call notice
+
+Shown only with Let voices in during calls on, when a call changes the headphones and when it ends. 340dp wide, the mini player's fill, border and corner, one title, one line, and one outline button that goes back to the mode before the call. Bottom right of the main screen, above the mini player when that is there. 8 seconds when a call starts, 4 when it ends. It never takes the keyboard focus and has no taskbar button.

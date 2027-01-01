@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CallVoicesTest {
@@ -64,18 +65,27 @@ class CallVoicesTest {
         pass(60_000)
     }
 
+    /** The same, with the rules themselves, for what they say and the notice's button. */
+    private fun TestScope.rules(fake: Fake, caller: String? = null): Pair<CallVoices, MutableStateFlow<Boolean>> {
+        val rules = CallVoices(fake) { caller }
+        val call = MutableStateFlow(false)
+        backgroundScope.launch { rules.run(call) }
+        pass(60_000)
+        return rules to call
+    }
+
     private fun TestScope.pass(ms: Long) { advanceTimeBy(ms); runCurrent() }
 
     @Test
     fun `a call lets voices in, and its end brings the old mode back`() = runTest {
         val fake = Fake(MINE); val call = follow(fake)
-        call.value = true; pass(1_900)
-        assertEquals(emptyList(), fake.sent, "not in the first two seconds")
+        call.value = true; pass(600)
+        assertEquals(emptyList(), fake.sent, "not at once")
         pass(200)
         assertEquals(listOf<HeadsetCommand>(SetMode(AWARE)), fake.sent)
         pass(3_600_000)
-        call.value = false; pass(5_900)
-        assertEquals(1, fake.sent.size, "not in the first six seconds after")
+        call.value = false; pass(2_400)
+        assertEquals(1, fake.sent.size, "not in the first two and a half seconds after")
         pass(200)
         assertEquals(listOf<HeadsetCommand>(SetMode(AWARE), SetMode(MINE)), fake.sent)
     }
@@ -91,7 +101,7 @@ class CallVoicesTest {
     @Test
     fun `a microphone used for a moment changes nothing`() = runTest {
         val fake = Fake(); val call = follow(fake)
-        call.value = true; pass(1_500); call.value = false; pass(60_000)
+        call.value = true; pass(500); call.value = false; pass(60_000)
         assertEquals(emptyList(), fake.sent)
     }
 
@@ -99,7 +109,7 @@ class CallVoicesTest {
     fun `a short gap in the call changes nothing`() = runTest {
         val fake = Fake(); val call = follow(fake)
         call.value = true; pass(30_000)
-        call.value = false; pass(5_000); call.value = true; pass(30_000)
+        call.value = false; pass(2_000); call.value = true; pass(30_000)
         assertEquals(1, fake.sent.size)
         call.value = false; pass(30_000)
         assertEquals(listOf<HeadsetCommand>(SetMode(AWARE), SetMode(QUIET)), fake.sent)
@@ -110,7 +120,7 @@ class CallVoicesTest {
         val fake = Fake(); val call = follow(fake)
         call.value = true; pass(30_000)
         fake.picks(MINE)
-        call.value = false; pass(5_000); call.value = true; pass(30_000); call.value = false; pass(30_000)
+        call.value = false; pass(2_000); call.value = true; pass(30_000); call.value = false; pass(30_000)
         assertEquals(listOf<HeadsetCommand>(SetMode(AWARE)), fake.sent)
     }
 
@@ -162,6 +172,50 @@ class CallVoicesTest {
         other.value = true; pass(10_000); other.value = false; pass(10_000)
         assertEquals(2, never.sent.size)
         assertEquals(QUIET, never.state.value.currentModeIndex)
+    }
+
+    @Test
+    fun `the start and the end of a call are said, with the program and the modes`() = runTest {
+        val fake = Fake(MINE); val (rules, call) = rules(fake, "Discord")
+        assertEquals(null, rules.notice.value)
+        call.value = true; pass(1_000)
+        val started = assertIs<CallNotice.Started>(rules.notice.value)
+        assertEquals(listOf("Discord", "Aware", "Desk"), listOf(started.app, started.now.name, started.before.name))
+        rules.dismiss()
+        assertEquals(null, rules.notice.value)
+        pass(60_000); call.value = false; pass(3_000)
+        assertEquals("Desk", assertIs<CallNotice.Over>(rules.notice.value).now.name)
+    }
+
+    @Test
+    fun `the notice's button brings the old mode back, and the rest of the call is left alone`() = runTest {
+        val fake = Fake(); fake.state.update { it.copy(noise = softer) }
+        val (rules, call) = rules(fake)
+        call.value = true; pass(5_000)
+        rules.putBack(); pass(10)
+        assertEquals(listOf(SetMode(AWARE), SetMode(QUIET), SetNoise(softer)), fake.sent)
+        assertEquals(null, rules.notice.value)
+        call.value = false; pass(2_000); call.value = true; pass(30_000)
+        assertEquals(3, fake.sent.size, "a gap in the same call does not start it again")
+        call.value = false; pass(30_000)
+        assertEquals(3, fake.sent.size, "nothing left to put back")
+        assertEquals(null, rules.notice.value, "and nothing to say")
+        call.value = true; pass(5_000)
+        assertEquals(SetMode(AWARE), fake.sent.last(), "the next call is a new one")
+    }
+
+    @Test
+    fun `nothing is said when nothing changed`() = runTest {
+        for (fake in listOf(Fake(AWARE), Fake(aware = false), Fake().apply { refusals = 99 })) {
+            val (rules, call) = rules(fake)
+            call.value = true; pass(30_000)
+            assertEquals(null, rules.notice.value)
+            call.value = false; pass(30_000)
+            assertEquals(null, rules.notice.value)
+        }
+        val fake = Fake(); val (rules, call) = rules(fake)
+        call.value = true; pass(5_000); fake.picks(MINE); call.value = false; pass(30_000)
+        assertEquals(null, rules.notice.value, "the person's own choice needs no notice")
     }
 
     private companion object {
