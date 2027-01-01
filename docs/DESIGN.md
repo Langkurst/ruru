@@ -305,7 +305,8 @@ On screen the word is "sound setting", or "setting" once that is clear. Code, fi
   72dp each at 360dp, tight for the longer tab names in other languages. The page asks the library only when it is opened and lets go
   of it when it is left. On a computer the header holds a search box; under it one slim row has the sort tabs and the filters, then one flat two-line row per
   profile with hairlines between them: title, then "headphones, credit" (AutoEq or the person who shared it) in ink-3, and at the end a
-  112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and Add as small outlined pills. On a phone the header has a Back arrow and
+  112 x 40dp curve on a fixed 9 dB scale, the upvote count, Upvote and the row's menu. Add is a small outlined pill at the end of a row only where nothing can play it;
+  on a row with a play button it is the menu's first line, "Add without playing it", because Keep it does the same job. On a phone the header has a Back arrow and
   the title, then the search box, the sort tabs and the filters take a row each, so the first group starts within 300dp of the top. Upvote
   answers at once (outlined with an up arrow, then filled and "Upvoted", the count one higher) and is taken back with a short
   plain sentence if the library does not answer. Offline, an empty list or an empty search is one plain sentence and one action
@@ -318,8 +319,12 @@ On screen the word is "sound setting", or "setting" once that is clear. Code, fi
 - The ember panel runs from 20 Hz to 20 kHz, so bass, mid and treble are a third each, and 12 dB up and down. Amber is no change, the dark line is the person's own sound, the
   white line over slanted lines is what plays. When the headphones' own bass, mid and treble stand in for a profile, the white line is still what plays, the profile's own
   curve is dashed, and a line under the buttons says it is a close match. A new curve eases in from the last one over 300 ms, or at once with reduced motion.
-- The filters are the same at every width: one menu for the sound tags, one for the music tags, and Saved, with a chip to take off for one uploader or All
-  headphones while the list is set to it. A search or tag that matches nothing made for the connected headphones offers Show all headphones and stays on. While the list is narrowed to the connected headphones it
+- Where nothing can play yet on Windows (Equalizer APO is not set up, and the headphones have no bass, mid and treble of their own), the booth says what would change that
+  and its one button opens the Equaliser page. The ember panel draws the settings in the list as thin white lines, since there is no sound of the person's own to
+  draw. With no booth the same words are a plain tile over the list.
+- The sort tabs are Top and New. The library can also sort by Trending and This week; they come back (`LibrarySort.SHOWN`) when it has enough settings and votes to fill them.
+- The filters are the same at every width: Saved, one menu for the sound tags and one for the music tags, with a chip to take off for one uploader or All
+  headphones while the list is set to it. A menu has only the tags the list holds, and is left out when there are none. A search or tag that matches nothing made for the connected headphones offers Show all headphones and stays on. While the list is narrowed to the connected headphones it
   has three groups: made for them, for any headphones, and a last row that opens the rest. When no owner has shared one for them, a hatched tile says so and offers Share mine
   (and Test my headphones, where the page is given a test to open). A list with no groups (All headphones, one uploader, Saved) is one run of rows.
 - Press feedback: every button and row dips to 0.96 (rows 0.985) on a press and springs back in about 150 ms with a little overshoot,

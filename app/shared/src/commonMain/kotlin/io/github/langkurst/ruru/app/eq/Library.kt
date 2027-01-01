@@ -45,8 +45,11 @@ data class LibraryProfile(
     val versions: Int = 1,
     /** When the latest version was added (ISO 8601). */
     val updatedAt: String? = null,
-    /** The public owner tag (32 hex characters), null for AutoEq rows. */
-    val owner: String? = null,
+    /**
+     * The library's mark for who shared it (32 hex characters), null for AutoEq rows. It is different on every profile, even two from one
+     * person, so it links nothing; the app that holds the owner key can work out its own ([OwnerKeys.markFor]).
+     */
+    val mark: String? = null,
 ) {
     /** "Sony WH-1000XM5" (the maker once). */
     val headphones: String? get() = io.github.langkurst.ruru.dsp.EqProfile.madeOnText(maker, model)
@@ -92,8 +95,8 @@ data class LibraryQuery(
     val cursor: String? = null,
     /** One tag slug. */
     val tag: String? = null,
-    /** One uploader's public owner tag. */
-    val owner: String? = null,
+    /** A profile's id, for what the same person shared under the same nickname ("More from ..."). */
+    val from: String? = null,
     /** Exactly these profiles (the Saved list). When set, nothing else is sent: the library ignores the other filters. */
     val ids: List<String> = emptyList(),
 ) {
@@ -115,7 +118,7 @@ data class LibraryQuery(
         add("generation", generation)
         add("q", text)
         add("tag", tag?.takeIf { it in LibraryTags.ALL })
-        add("owner", owner?.takeIf { LibraryClient.ownerLike.matches(it) })
+        add("from", from?.takeIf { LibraryClient.idLike.matches(it) })
         parts += "sort=${sort.wire}"
         parts += "limit=${limit.coerceIn(1, LibraryClient.MAX_PAGE_SIZE)}"
         add("cursor", cursor)
@@ -123,8 +126,15 @@ data class LibraryQuery(
     }
 }
 
-/** The four sort tabs. [wire] is what the library is sent (the old apps' `votes` is the same as `top`). */
-enum class LibrarySort(val wire: String) { TOP("top"), TRENDING("trending"), NEW("new"), WEEK("week") }
+/** The orders the library can sort by. [wire] is what it is sent (the old apps' `votes` is the same as `top`). */
+enum class LibrarySort(val wire: String) {
+    TOP("top"), TRENDING("trending"), NEW("new"), WEEK("week");
+
+    companion object {
+        /** The tabs the page shows. Trending and This week need more settings and votes than the library has, so they wait here until it does. */
+        val SHOWN = listOf(TOP, NEW)
+    }
+}
 
 /** The library's address book: asks it for profiles and sends votes and reports. Only a person's tap calls any of them. */
 interface LibraryApi {
@@ -252,7 +262,7 @@ object LibraryClient {
                 version = count(o["version"]),
                 versions = count(o["versions"]),
                 updatedAt = clean(o["updatedAt"], 40),
-                owner = clean(o["owner"], 64)?.lowercase()?.takeIf { ownerLike.matches(it) },
+                mark = clean(o["mark"], 64)?.lowercase()?.takeIf { markLike.matches(it) },
             )
         }
         val next = clean(root["next"], 200)
@@ -293,7 +303,7 @@ object LibraryClient {
     fun dateOf(iso: String?): String? = iso?.take(10)?.takeIf { dateLike.matches(it) }
 
     internal val idLike = Regex("[A-Za-z0-9_.:-]{1,80}")
-    internal val ownerLike = Regex("[0-9a-f]{32}")
+    internal val markLike = Regex("[0-9a-f]{32}")
     private val dateLike = Regex("\\d{4}-\\d{2}-\\d{2}")
 
     private fun codeOf(e: JsonElement?): String? {
@@ -349,7 +359,7 @@ object BrowseFilter {
 
     /**
      * The request for the sheet: the headphones' maker and model unless [allHeadphones], plus the person's search words, the [sort] and
-     * one [tag]. When [owner] is set the sheet shows that uploader's profiles for every headphone, so the narrowing is lifted.
+     * one [tag]. When [from] is set (a profile's id) the sheet shows what its uploader shared for every headphone, so the narrowing is lifted.
      */
     fun query(
         maker: String?,
@@ -359,9 +369,9 @@ object BrowseFilter {
         cursor: String? = null,
         sort: LibrarySort = LibrarySort.TOP,
         tag: String? = null,
-        owner: String? = null,
+        from: String? = null,
     ): LibraryQuery {
-        val narrow = !allHeadphones && owner == null
+        val narrow = !allHeadphones && from == null
         return LibraryQuery(
             maker = if (narrow) maker?.trim()?.ifEmpty { null } else null,
             model = if (narrow) modelFor(maker, model) else null,
@@ -369,7 +379,7 @@ object BrowseFilter {
             sort = sort,
             cursor = cursor,
             tag = tag,
-            owner = owner,
+            from = from,
         )
     }
 
@@ -382,8 +392,8 @@ object BrowseFilter {
      * [sort] and [tag], so the page can show them under the headphones' own. Null when the list is not narrowed (All headphones, one
      * uploader, or no headphones to narrow to), because those lists already hold them.
      */
-    fun generalQuery(maker: String?, model: String?, allHeadphones: Boolean, text: String, sort: LibrarySort = LibrarySort.TOP, tag: String? = null, owner: String? = null): LibraryQuery? {
-        if (allHeadphones || owner != null || !canNarrow(maker, model)) return null
+    fun generalQuery(maker: String?, model: String?, allHeadphones: Boolean, text: String, sort: LibrarySort = LibrarySort.TOP, tag: String? = null, from: String? = null): LibraryQuery? {
+        if (allHeadphones || from != null || !canNarrow(maker, model)) return null
         if (maker?.trim().equals(ANY_MAKER, ignoreCase = true)) return null
         return LibraryQuery(maker = ANY_MAKER, model = ANY_MODEL, text = text.trim().take(80).ifEmpty { null }, sort = sort, tag = tag)
     }
@@ -459,9 +469,11 @@ data class LibraryUi(
     val unvoteFailed: String? = null,
     val sort: LibrarySort = LibrarySort.TOP,
     val tag: String? = null,
-    /** The uploader the list is narrowed to ("More from ..."), with the name to show. */
-    val owner: String? = null,
-    val ownerName: String? = null,
+    /** The profile whose uploader the list is narrowed to ("More from ..."), with the nickname to show. */
+    val from: String? = null,
+    val fromName: String? = null,
+    /** The tags to offer: the ones on the settings in this list before a tag or search words narrowed it, or all of them when the list has more to load. */
+    val tagsHere: Set<String> = emptySet(),
     /** True while the Saved list is shown instead of the library. */
     val showSaved: Boolean = false,
     /** Saved profile ids, newest first. */
@@ -578,11 +590,12 @@ class LibraryModel(
     /** The person opened the Library page: ask the library (the only way it is ever asked). */
     fun open() {
         versionsEpoch++
+        tagsFrom = null
         val narrow = BrowseFilter.canNarrow(maker, model)
         set {
             it.copy(
                 open = true, search = "", allHeadphones = !narrow, loaded = emptyList(), loadedGeneral = emptyList(), next = null, failed = false, answered = false,
-                voteFailed = null, unvoteFailed = null, sort = LibrarySort.TOP, tag = null, owner = null, ownerName = null, showSaved = false,
+                voteFailed = null, unvoteFailed = null, sort = LibrarySort.TOP, tag = null, from = null, fromName = null, tagsHere = emptySet(), showSaved = false,
                 showHidden = false, notice = null, noticeId = null, versionLists = emptyMap(),
             )
         }
@@ -624,22 +637,22 @@ class LibraryModel(
         reload()
     }
 
-    /** "More from <name>": every profile of one uploader. [owner] is their public owner tag. */
-    fun setOwner(owner: String?, name: String? = null) {
-        val o = owner?.takeIf { LibraryClient.ownerLike.matches(it) }
-        set { it.copy(owner = o, ownerName = if (o != null) name else null, showSaved = if (o != null) false else it.showSaved) }
+    /** "More from <name>": what the person who shared the profile [id] shared under that nickname. */
+    fun setFrom(id: String?, name: String? = null) {
+        val f = id?.takeIf { LibraryClient.idLike.matches(it) }
+        set { it.copy(from = f, fromName = if (f != null) name else null, showSaved = if (f != null) false else it.showSaved) }
         reload()
     }
 
     /** Lifts the tag and the uploader (one ask). */
     fun clearFilters() {
-        set { it.copy(tag = null, owner = null, ownerName = null) }
+        set { it.copy(tag = null, from = null, fromName = null) }
         reload()
     }
 
     /** Shows the Saved list (the saved ids, asked for with `ids=`) or goes back to the library. */
     fun setShowSaved(on: Boolean) {
-        set { it.copy(showSaved = on, tag = if (on) null else it.tag, owner = if (on) null else it.owner, ownerName = if (on) null else it.ownerName) }
+        set { it.copy(showSaved = on, tag = if (on) null else it.tag, from = if (on) null else it.from, fromName = if (on) null else it.fromName) }
         reload()
     }
 
@@ -666,7 +679,8 @@ class LibraryModel(
                     val rows = freshVotes(page.profiles, sent)
                     val more = cur.copy(loadingMore = false, moreFailed = false, loadCount = cur.loadCount + 1, loaded = (cur.loaded + rows).distinctBy { p -> p.id })
                     // A server that answers with the cursor it was given would be asked again for ever: that is the end of the list.
-                    if (chunk != null) pruneSaved(more, chunk, rows) else more.copy(next = page.next?.takeIf { it != cursor })
+                    val next = page.next?.takeIf { it != cursor }
+                    if (chunk != null) pruneSaved(more, chunk, rows) else withTags(more.copy(next = next), next != null)
                 }
                 if (chunk != null) saveList(SAVED_KEY, current.value.saved, MAX_REMEMBERED)
             } catch (e: Exception) {
@@ -679,7 +693,7 @@ class LibraryModel(
 
     /** What is asked for in the library (the Saved list is asked for in chunks of the plan instead, see [savedChunk]). */
     private fun queryFor(ui: LibraryUi, cursor: String? = null): LibraryQuery =
-        BrowseFilter.query(maker, model, ui.allHeadphones, ui.search, cursor, ui.sort, ui.tag, ui.owner)
+        BrowseFilter.query(maker, model, ui.allHeadphones, ui.search, cursor, ui.sort, ui.tag, ui.from)
 
     /**
      * The library answered for [chunk]: every id that was asked for and did not come back (deleted, or hidden by the library) is dropped from the
@@ -692,6 +706,22 @@ class LibraryModel(
         val saved = ui.saved.filter { it !in gone }
         val more = savedChunk(ui.savedPlan, saved, chunk.end) != null
         return ui.copy(saved = saved, next = if (more) chunk.end.toString() else null)
+    }
+
+    /** Which list [LibraryUi.tagsHere] was read from: the connected headphones' own, or every pair's. */
+    private var tagsFrom: String? = null
+
+    /**
+     * [ui] with the tags its list holds. Only a list nothing else narrows can say that, and only once all of it is loaded ([more] is false);
+     * until then, and for a list that was first asked for with a tag or search words on, every tag is offered, so none that exists is left out.
+     */
+    private fun withTags(ui: LibraryUi, more: Boolean): LibraryUi {
+        if (ui.showSaved || ui.from != null) return ui
+        val list = if (ui.allHeadphones) "" else "$maker|$model"
+        val plain = ui.tag == null && ui.search.isBlank()
+        if (!plain && list == tagsFrom) return ui
+        tagsFrom = list.takeIf { plain }
+        return ui.copy(tagsHere = if (!plain || more) LibraryTags.ALL.toSet() else (ui.loaded + ui.loadedGeneral).flatMapTo(HashSet()) { it.tags })
     }
 
     /** The newest figure the library gave for an upvote or its removal beats a list answer that was asked for before that vote answer came. */
@@ -713,7 +743,7 @@ class LibraryModel(
         }
         val chunk = if (ui.showSaved) savedChunk(ui.saved, ui.saved, 0) else null
         // A list narrowed to the connected headphones also asks for the profiles made for any headphones, which the page draws as a second group.
-        val generalQuery = if (ui.showSaved) null else BrowseFilter.generalQuery(maker, model, ui.allHeadphones, ui.search, ui.sort, ui.tag, ui.owner)
+        val generalQuery = if (ui.showSaved) null else BrowseFilter.generalQuery(maker, model, ui.allHeadphones, ui.search, ui.sort, ui.tag, ui.from)
         set { it.copy(loading = true, failed = false, loadingMore = false, moreFailed = false, savedPlan = if (ui.showSaved) ui.saved else emptyList()) }
         job = scope.launch {
             try {
@@ -723,15 +753,15 @@ class LibraryModel(
                     val second = generalQuery?.let { q ->
                         async(start = CoroutineStart.UNDISPATCHED) {
                             try {
-                                api.list(q).profiles
+                                api.list(q)
                             } catch (e: kotlinx.coroutines.CancellationException) {
                                 throw e
                             } catch (e: Exception) {
-                                emptyList()
+                                null
                             }
                         }
                     }
-                    api.list(if (chunk != null) LibraryQuery(ids = chunk.asked) else queryFor(ui)) to (second?.await() ?: emptyList())
+                    api.list(if (chunk != null) LibraryQuery(ids = chunk.asked) else queryFor(ui)) to second?.await()
                 }
                 if (gen != generation) return@launch
                 set { cur ->
@@ -740,9 +770,11 @@ class LibraryModel(
                     val own = rows.mapTo(HashSet()) { it.id }
                     val loaded = cur.copy(
                         loading = false, failed = false, answered = true, loadCount = cur.loadCount + 1, loaded = rows, next = null,
-                        loadedGeneral = freshVotes(general, sent).filter { it.id !in own },
+                        loadedGeneral = freshVotes(general?.profiles ?: emptyList(), sent).filter { it.id !in own },
                     )
-                    if (chunk != null) pruneSaved(loaded, chunk, rows) else loaded.copy(next = page.next)
+                    // A second group that did not load, or has more of its own, leaves tags this list may hold unread.
+                    val more = page.next != null || (generalQuery != null && (general == null || general.next != null))
+                    if (chunk != null) pruneSaved(loaded, chunk, rows) else withTags(loaded.copy(next = page.next), more)
                 }
                 if (chunk != null) saveList(SAVED_KEY, current.value.saved, MAX_REMEMBERED)
             } catch (e: Exception) {
@@ -984,10 +1016,12 @@ class FakeLibraryApi(
             return LibraryPage(profiles.filter { it.id in wanted }.map(::shown), null)
         }
         val text = query.text?.lowercase()
+        // The real library knows who shared what. Here one nickname is one person.
+        val asker = query.from?.let { id -> profiles.firstOrNull { it.id == id && it.mark != null }?.name }
         val all = profiles
             .filter { BrowseFilter.matches(it, query.maker, query.model) }
             .filter { query.tag == null || query.tag in it.tags }
-            .filter { query.owner == null || it.owner == query.owner }
+            .filter { query.from == null || (asker != null && it.mark != null && it.name == asker) }
             .filter { query.sort != LibrarySort.WEEK || (it.createdAt ?: "") >= weekFrom }
             .filter { text == null || listOfNotNull(it.title, it.maker, it.model, it.note, it.credit, it.name).any { f -> f.lowercase().contains(text) } }
             .map(::shown)

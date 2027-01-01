@@ -121,6 +121,7 @@ import io.github.langkurst.ruru.ui.pages.LocalLibrary
 import io.github.langkurst.ruru.ui.pages.LocalProfilePrompter
 import io.github.langkurst.ruru.ui.pages.LibraryLinkCard
 import io.github.langkurst.ruru.ui.pages.LibraryPageHost
+import io.github.langkurst.ruru.ui.pages.LocalOpenEqualiser
 import io.github.langkurst.ruru.ui.pages.LocalOpenLibrary
 import io.github.langkurst.ruru.ui.pages.ProfilePromptOverlay
 import io.github.langkurst.ruru.ui.pages.profileIdentity
@@ -217,7 +218,7 @@ fun RuruScreen(
     }
     // The Library page is a row in the sidebar (or a card on the phone's Sound tab); the Equaliser page's link goes to it too.
     val openLibrary: (() -> Unit)? = if (library == null) null else model::openLibrary
-    CompositionLocalProvider(LocalOpenLibrary provides openLibrary, LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
+    CompositionLocalProvider(LocalOpenLibrary provides openLibrary, LocalOpenEqualiser provides (if (available.shows(DeskPage.Equaliser)) ({ model.page.value = DeskPage.Equaliser }) else null), LocalProEq provides proEq, LocalNight provides night, LocalSleep provides sleep, LocalBackup provides backup, LocalSystemKind provides available.system, LocalLibrary provides library, LocalProfilePrompter provides profiles, LocalFileDrop provides drops) {
     BoxWithConstraints(Modifier.fillMaxSize().background(c.night).then(modifier)) {
         if (maxWidth >= DeskMinWidth) {
             // A computer window: sidebar and pages, as in docs/DESIGN.md.

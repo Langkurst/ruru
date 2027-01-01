@@ -227,7 +227,7 @@ class LibraryTest {
         assertEquals(LibrarySort.NEW, q.sort)
         assertEquals("bass", q.tag)
         assertNull(BrowseFilter.generalQuery("Sony", "WH-1000XM5", allHeadphones = true, text = ""), "the whole library has them already")
-        assertNull(BrowseFilter.generalQuery("Sony", "WH-1000XM5", allHeadphones = false, text = "", owner = "abc"), "one uploader's list is theirs alone")
+        assertNull(BrowseFilter.generalQuery("Sony", "WH-1000XM5", allHeadphones = false, text = "", from = "abc"), "one uploader's list is theirs alone")
         assertNull(BrowseFilter.generalQuery(null, null, allHeadphones = false, text = ""), "with no headphones the list is not narrowed")
     }
 

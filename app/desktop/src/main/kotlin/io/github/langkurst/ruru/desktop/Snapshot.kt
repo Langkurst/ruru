@@ -327,7 +327,7 @@ fun main(args: Array<String>) {
                         step == "all" -> m.setAllHeadphones(true)
                         // add: the "Add this sound setting?" card for the first row, as pressing its Add gives it (the credit line is written out here).
                         step == "add" -> rows.firstOrNull()?.let { r -> prompter.proposeText(r.code, source = r.credit?.let { c -> io.github.langkurst.ruru.app.eq.measuredBy(c) }?.let { by -> "AutoEq, measured by $by" } ?: r.sharedBy?.let { by -> "Shared by $by" }, title = r.title) }
-                        step == "owner" -> m.setOwner(OWNER_SAM, "Sam")
+                        step == "owner" -> m.setFrom("b4", "Sam")
                     }
                 }
             }
@@ -411,9 +411,10 @@ private fun ImageComposeScene.press(words: String) {
     node.config.getOrNull(SemanticsActions.OnClick)?.action?.invoke()
 }
 
-/** Made-up uploaders: their public owner tags (32 hex characters each), as the library sends them. */
-private const val OWNER_AROHA = "3f9a1c0d7b2e4a65c8d1e0f3a4b5c6d7"
-private const val OWNER_SAM = "9c4e2b7a1d5f08364ae9c1b2d3e4f5a6"
+/** Made-up marks (32 hex characters each), as the library sends them: every profile has its own, even two from one person. */
+private const val MARK_AROHA = "3f9a1c0d7b2e4a65c8d1e0f3a4b5c6d7"
+private const val MARK_SAM = "9c4e2b7a1d5f08364ae9c1b2d3e4f5a6"
+private const val MARK_SAM_2 = "51d07be8a2c94f36b0e7d41c8f2a6935"
 
 /**
  * A made-up library: a few profiles for the Bose headphones the demo shows and a few for others, with nicknames, tags, a profile that
@@ -424,24 +425,24 @@ private fun sampleLibrary(): List<LibraryProfile> {
         EqProfile(name, RURU_VERSION, maker, model, EqProfileCurve.Parametric(preamp, bands.toList())).toCode()
     fun profile(
         id: String, title: String, maker: String, model: String, votes: Int, source: String, credit: String?, note: String?, code: String,
-        name: String? = null, tags: List<String> = emptyList(), version: Int = 1, versions: Int = 1, owner: String? = null, created: String = "2026-11-12",
-    ) = LibraryProfile(id, title, maker, model, null, note, votes, source, credit, code, created, name, tags, version, versions, created, owner)
+        name: String? = null, tags: List<String> = emptyList(), version: Int = 1, versions: Int = 1, mark: String? = null, created: String = "2026-11-12",
+    ) = LibraryProfile(id, title, maker, model, null, note, votes, source, credit, code, created, name, tags, version, versions, created, mark)
     return listOf(
         profile("b1", "Harman target", "Bose", "QuietComfort Ultra Headphones", 482, "autoeq", "oratory1990", "Closest to the Harman 2018 target.",
             code("Harman target", "Bose", "QuietComfort Ultra Headphones", -4.5, ParametricBand(80.0, 4.5, 0.7, FilterType.LOW_SHELF), ParametricBand(2800.0, 2.5, 1.5), ParametricBand(8000.0, -3.0, 2.0)),
             tags = listOf("neutral")),
         profile("b2", "Warm evening", "Bose", "QuietComfort Ultra Headphones", 213, "community", null, "Softer treble for late listening.",
             code("Warm evening", "Bose", "QuietComfort Ultra Headphones", -3.0, ParametricBand(100.0, 3.0, 0.8, FilterType.LOW_SHELF), ParametricBand(6000.0, -4.0, 1.2), ParametricBand(12000.0, -2.5, 0.7, FilterType.HIGH_SHELF)),
-            name = "Aroha", tags = listOf("warm", "vocals"), version = 3, versions = 3, owner = OWNER_AROHA, created = "2026-11-30"),
+            name = "Aroha", tags = listOf("warm", "vocals"), version = 3, versions = 3, mark = MARK_AROHA, created = "2026-11-30"),
         profile("b3", "Podcast clear", "Bose", "QuietComfort Ultra Headphones", 96, "community", null, null,
             code("Podcast clear", "Bose", "QuietComfort Ultra Headphones", -2.0, ParametricBand(150.0, -3.0, 0.9, FilterType.LOW_SHELF), ParametricBand(2500.0, 2.0, 1.1)),
             tags = listOf("podcasts")),
         profile("b4", "Bass, but tidy", "Bose", "QuietComfort Ultra Headphones", 58, "community", null, "Weight in the low end without the boom.",
             code("Bass, but tidy", "Bose", "QuietComfort Ultra Headphones", -4.0, ParametricBand(70.0, 5.0, 0.8, FilterType.LOW_SHELF), ParametricBand(250.0, -2.0, 1.0)),
-            name = "Sam", tags = listOf("bass", "gaming"), owner = OWNER_SAM, created = "2026-12-01"),
+            name = "Sam", tags = listOf("bass", "gaming"), mark = MARK_SAM, created = "2026-12-01"),
         profile("b5", "Far too much bass", "Bose", "QuietComfort Ultra Headphones", 4, "community", null, null,
             code("Far too much bass", "Bose", "QuietComfort Ultra Headphones", -8.0, ParametricBand(60.0, 9.0, 0.7, FilterType.LOW_SHELF)),
-            name = "Sam", tags = listOf("bass"), owner = OWNER_SAM, created = "2026-11-20"),
+            name = "Sam", tags = listOf("bass"), mark = MARK_SAM_2, created = "2026-11-20"),
         profile("s1", "Neutral", "Sony", "WH-1000XM5", 640, "autoeq", "oratory1990", null,
             code("Neutral", "Sony", "WH-1000XM5", -5.5, ParametricBand(60.0, 5.0, 0.7, FilterType.LOW_SHELF), ParametricBand(3500.0, 3.5, 1.6), ParametricBand(10000.0, -2.0, 0.7, FilterType.HIGH_SHELF)),
             tags = listOf("neutral")),

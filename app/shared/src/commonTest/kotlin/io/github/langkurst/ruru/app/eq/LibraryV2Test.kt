@@ -37,13 +37,13 @@ class LibraryV2Test {
     @AfterTest
     fun tearDown() = scope.cancel()
 
-    private val ownerA = "3f9a1c0d7b2e4a65c8d1e0f3a4b5c6d7"
-    private val ownerB = "9c4e2b7a1d5f08364ae9c1b2d3e4f5a6"
+    private val markA = "3f9a1c0d7b2e4a65c8d1e0f3a4b5c6d7"
+    private val markB = "9c4e2b7a1d5f08364ae9c1b2d3e4f5a6"
 
     private fun code(name: String) = EqProfile(name, "0.3.5", "Sony", "WH-1000XM5", EqProfileCurve.Parametric(-3.0, listOf(ParametricBand(100.0, 3.0, 0.7, FilterType.LOW_SHELF)))).toCode()
 
-    private fun entry(id: String, votes: Int = 4, owner: String? = null, tags: List<String> = emptyList(), created: String = "2026-11-01", name: String? = null) =
-        LibraryProfile(id, "T$id", "Sony", "WH-1000XM5", null, null, votes, "community", null, code(id), created, name, tags, 1, 1, created, owner)
+    private fun entry(id: String, votes: Int = 4, mark: String? = null, tags: List<String> = emptyList(), created: String = "2026-11-01", name: String? = null) =
+        LibraryProfile(id, "T$id", "Sony", "WH-1000XM5", null, null, votes, "community", null, code(id), created, name, tags, 1, 1, created, mark)
 
     private fun until(what: String, check: () -> Boolean) = runBlocking {
         withTimeout(10_000) { while (!check()) delay(5) }
@@ -68,13 +68,13 @@ class LibraryV2Test {
 
     @Test
     fun `the new list fields are read`() {
-        val p = LibraryClient.parsePage(json(item(",'name':'Aroha','tags':['warm','vocals'],'version':3,'versions':3,'updatedAt':'2026-12-01T10:00:00Z','owner':'$ownerA'")))!!.profiles.single()
+        val p = LibraryClient.parsePage(json(item(",'name':'Aroha','tags':['warm','vocals'],'version':3,'versions':3,'updatedAt':'2026-12-01T10:00:00Z','mark':'$markA'")))!!.profiles.single()
         assertEquals("Aroha", p.name)
         assertEquals(listOf("warm", "vocals"), p.tags)
         assertEquals(3, p.version)
         assertEquals(3, p.versions)
         assertEquals("2026-12-01T10:00:00Z", p.updatedAt)
-        assertEquals(ownerA, p.owner)
+        assertEquals(markA, p.mark)
         assertEquals("Aroha", p.sharedBy)
     }
 
@@ -85,7 +85,7 @@ class LibraryV2Test {
         assertEquals(emptyList(), p.tags)
         assertEquals(1, p.version)
         assertEquals(1, p.versions)
-        assertNull(p.owner)
+        assertNull(p.mark)
         assertNull(p.updatedAt)
     }
 
@@ -93,22 +93,22 @@ class LibraryV2Test {
     fun `hostile new fields are cleaned and never break the row`() {
         val long = "N".repeat(200)
         val p = LibraryClient.parsePage(
-            json(item(",'name':'$long','tags':['warm','WARM','rude word','bass','vocals','gaming','films'],'version':'x','versions':-5,'owner':'not-an-owner','updatedAt':5")),
+            json(item(",'name':'$long','tags':['warm','WARM','rude word','bass','vocals','gaming','films'],'version':'x','versions':-5,'mark':'not-a-mark','updatedAt':5")),
         )!!.profiles.single()
         assertEquals(32, p.name!!.length)
         // Only tags the app knows, each once, at most three: a free-text tag would have no translation.
         assertEquals(listOf("warm", "bass", "vocals"), p.tags)
         assertEquals(1, p.version)
         assertEquals(1, p.versions)
-        assertNull(p.owner)
+        assertNull(p.mark)
         assertNull(p.updatedAt)
-        // Tags that are not a list at all, and an owner of the wrong length, are just left out.
-        val q = LibraryClient.parsePage(json(item(",'tags':'bass','owner':'3f9a','version':50000")))!!.profiles.single()
+        // Tags that are not a list at all, and a mark of the wrong length, are just left out.
+        val q = LibraryClient.parsePage(json(item(",'tags':'bass','mark':'3f9a','version':50000")))!!.profiles.single()
         assertEquals(emptyList(), q.tags)
-        assertNull(q.owner)
+        assertNull(q.mark)
         assertEquals(9999, q.version)
-        // An AutoEq row has an empty owner.
-        assertNull(LibraryClient.parsePage(json(item(",'owner':''")))!!.profiles.single().owner)
+        // An AutoEq row has an empty mark.
+        assertNull(LibraryClient.parsePage(json(item(",'mark':''")))!!.profiles.single().mark)
     }
 
     @Test
@@ -131,12 +131,13 @@ class LibraryV2Test {
         assertEquals("sort=trending&limit=20", LibraryQuery(sort = LibrarySort.TRENDING).toQueryString())
         assertEquals("sort=week&limit=20", LibraryQuery(sort = LibrarySort.WEEK).toQueryString())
         assertEquals("sort=top&limit=20", LibraryQuery().toQueryString())
+        assertEquals(listOf(LibrarySort.TOP, LibrarySort.NEW), LibrarySort.SHOWN, "the page shows the two a small library can fill")
     }
 
     @Test
     fun `a tag and an uploader are sent, and only a valid one`() {
-        assertEquals("tag=bass&owner=$ownerA&sort=top&limit=20", LibraryQuery(tag = "bass", owner = ownerA).toQueryString())
-        assertEquals("sort=top&limit=20", LibraryQuery(tag = "free text", owner = "ABC").toQueryString())
+        assertEquals("tag=bass&from=p1&sort=top&limit=20", LibraryQuery(tag = "bass", from = "p1").toQueryString())
+        assertEquals("sort=top&limit=20", LibraryQuery(tag = "free text", from = "no id").toQueryString())
     }
 
     @Test
@@ -152,10 +153,10 @@ class LibraryV2Test {
 
     @Test
     fun `More from an uploader lifts the headphone narrowing, a tag and a sort ride along`() {
-        val q = BrowseFilter.query("Bose", "QuietComfort", allHeadphones = false, text = "", sort = LibrarySort.NEW, tag = "warm", owner = ownerA)
+        val q = BrowseFilter.query("Bose", "QuietComfort", allHeadphones = false, text = "", sort = LibrarySort.NEW, tag = "warm", from = "p1")
         assertNull(q.maker)
         assertNull(q.model)
-        assertEquals(ownerA, q.owner)
+        assertEquals("p1", q.from)
         assertEquals("warm", q.tag)
         assertEquals(LibrarySort.NEW, q.sort)
         assertEquals("Bose", BrowseFilter.query("Bose", "QuietComfort", false, "").maker)
@@ -384,7 +385,7 @@ class LibraryV2Test {
 
     @Test
     fun `a sort tab, a tag and More from an uploader each ask the library, and opening starts clean`() {
-        val inner = FakeLibraryApi(listOf(entry("a", owner = ownerA, tags = listOf("bass"), name = "Aroha"), entry("b", owner = ownerB, tags = listOf("warm"))))
+        val inner = FakeLibraryApi(listOf(entry("a", mark = markA, tags = listOf("bass"), name = "Aroha"), entry("b", mark = markB, tags = listOf("warm"), name = "Sam")))
         val m = model(inner).opened(2)
         m.setSort(LibrarySort.NEW)
         until("sorted") { inner.asked.last().sort == LibrarySort.NEW && !m.ui.value.loading }
@@ -398,16 +399,42 @@ class LibraryV2Test {
         assertEquals(LibrarySort.NEW, inner.asked.last().sort, "the tab is kept")
         m.setTag("free text")
         until("untagged") { inner.asked.last().tag == null && !m.ui.value.loading }
-        m.setOwner(ownerB, "Sam")
-        until("owner") { inner.asked.last().owner == ownerB && !m.ui.value.loading }
+        m.setFrom("b", "Sam")
+        until("owner") { inner.asked.last().from == "b" && !m.ui.value.loading }
         assertEquals(listOf("b"), m.ui.value.profiles.map { it.id })
-        assertEquals("Sam", m.ui.value.ownerName)
+        assertEquals("Sam", m.ui.value.fromName)
         m.clearFilters()
-        until("cleared") { inner.asked.last().owner == null && m.ui.value.owner == null && !m.ui.value.loading }
+        until("cleared") { inner.asked.last().from == null && m.ui.value.from == null && !m.ui.value.loading }
         m.setTag("warm"); until("t2") { m.ui.value.tag == "warm" && !m.ui.value.loading }
         m.close(); m.open()
-        until("fresh") { m.ui.value.answered && m.ui.value.tag == null && m.ui.value.sort == LibrarySort.TOP && m.ui.value.owner == null }
+        until("fresh") { m.ui.value.answered && m.ui.value.tag == null && m.ui.value.sort == LibrarySort.TOP && m.ui.value.from == null }
         assertEquals("top", inner.asked.last().sort.wire)
+    }
+
+    @Test
+    fun `only the tags in the list are offered, and every tag while some of it is not loaded`() {
+        val sony = listOf(entry("a", tags = listOf("bass")), entry("b", tags = listOf("warm", "metal")))
+        val other = entry("c", tags = listOf("gaming")).copy(maker = "Bose", model = "QuietComfort 45")
+        val general = entry("g", tags = listOf("vocals")).copy(maker = "Any", model = "All headphones")
+        val m = model(FakeLibraryApi(sony + other + general)).also { it.setHeadphones("Sony", "WH-1000XM5") }.opened(2)
+        assertEquals(setOf("bass", "warm", "metal", "vocals"), m.ui.value.tagsHere, "both groups of the narrowed list count, and no other headphones")
+        // A tag or search words leave the offer as it was: the other tags are still one press away.
+        m.setTag("bass")
+        until("tagged") { m.ui.value.profiles.size == 1 && !m.ui.value.loading }
+        assertEquals(setOf("bass", "warm", "metal", "vocals"), m.ui.value.tagsHere)
+        // Another list first seen through a tag may hold any of them.
+        m.setAllHeadphones(true)
+        until("all, tagged") { m.ui.value.allHeadphones && !m.ui.value.loading }
+        assertEquals(LibraryTags.ALL.toSet(), m.ui.value.tagsHere)
+        m.setTag(null)
+        until("all") { m.ui.value.profiles.size == 4 && !m.ui.value.loading }
+        assertEquals(setOf("bass", "warm", "metal", "vocals", "gaming"), m.ui.value.tagsHere)
+        // More to load: every tag, until the last page is in.
+        val long = model(FakeLibraryApi((1..25).map { entry("r%02d".format(it), votes = 100 - it, tags = if (it == 25) listOf("disco") else emptyList()) })).opened(20)
+        assertEquals(LibraryTags.ALL.toSet(), long.ui.value.tagsHere)
+        long.loadMore()
+        until("the rest") { long.ui.value.profiles.size == 25 }
+        assertEquals(setOf("disco"), long.ui.value.tagsHere)
     }
 
     @Test
@@ -439,16 +466,16 @@ class LibraryV2Test {
     // ---- the stand-in library
 
     @Test
-    fun `the stand-in library answers the way the real one does for week, trending, tags, owners and ids`() = runBlocking {
+    fun `the stand-in library answers the way the real one does for week, trending, tags, one person and ids`() = runBlocking {
         val api = FakeLibraryApi(
-            listOf(entry("old", 50, created = "2026-10-01"), entry("fresh", 5, created = "2026-12-01", tags = listOf("bass")), entry("fresher", 9, created = "2026-12-02", owner = ownerA)),
+            listOf(entry("old", 50, created = "2026-10-01"), entry("fresh", 5, created = "2026-12-01", tags = listOf("bass")), entry("fresher", 9, created = "2026-12-02", mark = markA, name = "Aroha")),
             weekFrom = "2026-11-26",
         )
         assertEquals(listOf("fresher", "fresh"), api.list(LibraryQuery(sort = LibrarySort.WEEK)).profiles.map { it.id })
         assertEquals(listOf("old", "fresher", "fresh"), api.list(LibraryQuery(sort = LibrarySort.TRENDING)).profiles.map { it.id })
         assertEquals(listOf("fresher", "fresh", "old"), api.list(LibraryQuery(sort = LibrarySort.NEW)).profiles.map { it.id })
         assertEquals(listOf("fresh"), api.list(LibraryQuery(tag = "bass")).profiles.map { it.id })
-        assertEquals(listOf("fresher"), api.list(LibraryQuery(owner = ownerA)).profiles.map { it.id })
+        assertEquals(listOf("fresher"), api.list(LibraryQuery(from = "fresher")).profiles.map { it.id })
         assertEquals(setOf("old", "fresh"), api.list(LibraryQuery(ids = listOf("old", "fresh", "nope"))).profiles.map { it.id }.toSet())
         // Votes are kept per install, so a vote and taking it back give the figures the real library would.
         assertEquals(10, api.vote("fresher", "i1"))

@@ -42,6 +42,15 @@ class LibraryOwnerTest {
     }
 
     @Test
+    fun `the mark of a setting is the value the server computes, and no two are alike`() {
+        // The same values are in the server's test (library/tests/community.test.mjs).
+        val tag = "6312a15e4c9a121713378c308e766213"
+        assertEquals("84a5ad93c82de2386d71072c7558d2fa", OwnerKeys.markFor(tag, "0123456789ab"))
+        assertEquals("0506d6f0a68ced01e8bb3420995300c1", OwnerKeys.markFor(tag, "ba9876543210"))
+        assertNotEquals(OwnerKeys.markFor(tag, "0123456789ab"), OwnerKeys.markFor(tag.reversed(), "0123456789ab"), "another person's mark is another one")
+    }
+
+    @Test
     fun `a new key is 32 random bytes as 43 characters of base64url with no padding`() {
         val key = OwnerKeys.newKey { ByteArray(it) { 0xFF.toByte() } }
         assertEquals("_".repeat(42) + "8", key)
