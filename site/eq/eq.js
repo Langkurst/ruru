@@ -20,11 +20,24 @@ function fillSelect(select, values, keep) {
   select.disabled = values.length === 0;
 }
 
-function fillTags(keep) {
-  const first = fTag.options[0];
-  fTag.replaceChildren(first, ...[[t('js.tags.sound'), SOUND_TAGS], [t('js.tags.music'), MUSIC_TAGS]].map(([label, list]) => h('optgroup', { label }, list.map((v) => h('option', { value: v }, tagName(v))))));
-  fTag.value = TAGS.includes(keep) ? keep : '';
+/** Only the tags in [list] are offered: a tag nothing in the library has would only open an empty page. */
+function fillTags(keep, list) {
+  const first = fTag.options[0], has = (v) => list.includes(v);
+  const groups = [[t('js.tags.sound'), SOUND_TAGS.filter(has)], [t('js.tags.music'), MUSIC_TAGS.filter(has)]].filter(([, tags]) => tags.length);
+  fTag.replaceChildren(first, ...groups.map(([label, tags]) => h('optgroup', { label }, tags.map((v) => h('option', { value: v }, tagName(v))))));
+  fTag.value = has(keep) ? keep : '';
+  for (const b of music) b.hidden = !has(b.dataset.music);
+  $('eq-music').hidden = music.every((b) => b.hidden);
+  $('f-tag-field').hidden = !groups.length;
   markMusic();
+}
+
+/** The tags of the whole library, learnt from a list with no filter that fits on one page. A longer or filtered list can't say, so it offers them all. */
+let tagsKnown = false;
+function learnTags(params, body, append) {
+  const whole = !append && !body.next && ![...params.keys()].some((k) => k !== 'sort') && sort !== 'week';
+  if (whole) { tagsKnown = true; fillTags('', TAGS.filter((x) => body.profiles.some((p) => (p.tags || []).includes(x)))); }
+  else if (!tagsKnown) { tagsKnown = true; fillTags(fTag.value, TAGS); }
 }
 
 /** The row of music buttons is the same choice as the Tag list, so the two always agree. */
@@ -55,7 +68,8 @@ function paramsNow() {
 
 function card(p) {
   const profile = parse(p.code);
-  const made = [p.maker, p.model, p.generation].filter(Boolean).join(' ');
+  // The general ones are filed under maker "Any", model "All headphones". They were made on no pair in particular, so they have no such line.
+  const made = p.maker === 'Any' && p.model === 'All headphones' ? '' : [p.maker, p.model, p.generation].filter(Boolean).join(' ');
   const countEl = h('span', { class: 'count' }, String(p.votes));
   const label = h('span', {}, voted.has(p.id) ? t('js.eq.upvoted') : t('js.eq.upvote'));
   const up = h('button', { type: 'button', class: 'file up', 'aria-pressed': voted.has(p.id) }, upIcon(voted.has(p.id)), label, countEl);
@@ -97,7 +111,7 @@ function card(p) {
   const note = h('p', { class: 'small eq-note' }, p.note || '');
   return h('li', { class: 'eq-card' },
     h('h3', {}, p.title),
-    h('p', { class: 'small eq-made' }, made),
+    made ? h('p', { class: 'small eq-made' }, made) : null,
     curveSvg(p.code, 160, 48),
     p.tags && p.tags.length ? h('p', { class: 'eq-tags' }, p.tags.map((x) => h('span', { class: 'tag' }, tagName(x)))) : null,
     h('p', { class: 'small eq-source' }, sourceParts(p, t).map((x) => (x.href ? h('a', { href: x.href, rel: 'noopener' }, x.text) : x.text))),
@@ -115,6 +129,7 @@ async function load(append) {
   const r = await api('/api/library?' + q.toString()).catch(() => ({ ok: false }));
   if (mine !== ticket) return;
   if (!r.ok) { statusEl.textContent = t('js.eq.error'); statusEl.hidden = false; return; }
+  learnTags(params, r.body, append);
   if (!append) grid.replaceChildren();
   for (const p of r.body.profiles) grid.append(card(p));
   next = r.body.next;
@@ -168,7 +183,8 @@ window.addEventListener('hashchange', () => { const id = wanted(); if (id) showO
     syncFilters({ model: want.get('model') || '', generation: want.get('generation') || '' });
     if (want.get('model') && fModel.value !== want.get('model')) syncFilters();
   }
-  fillTags(want.get('tag') || '');
+  // A link with a tag in it needs the tag in the list before the first load. Otherwise the first load says which tags there are.
+  if (TAGS.includes(want.get('tag'))) fillTags(want.get('tag'), TAGS);
   fQ.value = want.get('q') || '';
   setSort(want.get('sort') === 'votes' ? 'top' : want.get('sort')); // the old address ?sort=votes still works
   const id = wanted();

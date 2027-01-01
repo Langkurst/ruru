@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="en-NZ">
 <head>
-<title>Share an EQ profile | Ruru</title>
-<meta name="description" content="Share an equaliser profile with other Ruru users. It is checked for safe volume and appears in the library straight away.">
-<meta property="og:title" content="Share an EQ profile | Ruru">
-<meta property="og:description" content="Share an equaliser profile with other Ruru users. It is checked for safe volume and appears in the library straight away.">
+<title>Share a sound setting | Ruru</title>
+<meta name="description" content="Share a sound setting with other Ruru users. It is checked for safe volume and appears in the library straight away.">
+<meta property="og:title" content="Share a sound setting | Ruru">
+<meta property="og:description" content="Share a sound setting with other Ruru users. It is checked for safe volume and appears in the library straight away.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -51,10 +51,10 @@
  "eq.copied": "Copied",
  "eq.download": "Download file",
  "eq.sourceAutoeq": "From AutoEq",
- "eq.sourceCommunity": "Shared by the community",
+ "eq.sourceCommunity": "Shared without a name",
  "eq.credit": "Credit: {credit}",
  "eq.votes": "Upvotes: {n}",
- "eq.empty": "No profiles match yet.",
+ "eq.empty": "No sound settings match yet.",
  "eq.error": "The library could not be reached. Please try again later.",
  "eq.curve": "Curve preview",
  "eq.voteError": "Your upvote could not be counted. Please try again later.",
@@ -63,8 +63,8 @@
  "eq.version": "Version {n}",
  "eq.shareLink": "Copy link",
  "eq.linkCopied": "Link copied",
- "eq.notFound": "That profile is not in the library any more.",
- "eq.showAll": "Show all profiles",
+ "eq.notFound": "That sound setting is not in the library any more.",
+ "eq.showAll": "Show all sound settings",
  "eq.takeBack": "Take back your upvote",
  "tag.other": "Other",
  "tags.sound": "Sound",
@@ -78,10 +78,9 @@
  "tag.films": "Films",
  "tag.podcasts": "Podcasts",
  "share.peak": "Loudest point after the preamp: {peak} dB",
- "share.errCode": "That is not a valid Ruru profile code.",
+ "share.errCode": "That is not a valid Ruru code.",
  "share.errPeak": "That curve is louder than 0 dB after its preamp. Lower the preamp in Ruru and try again.",
- "share.errDevice": "Only Pro EQ profiles can be shared here, not the headphones' own bass, mid and treble.",
- "share.errEmpty": "That profile has no bands switched on.",
+ "share.errEmpty": "That sound setting does not change anything, so there is nothing to share.",
  "share.errFields": "Please fill in the title, the headphone maker and the model.",
  "share.errTurnstile": "Please finish the check first.",
  "share.errTurnstileFailed": "The check did not pass. Please try again.",
@@ -89,7 +88,7 @@
  "share.errWords": "Please keep it friendly. Some of that wording is not allowed.",
  "share.errLinks": "Please leave out links and web addresses.",
  "share.errDup": "That curve is already in the library.",
- "share.errBusy": "Too many profiles are waiting. Please try again in a few days.",
+ "share.errBusy": "Too many sound settings are waiting. Please try again in a few days.",
  "share.held": "Thanks, it will appear once it has been looked at.",
  "share.errGeneric": "That did not work. Please try again later.",
  "share.sending": "Sending"
@@ -130,21 +129,21 @@
 
 <main id="top">
   <section class="eq-intro">
-    <h1>Share a profile</h1>
-    <p>Your profile stays in your browser until you press Submit. After that it is checked and, if it passes, other people can see it straight away.</p>
+    <h1>Share a sound setting</h1>
+    <p>Your sound setting stays in your browser until you press Submit. After that it is checked and, if it passes, other people can see it straight away.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
     <h2 id="share-thanks">Thanks, it is in the library now.</h2>
     <p>You can change it or add a new version later from Ruru. If people report it, it is hidden until it has been looked at.</p>
-    <div class="actions"><a class="button" id="share-view" href="/eq/" hidden>See your profile</a><a class="button" href="/eq/">Back to the library</a></div>
+    <div class="actions"><a class="button" id="share-view" href="/eq/" hidden>See your sound setting</a><a class="button" href="/eq/">Back to the library</a></div>
   </section>
 
   <section id="share-form-wrap">
     <div id="share-paste" class="field wide" hidden>
-      <label for="s-code">Profile code</label>
+      <label for="s-code">Sound setting code</label>
       <textarea id="s-code" rows="3" spellcheck="false" autocomplete="off" placeholder="RURU-EQ1:..."></textarea>
-      <p class="small">In Ruru's Pro EQ, copy a profile's code and paste it here.</p>
+      <p class="small">On Ruru's Equaliser page, press Copy code, then paste it here.</p>
     </div>
 
     <p id="share-problem" class="problem" role="alert" hidden></p>
@@ -158,11 +157,11 @@
       <div class="field"><label for="s-maker">Headphone maker</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Headphone model</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generation (optional)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
-      <div class="field wide"><label for="s-name">Nickname (optional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Shown next to your profile. Leave it empty to share without a name.</p></div>
+      <div class="field wide"><label for="s-name">Nickname (optional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Shown next to your sound setting. Leave it empty to share without a name.</p></div>
       <fieldset class="field wide tags"><legend>Tags (up to three)</legend><div id="s-tags"></div></fieldset>
       <div class="field wide"><label for="s-note">Note (optional)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Shared profiles are public. They carry your nickname if you type one, and nothing else about you.</p>
+      <p class="small wide">Shared sound settings are public. They carry your nickname if you type one, and nothing else about you.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Submit</button></div>
     </form>
   </section>

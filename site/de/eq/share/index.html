@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="de">
 <head>
-<title>EQ-Profil teilen | Ruru</title>
-<meta name="description" content="Teilen Sie ein Equalizer-Profil mit anderen Ruru-Nutzern. Es wird auf sichere Lautstärke geprüft und erscheint sofort in der Bibliothek.">
-<meta property="og:title" content="EQ-Profil teilen | Ruru">
-<meta property="og:description" content="Teilen Sie ein Equalizer-Profil mit anderen Ruru-Nutzern. Es wird auf sichere Lautstärke geprüft und erscheint sofort in der Bibliothek.">
+<title>Klangeinstellung teilen | Ruru</title>
+<meta name="description" content="Teilen Sie eine Klangeinstellung mit anderen Ruru-Nutzern. Sie wird auf sichere Lautstärke geprüft und erscheint sofort in der Bibliothek.">
+<meta property="og:title" content="Klangeinstellung teilen | Ruru">
+<meta property="og:description" content="Teilen Sie eine Klangeinstellung mit anderen Ruru-Nutzern. Sie wird auf sichere Lautstärke geprüft und erscheint sofort in der Bibliothek.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/de/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -51,10 +51,10 @@
  "eq.copied": "Kopiert",
  "eq.download": "Datei herunterladen",
  "eq.sourceAutoeq": "Von AutoEq",
- "eq.sourceCommunity": "Von der Community geteilt",
+ "eq.sourceCommunity": "Ohne Namen geteilt",
  "eq.credit": "Quelle: {credit}",
  "eq.votes": "Upvotes: {n}",
- "eq.empty": "Noch keine passenden Profile.",
+ "eq.empty": "Noch keine passenden Klangeinstellungen.",
  "eq.error": "Die Bibliothek ist nicht erreichbar. Bitte versuchen Sie es später noch einmal.",
  "eq.curve": "Kurvenvorschau",
  "eq.voteError": "Ihr Upvote konnte nicht gezählt werden. Bitte versuchen Sie es später noch einmal.",
@@ -63,8 +63,8 @@
  "eq.version": "Version {n}",
  "eq.shareLink": "Link kopieren",
  "eq.linkCopied": "Link kopiert",
- "eq.notFound": "Dieses Profil ist nicht mehr in der Bibliothek.",
- "eq.showAll": "Alle Profile anzeigen",
+ "eq.notFound": "Diese Klangeinstellung ist nicht mehr in der Bibliothek.",
+ "eq.showAll": "Alle Klangeinstellungen anzeigen",
  "eq.takeBack": "Upvote zurücknehmen",
  "tag.other": "Andere",
  "tags.sound": "Klang",
@@ -78,10 +78,9 @@
  "tag.films": "Filme",
  "tag.podcasts": "Podcasts",
  "share.peak": "Lauteste Stelle nach dem Vorverstärker: {peak} dB",
- "share.errCode": "Das ist kein gültiger Ruru-Profilcode.",
+ "share.errCode": "Das ist kein gültiger Ruru-Code.",
  "share.errPeak": "Diese Kurve ist nach ihrem Vorverstärker lauter als 0 dB. Senken Sie den Vorverstärker in Ruru und versuchen Sie es erneut.",
- "share.errDevice": "Hier können nur Pro-EQ-Profile geteilt werden, nicht die eigenen Bass-, Mitten- und Höhenwerte der Kopfhörer.",
- "share.errEmpty": "Bei diesem Profil ist kein Band eingeschaltet.",
+ "share.errEmpty": "Diese Klangeinstellung ändert nichts, es gibt also nichts zu teilen.",
  "share.errFields": "Bitte füllen Sie Titel, Kopfhörer-Hersteller und Modell aus.",
  "share.errTurnstile": "Bitte schließen Sie zuerst die Prüfung ab.",
  "share.errTurnstileFailed": "Die Prüfung wurde nicht bestanden. Bitte versuchen Sie es erneut.",
@@ -89,7 +88,7 @@
  "share.errWords": "Bitte bleiben Sie freundlich. Ein Teil dieser Wörter ist nicht erlaubt.",
  "share.errLinks": "Bitte lassen Sie Links und Webadressen weg.",
  "share.errDup": "Diese Kurve ist schon in der Bibliothek.",
- "share.errBusy": "Zu viele Profile warten. Bitte versuchen Sie es in ein paar Tagen noch einmal.",
+ "share.errBusy": "Zu viele Klangeinstellungen warten. Bitte versuchen Sie es in ein paar Tagen noch einmal.",
  "share.held": "Danke, es erscheint, sobald es geprüft wurde.",
  "share.errGeneric": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.",
  "share.sending": "Wird gesendet"
@@ -130,21 +129,21 @@
 
 <main id="top">
   <section class="eq-intro">
-    <h1>Profil teilen</h1>
-    <p>Ihr Profil bleibt in Ihrem Browser, bis Sie auf Absenden drücken. Danach wird es geprüft und, wenn es besteht, können andere es sofort sehen.</p>
+    <h1>Klangeinstellung teilen</h1>
+    <p>Ihre Klangeinstellung bleibt in Ihrem Browser, bis Sie auf Absenden drücken. Danach wird sie geprüft und, wenn sie besteht, können andere sie sofort sehen.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
     <h2 id="share-thanks">Danke, es ist jetzt in der Bibliothek.</h2>
     <p>Sie können es später in Ruru ändern oder eine neue Version hinzufügen. Wenn andere es melden, wird es ausgeblendet, bis es geprüft wurde.</p>
-    <div class="actions"><a class="button" id="share-view" href="/de/eq/" hidden>Ihr Profil ansehen</a><a class="button" href="/de/eq/">Zurück zur Bibliothek</a></div>
+    <div class="actions"><a class="button" id="share-view" href="/de/eq/" hidden>Ihre Klangeinstellung ansehen</a><a class="button" href="/de/eq/">Zurück zur Bibliothek</a></div>
   </section>
 
   <section id="share-form-wrap">
     <div id="share-paste" class="field wide" hidden>
-      <label for="s-code">Profilcode</label>
+      <label for="s-code">Code der Klangeinstellung</label>
       <textarea id="s-code" rows="3" spellcheck="false" autocomplete="off" placeholder="RURU-EQ1:..."></textarea>
-      <p class="small">Kopieren Sie im Pro-EQ von Ruru den Code eines Profils und fügen Sie ihn hier ein.</p>
+      <p class="small">Drücken Sie in Ruru auf der Seite Equalizer auf „Code kopieren“ und fügen Sie den Code hier ein.</p>
     </div>
 
     <p id="share-problem" class="problem" role="alert" hidden></p>
@@ -158,11 +157,11 @@
       <div class="field"><label for="s-maker">Kopfhörer-Hersteller</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Kopfhörer-Modell</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generation (optional)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
-      <div class="field wide"><label for="s-name">Spitzname (optional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Wird neben Ihrem Profil angezeigt. Lassen Sie das Feld leer, um ohne Namen zu teilen.</p></div>
+      <div class="field wide"><label for="s-name">Spitzname (optional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Wird neben Ihrer Klangeinstellung angezeigt. Lassen Sie das Feld leer, um ohne Namen zu teilen.</p></div>
       <fieldset class="field wide tags"><legend>Schlagwörter (bis zu drei)</legend><div id="s-tags"></div></fieldset>
       <div class="field wide"><label for="s-note">Notiz (optional)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Geteilte Profile sind öffentlich. Sie tragen Ihren Spitznamen, falls Sie einen eingeben, und nichts sonst über Sie.</p>
+      <p class="small wide">Geteilte Klangeinstellungen sind öffentlich. Sie tragen Ihren Spitznamen, falls Sie einen eingeben, und nichts sonst über Sie.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Absenden</button></div>
     </form>
   </section>
