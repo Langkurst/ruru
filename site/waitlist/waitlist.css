@@ -25,6 +25,7 @@ h2{font-size:clamp(32px,3.7vw,54px);line-height:1.08}
 .pair{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:32px 72px;align-items:center}
 .say>p{margin:20px 0 32px;font-size:18px;line-height:28px;color:var(--smoke)}
 .pair ul{padding:0;list-style:none}.pair li{padding:16px 0;border-top:1px solid #2c292a;font-size:19px;line-height:27px}
+.say h3{margin:36px 0 12px;font:600 18px/26px var(--text)}.say h3+ul li{padding:10px 0;color:var(--smoke);font-size:17px;line-height:25px}.say .chat{margin:24px 0 0}.say .chat a{color:#fff;text-decoration:underline;text-decoration-color:var(--ember);text-decoration-thickness:2px;text-underline-offset:4px}
 .shot{margin:0}.shot div{height:clamp(320px,40vw,520px);padding:44px 0 0 44px;border-radius:27px;overflow:hidden;background:var(--hatch),var(--ember)}
 .shot img{display:block;width:auto;height:118%;max-width:none;border-radius:12px;box-shadow:0 34px 70px #3d0c00b0}
 /* The form */

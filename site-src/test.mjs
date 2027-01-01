@@ -90,7 +90,7 @@ const pages = ['index.html', ...BUILT.map((c) => `${c}/index.html`)];
 for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
-  check(`${rel}: 2 feature panels with 22 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 22, `ticks ${ticks}`);
+  check(`${rel}: 2 feature panels with 23 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 23, `ticks ${ticks}`);
   check(`${rel}: the dial and the pictures of the app have a size and words for people who can't see them`, /<img src="\/?img\/night\/r7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && ['sound-1280', 'phone-402', 'library-1280'].every((n) => new RegExp(`<img src="\\/?img\\/app\\/${n}\\.webp"[^>]*width="\\d+" height="\\d+"[^>]*alt="[^"]+"`).test(html)));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }

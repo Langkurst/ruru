@@ -5,7 +5,7 @@ const CHAT='';
 // The bronze, silver and gold question after joining (packages.js). Set this to false to switch it off.
 const PACKS=true;
 if(PACKS){document.head.append(Object.assign(document.createElement('link'),{rel:'stylesheet',href:'/waitlist/packages.css'}));document.querySelectorAll('.pk').forEach(e=>e.hidden=false)}
-if(CHAT){const c=document.querySelector('.chat');c.querySelector('a').href=CHAT;c.hidden=false}
+if(CHAT)document.querySelectorAll('.chat').forEach(c=>{c.querySelector('a').href=CHAT;c.hidden=false})
 const $=s=>document.querySelector(s),E='cubic-bezier(.116,.418,.13,.98)',CALM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('h1').innerHTML=$('h1').textContent.split(' ').map(w=>`<span aria-hidden="true">${[...w].map(c=>`<i>${c}</i>`).join('')}</span>`).join(' ');
 document.querySelectorAll('.o').forEach(o=>o.innerHTML=o.textContent.split('|').map((t,i)=>`<label><input type="radio" name="${o.dataset.n}" id="${o.dataset.n}${i}" value="${t}">${t}</label>`).join(''));
