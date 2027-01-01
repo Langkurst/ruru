@@ -21,7 +21,7 @@
     windows: { asset: "exe" },
     mac: { asset: "dmg" },
     android: { asset: "apk" },
-    ios: {},
+    ios: { page: "/waitlist/" },   // the iPhone file needs a sideloading tool and is untried, so it stays in the list below
     linux: {}
   };
 
@@ -181,6 +181,7 @@
 
     showUpdateNotice(readHaveVersion(), tag);
 
+    if (system === "ios") return;   // initIphone has set the big button
     var hero = document.getElementById("hero-button");
     var heroSystem = HERO[system] ? system : "windows";   // unsure which system it is: offer Windows
     var choice = HERO[heroSystem];
@@ -189,6 +190,16 @@
       if (choice.asset && urls[choice.asset]) hero.href = urls[choice.asset];
       else hero.setAttribute("href", "#files");
     }
+  }
+
+  // On an iPhone the big button is the waiting list, with a line saying where Ruru has been tested.
+  function initIphone() {
+    var hero = document.getElementById("hero-button");
+    if (!hero || !S["hero.ios"]) return;
+    hero.textContent = S["hero.ios"];
+    hero.href = HERO.ios.page;
+    var note = document.getElementById("ios-note");
+    if (note) note.hidden = false;
   }
 
   // The language menu: go to that language's page and remember the choice (build.mjs writes the options).
@@ -216,6 +227,7 @@
     initLanguageMenu();
     var system = detectSystem();
     markSystem(system);
+    if (system === "ios") initIphone();
     markBusy();
     showStars();
     // Only the download page has anything to fill in.

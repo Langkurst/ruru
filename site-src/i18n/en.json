@@ -20,6 +20,7 @@
   "intro.join": "Join the waiting list",
   "intro.news": "You don't need the waiting list to download Ruru. It's for news about what I add next.",
   "intro.tested": "Tested with the Bose QC Ultra Headphones (1st Gen) on Windows. Other headphones and other systems are experimental.",
+  "dl.iosNote": "Ruru is tested on a Windows computer. The iPhone file is further down, but nobody has tried it on a real iPhone yet.",
   "version.link": "<a>The latest version is on GitHub.</a>",
   "hero.alt": "A noise dial inside a ring of orange lights, turned to 7",
   "hero.play": "Play the noise",
@@ -71,6 +72,7 @@
   "how.step1": "Close your headphones' own app, such as the Bose app. Only one app can talk to the headphones at a time.",
   "how.step2": "Connect your headphones by Bluetooth, the way you always do.",
   "how.step3": "Open Ruru. It finds your headphones and shows their settings.",
+  "how.other": "With wired headphones, or a pair Ruru can't find, open the Library on Windows and press Open the equaliser. You set up a free program called Equalizer APO there once, and then each sound setting gets a play button.",
 
   "feat.title": "What Ruru does now",
   "feat.g1": "Headphone settings",
@@ -138,7 +140,7 @@
   "sup.l2": "Experimental: built from published research and tried on a simulated headset, not on the real headphones yet. Something may be off.",
   "sup.l3": "Battery only: Ruru shows the battery and changes nothing.",
   "sup.l4": "Not possible: an iPhone app can't reach Sony, Sennheiser, Soundcore or Skullcandy headphones, and Apple doesn't let a Mac or iPhone app read the battery of AirPods or Beats. Logitech headsets only work with a computer for now.",
-  "sup.soon": "If you already have the app and yours says Experimental, you can help change that. Open Tools and run the Headphones report. It changes nothing on your headphones and leaves out the Bluetooth address and serial number. You see the whole report before you choose to send it.",
+  "sup.soon": "If yours says Experimental, you can help change that. In Settings, open Tools and run the Headphones report. It changes nothing on your headphones and leaves out the Bluetooth address and serial number. You see the whole report before you choose to send it.",
 
   "hp.title": "Headphones",
   "hp.tested": "I've tested Ruru with the QC Ultra Headphones (1st Gen).",
@@ -199,7 +201,7 @@
   "js.hero.windows": "Download for Windows",
   "js.hero.mac": "Download for Mac",
   "js.hero.android": "Download for Android",
-  "js.hero.ios": "iPhone download",
+  "js.hero.ios": "Join the waiting list",
   "js.hero.linux": "Download for Linux",
   "js.version": "Version {version}, released {date}",
   "js.versionNoDate": "Version {version}",
