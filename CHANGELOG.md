@@ -22,7 +22,8 @@
 - Headphones with their own bass, mid and treble can play a setting without the full equaliser. Ruru says when that is only a close match.
 - On Windows, any headphones can play them through Equalizer APO, a free program, wired ones too. The page says so, and a button opens the Equaliser page,
   where you set it up.
-- You can upvote a setting and share your own. When nobody has shared one for your headphones yet, the list says so.
+- You can upvote a setting and share your own. Share mine sends what you're hearing, which is the full equaliser or your headphones' own bass, mid and
+  treble. When nobody has shared one for your headphones yet, the list says so.
 - The library gives the day a setting was shared, not the exact time. It doesn't say which settings came from the same person unless they use the same
   nickname. Yours are marked Yours.
 - A setting made from a measurement says who measured it.
