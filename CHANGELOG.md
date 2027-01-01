@@ -33,7 +33,14 @@
 - The five sound settings the Library started with now say "Starter from the app's maker".
 - "Try for 30 seconds" has gone from the menu at the end of each row, because the play button does the same thing.
 - The upvote button has an up arrow instead of the owl, and the owl has gone from the Library page.
-- On a phone the list starts much higher up the screen: Back is an arrow beside the title, and the sixteen tags are in two menus, Sound and Music.
+- On a phone the list starts much higher up the screen: Back is an arrow beside the title, and the tags are in two menus, Sound and Music.
+- A menu only has the tags that settings in the list have, and it isn't there when none do. The list sorts by Top or New. Trending and This week have gone, because
+  they were mostly empty.
+- On Windows, when your headphones can't play a sound setting by themselves, the page now says that Equalizer APO, a free program, lets any headphones play them,
+  wired ones too. A button opens the Equaliser page, where you set it up.
+- On a row you can play, Add has moved into the menu at the end, as "Add without playing it". Keep it does the same job once you've heard the setting.
+- The library gives the day a setting was shared, not the exact time. It no longer sends a tag that is the same on everything one person shared. "More from" a
+  person follows their nickname, so a setting shared without one leads nowhere. Yours are still marked Yours.
 - If nothing made for your headphones matches your search or tag, one button now looks through the settings made on every other pair.
 
 ### Equaliser
