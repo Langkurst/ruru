@@ -27,17 +27,16 @@
     <div class="field"><label for="f-maker">{{eq.maker}}</label><select id="f-maker"><option value="">{{eq.all}}</option></select></div>
     <div class="field"><label for="f-model">{{eq.model}}</label><select id="f-model" disabled><option value="">{{eq.all}}</option></select></div>
     <div class="field"><label for="f-generation">{{eq.generation}}</label><select id="f-generation" disabled><option value="">{{eq.all}}</option></select></div>
-    <div class="field"><label for="f-tag">{{eq.tag}}</label><select id="f-tag"><option value="">{{eq.all}}</option></select></div>
+    <div class="field" id="f-tag-field" hidden><label for="f-tag">{{eq.tag}}</label><select id="f-tag"><option value="">{{eq.all}}</option></select></div>
   </section>
 
+  <!-- The server can also sort by trending and this week. Those tabs come back when there are enough sound settings to fill them. -->
   <div class="eq-tabs" role="group" aria-label="{{eq.sort}}" id="eq-tabs">
     <button class="file tab" type="button" data-sort="top" aria-pressed="true">{{eq.tabTop}}</button>
-    <button class="file tab" type="button" data-sort="trending" aria-pressed="false">{{eq.tabTrending}}</button>
     <button class="file tab" type="button" data-sort="new" aria-pressed="false">{{eq.tabNew}}</button>
-    <button class="file tab" type="button" data-sort="week" aria-pressed="false">{{eq.tabWeek}}</button>
   </div>
 
-  <div class="eq-tabs eq-music" role="group" aria-labelledby="eq-music-name" id="eq-music">
+  <div class="eq-tabs eq-music" role="group" aria-labelledby="eq-music-name" id="eq-music" hidden>
     <span class="small" id="eq-music-name">{{js.tags.music}}</span>
     <button class="file tab" type="button" data-music="disco" aria-pressed="false">Disco</button>
     <button class="file tab" type="button" data-music="hardstyle" aria-pressed="false">Hardstyle</button>

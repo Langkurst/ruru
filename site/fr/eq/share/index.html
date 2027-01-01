@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<title>Partager un profil EQ | Ruru</title>
-<meta name="description" content="Partagez un profil d'égaliseur avec les autres utilisateurs de Ruru. Il est vérifié pour un volume sûr et apparaît tout de suite dans la bibliothèque.">
-<meta property="og:title" content="Partager un profil EQ | Ruru">
-<meta property="og:description" content="Partagez un profil d'égaliseur avec les autres utilisateurs de Ruru. Il est vérifié pour un volume sûr et apparaît tout de suite dans la bibliothèque.">
+<title>Partager un réglage de son | Ruru</title>
+<meta name="description" content="Partagez un réglage de son avec les autres utilisateurs de Ruru. Il est vérifié pour un volume sûr et apparaît tout de suite dans la bibliothèque.">
+<meta property="og:title" content="Partager un réglage de son | Ruru">
+<meta property="og:description" content="Partagez un réglage de son avec les autres utilisateurs de Ruru. Il est vérifié pour un volume sûr et apparaît tout de suite dans la bibliothèque.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/fr/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -51,10 +51,10 @@
  "eq.copied": "Copié",
  "eq.download": "Télécharger le fichier",
  "eq.sourceAutoeq": "Depuis AutoEq",
- "eq.sourceCommunity": "Partagé par la communauté",
+ "eq.sourceCommunity": "Partagé sans nom",
  "eq.credit": "Source : {credit}",
  "eq.votes": "Votes : {n}",
- "eq.empty": "Aucun profil ne correspond pour le moment.",
+ "eq.empty": "Aucun réglage de son ne correspond pour le moment.",
  "eq.error": "La bibliothèque est injoignable. Veuillez réessayer plus tard.",
  "eq.curve": "Aperçu de la courbe",
  "eq.voteError": "Votre vote n'a pas pu être compté. Veuillez réessayer plus tard.",
@@ -63,8 +63,8 @@
  "eq.version": "Version {n}",
  "eq.shareLink": "Copier le lien",
  "eq.linkCopied": "Lien copié",
- "eq.notFound": "Ce profil n'est plus dans la bibliothèque.",
- "eq.showAll": "Afficher tous les profils",
+ "eq.notFound": "Ce réglage de son n'est plus dans la bibliothèque.",
+ "eq.showAll": "Afficher tous les réglages de son",
  "eq.takeBack": "Retirer votre vote",
  "tag.other": "Autre",
  "tags.sound": "Son",
@@ -78,10 +78,9 @@
  "tag.films": "Films",
  "tag.podcasts": "Podcasts",
  "share.peak": "Point le plus fort après le préampli : {peak} dB",
- "share.errCode": "Ce n'est pas un code de profil Ruru valide.",
+ "share.errCode": "Ce n'est pas un code Ruru valide.",
  "share.errPeak": "Cette courbe dépasse 0 dB après son préampli. Baissez le préampli dans Ruru et réessayez.",
- "share.errDevice": "Seuls les profils EQ Pro peuvent être partagés ici, pas les réglages graves, médiums et aigus propres au casque.",
- "share.errEmpty": "Aucune bande n'est activée dans ce profil.",
+ "share.errEmpty": "Ce réglage de son ne change rien, il n'y a donc rien à partager.",
  "share.errFields": "Veuillez remplir le titre, la marque du casque et le modèle.",
  "share.errTurnstile": "Veuillez d'abord terminer la vérification.",
  "share.errTurnstileFailed": "La vérification n'a pas abouti. Veuillez réessayer.",
@@ -89,7 +88,7 @@
  "share.errWords": "Merci de rester courtois. Une partie de ces mots n'est pas autorisée.",
  "share.errLinks": "Veuillez retirer les liens et adresses web.",
  "share.errDup": "Cette courbe est déjà dans la bibliothèque.",
- "share.errBusy": "Trop de profils sont en attente. Veuillez réessayer dans quelques jours.",
+ "share.errBusy": "Trop de réglages de son sont en attente. Veuillez réessayer dans quelques jours.",
  "share.held": "Merci, il apparaîtra une fois examiné.",
  "share.errGeneric": "Cela n'a pas fonctionné. Veuillez réessayer plus tard.",
  "share.sending": "Envoi en cours"
@@ -130,21 +129,21 @@
 
 <main id="top">
   <section class="eq-intro">
-    <h1>Partager un profil</h1>
-    <p>Votre profil reste dans votre navigateur jusqu'à ce que vous appuyiez sur Envoyer. Il est ensuite vérifié et, s'il passe, les autres peuvent le voir aussitôt.</p>
+    <h1>Partager un réglage de son</h1>
+    <p>Votre réglage de son reste dans votre navigateur jusqu'à ce que vous appuyiez sur Envoyer. Il est ensuite vérifié et, s'il passe, les autres peuvent le voir aussitôt.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
     <h2 id="share-thanks">Merci, il est maintenant dans la bibliothèque.</h2>
     <p>Vous pourrez le modifier ou ajouter une nouvelle version plus tard depuis Ruru. Si des personnes le signalent, il est masqué jusqu'à ce qu'il soit examiné.</p>
-    <div class="actions"><a class="button" id="share-view" href="/fr/eq/" hidden>Voir votre profil</a><a class="button" href="/fr/eq/">Retour à la bibliothèque</a></div>
+    <div class="actions"><a class="button" id="share-view" href="/fr/eq/" hidden>Voir votre réglage de son</a><a class="button" href="/fr/eq/">Retour à la bibliothèque</a></div>
   </section>
 
   <section id="share-form-wrap">
     <div id="share-paste" class="field wide" hidden>
-      <label for="s-code">Code du profil</label>
+      <label for="s-code">Code du réglage de son</label>
       <textarea id="s-code" rows="3" spellcheck="false" autocomplete="off" placeholder="RURU-EQ1:..."></textarea>
-      <p class="small">Dans l'EQ Pro de Ruru, copiez le code d'un profil et collez-le ici.</p>
+      <p class="small">Sur la page Égaliseur de Ruru, appuyez sur « Copier le code », puis collez-le ici.</p>
     </div>
 
     <p id="share-problem" class="problem" role="alert" hidden></p>
@@ -158,11 +157,11 @@
       <div class="field"><label for="s-maker">Marque du casque</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Modèle du casque</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Génération (facultatif)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
-      <div class="field wide"><label for="s-name">Pseudo (facultatif)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Affiché à côté de votre profil. Laissez vide pour partager sans nom.</p></div>
+      <div class="field wide"><label for="s-name">Pseudo (facultatif)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Affiché à côté de votre réglage de son. Laissez vide pour partager sans nom.</p></div>
       <fieldset class="field wide tags"><legend>Étiquettes (jusqu'à trois)</legend><div id="s-tags"></div></fieldset>
       <div class="field wide"><label for="s-note">Note (facultatif)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Les profils partagés sont publics. Ils portent votre pseudo si vous en saisissez un, et rien d'autre sur vous.</p>
+      <p class="small wide">Les réglages de son partagés sont publics. Ils portent votre pseudo si vous en saisissez un, et rien d'autre sur vous.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Envoyer</button></div>
     </form>
   </section>

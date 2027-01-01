@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<title>Compartilhar um perfil de EQ | Ruru</title>
-<meta name="description" content="Compartilhe um perfil de equalizador com outros usuários do Ruru. Ele é verificado quanto a volume seguro e aparece logo na biblioteca.">
-<meta property="og:title" content="Compartilhar um perfil de EQ | Ruru">
-<meta property="og:description" content="Compartilhe um perfil de equalizador com outros usuários do Ruru. Ele é verificado quanto a volume seguro e aparece logo na biblioteca.">
+<title>Compartilhar um ajuste de som | Ruru</title>
+<meta name="description" content="Compartilhe um ajuste de som com outros usuários do Ruru. Ele é verificado quanto a volume seguro e aparece logo na biblioteca.">
+<meta property="og:title" content="Compartilhar um ajuste de som | Ruru">
+<meta property="og:description" content="Compartilhe um ajuste de som com outros usuários do Ruru. Ele é verificado quanto a volume seguro e aparece logo na biblioteca.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/pt-BR/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -51,10 +51,10 @@
  "eq.copied": "Copiado",
  "eq.download": "Baixar arquivo",
  "eq.sourceAutoeq": "Do AutoEq",
- "eq.sourceCommunity": "Compartilhado pela comunidade",
+ "eq.sourceCommunity": "Compartilhado sem nome",
  "eq.credit": "Crédito: {credit}",
  "eq.votes": "Votos: {n}",
- "eq.empty": "Nenhum perfil corresponde por enquanto.",
+ "eq.empty": "Nenhum ajuste de som corresponde por enquanto.",
  "eq.error": "Não foi possível acessar a biblioteca. Tente de novo mais tarde.",
  "eq.curve": "Prévia da curva",
  "eq.voteError": "Não foi possível contar o seu voto. Tente de novo mais tarde.",
@@ -63,8 +63,8 @@
  "eq.version": "Versão {n}",
  "eq.shareLink": "Copiar link",
  "eq.linkCopied": "Link copiado",
- "eq.notFound": "Esse perfil não está mais na biblioteca.",
- "eq.showAll": "Mostrar todos os perfis",
+ "eq.notFound": "Esse ajuste de som não está mais na biblioteca.",
+ "eq.showAll": "Mostrar todos os ajustes de som",
  "eq.takeBack": "Tirar seu voto",
  "tag.other": "Outra",
  "tags.sound": "Som",
@@ -78,10 +78,9 @@
  "tag.films": "Filmes",
  "tag.podcasts": "Podcasts",
  "share.peak": "Ponto mais alto depois do pré-amplificador: {peak} dB",
- "share.errCode": "Esse não é um código de perfil do Ruru válido.",
+ "share.errCode": "Esse não é um código do Ruru válido.",
  "share.errPeak": "Essa curva passa de 0 dB depois do pré-amplificador. Diminua o pré-amplificador no Ruru e tente de novo.",
- "share.errDevice": "Aqui só dá para compartilhar perfis do EQ Pro, não os graves, médios e agudos do próprio fone.",
- "share.errEmpty": "Esse perfil não tem nenhuma banda ligada.",
+ "share.errEmpty": "Esse ajuste de som não muda nada, então não há nada para compartilhar.",
  "share.errFields": "Preencha o título, a marca do fone e o modelo.",
  "share.errTurnstile": "Termine primeiro a verificação.",
  "share.errTurnstileFailed": "A verificação não passou. Tente de novo.",
@@ -89,7 +88,7 @@
  "share.errWords": "Mantenha o tom amigável. Parte dessas palavras não é permitida.",
  "share.errLinks": "Tire os links e endereços da web.",
  "share.errDup": "Essa curva já está na biblioteca.",
- "share.errBusy": "Há perfis demais esperando. Tente de novo em alguns dias.",
+ "share.errBusy": "Há ajustes de som demais esperando. Tente de novo em alguns dias.",
  "share.held": "Obrigado, ele vai aparecer depois de ser analisado.",
  "share.errGeneric": "Não deu certo. Tente de novo mais tarde.",
  "share.sending": "Enviando"
@@ -130,21 +129,21 @@
 
 <main id="top">
   <section class="eq-intro">
-    <h1>Compartilhar um perfil</h1>
-    <p>Seu perfil fica no seu navegador até você tocar em Enviar. Depois ele é verificado e, se passar, outras pessoas já podem vê-lo.</p>
+    <h1>Compartilhar um ajuste de som</h1>
+    <p>Seu ajuste de som fica no seu navegador até você tocar em Enviar. Depois ele é verificado e, se passar, outras pessoas já podem vê-lo.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
     <h2 id="share-thanks">Obrigado, ele já está na biblioteca.</h2>
     <p>Você pode alterá-lo ou adicionar uma versão nova depois, pelo Ruru. Se as pessoas o denunciarem, ele fica escondido até ser analisado.</p>
-    <div class="actions"><a class="button" id="share-view" href="/pt-BR/eq/" hidden>Ver seu perfil</a><a class="button" href="/pt-BR/eq/">Voltar à biblioteca</a></div>
+    <div class="actions"><a class="button" id="share-view" href="/pt-BR/eq/" hidden>Ver seu ajuste de som</a><a class="button" href="/pt-BR/eq/">Voltar à biblioteca</a></div>
   </section>
 
   <section id="share-form-wrap">
     <div id="share-paste" class="field wide" hidden>
-      <label for="s-code">Código do perfil</label>
+      <label for="s-code">Código do ajuste de som</label>
       <textarea id="s-code" rows="3" spellcheck="false" autocomplete="off" placeholder="RURU-EQ1:..."></textarea>
-      <p class="small">No EQ Pro do Ruru, copie o código de um perfil e cole aqui.</p>
+      <p class="small">Na página Equalizador do Ruru, clique em “Copiar código” e cole aqui.</p>
     </div>
 
     <p id="share-problem" class="problem" role="alert" hidden></p>
@@ -158,11 +157,11 @@
       <div class="field"><label for="s-maker">Marca do fone</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Modelo do fone</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Geração (opcional)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
-      <div class="field wide"><label for="s-name">Apelido (opcional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Aparece ao lado do seu perfil. Deixe vazio para compartilhar sem nome.</p></div>
+      <div class="field wide"><label for="s-name">Apelido (opcional)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Aparece ao lado do seu ajuste de som. Deixe vazio para compartilhar sem nome.</p></div>
       <fieldset class="field wide tags"><legend>Tags (até três)</legend><div id="s-tags"></div></fieldset>
       <div class="field wide"><label for="s-note">Nota (opcional)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Perfis compartilhados são públicos. Eles levam seu apelido se você digitar um, e nada mais sobre você.</p>
+      <p class="small wide">Ajustes de som compartilhados são públicos. Eles levam seu apelido se você digitar um, e nada mais sobre você.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Enviar</button></div>
     </form>
   </section>

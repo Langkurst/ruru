@@ -2,7 +2,7 @@
 // or is pasted in. It is checked here with the very rules the server uses, then sent with the Turnstile token.
 // Nothing is fetched or loaded from anywhere until Submit is pressed: only then is the bot check (Cloudflare Turnstile)
 // loaded, and the profile is sent as soon as it passes.
-import { parse, validateForLibrary } from './eqcore.js';
+import { asBands, parse, toCode, validateForLibrary } from './eqcore.js';
 import { t, h, api, curveSvg, initLanguageMenu, SOUND_TAGS, MUSIC_TAGS, tagName, savedName, saveName, ownerKey, adoptOwnerKey } from './lib.js';
 
 const $ = (id) => document.getElementById(id);
@@ -26,15 +26,18 @@ tagBox.addEventListener('change', (e) => {
 function say(message) { problem.textContent = message || ''; problem.hidden = !message; }
 
 const CODE_PROBLEMS = {
-  DEVICE_NOT_SUPPORTED: 'js.share.errDevice', EMPTY_CURVE: 'js.share.errEmpty', PEAK_ABOVE_ZERO: 'js.share.errPeak', BAND_GAIN: 'js.share.errPeak',
+  DEVICE_NOT_SUPPORTED: 'js.share.errEmpty', EMPTY_CURVE: 'js.share.errEmpty', PEAK_ABOVE_ZERO: 'js.share.errPeak', BAND_GAIN: 'js.share.errPeak',
 };
 
 function show(text) {
   code = '';
   curveBox.querySelector('svg')?.remove();
   form.hidden = true; curveBox.hidden = true;
-  const clean = String(text || '').trim();
-  if (!clean) { say(''); return; }
+  const typed = String(text || '').trim();
+  if (!typed) { say(''); return; }
+  // The headphones' own bass, mid and treble are sent as three bands, because that is what the library keeps.
+  const read = parse(typed);
+  const clean = read.ok && read.profile.curve.kind === 'device' ? toCode(asBands(read.profile)) : typed;
   const r = validateForLibrary(clean);
   if (!r.ok) { say(t(CODE_PROBLEMS[r.error] || 'js.share.errCode')); return; }
   say('');

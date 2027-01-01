@@ -52,11 +52,11 @@
  "eq.copied": "已复制",
  "eq.download": "下载文件",
  "eq.sourceAutoeq": "来自 AutoEq",
- "eq.sourceCommunity": "社区共享",
+ "eq.sourceCommunity": "未署名共享",
  "eq.credit": "来源：{credit}",
  "eq.votes": "点赞：{n}",
- "eq.empty": "暂时没有匹配的配置文件。",
- "eq.error": "无法连接资源库，请稍后再试。",
+ "eq.empty": "暂时没有匹配的声音设置。",
+ "eq.error": "无法连接资料库，请稍后再试。",
  "eq.curve": "曲线预览",
  "eq.voteError": "你的点赞没能计入，请稍后再试。",
  "eq.rateLimited": "今天尝试次数太多，请明天再试。",
@@ -64,8 +64,8 @@
  "eq.version": "版本 {n}",
  "eq.shareLink": "复制链接",
  "eq.linkCopied": "已复制链接",
- "eq.notFound": "这个配置文件已不在资源库中。",
- "eq.showAll": "显示所有配置文件",
+ "eq.notFound": "这个声音设置已不在资料库中。",
+ "eq.showAll": "显示所有声音设置",
  "eq.takeBack": "取消点赞",
  "tag.other": "其他",
  "tags.sound": "声音",
@@ -79,18 +79,17 @@
  "tag.films": "电影",
  "tag.podcasts": "播客",
  "share.peak": "前置放大后的最高点：{peak} dB",
- "share.errCode": "这不是有效的 Ruru 配置文件代码。",
+ "share.errCode": "这不是有效的 Ruru 代码。",
  "share.errPeak": "这条曲线在前置放大后高于 0 dB。请在 Ruru 中调低前置放大，然后再试。",
- "share.errDevice": "这里只能共享专业均衡器的配置文件，不能共享耳机自带的低音、中音和高音设置。",
- "share.errEmpty": "这个配置文件没有开启任何频段。",
+ "share.errEmpty": "这个声音设置不会改变任何声音，所以没有可共享的内容。",
  "share.errFields": "请填写标题、耳机品牌和型号。",
  "share.errTurnstile": "请先完成检查。",
  "share.errTurnstileFailed": "检查没有通过，请再试一次。",
  "share.errRate": "今天尝试次数太多，请明天再试。",
  "share.errWords": "请保持友善，其中有些用词不被允许。",
  "share.errLinks": "请不要包含链接和网址。",
- "share.errDup": "这条曲线已经在资源库中。",
- "share.errBusy": "等待中的配置文件太多，请过几天再试。",
+ "share.errDup": "这条曲线已经在资料库中。",
+ "share.errBusy": "等待中的声音设置太多，请过几天再试。",
  "share.held": "谢谢，审核后就会显示。",
  "share.errGeneric": "没有成功，请稍后再试。",
  "share.sending": "正在发送"
@@ -105,7 +104,7 @@
   <a class="brand" href="#top"><img src="/img/mark-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
     <a href="#features">功能</a>
-    <a href="/zh-CN/eq/">资源库</a>
+    <a href="/zh-CN/eq/">资料库</a>
     <a class="optional" href="#compare">对比</a>
     <a class="optional" href="#privacy">隐私</a>
     <a class="optional" href="https://github.com/Langkurst/ruru/issues/new/choose">建议与问题反馈</a>
@@ -131,7 +130,7 @@
     <details class="menu"><summary aria-label="菜单"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><path d="M3 5h12M3 9h12M3 13h12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></summary>
       <nav class="menu-list" aria-label="菜单">
         <a href="#features">功能</a>
-            <a href="/zh-CN/eq/">资源库</a>
+            <a href="/zh-CN/eq/">资料库</a>
         <a href="#compare">对比</a>
         <a href="#privacy">隐私</a>
         <a href="https://github.com/Langkurst/ruru/issues/new/choose">建议与问题反馈</a>
@@ -278,7 +277,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>可在 Windows、Mac、Linux、Android 和 iPhone 上使用</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>在电脑上，时钟旁边显示电量</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows、Linux 和 Android 上的完整均衡器，最多可保存 50 个配置，还有共享库，可以搜索、点赞和补充声音配置</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Windows、Linux 和 Android 上的完整均衡器，最多可保存 50 个声音设置，还有共享资料库，可以搜索、点赞和补充</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Android 和 iPhone 上的助眠声音、定时器和闹钟</span></li>
         </ul>
         <details class="more"><summary>更多功能</summary>
@@ -329,11 +328,11 @@
   </section>
 
 <section id="library" class="sec sr">
-    <div class="sec-head"><h2>EQ 资源库</h2>
-      <a class="go" href="/zh-CN/eq/">资源库<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <div class="sec-head"><h2>EQ 资料库</h2>
+      <a class="go" href="/zh-CN/eq/">资料库<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="sec-body">
-      <p>Ruru 有一个共享的均衡器配置库。你可以搜索配置，给喜欢的配置点赞，也可以添加自己的配置。</p>
+      <p>Ruru 有一个共享的声音设置资料库。你可以搜索，给喜欢的声音设置点赞，也可以添加自己的。</p>
       <div class="stage">
         <div class="win"><picture><source type="image/avif" srcset="/img/app/library-1280.avif 1280w, /img/app/library-2560.avif 2560w" sizes="(max-width: 719px) 190vw, 1000px"><img src="/img/app/library-1280.webp" srcset="/img/app/library-1280.webp 1280w, /img/app/library-2560.webp 2560w" sizes="(max-width: 719px) 190vw, 1000px" width="1280" height="800" loading="lazy" decoding="async" alt="Ruru 的配置库页面：带有播放、点赞和添加按钮的声音设置列表，旁边是当前声音的曲线"></picture></div>
       </div>
@@ -364,7 +363,7 @@
         <tbody>
           <tr><th scope="row">支持的系统</th><td>Windows、Mac、Linux、Android 和 iPhone</td><td>iPhone 和 Android</td></tr>
           <tr><th scope="row">账号</th><td>不需要</td><td>可选</td></tr>
-          <tr><th scope="row">联网</th><td>仅在你要求时：更新、Equalizer APO、共享配置</td><td>使用</td></tr>
+          <tr><th scope="row">联网</th><td>仅在你要求时：更新、Equalizer APO、资料库</td><td>使用</td></tr>
           <tr><th scope="row">在 iPhone 上的大小</th><td>67 MB</td><td>1.15 GB</td></tr>
           <tr><th scope="row">固件更新</th><td>不支持</td><td>支持</td></tr>
           <tr><th scope="row">已测试的耳机</th><td>QC Ultra Headphones (1st Gen)</td><td>所有 Bose 耳机</td></tr>
@@ -394,22 +393,22 @@
     <div class="sec-head"><h2>隐私</h2></div>
     <div class="sec-body">
       <p>Ruru 与你的耳机通信。只有当你按下按钮时才会联网。“检查更新”会向 GitHub 查询最新版本并下载。在 Windows 上，“下载并安装 Equalizer APO”只会从 SourceForge 获取这一个程序，并在打开前先检查它。</p>
-      <p>检查更新时，Ruru 会把下载的文件与 GitHub 上该版本旁公布的代码进行比对。如果不一致，就会删除该文件。没有账号，没有跟踪，也没有崩溃报告。浏览共享的均衡器配置或为其点赞时，Ruru 也会联网。在 Android 和 iPhone 上，只有这时才会联网。</p>
+      <p>检查更新时，Ruru 会把下载的文件与 GitHub 上该版本旁公布的代码进行比对。如果不一致，就会删除该文件。没有账号，没有跟踪，也没有崩溃报告。浏览资料库里的声音设置或为其点赞时，Ruru 也会联网。在 Android 和 iPhone 上，只有这时才会联网。</p>
       <p>本网站没有 Cookie，也没有跟踪。它只会向 GitHub 查询 Ruru 有多少颗星。</p>
-      <h3>均衡器资源库</h3>
-      <p>本站只有资源库和<a href="/waitlist/">候补名单</a>会保存内容。以下就是资源库保存的全部。</p>
+      <h3>均衡器资料库</h3>
+      <p>本站只有资料库和<a href="/waitlist/">候补名单</a>会保存内容。以下就是资料库保存的全部。</p>
       <p class="inv-head">保存的内容</p>
       <ul class="list">
-        <li>每个共享的配置文件：标题、耳机的品牌、型号和代数、备注、均衡器曲线、最多三个标签、你填写的昵称（如果有），以及共享时间。其他人只能看到日期。如果你添加了更新的版本，每个版本的曲线和时间都会保留。</li>
-        <li>每个配置文件的点赞数。</li>
+        <li>每个共享的声音设置：标题、耳机的品牌、型号和代数、备注、均衡器曲线、最多三个标签、你填写的昵称（如果有），以及共享时间。其他人只能看到日期。如果你添加了更新的版本，每个版本的曲线和时间都会保留。</li>
+        <li>每个声音设置的点赞数。</li>
         <li>每次点赞保存一个打乱后的代码，由你的浏览器或应用一次性随机生成的 ID 算出。ID 本身从不保存，所以无法从代码追溯到你。</li>
-        <li>短期计数器，用每天更换的密钥打乱，防止单个访客刷屏资源库。它们会在几天内删除。</li>
-        <li>一个打乱后的代码，由你的应用或浏览器一次性随机生成的密钥算出。资源库靠它判断某个配置文件是你的，因此只有你能修改或删除它。密钥本身从不保存，代码也不会显示给任何人。</li>
-        <li>每次举报保存一个打乱后的代码，由随机 ID 算出，以及所选的原因（名称、声音或垃圾内容）。三个不同的举报会让配置文件在审核之前被隐藏。</li>
+        <li>短期计数器，用每天更换的密钥打乱，防止单个访客刷屏资料库。它们会在几天内删除。</li>
+        <li>一个打乱后的代码，由你的应用或浏览器一次性随机生成的密钥算出。资料库靠它判断某个声音设置是你的，因此只有你能修改或删除它。密钥本身从不保存，代码也不会显示给任何人。</li>
+        <li>每次举报保存一个打乱后的代码，由随机 ID 算出，以及所选的原因（名称、声音或垃圾内容）。三个不同的举报会让声音设置在审核之前被隐藏。</li>
       </ul>
       <p class="inv-head">不保存的内容</p>
-      <p>你的 IP 地址、账号、真实姓名、电子邮件地址、Cookie 或设备信息。昵称只有在你填写时才会显示，而且共享的配置文件是公开的。</p>
-      <p>本站由 Cloudflare 托管，它和任何网站主机一样能看到你的连接。共享配置文件时还会运行 Cloudflare Turnstile，这是一项确认你是真人的快速检查。随机 ID、你的昵称和上传用的密钥保存在你自己设备的浏览器里，用来记住你点过赞的内容，并让你修改自己共享的内容。</p>
+      <p>你的 IP 地址、账号、真实姓名、电子邮件地址、Cookie 或设备信息。昵称只有在你填写时才会显示，而且共享的声音设置是公开的。</p>
+      <p>本站由 Cloudflare 托管，它和任何网站主机一样能看到你的连接。共享声音设置时还会运行 Cloudflare Turnstile，这是一项确认你是真人的快速检查。随机 ID、你的昵称和上传用的密钥保存在你自己设备的浏览器里，用来记住你点过赞的内容，并让你修改自己共享的内容。</p>
     </div>
   </section>
 
@@ -428,7 +427,7 @@
   <p class="other-line"><a href="https://keaclip.pages.dev">KeaClip</a>，一款免费的 Windows 应用，用来保存、剪辑和分享视频片段。</p>
   <nav class="footer-links">
     <a href="https://github.com/Langkurst/ruru">源代码</a>
-    <a href="/zh-CN/eq/">EQ 资源库</a>
+    <a href="/zh-CN/eq/">EQ 资料库</a>
     <a href="https://github.com/Langkurst/ruru/blob/main/CHANGELOG.md">更新日志</a>
     <a href="https://github.com/Langkurst/ruru/issues/new/choose">建议与问题反馈</a>
     <a href="mailto:uvostudio+ruru@protonmail.com">给 Ruru 发邮件</a>
