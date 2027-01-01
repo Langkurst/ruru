@@ -56,7 +56,6 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -265,7 +264,7 @@ internal fun EqCard(h: HeadphoneState, eq: HeadphoneEq, range: IntRange, control
     Column(modifier.deskCard(c).padding(8.dp)) {
         Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = 12.dp), verticalAlignment = Alignment.Top) {
             Column(Modifier.weight(1f).padding(top = 2.dp)) {
-                CardLabel(stringResource(Res.string.panel_equaliser))
+                CardLabel(stringResource(Res.string.sound_own_eq))
                 Txt("${names[top]} ${signed(shown[top])}", Ruru.type.big, c.ink, Modifier.padding(top = 2.dp), maxLines = 1)
             }
             if (onOpenEqualiser != null) RoundIconButton(NavIcon.Sliders, stringResource(Res.string.sound_open_eq), onClick = onOpenEqualiser)
@@ -379,6 +378,8 @@ internal fun ModesCard(
     change: ModeChange,
     controller: HeadsetController,
     stars: Boolean,
+    /** Whether these headphones keep modes the person makes. */
+    ownModes: Boolean,
     canAdd: Boolean,
     canRemove: Boolean,
     adding: Boolean,
@@ -402,7 +403,8 @@ internal fun ModesCard(
                 Txt(current?.let { modeName(it) } ?: stringResource(Res.string.page_sound), Ruru.type.big, c.ink, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
                 if (canRemove) QuietButton(stringResource(Res.string.action_remove), onRemove, small = true, onHold = onRemoveNow)
             }
-            Row(Modifier.fillMaxWidth().heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Only headphones that can also keep the person's own modes are told that this one is fixed: on the others it is nothing they could act on.
+            if (ownModes || current?.isPreset == false) Row(Modifier.fillMaxWidth().heightIn(min = 22.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (current?.isPreset == true) {
                     Txt(stringResource(Res.string.sound_cant_change), Ruru.type.small, c.ink3, Modifier.weight(1f, fill = false), maxLines = 1)
                     if (canAdd) {
@@ -424,7 +426,7 @@ internal fun ModesCard(
                     for (i in start until start + columns) {
                         val cell = Modifier.weight(1f).fillMaxHeight()
                         when {
-                            i < modes.size -> key(modes[i].index) { ModeTile(modes[i], current?.index, change, controller, stars, cell) }
+                            i < modes.size -> key(modes[i].index) { ModeTile(modes[i], current?.index, change, controller, stars, ownModes, cell) }
                             i < cells -> AddTile(onAdd, cell)
                             else -> Spacer(cell)
                         }
@@ -439,7 +441,7 @@ internal fun ModesCard(
 }
 
 @Composable
-private fun ModeTile(mode: ListeningMode, current: Int?, change: ModeChange, controller: HeadsetController, stars: Boolean, modifier: Modifier) {
+private fun ModeTile(mode: ListeningMode, current: Int?, change: ModeChange, controller: HeadsetController, stars: Boolean, ownModes: Boolean, modifier: Modifier) {
     val c = Ruru.colors
     val selected = mode.index == current
     val waiting = change.pending == mode.index && !selected
@@ -448,9 +450,9 @@ private fun ModeTile(mode: ListeningMode, current: Int?, change: ModeChange, con
     val fill = animateColorAsState(if (selected) c.lamp else if (hovered) c.frame else c.bark, hoverSpec())
     val name = modeName(mode)
     // The words go by the fill as it is now, not as it will be, so they can be read all through the change.
-    val onLight by remember(fill) { derivedStateOf { fill.value.luminance() > 0.3f } }
-    val ink = if (onLight) c.onLamp else c.ink
-    val quiet = if (onLight) c.onLamp.copy(alpha = 0.72f) else c.ink3
+    val onLamp by remember(fill, c) { derivedStateOf { c.isLamp(fill.value) } }
+    val ink = if (onLamp) c.onLamp else c.ink
+    val quiet = if (onLamp) c.onLamp.copy(alpha = 0.72f) else c.ink3
     Box(
         modifier
             .pressSpring(interaction, pressed = ROW_PRESS_SCALE)
@@ -463,7 +465,7 @@ private fun ModeTile(mode: ListeningMode, current: Int?, change: ModeChange, con
         Column(Modifier.fillMaxSize().padding(start = 14.dp, end = 12.dp, top = 10.dp, bottom = 9.dp), verticalArrangement = Arrangement.SpaceBetween) {
             Txt(name, Ruru.type.tile, ink, Modifier.padding(end = if (stars) 20.dp else 0.dp), maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                val under = if (waiting) stringResource(Res.string.status_switching) else if (mode.isPreset) stringResource(Res.string.sound_group_built_in) else modeSummary(mode)
+                val under = if (waiting) stringResource(Res.string.status_switching) else if (!mode.isPreset) modeSummary(mode) else if (ownModes) stringResource(Res.string.sound_group_built_in) else ""
                 Txt(under, Ruru.type.small, quiet, Modifier.weight(1f, fill = false).shimmer(waiting), maxLines = 1)
                 // Only the headphones' own answer draws the tick (ModeChange.confirmed), never the press.
                 change.tickFor(mode.index, selected)?.let { said -> key(said) { DrawnTick(c.onLamp, Modifier.padding(start = 6.dp)) } }

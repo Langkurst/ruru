@@ -115,6 +115,7 @@ internal fun SoundPanes(state: AppState, controller: HeadsetController, onOpenEq
         ModesCard(
             tiles, current, change, controller,
             stars = caps.favoriteModes,
+            ownModes = caps.editableModes,
             canAdd = canAdd,
             canRemove = canRemove,
             adding = adding && freeSlot != null,
@@ -199,7 +200,6 @@ internal fun ModeRows(
     inset: Dp = 6.dp,
 ) {
     val c = Ruru.colors
-    val builtIn = stringResource(Res.string.sound_group_built_in)
     Column(Modifier.fillMaxWidth().selectableGroup().padding(horizontal = inset), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         modes.forEach { mode ->
             val selected = mode.index == current
@@ -207,7 +207,8 @@ internal fun ModeRows(
             val name = modeName(mode)
             ListRow(
                 title = name,
-                subtitle = if (mode.isPreset) builtIn else modeSummary(mode).ifBlank { null },
+                // The group's own label already says "Built in".
+                subtitle = if (mode.isPreset) null else modeSummary(mode).ifBlank { null },
                 glyph = if (waiting) Glyph.Pending else if (selected) Glyph.Active else Glyph.Idle,
                 selected = selected,
                 role = Role.RadioButton,

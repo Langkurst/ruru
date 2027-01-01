@@ -97,9 +97,18 @@ import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.system.exitProcess
 
+/** A system Ruru works on with no headphones paired: what a new person meets. Looks for nothing and opens nothing. */
+private class NothingPaired(override val name: String) : io.github.langkurst.ruru.link.HeadsetPlatform {
+    override val supported: Boolean = true
+    override val routes: Set<io.github.langkurst.ruru.link.RouteKind> = emptySet()
+    override suspend fun headsets(): List<io.github.langkurst.ruru.link.HeadsetCandidate> = emptyList()
+    override suspend fun open(candidate: io.github.langkurst.ruru.link.HeadsetCandidate, route: io.github.langkurst.ruru.link.LinkRoute): io.github.langkurst.ruru.link.ByteTransport =
+        throw UnsupportedOperationException("nothing to open")
+}
+
 /**
  * Renders the real app off-screen to a PNG, for checking the design and for README screenshots.
- * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none] [--lab] [--library=fake|all|offline] [--library-view=<steps>] [--press=<words>] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
+ * Usage: Snapshot <out.png> [--demo[=<maker>]] [--light] [--width=<dp>] [--height=<dp>] [--scale=<n>] [--page=sound|equaliser|library|night|devices|settings|tools|about] [--tab=headphones|sound|sleep|more|library] [--system=windows|linux|mac|android|iphone] [--all-pages] [--frame] [--mode=<index>] [--eq=notinstalled|downloading|installer|failed|notset|off|on] [--eq-view=graphic|parametric] [--night=on|off|aware] [--none[=looking]] [--lab] [--library=fake|all|offline] [--library-view=<steps>] [--press=<words>] [--drop=profile|other] [--prompt=1] [--pairing[=plain]] [--update=checking|downloading|ready|installing|uptodate|failed]. Without --demo it connects to the
  * headphones like the app does and waits for them.
  */
 fun main(args: Array<String>) {
@@ -158,9 +167,16 @@ fun main(args: Array<String>) {
             ),
         )
     }
-    // --none shows the screen for a system with no headphones to control, without touching real Bluetooth.
-    val none = "--none" in args
-    val model = AppModel(if (none) UnsupportedPlatform("this system") else WindowsHeadsetPlatform(), scope, startInDemo = demo, demoFamily = demoFamily)
+    // --none shows the screen for a system with no headphones to control, without touching real Bluetooth; --none=looking the one a new person
+    // gets on a system Ruru does work on, with no headphones found.
+    val noneArg = args.firstOrNull { it == "--none" || it.startsWith("--none=") }
+    val none = noneArg != null
+    val platform = when {
+        noneArg == "--none=looking" -> NothingPaired(system?.platformName ?: "Windows")
+        none -> UnsupportedPlatform("this system")
+        else -> WindowsHeadsetPlatform()
+    }
+    val model = AppModel(platform, scope, startInDemo = demo, demoFamily = demoFamily)
     model.page.value = page
     model.tab.value = tab
     model.start()
@@ -331,7 +347,6 @@ fun main(args: Array<String>) {
     }
     val scene = ImageComposeScene(width = (widthDp * scale).toInt(), height = (heightDp * scale).toInt(), density = Density(scale)) {
         // --tray draws the tray menu's window (as it opens on Windows) on a plain desktop colour, instead of the app.
-        if ("--visuals" in args) io.github.langkurst.ruru.ui.MusicVisuals.enabled = true
         if ("--tray" in args) RuruTheme(dark = dark) {
             androidx.compose.foundation.layout.Box(
                 androidx.compose.ui.Modifier

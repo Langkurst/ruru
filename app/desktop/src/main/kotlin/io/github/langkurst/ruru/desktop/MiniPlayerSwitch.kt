@@ -9,7 +9,7 @@ import io.github.langkurst.ruru.ui.res.Res
 import io.github.langkurst.ruru.ui.res.desktop_mini_player
 import io.github.langkurst.ruru.ui.res.desktop_mini_player_hint
 
-/** Whether the mini player shows while the window is minimised. On by default; the choice is kept. */
+/** Whether the mini player shows while the window is minimised. Off by default; the choice is kept. */
 internal object MiniPlayerSetting {
     private val preference = MiniPlayerPreference()
     var on by mutableStateOf(preference.on)

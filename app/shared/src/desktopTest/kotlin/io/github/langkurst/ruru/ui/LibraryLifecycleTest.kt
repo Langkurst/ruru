@@ -69,7 +69,7 @@ class LibraryLifecycleTest {
 
     /** The Library page is open on a wide window; the window is narrowed past the 880 dp breakpoint and widened again. */
     @Test fun resizingAcrossTheBreakpointDoesNotAskTheLibraryAgain() = rig(1100, false) { model, api, library, scene, frames ->
-        scene.sendKeyEvent(ctrl(Key.Three)); frames(3)
+        scene.sendKeyEvent(ctrl(Key.Two)); frames(3)
         runBlocking { delay(300) }; frames(3)
         println("PROBE resize: asked after open = ${api.asked.size}, page=${model.page.value}")
         assertEquals(OPENING, api.asked.size)

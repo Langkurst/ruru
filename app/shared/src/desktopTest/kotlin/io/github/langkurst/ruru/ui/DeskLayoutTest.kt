@@ -30,7 +30,7 @@ import kotlin.test.assertTrue
 
 /**
  * Draws the real screen off screen in demo mode and presses keys on it. The sidebar layout has to
- * appear from 880dp, answer Ctrl+1 to 6 and remember its page in the model; narrower, nothing changes.
+ * appear from 880dp, answer Ctrl+1 to 5 and remember its page in the model; narrower, nothing changes.
  * (The render needs the native Skia library; on a machine without it the checks are skipped.)
  */
 class DeskLayoutTest {
@@ -63,27 +63,36 @@ class DeskLayoutTest {
     private fun ctrl(key: Key) = KeyEvent(key, KeyEventType.KeyDown, isCtrlPressed = true)
 
     @Test
-    fun `Ctrl 1 to 4 open Sound, Devices, Settings and Tools and the model remembers the page`() = withScene(1100) { model, scene ->
+    fun `Ctrl 1 to 3 open Sound, Devices and Settings and the model remembers the page`() = withScene(1100) { model, scene ->
         assertEquals(DeskPage.Sound, model.page.value)
         scene.sendKeyEvent(ctrl(Key.Two))
         assertEquals(DeskPage.Devices, model.page.value, "Ctrl+2 is the second row, Devices (the demo headphones report two paired devices)")
         scene.sendKeyEvent(ctrl(Key.Three))
         assertEquals(DeskPage.Settings, model.page.value)
         scene.sendKeyEvent(ctrl(Key.Four))
-        assertEquals(DeskPage.Tools, model.page.value)
-        scene.sendKeyEvent(ctrl(Key.Five))
-        assertEquals(DeskPage.Tools, model.page.value, "there is no fifth row")
+        assertEquals(DeskPage.Settings, model.page.value, "there is no fourth page")
         scene.sendKeyEvent(ctrl(Key.One))
         assertEquals(DeskPage.Sound, model.page.value)
     }
 
     @Test
-    fun `Ctrl 1 to 6 open the available pages in sidebar order`() {
+    fun `Escape on a page that Settings opened goes back to Settings`() = withScene(1100, PageAvailability(DeskPage.entries.toSet(), SystemKind.Windows)) { model, scene ->
+        var clock = 600_000_000L
+        for (page in listOf(DeskPage.Tools, DeskPage.Night)) {
+            model.page.value = page
+            repeat(8) { scene.render(clock).close(); clock += 50_000_000L }
+            scene.sendKeyEvent(KeyEvent(Key.Escape, KeyEventType.KeyDown))
+            assertEquals(DeskPage.Settings, model.page.value, "$page")
+        }
+    }
+
+    @Test
+    fun `Ctrl 1 to 5 open the available pages in the bar's order`() {
         val all = PageAvailability(DeskPage.entries.toSet(), SystemKind.Windows)
         withScene(1100, all) { model, scene ->
-            val keys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six)
-            // Headphones group (Sound, Equaliser, Devices), then This computer (Settings, Tools, Night): the numbers follow what the sidebar shows.
-            val order = listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Devices, DeskPage.Settings, DeskPage.Tools, DeskPage.Night)
+            // No library in this test, so its page is not listed: the numbers follow what the bar shows.
+            val keys = listOf(Key.One, Key.Two, Key.Three, Key.Four)
+            val order = listOf(DeskPage.Sound, DeskPage.Equaliser, DeskPage.Devices, DeskPage.Settings)
             for (i in keys.indices.reversed()) {
                 scene.sendKeyEvent(ctrl(keys[i]))
                 assertEquals(order[i], model.page.value, "Ctrl+${i + 1}")

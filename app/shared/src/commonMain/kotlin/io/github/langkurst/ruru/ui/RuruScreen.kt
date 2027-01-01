@@ -84,6 +84,7 @@ import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.app.PhoneTab
 import io.github.langkurst.ruru.app.FEEDBACK_URL
+import io.github.langkurst.ruru.app.SHOW_SUPPORT_LINK
 import io.github.langkurst.ruru.app.SUPPORT_URL
 import io.github.langkurst.ruru.app.UpdateState
 import io.github.langkurst.ruru.app.Updates
@@ -454,6 +455,7 @@ private fun NotConnected(state: AppState, controller: HeadsetController, model: 
         }
         Spacer(Modifier.height(12.dp))
         NotConnectedButtons(state, controller, model)
+        OtherHeadphones(state, Modifier.padding(top = 28.dp))
     }
 }
 
@@ -755,7 +757,7 @@ internal fun EqPanel(
             if (onOpenEqualiser != null) AccentLink(stringResource(Res.string.sound_open_eq), onOpenEqualiser)
         }
     })
-    Panel(stringResource(Res.string.panel_equaliser), modifier, trailing = trailing) {
+    Panel(stringResource(Res.string.sound_own_eq), modifier, trailing = trailing) {
         if (flat) {
             EqBands(eq, range, controller)
         } else if (LocalDesk.current) {
@@ -903,38 +905,6 @@ private fun autoOffLabel(minutes: Int): String = when {
     else -> (minutes / 60).let { hours -> pluralStringResource(Res.plurals.setting_auto_off_hours, hours, hours) }
 }
 
-@Composable
-internal fun AboutPanel(h: HeadphoneState, modifier: Modifier = Modifier) {
-    val info = h.info ?: return
-    val c = Ruru.colors
-    Panel(stringResource(Res.string.panel_about), modifier) {
-        InfoRow(stringResource(Res.string.about_model), info.modelName)
-        // Firmware reads like "1.6.7+g6ebabd2"; the part after + is a build tag, kept for the report.
-        InfoRow(stringResource(Res.string.about_firmware), info.firmwareVersion?.substringBefore('+'))
-        InfoRow(stringResource(Res.string.about_protocol), info.bmapVersion?.let { "BMAP $it" })
-        // "Tested" means the code has run on this model's real hardware; "verified" only that its
-        // layout matches captures, which is not the same promise.
-        h.capabilities.supportNote?.let {
-            Spacer(Modifier.height(6.dp))
-            Txt(supportNoteKey(it)?.let { key -> Words(key).text() } ?: it, Ruru.type.small, c.ink3)
-        }
-        if (!h.capabilities.tested) {
-            Spacer(Modifier.height(6.dp))
-            Txt(stringResource(Res.string.about_untested), Ruru.type.small, c.ink3)
-        }
-    }
-}
-
-@Composable
-private fun InfoRow(label: String, value: String?) {
-    if (value.isNullOrBlank()) return
-    val c = Ruru.colors
-    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-        Txt(label, Ruru.type.body, c.ink2, Modifier.weight(1f))
-        Txt(value, Ruru.type.figure, c.ink, maxLines = 1)
-    }
-}
-
 /** The switches only some systems have (Start with Windows, Keep running in the tray). */
 @Composable
 internal fun ExtraSwitches(extras: List<PlatformSwitch>) {
@@ -991,11 +961,13 @@ internal fun Footer(state: AppState, model: AppModel, appVersion: String, extras
             Txt(stringResource(Res.string.footer_report_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
             QuietButton(stringResource(if (copied) Res.string.footer_report_copied else Res.string.footer_report_copy), { onCopyReport(); copied = true })
         }
-        Spacer(Modifier.height(8.dp))
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Txt(stringResource(Res.string.footer_support_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
-            // Opens the page in the browser. With no browser to hand, the button does nothing.
-            QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } }, leading = { NavIconView(NavIcon.Coffee, it, 16.dp) })
+        if (SHOW_SUPPORT_LINK) {
+            Spacer(Modifier.height(8.dp))
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Txt(stringResource(Res.string.footer_support_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
+                // Opens the page in the browser. With no browser to hand, the button does nothing.
+                QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } }, leading = { NavIconView(NavIcon.Coffee, it, 16.dp) })
+            }
         }
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

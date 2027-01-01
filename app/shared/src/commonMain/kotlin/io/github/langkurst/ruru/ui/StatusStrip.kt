@@ -171,7 +171,6 @@ internal fun StatusStamp(state: AppState, modifier: Modifier = Modifier, trailin
     }
     val value = statusLine(state, stringResource(Res.string.header_connected))
     Column(modifier.semantics(mergeDescendants = true) { }) {
-        Txt(stringResource(Res.string.status_label), Ruru.type.group, c.ink3, Modifier.semantics { heading() }, maxLines = 1)
         androidx.compose.foundation.layout.FlowRow(
             Modifier.padding(top = 2.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

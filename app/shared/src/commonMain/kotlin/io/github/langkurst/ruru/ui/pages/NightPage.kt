@@ -87,35 +87,36 @@ internal val DayNames = listOf(
 
 /** Night: the schedule that switches the listening mode at bedtime and again in the morning. */
 @Composable
-internal fun NightPage(state: AppState, controller: HeadsetController, extras: List<PlatformSwitch>) {
+internal fun NightPage(state: AppState, controller: HeadsetController, extras: List<PlatformSwitch>, onBack: (() -> Unit)? = null) {
     val night = LocalNight.current
     if (night == null) {
-        PlaceholderPage(stringResource(Res.string.page_night), state, controller)
+        PlaceholderPage(stringResource(Res.string.night_panel_title), state, controller)
         return
     }
-    PageFrame(stringResource(Res.string.page_night), state, controller) {
-        NightPanels(night, state, extras)
+    // The page carries the schedule's name, so its first panel has no title of its own.
+    PageFrame(stringResource(Res.string.night_panel_title), state, controller, onBack = onBack) {
+        NightPanels(night, state, extras, titled = false)
     }
 }
 
 /** The Night page's panels, one under the other: on the Night page and, in a narrow window, in More. */
 @Composable
-internal fun NightPanels(night: NightRunner, state: AppState, extras: List<PlatformSwitch>) {
+internal fun NightPanels(night: NightRunner, state: AppState, extras: List<PlatformSwitch>, titled: Boolean = true) {
     Column(Modifier.cardMaxWidth(620.dp), verticalArrangement = Arrangement.spacedBy(panelGap())) {
-        SchedulePanel(night, state)
+        SchedulePanel(night, state, titled)
         WhenPanel(night, state, extras)
     }
 }
 
 @Composable
-private fun SchedulePanel(night: NightRunner, state: AppState) {
+private fun SchedulePanel(night: NightRunner, state: AppState, titled: Boolean) {
     val c = Ruru.colors
     val schedule by night.currentSchedule.collectAsState()
     val on = schedule.on
     val twelve = !uses24HourClock()
     val chosen = listOf(schedule.nightMode) + listOfNotNull((schedule.dayMode as? DayMode.Mode)?.ref)
     val choices = remember(state.headset, schedule.nightMode, schedule.dayMode) { modeChoices(state.headset, chosen) }
-    Panel(stringResource(Res.string.night_panel_title)) {
+    Panel(if (titled) stringResource(Res.string.night_panel_title) else null) {
         val onLabel = stringResource(Res.string.night_on)
         SettingRow(onLabel, stringResource(Res.string.night_on_hint)) {
             Toggle(on, { v -> night.update { it.copy(on = v) } }, onLabel)

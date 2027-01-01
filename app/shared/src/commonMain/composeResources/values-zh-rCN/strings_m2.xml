@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
-    <string name="compat_title">您的耳机支持什么</string>
-    <string name="compat_maker">厂商</string>
     <string name="compat_support">支持程度</string>
     <string name="compat_rename">重命名</string>
     <string name="compat_rename_label">这副耳机的名称</string>
@@ -24,8 +22,5 @@
     <string name="compat_why_battery_only">Ruru 只能读取这副耳机的电量。</string>
     <string name="compat_why_no_link">Ruru 暂时无法访问此厂商的控制。</string>
     <string name="compat_why_turned_off">当前设置下不可用。</string>
-    <string name="tools_lab_report_bug">报告错误</string>
-    <string name="tools_lab_bug_copied">完整报告已在剪贴板中。请粘贴到浏览器中打开的页面。</string>
-    <string name="tools_lab_bug_no_browser">完整报告已在剪贴板中。请打开 github.com/Langkurst/ruru/issues/new 并粘贴。</string>
     <string name="vendor_sony_auto_ambient_sensitivity_off">请先打开自动环境音级别。</string>
 </resources>

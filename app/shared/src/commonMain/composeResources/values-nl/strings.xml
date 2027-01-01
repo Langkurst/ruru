@@ -47,18 +47,21 @@
     <string name="blocked_title">Ruru kan je koptelefoon nog niet zien</string>
     <string name="none_found_title">Ruru kan je koptelefoon niet vinden</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
-    <string name="firstrun_title">Sluit de Bose-app en zet dan je koptelefoon aan</string>
+    <string name="firstrun_title">Zet je koptelefoon aan</string>
     <string name="firstrun_sub">Ruru verbindt zelf zodra het hem ziet.</string>
     <string name="firstrun_group">Dit kun je controleren</string>
-    <string name="firstrun_app_title">De Bose-app is gesloten</string>
-    <string name="firstrun_app_hint">Maar één app tegelijk kan de koptelefoon bedienen.</string>
+    <string name="firstrun_app_title">De app van de fabrikant is gesloten</string>
+    <string name="firstrun_app_hint">Bijvoorbeeld de Bose-app. Maar één app tegelijk kan de koptelefoon bedienen.</string>
     <string name="firstrun_paired_title">Gekoppeld in de Bluetooth-instellingen</string>
-    <string name="firstrun_paired_hint_computer">Koppel hem in de Bluetooth-instellingen van deze computer. Ruru zoekt naar Bose in de naam.</string>
-    <string name="firstrun_paired_hint_phone">Koppel hem in de Bluetooth-instellingen van deze telefoon. Ruru zoekt naar Bose in de naam.</string>
+    <string name="firstrun_paired_hint_computer">Koppel hem in de Bluetooth-instellingen van deze computer.</string>
+    <string name="firstrun_paired_hint_phone">Koppel hem in de Bluetooth-instellingen van deze telefoon.</string>
     <string name="firstrun_paired_found">Gevonden: %1$s</string>
     <string name="firstrun_awake_title">De koptelefoon staat aan en is wakker</string>
     <string name="firstrun_awake_hint_computer">Zet hem aan, of zet hem op als hij in slaap is gevallen.</string>
     <string name="firstrun_awake_hint_phone">Zet hem aan, of zet hem op als hij in slaap is gevallen.</string>
+    <string name="firstrun_any_title">Alle andere koptelefoons</string>
+    <string name="firstrun_any_body">De Bibliotheek heeft geluidsinstellingen voor elke koptelefoon, ook met een snoer.</string>
+    <string name="firstrun_any_open">De Bibliotheek openen</string>
     <string name="none_found_body_iphone">Ruru verbindt met de Bose-koptelefoon waarmee deze iPhone nu geluid afspeelt. Verbind hem via Instellingen &gt; Bluetooth. Als de iPhone vraagt of hij de koptelefoon met Ruru mag koppelen, kies dan Koppel. Nadat de Bose-app hem heeft gebruikt, kan het een paar minuten duren voordat hij verschijnt. Als je de naam in de iPhone-instellingen hebt gewijzigd, zet de naam dan terug. Ruru verbindt vanzelf.</string>
     <string name="connecting_title">Verbinden met %1$s</string>
     <string name="connecting_body_iphone">Als de iPhone vraagt of hij de koptelefoon met Ruru mag koppelen, kies dan Koppel.</string>
@@ -201,7 +204,6 @@
     <string name="panel_about">Over deze koptelefoon</string>
     <string name="about_model">Model</string>
     <string name="about_firmware">Firmware</string>
-    <string name="about_protocol">Besturingsprotocol</string>
     <string name="about_untested">Ruru is nog niet getest met dit model. Als er iets niet klopt, helpt een verbindingsrapport.</string>
     <string name="about_note_older_app">Deze koptelefoon gebruikt de oudere Bose-app (Bose Connect). Ruru toont alleen de batterij.</string>
     <string name="about_note_earbuds_app">Deze oordopjes gebruiken de aparte Bose QC Earbuds-app. Ruru kan ze niet bedienen.</string>
@@ -241,7 +243,6 @@
     <string name="about_licence">Ruru is gratis en open source, onder de MIT-licentie.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pagina's</string>
-    <string name="page_night">Nacht</string>
     <string name="page_devices">Apparaten</string>
     <string name="page_tools">Hulpmiddelen</string>
     <string name="page_sleep">Slaap</string>

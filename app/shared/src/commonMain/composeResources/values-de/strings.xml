@@ -47,18 +47,21 @@
     <string name="blocked_title">Ruru kann deine Kopfhörer noch nicht sehen</string>
     <string name="none_found_title">Ruru findet deine Kopfhörer nicht</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
-    <string name="firstrun_title">Schließe die Bose-App und schalte dann deine Kopfhörer ein</string>
+    <string name="firstrun_title">Schalte deine Kopfhörer ein</string>
     <string name="firstrun_sub">Ruru verbindet sich von selbst, sobald es sie sieht.</string>
     <string name="firstrun_group">Das solltest du prüfen</string>
-    <string name="firstrun_app_title">Die Bose-App ist geschlossen</string>
-    <string name="firstrun_app_hint">Nur eine App kann die Kopfhörer gleichzeitig steuern.</string>
+    <string name="firstrun_app_title">Die App des Herstellers ist geschlossen</string>
+    <string name="firstrun_app_hint">Zum Beispiel die Bose-App. Nur eine App kann die Kopfhörer gleichzeitig steuern.</string>
     <string name="firstrun_paired_title">In den Bluetooth-Einstellungen gekoppelt</string>
-    <string name="firstrun_paired_hint_computer">Koppele sie in den Bluetooth-Einstellungen dieses Computers. Ruru sucht nach Bose im Namen.</string>
-    <string name="firstrun_paired_hint_phone">Koppele sie in den Bluetooth-Einstellungen dieses Telefons. Ruru sucht nach Bose im Namen.</string>
+    <string name="firstrun_paired_hint_computer">Koppele sie in den Bluetooth-Einstellungen dieses Computers.</string>
+    <string name="firstrun_paired_hint_phone">Koppele sie in den Bluetooth-Einstellungen dieses Telefons.</string>
     <string name="firstrun_paired_found">Gefunden: %1$s</string>
     <string name="firstrun_awake_title">Kopfhörer sind an und wach</string>
     <string name="firstrun_awake_hint_computer">Schalte sie ein oder setze sie auf, falls sie eingeschlafen sind.</string>
     <string name="firstrun_awake_hint_phone">Schalte sie ein oder setze sie auf, falls sie eingeschlafen sind.</string>
+    <string name="firstrun_any_title">Alle anderen Kopfhörer</string>
+    <string name="firstrun_any_body">Die Bibliothek hat Klangeinstellungen für jedes Paar, auch mit Kabel.</string>
+    <string name="firstrun_any_open">Bibliothek öffnen</string>
     <string name="none_found_body_iphone">Ruru verbindet sich mit den Bose-Kopfhörern, über die dieses iPhone gerade Audio wiedergibt. Verbinde sie unter Einstellungen &gt; Bluetooth. Wenn das iPhone fragt, ob es sie mit Ruru koppeln soll, wähle Koppeln. Nachdem die Bose-App sie benutzt hat, kann es einige Minuten dauern, bis sie erscheinen. Falls du sie in den iPhone-Einstellungen umbenannt hast, ändere den Namen zurück. Ruru verbindet sich von selbst.</string>
     <string name="connecting_title">Verbindung mit %1$s wird hergestellt</string>
     <string name="connecting_body_iphone">Wenn das iPhone fragt, ob es sie mit Ruru koppeln soll, wähle Koppeln.</string>
@@ -201,7 +204,6 @@
     <string name="panel_about">Über diese Kopfhörer</string>
     <string name="about_model">Modell</string>
     <string name="about_firmware">Firmware</string>
-    <string name="about_protocol">Steuerprotokoll</string>
     <string name="about_untested">Ruru wurde mit diesem Modell noch nicht getestet. Wenn etwas falsch aussieht, hilft ein Verbindungsbericht.</string>
     <string name="about_note_older_app">Diese Kopfhörer nutzen die ältere Bose-App (Bose Connect). Ruru zeigt nur ihren Akkustand an.</string>
     <string name="about_note_earbuds_app">Diese Ohrhörer nutzen die separate Bose QC Earbuds-App. Ruru kann sie nicht steuern.</string>
@@ -241,7 +243,6 @@
     <string name="about_licence">Ruru ist kostenlos und quelloffen, unter der MIT-Lizenz.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Seiten</string>
-    <string name="page_night">Nacht</string>
     <string name="page_devices">Geräte</string>
     <string name="page_tools">Werkzeuge</string>
     <string name="page_sleep">Schlaf</string>

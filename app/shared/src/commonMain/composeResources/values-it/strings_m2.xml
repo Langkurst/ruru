@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
-    <string name="compat_title">Cosa supportano le tue cuffie</string>
-    <string name="compat_maker">Produttore</string>
     <string name="compat_support">Supporto</string>
     <string name="compat_rename">Rinomina</string>
     <string name="compat_rename_label">Nome di queste cuffie</string>
@@ -24,8 +22,5 @@
     <string name="compat_why_battery_only">Ruru può leggere solo la batteria di queste cuffie.</string>
     <string name="compat_why_no_link">Ruru non raggiunge ancora i comandi di questo produttore.</string>
     <string name="compat_why_turned_off">Non disponibile con le impostazioni attuali.</string>
-    <string name="tools_lab_report_bug">Segnala un bug</string>
-    <string name="tools_lab_bug_copied">Il rapporto completo è negli appunti. Incollalo nella pagina aperta nel browser.</string>
-    <string name="tools_lab_bug_no_browser">Il rapporto completo è negli appunti. Apri github.com/Langkurst/ruru/issues/new e incollalo lì.</string>
     <string name="vendor_sony_auto_ambient_sensitivity_off">Attiva prima il livello ambiente automatico.</string>
 </resources>

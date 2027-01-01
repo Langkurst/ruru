@@ -180,6 +180,7 @@ internal fun EqualiserPage(state: AppState, controller: HeadsetController, top: 
         }
     }
     val title = stringResource(Res.string.panel_equaliser)
+    val c = Ruru.colors
     // One flat pane on a computer and on a phone: the on/off switch at the end of the header, then a section each for what needs doing, the curve,
     // the preset, the editor and the preamp.
     val edited = ui.copy(eq = shown)
@@ -202,6 +203,8 @@ internal fun EqualiserPage(state: AppState, controller: HeadsetController, top: 
         Panel(stringResource(Res.string.eq_preset_label)) { PresetSection(edited, model, withLabel = false) }
         EditorSection(edited, model)
         Panel(stringResource(Res.string.eq_preamp)) { PreampSection(edited, model, withFigure = true) }
+        // How the filtering program picks its outputs: worth knowing, but nothing to do while it works, so it goes last.
+        if (!statusNeedsWords(ui)) ui.setupNote?.let { Panel(null) { Txt(it.text(), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth)) } }
     }
 }
 
@@ -232,9 +235,9 @@ internal fun statusHint(status: EqBackendStatus, switchedOn: Boolean): StringRes
     is EqBackendStatus.Unavailable -> Res.string.eq_status_unavailable
 }
 
-/** Whether the page has something to say or do about the filtering program (the flat page shows its status section only then). */
+/** Whether the filtering program needs something from the person (the page shows its status section, at the top, only then). */
 internal fun statusNeedsWords(ui: ProEqUi): Boolean =
-    ui.status is EqBackendStatus.NeedsSetup || ui.status is EqBackendStatus.Unavailable || ui.install is EqInstallState.InstallerOpen || ui.setupNote != null
+    ui.status is EqBackendStatus.NeedsSetup || ui.status is EqBackendStatus.Unavailable || ui.install is EqInstallState.InstallerOpen
 
 /** The state word ("On", "Off") and the switch, at the end of the flat page's header. */
 @Composable
@@ -290,9 +293,7 @@ private fun StatusPanel(ui: ProEqUi, model: ProEqModel, withSwitch: Boolean = tr
             }
         }
         ui.setupNote?.let {
-            // The gap is from the words above. When the note is all the panel holds (the equaliser is on and set up), it starts at the top.
-            val alone = !withSwitch && (status is EqBackendStatus.Ready || status is EqBackendStatus.On) && ui.install !is EqInstallState.InstallerOpen
-            if (!alone) Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(10.dp))
             Txt(it.text(), Ruru.type.small, c.ink3, Modifier.widthIn(max = HintMaxWidth))
         }
     }

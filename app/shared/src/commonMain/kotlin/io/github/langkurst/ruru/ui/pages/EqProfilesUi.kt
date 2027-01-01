@@ -205,12 +205,15 @@ internal fun ProfileButtons(ui: ProEqUi, model: ProEqModel, onCopied: () -> Unit
     ShareButton { runCatching { uri.openUri(OwnerIdentity(createSettingsStore()).shareUrl(model.exportCode())) } }
 }
 
-/** "Browse the shared library": goes to the Library page where this system has one, and opens the library page on the website where it does not. */
+/**
+ * "Browse the shared library": opens the library page on the website, on a system with no Library page of its own. Where there is one, its tab
+ * (or its card, on a phone) is already on screen and this button would only repeat it.
+ */
 @Composable
 internal fun BrowseButton() {
-    val openLibrary = LocalOpenLibrary.current
+    if (LocalOpenLibrary.current != null) return
     val uri = LocalUriHandler.current
-    QuietButton(stringResource(Res.string.library_browse_page), { if (openLibrary != null) openLibrary() else runCatching { uri.openUri(EqLinks.LIBRARY_URL) } }, small = true)
+    QuietButton(stringResource(Res.string.library_browse_page), { runCatching { uri.openUri(EqLinks.LIBRARY_URL) } }, small = true)
 }
 
 /** Share: opens the website's share page with the sound in the address after the # (so nothing is sent until the person presses Submit there). */

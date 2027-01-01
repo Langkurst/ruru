@@ -5,7 +5,7 @@ import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.core.SupportTier
 import io.github.langkurst.ruru.vendors.DeviceFamily
 
-/** What the "Your headphones support" summary can say about. Each has a name in the strings (`compat_feature_*`). */
+/** What the "About these headphones" summary can say about. Each has a name in the strings (`compat_feature_*`). */
 enum class Feature {
     BATTERY, MODES, NOISE, WIND_BLOCK, IMMERSIVE, EQUALISER, TOUCH, SHORTCUT, MULTIPOINT, SELF_VOICE, AUTO_OFF,
     AUTO_PLAY, AUTO_ANSWER, VOICE_PROMPTS, PLAYBACK, DEVICES, MAKER_SETTINGS,
@@ -28,7 +28,7 @@ data class Missing(
 )
 
 /**
- * The connected headphones as the "Your headphones support" summary shows them: the maker and model, the
+ * The connected headphones as "About these headphones" shows them: the maker and model, the
  * support tier, what works, and what a maker or model is known to have that these headphones don't, with
  * the reason. Built from the capabilities and what the headset has reported, so every screen agrees.
  */

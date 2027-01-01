@@ -14,7 +14,6 @@ import io.github.langkurst.ruru.core.HeadphoneState
 import io.github.langkurst.ruru.ui.res.Res
 import io.github.langkurst.ruru.ui.res.header_connected
 import io.github.langkurst.ruru.ui.res.header_connecting
-import io.github.langkurst.ruru.ui.res.status_label
 import io.github.langkurst.ruru.ui.res.status_strip_battery_low
 import org.jetbrains.compose.resources.stringResource
 import kotlin.test.Test
@@ -196,27 +195,6 @@ class MotionStatusTest {
             val a = h.advance(130)
             val b = h.advance(400)
             assertEquals(ink(h, b), ink(h, a), "all of it is there after 130 ms; nothing grows")
-        } finally {
-            h.close()
-        }
-    }
-
-    // ---- 9. STATUS
-    @Test
-    fun `the status stamp has the label over the value and leaves out a last seen it cannot fill`() {
-        val h = MotionHarness.open(260, 60) {
-            stringResource(Res.string.status_label); stringResource(Res.string.header_connected)
-            StatusStamp(state(Phase.Connected, battery = 80))
-        } ?: return
-        try {
-            warm(h)
-            val img = h.advance(60)
-            h.capture("status-stamp", img)
-            assertTrue(ink(h, img) > 100, "the label and the value are drawn")
-            val p = h.pixels(img)
-            // Two lines: some ink in the top 16 px (the label) and some below it (the value) and no third block of ink far below.
-            fun rows(range: IntRange) = range.count { y -> (0 until 260).any { x -> p[y * 260 + x] != p[p.size - 1] } }
-            assertTrue(rows(0..15) > 3 && rows(16..40) > 3 && rows(45..59) == 0, "label over value, nothing else")
         } finally {
             h.close()
         }

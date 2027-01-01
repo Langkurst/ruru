@@ -7,9 +7,9 @@ import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.app.Updates
 import io.github.langkurst.ruru.core.ControlCategory
-import io.github.langkurst.ruru.ui.AboutPanel
+import io.github.langkurst.ruru.ui.AboutHeadphonesPanel
+import io.github.langkurst.ruru.ui.NamePanel
 import io.github.langkurst.ruru.ui.BrandControlsPanel
-import io.github.langkurst.ruru.ui.CompatPanel
 import io.github.langkurst.ruru.ui.Footer
 import io.github.langkurst.ruru.ui.PlatformSwitch
 import io.github.langkurst.ruru.ui.SettingsPanel
@@ -36,12 +36,12 @@ internal fun MorePage(
 ) {
     PageFrame(stringResource(Res.string.page_more), state, controller) {
         if (state.phase == Phase.Connected) {
-            CompatPanel(state)
+            NamePanel(state)
             ShortcutPanel(state.headset, controller)
             SettingsPanel(state.headset, controller)
             BrandControlsPanel(state.headset, ControlCategory.CONTROLS, controller)
             if (hasDevices(state.headset)) DevicesPanel(state.headset, controller)
-            AboutPanel(state.headset)
+            AboutHeadphonesPanel(state)
         }
         if (showNight) LocalNight.current?.let { NightPanels(it, state, emptyList()) }
         if (hasTools(LocalAudioTools.current, state.phase == Phase.Connected, hasLab(state.headset))) ToolPanels(state, controller, appVersion)

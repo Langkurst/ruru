@@ -14,6 +14,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -61,6 +62,9 @@ data class RuruColors(
 ) {
     /** The unplayed ticks of the time track and other thin marks that must still be seen: ink at 40% (dark) or 52% (light), at least 3:1 on night (ThemeContrastTest). */
     val tickRest: Color get() = ink.copy(alpha = if (isDark) 0.40f else 0.52f)
+
+    /** Whether [fill], anywhere on its way between a resting tile and [lamp], needs the words of [onLamp]: the lamp is white in the dark theme and near black in the light one. */
+    fun isLamp(fill: Color): Boolean = (fill.luminance() > 0.3f) == isDark
 }
 
 private val DarkInk = Color(0xFFFFFFFF)

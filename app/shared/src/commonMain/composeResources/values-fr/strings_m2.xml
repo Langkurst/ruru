@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
-    <string name="compat_title">Ce que prend en charge votre casque</string>
-    <string name="compat_maker">Fabricant</string>
     <string name="compat_support">Prise en charge</string>
     <string name="compat_rename">Renommer</string>
     <string name="compat_rename_label">Nom de ce casque</string>
@@ -24,8 +22,5 @@
     <string name="compat_why_battery_only">Ruru ne peut lire que la batterie de ce casque.</string>
     <string name="compat_why_no_link">Ruru n'accède pas encore aux commandes de ce fabricant.</string>
     <string name="compat_why_turned_off">Indisponible avec les réglages actuels.</string>
-    <string name="tools_lab_report_bug">Signaler un bug</string>
-    <string name="tools_lab_bug_copied">Le rapport complet est dans le presse-papiers. Collez-le dans la page ouverte dans votre navigateur.</string>
-    <string name="tools_lab_bug_no_browser">Le rapport complet est dans le presse-papiers. Ouvrez github.com/Langkurst/ruru/issues/new et collez-le là.</string>
     <string name="vendor_sony_auto_ambient_sensitivity_off">Activez d'abord le niveau ambiant automatique.</string>
 </resources>

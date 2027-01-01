@@ -47,18 +47,21 @@
     <string name="blocked_title">Ruru non vede ancora le tue cuffie</string>
     <string name="none_found_title">Ruru non trova le tue cuffie</string>
     <!-- First-run help: the three usual reasons the headphones aren't found -->
-    <string name="firstrun_title">Chiudi l'app Bose, poi accendi le cuffie</string>
+    <string name="firstrun_title">Accendi le cuffie</string>
     <string name="firstrun_sub">Ruru si collega da solo appena le vede.</string>
     <string name="firstrun_group">Da controllare</string>
-    <string name="firstrun_app_title">L'app Bose è chiusa</string>
-    <string name="firstrun_app_hint">Solo un'app alla volta può controllare le cuffie.</string>
+    <string name="firstrun_app_title">L'app del produttore è chiusa</string>
+    <string name="firstrun_app_hint">Per esempio l'app Bose. Solo un'app alla volta può controllare le cuffie.</string>
     <string name="firstrun_paired_title">Associate nelle impostazioni Bluetooth</string>
-    <string name="firstrun_paired_hint_computer">Associale nelle impostazioni Bluetooth di questo computer. Ruru cerca Bose nel nome.</string>
-    <string name="firstrun_paired_hint_phone">Associale nelle impostazioni Bluetooth di questo telefono. Ruru cerca Bose nel nome.</string>
+    <string name="firstrun_paired_hint_computer">Associale nelle impostazioni Bluetooth di questo computer.</string>
+    <string name="firstrun_paired_hint_phone">Associale nelle impostazioni Bluetooth di questo telefono.</string>
     <string name="firstrun_paired_found">Trovate: %1$s</string>
     <string name="firstrun_awake_title">Le cuffie sono accese e attive</string>
     <string name="firstrun_awake_hint_computer">Accendile, o indossale se si sono addormentate.</string>
     <string name="firstrun_awake_hint_phone">Accendile, o indossale se si sono addormentate.</string>
+    <string name="firstrun_any_title">Qualsiasi altra cuffia</string>
+    <string name="firstrun_any_body">La Libreria ha impostazioni audio per tutte le cuffie, anche con il cavo.</string>
+    <string name="firstrun_any_open">Apri la Libreria</string>
     <string name="none_found_body_iphone">Ruru si collega alle cuffie Bose da cui questo iPhone sta riproducendo l'audio. Collegale in Impostazioni &gt; Bluetooth. Se l'iPhone chiede di abbinarle a Ruru, scegli Abbina. Dopo l'uso con l'app Bose, possono volerci alcuni minuti prima che compaiano. Se le hai rinominate nelle Impostazioni dell'iPhone, rimetti il nome originale. Ruru si collega da solo.</string>
     <string name="connecting_title">Connessione a %1$s</string>
     <string name="connecting_body_iphone">Se l'iPhone chiede di abbinarle a Ruru, scegli Abbina.</string>
@@ -203,7 +206,6 @@
     <string name="panel_about">Informazioni su queste cuffie</string>
     <string name="about_model">Modello</string>
     <string name="about_firmware">Firmware</string>
-    <string name="about_protocol">Protocollo di controllo</string>
     <string name="about_untested">Ruru non è ancora stato provato su questo modello. Se qualcosa non va, un rapporto di connessione aiuta.</string>
     <string name="about_note_older_app">Queste cuffie usano la vecchia app di Bose (Bose Connect). Ruru ne mostra solo la batteria.</string>
     <string name="about_note_earbuds_app">Questi auricolari usano l'app Bose QC Earbuds, separata. Ruru non può controllarli.</string>
@@ -243,7 +245,6 @@
     <string name="about_licence">Ruru è gratuito e open source, con licenza MIT.</string>
     <string name="panel_app">Ruru</string>
     <string name="nav_pages">Pagine</string>
-    <string name="page_night">Notte</string>
     <string name="page_devices">Dispositivi</string>
     <string name="page_tools">Strumenti</string>
     <string name="page_sleep">Sonno</string>

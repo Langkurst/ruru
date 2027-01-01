@@ -3,13 +3,13 @@
     <string name="sound_group_built_in">Integriert</string>
     <string name="sound_group_yours">Eigene Modi</string>
     <string name="sound_np_heading">Aktuelle Wiedergabe</string>
-    <string name="sound_cant_change">Lässt sich nicht ändern.</string>
+    <string name="sound_cant_change">Seine Einstellungen sind fest.</string>
     <string name="sound_make_own">Eigenen Modus erstellen</string>
+    <string name="sound_own_eq">Equalizer im Kopfhörer</string>
     <string name="sound_open_eq">Equalizer öffnen</string>
     <string name="sound_add_mode_short">Modus hinzufügen</string>
     <string name="status_strip_battery_low">Akku schwach, %1$d%</string>
     <string name="status_strip_save_failed">Einstellungen konnten nicht gespeichert werden</string>
-    <string name="status_label">Status</string>
     <string name="noise_wind_explain">Dämpft das Rauschen von Wind an den Mikrofonen.</string>
     <string name="noise_immersive_explain">Der Klang scheint von rundherum zu kommen.</string>
     <string name="eq_reset_ask">Equalizer auf flach zurücksetzen?</string>

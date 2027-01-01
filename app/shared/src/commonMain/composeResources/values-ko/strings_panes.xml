@@ -3,13 +3,13 @@
     <string name="sound_group_built_in">기본 제공</string>
     <string name="sound_group_yours">내 모드</string>
     <string name="sound_np_heading">지금 재생 중</string>
-    <string name="sound_cant_change">변경할 수 없습니다.</string>
+    <string name="sound_cant_change">설정이 고정되어 있습니다.</string>
     <string name="sound_make_own">나만의 모드 만들기</string>
+    <string name="sound_own_eq">헤드폰 자체 이퀄라이저</string>
     <string name="sound_open_eq">이퀄라이저 열기</string>
     <string name="sound_add_mode_short">모드 추가</string>
     <string name="status_strip_battery_low">배터리 부족, %1$d%</string>
     <string name="status_strip_save_failed">설정을 저장하지 못했습니다</string>
-    <string name="status_label">상태</string>
     <string name="noise_wind_explain">마이크에 부는 바람 소리를 줄여 줍니다.</string>
     <string name="noise_immersive_explain">소리가 주위에서 들리는 것처럼 느껴지게 합니다.</string>
     <string name="eq_reset_ask">이퀄라이저를 플랫으로 되돌릴까요?</string>

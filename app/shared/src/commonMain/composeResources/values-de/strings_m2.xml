@@ -1,8 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- What the headphones support, the bug report from the Lab, and naming a headset. -->
-    <string name="compat_title">Was Ihre Kopfhörer unterstützen</string>
-    <string name="compat_maker">Hersteller</string>
     <string name="compat_support">Unterstützung</string>
     <string name="compat_rename">Umbenennen</string>
     <string name="compat_rename_label">Name für diese Kopfhörer</string>
@@ -24,8 +22,5 @@
     <string name="compat_why_battery_only">Ruru kann bei diesen Kopfhörern nur den Akku lesen.</string>
     <string name="compat_why_no_link">Ruru erreicht die Steuerung dieses Herstellers noch nicht.</string>
     <string name="compat_why_turned_off">Mit den aktuellen Einstellungen nicht verfügbar.</string>
-    <string name="tools_lab_report_bug">Fehler melden</string>
-    <string name="tools_lab_bug_copied">Der ganze Bericht liegt in der Zwischenablage. Fügen Sie ihn auf der Seite ein, die sich im Browser geöffnet hat.</string>
-    <string name="tools_lab_bug_no_browser">Der ganze Bericht liegt in der Zwischenablage. Öffnen Sie github.com/Langkurst/ruru/issues/new und fügen Sie ihn dort ein.</string>
     <string name="vendor_sony_auto_ambient_sensitivity_off">Schalten Sie zuerst die automatische Umgebungslautstärke ein.</string>
 </resources>

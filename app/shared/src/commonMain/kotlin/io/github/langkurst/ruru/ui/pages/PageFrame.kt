@@ -1,5 +1,7 @@
 package io.github.langkurst.ruru.ui.pages
 
+import androidx.compose.foundation.layout.width
+import io.github.langkurst.ruru.ui.RoundIconButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -61,6 +63,8 @@ internal fun PageFrame(
     state: AppState,
     controller: HeadsetController,
     headerEnd: (@Composable RowScope.() -> Unit)? = null,
+    /** A computer page that is a step in from another one: an arrow before the title goes back to it. */
+    onBack: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val c = Ruru.colors
@@ -71,6 +75,10 @@ internal fun PageFrame(
                 CompositionLocalProvider(LocalPaneWidth provides maxWidth) {
                     Column(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = DeskMargin)) {
                         Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).padding(start = 4.dp, end = 4.dp, bottom = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (onBack != null) {
+                                RoundIconButton(NavIcon.Back, stringResource(Res.string.tools_lab_back), onClick = onBack)
+                                Spacer(Modifier.width(12.dp))
+                            }
                             Txt(title, Ruru.type.big, c.ink, Modifier.weight(1f).semantics { heading() }, maxLines = 1)
                             headerEnd?.invoke(this)
                         }
@@ -114,7 +122,7 @@ internal fun pageTitle(page: DeskPage): String = stringResource(
         DeskPage.Sound -> Res.string.page_sound
         DeskPage.Equaliser -> Res.string.panel_equaliser
         DeskPage.Library -> Res.string.page_library
-        DeskPage.Night -> Res.string.page_night
+        DeskPage.Night -> Res.string.night_panel_title
         DeskPage.Devices -> Res.string.page_devices
         DeskPage.Settings -> Res.string.panel_settings
         DeskPage.Tools -> Res.string.page_tools

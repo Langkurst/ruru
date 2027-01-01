@@ -92,6 +92,7 @@ import io.github.langkurst.ruru.app.DeskPage
 import io.github.langkurst.ruru.app.HeadsetController
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.app.FEEDBACK_URL
+import io.github.langkurst.ruru.app.SHOW_SUPPORT_LINK
 import io.github.langkurst.ruru.app.SUPPORT_URL
 import io.github.langkurst.ruru.app.UpdateState
 import io.github.langkurst.ruru.app.Updates
@@ -128,23 +129,23 @@ import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.sin
 
-/** Ctrl+1 to Ctrl+7 (Command on a Mac): the keys for the first seven pages of the sidebar. */
-private val pageKeys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five, Key.Six, Key.Seven)
+/** Ctrl+1 to Ctrl+5 (Command on a Mac): the keys for the pages of the top bar. */
+private val pageKeys = listOf(Key.One, Key.Two, Key.Three, Key.Four, Key.Five)
 
-/** The pages of the "This computer" group, in the order they are listed. Every other listed page is in the "Headphones" group. */
-private val ComputerPages = listOf(DeskPage.Settings, DeskPage.Tools, DeskPage.Night)
+/** The pages of the top bar, left to right. */
+private val BarPages = listOf(DeskPage.Sound, DeskPage.Library, DeskPage.Equaliser, DeskPage.Devices, DeskPage.Settings)
 
-/**
- * The listed [pages] split into the sidebar's two groups: Headphones first (Sound, Equaliser, Library, Devices, then any page
- * not named in the other group, in the order given) and This computer second (Settings, Tools, Night). A group without pages is empty.
- */
-internal fun deskNavGroups(pages: List<DeskPage>): Pair<List<DeskPage>, List<DeskPage>> {
-    val computer = ComputerPages.filter { it in pages }
-    return pages.filter { it !in ComputerPages } to computer
-}
+/** The pages that open from a row in Settings and not from the top bar. Settings stays lit while one is open. */
+private val SettingsRowPages = listOf(DeskPage.Night, DeskPage.Tools)
 
-/** The listed pages top to bottom as the sidebar shows them: the numbering of Ctrl+1, Ctrl+2 and so on. */
-internal fun deskNavOrder(pages: List<DeskPage>): List<DeskPage> = deskNavGroups(pages).let { (a, b) -> a + b }
+/** The listed [pages] as the top bar shows them, left to right: the numbering of Ctrl+1, Ctrl+2 and so on. */
+internal fun deskNavOrder(pages: List<DeskPage>): List<DeskPage> = BarPages.filter { it in pages }
+
+/** The listed [pages] that are rows in Settings, in order. */
+internal fun settingsRows(pages: List<DeskPage>): List<DeskPage> = SettingsRowPages.filter { it in pages }
+
+/** The page lit in the top bar while [shown] is open. */
+internal fun litInBar(shown: DeskPage): DeskPage = if (shown in SettingsRowPages) DeskPage.Settings else shown
 
 /** From this window width the app draws the sidebar layout; below it, the single column. */
 internal val DeskMinWidth = 880.dp
@@ -202,8 +203,13 @@ internal fun DeskLayout(
             .fillMaxWidth()
             .focusRequester(focus)
             .focusable()
-            // Ctrl+1 to 7 (Command on a Mac) open the pages in the top bar, left to right.
+            // Ctrl+1 to 5 (Command on a Mac) open the pages in the top bar, left to right.
             .onPreviewKeyEvent { e ->
+                // Escape on a page that Settings opened goes back to Settings.
+                if (e.type == KeyEventType.KeyDown && e.key == Key.Escape && litInBar(shown) != shown) {
+                    model.page.value = DeskPage.Settings
+                    return@onPreviewKeyEvent true
+                }
                 // Escape on the Library page goes back to the page it was opened from.
                 if (e.type == KeyEventType.KeyDown && e.key == Key.Escape && shown == DeskPage.Library) {
                     model.leaveLibrary()
@@ -221,6 +227,7 @@ internal fun DeskLayout(
         Box(Modifier.weight(1f).fillMaxWidth()) {
             val reduce = LocalReduceMotion.current
             val rise = with(LocalDensity.current) { 8.dp.roundToPx() }
+            val toSettings = { model.page.value = DeskPage.Settings }
             AnimatedContent(
                 targetState = shown,
                 modifier = Modifier.fillMaxSize(),
@@ -241,10 +248,10 @@ internal fun DeskLayout(
                     DeskPage.Sound -> SoundPage(state, controller, if (DeskPage.Equaliser in navPages) ({ model.page.value = DeskPage.Equaliser }) else null)
                     DeskPage.Equaliser -> EqualiserPage(state, controller)
                     DeskPage.Library -> LibraryPageHost(state, controller)
-                    DeskPage.Night -> NightPage(state, controller, extras)
+                    DeskPage.Night -> NightPage(state, controller, extras, toSettings)
                     DeskPage.Devices -> DevicesPage(state, controller)
-                    DeskPage.Settings -> SettingsPage(state, controller, extras)
-                    DeskPage.Tools -> ToolsPage(state, controller, appVersion)
+                    DeskPage.Settings -> SettingsPage(state, controller, extras, settingsRows(navPages)) { model.page.value = it }
+                    DeskPage.Tools -> ToolsPage(state, controller, appVersion, toSettings)
                     // The phone's tabs: never chosen in the sidebar, but a remembered page may name one.
                     DeskPage.Sleep -> SleepPage(state, controller)
                     DeskPage.More -> SettingsPage(state, controller, extras)
@@ -302,8 +309,9 @@ private fun TopBar(model: AppModel, state: AppState, navPages: List<DeskPage>, s
                     Modifier.padding(horizontal = 12.dp).clip(Shapes.Row).background(c.bough).padding(4.dp).selectableGroup().semantics { contentDescription = pagesLabel },
                     horizontalArrangement = Arrangement.spacedBy(2.dp),
                 ) {
+                    val lit = litInBar(shown)
                     deskNavOrder(navPages).forEach { page ->
-                        NavTab(pageTitle(page), pageIcon(page), selected = shown == page, named = names || shown == page) { model.page.value = page }
+                        NavTab(pageTitle(page), pageIcon(page), selected = lit == page, named = names || lit == page) { model.page.value = page }
                     }
                 }
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
@@ -311,7 +319,7 @@ private fun TopBar(model: AppModel, state: AppState, navPages: List<DeskPage>, s
                     Spacer(Modifier.width(12.dp))
                     RoundIconButton(NavIcon.Bug, stringResource(Res.string.footer_feedback)) { runCatching { browser.openUri(FEEDBACK_URL) } }
                     Spacer(Modifier.width(6.dp))
-                    RoundIconButton(NavIcon.More, stringResource(Res.string.footer_about)) { model.page.value = DeskPage.About }
+                    RoundIconButton(NavIcon.Info, stringResource(Res.string.footer_about)) { model.page.value = DeskPage.About }
                 }
             }
             if (tier != null && supportOpen) SupportNote(tier, onCopyReport, Modifier.padding(start = DeskMargin, end = DeskMargin, bottom = 4.dp).widthIn(max = 460.dp))
@@ -456,7 +464,6 @@ private fun AboutPage(model: AppModel, state: AppState, appVersion: String, upda
     val busy = update is UpdateState.Checking || update is UpdateState.Downloading || update is UpdateState.Ready || update is UpdateState.Installing
     val browser = LocalUriHandler.current
     PageFrame(stringResource(Res.string.page_about_title), state, controller) {
-        val headphones = state.phase == Phase.Connected && state.headset.info != null
         Panel(stringResource(Res.string.panel_app)) {
             Txt(stringResource(Res.string.footer_version, appVersion), Ruru.type.body, c.ink)
             Spacer(Modifier.height(2.dp))
@@ -470,10 +477,12 @@ private fun AboutPage(model: AppModel, state: AppState, appVersion: String, upda
                 Txt(stringResource(Res.string.footer_report_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
                 QuietButton(stringResource(if (copied) Res.string.footer_report_copied else Res.string.footer_report_copy), { onCopyReport(); copied = true })
             }
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Txt(stringResource(Res.string.footer_support_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
-                QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } }, leading = { NavIconView(NavIcon.Coffee, it, 16.dp) })
+            if (SHOW_SUPPORT_LINK) {
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Txt(stringResource(Res.string.footer_support_hint), Ruru.type.small, c.ink3, Modifier.weight(1f).padding(end = 8.dp))
+                    QuietButton(stringResource(Res.string.footer_support), { runCatching { browser.openUri(SUPPORT_URL) } }, leading = { NavIconView(NavIcon.Coffee, it, 16.dp) })
+                }
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -481,7 +490,7 @@ private fun AboutPage(model: AppModel, state: AppState, appVersion: String, upda
                 QuietButton(stringResource(Res.string.footer_feedback), { runCatching { browser.openUri(FEEDBACK_URL) } }, leading = { NavIconView(NavIcon.Bug, it, 16.dp) })
             }
         }
-        if (headphones) AboutPanel(state.headset)
+        AboutHeadphonesPanel(state)
         SupportTablePanel()
     }
 }
@@ -509,6 +518,7 @@ private fun StatusPage(state: AppState, controller: HeadsetController, model: Ap
                 }
                 Spacer(Modifier.height(20.dp))
                 NotConnectedButtons(state, controller, model)
+                OtherHeadphones(state, Modifier.padding(top = 28.dp))
             }
         }
     }
