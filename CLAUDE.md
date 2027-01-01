@@ -38,7 +38,7 @@ Bose protocol code; see CREDITS.md.
 ## Keeping the GitHub page current
 
 - Pictures: publishing a release redraws `docs/screenshots/` from that release's own app (`.github/workflows/github-page.yml`).
-  Don't replace them by hand. It uses `SnapshotKt` with `--demo --frame --width=1100 --height=720 --scale=2 [--light]`.
+  Don't replace them by hand. It uses `SnapshotKt` with `--demo --library=fake --frame --width=1100 --height=720 --scale=2 [--light]`.
 - Release notes: add each change under `## Unreleased` in `CHANGELOG.md` as it is made. Before tagging, rename that heading to
   `## <version> (<date>)`. The draft release takes its notes from there, and a tag without them fails.
 - README: no version numbers in the text or picture descriptions, so a release needs no edit. Its support table comes from the code: see the note under it.

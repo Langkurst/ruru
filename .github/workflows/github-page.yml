@@ -48,9 +48,10 @@ jobs:
           # The same libraries in the same order as the installed app.
           classpath=$(sed -n 's/^app\.classpath=//p' "$app/Ruru.cfg" | sed "s#\$APPDIR#$app#" | paste -sd:)
           mkdir pictures
+          # --library=fake puts the Library tab in the bar, as in the real app. Its made-up settings are never in these pictures.
           draw() {
             timeout 120 java -Dskiko.library.path="$app" -cp "$classpath" io.github.langkurst.ruru.desktop.SnapshotKt \
-              "$PWD/pictures/$1" --demo --frame --width=1100 --height=720 --scale=2 "${@:2}"
+              "$PWD/pictures/$1" --demo --library=fake --frame --width=1100 --height=720 --scale=2 "${@:2}"
             file "pictures/$1" | grep -q 'PNG image data, 2200 x 1440' || { echo "::error::$1 didn't come out right"; exit 1; }
           }
           draw ruru-dark.png
