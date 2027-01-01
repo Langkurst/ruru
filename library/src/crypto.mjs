@@ -30,11 +30,20 @@ export async function safeEqual(a, b) {
 export const OWNER_KEY_RE = /^[A-Za-z0-9_-]{43}$/;
 
 /**
- * The public owner tag for an owner key: the first 32 lowercase hex characters of SHA-256("ruru-owner-v1:" + key).
- * The server keeps only this; the app makes the same tag to know which listed profiles are its own.
+ * The owner tag for an owner key: the first 32 lowercase hex characters of SHA-256("ruru-owner-v1:" + key).
+ * The server keeps only this, and never sends it out: it is the same on everything one person shared (see [profileMark]).
  */
 export async function ownerTag(ownerKey) {
   return (await sha256Hex('ruru-owner-v1:' + ownerKey)).slice(0, 32);
+}
+
+/**
+ * What a listed profile carries in place of its owner tag: the first 32 lowercase hex characters of
+ * SHA-256("ruru-mark-v1:" + owner tag + ":" + profile id). The app that holds the key makes the same mark and so knows its own
+ * profiles. To anyone else two marks of one person have nothing in common.
+ */
+export async function profileMark(tag, id) {
+  return (await sha256Hex('ruru-mark-v1:' + tag + ':' + id)).slice(0, 32);
 }
 
 /** 12 random hex characters: an id for a profile. */
