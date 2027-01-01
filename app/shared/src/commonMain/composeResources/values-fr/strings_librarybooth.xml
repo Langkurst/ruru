@@ -14,9 +14,9 @@
     <string name="library_add_unheard">Ajouter sans l'écouter</string>
     <string name="library_tag_sound">Son</string>
     <string name="library_tag_any">Tous</string>
-    <string name="booth_idle_label">Rien de la bibliothèque n'est en lecture</string>
+    <string name="booth_idle_label">Vous entendez votre propre son</string>
     <string name="booth_idle_title">Appuyez sur lecture pour écouter un réglage</string>
-    <string name="booth_idle_body">Il joue pendant 30 secondes sur ce que vous écoutez. Ensuite votre son revient, sauf si vous le gardez.</string>
+    <string name="booth_idle_body">Ce que vous écoutez continue, et le son change pendant 30 secondes. Ensuite votre son revient, sauf si vous gardez le nouveau.</string>
     <string name="booth_none_title">Rien ne peut encore jouer un réglage de son</string>
     <string name="booth_none_body">Connectez un casque qui a ses propres graves, médiums et aigus et un bouton de lecture apparaît sur chaque ligne.</string>
     <string name="booth_apo_title">Tous les casques peuvent les lire</string>

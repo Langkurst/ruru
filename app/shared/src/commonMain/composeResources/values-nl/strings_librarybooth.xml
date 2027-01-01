@@ -14,9 +14,9 @@
     <string name="library_add_unheard">Toevoegen zonder te luisteren</string>
     <string name="library_tag_sound">Geluid</string>
     <string name="library_tag_any">Alle</string>
-    <string name="booth_idle_label">Er speelt niets uit de bibliotheek</string>
+    <string name="booth_idle_label">Je hoort nu je eigen geluid</string>
     <string name="booth_idle_title">Druk op afspelen om een instelling te horen</string>
-    <string name="booth_idle_body">Die speelt 30 seconden op wat je nu luistert. Daarna komt je eigen geluid terug, tenzij je de instelling houdt.</string>
+    <string name="booth_idle_body">Wat je luistert speelt gewoon door, en het geluid verandert 30 seconden. Daarna komt je eigen geluid terug, tenzij je het nieuwe houdt.</string>
     <string name="booth_none_title">Nog niets kan een geluidsinstelling afspelen</string>
     <string name="booth_none_body">Verbind een koptelefoon met eigen bas, midden en hoge tonen en er verschijnt een afspeelknop op elke rij.</string>
     <string name="booth_apo_title">Elke koptelefoon kan ze afspelen</string>

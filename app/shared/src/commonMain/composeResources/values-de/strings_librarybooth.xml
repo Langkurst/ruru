@@ -14,9 +14,9 @@
     <string name="library_add_unheard">Hinzufügen, ohne sie anzuhören</string>
     <string name="library_tag_sound">Klang</string>
     <string name="library_tag_any">Alle</string>
-    <string name="booth_idle_label">Aus der Bibliothek läuft gerade nichts</string>
+    <string name="booth_idle_label">Du hörst gerade deinen eigenen Klang</string>
     <string name="booth_idle_title">Drück auf Play, um eine Einstellung zu hören</string>
-    <string name="booth_idle_body">Sie läuft 30 Sekunden lang auf dem, was du gerade hörst. Danach kommt dein eigener Klang zurück, außer du behältst sie.</string>
+    <string name="booth_idle_body">Was du gerade hörst, läuft weiter, und der Klang ändert sich für 30 Sekunden. Danach kommt dein eigener Klang zurück, außer du behältst den neuen.</string>
     <string name="booth_none_title">Noch kann nichts eine Klangeinstellung abspielen</string>
     <string name="booth_none_body">Verbinde Kopfhörer mit eigenen Bässen, Mitten und Höhen, dann erscheint in jeder Zeile eine Play-Taste.</string>
     <string name="booth_apo_title">Alle Kopfhörer können sie abspielen</string>

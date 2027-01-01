@@ -14,9 +14,9 @@
     <string name="library_add_unheard">Agregar sin escucharlo</string>
     <string name="library_tag_sound">Sonido</string>
     <string name="library_tag_any">Cualquiera</string>
-    <string name="booth_idle_label">No suena nada de la biblioteca</string>
+    <string name="booth_idle_label">Estás oyendo tu propio sonido</string>
     <string name="booth_idle_title">Pulsa reproducir para escuchar un ajuste</string>
-    <string name="booth_idle_body">Suena durante 30 segundos sobre lo que estás escuchando. Después vuelve tu propio sonido, salvo que lo conserves.</string>
+    <string name="booth_idle_body">Lo que escuchas sigue sonando y su sonido cambia durante 30 segundos. Después vuelve tu propio sonido, salvo que conserves el nuevo.</string>
     <string name="booth_none_title">Todavía nada puede reproducir un ajuste de sonido</string>
     <string name="booth_none_body">Conecta unos auriculares con sus propios graves, medios y agudos y aparecerá un botón de reproducir en cada fila.</string>
     <string name="booth_apo_title">Cualquier auricular puede reproducirlos</string>

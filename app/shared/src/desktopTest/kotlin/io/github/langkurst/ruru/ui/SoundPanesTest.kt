@@ -128,7 +128,7 @@ class SoundPanesTest {
         val shown = onUi { texts(scene) }
         assertTrue(shown.any { it.contains("Quiet") && it.contains("Built in") }, "a built-in mode says so: $shown")
         assertTrue(shown.none { it.contains("Commute") && it.contains("Built in") }, "an own mode does not: $shown")
-        assertTrue(shown.any { it == "Can't be changed." }, "a built-in mode cannot be changed: $shown")
+        assertTrue(shown.any { it == "Its settings are fixed." }, "a built-in mode cannot be changed: $shown")
         assertTrue(shown.any { it.startsWith("Make your own mode") }, "the link to make one, since a slot is free: $shown")
         assertTrue(shown.none { it == "Remove" }, "no Remove for a built-in mode: $shown")
         assertTrue(shown.any { it.contains("Commute") && it.contains("Noise 7, Wind Block") }, "an own mode shows its summary: $shown")
@@ -148,7 +148,7 @@ class SoundPanesTest {
         onUi { for (i in 5..8) scene.render(i * 50_000_000L).close() }
         val shown = onUi { texts(scene) }
         assertTrue(shown.any { it == "Remove" }, "Remove for the person's own mode: $shown")
-        assertTrue(shown.none { it == "Can't be changed." }, "an own mode can be changed: $shown")
+        assertTrue(shown.none { it == "Its settings are fixed." }, "an own mode can be changed: $shown")
         onUi { press(scene, "Remove") }
         onUi { for (i in 9..12) scene.render(i * 50_000_000L).close() }
         val asked = onUi { texts(scene) }
@@ -247,7 +247,7 @@ class SoundPanesTest {
     @Test
     fun `a built-in mode says it once, in the header`() = withPage(headset = defaultHeadset.copy(capabilities = locked)) { scene, onUi, _ ->
         val shown = onUi { texts(scene) }
-        assertTrue(shown.any { it == "Can't be changed." }, "the header says it: $shown")
+        assertTrue(shown.any { it == "Its settings are fixed." }, "the header says it: $shown")
         assertTrue(shown.none { it.contains("built into the headphones") }, "the noise section does not repeat it: $shown")
     }
 
@@ -285,7 +285,7 @@ class SoundPanesTest {
         val all = defaultHeadset.copy(eq = io.github.langkurst.ruru.core.HeadphoneEq())
         fun places(width: Int): List<Rect> {
             var out = emptyList<Rect>()
-            withPage(all, width = width, height = 1800) { scene, onUi, _ -> out = onUi { listOf(dial(scene).boundsInRoot, boundsOf(scene) { it == "Listening mode" }!!, boundsOf(scene) { it == "Equaliser" }!!) } }
+            withPage(all, width = width, height = 1800) { scene, onUi, _ -> out = onUi { listOf(dial(scene).boundsInRoot, boundsOf(scene) { it == "Listening mode" }!!, boundsOf(scene) { it == "Equaliser in the headphones" }!!) } }
             return out
         }
         val wide = places(1240)
@@ -333,7 +333,7 @@ class SoundPanesTest {
     @Test
     fun `the Reset question takes the place of the link in the equaliser's card, takes the focus, and Cancel gives it back`() = withPage(tilted) { scene, onUi, _ ->
         val link = onUi { boundsOf(scene) { it == "Reset to flat" } }!!
-        val label = onUi { boundsOf(scene) { it.equals("Equaliser", ignoreCase = true) } }!!
+        val label = onUi { boundsOf(scene) { it == "Equaliser in the headphones" } }!!
         onUi { press(scene, "Reset to flat") }
         onUi { for (i in 9..16) scene.render(i * 50_000_000L).close() }
         onUi {

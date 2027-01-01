@@ -14,9 +14,9 @@
     <string name="library_add_unheard">Dodaj bez odtwarzania</string>
     <string name="library_tag_sound">Brzmienie</string>
     <string name="library_tag_any">Dowolne</string>
-    <string name="booth_idle_label">Nic z biblioteki teraz nie gra</string>
+    <string name="booth_idle_label">Słyszysz teraz swój dźwięk</string>
     <string name="booth_idle_title">Naciśnij odtwarzanie, żeby usłyszeć ustawienie</string>
-    <string name="booth_idle_body">Gra przez 30 sekund na tym, czego słuchasz. Potem wraca Twój dźwięk, chyba że je zachowasz.</string>
+    <string name="booth_idle_body">To, czego słuchasz, gra dalej, a dźwięk zmienia się na 30 sekund. Potem wraca Twój dźwięk, chyba że zachowasz nowy.</string>
     <string name="booth_none_title">Na razie nic nie może odtworzyć ustawienia dźwięku</string>
     <string name="booth_none_body">Połącz słuchawki z własnym basem, środkiem i górą, a w każdym wierszu pojawi się przycisk odtwarzania.</string>
     <string name="booth_apo_title">Każde słuchawki mogą je odtworzyć</string>

@@ -15,9 +15,9 @@
     <string name="library_add_unheard">Add without playing it</string>
     <string name="library_tag_sound">Sound</string>
     <string name="library_tag_any">Any</string>
-    <string name="booth_idle_label">Nothing from the library is playing</string>
+    <string name="booth_idle_label">You're hearing your own sound</string>
     <string name="booth_idle_title">Press play to hear a setting</string>
-    <string name="booth_idle_body">It plays on what you are listening to for 30 seconds. Your own sound comes back after that, unless you keep it.</string>
+    <string name="booth_idle_body">What you are listening to keeps playing, and its sound changes for 30 seconds. Then your own sound comes back, unless you keep the new one.</string>
     <string name="booth_none_title">Nothing can play a sound setting yet</string>
     <string name="booth_none_body">Connect headphones that have their own bass, mid and treble, and a play button appears on every row.</string>
     <string name="booth_apo_title">Any headphones can play these</string>

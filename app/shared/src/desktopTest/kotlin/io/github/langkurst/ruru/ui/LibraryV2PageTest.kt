@@ -388,6 +388,7 @@ class LibraryV2PageTest {
     @Test
     fun `on a wide window one press plays a profile, the booth says what is playing, and one press puts your sound back`() = withBooth { r, _ ->
         assertTrue(r.has("Press play to hear a setting"))
+        assertTrue(r.has("You're hearing your own sound"), "said in a way that does not read as no music playing")
         r.click("Hear Gentle bass boost")
         r.until("playing") { r.has("Keep it") && r.has("Put mine back") && r.has("Stop Gentle bass boost and put my sound back") }
         assertTrue(r.has("Your own sound returns in 30 s") || r.has("Your own sound returns in 29 s"))

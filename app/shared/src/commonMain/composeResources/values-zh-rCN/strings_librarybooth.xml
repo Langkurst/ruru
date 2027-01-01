@@ -14,9 +14,9 @@
     <string name="library_add_unheard">不试听，直接添加</string>
     <string name="library_tag_sound">音色</string>
     <string name="library_tag_any">全部</string>
-    <string name="booth_idle_label">资料库中没有内容在播放</string>
+    <string name="booth_idle_label">你现在听到的是自己的声音</string>
     <string name="booth_idle_title">按播放键试听声音设置</string>
-    <string name="booth_idle_body">它会在你正在听的内容上播放 30 秒。之后会恢复你自己的声音，除非你选择保留。</string>
+    <string name="booth_idle_body">你正在听的内容会继续播放，声音会改变 30 秒。之后会恢复你自己的声音，除非你保留新的。</string>
     <string name="booth_none_title">暂时无法播放声音设置</string>
     <string name="booth_none_body">连接带有自身低音、中音和高音调节的耳机后，每一行都会出现播放键。</string>
     <string name="booth_apo_title">任何耳机都能播放这些设置</string>
