@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pl">
 <head>
-<title>Udostępnij profil EQ | Ruru</title>
-<meta name="description" content="Udostępnij profil equalizera innym użytkownikom Ruru. Zostanie sprawdzony pod kątem bezpiecznej głośności i od razu pojawi się w bibliotece.">
-<meta property="og:title" content="Udostępnij profil EQ | Ruru">
-<meta property="og:description" content="Udostępnij profil equalizera innym użytkownikom Ruru. Zostanie sprawdzony pod kątem bezpiecznej głośności i od razu pojawi się w bibliotece.">
+<title>Udostępnij ustawienie dźwięku | Ruru</title>
+<meta name="description" content="Udostępnij ustawienie dźwięku innym użytkownikom Ruru. Zostanie sprawdzone pod kątem bezpiecznej głośności i od razu pojawi się w bibliotece.">
+<meta property="og:title" content="Udostępnij ustawienie dźwięku | Ruru">
+<meta property="og:description" content="Udostępnij ustawienie dźwięku innym użytkownikom Ruru. Zostanie sprawdzone pod kątem bezpiecznej głośności i od razu pojawi się w bibliotece.">
 <meta name="robots" content="noindex">
 <link rel="canonical" href="https://ruru-app.pages.dev/pl/eq/share/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/share/">
@@ -51,10 +51,10 @@
  "eq.copied": "Skopiowano",
  "eq.download": "Pobierz plik",
  "eq.sourceAutoeq": "Z AutoEq",
- "eq.sourceCommunity": "Udostępnione przez społeczność",
+ "eq.sourceCommunity": "Udostępnione bez podpisu",
  "eq.credit": "Autor: {credit}",
  "eq.votes": "Głosy: {n}",
- "eq.empty": "Nie ma jeszcze pasujących profili.",
+ "eq.empty": "Nie ma jeszcze pasujących ustawień dźwięku.",
  "eq.error": "Nie udało się połączyć z biblioteką. Spróbuj ponownie później.",
  "eq.curve": "Podgląd krzywej",
  "eq.voteError": "Nie udało się policzyć Twojego głosu. Spróbuj ponownie później.",
@@ -63,8 +63,8 @@
  "eq.version": "Wersja {n}",
  "eq.shareLink": "Kopiuj link",
  "eq.linkCopied": "Skopiowano link",
- "eq.notFound": "Tego profilu nie ma już w bibliotece.",
- "eq.showAll": "Pokaż wszystkie profile",
+ "eq.notFound": "Tego ustawienia dźwięku nie ma już w bibliotece.",
+ "eq.showAll": "Pokaż wszystkie ustawienia dźwięku",
  "eq.takeBack": "Cofnij głos",
  "tag.other": "Inna",
  "tags.sound": "Dźwięk",
@@ -78,10 +78,9 @@
  "tag.films": "Filmy",
  "tag.podcasts": "Podcasty",
  "share.peak": "Najgłośniejszy punkt po przedwzmacniaczu: {peak} dB",
- "share.errCode": "To nie jest prawidłowy kod profilu Ruru.",
+ "share.errCode": "To nie jest prawidłowy kod Ruru.",
  "share.errPeak": "Ta krzywa po przedwzmacniaczu jest głośniejsza niż 0 dB. Zmniejsz przedwzmocnienie w Ruru i spróbuj ponownie.",
- "share.errDevice": "Tutaj można udostępniać tylko profile ze strony Korektor w Ruru, a nie własne ustawienia basów, środka i wysokich tonów słuchawek.",
- "share.errEmpty": "W tym profilu nie jest włączone żadne pasmo.",
+ "share.errEmpty": "To ustawienie dźwięku niczego nie zmienia, więc nie ma czego udostępniać.",
  "share.errFields": "Wpisz tytuł, producenta słuchawek i model.",
  "share.errTurnstile": "Najpierw dokończ kontrolę.",
  "share.errTurnstileFailed": "Kontrola nie powiodła się. Spróbuj ponownie.",
@@ -89,7 +88,7 @@
  "share.errWords": "Prosimy o życzliwy ton. Część tych słów jest niedozwolona.",
  "share.errLinks": "Usuń linki i adresy internetowe.",
  "share.errDup": "Ta krzywa jest już w bibliotece.",
- "share.errBusy": "Zbyt wiele profili czeka na zatwierdzenie. Spróbuj ponownie za kilka dni.",
+ "share.errBusy": "Zbyt wiele ustawień dźwięku czeka na zatwierdzenie. Spróbuj ponownie za kilka dni.",
  "share.held": "Dziękujemy, pojawi się po sprawdzeniu.",
  "share.errGeneric": "To się nie udało. Spróbuj ponownie później.",
  "share.sending": "Wysyłanie"
@@ -130,19 +129,19 @@
 
 <main id="top">
   <section class="eq-intro">
-    <h1>Udostępnij profil</h1>
-    <p>Twój profil zostaje w przeglądarce, dopóki nie naciśniesz Wyślij. Potem jest sprawdzany i jeśli przejdzie, inni mogą go od razu zobaczyć.</p>
+    <h1>Udostępnij ustawienie dźwięku</h1>
+    <p>Twoje ustawienie dźwięku zostaje w przeglądarce, dopóki nie naciśniesz Wyślij. Potem jest sprawdzane i jeśli przejdzie, inni mogą je od razu zobaczyć.</p>
   </section>
 
   <section id="share-done" class="share-done" hidden>
-    <h2 id="share-thanks">Dziękujemy, profil jest już w bibliotece.</h2>
+    <h2 id="share-thanks">Dziękujemy, jest już w bibliotece.</h2>
     <p>Później możesz go zmienić albo dodać nową wersję w Ruru. Jeśli ktoś go zgłosi, zostanie ukryty do czasu sprawdzenia.</p>
-    <div class="actions"><a class="button" id="share-view" href="/pl/eq/" hidden>Zobacz swój profil</a><a class="button" href="/pl/eq/">Wróć do biblioteki</a></div>
+    <div class="actions"><a class="button" id="share-view" href="/pl/eq/" hidden>Zobacz swoje ustawienie dźwięku</a><a class="button" href="/pl/eq/">Wróć do biblioteki</a></div>
   </section>
 
   <section id="share-form-wrap">
     <div id="share-paste" class="field wide" hidden>
-      <label for="s-code">Kod profilu</label>
+      <label for="s-code">Kod ustawienia dźwięku</label>
       <textarea id="s-code" rows="3" spellcheck="false" autocomplete="off" placeholder="RURU-EQ1:..."></textarea>
       <p class="small">W Ruru na stronie Korektor naciśnij „Kopiuj kod”, a potem wklej kod tutaj.</p>
     </div>
@@ -158,11 +157,11 @@
       <div class="field"><label for="s-maker">Producent słuchawek</label><input id="s-maker" name="maker" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-model">Model słuchawek</label><input id="s-model" name="model" maxlength="60" autocomplete="off" required></div>
       <div class="field"><label for="s-generation">Generacja (opcjonalnie)</label><input id="s-generation" name="generation" maxlength="60" autocomplete="off"></div>
-      <div class="field wide"><label for="s-name">Pseudonim (opcjonalnie)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Wyświetlany obok Twojego profilu. Zostaw puste, aby udostępnić bez podpisu.</p></div>
+      <div class="field wide"><label for="s-name">Pseudonim (opcjonalnie)</label><input id="s-name" name="name" maxlength="32" autocomplete="off"><p class="small">Wyświetlany obok Twojego ustawienia dźwięku. Zostaw puste, aby udostępnić bez podpisu.</p></div>
       <fieldset class="field wide tags"><legend>Tagi (do trzech)</legend><div id="s-tags"></div></fieldset>
       <div class="field wide"><label for="s-note">Notatka (opcjonalnie)</label><textarea id="s-note" name="note" rows="3" maxlength="300"></textarea></div>
       <div class="field wide"><div id="s-turnstile"></div></div>
-      <p class="small wide">Udostępnione profile są publiczne. Zawierają Twój pseudonim, jeśli go wpiszesz, i nic więcej o Tobie.</p>
+      <p class="small wide">Udostępnione ustawienia dźwięku są publiczne. Zawierają Twój pseudonim, jeśli go wpiszesz, i nic więcej o Tobie.</p>
       <div class="actions wide"><button class="button" id="s-submit" type="submit">Wyślij</button></div>
     </form>
   </section>

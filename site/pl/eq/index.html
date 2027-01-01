@@ -2,9 +2,9 @@
 <html lang="pl">
 <head>
 <title>Biblioteka EQ do słuchawek | Ruru</title>
-<meta name="description" content="Darmowe profile equalizera do słuchawek, udostępnione przez społeczność Ruru i wzięte z AutoEq. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności, a każdy może zgłosić profile, które tu nie pasują.">
+<meta name="description" content="Darmowe ustawienia dźwięku do słuchawek, część z nich pochodzi z AutoEq. Każde jest sprawdzane pod kątem bezpiecznej głośności, a każdy może zgłosić te, które tu nie pasują.">
 <meta property="og:title" content="Biblioteka EQ do słuchawek | Ruru">
-<meta property="og:description" content="Darmowe profile equalizera do słuchawek, udostępnione przez społeczność Ruru i wzięte z AutoEq. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności, a każdy może zgłosić profile, które tu nie pasują.">
+<meta property="og:description" content="Darmowe ustawienia dźwięku do słuchawek, część z nich pochodzi z AutoEq. Każde jest sprawdzane pod kątem bezpiecznej głośności, a każdy może zgłosić te, które tu nie pasują.">
 <link rel="canonical" href="https://ruru-app.pages.dev/pl/eq/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/">
@@ -50,10 +50,10 @@
  "eq.copied": "Skopiowano",
  "eq.download": "Pobierz plik",
  "eq.sourceAutoeq": "Z AutoEq",
- "eq.sourceCommunity": "Udostępnione przez społeczność",
+ "eq.sourceCommunity": "Udostępnione bez podpisu",
  "eq.credit": "Autor: {credit}",
  "eq.votes": "Głosy: {n}",
- "eq.empty": "Nie ma jeszcze pasujących profili.",
+ "eq.empty": "Nie ma jeszcze pasujących ustawień dźwięku.",
  "eq.error": "Nie udało się połączyć z biblioteką. Spróbuj ponownie później.",
  "eq.curve": "Podgląd krzywej",
  "eq.voteError": "Nie udało się policzyć Twojego głosu. Spróbuj ponownie później.",
@@ -62,8 +62,8 @@
  "eq.version": "Wersja {n}",
  "eq.shareLink": "Kopiuj link",
  "eq.linkCopied": "Skopiowano link",
- "eq.notFound": "Tego profilu nie ma już w bibliotece.",
- "eq.showAll": "Pokaż wszystkie profile",
+ "eq.notFound": "Tego ustawienia dźwięku nie ma już w bibliotece.",
+ "eq.showAll": "Pokaż wszystkie ustawienia dźwięku",
  "eq.takeBack": "Cofnij głos",
  "tag.other": "Inna",
  "tags.sound": "Dźwięk",
@@ -77,10 +77,9 @@
  "tag.films": "Filmy",
  "tag.podcasts": "Podcasty",
  "share.peak": "Najgłośniejszy punkt po przedwzmacniaczu: {peak} dB",
- "share.errCode": "To nie jest prawidłowy kod profilu Ruru.",
+ "share.errCode": "To nie jest prawidłowy kod Ruru.",
  "share.errPeak": "Ta krzywa po przedwzmacniaczu jest głośniejsza niż 0 dB. Zmniejsz przedwzmocnienie w Ruru i spróbuj ponownie.",
- "share.errDevice": "Tutaj można udostępniać tylko profile ze strony Korektor w Ruru, a nie własne ustawienia basów, środka i wysokich tonów słuchawek.",
- "share.errEmpty": "W tym profilu nie jest włączone żadne pasmo.",
+ "share.errEmpty": "To ustawienie dźwięku niczego nie zmienia, więc nie ma czego udostępniać.",
  "share.errFields": "Wpisz tytuł, producenta słuchawek i model.",
  "share.errTurnstile": "Najpierw dokończ kontrolę.",
  "share.errTurnstileFailed": "Kontrola nie powiodła się. Spróbuj ponownie.",
@@ -88,7 +87,7 @@
  "share.errWords": "Prosimy o życzliwy ton. Część tych słów jest niedozwolona.",
  "share.errLinks": "Usuń linki i adresy internetowe.",
  "share.errDup": "Ta krzywa jest już w bibliotece.",
- "share.errBusy": "Zbyt wiele profili czeka na zatwierdzenie. Spróbuj ponownie za kilka dni.",
+ "share.errBusy": "Zbyt wiele ustawień dźwięku czeka na zatwierdzenie. Spróbuj ponownie za kilka dni.",
  "share.held": "Dziękujemy, pojawi się po sprawdzeniu.",
  "share.errGeneric": "To się nie udało. Spróbuj ponownie później.",
  "share.sending": "Wysyłanie"
@@ -130,9 +129,9 @@
 <main id="top">
   <section class="eq-intro">
     <h1>Biblioteka EQ</h1>
-    <p>Profile equalizera do Twoich słuchawek, za darmo w Ruru. Każdy profil jest sprawdzany pod kątem bezpiecznej głośności, zanim pojawi się tutaj, a każdy może zgłosić profil, który tu nie pasuje.</p>
+    <p>Ustawienia dźwięku do Twoich słuchawek, za darmo w Ruru. Każde jest sprawdzane pod kątem bezpiecznej głośności, zanim pojawi się tutaj, a każdy może zgłosić takie, które tu nie pasuje.</p>
     <div class="actions">
-      <a class="button" href="/pl/eq/share/">Udostępnij profil</a>
+      <a class="button" href="/pl/eq/share/">Udostępnij ustawienie dźwięku</a>
     </div>
     <p class="small">Otwórz w Ruru działa, gdy Ruru jest zainstalowane. Możesz też skopiować kod albo pobrać plik i dodać go w Ruru na stronie Korektor przyciskiem „Wklej kod” lub „Importuj plik”.</p>
   </section>
@@ -142,17 +141,16 @@
     <div class="field"><label for="f-maker">Producent</label><select id="f-maker"><option value="">Wszystkie</option></select></div>
     <div class="field"><label for="f-model">Model</label><select id="f-model" disabled><option value="">Wszystkie</option></select></div>
     <div class="field"><label for="f-generation">Generacja</label><select id="f-generation" disabled><option value="">Wszystkie</option></select></div>
-    <div class="field"><label for="f-tag">Tag</label><select id="f-tag"><option value="">Wszystkie</option></select></div>
+    <div class="field" id="f-tag-field" hidden><label for="f-tag">Tag</label><select id="f-tag"><option value="">Wszystkie</option></select></div>
   </section>
 
+  <!-- The server can also sort by trending and this week. Those tabs come back when there are enough sound settings to fill them. -->
   <div class="eq-tabs" role="group" aria-label="Sortuj według" id="eq-tabs">
     <button class="file tab" type="button" data-sort="top" aria-pressed="true">Najlepsze</button>
-    <button class="file tab" type="button" data-sort="trending" aria-pressed="false">Na topie</button>
     <button class="file tab" type="button" data-sort="new" aria-pressed="false">Nowe</button>
-    <button class="file tab" type="button" data-sort="week" aria-pressed="false">Ten tydzień</button>
   </div>
 
-  <div class="eq-tabs eq-music" role="group" aria-labelledby="eq-music-name" id="eq-music">
+  <div class="eq-tabs eq-music" role="group" aria-labelledby="eq-music-name" id="eq-music" hidden>
     <span class="small" id="eq-music-name">Muzyka</span>
     <button class="file tab" type="button" data-music="disco" aria-pressed="false">Disco</button>
     <button class="file tab" type="button" data-music="hardstyle" aria-pressed="false">Hardstyle</button>
@@ -166,7 +164,7 @@
   </div>
 
   <section class="eq-results" aria-live="polite">
-    <p class="small" id="eq-status">Ładowanie profili</p>
+    <p class="small" id="eq-status">Ładowanie ustawień dźwięku</p>
     <ul class="eq-grid" id="eq-grid"></ul>
     <div class="actions"><button class="file" id="eq-more" type="button" hidden>Pokaż więcej</button></div>
   </section>

@@ -53,10 +53,10 @@
  "eq.copied": "Copied",
  "eq.download": "Download file",
  "eq.sourceAutoeq": "From AutoEq",
- "eq.sourceCommunity": "Shared by the community",
+ "eq.sourceCommunity": "Shared without a name",
  "eq.credit": "Credit: {credit}",
  "eq.votes": "Upvotes: {n}",
- "eq.empty": "No profiles match yet.",
+ "eq.empty": "No sound settings match yet.",
  "eq.error": "The library could not be reached. Please try again later.",
  "eq.curve": "Curve preview",
  "eq.voteError": "Your upvote could not be counted. Please try again later.",
@@ -65,8 +65,8 @@
  "eq.version": "Version {n}",
  "eq.shareLink": "Copy link",
  "eq.linkCopied": "Link copied",
- "eq.notFound": "That profile is not in the library any more.",
- "eq.showAll": "Show all profiles",
+ "eq.notFound": "That sound setting is not in the library any more.",
+ "eq.showAll": "Show all sound settings",
  "eq.takeBack": "Take back your upvote",
  "tag.other": "Other",
  "tags.sound": "Sound",
@@ -80,10 +80,9 @@
  "tag.films": "Films",
  "tag.podcasts": "Podcasts",
  "share.peak": "Loudest point after the preamp: {peak} dB",
- "share.errCode": "That is not a valid Ruru profile code.",
+ "share.errCode": "That is not a valid Ruru code.",
  "share.errPeak": "That curve is louder than 0 dB after its preamp. Lower the preamp in Ruru and try again.",
- "share.errDevice": "Only profiles from Ruru's Equaliser page can be shared here, not the headphones' own bass, mid and treble.",
- "share.errEmpty": "That profile has no bands switched on.",
+ "share.errEmpty": "That sound setting does not change anything, so there is nothing to share.",
  "share.errFields": "Please fill in the title, the headphone maker and the model.",
  "share.errTurnstile": "Please finish the check first.",
  "share.errTurnstileFailed": "The check did not pass. Please try again.",
@@ -91,7 +90,7 @@
  "share.errWords": "Please keep it friendly. Some of that wording is not allowed.",
  "share.errLinks": "Please leave out links and web addresses.",
  "share.errDup": "That curve is already in the library.",
- "share.errBusy": "Too many profiles are waiting. Please try again in a few days.",
+ "share.errBusy": "Too many sound settings are waiting. Please try again in a few days.",
  "share.held": "Thanks, it will appear once it has been looked at.",
  "share.errGeneric": "That did not work. Please try again later.",
  "share.sending": "Sending"
@@ -398,22 +397,22 @@
     <div class="sec-head"><h2>Privacy</h2></div>
     <div class="sec-body">
       <p>Ruru talks to your headphones, and it uses the internet only when you press a button. Check for updates gets the newest version from GitHub. The full equaliser on Windows needs a free program called Equalizer APO, and Ruru can download it for you from SourceForge.</p>
-      <p>There's no account, and the app has no ads, tracking or crash reports. Ruru compares every update with the code published beside it on GitHub, and deletes the file if the two don't match. It also goes online when you look at or upvote shared equaliser profiles. On Android and iPhone, that is the only time it does.</p>
+      <p>There's no account, and the app has no ads, tracking or crash reports. Ruru compares every update with the code published beside it on GitHub, and deletes the file if the two don't match. It also goes online when you look at or upvote sound settings in the Library. On Android and iPhone, that is the only time it does.</p>
       <p>This website has no cookies and no tracking. It asks GitHub which version of Ruru is the newest and how many stars it has.</p>
       <h3>The equaliser library</h3>
       <p>The library and the <a href="/waitlist/">waiting list</a> are the only parts of this site that store anything. Here is everything the library keeps.</p>
       <p class="inv-head">What is stored</p>
       <ul class="list">
-        <li>Each shared profile: its title, the headphone maker, model and generation, a note, the equaliser curve, up to three tags, a nickname if you typed one, and the time it was shared. Other people only see the day. If you add a newer version, each version's curve and time are kept.</li>
-        <li>A count of upvotes for each profile.</li>
+        <li>Each shared sound setting: its title, the headphone maker, model and generation, a note, the equaliser curve, up to three tags, a nickname if you typed one, and the time it was shared. Other people only see the day. If you add a newer version, each version's curve and time are kept.</li>
+        <li>A count of upvotes for each sound setting.</li>
         <li>For each upvote, a scrambled code made from a random id your browser or app made up once. The id itself is never kept, so the code can't be traced back to you.</li>
         <li>Short-lived counters, scrambled with a key that changes every day, so one visitor can't flood the library. They are deleted within a couple of days.</li>
-        <li>A scrambled code made from a random key your app or browser made up once. It is how the library knows a profile is yours, so only you can change or delete it. The key itself is never kept, and the code isn't shown to anyone.</li>
-        <li>For each report, a scrambled code made from a random id, and the reason chosen (name, sound or spam). Three different reports hide a profile until it has been looked at.</li>
+        <li>A scrambled code made from a random key your app or browser made up once. It is how the library knows a sound setting is yours, so only you can change or delete it. The key itself is never kept, and the code isn't shown to anyone.</li>
+        <li>For each report, a scrambled code made from a random id, and the reason chosen (name, sound or spam). Three different reports hide a sound setting until it has been looked at.</li>
       </ul>
       <p class="inv-head">What is not stored</p>
-      <p>Your IP address, an account, your real name, your email address, cookies or details about your device. A nickname is shown only if you type one, and shared profiles are public.</p>
-      <p>Cloudflare hosts this site and sees your connection the way any web host does. Sharing a profile also runs Cloudflare Turnstile, a quick check that you are a person. Your browser keeps the random id, your nickname and the key for your uploads on your own device, so it can remember what you have upvoted and let you change what you shared.</p>
+      <p>Your IP address, an account, your real name, your email address, cookies or details about your device. A nickname is shown only if you type one, and shared sound settings are public.</p>
+      <p>Cloudflare hosts this site and sees your connection the way any web host does. Sharing a sound setting also runs Cloudflare Turnstile, a quick check that you are a person. Your browser keeps the random id, your nickname and the key for your uploads on your own device, so it can remember what you have upvoted and let you change what you shared.</p>
     </div>
   </section>
 

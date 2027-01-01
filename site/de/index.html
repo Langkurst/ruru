@@ -52,10 +52,10 @@
  "eq.copied": "Kopiert",
  "eq.download": "Datei herunterladen",
  "eq.sourceAutoeq": "Von AutoEq",
- "eq.sourceCommunity": "Von der Community geteilt",
+ "eq.sourceCommunity": "Ohne Namen geteilt",
  "eq.credit": "Quelle: {credit}",
  "eq.votes": "Upvotes: {n}",
- "eq.empty": "Noch keine passenden Profile.",
+ "eq.empty": "Noch keine passenden Klangeinstellungen.",
  "eq.error": "Die Bibliothek ist nicht erreichbar. Bitte versuchen Sie es später noch einmal.",
  "eq.curve": "Kurvenvorschau",
  "eq.voteError": "Ihr Upvote konnte nicht gezählt werden. Bitte versuchen Sie es später noch einmal.",
@@ -64,8 +64,8 @@
  "eq.version": "Version {n}",
  "eq.shareLink": "Link kopieren",
  "eq.linkCopied": "Link kopiert",
- "eq.notFound": "Dieses Profil ist nicht mehr in der Bibliothek.",
- "eq.showAll": "Alle Profile anzeigen",
+ "eq.notFound": "Diese Klangeinstellung ist nicht mehr in der Bibliothek.",
+ "eq.showAll": "Alle Klangeinstellungen anzeigen",
  "eq.takeBack": "Upvote zurücknehmen",
  "tag.other": "Andere",
  "tags.sound": "Klang",
@@ -79,10 +79,9 @@
  "tag.films": "Filme",
  "tag.podcasts": "Podcasts",
  "share.peak": "Lauteste Stelle nach dem Vorverstärker: {peak} dB",
- "share.errCode": "Das ist kein gültiger Ruru-Profilcode.",
+ "share.errCode": "Das ist kein gültiger Ruru-Code.",
  "share.errPeak": "Diese Kurve ist nach ihrem Vorverstärker lauter als 0 dB. Senken Sie den Vorverstärker in Ruru und versuchen Sie es erneut.",
- "share.errDevice": "Hier können nur Profile von der Equalizer-Seite in Ruru geteilt werden, nicht die eigenen Bass-, Mitten- und Höhenwerte der Kopfhörer.",
- "share.errEmpty": "Bei diesem Profil ist kein Band eingeschaltet.",
+ "share.errEmpty": "Diese Klangeinstellung ändert nichts, es gibt also nichts zu teilen.",
  "share.errFields": "Bitte füllen Sie Titel, Kopfhörer-Hersteller und Modell aus.",
  "share.errTurnstile": "Bitte schließen Sie zuerst die Prüfung ab.",
  "share.errTurnstileFailed": "Die Prüfung wurde nicht bestanden. Bitte versuchen Sie es erneut.",
@@ -90,7 +89,7 @@
  "share.errWords": "Bitte bleiben Sie freundlich. Ein Teil dieser Wörter ist nicht erlaubt.",
  "share.errLinks": "Bitte lassen Sie Links und Webadressen weg.",
  "share.errDup": "Diese Kurve ist schon in der Bibliothek.",
- "share.errBusy": "Zu viele Profile warten. Bitte versuchen Sie es in ein paar Tagen noch einmal.",
+ "share.errBusy": "Zu viele Klangeinstellungen warten. Bitte versuchen Sie es in ein paar Tagen noch einmal.",
  "share.held": "Danke, es erscheint, sobald es geprüft wurde.",
  "share.errGeneric": "Das hat nicht geklappt. Bitte versuchen Sie es später noch einmal.",
  "share.sending": "Wird gesendet"
@@ -280,7 +279,7 @@
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Läuft unter Windows, Mac, Linux, Android und iPhone</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Akkustand neben der Uhr auf dem Computer</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Ein vollständiger Equalizer unter Windows, Linux und Android, mit bis zu 50 gespeicherten Profilen und einer gemeinsamen Bibliothek mit Klangprofilen zum Durchsuchen, Bewerten und Ergänzen</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Ein vollständiger Equalizer unter Windows, Linux und Android, mit bis zu 50 gespeicherten Klangeinstellungen und einer gemeinsamen Bibliothek zum Durchsuchen, Bewerten und Ergänzen</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Schlafklänge, Timer und Wecker auf Android und iPhone</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Wechselt unter Windows zu Aware, wenn ein Anruf beginnt, und danach zurück (ein Versuch, aus, bis du es einschaltest)</span></li>
         </ul>
@@ -336,7 +335,7 @@
       <a class="go" href="/de/eq/">Bibliothek<svg class="ar" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M2 6h8M6.5 2.5L10 6l-3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     </div>
     <div class="sec-body">
-      <p>Ruru hat eine gemeinsame Bibliothek mit Equalizer-Profilen. Du kannst darin suchen, Profile bewerten, die dir gefallen, und eigene ergänzen.</p>
+      <p>Ruru hat eine gemeinsame Bibliothek mit Klangeinstellungen. Du kannst darin suchen, für die stimmen, die dir gefallen, und eigene ergänzen.</p>
       <div class="stage">
         <div class="win"><picture><source type="image/avif" srcset="/img/app/library-1280.avif 1280w, /img/app/library-2560.avif 2560w" sizes="(max-width: 719px) 190vw, 1000px"><img src="/img/app/library-1280.webp" srcset="/img/app/library-1280.webp 1280w, /img/app/library-2560.webp 2560w" sizes="(max-width: 719px) 190vw, 1000px" width="1280" height="800" loading="lazy" decoding="async" alt="Die Bibliothek von Ruru: eine Liste von Klangeinstellungen mit Tasten zum Abspielen, Hochwählen und Hinzufügen, daneben die Kurve des aktuellen Klangs"></picture></div>
       </div>
@@ -367,7 +366,7 @@
         <tbody>
           <tr><th scope="row">Läuft auf</th><td>Windows, Mac, Linux, Android und iPhone</td><td>iPhone und Android</td></tr>
           <tr><th scope="row">Konto</th><td>Nicht nötig</td><td>Optional</td></tr>
-          <tr><th scope="row">Internet</th><td>Nur auf Wunsch: Updates, Equalizer APO, geteilte Profile</td><td>Wird genutzt</td></tr>
+          <tr><th scope="row">Internet</th><td>Nur auf Wunsch: Updates, Equalizer APO, die Bibliothek</td><td>Wird genutzt</td></tr>
           <tr><th scope="row">Größe auf dem iPhone</th><td>52 MB</td><td>1,15 GB</td></tr>
           <tr><th scope="row">Firmware-Updates</th><td>Nein</td><td>Ja</td></tr>
           <tr><th scope="row">Getestete Kopfhörer</th><td>QC Ultra Headphones (1st Gen)</td><td>Alle Bose-Kopfhörer</td></tr>
@@ -397,22 +396,22 @@
     <div class="sec-head"><h2>Datenschutz</h2></div>
     <div class="sec-body">
       <p>Ruru spricht mit deinen Kopfhörern. Das Internet nutzt es nur, wenn du eine Schaltfläche drückst. „Nach Updates suchen“ fragt bei GitHub nach der neuesten Version und lädt sie herunter. Unter Windows holt „Equalizer APO herunterladen und installieren“ genau dieses eine Programm von SourceForge und prüft es, bevor es geöffnet wird.</p>
-      <p>Wenn du nach einem Update suchst, vergleicht Ruru den Download mit dem Prüfcode, der neben dieser Version auf GitHub steht. Passen die beiden nicht zusammen, löscht Ruru die Datei. Es gibt kein Konto, kein Tracking und keine Absturzberichte. Ruru geht auch online, wenn du geteilte Equalizer-Profile durchsuchst oder für sie stimmst. Auf Android und iPhone ist das der einzige Fall.</p>
+      <p>Wenn du nach einem Update suchst, vergleicht Ruru den Download mit dem Prüfcode, der neben dieser Version auf GitHub steht. Passen die beiden nicht zusammen, löscht Ruru die Datei. Es gibt kein Konto, kein Tracking und keine Absturzberichte. Ruru geht auch online, wenn du Klangeinstellungen in der Bibliothek durchsuchst oder für sie stimmst. Auf Android und iPhone ist das der einzige Fall.</p>
       <p>Diese Website hat keine Cookies und kein Tracking. Sie fragt bei GitHub nach, welche Version von Ruru die neueste ist und wie viele Sterne Ruru hat.</p>
       <h3>Die Equalizer-Bibliothek</h3>
       <p>Die Bibliothek und die <a href="/waitlist/">Warteliste</a> sind die einzigen Teile dieser Website, die etwas speichern. Hier steht alles, was die Bibliothek behält.</p>
       <p class="inv-head">Was gespeichert wird</p>
       <ul class="list">
-        <li>Jedes geteilte Profil: Titel, Hersteller, Modell und Generation der Kopfhörer, eine Notiz, die Equalizer-Kurve, bis zu drei Schlagwörter, ein Spitzname, falls Sie einen eingegeben haben, und der Zeitpunkt, zu dem es geteilt wurde. Andere sehen nur den Tag. Wenn Sie eine neuere Version hinzufügen, bleiben Kurve und Zeitpunkt jeder Version erhalten.</li>
-        <li>Die Anzahl der Upvotes für jedes Profil.</li>
+        <li>Jede geteilte Klangeinstellung: Titel, Hersteller, Modell und Generation der Kopfhörer, eine Notiz, die Equalizer-Kurve, bis zu drei Schlagwörter, ein Spitzname, falls Sie einen eingegeben haben, und der Zeitpunkt, zu dem sie geteilt wurde. Andere sehen nur den Tag. Wenn Sie eine neuere Version hinzufügen, bleiben Kurve und Zeitpunkt jeder Version erhalten.</li>
+        <li>Die Anzahl der Upvotes für jede Klangeinstellung.</li>
         <li>Für jeden Upvote ein verschlüsselter Code, gebildet aus einer Zufalls-ID, die Ihr Browser oder Ihre App einmal erfunden hat. Die ID selbst wird nie gespeichert, der Code lässt sich also nicht zu Ihnen zurückverfolgen.</li>
         <li>Kurzlebige Zähler, verschlüsselt mit einem Schlüssel, der sich täglich ändert, damit ein einzelner Besucher die Bibliothek nicht überfluten kann. Sie werden nach ein paar Tagen gelöscht.</li>
-        <li>Ein verschlüsselter Code, gebildet aus einem zufälligen Schlüssel, den Ihre App oder Ihr Browser einmal erfunden hat. So erkennt die Bibliothek, dass ein Profil Ihnen gehört, damit nur Sie es ändern oder löschen können. Der Schlüssel selbst wird nie gespeichert, und der Code wird niemandem gezeigt.</li>
-        <li>Für jede Meldung ein verschlüsselter Code, gebildet aus einer Zufalls-ID, und der gewählte Grund (Name, Klang oder Spam). Drei verschiedene Meldungen blenden ein Profil aus, bis es geprüft wurde.</li>
+        <li>Ein verschlüsselter Code, gebildet aus einem zufälligen Schlüssel, den Ihre App oder Ihr Browser einmal erfunden hat. So erkennt die Bibliothek, dass eine Klangeinstellung Ihnen gehört, damit nur Sie sie ändern oder löschen können. Der Schlüssel selbst wird nie gespeichert, und der Code wird niemandem gezeigt.</li>
+        <li>Für jede Meldung ein verschlüsselter Code, gebildet aus einer Zufalls-ID, und der gewählte Grund (Name, Klang oder Spam). Drei verschiedene Meldungen blenden eine Klangeinstellung aus, bis sie geprüft wurde.</li>
       </ul>
       <p class="inv-head">Was nicht gespeichert wird</p>
-      <p>Ihre IP-Adresse, ein Konto, Ihr echter Name, Ihre E-Mail-Adresse, Cookies oder Angaben zu Ihrem Gerät. Ein Spitzname wird nur angezeigt, wenn Sie einen eingeben, und geteilte Profile sind öffentlich.</p>
-      <p>Cloudflare hostet diese Website und sieht Ihre Verbindung, wie jeder Webhost. Beim Teilen eines Profils läuft außerdem Cloudflare Turnstile, eine kurze Prüfung, ob Sie ein Mensch sind. Ihr Browser behält die Zufalls-ID, Ihren Spitznamen und den Schlüssel für Ihre Uploads auf Ihrem eigenen Gerät, um sich zu merken, wofür Sie gestimmt haben, und damit Sie Geteiltes ändern können.</p>
+      <p>Ihre IP-Adresse, ein Konto, Ihr echter Name, Ihre E-Mail-Adresse, Cookies oder Angaben zu Ihrem Gerät. Ein Spitzname wird nur angezeigt, wenn Sie einen eingeben, und geteilte Klangeinstellungen sind öffentlich.</p>
+      <p>Cloudflare hostet diese Website und sieht Ihre Verbindung, wie jeder Webhost. Beim Teilen einer Klangeinstellung läuft außerdem Cloudflare Turnstile, eine kurze Prüfung, ob Sie ein Mensch sind. Ihr Browser behält die Zufalls-ID, Ihren Spitznamen und den Schlüssel für Ihre Uploads auf Ihrem eigenen Gerät, um sich zu merken, wofür Sie gestimmt haben, und damit Sie Geteiltes ändern können.</p>
     </div>
   </section>
 

@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<title>耳机 EQ 资源库 | Ruru</title>
-<meta name="description" content="免费的耳机均衡器配置文件，由 Ruru 社区共享，也有来自 AutoEq 的。每个配置文件都经过音量安全检查，任何人都可以举报不合适的内容。">
-<meta property="og:title" content="耳机 EQ 资源库 | Ruru">
-<meta property="og:description" content="免费的耳机均衡器配置文件，由 Ruru 社区共享，也有来自 AutoEq 的。每个配置文件都经过音量安全检查，任何人都可以举报不合适的内容。">
+<title>耳机 EQ 资料库 | Ruru</title>
+<meta name="description" content="免费的耳机声音设置，其中一部分来自 AutoEq。每个都经过音量安全检查，任何人都可以举报不合适的内容。">
+<meta property="og:title" content="耳机 EQ 资料库 | Ruru">
+<meta property="og:description" content="免费的耳机声音设置，其中一部分来自 AutoEq。每个都经过音量安全检查，任何人都可以举报不合适的内容。">
 <link rel="canonical" href="https://ruru-app.pages.dev/zh-CN/eq/">
 <link rel="alternate" hreflang="en" href="https://ruru-app.pages.dev/eq/">
 <link rel="alternate" hreflang="de" href="https://ruru-app.pages.dev/de/eq/">
@@ -50,11 +50,11 @@
  "eq.copied": "已复制",
  "eq.download": "下载文件",
  "eq.sourceAutoeq": "来自 AutoEq",
- "eq.sourceCommunity": "社区共享",
+ "eq.sourceCommunity": "未署名共享",
  "eq.credit": "来源：{credit}",
  "eq.votes": "点赞：{n}",
- "eq.empty": "暂时没有匹配的配置文件。",
- "eq.error": "无法连接资源库，请稍后再试。",
+ "eq.empty": "暂时没有匹配的声音设置。",
+ "eq.error": "无法连接资料库，请稍后再试。",
  "eq.curve": "曲线预览",
  "eq.voteError": "你的点赞没能计入，请稍后再试。",
  "eq.rateLimited": "今天尝试次数太多，请明天再试。",
@@ -62,8 +62,8 @@
  "eq.version": "版本 {n}",
  "eq.shareLink": "复制链接",
  "eq.linkCopied": "已复制链接",
- "eq.notFound": "这个配置文件已不在资源库中。",
- "eq.showAll": "显示所有配置文件",
+ "eq.notFound": "这个声音设置已不在资料库中。",
+ "eq.showAll": "显示所有声音设置",
  "eq.takeBack": "取消点赞",
  "tag.other": "其他",
  "tags.sound": "声音",
@@ -77,18 +77,17 @@
  "tag.films": "电影",
  "tag.podcasts": "播客",
  "share.peak": "前置放大后的最高点：{peak} dB",
- "share.errCode": "这不是有效的 Ruru 配置文件代码。",
+ "share.errCode": "这不是有效的 Ruru 代码。",
  "share.errPeak": "这条曲线在前置放大后高于 0 dB。请在 Ruru 中调低前置放大，然后再试。",
- "share.errDevice": "这里只能共享 Ruru 均衡器页面的配置文件，不能共享耳机自带的低音、中音和高音设置。",
- "share.errEmpty": "这个配置文件没有开启任何频段。",
+ "share.errEmpty": "这个声音设置不会改变任何声音，所以没有可共享的内容。",
  "share.errFields": "请填写标题、耳机品牌和型号。",
  "share.errTurnstile": "请先完成检查。",
  "share.errTurnstileFailed": "检查没有通过，请再试一次。",
  "share.errRate": "今天尝试次数太多，请明天再试。",
  "share.errWords": "请保持友善，其中有些用词不被允许。",
  "share.errLinks": "请不要包含链接和网址。",
- "share.errDup": "这条曲线已经在资源库中。",
- "share.errBusy": "等待中的配置文件太多，请过几天再试。",
+ "share.errDup": "这条曲线已经在资料库中。",
+ "share.errBusy": "等待中的声音设置太多，请过几天再试。",
  "share.held": "谢谢，审核后就会显示。",
  "share.errGeneric": "没有成功，请稍后再试。",
  "share.sending": "正在发送"
@@ -100,7 +99,7 @@
 <header class="header">
   <a class="brand" href="/zh-CN/"><img src="/img/mark-64.png" width="28" height="28" alt="">Ruru</a>
   <nav class="nav">
-    <a href="/zh-CN/eq/" aria-current="page">资源库</a>
+    <a href="/zh-CN/eq/" aria-current="page">资料库</a>
     <a class="optional" href="/zh-CN/#privacy">隐私</a>
     <a href="https://github.com/Langkurst/ruru"><svg class="gh" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>GitHub</a>
   </nav>
@@ -129,10 +128,10 @@
 
 <main id="top">
   <section class="eq-intro">
-    <h1>EQ 资源库</h1>
-    <p>为你的耳机准备的均衡器配置文件，可在 Ruru 中免费使用。每个配置文件在出现在这里之前都经过音量安全检查，任何人都可以举报不合适的内容。</p>
+    <h1>EQ 资料库</h1>
+    <p>为你的耳机准备的声音设置，可在 Ruru 中免费使用。每个在出现在这里之前都经过音量安全检查，任何人都可以举报不合适的内容。</p>
     <div class="actions">
-      <a class="button" href="/zh-CN/eq/share/">共享配置文件</a>
+      <a class="button" href="/zh-CN/eq/share/">共享声音设置</a>
     </div>
     <p class="small">安装了 Ruru 时，可以用“在 Ruru 中打开”。你也可以复制代码或下载文件，然后在 Ruru 的均衡器页面用“粘贴代码”或“导入文件”添加。</p>
   </section>
@@ -142,17 +141,16 @@
     <div class="field"><label for="f-maker">品牌</label><select id="f-maker"><option value="">全部</option></select></div>
     <div class="field"><label for="f-model">型号</label><select id="f-model" disabled><option value="">全部</option></select></div>
     <div class="field"><label for="f-generation">代数</label><select id="f-generation" disabled><option value="">全部</option></select></div>
-    <div class="field"><label for="f-tag">标签</label><select id="f-tag"><option value="">全部</option></select></div>
+    <div class="field" id="f-tag-field" hidden><label for="f-tag">标签</label><select id="f-tag"><option value="">全部</option></select></div>
   </section>
 
+  <!-- The server can also sort by trending and this week. Those tabs come back when there are enough sound settings to fill them. -->
   <div class="eq-tabs" role="group" aria-label="排序方式" id="eq-tabs">
     <button class="file tab" type="button" data-sort="top" aria-pressed="true">热门</button>
-    <button class="file tab" type="button" data-sort="trending" aria-pressed="false">趋势</button>
     <button class="file tab" type="button" data-sort="new" aria-pressed="false">最新</button>
-    <button class="file tab" type="button" data-sort="week" aria-pressed="false">本周</button>
   </div>
 
-  <div class="eq-tabs eq-music" role="group" aria-labelledby="eq-music-name" id="eq-music">
+  <div class="eq-tabs eq-music" role="group" aria-labelledby="eq-music-name" id="eq-music" hidden>
     <span class="small" id="eq-music-name">音乐</span>
     <button class="file tab" type="button" data-music="disco" aria-pressed="false">Disco</button>
     <button class="file tab" type="button" data-music="hardstyle" aria-pressed="false">Hardstyle</button>
@@ -166,7 +164,7 @@
   </div>
 
   <section class="eq-results" aria-live="polite">
-    <p class="small" id="eq-status">正在加载配置文件</p>
+    <p class="small" id="eq-status">正在加载声音设置</p>
     <ul class="eq-grid" id="eq-grid"></ul>
     <div class="actions"><button class="file" id="eq-more" type="button" hidden>显示更多</button></div>
   </section>

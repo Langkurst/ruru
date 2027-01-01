@@ -177,6 +177,21 @@ test('safety: switched-off bands do not count; device and empty curves are not l
   assert.equal(eq.validateForLibrary(eq.toCode({ ...profile, curve: { kind: 'device', bass: 1, mid: 0, treble: 0 } })).error, 'DEVICE_NOT_SUPPORTED');
 });
 
+test('sharing: the headphones\' own bass, mid and treble become three bands the library takes', () => {
+  const steps = [-10, -5, -1, 0, 1, 3, 8, 10];
+  for (const bass of steps) for (const mid of steps) for (const treble of steps) {
+    const own = { name: 'Mine', app: '0.3.9', maker: 'Bose', model: 'QC Ultra', curve: { kind: 'device', bass, mid, treble } };
+    const code = eq.toCode(eq.asBands(own)), at = `${bass} ${mid} ${treble}`;
+    if (!bass && !mid && !treble) { assert.equal(eq.validateForLibrary(code).ok, false, 'three zeros change nothing'); continue; }
+    const r = eq.validateForLibrary(code);
+    assert.equal(r.ok, true, `${at}: ${r.error}`);
+    assert.deepEqual(r.profile.curve.bands.map((b) => b.gain), [bass, mid, treble], at);
+    assert.ok(r.peakDb <= eq.PEAK_SLACK_DB, at);
+    assert.equal(r.profile.model, 'QC Ultra');
+  }
+  assert.equal(eq.asBands(profile), profile, 'a full equaliser curve stays as it is');
+});
+
 test('safety: a cut-only curve is fine at 0 dB preamp', () => {
   assert.equal(eq.validateForLibrary(code(0, [pk(3000, -6), pk(100, -2, 0.7, 'low_shelf')])).ok, true);
 });
