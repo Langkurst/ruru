@@ -128,14 +128,14 @@ function recordQueries(s) {
 }
 const plan = (s, sql, args) => s.raw.prepare('EXPLAIN QUERY PLAN ' + sql).all(...args).map((r) => r.detail).join(' | ');
 
-test('owner= uses the owner index', async () => {
+test('from= uses the owner index', async () => {
   const s = setup();
-  await upload(s, 0, { ownerKey: KEY_A });
-  for (const qs of ['owner=' + 'f'.repeat(32), 'owner=' + 'f'.repeat(32) + '&sort=new', 'owner=' + 'f'.repeat(32) + '&sort=trending']) {
+  const id = await upload(s, 0, { ownerKey: KEY_A, name: 'Kiri' });
+  for (const qs of ['from=' + id, 'from=' + id + '&sort=new', 'from=' + id + '&sort=trending']) {
     const rec = recordQueries(s);
     await s.call('GET', '/api/library?' + qs);
     rec.stop();
-    const q = rec.seen.filter(([sql]) => /FROM profiles/.test(sql));
+    const q = rec.seen.filter(([sql]) => /FROM profiles p/.test(sql));
     assert.ok(q.length >= 1, qs);
     for (const [sql, args] of q) {
       const p = plan(s, sql, args);

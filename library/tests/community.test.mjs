@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import nodeCrypto from 'node:crypto';
 import { route, RATE, TAGS, MUSIC_TAGS, HIDE_AFTER, HIDE_AFTER_RESTORE, MAX_VERSIONS } from '../src/api.mjs';
 import { toCode, validateForLibrary } from '../src/eqcore.mjs';
-import { ownerTag, OWNER_KEY_RE } from '../src/crypto.mjs';
+import { ownerTag, profileMark, OWNER_KEY_RE } from '../src/crypto.mjs';
 import { fakeD1 } from './fakeD1.mjs';
 
 const ORIGIN = 'https://ruru.test';
@@ -17,6 +17,8 @@ const KEY_B = 'B'.repeat(43);
 // The pair the Kotlin side tests too: this key must give this tag.
 const VECTOR_KEY = 'A'.repeat(43);
 const VECTOR_TAG = '6312a15e4c9a121713378c308e766213';
+// And the mark that tag gives on the profile 0123456789ab.
+const VECTOR_MARK = '84a5ad93c82de2386d71072c7558d2fa';
 
 const pk = (freq, gain, q = 1.41) => ({ type: 'peak', freq, gain, q, on: true });
 const code = (preamp = -5, bands = [pk(1000, 4), pk(100, -2)]) =>
@@ -63,9 +65,101 @@ test('owner tag: the fixed test vector (the Kotlin side tests the same pair)', a
   assert.ok(OWNER_KEY_RE.test(VECTOR_KEY) && !OWNER_KEY_RE.test(VECTOR_KEY.slice(1)) && !OWNER_KEY_RE.test(VECTOR_KEY + 'A') && !OWNER_KEY_RE.test('+'.repeat(43)));
 });
 
+// ---------------------------------------------------------------- what everyone can see about who and when
+
+test('the mark of the shared test key on a profile is the value the app computes, and differs on every profile', async () => {
+  assert.equal(await profileMark(VECTOR_TAG, '0123456789ab'), VECTOR_MARK);
+  assert.notEqual(await profileMark(VECTOR_TAG, 'ba9876543210'), VECTOR_MARK);
+});
+
+/** Every public answer about the library, with the page markers opened up. */
+async function everythingPublic(s, ids) {
+  const out = [];
+  for (const sort of ['top', 'new', 'trending', 'week']) {
+    for (const tag of ['', '&tag=bass']) {
+      let cursor = '';
+      do {
+        const text = await (await s.call('GET', `/api/library?sort=${sort}&limit=1${tag}` + (cursor ? '&cursor=' + cursor : ''))).text();
+        cursor = JSON.parse(text).next;
+        out.push(text, cursor ? Buffer.from(cursor, 'base64url').toString() : '');
+      } while (cursor);
+    }
+  }
+  for (const id of ids) out.push(await (await s.call('GET', `/api/versions?id=${id}`)).text(), await (await s.call('GET', `/api/library?from=${id}`)).text());
+  out.push(await (await s.call('GET', `/api/library?ids=${ids.join(',')}`)).text());
+  return out.join('\n');
+}
+
+test('nobody is told the second something was shared, or given the owner tag: not in a list, a version or a page marker', async () => {
+  const s = setup();
+  const ids = [];
+  const moments = [];
+  for (let i = 0; i < 4; i++) {
+    s.advance(12_345_000); // 3 h 25 min 45 s later
+    ids.push(await upload(s, i, { ownerKey: KEY_A, tags: ['bass'], name: i < 2 ? 'Kiri' : '' }));
+    moments.push(s.now());
+  }
+  s.advance(5_000_000);
+  assert.equal((await s.call('POST', '/api/mine/version', { body: { id: ids[0], ownerKey: KEY_A, code: nth(90) } })).status, 200);
+  moments.push(s.now());
+  const all = await everythingPublic(s, ids);
+  assert.ok(all.includes('2026-12-03T00:00:00.000Z'));
+  for (const t of all.match(/\d{4}-\d\d-\d\dT[\d:.]+Z/g)) assert.ok(t.endsWith('T00:00:00.000Z'), t);
+  for (const ms of moments) for (const text of [String(ms / 1000), String(ms), new Date(ms).toISOString()]) assert.ok(!all.includes(text), text);
+  assert.ok(!all.includes(VECTOR_TAG));
+  const marks = (await list(s)).profiles.map((p) => p.mark);
+  assert.equal(new Set(marks).size, 4, 'four profiles of one person carry four different marks');
+});
+
+test('a made-up page marker cannot be used to find the second: the time in it is not used when the profile exists', async () => {
+  const s = setup();
+  const ids = [];
+  for (let i = 0; i < 3; i++) { ids.push(await upload(s, i)); s.advance(60_000); }
+  const day = Math.floor(T0 / 86400000);
+  const ask = (v) => titles(s, '?sort=new&cursor=' + Buffer.from(JSON.stringify(v)).toString('base64url'));
+  for (const time of [0, day, day + 1, Math.floor(T0 / 1000) + 59, Math.floor(T0 / 1000) + 61, 9e15]) assert.deepEqual(await ask([time, ids[1]]), ['Profile 0'], String(time));
+  for (const v of [[day, 'zz'], [day, 5], [day, [ids[1]]], [-1, ids[1]], [0.5, ids[1]], [ids[1]], [day], []]) {
+    assert.equal((await s.call('GET', '/api/library?sort=new&cursor=' + Buffer.from(JSON.stringify(v)).toString('base64url'))).status, 400, JSON.stringify(v));
+  }
+});
+
+test('pages: profiles shared on one day with the same votes each come once, and none is missed when the last one on a page is deleted', async () => {
+  const s = setup();
+  const ids = [];
+  for (let i = 0; i < 7; i++) { ids.push(await upload(s, i, { ownerKey: KEY_A.slice(0, 42) + i, tags: ['bass'] })); if (i % 2) s.advance(1000); }
+  for (const sort of ['top', 'new', 'trending', 'week']) for (const tag of ['', '&tag=bass']) {
+    const seen = [];
+    let cursor = '';
+    do { const r = await list(s, `?sort=${sort}&limit=2${tag}` + (cursor ? '&cursor=' + cursor : '')); seen.push(...r.profiles.map((p) => p.id)); cursor = r.next; } while (cursor);
+    assert.deepEqual([...seen].sort(), [...ids].sort(), sort + tag);
+  }
+  const first = await list(s, '?sort=new&limit=3');
+  const gone = first.profiles[2].id;
+  assert.equal((await s.call('POST', '/api/mine/delete', { body: { id: gone, ownerKey: KEY_A.slice(0, 42) + ids.indexOf(gone) } })).status, 200);
+  const rest = await list(s, '?sort=new&limit=50&cursor=' + first.next);
+  const got = new Set([...first.profiles, ...rest.profiles].map((p) => p.id));
+  for (const id of ids) assert.ok(got.has(id), 'missing ' + id);
+});
+
+test('from=: more from one person under one nickname, and nothing that links their other profiles', async () => {
+  const s = setup();
+  const a = await upload(s, 0, { ownerKey: KEY_A, name: 'Kiri', tags: ['bass'] });
+  const b = await upload(s, 1, { ownerKey: KEY_A, name: 'Kiri' });
+  const unnamed = await upload(s, 2, { ownerKey: KEY_A });
+  const other = await upload(s, 3, { ownerKey: KEY_A, name: 'Tui' });
+  const namesake = await upload(s, 4, { ownerKey: KEY_B, name: 'Kiri' });
+  const noKey = await upload(s, 5, { name: 'Kiri' });
+  for (const sort of ['top', 'new', 'trending', 'week']) assert.deepEqual((await titles(s, `?from=${a}&sort=${sort}`)).sort(), ['Profile 0', 'Profile 1'], sort);
+  assert.deepEqual(await titles(s, `?from=${b}&tag=bass`), ['Profile 0']);
+  assert.deepEqual(await titles(s, `?from=${other}`), ['Profile 3']);
+  assert.deepEqual(await titles(s, `?from=${namesake}`), ['Profile 4'], 'somebody else with the same nickname is somebody else');
+  for (const id of [unnamed, noKey, 'f'.repeat(12)]) assert.deepEqual(await list(s, `?from=${id}`), { profiles: [], next: null }, id);
+  assert.equal((await s.call('GET', '/api/library?from=nothex')).status, 400);
+});
+
 // ---------------------------------------------------------------- uploads go live
 
-test('an upload that passes the checks is live at once, with its name, tags and owner tag', async () => {
+test('an upload that passes the checks is live at once, with its name, tags and mark', async () => {
   const s = setup();
   const r = await s.call('POST', '/api/submit', { body: form({ name: '  Kiri  ', tags: ['Bass', 'warm', 'bass'], ownerKey: KEY_A }) });
   assert.equal(r.status, 201);
@@ -75,7 +169,7 @@ test('an upload that passes the checks is live at once, with its name, tags and 
   assert.equal(p.id, sent.id);
   assert.equal(p.name, 'Kiri');
   assert.deepEqual(p.tags, ['bass', 'warm']);
-  assert.equal(p.owner, VECTOR_TAG);
+  assert.equal(p.mark, await profileMark(VECTOR_TAG, sent.id));
   assert.equal(p.version, 1); assert.equal(p.versions, 1);
   assert.equal(p.updatedAt, p.createdAt);
   const row = s.DB.raw.prepare('SELECT status, decided_at FROM profiles').get();
@@ -91,11 +185,11 @@ test('with LIBRARY_HOLD=1 the old hand approval is back', async () => {
   assert.equal((await j(await s.call('POST', '/api/submit', { body: form({ code: nth(1) }) }))).status, 'approved');
 });
 
-test('an upload without a name, tags or owner key still works: name "", tags [], owner ""', async () => {
+test('an upload without a name, tags or owner key still works: name "", tags [], mark ""', async () => {
   const s = setup();
   await upload(s, 1);
   const p = (await list(s)).profiles[0];
-  assert.equal(p.name, ''); assert.deepEqual(p.tags, []); assert.equal(p.owner, '');
+  assert.equal(p.name, ''); assert.deepEqual(p.tags, []); assert.equal(p.mark, '');
 });
 
 test('names, tags and owner keys are checked', async () => {
@@ -251,7 +345,7 @@ test('vote day counters older than eight days are dropped by the next vote', asy
   assert.deepEqual(s.DB.raw.prepare('SELECT n FROM vote_days').all().map((r) => r.n), [1]);
 });
 
-test('tag filter, owner filter, name search', async () => {
+test('tag filter, name search', async () => {
   const s = setup();
   await upload(s, 0, { tags: ['bass', 'gaming'], ownerKey: KEY_A, name: 'Kiri' });
   await upload(s, 1, { tags: ['bass'], ownerKey: KEY_B });
@@ -262,9 +356,6 @@ test('tag filter, owner filter, name search', async () => {
   await upload(s, 3, { tags: ['metal', 'bass'] });
   assert.deepEqual(await titles(s, '?tag=metal'), ['Profile 3']);
   assert.equal((await s.call('GET', '/api/library?tag=bogus')).status, 400);
-  assert.deepEqual(await titles(s, `?owner=${VECTOR_TAG}`), ['Profile 0']);
-  assert.deepEqual(await titles(s, `?owner=${await ownerTag(KEY_B)}`), ['Profile 1']);
-  assert.equal((await s.call('GET', '/api/library?owner=nothex')).status, 400);
   assert.deepEqual(await titles(s, '?q=kiri'), ['Profile 0']);
   assert.deepEqual(await titles(s, '?tag=bass&maker=sony&model=wh-1000xm5&sort=new&limit=1').then((a) => a.length), 1);
 });
@@ -316,7 +407,7 @@ test('versions: a new version keeps the id, votes, title, name and tags, and the
   const s = setup();
   const id = await upload(s, 0, { ownerKey: KEY_A, name: 'Kiri', tags: ['warm'] });
   await votes(s, id, 2);
-  s.advance(3600 * 1000);
+  s.advance(86400 * 1000);
   const r = await s.call('POST', '/api/mine/version', { body: { id, ownerKey: KEY_A, code: nth(90) } });
   assert.equal(r.status, 200); assert.deepEqual(await j(r), { version: 2, status: 'approved' });
   s.advance(3600 * 1000);
@@ -376,7 +467,7 @@ test('versions of AutoEq rows (imported with no version rows) list their one ver
   const v = (await j(await s.call('GET', '/api/versions?id=aaaaaaaaaaaa'))).versions;
   assert.equal(v.length, 1); assert.equal(v[0].version, 1);
   const p = (await list(s)).profiles[0];
-  assert.equal(p.owner, ''); assert.equal(p.name, ''); assert.deepEqual(p.tags, []); assert.equal(p.version, 1); assert.equal(p.updatedAt, p.createdAt);
+  assert.equal(p.mark, ''); assert.equal(p.name, ''); assert.deepEqual(p.tags, []); assert.equal(p.version, 1); assert.equal(p.updatedAt, p.createdAt);
 });
 
 // ---------------------------------------------------------------- my profiles: edit and delete

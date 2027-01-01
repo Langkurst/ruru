@@ -108,10 +108,10 @@ test('the This week query with a tag looks the tag up per row, not by reading th
 
 test('the uploader list still answers if the owner index is missing', async () => {
   const s = setup();
-  const id = await upload(s, 1, { ownerKey: KEY_A });
+  const id = await upload(s, 1, { ownerKey: KEY_A, name: 'Kiri' });
   s.raw.exec('DROP INDEX profiles_by_owner');
   for (const sort of ['top', 'new', 'trending']) {
-    const r = await s.call('GET', `/api/library?owner=${OWNER_A}&sort=${sort}`);
+    const r = await s.call('GET', `/api/library?from=${id}&sort=${sort}`);
     assert.equal(r.status, 200, `${sort}: ${await r.clone().text()}`);
     assert.deepEqual((await j(r)).profiles.map((p) => p.id), [id]);
   }

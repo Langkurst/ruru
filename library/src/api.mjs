@@ -2,7 +2,7 @@
 // functions/api/[[path]].js calls it; the tests call it with a fake D1 and a fake fetch.
 //
 //   GET  /api/config                     public settings the pages need (the Turnstile site key)
-//   GET  /api/library                    approved profiles: filters, sorts (top, trending, new, week), tags, owner, ids, keyset paging
+//   GET  /api/library                    approved profiles: filters, sorts (top, trending, new, week), tags, from, ids, keyset paging
 //   GET  /api/library/makers             maker > model > generation tree for the filters
 //   GET  /api/versions?id=               every version of one approved profile, newest first
 //   POST /api/vote                       {id, install}
@@ -23,7 +23,7 @@
 import { validateForLibrary, toCode, curveJson } from './eqcore.mjs';
 import { joinSealed } from './sealed-list.mjs';
 import { clean, hasProfanity, hasLink, LIMITS } from './text.mjs';
-import { derive, hmacHex, sha256Hex, safeEqual, randomId, ownerTag, OWNER_KEY_RE } from './crypto.mjs';
+import { derive, hmacHex, sha256Hex, safeEqual, randomId, ownerTag, profileMark, OWNER_KEY_RE } from './crypto.mjs';
 
 export const RATE = Object.freeze({
   vote: { limit: 60, seconds: 86400 },
@@ -49,7 +49,6 @@ export const SORTS = Object.freeze(['top', 'trending', 'new', 'week']);
 const WEEK = 7 * 86400;
 const PAGE_DEFAULT = 24, PAGE_MAX = 50, IDS_MAX = 50;
 const ID_RE = /^[0-9a-f]{12}$/;
-const OWNER_TAG_RE = /^[0-9a-f]{32}$/;
 const INSTALL_RE = /^[A-Za-z0-9_-]{16,64}$/;
 const REASONS = ['name', 'sound', 'spam'];
 const NOT_ALLOWED = 'Please choose another name.';
@@ -143,12 +142,18 @@ export async function rateLimit(env, request, bucket, now, who) {
 
 const COLS = 'id, title, maker, model, generation, note, votes, source, credit, code, created_at, name, tags, owner, version, versions, updated_at';
 
-const rowToProfile = (r) => ({
+const DAY = 86400;
+/** The day a time (in seconds) falls on, as 00:00 UTC of that day. The library never sends out the hour, minute or second something was shared. */
+const dayOf = (seconds) => new Date(Math.floor(seconds / DAY) * DAY * 1000).toISOString();
+
+/** A row as everyone sees it: days instead of times, and a mark instead of the owner tag, which would link everything one person shared. */
+const rowToProfile = async (r) => ({
   id: r.id, title: r.title, maker: r.maker, model: r.model, generation: r.generation, note: r.note,
-  votes: r.votes, source: r.source, credit: r.credit, code: r.code, createdAt: new Date(r.created_at * 1000).toISOString(),
+  votes: r.votes, source: r.source, credit: r.credit, code: r.code, createdAt: dayOf(r.created_at),
   name: r.name || '', tags: r.tags ? r.tags.split(',') : [], version: r.version || 1, versions: r.versions || 1,
-  updatedAt: new Date((r.updated_at || r.created_at) * 1000).toISOString(), owner: r.owner || '',
+  updatedAt: dayOf(r.updated_at || r.created_at), mark: r.owner ? await profileMark(r.owner, r.id) : '',
 });
+const toProfiles = (rows) => Promise.all(rows.map(rowToProfile));
 
 async function etagged(request, body, maxAge, known) {
   const tag = known || `"${(await sha256Hex(body)).slice(0, 24)}"`;
@@ -195,7 +200,6 @@ function builder() {
 // ---------------------------------------------------------------- reading
 
 const PCOLS = COLS.split(', ').map((c) => 'p.' + c).join(', ');
-const DAY = 86400;
 
 /**
  * Trending counts the votes of the last seven days. profiles.trend holds that count as of profiles.trend_day and is recomputed
@@ -232,7 +236,7 @@ async function listLibrary(request, env, deps) {
     const ids = [...new Set((u.get('ids') || '').split(',').map((s) => s.trim()).filter((s) => ID_RE.test(s)))].slice(0, IDS_MAX);
     if (!ids.length) return etagged(request, JSON.stringify({ profiles: [], next: null }), 60);
     const { results } = await env.DB.prepare(`SELECT ${COLS} FROM profiles WHERE id IN (${ids.map((_, i) => `?${i + 1}`).join(',')}) AND +status = 'approved' ORDER BY id`).bind(...ids).all();
-    return etagged(request, JSON.stringify({ profiles: results.map(rowToProfile), next: null }), 60);
+    return etagged(request, JSON.stringify({ profiles: await toProfiles(results), next: null }), 60);
   }
 
   const asked = u.get('sort');
@@ -241,16 +245,23 @@ async function listLibrary(request, env, deps) {
   const q = clean(u.get('q') || '').slice(0, 60).toLowerCase();
   const tag = u.get('tag') ? clean(u.get('tag')).toLowerCase() : '';
   if (tag && !TAGS.includes(tag)) throw new Refusal(400, 'bad_tag', 'That tag is not known.');
-  const owner = u.get('owner') || '';
-  if (owner && !OWNER_TAG_RE.test(owner)) throw new Refusal(400, 'bad_owner', 'That uploader is not valid.');
   const cur = u.get('cursor') ? b64d(u.get('cursor')) : null;
   if (u.get('cursor') && !cur) throw badCursor();
+
+  // "More from <name>" asks with one profile's id: what the same person shared under the same nickname. A profile without a nickname
+  // leads nowhere, so nobody can use this to find out that two unnamed profiles, or a named and an unnamed one, are one person's.
+  let by = null;
+  if (u.get('from')) {
+    if (!ID_RE.test(u.get('from'))) throw new Refusal(400, 'bad_id', 'That profile id is not valid.');
+    by = await env.DB.prepare("SELECT owner, name FROM profiles WHERE id = ?1 AND status = 'approved'").bind(u.get('from')).first();
+    if (!by || !by.owner || !by.name) return etagged(request, JSON.stringify({ profiles: [], next: null }), 60);
+  }
 
   // A tag list is read from the tag rows, which carry copies of the sort keys, so its page comes straight off an index.
   // This week is read one day at a time (below) and filters by tag with a lookup instead.
   const byTag = Boolean(tag) && sort !== 'week';
   const K = byTag ? { votes: 't.votes', created: 't.created_at', id: 't.profile_id', trend: 't.trend' } : { votes: 'p.votes', created: 'p.created_at', id: 'p.id', trend: 'p.trend' };
-  let from = byTag ? 'profile_tags t JOIN profiles p ON p.id = t.profile_id' : owner && sort !== 'week' ? 'profiles p INDEXED BY profiles_by_owner' : 'profiles p';
+  let from = byTag ? 'profile_tags t JOIN profiles p ON p.id = t.profile_id' : by && sort !== 'week' ? 'profiles p INDEXED BY profiles_by_owner' : 'profiles p';
   const keys = `${K.votes} AS kv, ${K.created} AS kc, ${K.id} AS ki, ${K.trend} AS kt`;
 
   // The filters every list shares.
@@ -266,12 +277,21 @@ async function listLibrary(request, env, deps) {
     }
     // One key lookup per row the day's index range gives (profile_tags' key is tag, profile_id), not the whole tag list per day.
     if (tag && !byTag) b.add('EXISTS (SELECT 1 FROM profile_tags pt WHERE pt.tag = ? AND pt.profile_id = p.id)', tag);
-    if (owner) b.add('p.owner = ?', owner);
+    if (by) { b.add('p.owner = ?', by.owner); b.add('p.name = ?', by.name); }
   };
+  // A page marker ends in the last row's day and id. It is public, so it holds the day only; the second the list is really ordered
+  // by is read back here. If that row is gone, the end of its day is used: a row may come twice, but none is missed.
+  let at = null;
+  if (cur) {
+    const [day, id] = cur.slice(-2);
+    if (!isInt(day) || day < 0 || typeof id !== 'string' || !ID_RE.test(id)) throw badCursor();
+    const row = await env.DB.prepare('SELECT created_at FROM profiles WHERE id = ?1').bind(id).first();
+    at = [...cur.slice(0, -2), row ? row.created_at : (Math.min(day, today) + 1) * DAY - 1, id];
+  }
   // After the page marker: a row-value comparison, so the index is read from where the last page stopped.
-  const after = (b, cols, v, last) => {
-    if (v.length !== cols.length || !v.every((x, i) => (i === cols.length - 1 && last === 'text' ? typeof x === 'string' : isInt(x)))) throw badCursor();
-    b.where.push(`(${cols.join(', ')}) < (${v.map((x) => b.arg(x)).join(', ')})`);
+  const after = (b, cols) => {
+    if (at.length !== cols.length || !at.slice(0, -1).every(isInt)) throw badCursor();
+    b.where.push(`(${cols.join(', ')}) < (${at.map((x) => b.arg(x)).join(', ')})`);
   };
   const select = (b, order, n, extra = '') => {
     const st = () => env.DB.prepare(`SELECT ${PCOLS}, ${keys} FROM ${from} WHERE ${b.where.join(' AND ')}${extra} ORDER BY ${order} LIMIT ${n}`).bind(...b.args);
@@ -287,24 +307,25 @@ async function listLibrary(request, env, deps) {
   const nextOf = (rows, page) => {
     const last = page[page.length - 1];
     if (rows.length <= limit || !last) return null;
-    if (sort === 'new') return b64e([last.kc, last.ki]);
-    if (sort === 'trending') return b64e([last.kt, last.kv, last.kc, last.ki]);
-    return b64e([last.kv, last.kc, last.ki]);
+    const place = [Math.floor(last.kc / DAY), last.ki];
+    if (sort === 'new') return b64e(place);
+    if (sort === 'trending') return b64e([last.kt, last.kv, ...place]);
+    return b64e([last.kv, ...place]);
   };
 
   let rows;
   if (sort === 'new') {
     const b = builder(); filters(b);
-    if (cur) after(b, [K.created, K.id], cur, 'text');
+    if (cur) after(b, [K.created, K.id]);
     rows = (await select(b, `${K.created} DESC, ${K.id} DESC`, limit + 1).all()).results;
   } else if (sort === 'top') {
     const b = builder(); filters(b);
-    if (cur) after(b, [K.votes, K.created, K.id], cur, 'text');
+    if (cur) after(b, [K.votes, K.created, K.id]);
     rows = (await select(b, `${K.votes} DESC, ${K.created} DESC, ${K.id} DESC`, limit + 1).all()).results;
   } else if (sort === 'trending') {
     await rollTrend(env, today);
     const b = builder(); filters(b);
-    if (cur) after(b, [K.trend, K.votes, K.created, K.id], cur, 'text');
+    if (cur) after(b, [K.trend, K.votes, K.created, K.id]);
     rows = (await select(b, `${K.trend} DESC, ${K.votes} DESC, ${K.created} DESC, ${K.id} DESC`, limit + 1).all()).results;
   } else {
     // This week: what was shared in the last seven days (today and the six days before), most votes first. One index range per
@@ -313,14 +334,14 @@ async function listLibrary(request, env, deps) {
     for (let d = today; d > today - 7; d--) {
       const b = builder(); filters(b);
       b.add('p.cday = ?', d);
-      if (cur) after(b, [K.votes, K.created, K.id], cur, 'text');
+      if (cur) after(b, [K.votes, K.created, K.id]);
       batch.push(select(b, `${K.votes} DESC, ${K.created} DESC, ${K.id} DESC`, limit + 1));
     }
     const parts = await env.DB.batch(batch);
     rows = parts.flatMap((r) => r.results).sort((x, y) => y.kv - x.kv || y.kc - x.kc || (x.ki < y.ki ? 1 : x.ki > y.ki ? -1 : 0)).slice(0, limit + 1);
   }
   const page = rows.slice(0, limit);
-  return etagged(request, JSON.stringify({ profiles: page.map(rowToProfile), next: nextOf(rows, page) }), 60);
+  return etagged(request, JSON.stringify({ profiles: await toProfiles(page), next: nextOf(rows, page) }), 60);
 }
 
 async function makers(request, env) {
@@ -348,8 +369,8 @@ async function versions(request, env) {
   if (!p) throw new Refusal(404, 'not_found', 'There is no such profile.');
   const { results } = await env.DB.prepare('SELECT version, code, created_at FROM profile_versions WHERE profile_id = ?1 ORDER BY version DESC LIMIT 100').bind(id).all();
   // Rows that came from the AutoEq import have no version rows: their one version is the profile itself.
-  const list = results.length ? results.map((r) => ({ version: r.version, code: r.code, createdAt: new Date(r.created_at * 1000).toISOString() }))
-    : [{ version: 1, code: p.code, createdAt: new Date(p.created_at * 1000).toISOString() }];
+  const list = results.length ? results.map((r) => ({ version: r.version, code: r.code, createdAt: dayOf(r.created_at) }))
+    : [{ version: 1, code: p.code, createdAt: dayOf(p.created_at) }];
   return etagged(request, JSON.stringify({ versions: list }), 60);
 }
 
@@ -731,7 +752,7 @@ async function adminList(request, env, deps) {
     }
   }
   const empty = () => ({ open: 0, total: 0, reasons: { name: 0, sound: 0, spam: 0 } });
-  return json({ status: st, profiles: results.map((r) => ({ ...rowToProfile(r), reports: counts.get(r.id) || empty() })) });
+  return json({ status: st, profiles: (await toProfiles(results)).map((p) => ({ ...p, reports: counts.get(p.id) || empty() })) });
 }
 
 async function adminDecide(request, env, deps) {
