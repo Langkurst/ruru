@@ -90,8 +90,8 @@ const pages = ['index.html', ...BUILT.map((c) => `${c}/index.html`)];
 for (const rel of pages) {
   const html = fs.readFileSync(path.join(site, rel), 'utf8');
   const ticks = (html.match(/<svg class="ck"[^>]*>(?:(?!<\/svg>).)*<path [^>]*pathLength="1"\/><\/svg>/g) || []).length;
-  check(`${rel}: 2 feature panels with 22 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 22, `ticks ${ticks}`);
-  check(`${rel}: the dial and the pictures of the app have a size and words for people who can't see them`, /<img src="\/?img\/night\/r7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && ['sound-1280', 'phone-402', 'library-1280'].every((n) => new RegExp(`<img src="\\/?img\\/app\\/${n}\\.webp"[^>]*width="\\d+" height="\\d+"[^>]*alt="[^"]+"`).test(html)));
+  check(`${rel}: 2 feature panels with 23 ticks`, (html.match(/class="feat sr"/g) || []).length === 2 && ticks === 23, `ticks ${ticks}`);
+  check(`${rel}: the dial and the pictures of the app have a size and words for people who can't see them`, /<img src="\/?img\/night\/r7\.webp" width="1920" height="1013"[^>]*alt="[^"]+"/.test(html) && ['sound-04-1280', 'phone-04-402', 'library-04-1280'].every((n) => new RegExp(`<img src="\\/?img\\/app\\/${n}\\.webp"[^>]*width="\\d+" height="\\d+"[^>]*alt="[^"]+"`).test(html)));
   check(`${rel}: nothing the CSP would block`, !/<script(?![^>]*\ssrc=)[^>]*>(?!\s*\{)/.test(html.replace(/<script id="strings"[\s\S]*?<\/script>/, '')) && !/\sstyle="/.test(html) && !/\son[a-z]+="/.test(html));
 }
 // ---- the waiting list page is what gets posted, so its link needs a preview, and its replies must be seen on a phone
@@ -99,12 +99,12 @@ for (const rel of pages) {
   const page = fs.readFileSync(new URL('../site/waitlist/index.html', import.meta.url), 'utf8');
   const js = fs.readFileSync(new URL('../site/waitlist/waitlist.js', import.meta.url), 'utf8');
   // a JPEG's size sits in its "start of frame" part (FFC0 or FFC2)
-  const jpg = fs.readFileSync(new URL('../site/img/noise-card.jpg', import.meta.url));
+  const jpg = fs.readFileSync(new URL('../site/img/release-card.jpg', import.meta.url));
   let at = 2; while (jpg[at + 1] !== 0xc0 && jpg[at + 1] !== 0xc2) at += 2 + jpg.readUInt16BE(at + 2);
   check('waiting list: someone past the daily limit is told to come back tomorrow, not in a few minutes', /throw r\.status/.test(js) && /e===429\?'[^']*tomorrow/.test(js));
   const share = fs.readFileSync(new URL('../site/eq/share.js', import.meta.url), 'utf8');
   check('share a profile: a blocked check says so and can be asked for again', /s\.onerror = \(\) => \{[^}]*scriptAsked = false;[^}]*say\(/.test(share));
-  check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/noise-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
+  check('waiting list: the link preview has a title, words and a 1200 x 630 picture', /og:title/.test(page) && /og:description/.test(page) && page.includes('/img/release-card.jpg') && jpg.readUInt16BE(at + 7) === 1200 && jpg.readUInt16BE(at + 5) === 630);
   check('waiting list: the headline is in the page without scripts', /<h1[^>]*>Change your noise cancelling from your computer, and share your sound settings with other owners</.test(page));
   check('waiting list: the email box says what the address is for', /aria-describedby="eh"/.test(page) && /id="eh">I’ll only use this for news about Ruru, and I won’t share it\./.test(page));
   const person = fs.readFileSync(new URL('../site/waitlist/person.js', import.meta.url), 'utf8');
@@ -145,9 +145,10 @@ for (const rel of pages) {
     const html = fs.readFileSync(path.join(site, rel), 'utf8');
     const home = rel === 'index.html' ? '/' : '/' + rel.replace('index.html', '');
     check(`${rel}: links to its own language's library, in the nav, the phone menu, the library section and the footer`, (html.match(new RegExp('href="' + home + 'eq/"', 'g')) || []).length === 4);
-    check(`${rel}: the waiting list is the main button and nothing links to a download`, /<div class="cta">\s*<a class="go-btn" href="\/waitlist\/">/.test(html) && !/data-asset=/.test(html) && !html.includes('download/"'));
+    check(`${rel}: Download is the main button, the waiting list is the second, and the files are on their own page`, new RegExp('<div class="cta">\\s*<a class="go-btn" href="' + home + 'download/">[^<]+</a>\\s*<a class="pill big" href="/waitlist/">').test(html) && !/data-asset=/.test(html));
     const dl = fs.readFileSync(path.join(site, rel.replace('index.html', 'download/index.html')), 'utf8');
-    check(`${rel}: the download page says it is closed and has no way to an old version`, /<h1/.test(dl) && !/data-asset=|github\.com\/[^"]*releases/.test(dl));
+    check(`${rel}: the download page has all seven files, the big button, the version line, and the unsigned warning before the set-up`, (dl.match(/data-asset=/g) || []).length === 7 && /id="hero-button"/.test(dl) && /id="version"/.test(dl) && /<h1/.test(dl) && dl.indexOf('id="first"') > 0 && dl.indexOf('id="first"') < dl.indexOf('id="how"'));
+    check(`${rel}: no page still says there is nothing to download`, ![html, dl, fs.readFileSync(path.join(site, 'waitlist/index.html'), 'utf8')].some((x) => /nothing to download|can’t download|isn.t (available|out yet)/.test(x)));
     check(`${rel}: the privacy section lists what is stored and what is not`, /class="inv-head"/.test(html) && (html.match(/<li>/g) || []).length > 0 && html.split('class="inv-head"').length === 3);
   }
   const share = fs.readFileSync(path.join(site, 'eq/share/index.html'), 'utf8');

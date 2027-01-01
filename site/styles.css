@@ -151,13 +151,14 @@ section { scroll-margin-top: calc(28px - clamp(72px, 9vw, 136px)); }
 .hero h1 { position: relative; z-index: 3; margin: 0 auto; max-width: 18em; font-size: clamp(32px, 4.1vw, 62px); line-height: 1.06; letter-spacing: -.03em; }
 .hero-sub { position: relative; z-index: 3; margin: 20px auto 0; max-width: 40rem; font-size: 18px; line-height: 28px; color: var(--ink-2); text-wrap: balance; }
 .hero .cta { position: relative; z-index: 4; justify-content: center; margin-top: 24px; }
+.hero-news { position: relative; z-index: 4; margin: 14px auto 0; max-width: 34rem; text-align: center; text-wrap: balance; }
 .hero .scene { left: 50%; transform: translateX(-50%); margin-top: -26px; width: min(100vw, max(960px, 162svh)); }
 @media (min-width: 720px) and (max-width: 1023px) { .hero { overflow-x: clip; } .hero .scene { width: 1040px; margin-top: -32px; } }
 .beam { position: absolute; z-index: 0; left: 50%; top: -120px; width: 340px; height: 760px; pointer-events: none; background: linear-gradient(#ffffff38, #ffffff0d 60%, transparent); -webkit-mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); mask-image: linear-gradient(90deg, transparent, #000 40%, #000 60%, transparent); transform: translateX(-60%) rotate(13deg); transform-origin: 50% 0; }
 @media (max-width: 719px) {
   .hero { padding-top: 36px; }
   .hero-sub { font-size: 17px; line-height: 26px; }
-  .hero .cta .go-btn { width: 100%; }
+  .hero .cta > a { width: 100%; }
   .hero .scene { width: 100vw; margin-top: -14px; }
   .beam { width: 220px; }
 }
@@ -472,9 +473,9 @@ main > section:not(.hero) > p { max-width: 42rem; }
   html.js .feat .ck path { stroke-dashoffset: 1; }
   html.js .feat.in .ck path { stroke-dashoffset: 0; transition: stroke-dashoffset 420ms var(--ease) calc(250ms + var(--t, 0) * 50ms); }
   html.js .feat.now .ck path { transition: none; }
-  html.js .hero-sub, html.js .hero .cta { animation: hero-in 850ms var(--ease) backwards; }
+  html.js .hero-sub, html.js .hero .cta, html.js .hero-news { animation: hero-in 850ms var(--ease) backwards; }
   html.js .hero-sub { animation-delay: 300ms; }
-  html.js .hero .cta { animation-delay: 400ms; }
+  html.js .hero .cta, html.js .hero-news { animation-delay: 400ms; }
   /* The cards beside the dial come out from behind it, one after the other. */
   html.js .float { animation: float-in 900ms var(--ease) 1s backwards; }
   html.js .c-modes { animation-delay: 1.15s; } html.js .c-wind { animation-delay: 1.3s; }

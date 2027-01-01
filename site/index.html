@@ -23,7 +23,7 @@
 <link rel="alternate" hreflang="pl" href="https://ruru-app.pages.dev/pl/">
 <link rel="alternate" hreflang="x-default" href="https://ruru-app.pages.dev/">
 <script src="lang-redirect.js"></script>
-<meta property="og:image" content="https://ruru-app.pages.dev/img/noise-card.jpg">
+<meta property="og:image" content="https://ruru-app.pages.dev/img/release-card.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -38,7 +38,7 @@
  "hero.windows": "Download for Windows",
  "hero.mac": "Download for Mac",
  "hero.android": "Download for Android",
- "hero.ios": "iPhone download",
+ "hero.ios": "Join the waiting list",
  "hero.linux": "Download for Linux",
  "version": "Version {version}, released {date}",
  "versionNoDate": "Version {version}",
@@ -139,7 +139,7 @@
       </nav>
     </details>
     <!-- Ko-fi button hidden until the right Ko-fi address is confirmed: <a class="pill optional" href="https://ko-fi.com/keaclip" rel="noopener">Support on Ko-fi</a> -->
-    <a class="pill primary join" href="/waitlist/">Join the waiting list</a>
+    <a class="pill primary join" href="/download/">Download</a>
   </div>
 </header>
 
@@ -147,10 +147,12 @@
   <section class="hero">
     <div class="beam" aria-hidden="true"></div>
     <h1>Change your noise cancelling from your computer, and share your sound settings with other owners.</h1>
-    <p class="hero-sub">Ruru lets you change your noise cancelling and sound without picking up your phone. In the Library you can search equaliser settings by make and model, upvote the ones you like and add your own. For 2027, I'm planning for your headphones to switch by themselves when a call starts.</p>
+    <p class="hero-sub">Ruru lets you change your noise cancelling and sound without picking up your phone. In the Library you can search equaliser settings by make and model, upvote the ones you like and add your own. It's free, and so far it's tested on one pair, the Bose QC Ultra Headphones (1st Gen) on Windows.</p>
     <div class="cta">
-      <a class="go-btn" href="/waitlist/">Join the waiting list</a>
+      <a class="go-btn" href="/download/">Download</a>
+      <a class="pill big" href="/waitlist/">Join the waiting list</a>
     </div>
+    <p class="small hero-news">You don't need the waiting list to download Ruru. It's for news about what I add next.</p>
 
     <div class="scene" role="group" aria-label="Noise cancelling">
       <div class="scene-art">
@@ -194,10 +196,10 @@
   <section id="desktop" class="sec sr">
     <div class="sec-head"><h2>On your computer <span class="dim">Ruru stays by the clock and shows the battery. Open it to hear the room during a call, then turn the noise cancelling back up afterwards.</span></h2></div>
   <div class="stage two sr">
-    <div class="win"><picture><source type="image/avif" srcset="img/app/sound-1280.avif 1280w, img/app/sound-2560.avif 2560w" sizes="(max-width: 719px) 190vw, 1000px"><img src="img/app/sound-1280.webp" srcset="img/app/sound-1280.webp 1280w, img/app/sound-2560.webp 2560w" sizes="(max-width: 719px) 190vw, 1000px" width="1280" height="800" loading="lazy" decoding="async" alt="Ruru's Sound page: the noise dial at 7, five listening modes, the equaliser and the song that's playing"></picture></div>
-    <div class="ph"><picture><source type="image/avif" srcset="img/app/phone-402.avif 402w, img/app/phone-804.avif 804w" sizes="(max-width: 719px) 70vw, 260px"><img src="img/app/phone-402.webp" srcset="img/app/phone-402.webp 402w, img/app/phone-804.webp 804w" sizes="(max-width: 719px) 70vw, 260px" width="402" height="860" loading="lazy" decoding="async" alt="The same page on a phone"></picture></div>
+    <div class="win"><picture><source type="image/avif" srcset="img/app/sound-04-1280.avif 1280w, img/app/sound-04-2560.avif 2560w" sizes="(max-width: 719px) 190vw, 1000px"><img src="img/app/sound-04-1280.webp" srcset="img/app/sound-04-1280.webp 1280w, img/app/sound-04-2560.webp 2560w" sizes="(max-width: 719px) 190vw, 1000px" width="1280" height="800" loading="lazy" decoding="async" alt="Ruru's Sound page: the noise dial at 7, five listening modes, the equaliser and the song that's playing"></picture></div>
+    <div class="ph"><picture><source type="image/avif" srcset="img/app/phone-04-402.avif 402w, img/app/phone-04-804.avif 804w" sizes="(max-width: 719px) 70vw, 260px"><img src="img/app/phone-04-402.webp" srcset="img/app/phone-04-402.webp 402w, img/app/phone-04-804.webp 804w" sizes="(max-width: 719px) 70vw, 260px" width="402" height="860" loading="lazy" decoding="async" alt="The same page on a phone"></picture></div>
   </div>
-  <p class="small d-cap">The Sound page in the new version of Ruru, on a computer and on a phone. It isn't out yet. This is demo mode, with pretend headphones.</p>
+  <p class="small d-cap">The Sound page in Ruru, on a computer and on a phone. This is demo mode, with pretend headphones.</p>
   </section>
 
 <section id="supported" class="sec sr">
@@ -225,7 +227,7 @@
       <li>Experimental: built from published research and tried on a simulated headset, not on the real headphones yet. Something may be off.</li>
       <li>Battery only: Ruru shows the battery and changes nothing.</li>
       <li>Not possible: an iPhone app can't reach Sony, Sennheiser, Soundcore or Skullcandy headphones, and Apple doesn't let a Mac or iPhone app read the battery of AirPods or Beats. Logitech headsets only work with a computer for now.</li>
-      <li>If you already have the app and yours says Experimental, you can help change that. Open Tools and run the Headphones report. It changes nothing on your headphones and leaves out the Bluetooth address and serial number. You see the whole report before you choose to send it.</li>
+      <li>If yours says Experimental, you can help change that. In Settings, open Tools and run the Headphones report. It changes nothing on your headphones and leaves out the Bluetooth address and serial number. You see the whole report before you choose to send it.</li>
     </ul>
     </div>
   </section>
@@ -280,13 +282,14 @@
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Battery level by the clock on a computer</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>A full equaliser on Windows, Linux and Android, and a library of shared sound settings</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Sleep sounds, a timer and alarms on Android and iPhone</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Changes to Aware when a call starts on Windows, and back afterwards (a trial, off until you switch it on)</span></li>
         </ul>
         <details class="more"><summary>More features</summary>
         <ul>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>A night schedule that changes your listening mode at bedtime and in the morning</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Find my headphones and a mic check</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>A label on your headphones that says Tested, Experimental or Battery only</span></li>
-        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Opens in about a second on Windows</span></li>
+        <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>One-click updates that download and check the new version, then ask before installing (Windows and Mac)</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>11 languages</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>No account and no tracking</span></li>
         <li><svg class="ck" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="9"/><path d="M5.2 9.4l2.6 2.6 5-5.4" pathLength="1"/></svg><span>Free, and anyone can read the code</span></li>
@@ -318,10 +321,10 @@
     <div class="sec-head"><h2>Where Ruru is heading<span class="dim">The first two rows are built. The rest is my plan, and none of it exists yet.</span></h2></div>
     <div class="sec-body">
       <dl class="road">
-        <div class="built"><dt>Built</dt><dd><b>Headphone controls and the Library</b> You change noise cancelling, modes and the equaliser from your computer. Ruru shows the song that's playing, with play, pause and skip, on Windows, Linux and Android. In the Library you share your equaliser settings, search by make and model, use a setting on your own headphones and upvote it.</dd></div>
-        <div class="built"><dt>In the next version</dt><dd><b>The battery level, out loud</b> Ruru says how much battery is left when your headphones connect. It's built and waits for the next release. It's off until you switch it on, and it's made for Windows, Mac and Linux.</dd></div>
+        <div class="built"><dt>Built</dt><dd><b>Headphone controls and the Library</b> You change noise cancelling, modes and the equaliser from your computer. Ruru shows the song that's playing, with play, pause and skip, on Windows, Linux and Android. In the Library you share your equaliser settings, search by make and model, use a setting on your own headphones and upvote it. On Windows, Mac and Linux it can say how much battery is left when your headphones connect, if you switch that on.</dd></div>
+        <div class="built"><dt>On trial</dt><dd><b>Letting voices in during calls</b> On Windows, your headphones change to Aware when Teams, Zoom, Discord or a browser uses a microphone, and change back after the call. Ruru doesn't listen to the call. It's off until you switch it on in Settings.</dd></div>
         <div><dt>Next</dt><dd><b>A test for your own headphones</b> You run it in the app, and this page can then say which headphones work instead of calling them experimental.</dd></div>
-        <div><dt>For 2027</dt><dd><b>Headphones that change by themselves</b> They switch when a call starts and switch back when it ends. You set your own rules for work, music and games, and the sound setting can change with the kind of music when your music player names it.</dd></div>
+        <div><dt>For 2027</dt><dd><b>Headphones that change by themselves</b> You set your own rules for work, music and games, and the sound setting can change with the kind of music when your music player names it.</dd></div>
         <div><dt>If the waiting list asks for it</dt><dd><b>Accounts, profiles and a place to talk</b> A profile page would show your name and the settings you've shared, so other owners can find more from you. Comments would sit under each setting. Talking would happen on Discord.</dd></div>
       </dl>
       <p class="small">Ruru is a working name, so the app may be called something else by then.</p>
@@ -335,9 +338,9 @@
     <div class="sec-body">
       <p>If you've got your headphones sounding right, you can share the settings here. Search by make and model, upvote the ones you like, or add your own.</p>
       <div class="stage">
-        <div class="win"><picture><source type="image/avif" srcset="img/app/library-1280.avif 1280w, img/app/library-2560.avif 2560w" sizes="(max-width: 719px) 190vw, 1000px"><img src="img/app/library-1280.webp" srcset="img/app/library-1280.webp 1280w, img/app/library-2560.webp 2560w" sizes="(max-width: 719px) 190vw, 1000px" width="1280" height="800" loading="lazy" decoding="async" alt="Ruru's Library page: a list of sound settings with play, upvote and Add buttons, beside a curve of the sound you have now"></picture></div>
+        <div class="win"><picture><source type="image/avif" srcset="img/app/library-04-1280.avif 1280w, img/app/library-04-2560.avif 2560w" sizes="(max-width: 719px) 190vw, 1000px"><img src="img/app/library-04-1280.webp" srcset="img/app/library-04-1280.webp 1280w, img/app/library-04-2560.webp 2560w" sizes="(max-width: 719px) 190vw, 1000px" width="1280" height="800" loading="lazy" decoding="async" alt="Ruru's Library page: a list of sound settings with play and upvote buttons, beside a curve of the sound you have now"></picture></div>
       </div>
-      <p class="small d-cap">The Library page in the new version, which isn't out yet. The sound settings in the picture are from the real library.</p>
+      <p class="small d-cap">The Library page in Ruru. The sound settings in the picture are from the real library.</p>
     </div>
   </section>
 
@@ -365,7 +368,7 @@
           <tr><th scope="row">Works on</th><td>Windows, Mac, Linux, Android and iPhone</td><td>iPhone and Android</td></tr>
           <tr><th scope="row">Account</th><td>Not needed</td><td>Optional</td></tr>
           <tr><th scope="row">Internet</th><td>Only when you press a button</td><td>Used</td></tr>
-          <tr><th scope="row">Size on iPhone</th><td>67 MB</td><td>1.15 GB</td></tr>
+          <tr><th scope="row">Size on iPhone</th><td>52 MB</td><td>1.15 GB</td></tr>
           <tr><th scope="row">Updates the headphones</th><td>No</td><td>Yes</td></tr>
           <tr><th scope="row">Headphones tested</th><td>QC Ultra Headphones (1st Gen)</td><td>All Bose headphones</td></tr>
           <tr><th scope="row">Price</th><td>Free, and the code is open</td><td>Free</td></tr>
@@ -395,7 +398,7 @@
     <div class="sec-body">
       <p>Ruru talks to your headphones, and it uses the internet only when you press a button. Check for updates gets the newest version from GitHub. The full equaliser on Windows needs a free program called Equalizer APO, and Ruru can download it for you from SourceForge.</p>
       <p>There's no account, and the app has no ads, tracking or crash reports. Ruru compares every update with the code published beside it on GitHub, and deletes the file if the two don't match. It also goes online when you look at or upvote sound settings in the Library. On Android and iPhone, that is the only time it does.</p>
-      <p>This website has no cookies and no tracking. It asks GitHub how many stars Ruru has.</p>
+      <p>This website has no cookies and no tracking. It asks GitHub which version of Ruru is the newest and how many stars it has.</p>
       <h3>The equaliser library</h3>
       <p>The library and the <a href="/waitlist/">waiting list</a> are the only parts of this site that store anything. Here is everything the library keeps.</p>
       <p class="inv-head">What is stored</p>
