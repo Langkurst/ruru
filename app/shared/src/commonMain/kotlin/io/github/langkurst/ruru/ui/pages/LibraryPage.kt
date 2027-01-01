@@ -104,6 +104,7 @@ import androidx.compose.ui.window.PopupProperties
 import io.github.langkurst.ruru.app.AppState
 import io.github.langkurst.ruru.app.Phase
 import io.github.langkurst.ruru.app.RURU_VERSION
+import io.github.langkurst.ruru.core.HeadphoneEq
 import io.github.langkurst.ruru.dsp.EqProfile
 import io.github.langkurst.ruru.dsp.EqProfileCurve
 import androidx.compose.ui.platform.LocalUriHandler
@@ -123,6 +124,7 @@ import io.github.langkurst.ruru.app.eq.VersionList
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import io.github.langkurst.ruru.app.eq.OwnProfile
 import io.github.langkurst.ruru.app.eq.createLibraryManageModel
 import io.github.langkurst.ruru.app.eq.OwnerIdentity
@@ -131,6 +133,7 @@ import io.github.langkurst.ruru.app.settings.createSettingsStore
 import io.github.langkurst.ruru.dsp.EqProfileCodec
 import io.github.langkurst.ruru.dsp.EqProfileParse
 import io.github.langkurst.ruru.dsp.EqResponse
+import io.github.langkurst.ruru.dsp.EqSafety
 import io.github.langkurst.ruru.dsp.ProEq
 import io.github.langkurst.ruru.ui.LocalDesk
 import io.github.langkurst.ruru.ui.MessageBar
@@ -345,6 +348,20 @@ private fun DeskLibrary(
     }
 }
 
+/**
+ * The code of the sound a person really hears, for Share mine and for a new version of something they shared: the [full] equaliser's while it
+ * is on ([fullOn]), else the headphones' own bass, mid and treble. Those go out as the three bands they are drawn as, because the library keeps
+ * only bands. With the headphones' three at 0 it is the full equaliser's again, so a curve made while it is off can still be shared.
+ */
+internal fun codeToShare(full: String?, fullOn: Boolean, own: HeadphoneEq?, identity: ProfileIdentity?): String? {
+    if (own == null) return full
+    val flat = own.bass == 0 && own.mid == 0 && own.treble == 0
+    if (full != null && (fullOn || flat)) return full
+    val mine = EqProfile(null, RURU_VERSION, identity?.maker, identity?.model, EqProfileCurve.Device(own.bass, own.mid, own.treble))
+    // Three zeros stay as they are: the share page then says there is nothing to share.
+    return (if (flat) mine else EqSafety.check(mine).profile).toCode()
+}
+
 /** The Library page for the sidebar layout: the library and the profile card come from the screen, the page itself is [LibraryPage]. */
 @Composable
 internal fun LibraryPageHost(
@@ -361,30 +378,22 @@ internal fun LibraryPageHost(
     val scope = rememberCoroutineScope()
     // This install's owner key proves which uploads are its own; the server only ever sees the key when one is managed.
     val owner = remember { OwnerIdentity(createSettingsStore()) }
-    val manage = remember(model) {
-        createLibraryManageModel(owner, { proEq?.exportCode().orEmpty() }, scope, onChanged = { model.retry() })
-    }
     val tag = ownerTag ?: remember(owner) { owner.tag() }
     // One press on a row plays it: through the full equaliser where that is ready, else through the headphones' own bass, mid and treble.
     val hearing = rememberHearing(state, controller, proEq, proUi, prompter)
-    // "Share mine" opens the website's share page with the person's own sound in the address, exactly as Share on the Equaliser page does.
-    val uri = LocalUriHandler.current
     val identity = if (state.phase == Phase.Connected) profileIdentity(state.headset) else null
-    val ownValues = hearing.ownValues
-    val shareMine: (() -> Unit)? = when {
-        proEq != null -> ({
-            // The person's own sound is what is shared, never one that is only playing for a moment.
-            hearing.putBack()
-            runCatching { uri.openUri(owner.shareUrl(proEq.exportCode())) }
-            Unit
-        })
-        ownValues != null -> ({
-            val mine = EqProfile(null, RURU_VERSION, identity?.maker, identity?.model, EqProfileCurve.Device(ownValues.bass, ownValues.mid, ownValues.treble))
-            runCatching { uri.openUri(owner.shareUrl(mine.toCode())) }
-            Unit
-        })
-        else -> null
+    val codeNow by rememberUpdatedState { codeToShare(proEq?.exportCode(), proEq?.ownSoundOn() == true, hearing.ownValues, identity) }
+    val manage = remember(model) {
+        createLibraryManageModel(owner, { codeNow().orEmpty() }, scope, onChanged = { model.retry() })
     }
+    // "Share mine" opens the website's share page with the person's own sound in the address, as Share on the Equaliser page does.
+    val uri = LocalUriHandler.current
+    val shareMine: (() -> Unit)? = if (proEq == null && hearing.ownValues == null) null else ({
+        // The person's own sound is what is shared, never one that is only playing for a moment.
+        val code = codeNow()
+        hearing.putBack()
+        if (code != null) runCatching { uri.openUri(owner.shareUrl(code)) }
+    })
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val cardsMax = maxHeight * 0.6f
         LibraryPage(
