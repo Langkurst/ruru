@@ -44,7 +44,7 @@
   "demo.night": "Noite",
   "lib.p1": "Ruru tem uma biblioteca compartilhada de ajustes de som. Você pode pesquisar nela, votar nos que mais gosta e adicionar os seus.",
   "shot.library": "A biblioteca no Ruru. Os ajustes da imagem são da biblioteca real.",
-  "shot.libraryAlt": "A biblioteca do Ruru: uma lista de ajustes de som com botões para ouvir, votar e adicionar, ao lado da curva do som atual",
+  "shot.libraryAlt": "A biblioteca do Ruru: uma lista de ajustes de som com botões para ouvir e votar, ao lado da curva do som atual",
   "night.p1": "Esta parte já funciona sozinha. Defina a hora de dormir e a de acordar, e o Ruru muda seu modo de escuta nas duas. O Ruru precisa estar aberto e os fones conectados.",
   "night.bed": "Dormir",
   "night.wake": "Acordar",

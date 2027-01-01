@@ -44,7 +44,7 @@
   "demo.night": "Notte",
   "lib.p1": "Ruru ha una libreria condivisa di impostazioni audio. Puoi cercare nella libreria, votare quelle che ti piacciono e aggiungere le tue.",
   "shot.library": "La libreria in Ruru. Le impostazioni nell'immagine vengono dalla libreria vera.",
-  "shot.libraryAlt": "La libreria di Ruru: un elenco di impostazioni del suono con i pulsanti per ascoltare, votare e aggiungere, accanto alla curva del suono attuale",
+  "shot.libraryAlt": "La libreria di Ruru: un elenco di impostazioni del suono con i pulsanti per ascoltare e votare, accanto alla curva del suono attuale",
   "night.p1": "Questa parte funziona già da sola. Imposta l'ora in cui vai a letto e quella in cui ti svegli, e Ruru cambia la modalità di ascolto a entrambe. Ruru deve essere aperto e le cuffie connesse.",
   "night.bed": "Coricarsi",
   "night.wake": "Sveglia",

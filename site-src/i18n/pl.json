@@ -44,7 +44,7 @@
   "demo.night": "Noc",
   "lib.p1": "Ruru ma wspólną bibliotekę ustawień dźwięku. Można w niej szukać, głosować na te, które się podobają, i dodawać własne.",
   "shot.library": "Biblioteka w Ruru. Ustawienia dźwięku na obrazku pochodzą z prawdziwej biblioteki.",
-  "shot.libraryAlt": "Biblioteka w Ruru: lista ustawień dźwięku z przyciskami odtwarzania, głosowania i dodawania, obok krzywa obecnego dźwięku",
+  "shot.libraryAlt": "Biblioteka w Ruru: lista ustawień dźwięku z przyciskami odtwarzania i głosowania, obok krzywa obecnego dźwięku",
   "night.p1": "Ta część już działa sama. Ustaw porę snu i pobudki, a Ruru zmieni tryb słuchania o obu godzinach. Ruru musi być otwarte, a słuchawki połączone.",
   "night.bed": "Pora snu",
   "night.wake": "Pobudka",

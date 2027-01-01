@@ -44,7 +44,7 @@
   "demo.night": "Nacht",
   "lib.p1": "Ruru heeft een gedeelde bibliotheek met geluidsinstellingen. Je kunt erin zoeken, de instellingen die je goed vindt upvoten en je eigen toevoegen.",
   "shot.library": "De bibliotheek in Ruru. De geluidsinstellingen op de afbeelding komen uit de echte bibliotheek.",
-  "shot.libraryAlt": "De bibliotheek van Ruru: een lijst geluidsinstellingen met knoppen om af te spelen, te upvoten en toe te voegen, naast de curve van het huidige geluid",
+  "shot.libraryAlt": "De bibliotheek van Ruru: een lijst geluidsinstellingen met knoppen om af te spelen en te upvoten, naast de curve van het huidige geluid",
   "night.p1": "Dit deel werkt al vanzelf. Stel een bedtijd en een wektijd in, en Ruru wisselt je luisterstand op beide momenten. Ruru moet open zijn en je koptelefoon verbonden.",
   "night.bed": "Bedtijd",
   "night.wake": "Opstaan",

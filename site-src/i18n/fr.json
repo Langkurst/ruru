@@ -44,7 +44,7 @@
   "demo.night": "Nuit",
   "lib.p1": "Ruru propose une bibliothèque partagée de réglages de son. Vous pouvez la parcourir, voter pour ceux que vous aimez et ajouter les vôtres.",
   "shot.library": "La bibliothèque dans Ruru. Les réglages sur l'image viennent de la vraie bibliothèque.",
-  "shot.libraryAlt": "La bibliothèque de Ruru : une liste de réglages avec des boutons pour écouter, voter et ajouter, à côté de la courbe du son actuel",
+  "shot.libraryAlt": "La bibliothèque de Ruru : une liste de réglages avec des boutons pour écouter et voter, à côté de la courbe du son actuel",
   "night.p1": "Cette partie fonctionne déjà toute seule. Choisissez une heure de coucher et une heure de réveil, et Ruru change votre mode d’écoute aux deux. Ruru doit être ouvert et votre casque connecté.",
   "night.bed": "Coucher",
   "night.wake": "Réveil",

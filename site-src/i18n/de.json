@@ -44,7 +44,7 @@
   "demo.night": "Nacht",
   "lib.p1": "Ruru hat eine gemeinsame Bibliothek mit Klangeinstellungen. Du kannst darin suchen, für die stimmen, die dir gefallen, und eigene ergänzen.",
   "shot.library": "Die Bibliothek in Ruru. Die Klangeinstellungen im Bild stammen aus der echten Bibliothek.",
-  "shot.libraryAlt": "Die Bibliothek von Ruru: eine Liste von Klangeinstellungen mit Tasten zum Abspielen, Hochwählen und Hinzufügen, daneben die Kurve des aktuellen Klangs",
+  "shot.libraryAlt": "Die Bibliothek von Ruru: eine Liste von Klangeinstellungen mit Tasten zum Abspielen und Hochwählen, daneben die Kurve des aktuellen Klangs",
   "night.p1": "Dieser Teil läuft schon von selbst. Stell eine Schlafenszeit und eine Aufstehzeit ein, und Ruru wechselt zu beiden den Hörmodus. Dafür muss Ruru geöffnet und dein Kopfhörer verbunden sein.",
   "night.bed": "Schlafenszeit",
   "night.wake": "Aufstehen",

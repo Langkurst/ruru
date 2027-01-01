@@ -43,7 +43,7 @@
   "demo.night": "Night",
   "lib.p1": "If you've got your headphones sounding right, you can share the settings here. Search by make and model, upvote the ones you like, or add your own.",
   "shot.library": "The Library page in Ruru. The sound settings in the picture are from the real library.",
-  "shot.libraryAlt": "Ruru's Library page: a list of sound settings with play, upvote and Add buttons, beside a curve of the sound you have now",
+  "shot.libraryAlt": "Ruru's Library page: a list of sound settings with play and upvote buttons, beside a curve of the sound you have now",
   "night.p1": "This part already runs by itself. Set a bedtime and a wake time, and Ruru changes your listening mode at both. Ruru has to be open and your headphones connected.",
   "night.bed": "Bedtime",
   "night.wake": "Wake",
