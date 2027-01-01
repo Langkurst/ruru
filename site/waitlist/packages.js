@@ -2,9 +2,9 @@
 // Nothing is on sale here: no payment, no card details. The dial lights further round for each package.
 // It only shows when PACKS is true in waitlist.js.
 //   showPackages(form, { base: '/img/night/', send: async pick => {...} })   send throws if saving failed
-export const SET = 4; // raise this whenever a price or a package's contents change, so old answers are never mixed with new ones
+export const SET = 5; // raise this whenever a price or a package's contents change, so old answers are never mixed with new ones
 export const PACKAGES = [
-  { name: 'Bronze', price: 'US$19', level: 3, what: 'Ruru changes listening mode by itself when a call starts, and changes it back when the call ends. You can add your own rules for games, music and other apps. For one computer.' },
+  { name: 'Bronze', price: 'US$19', level: 3, what: 'Your own rules, so Ruru changes the listening mode by itself when you open a game, a music player or any other app you choose. For one computer.' },
   { name: 'Silver', price: 'US$49', level: 7, what: 'Everything in Bronze, on up to three of your computers. Your rules, modes and sound settings stay the same on all of them.' },
   { name: 'Gold', price: 'US$99', level: 10, what: 'Everything in Silver, plus every paid extra I add later, and new versions a week early.' },
 ];
